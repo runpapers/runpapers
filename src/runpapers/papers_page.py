@@ -59,6 +59,7 @@ background:var(--rp-slide);border:1px solid var(--rp-coverslip);color:var(--rp-h
 .paper-row-requested .tag-chip{background:var(--rp-surface)}
 .paper-panels{font-size:13.5px;color:var(--rp-hematoxylin);margin:6px 0 0;font-weight:500}
 .paper-usage{font-size:12.5px;color:var(--rp-counterstain);margin:6px 0 0}
+.usage-counts[title]{text-decoration:underline dotted var(--rp-coverslip);text-underline-offset:3px;cursor:help}
 .paper-req-line{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:6px 0 4px;font-size:13.5px}
 .req-status{display:inline-block;font-weight:600;padding:2px 9px;border-radius:999px;
 background:var(--rp-eosin-wash);color:var(--rp-hematoxylin)}
@@ -433,12 +434,14 @@ SEARCH_JS = r"""/* Self-hosted five-group search, filter, sort, and URL sync for
   function usageTotal(entry) {
     const u = entry && entry.usage;
     if (!u || typeof u !== "object") return null;
-    for (const k of ["score_30d", "total_30d", "total"]) {
+    for (const k of ["score_30d", "total_30d", "used_30d", "total"]) {
       if (typeof u[k] === "number") return u[k];
     }
     let sum = 0;
     let found = false;
-    for (const k of ["human_views", "agent_views", "downloads"]) {
+    const pv = typeof u.people_views === "number" ? u.people_views : (typeof u.human_views === "number" ? u.human_views : null);
+    if (pv !== null) { sum += pv; found = true; }
+    for (const k of ["agent_views", "downloads"]) {
       if (typeof u[k] === "number") { sum += u[k]; found = true; }
     }
     return found ? sum : null;
@@ -610,13 +613,43 @@ SEARCH_JS = r"""/* Self-hosted five-group search, filter, sort, and URL sync for
     return "Reproduces " + clean.slice(0, -1).join(", ") + " and " + clean[clean.length - 1] + ".";
   }
 
-  function isPublishedWithin7Days(isoStr, nowMs) {
-    if (!isoStr) return false;
-    const t = Date.parse(isoStr);
-    if (Number.isNaN(t)) return false;
-    const ref = typeof nowMs === "number" ? nowMs : Date.now();
-    const diffDays = (ref - t) / 86400000;
-    return diffDays >= -1 && diffDays <= 7;
+  function parseUtcDateMs(dateLike) {
+    const m = String(dateLike || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return null;
+    return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  }
+
+  function isEntryNew(entry, nowMs) {
+    if (!entry || typeof entry !== "object") return false;
+    if (entry.usage && typeof entry.usage === "object" && typeof entry.usage.is_new === "boolean") {
+      return entry.usage.is_new;
+    }
+    if (typeof entry.is_new === "boolean") return entry.is_new;
+    const relStr = (entry.usage && entry.usage.first_released) || entry.published_at;
+    const relMs = parseUtcDateMs(relStr);
+    if (relMs === null) return false;
+    let refMs = null;
+    if (typeof nowMs === "number") {
+      const d = new Date(nowMs);
+      refMs = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+    } else if (entry.usage && entry.usage.as_of) {
+      refMs = parseUtcDateMs(entry.usage.as_of);
+    }
+    if (refMs === null) {
+      const now = new Date();
+      refMs = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+    }
+    const diffDays = Math.round((refMs - relMs) / 86400000);
+    return diffDays >= 0 && diffDays <= 7;
+  }
+
+  function downloadsHoverTitle(u) {
+    const bd = (u && typeof u.downloads_breakdown === "object" && u.downloads_breakdown) || {};
+    const rg = Number(bd.rp_get || 0).toLocaleString("en-US");
+    const zn = Number(bd.zenodo || 0).toLocaleString("en-US");
+    const hf = Number(bd.huggingface || 0).toLocaleString("en-US");
+    const gh = Number(bd.github || 0).toLocaleString("en-US");
+    return "Downloads: " + rg + " via rp get, " + zn + " on Zenodo, " + hf + " on Hugging Face, " + gh + " on GitHub releases";
   }
 
   function el(doc, tag, className, text) {
@@ -675,7 +708,7 @@ SEARCH_JS = r"""/* Self-hosted five-group search, filter, sort, and URL sync for
     const link = el(doc, "a", "paper-title", entry.title || entry.doi);
     link.setAttribute("href", "./" + slug + "/");
     titleLine.appendChild(link);
-    if (isPublishedWithin7Days(entry.published_at)) {
+    if (isEntryNew(entry)) {
       titleLine.appendChild(el(doc, "span", "flag-new", "New"));
     }
     row.appendChild(titleLine);
@@ -691,16 +724,20 @@ SEARCH_JS = r"""/* Self-hosted five-group search, filter, sort, and URL sync for
     if (panelsTxt) {
       row.appendChild(el(doc, "div", "paper-panels", panelsTxt));
     }
-    if (entry.usage && typeof entry.usage === "object") {
-      const hv = Number(entry.usage.human_views || 0).toLocaleString("en-US");
-      const av = Number(entry.usage.agent_views || 0).toLocaleString("en-US");
-      const dl = Number(entry.usage.downloads || 0).toLocaleString("en-US");
-      const usageLine = el(doc, "div", "paper-usage", hv + " views by people, " + av + " by AI agents, " + dl + " downloads · ");
-      const howLink = el(doc, "a", null, "How we count");
-      howLink.setAttribute("href", "../about/#how-we-count");
-      usageLine.appendChild(howLink);
-      row.appendChild(usageLine);
-    }
+    const u = (entry.usage && typeof entry.usage === "object") ? entry.usage : {};
+    const pvRaw = typeof u.people_views === "number" ? u.people_views : Number(u.human_views || 0);
+    const hv = Number(pvRaw || 0).toLocaleString("en-US");
+    const av = Number(u.agent_views || 0).toLocaleString("en-US");
+    const dl = Number(u.downloads || 0).toLocaleString("en-US");
+    const usageLine = el(doc, "div", "paper-usage");
+    const countsSpan = el(doc, "span", "usage-counts", hv + " views by people, " + av + " by AI agents, " + dl + " downloads");
+    countsSpan.setAttribute("title", downloadsHoverTitle(u));
+    usageLine.appendChild(countsSpan);
+    usageLine.appendChild(doc.createTextNode(" · "));
+    const howLink = el(doc, "a", null, "How we count");
+    howLink.setAttribute("href", "../about/#how-we-count");
+    usageLine.appendChild(howLink);
+    row.appendChild(usageLine);
     return row;
   }
 
@@ -950,6 +987,8 @@ SEARCH_JS = r"""/* Self-hosted five-group search, filter, sort, and URL sync for
     parseSearchParams,
     buildSearchParams,
     formatPanelsSentence,
+    isEntryNew,
+    downloadsHoverTitle,
     renderResults,
     initPapersPage
   };
@@ -986,18 +1025,62 @@ def _format_panels_sentence(panels):
     return f"Reproduces {', '.join(clean[:-1])} and {clean[-1]}."
 
 
-def _is_new(iso_str):
-    if not iso_str:
+def _entry_is_new(entry):
+    if not isinstance(entry, dict):
+        return False
+    u = entry.get("usage")
+    if isinstance(u, dict) and isinstance(u.get("is_new"), bool):
+        return u["is_new"]
+    if isinstance(entry.get("is_new"), bool):
+        return entry["is_new"]
+    rel_raw = ((u or {}).get("first_released") if isinstance(u, dict) else None) or entry.get("published_at")
+    if not rel_raw:
         return False
     try:
-        dt = datetime.datetime.fromisoformat(str(iso_str).replace("Z", "+00:00"))
-        now_dt = datetime.datetime.now(datetime.timezone.utc)
-        if dt.tzinfo is None:
-            dt = dt.replace(tzinfo=datetime.timezone.utc)
-        days = (now_dt - dt).total_seconds() / 86400.0
-        return -1.0 <= days <= 7.0
+        rel_date = datetime.date.fromisoformat(str(rel_raw).strip()[:10])
+        as_of_raw = (u or {}).get("as_of") if isinstance(u, dict) else None
+        ref_date = (
+            datetime.date.fromisoformat(str(as_of_raw).strip()[:10])
+            if as_of_raw
+            else datetime.datetime.now(datetime.timezone.utc).date()
+        )
+        delta = (ref_date - rel_date).days
+        return 0 <= delta <= 7
     except ValueError:
         return False
+
+
+def _entry_public_usage(entry):
+    u = entry.get("usage") if isinstance(entry, dict) and isinstance(entry.get("usage"), dict) else {}
+    people = int(u.get("people_views", u.get("human_views", 0)) or 0)
+    agents = int(u.get("agent_views", 0) or 0)
+    bd_raw = u.get("downloads_breakdown") if isinstance(u.get("downloads_breakdown"), dict) else {}
+    rp_get = int(bd_raw.get("rp_get", 0) or 0)
+    zenodo = int(bd_raw.get("zenodo", 0) or 0)
+    hf = int(bd_raw.get("huggingface", 0) or 0)
+    gh = int(bd_raw.get("github", 0) or 0)
+    downloads = int(u["downloads"] or 0) if ("downloads" in u and u.get("downloads") is not None) else (rp_get + zenodo + hf + gh)
+    return {
+        "people_views": people,
+        "agent_views": agents,
+        "downloads": downloads,
+        "downloads_breakdown": {
+            "rp_get": rp_get,
+            "zenodo": zenodo,
+            "huggingface": hf,
+            "github": gh,
+        },
+    }
+
+
+def _downloads_hover_text(u):
+    bd = u.get("downloads_breakdown") or {}
+    return (
+        f"Downloads: {int(bd.get('rp_get', 0)):,} via rp get, "
+        f"{int(bd.get('zenodo', 0)):,} on Zenodo, "
+        f"{int(bd.get('huggingface', 0)):,} on Hugging Face, "
+        f"{int(bd.get('github', 0)):,} on GitHub releases"
+    )
 
 
 def _citation_html(entry):
@@ -1026,18 +1109,18 @@ def _tags_html(tags):
 
 
 def _available_row_html(entry, href_prefix="./", about_prefix="../about/"):
-    new_flag = '<span class="flag-new">New</span>' if _is_new(entry.get("published_at")) else ""
+    new_flag = '<span class="flag-new">New</span>' if _entry_is_new(entry) else ""
     summary_html = f'<p class="paper-summary">{_esc(entry["summary"])}</p>' if entry.get("summary") else ""
     panels_txt = _format_panels_sentence(entry.get("panels"))
     panels_html = f'<div class="paper-panels">{_esc(panels_txt)}</div>' if panels_txt else ""
-    usage_html = ""
-    if isinstance(entry.get("usage"), dict):
-        u = entry["usage"]
-        usage_html = (
-            f'<div class="paper-usage">{int(u.get("human_views", 0)):,} views by people, '
-            f'{int(u.get("agent_views", 0)):,} by AI agents, {int(u.get("downloads", 0)):,} downloads · '
-            f'<a href="{_esc(about_prefix)}#how-we-count">How we count</a></div>'
-        )
+    u = _entry_public_usage(entry)
+    hover_txt = _downloads_hover_text(u)
+    usage_html = (
+        f'<div class="paper-usage"><span class="usage-counts" title="{_esc(hover_txt)}">'
+        f'{u["people_views"]:,} views by people, '
+        f'{u["agent_views"]:,} by AI agents, {u["downloads"]:,} downloads</span> · '
+        f'<a href="{_esc(about_prefix)}#how-we-count">How we count</a></div>'
+    )
     return (
         f'<article class="paper-row" data-doi="{_esc(entry["doi"])}" data-status="available">'
         f'<div class="paper-title-line"><a class="paper-title" href="{_esc(href_prefix)}{_esc(entry["slug"])}/">{_esc(entry["title"])}</a>{new_flag}</div>'
@@ -1153,7 +1236,7 @@ def papers_body_html(search_index, repo="runpapers/runpapers"):
         f'placeholder="Search by title, DOI, PMID, gene, cell type or species" aria-label="Search papers">'
         f'<label class="papers-sort-wrap" for="papers-sort">Sort '
         f'<select id="papers-sort" class="papers-sort" name="sort">'
-        f'<option value="most_used">Most used</option>'
+        f'<option value="most_used" selected>Most used</option>'
         f'<option value="newest">Newest</option>'
         f'<option value="title">Title</option>'
         f'</select></label>'
@@ -1190,15 +1273,18 @@ def papers_md(search_index, base, install="uvx runpapers", repo="runpapers/runpa
     ]
     if avail:
         for e in avail:
+            new_txt = " · New" if _entry_is_new(e) else ""
             pmid_txt = f" · PMID {e['pmid']}" if e.get("pmid") else ""
             tag_list = [lbl for g in vocab.GROUPS for lbl in (e.get("tags") or {}).get(g, [])]
             tag_txt = f" · Tags: {', '.join(tag_list)}" if tag_list else ""
             panels_txt = _format_panels_sentence(e.get("panels"))
             p_part = f" {panels_txt}" if panels_txt else ""
+            u = _entry_public_usage(e)
+            usage_txt = f" · {u['people_views']:,} views by people, {u['agent_views']:,} by AI agents, {u['downloads']:,} downloads"
             lines.append(
-                f"- **[{e['title']}]({base}/papers/{e['slug']}/index.md)** — "
+                f"- **[{e['title']}]({base}/papers/{e['slug']}/index.md)**{new_txt} — "
                 f"{e.get('first_author', '')} et al., *{e.get('journal', '')}* {e.get('year', '')} · "
-                f"DOI {e['doi']}{pmid_txt}.{p_part}{tag_txt}"
+                f"DOI {e['doi']}{pmid_txt}.{p_part}{tag_txt}{usage_txt}"
             )
     else:
         lines.append("- No packs available yet.")

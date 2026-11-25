@@ -1,16 +1,18 @@
 """The static website, generated from the registry. Every page has a machine twin (`index.md`), plus `llms.txt`,
 `index.json`, `robots.txt`, `sitemap.xml`, and a per-paper `AGENT.md` that a user's agent follows. No server code:
 any static host works."""
+import datetime
 import html
 import http.server
 import json
+import os
 import re
 import shutil
 import urllib.parse
 from functools import partial
 from pathlib import Path
 
-from . import DEFAULT_BASE, __version__, ids, papers_page, search, vocab
+from . import DEFAULT_BASE, __version__, ids, papers_page, search, stats, vocab
 from .recipes import check_tolerance, format_expected
 from .registry import read_json, sha256_file
 from .requests_log import issue_url as requests_issue_url
@@ -814,6 +816,81 @@ def paper_jsonld(card, base):
     return ds
 
 
+def _today_utc():
+    return datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+
+
+def _card_is_new(card):
+    if not isinstance(card, dict):
+        return False
+    u = card.get("usage")
+    if isinstance(u, dict) and isinstance(u.get("is_new"), bool):
+        return u["is_new"]
+    if isinstance(card.get("is_new"), bool):
+        return card["is_new"]
+    rel_raw = ((u or {}).get("first_released") if isinstance(u, dict) else None) or card.get("published_at")
+    if not rel_raw:
+        return False
+    as_of_raw = (u or {}).get("as_of") if isinstance(u, dict) else None
+    as_of_str = str(as_of_raw)[:10] if as_of_raw else _today_utc()
+    return stats.is_new_on(str(rel_raw)[:10], as_of_str)
+
+
+def _public_usage(raw_usage=None, *, is_new=None, first_released=None, as_of=None):
+    """Build a crawler-free public usage dictionary with exact integer counts (0 included)."""
+    u = raw_usage if isinstance(raw_usage, dict) else {}
+    people = int(u.get("people_views", u.get("human_views", 0)) or 0)
+    agents = int(u.get("agent_views", 0) or 0)
+    bd_raw = u.get("downloads_breakdown") if isinstance(u.get("downloads_breakdown"), dict) else {}
+    rp_get = int(bd_raw.get("rp_get", 0) or 0)
+    zenodo = int(bd_raw.get("zenodo", 0) or 0)
+    hf = int(bd_raw.get("huggingface", 0) or 0)
+    gh = int(bd_raw.get("github", 0) or 0)
+    downloads = int(u["downloads"] or 0) if ("downloads" in u and u.get("downloads") is not None) else (rp_get + zenodo + hf + gh)
+    total_all = people + agents + downloads
+    if isinstance(u.get("used_30d"), (int, float)):
+        used_30d = int(u["used_30d"])
+    elif isinstance(u.get("total_30d"), (int, float)):
+        used_30d = int(u["total_30d"])
+    elif isinstance(u.get("score_30d"), (int, float)):
+        used_30d = int(u["score_30d"])
+    else:
+        used_30d = total_all
+    flag_new = bool(is_new) if is_new is not None else bool(u.get("is_new", False))
+    out = {
+        "people_views": people,
+        "human_views": people,
+        "agent_views": agents,
+        "downloads": downloads,
+        "downloads_breakdown": {
+            "rp_get": rp_get,
+            "zenodo": zenodo,
+            "huggingface": hf,
+            "github": gh,
+        },
+        "used_30d": used_30d,
+        "total_30d": used_30d,
+        "is_new": flag_new,
+    }
+    fr = first_released or u.get("first_released")
+    if fr:
+        out["first_released"] = str(fr)[:10]
+    ao = as_of or u.get("as_of")
+    if ao:
+        out["as_of"] = str(ao)[:10]
+    return out
+
+
+def _downloads_hover_text(u):
+    bd = (u or {}).get("downloads_breakdown") or {}
+    return (
+        f"Downloads: {int(bd.get('rp_get', 0)):,} via rp get, "
+        f"{int(bd.get('zenodo', 0)):,} on Zenodo, "
+        f"{int(bd.get('huggingface', 0)):,} on Hugging Face, "
+        f"{int(bd.get('github', 0)):,} on GitHub releases"
+    )
+
+
 def paper_md(card, base, install="uvx runpapers", results=None, repo="runpapers/runpapers"):
     doi = card["doi"]
     src_arg = f" --source {base}" if base != DEFAULT_BASE else ""
@@ -829,10 +906,12 @@ def paper_md(card, base, install="uvx runpapers", results=None, repo="runpapers/
     )
     n_panels = len(card.get("recipes") or [])
     panel_word = "1 published figure panel" if n_panels == 1 else f"{n_panels} published figure panels"
+    u = _public_usage(card.get("usage"), is_new=_card_is_new(card))
+    new_prefix = "New · " if u["is_new"] else ""
     lines = [
         f"# {card['title']}", "",
         f"{meta_prefix}DOI {doi}" + (f" · PMID {card['pmid']}" if card.get("pmid") else ""), "",
-        f"Pack v{card['version']}"
+        f"{new_prefix}Pack v{card['version']}"
         + (f" · archived: https://doi.org/{card['release']['doi']}" if (card.get("release") or {}).get("doi") else ""), "",
         "## What you can do with this pack", "",
         card.get("summary") or ONE_SENTENCE, "",
@@ -870,13 +949,14 @@ def paper_md(card, base, install="uvx runpapers", results=None, repo="runpapers/
                  for g in vocab.GROUPS if (card.get("tags") or {}).get(g)]
     if tag_lines:
         lines += ["", "## Tags", "", *tag_lines]
-    if isinstance(card.get("usage"), dict):
-        u = card["usage"]
-        lines += [
-            "", "## Usage", "",
-            f"{int(u.get('human_views', 0)):,} views by people, {int(u.get('agent_views', 0)):,} by AI agents, "
-            f"{int(u.get('downloads', 0)):,} downloads ({base}/about/index.md#how-we-count).",
-        ]
+    bd = u["downloads_breakdown"]
+    lines += [
+        "", "## Usage", "",
+        f"{u['people_views']:,} views by people, {u['agent_views']:,} by AI agents, "
+        f"{u['downloads']:,} downloads "
+        f"(rp get: {bd['rp_get']:,}, Zenodo: {bd['zenodo']:,}, Hugging Face: {bd['huggingface']:,}, GitHub releases: {bd['github']:,}; "
+        f"{base}/about/index.md#how-we-count).",
+    ]
     lines += [
         "", "## Cite", "",
         f"1. Paper: {meta_prefix}https://doi.org/{doi}" + (f" (PMID {card['pmid']})" if card.get("pmid") else ""),
@@ -1064,19 +1144,19 @@ def paper_html(card, base, install, figs, results=None, repo="runpapers/runpaper
     cite_paper_prefix = ", ".join(x for x in (e(authors_plain) if authors_plain else "", e(jn_yr) if jn_yr else "") if x)
     cite_paper_line = (f"{cite_paper_prefix}. " if cite_paper_prefix else "") + f'"{e(card["title"])}." {ids_line}'
 
-    # 9. Tags & usage counts (usage hidden when stats.json is absent)
+    # 9. Tags & usage counts (exact counts shown from day one, including 0)
     grouped_tags = _grouped_tags_html(card.get("tags"))
-    usage_section = ""
-    if isinstance(card.get("usage"), dict):
-        u = card["usage"]
-        usage_section = (
-            f'<p class="small mut">{int(u.get("human_views", 0)):,} views by people, '
-            f'{int(u.get("agent_views", 0)):,} by AI agents, {int(u.get("downloads", 0)):,} downloads · '
-            f'<a href="{up}about/#how-we-count">How we count</a></p>'
-        )
+    u = _public_usage(card.get("usage"), is_new=_card_is_new(card))
+    hover_txt = _downloads_hover_text(u)
+    usage_section = (
+        f'<p class="small mut"><span class="usage-counts" title="{e(hover_txt)}">'
+        f'{u["people_views"]:,} views by people, '
+        f'{u["agent_views"]:,} by AI agents, {u["downloads"]:,} downloads</span> · '
+        f'<a href="{up}about/#how-we-count">How we count</a></p>'
+    )
     tags_and_counts = (
         f'<h2>Tags</h2>{grouped_tags}{usage_section}'
-        if (grouped_tags or usage_section) else ""
+        if grouped_tags else f'<h2>Usage</h2>{usage_section}'
     )
 
     # 10. Report a problem pre-filled with the DOI
@@ -1150,12 +1230,14 @@ def _pack_cite_html(card, base):
 
 def _release_html(card):
     r = card.get("release")
+    new_html = '<span class="flag-new">New</span>' if _card_is_new(card) else ""
     if not r:
-        return ""
+        return f'<p class="small">{new_html}</p>' if new_html else ""
     links = [f'archived on Zenodo: <a href="https://doi.org/{e(r["doi"])}" rel="noopener">doi:{e(r["doi"])}</a>' if r.get("doi") else "",
              f'<a href="{e(r["huggingface"])}" rel="noopener">Hugging Face dataset</a>' if r.get("huggingface") else "",
              f'<a href="{e(r["github"])}" rel="noopener">GitHub release</a>' if r.get("github") else ""]
-    return f'<p class="small">Released v{e(r["version"])}: {" · ".join(x for x in links if x)}</p>'
+    prefix = f"{new_html} " if new_html else ""
+    return f'<p class="small">{prefix}Released v{e(r["version"])}: {" · ".join(x for x in links if x)}</p>'
 
 
 def robots_txt(base):
@@ -1269,9 +1351,15 @@ def index_md(cards, base, install, repo="runpapers/runpapers"):
     ]
     if cards:
         for c in sorted(cards, key=_home_sort_key, reverse=True):
-            lines.append(f"- [{c['title']}]({base}/{ids.page_path(c['doi'])}/index.md) — "
-                         f"{c.get('first_author', '')} et al., {c.get('journal', '')} {c.get('year', '')} · "
-                         f"DOI {c['doi']}" + (f" · PMID {c['pmid']}" if c.get("pmid") else ""))
+            u = _public_usage(c.get("usage"), is_new=_card_is_new(c))
+            new_txt = " · New" if u["is_new"] else ""
+            pmid_txt = f" · PMID {c['pmid']}" if c.get("pmid") else ""
+            usage_txt = f" · {u['people_views']:,} views by people, {u['agent_views']:,} by AI agents, {u['downloads']:,} downloads"
+            lines.append(
+                f"- [{c['title']}]({base}/{ids.page_path(c['doi'])}/index.md){new_txt} — "
+                f"{c.get('first_author', '')} et al., {c.get('journal', '')} {c.get('year', '')} · "
+                f"DOI {c['doi']}{pmid_txt}{usage_txt}"
+            )
     else:
         lines.append("- No packs available yet.")
     lines += [
@@ -1309,7 +1397,14 @@ and non-profit; we never see your questions and never run a model for you.</p>
 <p>RunPapers never re-hosts scientific data and never redistributes copyrighted figure images unless the paper's license permits it. Each pack points to the original public archive (such as the Allen Brain Cell Atlas, NCBI Gene Expression Omnibus, CELLxGENE, NeMO, Zenodo or Figshare) with exact byte sizes and checksums.</p>
 <p>Every dataset keeps its original repository's terms of use rather than being assumed to be unrestricted. For example, datasets from the <b>Allen Brain Cell Atlas</b> are governed by the <a href="https://alleninstitute.org/terms-of-use/" rel="noopener">Allen Institute Terms of Use</a> (noncommercial research use, citing both the paper and the Atlas). Controlled-access human datasets are never downloaded automatically; packs explain how to apply for access instead.</p>
 <h2 id="how-we-count">How we count</h2>
-<p>Views by people are counted with a cookie-free counter that stores no personal data. Views by AI agents are fetches of a paper's agent instructions, which every copied prompt makes; search-engine and AI-training crawlers are not counted. Downloads are pack downloads plus the archive's downloads on Zenodo and Hugging Face. Numbers are updated every night.</p>
+<p>Every available paper shows its real usage numbers from day one, including zero (<code>0 views by people, 0 by AI agents, 0 downloads</code>), updated nightly without cookies or personal data storage:</p>
+<ul>
+<li><b>Paper statuses and history:</b> Every known paper has one of four public statuses — <b>Requested</b> (an open community request, ordered by votes), <b>In progress</b> (while we build and check the pack against the published figures; internal build steps are never shown), <b>Available</b> (checked and archived, with a <b>New</b> label for 7 days after its first release), or <b>Not possible</b> (with the reason, such as closed data or restrictive terms). Every status change is appended permanently to an open history log on the repository's <code>stats</code> branch.</li>
+<li><b>Views by people:</b> Browser page views of HTML pages, counted at most once per visitor per page per hour using a daily-salted hash of address and browser that changes every day and is never stored. No cookies are set and no IP addresses or personal identifiers are kept anywhere.</li>
+<li><b>Views by AI agents:</b> Fetches of a paper's <code>AGENT.md</code> setup instructions (which every copied prompt makes) or its plain-text <code>.md</code> twin by user-triggered AI agents and command-line clients, counted at most once per client per hour. Automated search-engine and AI-training crawlers are recorded separately for internal diagnostics and are never shown in public counts.</li>
+<li><b>Downloads:</b> Completed pack fetches via <code>rp get</code> (<code>{e(install)} get</code>) plus unique downloads on Zenodo, dataset downloads on Hugging Face, and release archive downloads on GitHub, shown as one total with the four-source breakdown on hover.</li>
+<li><b>Self-tests and spike checks:</b> Automated end-to-end health checks (<code>st-*</code> self-test requests) and internal verification runs are never counted. Any day where a paper's traffic exceeds 10 times its usual daily baseline is held out of public totals for maintainer review.</li>
+</ul>
 <h2 id="cite">Open source and citing</h2>
 <p>All code and packs live openly on <a href="https://github.com/{e(repo)}" rel="noopener">GitHub</a>, with permanent pack releases archived on <a href="https://zenodo.org/communities/runpapers" rel="noopener">Zenodo</a> and <a href="https://huggingface.co/RunPapers" rel="noopener">Hugging Face</a>. Ask for a paper on <a href="../requests/">Requests</a> or read the <a href="../guide/">Guide</a> to get started. When publishing work made with a pack, cite the original paper first, the data repository as its terms require, and the pack's archive DOI.</p>"""
 
@@ -1334,9 +1429,25 @@ def about_md(install, repo="runpapers/runpapers"):
         "Allen Institute Terms of Use: noncommercial research use with citation required, https://alleninstitute.org/terms-of-use/). "
         "Controlled-access datasets are never downloaded automatically.", "",
         "## How we count", "",
-        "Views by people are counted with a cookie-free counter that stores no personal data. Views by AI agents are fetches of a "
-        "paper's agent instructions, which every copied prompt makes; search-engine and AI-training crawlers are not counted. "
-        "Downloads are pack downloads plus the archive's downloads on Zenodo and Hugging Face. Numbers are updated every night.", "",
+        "Every available paper shows its real usage numbers from day one, including zero (`0 views by people, 0 by AI agents, "
+        "0 downloads`), updated nightly without cookies or personal data storage:", "",
+        "- **Paper statuses and history:** Every known paper has one of four public statuses — **Requested** (an open community "
+        "request, ordered by votes), **In progress** (while we build and check the pack against the published figures; internal "
+        "build steps are never shown), **Available** (checked and archived, with a **New** label for 7 days after its first "
+        "release), or **Not possible** (with the reason, such as closed data or restrictive terms). Every status change is "
+        "appended permanently to an open history log on the repository's `stats` branch.",
+        "- **Views by people:** Browser page views of HTML pages, counted at most once per visitor per page per hour using a "
+        "daily-salted hash of address and browser that changes every day and is never stored. No cookies are set and no IP "
+        "addresses or personal identifiers are kept anywhere.",
+        "- **Views by AI agents:** Fetches of a paper's `AGENT.md` setup instructions (which every copied prompt makes) or its "
+        "plain-text `.md` twin by user-triggered AI agents and command-line clients, counted at most once per client per hour. "
+        "Automated search-engine and AI-training crawlers are recorded separately for internal diagnostics and are never shown in "
+        "public counts.",
+        f"- **Downloads:** Completed pack fetches via `rp get` (`{install} get`) plus unique downloads on Zenodo, dataset "
+        "downloads on Hugging Face, and release archive downloads on GitHub, shown as one total with the four-source breakdown on hover.",
+        "- **Self-tests and spike checks:** Automated end-to-end health checks (`st-*` self-test requests) and internal "
+        "verification runs are never counted. Any day where a paper's traffic exceeds 10 times its usual daily baseline is held "
+        "out of public totals for maintainer review.", "",
         "## Open source and citing", "",
         f"Code and packs: https://github.com/{repo} · Zenodo: https://zenodo.org/communities/runpapers · Hugging Face: https://huggingface.co/RunPapers. "
         f"Request or vote for a paper on the Requests page or with `{install} request <DOI or PMID>`. "
@@ -1472,7 +1583,7 @@ def _public_request_rows(raw_reqs, avail_dois, in_progress_dois, planned_map):
     return out
 
 
-def build(reg, out=None, base_url=None, install_cmd=None, l1_dir=None, include_unreleased=False):
+def build(reg, out=None, base_url=None, install_cmd=None, l1_dir=None, include_unreleased=False, stats_path=None, as_of=None):
     cfg = reg.config.get("site", {})
     base = (base_url or cfg.get("base_url") or DEFAULT_BASE).rstrip("/")
     install = install_cmd or cfg.get("install_cmd") or "uvx runpapers"
@@ -1483,6 +1594,15 @@ def build(reg, out=None, base_url=None, install_cmd=None, l1_dir=None, include_u
     raw_reqs = requests_summary(reg)
     req_votes = {r["doi"]: r["votes"] for r in raw_reqs}
     req_issues = {r["doi"]: r.get("issue") for r in raw_reqs if r.get("issue")}
+    if stats_path is not None:
+        sp = Path(stats_path)
+    else:
+        env_sp = os.environ.get("RUNPAPERS_STATS", "").strip()
+        sp = Path(env_sp) if env_sp else (reg.root / "build" / "stats.json")
+    stats_data = read_json(sp) if sp.is_file() else None
+    stats_papers = (stats_data.get("papers") or {}) if isinstance(stats_data, dict) else {}
+    use_as_of = str(as_of)[:10] if as_of else _today_utc()
+
     out = Path(out or reg.root / "build" / "site")
     if out.exists():
         shutil.rmtree(out)
@@ -1503,6 +1623,16 @@ def build(reg, out=None, base_url=None, install_cmd=None, l1_dir=None, include_u
             unreleased_packs[pk.doi] = pk
             continue
         st = status(pk)
+        pub_at = _published_at(pk)
+        raw_u = stats_papers.get(pk.doi) if isinstance(stats_papers, dict) else None
+        first_rel = (
+            (raw_u.get("first_released") if isinstance(raw_u, dict) else None)
+            or stats.first_released_date(pk.doi, pk, ())
+            or (str(pub_at)[:10] if pub_at else None)
+        )
+        pack_is_new = stats.is_new_on(first_rel, use_as_of) if first_rel else False
+        card_usage = _public_usage(raw_u, is_new=pack_is_new, first_released=first_rel, as_of=use_as_of)
+        pack_votes = max(req_votes.get(pk.doi, 0), int((raw_u or {}).get("votes") or 0) if isinstance(raw_u, dict) else 0)
         card = {
             **pk.card(),
             "authors": pk.paper.get("authors"),
@@ -1510,10 +1640,11 @@ def build(reg, out=None, base_url=None, install_cmd=None, l1_dir=None, include_u
             "pack_license": pk.meta.get("pack", {}).get("license", "CC-BY-4.0"),
             "unsupported_questions": _extract_unsupported_questions(pk),
             "status": "available",
-            "votes": req_votes.get(pk.doi, 0),
+            "votes": pack_votes,
             "issue_url": req_issues.get(pk.doi),
-            "published_at": _published_at(pk),
-            "usage": None,
+            "published_at": pub_at,
+            "is_new": pack_is_new,
+            "usage": card_usage,
             "data": pk.data,
             "release": rel,
             "resources": resources(pk, l1_dir),
@@ -1716,6 +1847,8 @@ def build(reg, out=None, base_url=None, install_cmd=None, l1_dir=None, include_u
                 "resources", "questions", "status", "votes", "published_at",
             )}
             | {
+                "is_new": bool(c.get("is_new")),
+                "usage": c.get("usage"),
                 "data_terms": _data_terms(c),
                 "release": c.get("release"),
                 "url": f"{base}/{ids.page_path(c['doi'])}/",

@@ -502,3 +502,56 @@ print(json.dumps([m["doi"] for m in res["structuredContent"]["matches"]]))
     assert.deepEqual(jsDois, JSON.parse(mcpOut), JSON.stringify(c.mcp));
   }
 });
+
+test("exact zero counts, download hover breakdown, 7-day New window, and 0-usage tie-breaking work in search.js", () => {
+  // Server-rendered /papers/index.html defaults sort to Most used and shows exact zero counts + hover breakdown.
+  assert.ok(papersHtmlRaw.includes('<option value="most_used" selected>Most used</option>'));
+  assert.ok(papersHtmlRaw.includes("0 views by people, 0 by AI agents, 0 downloads"));
+  assert.ok(papersHtmlRaw.includes('title="Downloads: 0 via rp get, 0 on Zenodo, 0 on Hugging Face, 0 on GitHub releases"'));
+
+  // 7-day New label: days 0 and 7 are true, day 8 is false, and boolean usage.is_new overrides wall clock.
+  assert.equal(SearchUI.isEntryNew({ published_at: "2026-11-25T12:00:00Z" }, Date.UTC(2026, 10, 25, 18, 0, 0)), true);
+  assert.equal(SearchUI.isEntryNew({ published_at: "2026-11-25T12:00:00Z" }, Date.UTC(2026, 11, 2, 23, 59, 0)), true);
+  assert.equal(SearchUI.isEntryNew({ published_at: "2026-11-25T12:00:00Z" }, Date.UTC(2026, 11, 3, 0, 1, 0)), false);
+  assert.equal(SearchUI.isEntryNew({ published_at: "2026-11-25T12:00:00Z", usage: { is_new: false } }, Date.UTC(2026, 10, 25)), false);
+
+  assert.equal(
+    SearchUI.downloadsHoverTitle({ downloads_breakdown: { rp_get: 7, zenodo: 12, huggingface: 5, github: 3 } }),
+    "Downloads: 7 via rp get, 12 on Zenodo, 5 on Hugging Face, 3 on GitHub releases",
+  );
+
+  // Client DOM rendering shows exact zeros and hover tooltip even when usage is null.
+  const zeroData = {
+    vocab: searchData.vocab,
+    entries: [
+      {
+        ...searchData.entries[0],
+        doi: "10.9999/older.zero",
+        slug: "10-9999-older-zero",
+        title: "Older zero-count pack",
+        status: "available",
+        published_at: "2026-11-10T00:00:00Z",
+        usage: null,
+      },
+      {
+        ...searchData.entries[0],
+        doi: "10.9999/newer.zero",
+        slug: "10-9999-newer-zero",
+        title: "Newer zero-count pack",
+        status: "available",
+        published_at: "2026-11-25T00:00:00Z",
+        usage: { people_views: 0, human_views: 0, agent_views: 0, downloads: 0, used_30d: 0, total_30d: 0, is_new: true },
+      },
+    ],
+  };
+  const { doc, results, summaryEl, clearBtn } = createMiniDom();
+  const vocIdx = SearchUI.buildVocabIndex(zeroData.vocab);
+  const res = SearchUI.renderResults(doc, results, summaryEl, clearBtn, zeroData, { query: "", sort: "most_used" }, vocIdx, "runpapers/runpapers");
+  assert.equal(res.entries[0].doi, "10.9999/newer.zero");
+  const spans = results.walk().filter((n) => n.className === "usage-counts");
+  assert.equal(spans.length, 2);
+  for (const sp of spans) {
+    assert.equal(sp.textContent, "0 views by people, 0 by AI agents, 0 downloads");
+    assert.equal(sp.getAttribute("title"), "Downloads: 0 via rp get, 0 on Zenodo, 0 on Hugging Face, 0 on GitHub releases");
+  }
+});

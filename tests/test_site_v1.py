@@ -8,11 +8,13 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import textwrap
 import threading
 import unittest
+from unittest import mock
 import urllib.parse
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -20,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from runpapers import catalog, cli, ids, mcp_server, ops, release, requests_log, site, usertest, verify  # noqa: E402
+from runpapers import catalog, cli, ids, mcp_server, ops, release, requests_log, site, stats, usertest, verify  # noqa: E402
 from runpapers.registry import Registry, write_json  # noqa: E402
 
 CSV = b"donor,group,n\nd1,A,10\nd1,B,30\nd2,A,20\nd2,B,20\n"
@@ -56,7 +58,11 @@ class SiteV1Tests(unittest.TestCase):
     DOI_PLANNED = "10.9999/planned.only.2026"
 
     def setUp(self):
-        self._saved = {k: os.environ.get(k) for k in ("RUNPAPERS_HOME", "RUNPAPERS_CACHE", "RUNPAPERS_NO_CAP", "RUNPAPERS_BASE")}
+        self._saved = {
+            k: os.environ.get(k)
+            for k in ("RUNPAPERS_HOME", "RUNPAPERS_CACHE", "RUNPAPERS_NO_CAP", "RUNPAPERS_BASE", "RUNPAPERS_STATS")
+        }
+        os.environ.pop("RUNPAPERS_STATS", None)
         self.tmp = Path(tempfile.mkdtemp(prefix="rp-site-v1-"))
         self.root = self.tmp / "reg"
         (self.root / "papers").mkdir(parents=True)
@@ -660,7 +666,8 @@ class SiteV1Tests(unittest.TestCase):
             "Tags",
         ):
             self.assertIn(heading, phtml, heading)
-        self.assertNotIn("views by people", phtml)
+        self.assertIn("0 views by people, 0 by AI agents, 0 downloads", phtml)
+        self.assertIn("Downloads: 0 via rp get, 0 on Zenodo, 0 on Hugging Face, 0 on GitHub releases", phtml)
         self.assertIn("template=pack-problem.yml", phtml)
         self.assertIn(urllib.parse.quote(self.DOI_RELEASED, safe=""), phtml)
         self.assertIn("Ask the user once, then work without further questions.", agent_md_txt)
@@ -767,6 +774,432 @@ class SiteV1Tests(unittest.TestCase):
         self.assertNotIn(f"https://runpapers.com/papers/{unrel_slug}/", locs)
         lastmods = [el.text for el in root.findall("sm:url/sm:lastmod", ns)]
         self.assertEqual(lastmods, ["2026-11-25"])
+
+    # AC 6: A paper with no visits shows exact zeros ("0 views by people, 0 by AI agents, 0 downloads")
+    # both when stats.json is absent and when rp stats pull writes zero counts, with hover breakdown.
+    def test_zero_visits_shows_exact_zeros(self):
+        rel_slug = ids.doi_slug(self.DOI_RELEASED)
+        want_line = "0 views by people, 0 by AI agents, 0 downloads"
+        want_hover = "Downloads: 0 via rp get, 0 on Zenodo, 0 on Hugging Face, 0 on GitHub releases"
+
+        # 1. Without stats.json on disk
+        sdir_no_stats, _ = site.build(self.reg, out=self.tmp / "site-zero-nostats", base_url="https://runpapers.com")
+        for rel_file in (
+            Path("index.html"),
+            Path("papers/index.html"),
+            Path("papers") / rel_slug / "index.html",
+        ):
+            txt = (sdir_no_stats / rel_file).read_text()
+            self.assertIn(want_line, txt, rel_file)
+            self.assertIn(f'title="{want_hover}"', txt, rel_file)
+        for md_file in (Path("index.md"), Path("papers/index.md"), Path("papers") / rel_slug / "index.md"):
+            self.assertIn(want_line, (sdir_no_stats / md_file).read_text(), md_file)
+
+        # 2. With stats.json produced by stats.pull when all counts are 0
+        stats.pull(
+            self.reg,
+            date_str="2026-11-25",
+            stats_dir=self.tmp / "stats-zero",
+            out_path=self.root / "build" / "stats.json",
+            env={"CLOUDFLARE_API_TOKEN": "", "CLOUDFLARE_ACCOUNT_ID": ""},
+            http_fn=lambda url, **kw: (200, "[]" if "releases" in url else "{}"),
+        )
+        sdir_with_stats, _ = site.build(self.reg, out=self.tmp / "site-zero-withstats", base_url="https://runpapers.com")
+        phtml = (sdir_with_stats / "papers" / rel_slug / "index.html").read_text()
+        self.assertIn(want_line, phtml)
+        self.assertIn(f'title="{want_hover}"', phtml)
+
+        idx = json.loads((sdir_with_stats / "index.json").read_text())
+        u_idx = idx["papers"][0]["usage"]
+        self.assertEqual(u_idx["people_views"], 0)
+        self.assertEqual(u_idx["human_views"], 0)
+        self.assertEqual(u_idx["agent_views"], 0)
+        self.assertEqual(u_idx["downloads"], 0)
+        self.assertEqual(u_idx["downloads_breakdown"], {"rp_get": 0, "zenodo": 0, "huggingface": 0, "github": 0})
+
+        sjson = json.loads((sdir_with_stats / "papers" / "search.json").read_text())
+        u_srch = sjson["entries"][0]["usage"]
+        self.assertEqual(u_srch["people_views"], 0)
+        self.assertEqual(u_srch["agent_views"], 0)
+        self.assertEqual(u_srch["downloads"], 0)
+
+    # AC 5: "New" shows on days 0..7 after first release and is hidden on day 8+ across HTML, Markdown, and JSON.
+    def test_new_flag_7_days_and_not_day_8_in_rendered_site(self):
+        rel_slug = ids.doi_slug(self.DOI_RELEASED)
+        # DOI_RELEASED was first published on 2026-11-25.
+        for day_label, as_of_date in (("day0", "2026-11-25"), ("day7", "2026-12-02")):
+            sdir, _ = site.build(
+                self.reg,
+                out=self.tmp / f"site-new-{day_label}",
+                base_url="https://runpapers.com",
+                as_of=as_of_date,
+            )
+            for rel_path in (
+                Path("index.html"),
+                Path("papers/index.html"),
+                Path("papers") / rel_slug / "index.html",
+            ):
+                self.assertIn('<span class="flag-new">New</span>', (sdir / rel_path).read_text(), f"{day_label}:{rel_path}")
+            self.assertIn("New · Pack v0.1.0", (sdir / "papers" / rel_slug / "index.md").read_text())
+            self.assertIn("· New —", (sdir / "papers" / "index.md").read_text())
+            self.assertIn("· New —", (sdir / "index.md").read_text())
+            idx = json.loads((sdir / "index.json").read_text())
+            self.assertTrue(idx["papers"][0]["is_new"])
+            self.assertTrue(idx["papers"][0]["usage"]["is_new"])
+            sjson = json.loads((sdir / "papers" / "search.json").read_text())
+            self.assertTrue(sjson["entries"][0]["usage"]["is_new"])
+
+        for day_label, as_of_date in (("day8", "2026-12-03"), ("day30", "2026-12-25")):
+            sdir, _ = site.build(
+                self.reg,
+                out=self.tmp / f"site-old-{day_label}",
+                base_url="https://runpapers.com",
+                as_of=as_of_date,
+            )
+            for rel_path in (
+                Path("index.html"),
+                Path("papers/index.html"),
+                Path("papers") / rel_slug / "index.html",
+            ):
+                self.assertNotIn('<span class="flag-new">New</span>', (sdir / rel_path).read_text(), f"{day_label}:{rel_path}")
+            self.assertNotIn("New · Pack v", (sdir / "papers" / rel_slug / "index.md").read_text())
+            self.assertNotIn("· New —", (sdir / "papers" / "index.md").read_text())
+            self.assertNotIn("· New —", (sdir / "index.md").read_text())
+            idx = json.loads((sdir / "index.json").read_text())
+            self.assertFalse(idx["papers"][0]["is_new"])
+            self.assertFalse(idx["papers"][0]["usage"]["is_new"])
+            sjson = json.loads((sdir / "papers" / "search.json").read_text())
+            self.assertFalse(sjson["entries"][0]["usage"]["is_new"])
+
+        # Stale stats.json on disk must NOT override today's UTC date when as_of is omitted.
+        stale_stats = self.tmp / "stale-stats.json"
+        write_json(stale_stats, {
+            "as_of": "2026-11-24",
+            "papers": {
+                self.DOI_RELEASED: {
+                    "status": "Available",
+                    "first_released": "2026-11-25",
+                    "is_new": False,
+                    "people_views": 3,
+                    "human_views": 3,
+                    "agent_views": 1,
+                    "downloads": 0,
+                    "downloads_breakdown": {"rp_get": 0, "zenodo": 0, "huggingface": 0, "github": 0},
+                    "used_30d": 4,
+                }
+            },
+            "held_spikes": [],
+        })
+        with mock.patch("runpapers.site._today_utc", return_value="2026-11-25"):
+            sdir_today, _ = site.build(self.reg, out=self.tmp / "site-stale-today", base_url="https://runpapers.com", stats_path=stale_stats)
+        self.assertIn('<span class="flag-new">New</span>', (sdir_today / "papers" / rel_slug / "index.html").read_text())
+
+        stale_stats_new = self.tmp / "stale-stats-new.json"
+        write_json(stale_stats_new, {
+            "as_of": "2026-11-26",
+            "papers": {
+                self.DOI_RELEASED: {
+                    "status": "Available",
+                    "first_released": "2026-11-25",
+                    "is_new": True,
+                    "people_views": 3,
+                    "human_views": 3,
+                    "agent_views": 1,
+                    "downloads": 0,
+                    "downloads_breakdown": {"rp_get": 0, "zenodo": 0, "huggingface": 0, "github": 0},
+                    "used_30d": 4,
+                }
+            },
+            "held_spikes": [],
+        })
+        with mock.patch("runpapers.site._today_utc", return_value="2026-12-03"):
+            sdir_day8_auto, _ = site.build(self.reg, out=self.tmp / "site-stale-day8", base_url="https://runpapers.com", stats_path=stale_stats_new)
+        self.assertNotIn('<span class="flag-new">New</span>', (sdir_day8_auto / "papers" / rel_slug / "index.html").read_text())
+
+    # Crawler counts stay in stats/daily/YYYY-MM-DD.json only and are never exposed in HTML, Markdown,
+    # index.json, papers/search.json, or tooltips; /about/#how-we-count documents every counting rule.
+    def test_crawlers_never_shown_in_html_md_or_public_json(self):
+        rel_slug = ids.doi_slug(self.DOI_RELEASED)
+
+        def fake_http(url, method="GET", headers=None, body=None):
+            if "analytics_engine/sql" in url:
+                return 200, json.dumps({
+                    "data": [
+                        {"kind": "person", "type": "html", "paper": rel_slug, "action": "view", "n": 42},
+                        {"kind": "agent", "type": "agent", "paper": rel_slug, "action": "view", "n": 15},
+                        {"kind": "script", "type": "md", "paper": rel_slug, "action": "view", "n": 4},
+                        {"kind": "agent", "type": "pack", "paper": rel_slug, "action": "get", "n": 7},
+                        {"kind": "crawler", "type": "html", "paper": rel_slug, "action": "view", "n": 457},
+                        {"kind": "person", "type": "html", "paper": rel_slug, "action": "st-abc123", "n": 99},
+                    ]
+                })
+            if "zenodo.org/api/records/" in url:
+                return 200, json.dumps({"stats": {"unique_downloads": 12}})
+            if "huggingface.co/api/datasets/" in url:
+                return 200, json.dumps({"downloadsAllTime": 5})
+            if "api.github.com/repos/" in url:
+                return 200, json.dumps([
+                    {"tag_name": f"pack/{rel_slug}/v0.1.0", "draft": False, "assets": [{"name": "pack.zip", "download_count": 3}]}
+                ])
+            return 404, "{}"
+
+        sdir_stats = self.tmp / "stats-branch"
+        stats_out = self.root / "build" / "stats.json"
+        stats.pull(
+            self.reg,
+            date_str="2026-11-26",
+            stats_dir=sdir_stats,
+            out_path=stats_out,
+            env={"CLOUDFLARE_API_TOKEN": "tok", "CLOUDFLARE_ACCOUNT_ID": "acc"},
+            http_fn=fake_http,
+        )
+        daily_snap = json.loads((sdir_stats / "daily" / "2026-11-26.json").read_text())
+        self.assertEqual(daily_snap["papers"][self.DOI_RELEASED]["crawlers"], 457)
+
+        # Even if someone tampered with stats.json to inject a "crawlers" key, site.build strips it completely.
+        tampered = json.loads(stats_out.read_text())
+        tampered["papers"][self.DOI_RELEASED]["crawlers"] = 88888
+        write_json(stats_out, tampered)
+
+        sdir, _ = site.build(self.reg, out=self.tmp / "site-crawlers", base_url="https://runpapers.com", stats_path=stats_out)
+        want_counts = "42 views by people, 19 by AI agents, 27 downloads"
+        want_hover = "Downloads: 7 via rp get, 12 on Zenodo, 5 on Hugging Face, 3 on GitHub releases"
+
+        phtml = (sdir / "papers" / rel_slug / "index.html").read_text()
+        pmd = (sdir / "papers" / rel_slug / "index.md").read_text()
+        papers_html = (sdir / "papers" / "index.html").read_text()
+        home_html_txt = (sdir / "index.html").read_text()
+
+        for txt in (phtml, papers_html, home_html_txt):
+            self.assertIn(want_counts, txt)
+            self.assertIn(f'title="{want_hover}"', txt)
+        self.assertIn(want_counts, pmd)
+        self.assertIn(want_counts, (sdir / "index.md").read_text())
+        self.assertIn("rp get: 7, Zenodo: 12, Hugging Face: 5, GitHub releases: 3", pmd)
+
+        # Zero crawler keys or numbers in index.json, search.json, paper pages, home, or /papers/.
+        for public_path in (
+            sdir / "index.json",
+            sdir / "papers" / "search.json",
+            sdir / "index.html",
+            sdir / "index.md",
+            sdir / "papers" / "index.html",
+            sdir / "papers" / "index.md",
+            sdir / "papers" / rel_slug / "index.html",
+            sdir / "papers" / rel_slug / "index.md",
+            sdir / "papers" / rel_slug / "AGENT.md",
+        ):
+            content = public_path.read_text()
+            self.assertIsNone(re.search(r"crawler", content, re.I), public_path)
+            self.assertNotIn("457", content, public_path)
+            self.assertNotIn("88888", content, public_path)
+
+        # Verify /about/#how-we-count explains all Spec 004 rules in both HTML and Markdown.
+        about_html_txt = (sdir / "about" / "index.html").read_text()
+        about_md_txt = (sdir / "about" / "index.md").read_text()
+        self.assertIn('<h2 id="how-we-count">How we count</h2>', about_html_txt)
+        for phrase in (
+            "0 views by people, 0 by AI agents, 0 downloads",
+            "Requested",
+            "In progress",
+            "Available",
+            "Not possible",
+            "once per visitor per page per hour",
+            "daily-salted hash",
+            "No cookies are set",
+            "AGENT.md",
+            "never shown in public counts",
+            "rp get",
+            "Zenodo",
+            "Hugging Face",
+            "GitHub",
+            "st-*",
+            "10 times",
+        ):
+            self.assertIn(phrase, about_html_txt, phrase)
+            self.assertIn(phrase, about_md_txt, phrase)
+
+    # "Most used" is the default sort on /papers/, breaking 0-count ties by newest release;
+    # .gitignore ignores stats/ and .github/workflows/site.yml pushes only to the orphan stats branch.
+    def test_most_used_default_sort_and_stats_workflow_hygiene(self):
+        doi_older = "10.9999/older.popular.2026"
+        pk_older = self._create_pack(
+            doi_older,
+            pmid="44444444",
+            title="Earlier released caudate atlas",
+            first_author="Carl Earlier",
+            publish=True,
+        )
+        # Set older published_at on doi_older (2026-11-20 vs DOI_RELEASED 2026-11-25).
+        rel_rec = json.loads((pk_older.dir / "verify" / "release.json").read_text())
+        for tgt in rel_rec["releases"][-1]["published"].values():
+            tgt["at"] = "2026-11-20T12:00:00Z"
+        write_json(pk_older.dir / "verify" / "release.json", rel_rec)
+
+        # 1. With both packs at 0 usage, "Most used" breaks ties deterministically by newest release first.
+        sdir_ties, _ = site.build(self.reg, out=self.tmp / "site-ties", base_url="https://runpapers.com", as_of="2026-11-26")
+        papers_html_ties = (sdir_ties / "papers" / "index.html").read_text()
+        self.assertIn('<option value="most_used" selected>Most used</option>', papers_html_ties)
+        sjson_ties = json.loads((sdir_ties / "papers" / "search.json").read_text())
+        avail_ties = [e["doi"] for e in sjson_ties["entries"] if e["status"] == "available"]
+        self.assertEqual(avail_ties, [self.DOI_RELEASED, doi_older])
+
+        # 2. When doi_older has higher usage, default "Most used" ranks doi_older ahead of DOI_RELEASED.
+        stats_file = self.tmp / "popular-stats.json"
+        write_json(stats_file, {
+            "as_of": "2026-11-26",
+            "papers": {
+                self.DOI_RELEASED: {
+                    "status": "Available",
+                    "first_released": "2026-11-25",
+                    "is_new": True,
+                    "people_views": 5,
+                    "human_views": 5,
+                    "agent_views": 2,
+                    "downloads": 1,
+                    "downloads_breakdown": {"rp_get": 1, "zenodo": 0, "huggingface": 0, "github": 0},
+                    "used_30d": 8,
+                },
+                doi_older: {
+                    "status": "Available",
+                    "first_released": "2026-11-20",
+                    "is_new": True,
+                    "people_views": 50,
+                    "human_views": 50,
+                    "agent_views": 25,
+                    "downloads": 10,
+                    "downloads_breakdown": {"rp_get": 4, "zenodo": 3, "huggingface": 2, "github": 1},
+                    "used_30d": 85,
+                },
+            },
+            "held_spikes": [],
+        })
+        sdir_pop, _ = site.build(self.reg, out=self.tmp / "site-pop", base_url="https://runpapers.com", stats_path=stats_file)
+        sjson_pop = json.loads((sdir_pop / "papers" / "search.json").read_text())
+        avail_pop = [e["doi"] for e in sjson_pop["entries"] if e["status"] == "available"]
+        self.assertEqual(avail_pop, [doi_older, self.DOI_RELEASED])
+        papers_html_pop = (sdir_pop / "papers" / "index.html").read_text()
+        self.assertLess(papers_html_pop.index(doi_older), papers_html_pop.index(self.DOI_RELEASED))
+
+        # 3. Repository .gitignore and .github/workflows/site.yml checks.
+        gitignore_lines = {ln.strip() for ln in (ROOT / ".gitignore").read_text().splitlines()}
+        self.assertIn("stats/", gitignore_lines)
+        wf_txt = (ROOT / ".github" / "workflows" / "site.yml").read_text()
+        self.assertIn("contents: write", wf_txt)
+        self.assertIn("CLOUDFLARE_API_TOKEN", wf_txt)
+        self.assertIn("CLOUDFLARE_ACCOUNT_ID", wf_txt)
+        self.assertIn("stats pull", wf_txt)
+        self.assertIn("HEAD:refs/heads/stats", wf_txt)
+        self.assertNotIn("HEAD:refs/heads/main", wf_txt)
+        self.assertIn("RUNPAPERS_STATS: build/stats.json", wf_txt)
+
+    # 2-day regression test executing the actual site.yml stats-branch shell step:
+    # Day 1 morning run (2 views) does NOT commit open Day 1 snapshot, so 98 later daytime views on Day 1
+    # are captured in full (100) when Day 2 runs the next morning (+3 morning views -> 103 live total).
+    def test_site_workflow_commits_only_closed_utc_days_and_preserves_afternoon_views(self):
+        wf_txt = (ROOT / ".github" / "workflows" / "site.yml").read_text()
+        marker = "- name: Pull usage numbers and update the orphan stats branch\n"
+        self.assertIn(marker, wf_txt)
+        after = wf_txt.split(marker, 1)[1]
+        run_part = after.split("        run: |\n", 1)[1].split("\n      - name: Build the site", 1)[0]
+        script = textwrap.dedent(run_part)
+
+        rel_slug = ids.doi_slug(self.DOI_RELEASED)
+        wae_state_file = self.tmp / "wae_state.json"
+        fake_rp = self.tmp / "fake-rp"
+        fake_rp.write_text(
+            f"#!{sys.executable}\n"
+            f"import json, os, sys\n"
+            f"sys.path.insert(0, {str(ROOT / 'src')!r})\n"
+            f"from runpapers import cli, stats\n"
+            f"state = json.loads(open({str(wae_state_file)!r}).read())\n"
+            f"def fake_http(url, method='GET', headers=None, body=None):\n"
+            f"    if 'analytics_engine/sql' in url:\n"
+            f"        for day, hits in state.items():\n"
+            f"            if f\"timestamp >= '{{day}} 00:00:00'\" in (body or ''):\n"
+            f"                return 200, json.dumps({{'data': [{{'kind': 'person', 'type': 'html', 'paper': {rel_slug!r}, 'action': 'view', 'n': hits}}] if hits else []}})\n"
+            f"        return 200, json.dumps({{'data': []}})\n"
+            f"    if 'api.github.com/repos/' in url:\n"
+            f"        return 200, '[]'\n"
+            f"    return 200, '{{}}'\n"
+            f"stats.default_http = fake_http\n"
+            f"cli.main(sys.argv[1:])\n"
+        )
+        fake_rp.chmod(0o755)
+
+        origin_bare = self.tmp / "origin.git"
+        subprocess.run(["git", "init", "--bare", str(origin_bare)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run(["git", "-C", str(self.root), "init", "-b", "main"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run(["git", "-C", str(self.root), "config", "user.name", "Test"], check=True)
+        subprocess.run(["git", "-C", str(self.root), "config", "user.email", "test@example.org"], check=True)
+        subprocess.run(["git", "-C", str(self.root), "add", "runpapers.toml"], check=True)
+        subprocess.run(["git", "-C", str(self.root), "commit", "-m", "init"], check=True, stdout=subprocess.DEVNULL)
+        subprocess.run(["git", "-C", str(self.root), "remote", "add", "origin", str(origin_bare)], check=True)
+        subprocess.run(["git", "-C", str(self.root), "push", "origin", "main"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+        base_env = {
+            **os.environ,
+            "RUNPAPERS_HOME": str(self.root),
+            "CLOUDFLARE_API_TOKEN": "cf-test-token",
+            "CLOUDFLARE_ACCOUNT_ID": "cf-test-account",
+            "EVENT_NAME": "schedule",
+            "REF_NAME": "refs/heads/main",
+            "RUNNER_TEMP": str(self.tmp / "runner-temp"),
+            "RP_STATS_CMD": str(fake_rp),
+        }
+
+        # Day 1 at 07:17 UTC (2026-11-26): 2 morning views so far on 2026-11-26, 0 on closed 2026-11-25.
+        wae_state_file.write_text(json.dumps({"2026-11-25": 0, "2026-11-26": 2}))
+        subprocess.run(
+            ["bash", "-c", script], cwd=self.root, env={**base_env, "RP_STATS_TODAY": "2026-11-26"},
+            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+
+        day1_stats = json.loads((self.root / "build" / "stats.json").read_text())
+        self.assertEqual(day1_stats["papers"][self.DOI_RELEASED]["people_views"], 2)
+
+        # Verify origin/stats committed closed 2026-11-25.json and events.jsonl, and did NOT commit open 2026-11-26.json.
+        ls_day1 = subprocess.run(
+            ["git", "--git-dir", str(origin_bare), "ls-tree", "-r", "--name-only", "refs/heads/stats"],
+            check=True, capture_output=True, text=True,
+        ).stdout.splitlines()
+        self.assertIn("stats/events.jsonl", ls_day1)
+        self.assertIn("stats/daily/2026-11-25.json", ls_day1)
+        self.assertNotIn("stats/daily/2026-11-26.json", ls_day1)
+
+        # Later on Day 1 (afternoon/evening): 98 more views arrive -> 100 total on closed 2026-11-26;
+        # Day 2 at 07:17 UTC (2026-11-27): 3 morning views arrive on 2026-11-27.
+        wae_state_file.write_text(json.dumps({"2026-11-25": 0, "2026-11-26": 100, "2026-11-27": 3}))
+        subprocess.run(
+            ["bash", "-c", script], cwd=self.root, env={**base_env, "RP_STATS_TODAY": "2026-11-27"},
+            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+
+        day2_stats = json.loads((self.root / "build" / "stats.json").read_text())
+        self.assertEqual(day2_stats["papers"][self.DOI_RELEASED]["people_views"], 103)
+
+        ls_day2 = subprocess.run(
+            ["git", "--git-dir", str(origin_bare), "ls-tree", "-r", "--name-only", "refs/heads/stats"],
+            check=True, capture_output=True, text=True,
+        ).stdout.splitlines()
+        self.assertIn("stats/daily/2026-11-26.json", ls_day2)
+        self.assertNotIn("stats/daily/2026-11-27.json", ls_day2)
+
+        # Also verify missed-day catch-up: skip 2026-11-28 and run on 2026-11-29 -> both 2026-11-27 and 2026-11-28 backfill!
+        wae_state_file.write_text(json.dumps({"2026-11-25": 0, "2026-11-26": 100, "2026-11-27": 20, "2026-11-28": 30, "2026-11-29": 4}))
+        subprocess.run(
+            ["bash", "-c", script], cwd=self.root, env={**base_env, "RP_STATS_TODAY": "2026-11-29"},
+            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+        day4_stats = json.loads((self.root / "build" / "stats.json").read_text())
+        self.assertEqual(day4_stats["papers"][self.DOI_RELEASED]["people_views"], 154)
+        ls_day4 = subprocess.run(
+            ["git", "--git-dir", str(origin_bare), "ls-tree", "-r", "--name-only", "refs/heads/stats"],
+            check=True, capture_output=True, text=True,
+        ).stdout.splitlines()
+        self.assertIn("stats/daily/2026-11-27.json", ls_day4)
+        self.assertIn("stats/daily/2026-11-28.json", ls_day4)
+        self.assertNotIn("stats/daily/2026-11-29.json", ls_day4)
 
 
 if __name__ == "__main__":

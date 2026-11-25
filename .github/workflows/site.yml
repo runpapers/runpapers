@@ -1,5 +1,5 @@
-# The public website on GitHub Pages. Every deploy re-runs CI-eligible recipes from the original data and builds
-# the static site of publicly released packs.
+# The public website on GitHub Pages. Every deploy re-runs CI-eligible recipes from the original data, pulls daily
+# usage numbers onto the separate orphan `stats` branch (keeping `main` clean), and builds the static site.
 name: site
 on:
   push:
@@ -7,10 +7,10 @@ on:
   issues:
     types: [opened, edited, closed, reopened, labeled]
   schedule:
-    - cron: "17 7 * * *"          # daily: refresh vote counts (thumbs-ups don't trigger workflows)
+    - cron: "17 7 * * *"          # daily: refresh usage numbers, status events, and request vote counts
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write                 # used strictly to append closed snapshots to the orphan `stats` branch, never `main`
   issues: read
   pages: write
   id-token: write
@@ -34,7 +34,72 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: uvx --from . rp requests --sync --json > /dev/null || echo "request sync failed; the site shows the last known requests"
+      - name: Pull usage numbers and update the orphan stats branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          TODAY="${RP_STATS_TODAY:-$(date -u +%Y-%m-%d)}"
+          YESTERDAY="$(date -u -d "$TODAY - 1 day" +%Y-%m-%d)"
+          STATS_WT="${RUNNER_TEMP:-/tmp}/runpapers-stats"
+          rm -rf "$STATS_WT"
+          git worktree prune
+          if git ls-remote --exit-code --heads origin stats >/dev/null 2>&1; then
+            git fetch --no-tags origin +refs/heads/stats:refs/remotes/origin/stats
+            git worktree add -B stats "$STATS_WT" refs/remotes/origin/stats
+          else
+            git worktree add --detach "$STATS_WT"
+            git -C "$STATS_WT" checkout --orphan stats
+            git -C "$STATS_WT" rm -rf --quiet . || true
+            git -C "$STATS_WT" clean -fdq
+          fi
+          mkdir -p "$STATS_WT/stats/daily" build
+          rp_cmd() {
+            if [ -n "${RP_STATS_CMD:-}" ]; then
+              "$RP_STATS_CMD" "$@"
+            else
+              uvx --from . rp "$@"
+            fi
+          }
+          # 1. Append any status transitions dated $TODAY and compile initial build/stats.json.
+          if ! rp_cmd stats pull --date "$TODAY" --stats-dir "$STATS_WT/stats" --out build/stats.json; then
+            echo "stats pull failed; continuing site build without fresh stats"
+            rm -f "$STATS_WT/stats/daily/$TODAY.json"
+          elif [ -n "${CLOUDFLARE_API_TOKEN:-}" ] && [ -n "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
+            # 2. Never lock the open UTC day ($TODAY) onto origin/stats; backfill closed UTC days (<= $YESTERDAY).
+            rm -f "$STATS_WT/stats/daily/$TODAY.json"
+            EARLIEST="$(ls "$STATS_WT/stats/daily" 2>/dev/null | LC_ALL=C sort | sed -n '1s/\.json$//p' || true)"
+            for OFFSET in 7 6 5 4 3 2 1; do
+              DAY="$(date -u -d "$TODAY - $OFFSET days" +%Y-%m-%d)"
+              if [ "$OFFSET" -eq 1 ] || { [ -n "$EARLIEST" ] && [[ "$EARLIEST" < "$DAY" ]]; }; then
+                if [ ! -f "$STATS_WT/stats/daily/$DAY.json" ]; then
+                  rp_cmd stats pull --date "$DAY" --stats-dir "$STATS_WT/stats" --out build/stats.json || echo "backfill for $DAY skipped"
+                fi
+              fi
+            done
+            # 3. Re-compile build/stats.json including live $TODAY counts, then remove open $TODAY.json before staging.
+            rp_cmd stats pull --date "$TODAY" --stats-dir "$STATS_WT/stats" --out build/stats.json || true
+            rm -f "$STATS_WT/stats/daily/$TODAY.json"
+            if [ "$EVENT_NAME" = "schedule" ] || [ "$EVENT_NAME" = "workflow_dispatch" ] || { [ "$EVENT_NAME" = "push" ] && [ "$REF_NAME" = "refs/heads/main" ]; }; then
+              git -C "$STATS_WT" add stats/
+              if ! git -C "$STATS_WT" diff --cached --quiet; then
+                git -C "$STATS_WT" config user.name "github-actions[bot]"
+                git -C "$STATS_WT" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                git -C "$STATS_WT" commit -m "Update closed daily usage snapshot through $YESTERDAY"
+                git -C "$STATS_WT" push origin HEAD:refs/heads/stats || echo "stats branch push skipped after concurrent update"
+              fi
+            fi
+          else
+            rm -f "$STATS_WT/stats/daily/$TODAY.json"
+          fi
+          git worktree remove --force "$STATS_WT" || rm -rf "$STATS_WT"
       - name: Build the site
+        env:
+          RUNPAPERS_STATS: build/stats.json
         run: uvx --from . rp site build --out _site
       - uses: actions/upload-pages-artifact@v3
         with:
