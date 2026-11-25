@@ -51,7 +51,7 @@ jobs:
         run: |
           uv build
           uv run --no-project python - <<'PY'
-          import json, os, pathlib, subprocess, sys, tempfile, venv, zipfile
+          import json, os, pathlib, subprocess, sys, tempfile, zipfile
           wheels = list(pathlib.Path("dist").glob("runpapers-*.whl"))
           sdists = list(pathlib.Path("dist").glob("runpapers-*.tar.gz"))
           assert len(wheels) == 1 and len(sdists) == 1, f"expected 1 wheel and 1 sdist, got {wheels}, {sdists}"
@@ -71,10 +71,9 @@ jobs:
           with tempfile.TemporaryDirectory() as td:
               td_path = pathlib.Path(td)
               venv_dir = td_path / "venv"
-              venv.create(venv_dir, with_pip=True)
-              py = venv_dir / "bin" / "python"
+              subprocess.run(["uv", "venv", "--quiet", "--python", sys.executable, str(venv_dir)], check=True)
               bin_dir = venv_dir / "bin"
-              subprocess.run([str(py), "-m", "pip", "install", "--quiet", "--no-deps", str(wheels[0])], check=True)
+              subprocess.run(["uv", "pip", "install", "--quiet", "--python", str(bin_dir / "python"), "--no-deps", str(wheels[0])], check=True)
 
               # Shadow git by putting only the venv bin + minimal system tools without git on a clean bin dir
               no_git_bin = td_path / "nogit"
@@ -135,17 +134,24 @@ jobs:
                   pass
               time.sleep(5)
           if live:
-              uvx_run = subprocess.run(["uvx", "--refresh", f"runpapers=={ver}", "--version"], capture_output=True, text=True)
-              if uvx_run.returncode == 0:
-                  print(f"Verified uvx runpapers=={ver}: {uvx_run.stdout.strip()}")
-              else:
-                  print(f"::notice::PyPI index not yet refreshed for uvx ({uvx_run.stderr.strip()[:200]}).")
+              try:
+                  uvx_run = subprocess.run(["uvx", "--refresh", f"runpapers=={ver}", "--version"], capture_output=True, text=True)
+                  if uvx_run.returncode == 0:
+                      print(f"Verified uvx runpapers=={ver}: {uvx_run.stdout.strip()}")
+                  else:
+                      print(f"::notice::PyPI index not yet refreshed for uvx ({uvx_run.stderr.strip()[:200]}).")
+              except OSError as exc:
+                  print(f"::notice::Skipping uvx startup check ({exc}); verify `uvx runpapers=={ver} --version` before `mcp-publisher publish`.")
           else:
               print(f"::notice::PyPI CDN still propagating runpapers=={ver}; verify `{url}` before running `mcp-publisher publish`.")
 
-          dns = subprocess.run(["dig", "+short", "TXT", "runpapers.com"], capture_output=True, text=True)
-          if dns.returncode == 0 and "v=MCPv1;" in dns.stdout:
+          try:
+              dns = subprocess.run(["dig", "+short", "TXT", "runpapers.com"], capture_output=True, text=True)
+              has_txt = dns.returncode == 0 and "v=MCPv1;" in dns.stdout
+          except OSError:
+              has_txt = False
+          if has_txt:
               print("MCPv1 DNS TXT record verified on runpapers.com. Run `mcp-publisher publish` from desktop per docs/setup-pypi-and-mcp-registry.md Part 2.")
           else:
-              print("::notice::MCPv1 DNS TXT record not yet visible on runpapers.com; follow docs/setup-pypi-and-mcp-registry.md Part 2 before running `mcp-publisher publish`.")
+              print("::notice::MCPv1 DNS TXT record not yet visible on runpapers.com (or dig unavailable); follow docs/setup-pypi-and-mcp-registry.md Part 2 before running `mcp-publisher publish`.")
           PY

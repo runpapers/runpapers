@@ -2,22 +2,23 @@
 and clean terminology, tag-only `.github/workflows/pypi.yml`, isolated wheel build & MCP stdio smoke test,
 maintainer launch guides, `ops.pypi_health`, and `release` tool-version/install_cmd helpers."""
 import json
-import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import tomllib
 import unittest
-import venv
 import zipfile
 from pathlib import Path
 from unittest import mock
 
+REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT / "src"))
+
 import runpapers
 from runpapers import ops, registry, release
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
 BANNED_README_RE = re.compile(r"\b(lite|full[- ]tier|laptop[- ]size|stages?|badges?)\b", re.IGNORECASE)
 
 
@@ -114,10 +115,10 @@ class DistributionAndRegistryTests(unittest.TestCase):
                 self.assertEqual(uncond_deps, [])
 
             venv_dir = td_path / "venv"
-            venv.create(venv_dir, with_pip=True)
+            subprocess.run(["uv", "venv", "--quiet", "--python", sys.executable, str(venv_dir)], check=True)
             bin_dir = venv_dir / "bin"
             subprocess.run(
-                [str(bin_dir / "python"), "-m", "pip", "install", "--quiet", "--no-deps", str(wheels[0])],
+                ["uv", "pip", "install", "--quiet", "--python", str(bin_dir / "python"), "--no-deps", str(wheels[0])],
                 check=True,
             )
 
