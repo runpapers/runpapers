@@ -211,6 +211,73 @@ def read_back(action, want, poll_seconds=20, settle_seconds=45, timeout_seconds=
     return rows or []
 
 
+def _request_json(method, url, payload=None, headers=None):
+    hdrs = {"User-Agent": UA["script"], "Accept": "application/json", **(headers or {})}
+    data = None
+    if payload is not None:
+        data = json.dumps(payload).encode("utf-8")
+        hdrs["Content-Type"] = "application/json"
+    req = urllib.request.Request(url, data=data, method=method, headers=hdrs)
+    try:
+        with OPENER.open(req, timeout=30) as r:
+            raw = r.read().decode("utf-8", errors="replace")
+            return r.status, {k.lower(): v for k, v in r.headers.items()}, (json.loads(raw) if raw.strip() else {})
+    except urllib.error.HTTPError as e:
+        raw = e.read().decode("utf-8", errors="replace")
+        try:
+            parsed = json.loads(raw) if raw.strip() else {}
+        except ValueError:
+            parsed = {}
+        return e.code, {k.lower(): v for k, v in e.headers.items()}, parsed
+
+
+def check_intake_endpoints(site=None):
+    """Verify unauthenticated public intake endpoints: `/_rp/api/public-counts` (200 JSON with `votes`,
+    `approved_comments`, `turnstile_sitekey`, and zero `st-*` keys), `/_rp/api/vote` without Turnstile (403),
+    and `/_rp/api/admin/queue` without bearer secret (401)."""
+    base = (SITE if site is None else site).rstrip("/")
+    sample_doi = "10.1016/j.cell.2026.10.012"
+
+    code, hdrs, pub = _request_json(
+        "GET",
+        f"{base}/_rp/api/public-counts",
+        headers={"X-RunPapers-Internal": "1"},
+    )
+    has_shape = (
+        code == 200
+        and isinstance(pub.get("votes"), dict)
+        and isinstance(pub.get("approved_comments"), dict)
+        and isinstance(pub.get("turnstile_sitekey"), str)
+    )
+    check(has_shape, "/_rp/api/public-counts returns votes, approved_comments, and turnstile_sitekey", f"HTTP {code}")
+    check("set-cookie" not in hdrs, "/_rp/api/public-counts: no cookie set")
+    if not has_shape:
+        return
+
+    st_leaks = [
+        k for k in [*pub["votes"].keys(), *pub["approved_comments"].keys()]
+        if str(k).startswith("st-")
+    ]
+    check(not st_leaks, "/_rp/api/public-counts exposes zero st-* test keys", f"leaked {st_leaks}" if st_leaks else "")
+    before_votes = int(pub["votes"].get(sample_doi, 0))
+
+    v_code, v_hdrs, v_body = _request_json("POST", f"{base}/_rp/api/vote", payload={"doi": sample_doi})
+    check(v_code == 403 and v_body.get("ok") is False, "/_rp/api/vote without Turnstile is refused (HTTP 403)", f"HTTP {v_code}")
+    check("set-cookie" not in v_hdrs, "/_rp/api/vote: no cookie set")
+
+    code2, _, pub2 = _request_json("GET", f"{base}/_rp/api/public-counts", headers={"X-RunPapers-Internal": "1"})
+    after_votes = int((pub2.get("votes") or {}).get(sample_doi, 0)) if code2 == 200 else -1
+    check(after_votes == before_votes, "refused vote does not increment public counts", f"before={before_votes}, after={after_votes}")
+
+    q_code, q_hdrs, q_body = _request_json(
+        "GET",
+        f"{base}/_rp/api/admin/queue",
+        headers={"X-RunPapers-Internal": "1"},
+    )
+    check(q_code == 401 and q_body.get("ok") is False, "/_rp/api/admin/queue without secret is refused (HTTP 401)", f"HTTP {q_code}")
+    check("set-cookie" not in q_hdrs, "/_rp/api/admin/queue: no cookie set")
+
+
 def cert_days(connect_host, sni, now=None):
     ctx = ssl.create_default_context()
     with socket.create_connection((connect_host, 443), timeout=20) as sock:
@@ -249,6 +316,7 @@ def main():
         check(code == 200 and status == "active", "the Cloudflare token is active", f"HTTP {code}, status {status}")
 
     send_requests(action, cases=cases)
+    check_intake_endpoints(SITE)
 
     want = {(kind, typ, paper, path): 1 for kind, path, _, exp in cases if exp for (typ, paper) in [exp]}
     rows = read_back(action, want) if has_token and has_account else []

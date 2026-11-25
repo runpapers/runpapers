@@ -72,6 +72,7 @@ class CloudflareDeployAndSelftestTests(unittest.TestCase):
                 self.assertTrue(ctype.startswith("multipart/form-data; boundary="))
                 raw_text = body_bytes.decode("utf-8")
                 self.assertIn('"main_module": "worker.js"', raw_text)
+                self.assertIn('"observability": {"enabled": false}', raw_text)
                 self.assertIn('"keep_bindings": ["secret_text"]', raw_text)
                 self.assertIn('"dataset": "runpapers_hits"', raw_text)
                 self.assertIn(f'"id": "{d1_uuid}"', raw_text)
@@ -173,11 +174,15 @@ class CloudflareDeployAndSelftestTests(unittest.TestCase):
         self.assertEqual(rc_500, 1)
         self.assertNotIn("super_secret_token_xyz", err_500.getvalue())
 
-        # Confirm no legacy Worker deploy workflow exists and setup docs describe automatic deploy via deploy.py
+        # Confirm no legacy Worker deploy workflow exists and setup docs describe automatic deploy & desktop-only secret
         self.assertEqual(list((REPO_ROOT / ".github" / "workflows").glob("*deploy*worker*")), [])
+        self.assertEqual(list((REPO_ROOT / ".github" / "workflows").glob("*intake*")), [])
         guide = (REPO_ROOT / "docs" / "setup-usage-counting.md").read_text()
         self.assertIn("deploy/cloudflare/deploy.py", guide)
+        self.assertIn("observability.enabled = false", guide)
         self.assertNotIn("paste it into the editor", guide)
+        wrangler_cfg = (REPO_ROOT / "deploy" / "cloudflare" / "wrangler.toml").read_text()
+        self.assertIn("[observability]\nenabled = false", wrangler_cfg)
 
     def test_selftest_dynamic_index_discovery_and_zero_packs_fallback_matches_worker(self):
         selftest = _load_module("rp_cf_selftest", "deploy/cloudflare/selftest.py")

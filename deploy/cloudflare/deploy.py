@@ -233,9 +233,11 @@ def upload_worker(cf, account_id, cf_dir, db_uuid, turnstile_sitekey):
 
     # `keep_bindings: ["secret_text"]` instructs Cloudflare to retain existing secrets (`SALT`, `RP_INTAKE_SECRET`,
     # `TURNSTILE_SECRET`) on `runpapers-counter` while updating code and explicit bindings (`HITS`, `DB`).
+    # `observability.enabled = False` guarantees Workers Logs stay off so visitor IPs are never logged.
     metadata = {
         "main_module": "worker.js",
         "compatibility_date": COMPATIBILITY_DATE,
+        "observability": {"enabled": False},
         "keep_bindings": ["secret_text"],
         "bindings": bindings,
     }

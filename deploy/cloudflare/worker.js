@@ -504,7 +504,8 @@ async function loadSiteCatalog(env, url) {
   }
 }
 
-async function buildPublicSnapshot(db) {
+async function buildPublicSnapshot(db, env) {
+  const sitekey = String((env && (env.TURNSTILE_SITE_KEY || env.TURNSTILE_SITEKEY)) || "");
   const votesOut = {};
   const voteRows = await db
     .prepare("SELECT doi, website_votes FROM paper_votes WHERE website_votes > 0 AND doi NOT LIKE 'st-%' ORDER BY doi ASC")
@@ -528,7 +529,7 @@ async function buildPublicSnapshot(db) {
       body: r.body,
     });
   }
-  return { votes: votesOut, approved_comments: commentsOut };
+  return { turnstile_sitekey: sitekey, votes: votesOut, approved_comments: commentsOut };
 }
 
 function randomHexId(byteLen = 8) {
@@ -553,7 +554,7 @@ export async function handleIntake(request, env, ctx) {
   // Read-only public snapshot of website vote counts and already-approved comments (never unapproved rows or hashes).
   if (path === "/_rp/api/public-counts") {
     if (request.method !== "GET") return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
-    return jsonResponse(await buildPublicSnapshot(env.DB));
+    return jsonResponse(await buildPublicSnapshot(env.DB, env));
   }
 
   // Shared-secret admin endpoints for GitHub Actions issue sync and daily maintainer moderation.
@@ -565,7 +566,7 @@ export async function handleIntake(request, env, ctx) {
 
     if (path === "/_rp/api/admin/public-snapshot") {
       if (request.method !== "GET") return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
-      return jsonResponse(await buildPublicSnapshot(env.DB));
+      return jsonResponse(await buildPublicSnapshot(env.DB, env));
     }
 
     if (path === "/_rp/api/admin/queue") {

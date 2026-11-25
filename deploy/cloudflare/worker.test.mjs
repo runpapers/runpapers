@@ -216,3 +216,6 @@ test("fails open when Analytics Engine or cache is missing or throws, and ignore
   assert.equal(r304.status, 304);
   assert.equal(points.length, 2);
 });
+
+// Include the full D1 intake test suite whenever `node --test deploy/cloudflare/worker.test.mjs` runs.
+await import("./intake.test.mjs");

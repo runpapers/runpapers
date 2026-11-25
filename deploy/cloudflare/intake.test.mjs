@@ -72,6 +72,7 @@ function makeTestEnv(overrides = {}) {
   const env = {
     SALT: "unit-test-salt-secret",
     TURNSTILE_SECRET: "ts-secret-key",
+    TURNSTILE_SITE_KEY: "0x4AAAAAAA_test_sitekey",
     RP_INTAKE_SECRET: "admin-shared-secret-token",
     DB: db,
     HITS: { writeDataPoint: () => {} },
@@ -170,11 +171,15 @@ test("test_vote_dedup_same_day_and_turnstile_required (AC 1)", async () => {
   assert.equal((await rNextDay.json()).website_votes, 3);
   await flush();
 
-  // Public counts endpoint reflects exact website votes and sets no cookies
+  // Public counts endpoint reflects exact website votes, exposes turnstile_sitekey, and sets no cookies
   const rPub = await worker.fetch(new Request("https://runpapers.com/_rp/api/public-counts"), env, ctx);
   assert.equal(rPub.status, 200);
   assert.equal(rPub.headers.get("set-cookie"), null);
-  assert.deepEqual(await rPub.json(), { votes: { [doi]: 3 }, approved_comments: {} });
+  assert.deepEqual(await rPub.json(), {
+    turnstile_sitekey: "0x4AAAAAAA_test_sitekey",
+    votes: { [doi]: 3 },
+    approved_comments: {},
+  });
 });
 
 test("test_request_unresolvable_refused_and_existing_becomes_vote (AC 2)", async () => {

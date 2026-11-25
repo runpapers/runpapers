@@ -5,6 +5,10 @@ main = "worker.js"
 compatibility_date = "2025-01-01"
 workers_dev = false
 
+# Keep Workers Logs disabled so Cloudflare never records request logs containing visitor IP addresses.
+[observability]
+enabled = false
+
 routes = [
   { pattern = "runpapers.com/*", zone_name = "runpapers.com" },
   { pattern = "www.runpapers.com/*", zone_name = "runpapers.com" },
@@ -30,4 +34,4 @@ migrations_dir = "migrations"
 # Secrets stored in Cloudflare (never in git; see docs/setup-usage-counting.md Parts 2 and 7):
 # - SALT: random hex string salting ephemeral visitor, vote-deduplication, and hourly rate-limit hashes
 # - TURNSTILE_SECRET: Cloudflare Turnstile secret key protecting /_rp/api/{vote,request,comment}
-# - RP_INTAKE_SECRET: shared bearer secret for GitHub Actions issue sync and daily moderation
+# - RP_INTAKE_SECRET: shared bearer secret between the maintainer desktop (`runpapers.intake`) and this Worker

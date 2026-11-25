@@ -22,16 +22,19 @@ What runs in Cloudflare (`runpapers-counter` on `runpapers.com/*` and `www.runpa
    **Proxied**. (`curl -sI https://runpapers.com | grep -i cf-ray` confirms Cloudflare is in front with no
    `set-cookie` header.)
 
-## Part 2: Worker secrets and fail-open routes
+## Part 2: Worker secrets, Workers Logs off, and fail-open routes
 - Worker name: `runpapers-counter`, routed to `runpapers.com/*` and `www.runpapers.com/*` with failure mode **Fail open
   (proceed)** so the website keeps serving from GitHub Pages even if a Worker limit is ever reached.
+- **Workers Logs disabled**: `[observability] enabled = false` in `deploy/cloudflare/wrangler.toml` and
+  `"observability": {"enabled": false}` in `deploy/cloudflare/deploy.py` keep Cloudflare Workers Logs switched **off**
+  so request logs with visitor IP addresses are never recorded.
 - Secrets on `runpapers-counter` (never stored in git; preserved across every deploy via `keep_bindings: ["secret_text"]`
   in `deploy/cloudflare/deploy.py`):
   - `SALT`: random hex string (`openssl rand -hex 16`) salting ephemeral daily visitor, vote-dedup, and rate-limit hashes.
   - `TURNSTILE_SECRET`: managed automatically by `deploy/cloudflare/deploy.py` from the `RunPapers` Turnstile widget.
-  - `RP_INTAKE_SECRET`: shared bearer secret (`openssl rand -hex 24`) authenticating GitHub Actions issue sync and
-    moderation commands (also stored in GitHub repository **Secrets** as `RP_INTAKE_SECRET`; Cloudflare never holds a
-    GitHub token).
+  - `RP_INTAKE_SECRET`: shared bearer secret (`openssl rand -hex 24`) stored **only** on the maintainer desktop
+    (`~/.config/runpapers`, passed via the environment to `deploy/cloudflare/deploy.py` and `python3 -m runpapers.intake`)
+    and on the Worker — **never** stored as a GitHub Actions secret, and Cloudflare never holds a GitHub token.
 
 ## Part 3: tokens (created once)
 1. **Read-only analytics token for GitHub Actions (`runpapers-stats-read`)**:
@@ -50,9 +53,10 @@ What runs in Cloudflare (`runpapers-counter` on `runpapers.com/*` and `www.runpa
      1. Discovers or verifies `CLOUDFLARE_ACCOUNT_ID`.
      2. Ensures D1 database `runpapers_intake` exists and applies `deploy/cloudflare/migrations/*.sql` idempotently.
      3. Ensures the `RunPapers` Turnstile widget (`runpapers.com`, `www.runpapers.com`) exists.
-     4. Uploads `deploy/cloudflare/worker.js` to `runpapers-counter` while keeping `HITS` (`runpapers_hits`), `SALT`,
-        `RP_INTAKE_SECRET`, and the fail-open routes intact, binding `DB` (`runpapers_intake`) and `TURNSTILE_SITE_KEY`,
-        upserting `TURNSTILE_SECRET`, and configuring the `17 * * * *` cleanup cron.
+     4. Uploads `deploy/cloudflare/worker.js` to `runpapers-counter` with `observability.enabled = false` (Workers Logs
+        off) while keeping `HITS` (`runpapers_hits`), `SALT`, `RP_INTAKE_SECRET`, and the fail-open routes intact,
+        binding `DB` (`runpapers_intake`) and `TURNSTILE_SITE_KEY`, upserting `TURNSTILE_SECRET` (and `RP_INTAKE_SECRET`
+        when present in the environment), and configuring the `17 * * * *` cleanup cron.
 
 ## Part 4: end-to-end verification (`usage-selftest`)
 Open **Actions -> usage-selftest -> Run workflow** (`.github/workflows/usage-selftest.yml`, running
