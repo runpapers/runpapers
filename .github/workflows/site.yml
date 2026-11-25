@@ -28,6 +28,11 @@ jobs:
           path: ~/.cache/runpapers/data
           key: rp-data-${{ hashFiles('papers/**/pack.toml') }}
           restore-keys: rp-data-
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/runpapers/releases
+          key: rp-releases-${{ hashFiles('papers/**/verify/release.json') }}
+          restore-keys: rp-releases-
       - name: Re-run CI-eligible pack recipes from the original data
         run: uvx --from . rp verify --all --no-cap || echo "some packs did not pass"
       - name: Snapshot the paper requests (issues labelled "request") and their votes
@@ -104,6 +109,7 @@ jobs:
           git worktree remove --force "$STATS_WT" || rm -rf "$STATS_WT"
       - name: Build the site
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RUNPAPERS_STATS: build/stats.json
           RUNPAPERS_INTAKE: build/intake.json
         run: uvx --from . rp site build --out _site

@@ -1,0 +1,479 @@
+"""Tests for published-snapshot continuity across main edits, archive/tag materialization, and rp get version pinning."""
+import contextlib
+import hashlib
+import io
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import textwrap
+import threading
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from runpapers import cli, ids, ops, release, site, stats, usertest, verify, workspace  # noqa: E402
+from runpapers.registry import Registry, write_json  # noqa: E402
+
+CSV_BYTES = b"donor,group,n\nd1,A,10\nd1,B,30\nd2,A,20\nd2,B,20\n"
+PNG_V010 = b"\x89PNG\r\n\x1a\nV010_PUBLISHED_FIGURE_BYTES"
+
+RECIPE_V010 = textwrap.dedent(f"""\
+    import csv, json, os
+    from pathlib import Path
+    rows = list(csv.DictReader(open(Path(os.environ["RP_DATA_DIR"]) / "counts.csv")))
+    tot = sum(int(r["n"]) for r in rows)
+    out = Path(os.environ["RP_OUT_DIR"])
+    (out / "metrics.json").write_text(json.dumps({{"n_total": tot}}))
+    (out / "figure.png").write_bytes({PNG_V010!r})
+""")
+
+TARGETS_TOML = """\
+[[target]]
+recipe = "fig1"
+metric = "n_total"
+expected = 80
+tolerance = { exact = true }
+source = "Table S1"
+"""
+
+
+class ReleasesV2SnapshotTests(unittest.TestCase):
+    DOI_PUB = "10.9999/released.snapshot.2026"
+    DOI_DRAFT = "10.9999/draft.unpublished.2026"
+
+    def setUp(self):
+        self._saved = {
+            k: os.environ.get(k)
+            for k in (
+                "RUNPAPERS_HOME",
+                "RUNPAPERS_CACHE",
+                "RUNPAPERS_CONFIG",
+                "RUNPAPERS_NO_CAP",
+                "RUNPAPERS_BASE",
+                "RUNPAPERS_STATS",
+                "RUNPAPERS_INTAKE",
+            )
+        }
+        for k in ("RUNPAPERS_STATS", "RUNPAPERS_INTAKE", "RUNPAPERS_BASE"):
+            os.environ.pop(k, None)
+
+        self.tmp = Path(tempfile.mkdtemp(prefix="rp-rel-v2-"))
+        self.root = self.tmp / "reg"
+        (self.root / "papers").mkdir(parents=True)
+        (self.root / "collections").mkdir()
+        (self.root / "runpapers.toml").write_text(
+            'name = "RunPapers"\n[publish]\ngithub_repo = "runpapers/runpapers"\n'
+        )
+        shutil.copytree(ROOT / "vocab", self.root / "vocab")
+
+        os.environ["RUNPAPERS_HOME"] = str(self.root)
+        os.environ["RUNPAPERS_CACHE"] = str(self.tmp / "cache")
+        os.environ["RUNPAPERS_CONFIG"] = str(self.tmp / "config")
+        os.environ["RUNPAPERS_NO_CAP"] = "1"
+        self.reg = Registry(self.root)
+
+        self._create_pack(
+            self.DOI_PUB,
+            pmid="12121212",
+            title="Published primate striatal atlas",
+            publish=True,
+        )
+        self._create_pack(
+            self.DOI_DRAFT,
+            pmid="34343434",
+            title="Unpublished caudate draft",
+            publish=False,
+        )
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+        for k, v in self._saved.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+
+    def _pack_toml_text(self, doi, pmid, title, version="0.1.0", summary=None):
+        use_sum = summary or f"Published summary v{version} for {title}"
+        return (
+            f'spec = "runpapers/0.2"\n'
+            f'[paper]\n'
+            f'doi = "{doi}"\n'
+            f'pmid = "{pmid}"\n'
+            f'title = {json.dumps(title)}\n'
+            f'first_author = "Ada Lovelace"\n'
+            f'journal = "Cell"\n'
+            f'year = 2026\n'
+            f'license = "CC-BY-4.0"\n'
+            f'[pack]\n'
+            f'version = "{version}"\n'
+            f'summary = {json.dumps(use_sum)}\n'
+            f'license = "CC-BY-4.0"\n'
+            f'maintainers = [{{ name = "RunPapers" }}]\n'
+            f'[profile]\n'
+            f'key_genes = ["DRD2"]\n'
+            f'cell_types = ["D2 SPN"]\n'
+            f'[[data]]\n'
+            f'id = "counts"\n'
+            f'title = "Donor counts"\n'
+            f'url = "https://example.org/counts.csv"\n'
+            f'size = {len(CSV_BYTES)}\n'
+            f'md5 = "{hashlib.md5(CSV_BYTES).hexdigest()}"\n'
+            f'source = "Public Archive"\n'
+            f'license = "CC-BY-4.0"\n'
+            f'[[recipes]]\n'
+            f'id = "fig1"\n'
+            f'title = "Donor counts panel"\n'
+            f'panel = "Figure 1B"\n'
+            f'script = "recipes/fig1.py"\n'
+            f'data = ["counts"]\n'
+            f'needs = {{ memory_gb = 4, gpu = false, minutes = 2 }}\n'
+        )
+
+    def _skill_text(self, doi, title, extra_guardrail="Aggregate counts per donor."):
+        return (
+            f"---\nname: {ids.skill_name(doi)}\ndescription: Instructions for {title}\n---\n"
+            f"# {title}\n"
+            f"## What this paper did and found\nProfiled human striatal donors.\n"
+            f"## Data\ncounts.csv holds donor counts.\n"
+            f"## Recipes\nfig1 reproduces Figure 1B.\n"
+            f"## Guardrails\nDonors, not cells, are the replicates. {extra_guardrail}\n"
+            f"## Answering new questions\nCheck per-donor variance.\n"
+        )
+
+    def _questions_text(self, prefix="Published question"):
+        return "".join(
+            f'[[question]]\nid = "q{i}"\nask = "{prefix} {i}?"\nanswer = {i}\n'
+            f'tolerance = {{ exact = true }}\nsource = "Table S1"\n'
+            for i in range(1, 4)
+        )
+
+    def _create_pack(self, doi, *, pmid, title, publish):
+        d = self.reg.pack_dir(doi)
+        (d / "recipes").mkdir(parents=True, exist_ok=True)
+        (d / "evals").mkdir(exist_ok=True)
+        (d / "pack.toml").write_text(self._pack_toml_text(doi, pmid, title, version="0.1.0"))
+        (d / "targets.toml").write_text(TARGETS_TOML)
+        (d / "SKILL.md").write_text(self._skill_text(doi, title, extra_guardrail="PUBLISHED_V010_GUARDRAIL."))
+        (d / "evals" / "questions.toml").write_text(self._questions_text("Published v0.1.0 question"))
+        (d / "recipes" / "fig1.py").write_text(RECIPE_V010)
+        (d / "tags.toml").write_text(
+            'species = ["Human"]\n'
+            'tissue_cell = ["Putamen"]\n'
+            'data_type = ["Single-nucleus multiome"]\n'
+        )
+
+        cache = Path(os.environ["RUNPAPERS_CACHE"]) / "data" / ids.doi_relpath(doi)
+        cache.mkdir(parents=True, exist_ok=True)
+        (cache / "counts.csv").write_bytes(CSV_BYTES)
+
+        pk = self.reg.pack(doi)
+        l1_dir = ops.l1_out(self.reg, pk)
+        self.assertTrue(verify.run_l1(pk, ci=False, quiet=True, keep_out=l1_dir)["pass"])
+        verify.record_review(pk, "pass", "reviewer")
+        verify.record_signoff(pk, "approve", "RunPapers")
+        h = pk.content_hash()
+        write_json(d / "verify" / "usertest.json", {
+            "runs": [
+                {"agent": "claude", "family": "anthropic", "pass": True, "seconds": 180, "version": "0.1.0", "pack_hash": h, "at": "2026-11-25T10:00:00Z"},
+                {"agent": "agy", "family": "google", "pass": True, "seconds": 240, "version": "0.1.0", "pack_hash": h, "at": "2026-11-25T10:05:00Z"},
+            ]
+        })
+        if publish:
+            release.build(self.reg, pk)
+            rel_rec = json.loads((d / "verify" / "release.json").read_text())
+            rel_rec["releases"][-1]["published"] = {
+                "zenodo": {
+                    "at": "2026-11-25T12:00:00Z",
+                    "deposition_id": 1010101,
+                    "doi": "10.5281/zenodo.1010101",
+                    "concept_doi": "10.5281/zenodo.1010100",
+                    "url": "https://zenodo.org/records/1010101",
+                },
+                "github": {
+                    "at": "2026-11-25T12:01:00Z",
+                    "tag": f"pack/{pk.slug}/v0.1.0",
+                    "url": f"https://github.com/runpapers/runpapers/releases/tag/pack/{pk.slug}/v0.1.0",
+                },
+                "huggingface": {
+                    "at": "2026-11-25T12:02:00Z",
+                    "repo": f"RunPapers/{pk.slug}",
+                    "url": f"https://huggingface.co/datasets/RunPapers/{pk.slug}",
+                },
+            }
+            write_json(d / "verify" / "release.json", rel_rec)
+        return pk
+
+    def _edit_pack_on_main_to_unreleased_v011(self):
+        d = self.reg.pack_dir(self.DOI_PUB)
+        (d / "pack.toml").write_text(
+            self._pack_toml_text(
+                self.DOI_PUB,
+                "12121212",
+                "Published primate striatal atlas",
+                version="0.1.1",
+                summary="UNRELEASED_V011_DRAFT_SUMMARY",
+            )
+        )
+        (d / "SKILL.md").write_text(
+            self._skill_text(
+                self.DOI_PUB,
+                "Published primate striatal atlas",
+                extra_guardrail="UNRELEASED_V011_DRAFT_SKILL_LINE.",
+            )
+        )
+        (d / "evals" / "questions.toml").write_text(self._questions_text("UNRELEASED_V011_QUESTION"))
+        # Overwrite build/l1 figure on main to prove site.build reads the frozen 0.1.0 release zip, not live build/l1.
+        l1_fig = ops.l1_out(self.reg, self.reg.pack(self.DOI_PUB)) / "fig1" / "figure.png"
+        l1_fig.write_bytes(b"\x89PNG\r\n\x1a\nUNRELEASED_L1_WORKING_TREE_PNG")
+        # Also update tags.toml (outside content_hash) to confirm live tag curation still flows through.
+        (d / "tags.toml").write_text(
+            'species = ["Human", "Marmoset"]\n'
+            'tissue_cell = ["Putamen"]\n'
+            'data_type = ["Single-nucleus multiome"]\n'
+        )
+
+    def test_editing_skill_md_on_main_keeps_released_pack_available_with_published_files_and_doi(self):
+        pk_v010 = self.reg.pack(self.DOI_PUB)
+        h_v010 = pk_v010.content_hash()
+        lp_before = release.latest_published(pk_v010)
+        self.assertIsNotNone(lp_before)
+        self.assertTrue(lp_before["is_current"])
+        self.assertFalse(lp_before["update_in_progress"])
+        self.assertEqual(lp_before["version"], "0.1.0")
+
+        # Edit SKILL.md, pack.toml, evals, and build/l1 figure on main without publishing 0.1.1 yet.
+        self._edit_pack_on_main_to_unreleased_v011()
+        pk_edited = self.reg.pack(self.DOI_PUB)
+        self.assertNotEqual(pk_edited.content_hash(), h_v010)
+
+        # Readiness and current() remain bound to current content_hash() so 0.1.1 still needs full verification & sign-off.
+        self.assertIsNone(release.current(pk_edited))
+        self.assertIsNone(release.published(pk_edited))
+        self.assertFalse(release.readiness(self.reg, pk_edited)["ready"])
+
+        # latest_published() still returns 0.1.0 with update_in_progress=True.
+        lp_after = release.latest_published(pk_edited)
+        self.assertIsNotNone(lp_after)
+        self.assertEqual(lp_after["version"], "0.1.0")
+        self.assertEqual(lp_after["pack_hash"], h_v010)
+        self.assertEqual(lp_after["doi"], "10.5281/zenodo.1010101")
+        self.assertEqual(lp_after["concept_doi"], "10.5281/zenodo.1010100")
+        self.assertFalse(lp_after["is_current"])
+        self.assertTrue(lp_after["update_in_progress"])
+
+        # Public status in stats stays Available (never flips to In progress when main moves ahead) and pulls Zenodo stats.
+        pub_statuses = stats.collect_public_statuses(self.reg)
+        self.assertEqual(pub_statuses[self.DOI_PUB]["status"], "Available")
+        self.assertEqual(pub_statuses[self.DOI_DRAFT]["status"], "In progress")
+
+        stats_res = stats.pull(
+            self.reg,
+            date_str="2026-11-26",
+            stats_dir=self.tmp / "stats-dir",
+            out_path=self.root / "build" / "stats.json",
+            env={"CLOUDFLARE_API_TOKEN": "", "CLOUDFLARE_ACCOUNT_ID": ""},
+            http_fn=lambda url, **kw: (
+                (200, json.dumps({"stats": {"unique_downloads": 17}}))
+                if "zenodo.org/api/records/1010101" in url
+                else (200, "[]" if "releases" in url else "{}")
+            ),
+        )
+        compiled = json.loads(Path(stats_res["stats_file"]).read_text())
+        self.assertEqual(compiled["papers"][self.DOI_PUB]["status"], "Available")
+        self.assertEqual(compiled["papers"][self.DOI_PUB]["downloads_breakdown"]["zenodo"], 17)
+
+        # Build the public website: the pack stays Available serving 0.1.0's exact files, figures, and Zenodo DOI.
+        sdir, n = site.build(self.reg, out=self.tmp / "site-after-edit", base_url="https://runpapers.com")
+        self.assertEqual(n, 1)
+        slug = ids.doi_slug(self.DOI_PUB)
+        pdir = sdir / "papers" / slug
+
+        shipped_skill = (pdir / "pack" / "SKILL.md").read_text()
+        self.assertIn("PUBLISHED_V010_GUARDRAIL.", shipped_skill)
+        self.assertNotIn("UNRELEASED_V011_DRAFT_SKILL_LINE", shipped_skill)
+
+        pack_json = json.loads((pdir / "pack.json").read_text())
+        self.assertEqual(pack_json["version"], "0.1.0")
+        self.assertEqual(pack_json["pack_hash"], h_v010)
+        self.assertFalse(any(f["path"].startswith("evals/") for f in pack_json["files"]))
+
+        fig_path = pdir / "figures" / "fig1-figure.png"
+        self.assertTrue(fig_path.is_file())
+        self.assertEqual(fig_path.read_bytes(), PNG_V010)
+
+        phtml = (pdir / "index.html").read_text()
+        pmd = (pdir / "index.md").read_text()
+        agent_md = (pdir / "AGENT.md").read_text()
+        idx_json = json.loads((sdir / "index.json").read_text())
+        srch_json = json.loads((sdir / "papers" / "search.json").read_text())
+
+        self.assertIn("10.5281/zenodo.1010101", phtml)
+        self.assertIn("10.5281/zenodo.1010101", pmd)
+        self.assertIn("Version v0.1.0 (an update is being checked).", phtml)
+        self.assertIn("Version v0.1.0 (an update is being checked).", pmd)
+        self.assertIn("Matches 1 of 1 number checked from the paper.", phtml)
+        self.assertIn("Published v0.1.0 question 1?", phtml)
+        self.assertIn("version 0.1.0", agent_md)
+
+        # Live tags.toml curation outside content_hash() still updates index.json and search.json.
+        self.assertEqual(idx_json["papers"][0]["version"], "0.1.0")
+        self.assertEqual(idx_json["papers"][0]["tags"]["species"], ["Human", "Marmoset"])
+        srch_avail = [e for e in srch_json["entries"] if e["doi"] == self.DOI_PUB][0]
+        self.assertEqual(srch_avail["status"], "available")
+        self.assertIn("Marmoset", srch_avail["tags"]["species"])
+
+        # Zero unreleased strings or forbidden stage/badge/tier tokens leak anywhere in the built site.
+        forbidden = re.compile(r"UNRELEASED_|agent-tested|reproduces:|badge|\bstage\b|\blite\b|\btier\b", re.I)
+        for p in sorted(sdir.rglob("*")):
+            if p.is_file() and p.suffix not in (".png", ".woff2", ".ico"):
+                m = forbidden.search(p.read_text(errors="ignore"))
+                self.assertIsNone(m, f"unexpected {m.group(0)!r} in {p.relative_to(sdir)}" if m else "")
+
+    def test_rp_get_without_version_fetches_latest_published_never_unreleased_main(self):
+        pk_v010 = self.reg.pack(self.DOI_PUB)
+        h_v010 = pk_v010.content_hash()
+        self._edit_pack_on_main_to_unreleased_v011()
+
+        # 1. Inside a local registry checkout, `rp get <doi>` without --unreleased gets published 0.1.0, never main!
+        ws_local = self.tmp / "ws-local-default"
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            cli.main(["get", "--json", self.DOI_PUB, "--dir", str(ws_local)])
+        self.assertIn("PUBLISHED_V010_GUARDRAIL.", (ws_local / "SKILL.md").read_text())
+        self.assertNotIn("UNRELEASED_V011", (ws_local / "SKILL.md").read_text())
+        self.assertEqual(json.loads((ws_local / ".runpapers.json").read_text())["version"], "0.1.0")
+        self.assertFalse((ws_local / "evals").exists())
+
+        # Pinned `--version 0.1.0` and `<doi>@0.1.0` also fetch 0.1.0 cleanly.
+        ws_pinned, _ = workspace.get(f"{self.DOI_PUB}@0.1.0", dest=self.tmp / "ws-pinned", quiet=True)
+        self.assertEqual(json.loads((ws_pinned / ".runpapers.json").read_text())["version"], "0.1.0")
+        self.assertIn("PUBLISHED_V010_GUARDRAIL.", (ws_pinned / "SKILL.md").read_text())
+
+        # 2. Remote HTTP `rp get` (outside registry) against built site also gets published 0.1.0 (by DOI and PMID).
+        sdir, _ = site.build(self.reg, out=self.tmp / "site-http", base_url="http://127.0.0.1")
+        httpd = site.serve(sdir, port=0, quiet=True)
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        try:
+            url = f"http://127.0.0.1:{httpd.server_address[1]}"
+            saved_home = os.environ.pop("RUNPAPERS_HOME", None)
+            old_cwd = os.getcwd()
+            try:
+                os.chdir(self.tmp)
+                ws_remote, _ = workspace.get("12121212", dest=self.tmp / "ws-remote", source=url, quiet=True)
+                self.assertIn("PUBLISHED_V010_GUARDRAIL.", (ws_remote / "SKILL.md").read_text())
+                self.assertNotIn("UNRELEASED_V011", (ws_remote / "SKILL.md").read_text())
+                self.assertEqual(json.loads((ws_remote / ".runpapers.json").read_text())["version"], "0.1.0")
+                # Workspace content_hash matches local-registry published workspace identically.
+                self.assertEqual(
+                    json.loads((ws_remote / ".runpapers.json").read_text())["pack_hash"],
+                    json.loads((ws_local / ".runpapers.json").read_text())["pack_hash"],
+                )
+            finally:
+                os.chdir(old_cwd)
+                if saved_home is not None:
+                    os.environ["RUNPAPERS_HOME"] = saved_home
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
+
+        # 3. `rp get` on an unpublished pack inside the local registry refuses cleanly unless --unreleased is passed.
+        with self.assertRaises(SystemExit) as ctx_unpub:
+            workspace.get(self.DOI_DRAFT, dest=self.tmp / "ws-should-fail", quiet=True)
+        self.assertIn("has no published release yet", str(ctx_unpub.exception))
+        self.assertIn("--unreleased", str(ctx_unpub.exception))
+
+        # 4. Passing `--unreleased` gets the current working tree (for maintainer debugging & pre-release checks),
+        # and `site.build(..., include_unreleased=True)` (used by `usertest.run()`) serves the 0.1.1 candidate!
+        ws_unrel = self.tmp / "ws-unreleased"
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            cli.main(["get", "--json", "--unreleased", self.DOI_PUB, "--dir", str(ws_unrel)])
+        self.assertIn("UNRELEASED_V011_DRAFT_SKILL_LINE.", (ws_unrel / "SKILL.md").read_text())
+        self.assertEqual(json.loads((ws_unrel / ".runpapers.json").read_text())["version"], "0.1.1")
+
+        preview_dir, n_prev = site.build(
+            self.reg, out=self.tmp / "site-usertest-preview", base_url="http://127.0.0.1", include_unreleased=True
+        )
+        self.assertEqual(n_prev, 2)
+        cand_skill = (preview_dir / ids.page_path(self.DOI_PUB) / "pack" / "SKILL.md").read_text()
+        self.assertIn("UNRELEASED_V011_DRAFT_SKILL_LINE.", cand_skill)
+        self.assertNotEqual(
+            json.loads((preview_dir / ids.page_path(self.DOI_PUB) / "pack.json").read_text())["pack_hash"],
+            h_v010,
+        )
+        prompt = usertest.harness_prompt(self.reg.pack(self.DOI_PUB).card(), "http://127.0.0.1", self.reg.pack(self.DOI_PUB).evals)
+        self.assertIn("UNRELEASED_V011_QUESTION 1?", prompt)
+
+    def test_ci_release_zip_download_sha256_verification_git_tag_fallback_and_hold(self):
+        pk_v010 = self.reg.pack(self.DOI_PUB)
+        ver_dir = release.release_dir(self.reg, pk_v010, "0.1.0")
+        zip_bytes = (ver_dir / f"runpapers-{pk_v010.slug}-v0.1.0.zip").read_bytes()
+
+        # Commit v0.1.0 to git and tag `pack/<slug>/v0.1.0` so we can also test the git-archive fallback.
+        subprocess.run(["git", "-C", str(self.root), "init", "-b", "main"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run(["git", "-C", str(self.root), "config", "user.name", "Test"], check=True)
+        subprocess.run(["git", "-C", str(self.root), "config", "user.email", "test@example.org"], check=True)
+        subprocess.run(["git", "-C", str(self.root), "add", "runpapers.toml", "papers"], check=True)
+        subprocess.run(["git", "-C", str(self.root), "commit", "-m", "v0.1.0"], check=True, stdout=subprocess.DEVNULL)
+        subprocess.run(["git", "-C", str(self.root), "tag", f"pack/{pk_v010.slug}/v0.1.0"], check=True)
+
+        # Now edit main AND remove local build/release/ to simulate a fresh CI runner checkout!
+        self._edit_pack_on_main_to_unreleased_v011()
+        shutil.rmtree(self.root / "build" / "release")
+        pk_edited = self.reg.pack(self.DOI_PUB)
+
+        # 1. Tampered remote release zip is rejected before touching disk.
+        with self.assertRaises(SystemExit) as ctx_tamper:
+            release.materialize_published(
+                self.reg,
+                pk_edited,
+                cache_dir=self.tmp / "rel-cache-tamper",
+                http_get=lambda _u: b"CORRUPTED_ZIP_BYTES",
+            )
+        self.assertIn("failed SHA-256 verification", str(ctx_tamper.exception))
+
+        # 2. Valid GitHub release zip downloads, verifies SHA-256, caches locally, and extracts pack + figures.
+        seen_urls = []
+        mat_dl = release.materialize_published(
+            self.reg,
+            pk_edited,
+            cache_dir=self.tmp / "rel-cache-ok",
+            http_get=lambda u: (seen_urls.append(u) or zip_bytes),
+        )
+        self.assertEqual(len(seen_urls), 1)
+        self.assertIn(f"releases/download/pack/{pk_v010.slug}/v0.1.0/", seen_urls[0])
+        self.assertIn("PUBLISHED_V010_GUARDRAIL.", (mat_dl["pack"].dir / "SKILL.md").read_text())
+        self.assertEqual(
+            (mat_dl["l1_root"] / ids.doi_relpath(self.DOI_PUB) / "fig1" / "figure.png").read_bytes(),
+            PNG_V010,
+        )
+
+        # 3. When offline / zip unavailable, git tag `pack/<slug>/v0.1.0` fallback extracts & hash-verifies 0.1.0!
+        def offline_get(_u):
+            raise OSError("network disabled")
+
+        mat_tag = release.materialize_published(
+            self.reg,
+            pk_edited,
+            cache_dir=self.tmp / "rel-cache-tag",
+            http_get=offline_get,
+        )
+        self.assertIn("PUBLISHED_V010_GUARDRAIL.", (mat_tag["pack"].dir / "SKILL.md").read_text())
+        self.assertFalse((mat_tag["pack"].dir / "evals").exists())
+
+        # 4. Active hold in release.json hides the pack from Available without deleting release records.
+        rel_path = pk_edited.dir / "verify" / "release.json"
+        rel_data = json.loads(rel_path.read_text())
+        rel_data["hold"] = {"active": True, "reason": "upstream table erratum under check"}
+        write_json(rel_path, rel_data)
+        self.assertIsNone(release.latest_published(self.reg.pack(self.DOI_PUB)))
+        self.assertEqual(stats.collect_public_statuses(self.reg)[self.DOI_PUB]["status"], "In progress")
+
+
+if __name__ == "__main__":
+    unittest.main()

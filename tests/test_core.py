@@ -323,7 +323,7 @@ class SiteAndWorkspace(Base):
         for twin in ("index.md", "papers/index.md", "guide/index.md", "about/index.md", "requests/index.md"):
             self.assertTrue((out / twin).is_file(), twin)
         self.assertNotIn('onclick="tab(this,"', (pdir / "index.html").read_text())
-        ws, _ = workspace.get("99999999", dest=self.tmp / "ws", source=str(self.root), quiet=True)
+        ws, _ = workspace.get("99999999", dest=self.tmp / "ws", source=str(self.root), quiet=True, unreleased=True)
         for f in ("AGENTS.md", "CLAUDE.md", "GEMINI.md", "SKILL.md", ".runpapers.json", "recipes/fig1.py"):
             self.assertTrue((ws / f).exists(), f)
         self.assertFalse((ws / "evals").exists())
@@ -549,7 +549,7 @@ source = "Fig 1B"
             try:
                 # 1. `rp get` downloads only the pack and NO data.
                 with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-                    cli.main(["get", "--json", DOI, "--dir", str(ws_dir)])
+                    cli.main(["get", "--json", "--unreleased", DOI, "--dir", str(ws_dir)])
                 self.assertEqual(seen_urls, [])
                 self.assertEqual(list(data.data_dir(DOI).iterdir()), [])
 
@@ -615,7 +615,7 @@ max_mem_gb = 6
         self.assertEqual(spec.errors(findings), [])
         self.assertIn("tier.ignored", {c for s, c, _ in findings if s == "warn"})
 
-        ws_dir, _ = workspace.get(DOI, dest=self.tmp / "ws-v01", source=str(self.root), quiet=True)
+        ws_dir, _ = workspace.get(DOI, dest=self.tmp / "ws-v01", source=str(self.root), quiet=True, unreleased=True)
         self.assertTrue((ws_dir / "SKILL.md").is_file())
         self.assertNotIn("tier", json.loads((ws_dir / ".runpapers.json").read_text()))
 

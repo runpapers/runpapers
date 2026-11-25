@@ -203,7 +203,7 @@ class TagsAndVocabTests(unittest.TestCase):
         verify.record_review(pk0, "pass", "critic")
         verify.record_signoff(pk0, "approve", "RunPapers")
         self.assertEqual(verify.status(pk0)["stage"], "reproduces")
-        ws0_dir, _ = workspace.get(DOI, dest=self.tmp / "ws-before", quiet=True)
+        ws0_dir, _ = workspace.get(DOI, dest=self.tmp / "ws-before", quiet=True, unreleased=True)
         ws0_hash = json.loads((ws0_dir / ".runpapers.json").read_text())["pack_hash"]
 
         # Adding tags.toml preserves content_hash and keeps every badge current ("pass", not "stale").

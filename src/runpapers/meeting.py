@@ -243,6 +243,10 @@ def build_meeting(
         used_folders.add(folder)
         e["folder"] = folder
         ws_dir = target / "papers" / folder
+        use_unreleased = False
+        if not str(cat.source_str).startswith(("http://", "https://")) and hasattr(cat, "reg"):
+            from . import release
+            use_unreleased = release.latest_published(cat.reg.pack(e["doi"])) is None
         _, ws_notes = workspace.get(
             e["doi"],
             dest=ws_dir,
@@ -250,6 +254,7 @@ def build_meeting(
             fetch_data=fetch_data,
             rp_cmd=rp_cmd,
             quiet=True,
+            unreleased=use_unreleased,
         )
         notes.extend(ws_notes)
         skill_txt = (ws_dir / "SKILL.md").read_text(encoding="utf-8")

@@ -42,7 +42,15 @@ def c_get(a):
     from .workspace import get
     import shutil
     rp_cmd = os.environ.get("RUNPAPERS_RP_CMD") or ("rp" if shutil.which("rp") else "uvx runpapers")
-    target, notes = get(a.id, dest=a.dir, source=a.source, fetch_data=bool(getattr(a, "fetch_data", False)), rp_cmd=a.rp_cmd or rp_cmd)
+    target, notes = get(
+        a.id,
+        dest=a.dir,
+        source=a.source,
+        fetch_data=bool(getattr(a, "fetch_data", False)),
+        rp_cmd=a.rp_cmd or rp_cmd,
+        version=getattr(a, "pack_version", None),
+        unreleased=bool(getattr(a, "unreleased", False)),
+    )
     out({"workspace": str(target), "notes": notes}, a.json, f"Ready: {target}\nNext: cd {target} and read SKILL.md")
 
 
@@ -512,8 +520,10 @@ def main(argv=None):
         return sp
 
     s = cmd("get", c_get, "Create a working folder for a paper (pack instructions, recipes and targets; data fetched per recipe).")
-    s.add_argument("id", help="DOI, PMID, PMCID or doi.org/PubMed URL")
+    s.add_argument("id", help="DOI, PMID, PMCID or doi.org/PubMed URL (or <doi>@<version>)")
     s.add_argument("--dir"); s.add_argument("--source", help="registry folder or site URL (default: local registry, else https://runpapers.com)")
+    s.add_argument("--version", dest="pack_version", help="fetch a specific published pack version (e.g. 0.1.0)")
+    s.add_argument("--unreleased", action="store_true", help="in a local registry, use the current working tree instead of the latest published release")
     s.add_argument("--fetch-data", action="store_true", help="also download all open data files now")
     s.add_argument("--no-data", action="store_true", help=argparse.SUPPRESS)
     s.add_argument("--rp-cmd", help="how the workspace should call rp")

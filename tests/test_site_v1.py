@@ -1582,6 +1582,9 @@ class SiteV1Tests(unittest.TestCase):
             total_b, _ = self._first_load_bytes(sdir, page_path)
             self.assertLess(total_b, 300_000, f"{page_path}: {total_b} B")
 
+        wf_txt = (ROOT / ".github" / "workflows" / "site.yml").read_text()
+        self.assertIn("~/.cache/runpapers/releases", wf_txt)
+
 
 if __name__ == "__main__":
     unittest.main()

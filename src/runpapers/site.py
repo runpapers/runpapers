@@ -19,7 +19,7 @@ from .requests_log import closed_not_planned_issues
 from .requests_log import issue_url as requests_issue_url
 from .requests_log import normalize_votes_map
 from .requests_log import summary as requests_summary
-from .verify import now, record, resources, status
+from .verify import _measured_mem_gb, _measured_minutes, fits_ci, now, record, resources, status
 from .workspace import shipped
 
 _REPO_BRAND_DIR = Path(__file__).resolve().parents[2] / "brand"
@@ -1716,11 +1716,16 @@ def paper_md(card, base, install="uvx runpapers", results=None, repo="runpapers/
     panel_word = "1 published figure panel" if n_panels == 1 else f"{n_panels} published figure panels"
     u = _public_usage(card.get("usage"), is_new=_card_is_new(card))
     new_prefix = "New · " if u["is_new"] else ""
+    rel_meta = card.get("release") or {}
     lines = [
         f"# {card['title']}", "",
         f"{meta_prefix}DOI {doi}" + (f" · PMID {card['pmid']}" if card.get("pmid") else ""), "",
         f"{new_prefix}Pack v{card['version']}"
-        + (f" · archived: https://doi.org/{card['release']['doi']}" if (card.get("release") or {}).get("doi") else ""), "",
+        + (f" · archived: https://doi.org/{rel_meta['doi']}" if rel_meta.get("doi") else ""), "",
+    ]
+    if rel_meta.get("update_in_progress"):
+        lines += [f"Version v{card['version']} (an update is being checked).", ""]
+    lines += [
         "## What you can do with this pack", "",
         card.get("summary") or ONE_SENTENCE, "",
         f"Copy the prompt below into your own AI agent to reproduce {panel_word} from the original public data, "
@@ -2108,7 +2113,77 @@ def _release_html(card):
              f'<a href="{e(r["huggingface"])}" rel="noopener">Hugging Face dataset</a>' if r.get("huggingface") else "",
              f'<a href="{e(r["github"])}" rel="noopener">GitHub release</a>' if r.get("github") else ""]
     prefix = f"{new_html} " if new_html else ""
-    return f'<p class="small">{prefix}Released v{e(r["version"])}: {" · ".join(x for x in links if x)}</p>'
+    link_part = f": {' · '.join(x for x in links if x)}" if any(links) else ""
+    rel_line = f'<p class="small">{prefix}Released v{e(r["version"])}{link_part}</p>'
+    if r.get("update_in_progress"):
+        rel_line += f'\n<p class="small mut">Version v{e(r["version"])} (an update is being checked).</p>'
+    return rel_line
+
+
+def _snapshot_resources(src_pk, pub_hash, l1_root, l1_rec, ut_rec):
+    """Compute resource estimates + measured L1/usertest values for a materialized published snapshot."""
+    out_dir = Path(l1_root) / ids.doi_relpath(src_pk.doi) if l1_root else None
+    l1_cur = (l1_rec or {}) if (l1_rec or {}).get("pack_hash") == pub_hash else {}
+    l1_recs = l1_cur.get("recipes") or {}
+    recs = {}
+    rows = []
+    for r in src_pk.recipes:
+        rid = r["id"]
+        decl = src_pk.recipe_needs(r)
+        run_rec = None
+        if out_dir and out_dir.is_dir():
+            cand = read_json(out_dir / rid / "result.json")
+            if cand and cand.get("pack_hash") in (None, pub_hash) and (cand.get("pass") or cand.get("status") == "ok"):
+                run_rec = cand
+        if run_rec is None:
+            lr = l1_recs.get(rid)
+            if isinstance(lr, dict) and lr.get("pack_hash", pub_hash) == pub_hash and (lr.get("pass") or lr.get("status") == "ok"):
+                run_rec = lr
+        rss_mb = run_rec.get("peak_rss_mb") if run_rec else None
+        secs = run_rec.get("seconds") if run_rec else None
+        mem_gb = _measured_mem_gb(rss_mb) if rss_mb is not None else decl["memory_gb"]
+        mins = _measured_minutes(secs) if secs is not None else decl["minutes"]
+        measured = rss_mb is not None or secs is not None
+        rows.append({"id": rid, "data": decl["data"], "memory_gb": mem_gb, "gpu": decl["gpu"], "minutes": mins, "measured": measured})
+        recs[rid] = {
+            "data_bytes": decl["data_bytes"],
+            "memory_gb": mem_gb,
+            "gpu": decl["gpu"],
+            "minutes": mins,
+            "measured": measured,
+            "seconds": secs,
+            "peak_ram_mb": rss_mb,
+            "where": (l1_recs.get(rid) or {}).get("where") or ((run_rec or {}).get("where")),
+        }
+    outputs_bytes = sum(f.stat().st_size for f in out_dir.rglob("*") if f.is_file()) if (out_dir and out_dir.is_dir()) else None
+    tot_min = round(sum(x["minutes"] for x in rows), 2)
+    if isinstance(tot_min, float) and tot_min.is_integer():
+        tot_min = int(tot_min)
+    ut_runs = [
+        r for r in ((ut_rec or {}).get("runs") or [])
+        if r.get("pass") and r.get("seconds") and r.get("version") == src_pk.version
+    ]
+    agent_min = None
+    if ut_runs:
+        m = sorted(r["seconds"] for r in ut_runs)
+        agent_min = [round(m[0] / 60), round(m[-1] / 60)]
+    env_bytes = 300_000_000
+    data_bytes = src_pk.data_bytes()
+    max_mem = max((x["memory_gb"] for x in rows), default=0)
+    return {
+        "data_bytes": data_bytes,
+        "env_bytes": env_bytes,
+        "outputs_bytes": outputs_bytes,
+        "disk_bytes": data_bytes + (outputs_bytes or 0) + env_bytes,
+        "memory_gb": max_mem,
+        "gpu": any(x["gpu"] for x in rows),
+        "recipe_minutes": tot_min,
+        "peak_ram_gb": max_mem if any(x["measured"] for x in rows) else None,
+        "agent_minutes": agent_min,
+        "measured_on": l1_cur.get("platform"),
+        "hpc_recipes": [r["id"] for r in src_pk.recipes if not fits_ci(src_pk, r)],
+        "recipes": recs,
+    }
 
 
 def robots_txt(base):
@@ -2534,7 +2609,7 @@ def build(
     install = install_cmd or cfg.get("install_cmd") or "uvx runpapers"
     repo = reg.config.get("publish", {}).get("github_repo", "runpapers/runpapers")
     from .catalog import _planned_entry, _published_at
-    from .release import published
+    from .release import latest_published, materialize_published
     voc = vocab.load(root=reg.root)
     if intake_path is not None:
         inp = Path(intake_path)
@@ -2609,12 +2684,38 @@ def build(
     cards = []
     unreleased_packs = {}
     for pk in reg.packs():
-        rel = published(pk)
-        if rel is None and not include_unreleased:
+        latest_rel = latest_published(pk)
+        if latest_rel is None and not include_unreleased:
             unreleased_packs[pk.doi] = pk
             continue
-        st = status(pk)
-        pub_at = _published_at(pk)
+
+        if not include_unreleased and latest_rel is not None and latest_rel.get("update_in_progress"):
+            mat = materialize_published(reg, pk, version=latest_rel["version"])
+            src_pk = mat["pack"]
+            pub_hash = mat["pack_hash"]
+            use_l1_dir = mat["l1_root"]
+            l1_rec = mat["l1_record"] or {}
+            ut_rec = mat["usertest_record"] or {}
+            runs_ok = bool(l1_rec.get("pass")) or (use_l1_dir / ids.doi_relpath(pk.doi)).is_dir()
+            pub_questions = (
+                mat["questions"]
+                if mat.get("questions") is not None
+                else [q.get("ask") for q in pk.evals if q.get("public", True)][:8]
+            )
+            card_rel = latest_rel
+            pack_res = _snapshot_resources(src_pk, pub_hash, use_l1_dir, l1_rec, ut_rec)
+        else:
+            src_pk = pk
+            pub_hash = pk.content_hash()
+            use_l1_dir = l1_dir
+            st = status(pk)
+            l1_rec = record(pk, "l1") or {}
+            runs_ok = st["badges"]["runs"] == "pass"
+            pub_questions = pk.card()["questions"]
+            card_rel = latest_rel if (latest_rel and (latest_rel.get("is_current") or not include_unreleased)) else None
+            pack_res = resources(pk, l1_dir)
+
+        pub_at = (card_rel or {}).get("published_at") or _published_at(src_pk)
         raw_u = stats_papers.get(pk.doi) if isinstance(stats_papers, dict) else None
         first_rel = (
             (raw_u.get("first_released") if isinstance(raw_u, dict) else None)
@@ -2625,11 +2726,13 @@ def build(
         card_usage = _public_usage(raw_u, is_new=pack_is_new, first_released=first_rel, as_of=use_as_of)
         pack_wv, pack_gv, pack_votes = _split_votes_for(pk.doi)
         card = {
-            **pk.card(),
-            "authors": pk.paper.get("authors"),
-            "paper_license": pk.paper.get("license"),
-            "pack_license": pk.meta.get("pack", {}).get("license", "CC-BY-4.0"),
-            "unsupported_questions": _extract_unsupported_questions(pk),
+            **src_pk.card(),
+            "tags": pk.tags,
+            "questions": pub_questions,
+            "authors": src_pk.paper.get("authors"),
+            "paper_license": src_pk.paper.get("license"),
+            "pack_license": src_pk.meta.get("pack", {}).get("license", "CC-BY-4.0"),
+            "unsupported_questions": _extract_unsupported_questions(src_pk),
             "status": "available",
             "website_votes": pack_wv,
             "github_votes": pack_gv,
@@ -2639,32 +2742,31 @@ def build(
             "is_new": pack_is_new,
             "usage": card_usage,
             "comments": approved_comments_map.get(pk.doi, []),
-            "data": pk.data,
-            "release": rel,
-            "resources": resources(pk, l1_dir),
+            "data": src_pk.data,
+            "release": card_rel,
+            "resources": pack_res,
         }
         cards.append(card)
-        pdir = out / ids.page_path(pk.doi)
+        pdir = out / ids.page_path(src_pk.doi)
         (pdir / "pack").mkdir(parents=True)
         files = []
-        for rel_file in pk.files():
+        for rel_file in src_pk.files():
             if not shipped(rel_file):
                 continue
             (pdir / "pack" / rel_file).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(pk.dir / rel_file, pdir / "pack" / rel_file)
-            files.append({"path": rel_file, "sha256": sha256_file(pk.dir / rel_file), "size": (pk.dir / rel_file).stat().st_size})
-        (pdir / "pack.json").write_text(json.dumps({"doi": pk.doi, "version": pk.version, "pack_hash": pk.content_hash(),
+            shutil.copy2(src_pk.dir / rel_file, pdir / "pack" / rel_file)
+            files.append({"path": rel_file, "sha256": sha256_file(src_pk.dir / rel_file), "size": (src_pk.dir / rel_file).stat().st_size})
+        (pdir / "pack.json").write_text(json.dumps({"doi": src_pk.doi, "version": src_pk.version, "pack_hash": pub_hash,
                                                     "files": files}, indent=1))
         figs, panel_results = [], {}
-        src = l1_dir / ids.doi_relpath(pk.doi)
-        if st["badges"]["runs"] == "pass":
-            l1 = record(pk, "l1") or {}
-            l1_recs = (l1.get("recipes") or {}) if l1.get("pack_hash") == pk.content_hash() else {}
-            for r in pk.recipes:
+        src = use_l1_dir / ids.doi_relpath(src_pk.doi)
+        if runs_ok:
+            l1_recs = (l1_rec.get("recipes") or {}) if l1_rec.get("pack_hash") == pub_hash else {}
+            for r in src_pk.recipes:
                 rid = r["id"]
                 res = (read_json(src / rid / "result.json") if src.is_dir() else None) or l1_recs.get(rid)
                 if res and res.get("checks"):
-                    targets = pk.targets_for(rid)
+                    targets = src_pk.targets_for(rid)
                     panel_results[rid] = {
                         "pass": bool(res.get("pass")),
                         "checks": [
@@ -2673,7 +2775,7 @@ def build(
                         ],
                     }
             if src.is_dir():
-                known_rids = {r["id"]: i for i, r in enumerate(pk.recipes)}
+                known_rids = {r["id"]: i for i, r in enumerate(src_pk.recipes)}
                 pngs = []
                 for f in sorted(src.glob("*/*.png")):
                     rid = f.parent.name
@@ -2695,7 +2797,7 @@ def build(
         )
         (pdir / "index.md").write_text(paper_md(card, base, install, panel_results, repo=repo))
         (pdir / "AGENT.md").write_text(agent_md(card, base, install))
-        _redirect(out / "doi" / ids.doi_relpath(pk.doi), f"{base}/{ids.page_path(pk.doi)}/", card["title"])
+        _redirect(out / "doi" / ids.doi_relpath(src_pk.doi), f"{base}/{ids.page_path(src_pk.doi)}/", card["title"])
 
     card_dois = {c["doi"] for c in cards}
     planned = {}

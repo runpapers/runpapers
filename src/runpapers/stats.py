@@ -116,7 +116,8 @@ def _zenodo_record_id(pk, rel):
         if m:
             return m.group(1)
     rec = verify.record(pk, "release") or {}
-    cur = release.current(pk) or {}
+    rel_pub = rel.get("published") if isinstance(rel.get("published"), dict) else None
+    cur = {"published": rel_pub} if rel_pub is not None else (release.current(pk) or {})
     z = (cur.get("published") or {}).get("zenodo") or {}
     if z.get("deposition_id"):
         return str(z["deposition_id"])
@@ -132,7 +133,8 @@ def _zenodo_record_id(pk, rel):
 
 
 def _hf_repo_id(reg, pk, rel):
-    cur = release.current(pk) or {}
+    rel_pub = (rel or {}).get("published") if isinstance((rel or {}).get("published"), dict) else None
+    cur = {"published": rel_pub} if rel_pub is not None else (release.current(pk) or {})
     hf_pub = (cur.get("published") or {}).get("huggingface") or {}
     if hf_pub.get("repo"):
         return str(hf_pub["repo"]).strip()
@@ -265,7 +267,7 @@ def collect_public_statuses(reg, website_votes=None, intake_path=None):
 
         if doi in packs:
             pk = packs[doi]
-            rel = release.published(pk)
+            rel = release.latest_published(pk)
             if rel is not None:
                 st = "Available"
                 reason = f"released v{rel['version']}"
@@ -575,7 +577,7 @@ def pull(
 
         avail_packs = []
         for pk in packs:
-            rel = release.published(pk)
+            rel = release.latest_published(pk)
             if rel is not None:
                 avail_packs.append((pk, rel))
         arch_by_doi, arch_notes = fetch_archive_downloads(reg, avail_packs, env=env, http_fn=http_fn)

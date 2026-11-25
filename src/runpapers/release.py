@@ -10,12 +10,14 @@ import os
 import re
 import shutil
 import subprocess
+import tempfile
 import urllib.error
+import urllib.parse
 import urllib.request
 import zipfile
 from pathlib import Path
 
-from . import DEFAULT_BASE, __version__, ids
+from . import DEFAULT_BASE, __version__, data, ids
 from .registry import read_json, sha256_file, write_json
 from .verify import PUBLIC_TARGETS, now, record, status, vdir
 from .workspace import shipped
@@ -222,8 +224,18 @@ def build(reg, pack, version=None, force=False):
         for f in sorted(l1.glob("*/*")):
             if f.parent.name in known_rids and f.suffix in (".png", ".csv", ".json") and not f.name.startswith("."):
                 z.write(f, f"{name}/reproduced/{f.parent.name}/{f.name}")
-    entry = {"version": version, "pack_hash": h, "built": now(), "rp_version": __version__, "zip": zpath.name,
-             "zip_sha256": sha256_file(zpath), "zip_bytes": zpath.stat().st_size, "published": {}}
+    pub_qs = [q.get("ask") for q in pack.evals if q.get("public", True)][:8]
+    entry = {
+        "version": version,
+        "pack_hash": h,
+        "built": now(),
+        "rp_version": __version__,
+        "zip": zpath.name,
+        "zip_sha256": sha256_file(zpath),
+        "zip_bytes": zpath.stat().st_size,
+        "questions": pub_qs,
+        "published": {},
+    }
     rel["releases"] = [x for x in rel.get("releases", []) if x["version"] != version] + [entry]
     rel["pack_hash"] = h   # status() treats the pack as released when this matches and a target is published
     write_json(vdir(pack) / "release.json", rel)
@@ -236,8 +248,42 @@ def current(pack):
     return next((x for x in reversed(rel.get("releases", [])) if x["pack_hash"] == pack.content_hash()), None)
 
 
+def _published_summary(e, cur_hash):
+    pub = (e or {}).get("published") or {}
+    if not (set(pub) & PUBLIC_TARGETS):
+        return None
+    z, h, g = pub.get("zenodo") or {}, pub.get("huggingface") or {}, pub.get("github") or {}
+    pub_times = sorted(
+        info["at"]
+        for tgt, info in pub.items()
+        if tgt in PUBLIC_TARGETS and isinstance(info, dict) and info.get("at")
+    )
+    published_at = pub_times[0] if pub_times else e.get("built")
+    return {
+        "version": e["version"],
+        "pack_hash": e["pack_hash"],
+        "zip": e.get("zip"),
+        "zip_sha256": e.get("zip_sha256"),
+        "zip_bytes": e.get("zip_bytes"),
+        "doi": z.get("doi"),
+        "concept_doi": z.get("concept_doi"),
+        "zenodo": z.get("url"),
+        "huggingface": h.get("url"),
+        "github": g.get("url"),
+        "github_tag": g.get("tag"),
+        "published": pub,
+        "published_at": published_at,
+        "questions": e.get("questions"),
+        "is_current": e["pack_hash"] == cur_hash,
+        "update_in_progress": e["pack_hash"] != cur_hash,
+    }
+
+
 def published(pack):
     """{version, doi, concept_doi, zenodo, huggingface, github} for the release of the current content, or None."""
+    rel = record(pack, "release") or {}
+    if isinstance(rel.get("hold"), dict) and rel["hold"].get("active"):
+        return None
     e = current(pack)
     pub = (e or {}).get("published") or {}
     if not (set(pub) & PUBLIC_TARGETS):
@@ -245,6 +291,297 @@ def published(pack):
     z, h, g = pub.get("zenodo") or {}, pub.get("huggingface") or {}, pub.get("github") or {}
     return {"version": e["version"], "doi": z.get("doi"), "concept_doi": z.get("concept_doi"), "zenodo": z.get("url"),
             "huggingface": h.get("url"), "github": g.get("url")}
+
+
+def latest_published(pack):
+    """Latest release entry published to any PUBLIC_TARGETS (unless on hold), even when main has newer edits."""
+    rel = record(pack, "release") or {}
+    if isinstance(rel.get("hold"), dict) and rel["hold"].get("active"):
+        return None
+    cur_hash = pack.content_hash()
+    for e in reversed(rel.get("releases") or []):
+        if not isinstance(e, dict):
+            continue
+        summary = _published_summary(e, cur_hash)
+        if summary is not None:
+            return summary
+    return None
+
+
+def _default_asset_get(url):
+    headers = {"User-Agent": f"runpapers/{__version__}"}
+    gh_tok = (os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or "").strip()
+    if gh_tok and url.startswith("https://github.com/"):
+        headers["Authorization"] = f"Bearer {gh_tok}"
+    req = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(req, timeout=120) as resp:
+        return resp.read()
+
+
+def _safe_rel_parts(parts):
+    if not parts:
+        return None
+    for seg in parts:
+        if not seg or seg in (".", "..") or "\\" in seg:
+            return None
+    return "/".join(parts)
+
+
+def _extract_release_zip(zpath, staging, doi_rel):
+    with zipfile.ZipFile(zpath, "r") as zf:
+        for info in zf.infolist():
+            if info.is_dir():
+                continue
+            raw_parts = [p for p in info.filename.replace("\\", "/").split("/") if p]
+            if len(raw_parts) < 3:
+                continue
+            area = raw_parts[1]
+            sub_rel = _safe_rel_parts(raw_parts[2:])
+            if not sub_rel:
+                continue
+            if area == "pack":
+                if not shipped(sub_rel) or sub_rel.startswith("verify/"):
+                    continue
+                dst = staging / "pack" / sub_rel
+            elif area == "reproduced":
+                if len(raw_parts) < 4:
+                    continue
+                dst = staging / "l1" / doi_rel / sub_rel
+            elif area == "verification" and len(raw_parts) == 3 and raw_parts[2].endswith(".json"):
+                dst = staging / "verification" / raw_parts[2]
+                v_dst = staging / "pack" / "verify" / raw_parts[2]
+                v_dst.parent.mkdir(parents=True, exist_ok=True)
+                v_dst.write_bytes(zf.read(info))
+            else:
+                continue
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_bytes(zf.read(info))
+
+
+def _extract_from_git_tag(reg, pack, tag, expected_hash, staging):
+    from .registry import Pack, SKIP_FILES
+
+    chk = subprocess.run(
+        ["git", "-C", str(reg.root), "rev-parse", "--verify", f"refs/tags/{tag}"],
+        capture_output=True,
+        text=True,
+    )
+    if chk.returncode != 0:
+        return None
+    doi_rel = ids.doi_relpath(pack.doi)
+    prefix = f"papers/{doi_rel}"
+    arc = subprocess.run(
+        ["git", "-C", str(reg.root), "archive", "--format=zip", tag, prefix],
+        capture_output=True,
+    )
+    if arc.returncode != 0 or not arc.stdout:
+        return None
+    tmp_arc = Path(tempfile.mkdtemp(prefix="rp-tag-arc-"))
+    try:
+        zfile = tmp_arc / "tag.zip"
+        zfile.write_bytes(arc.stdout)
+        full_pack_dir = tmp_arc / "full"
+        full_pack_dir.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(zfile, "r") as zf:
+            for info in zf.infolist():
+                if info.is_dir():
+                    continue
+                norm = info.filename.replace("\\", "/")
+                if not norm.startswith(prefix + "/"):
+                    continue
+                sub = _safe_rel_parts([p for p in norm[len(prefix) + 1:].split("/") if p])
+                if not sub:
+                    continue
+                dst = full_pack_dir / sub
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                dst.write_bytes(zf.read(info))
+        if not (full_pack_dir / "pack.toml").is_file():
+            return None
+        tag_pk = Pack(full_pack_dir)
+        if expected_hash and tag_pk.content_hash() != expected_hash:
+            raise SystemExit(
+                f"{pack.doi}: git tag {tag} content hash {tag_pk.content_hash()[:12]} "
+                f"does not match release hash {expected_hash[:12]}"
+            )
+        pub_qs = [q.get("ask") for q in tag_pk.evals if q.get("public", True)][:8]
+        for rel_file in tag_pk.files():
+            if shipped(rel_file) and rel_file not in SKIP_FILES:
+                dst = staging / "pack" / rel_file
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(full_pack_dir / rel_file, dst)
+        v_src = full_pack_dir / "verify"
+        if v_src.is_dir():
+            for vf in sorted(v_src.glob("*.json")):
+                if vf.name == "release.json":
+                    continue
+                for v_dst in (staging / "verification" / vf.name, staging / "pack" / "verify" / vf.name):
+                    v_dst.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(vf, v_dst)
+        return pub_qs
+    finally:
+        shutil.rmtree(tmp_arc, ignore_errors=True)
+
+
+def materialize_published(reg, pack, version=None, *, cache_dir=None, http_get=None):
+    """Materialize a verified published snapshot (`pack`, `l1_root`, `l1_record`, `usertest_record`, `pack_hash`).
+
+    Checks local `build/release/<doi>/<ver>/<zip>`, shared `~/.cache/runpapers/releases`, GitHub Releases asset
+    download (SHA-256 verified against `zip_sha256`), and local git tag `pack/<slug>/v<ver>` fallback.
+    """
+    from .registry import Pack
+
+    rel = record(pack, "release") or {}
+    if version is None and isinstance(rel.get("hold"), dict) and rel["hold"].get("active"):
+        raise SystemExit(f"{pack.doi} is currently on release hold; pass --unreleased to use the current working tree")
+
+    entries = [x for x in (rel.get("releases") or []) if isinstance(x, dict)]
+    if version is not None:
+        want_ver = str(version).strip().lstrip("v")
+        e = next(
+            (x for x in reversed(entries) if str(x.get("version")) == want_ver and (set(x.get("published") or {}) & PUBLIC_TARGETS)),
+            None,
+        )
+        if e is None:
+            raise SystemExit(f"{pack.doi}: version {want_ver!r} has no published release")
+    else:
+        e = next((x for x in reversed(entries) if set(x.get("published") or {}) & PUBLIC_TARGETS), None)
+        if e is None:
+            raise SystemExit(
+                f"{pack.doi} has no published release yet; pass --unreleased to create a workspace from the current working tree"
+            )
+
+    ver = str(e["version"])
+    want_hash = e.get("pack_hash") or ""
+    zip_name = e.get("zip") or f"runpapers-{pack.slug}-v{ver}.zip"
+    want_zip_sha = e.get("zip_sha256") or ""
+    rel_cache = Path(cache_dir) if cache_dir is not None else (data.cache_root() / "releases")
+    doi_rel = ids.doi_relpath(pack.doi)
+
+    # Fast path when the working tree itself matches the exact published content hash and no archive extraction is needed.
+    cur_hash = pack.content_hash()
+    local_l1_root = reg.root / "build" / "l1"
+    local_zip = release_dir(reg, pack, ver) / zip_name
+    cache_zip = rel_cache / pack.slug / ver / zip_name
+    if want_hash and cur_hash == want_hash and not local_zip.is_file() and not cache_zip.is_file():
+        return {
+            "pack": pack,
+            "version": ver,
+            "pack_hash": want_hash,
+            "l1_root": local_l1_root,
+            "l1_record": record(pack, "l1") or {},
+            "usertest_record": record(pack, "usertest") or {},
+            "questions": e.get("questions") if e.get("questions") is not None else [q.get("ask") for q in pack.evals if q.get("public", True)][:8],
+            "summary": _published_summary(e, cur_hash),
+        }
+
+    key_token = (want_zip_sha or want_hash or ver)[:16]
+    dest_root = rel_cache / pack.slug / f"extracted-v{ver}-{key_token}"
+    marker = dest_root / ".complete.json"
+    if marker.is_file() and (dest_root / "pack" / "pack.toml").is_file():
+        meta_done = read_json(marker) or {}
+        mat_pk = Pack(dest_root / "pack")
+        return {
+            "pack": mat_pk,
+            "version": ver,
+            "pack_hash": want_hash,
+            "l1_root": dest_root / "l1",
+            "l1_record": read_json(dest_root / "verification" / "l1.json") or {},
+            "usertest_record": read_json(dest_root / "verification" / "usertest.json") or {},
+            "questions": meta_done.get("questions") if meta_done.get("questions") is not None else e.get("questions"),
+            "summary": _published_summary(e, cur_hash),
+        }
+
+    verified_zip = None
+    if local_zip.is_file():
+        actual = sha256_file(local_zip)
+        if want_zip_sha and actual != want_zip_sha:
+            raise SystemExit(f"{local_zip}: SHA-256 mismatch ({actual[:12]} != {want_zip_sha[:12]})")
+        verified_zip = local_zip
+    elif cache_zip.is_file():
+        actual = sha256_file(cache_zip)
+        if not want_zip_sha or actual == want_zip_sha:
+            verified_zip = cache_zip
+        else:
+            cache_zip.unlink(missing_ok=True)
+
+    if verified_zip is None and want_zip_sha:
+        getter = http_get or _default_asset_get
+        pub_gh = ((e.get("published") or {}).get("github") or {})
+        tag = pub_gh.get("tag") or f"pack/{pack.slug}/v{ver}"
+        repo = reg.config.get("publish", {}).get("github_repo", "runpapers/runpapers")
+        candidate_urls = []
+        if pub_gh.get("asset_url"):
+            candidate_urls.append(str(pub_gh["asset_url"]))
+        for encoded_tag in (urllib.parse.quote(tag, safe="/"), urllib.parse.quote(tag, safe="")):
+            u = f"https://github.com/{repo}/releases/download/{encoded_tag}/{urllib.parse.quote(zip_name)}"
+            if u not in candidate_urls:
+                candidate_urls.append(u)
+        for u in candidate_urls:
+            try:
+                raw = getter(u)
+            except (OSError, urllib.error.URLError):
+                continue
+            if not raw:
+                continue
+            got_sha = hashlib.sha256(raw).hexdigest()
+            if got_sha != want_zip_sha:
+                raise SystemExit(
+                    f"{pack.doi} v{ver}: downloaded release zip from {u} failed SHA-256 verification "
+                    f"({got_sha[:12]} != {want_zip_sha[:12]})"
+                )
+            cache_zip.parent.mkdir(parents=True, exist_ok=True)
+            tmp_z = cache_zip.with_suffix(".zip.tmp")
+            tmp_z.write_bytes(raw)
+            os.replace(tmp_z, cache_zip)
+            verified_zip = cache_zip
+            break
+
+    staging = rel_cache / pack.slug / f".tmp-v{ver}-{os.getpid()}"
+    if staging.exists():
+        shutil.rmtree(staging)
+    (staging / "pack").mkdir(parents=True, exist_ok=True)
+    (staging / "l1" / doi_rel).mkdir(parents=True, exist_ok=True)
+    (staging / "verification").mkdir(parents=True, exist_ok=True)
+
+    pub_questions = e.get("questions")
+    try:
+        if verified_zip is not None:
+            _extract_release_zip(verified_zip, staging, doi_rel)
+        else:
+            pub_gh = ((e.get("published") or {}).get("github") or {})
+            tag = pub_gh.get("tag") or f"pack/{pack.slug}/v{ver}"
+            tag_qs = _extract_from_git_tag(reg, pack, tag, want_hash, staging)
+            if tag_qs is None:
+                raise SystemExit(
+                    f"{pack.doi} v{ver}: published archive bundle ({zip_name}) not found locally, "
+                    f"on GitHub Releases, or at git tag {tag}"
+                )
+            if pub_questions is None:
+                pub_questions = tag_qs
+
+        if not (staging / "pack" / "pack.toml").is_file():
+            raise SystemExit(f"{pack.doi} v{ver}: extracted release archive contains no pack/pack.toml")
+
+        write_json(staging / ".complete.json", {"version": ver, "pack_hash": want_hash, "questions": pub_questions})
+        dest_root.parent.mkdir(parents=True, exist_ok=True)
+        if dest_root.exists():
+            shutil.rmtree(dest_root)
+        os.replace(staging, dest_root)
+    finally:
+        if staging.exists():
+            shutil.rmtree(staging, ignore_errors=True)
+
+    mat_pk = Pack(dest_root / "pack")
+    return {
+        "pack": mat_pk,
+        "version": ver,
+        "pack_hash": want_hash,
+        "l1_root": dest_root / "l1",
+        "l1_record": read_json(dest_root / "verification" / "l1.json") or {},
+        "usertest_record": read_json(dest_root / "verification" / "usertest.json") or {},
+        "questions": pub_questions,
+        "summary": _published_summary(e, cur_hash),
+    }
 
 
 def _mark(pack, version, target, info):

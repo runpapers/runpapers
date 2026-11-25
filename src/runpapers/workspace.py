@@ -2,11 +2,15 @@
 Antigravity, Gemini CLI, Cursor...). The folder carries the instructions in every form agents look for
 (AGENTS.md, CLAUDE.md, GEMINI.md, .claude/skills, .agents/skills), the recipes, and a link to the cached data."""
 import hashlib
+import io
 import json
 import os
 import shutil
 import sys
+import urllib.error
+import urllib.parse
 import urllib.request
+import zipfile
 from pathlib import Path
 
 from . import DEFAULT_BASE as _SITE, data, ids
@@ -84,44 +88,110 @@ Data files live in the shared cache: {data_dir}
 """
 
 
-def get(ident, dest=None, source=None, fetch_data=False, rp_cmd="rp", quiet=False, **_ignored):
-    """Create the workspace (pack files only by default; recipes download their own data on demand)."""
+def _copy_pinned_from_github_release(repo, doi, ver, dest):
+    slug = ids.doi_slug(doi)
+    tag = f"pack/{slug}/v{ver}"
+    zip_name = f"runpapers-{slug}-v{ver}.zip"
+    raw = None
+    for enc_tag in (urllib.parse.quote(tag, safe="/"), urllib.parse.quote(tag, safe="")):
+        url = f"https://github.com/{repo}/releases/download/{enc_tag}/{urllib.parse.quote(zip_name)}"
+        try:
+            raw = _fetch_bytes(url, action="get")
+            if raw:
+                break
+        except (OSError, urllib.error.URLError):
+            continue
+    if not raw:
+        raise SystemExit(f"{doi} v{ver}: release archive {zip_name} not found on GitHub ({repo})")
+    with zipfile.ZipFile(io.BytesIO(raw), "r") as zf:
+        wrote = False
+        for info in zf.infolist():
+            if info.is_dir():
+                continue
+            parts = [p for p in info.filename.replace("\\", "/").split("/") if p]
+            if len(parts) < 3 or parts[1] != "pack":
+                continue
+            sub_parts = parts[2:]
+            if any(p in (".", "..") for p in sub_parts):
+                raise SystemExit(f"refusing unsafe path in release archive: {info.filename}")
+            rel = "/".join(sub_parts)
+            if not shipped(rel) or rel.startswith("verify/"):
+                continue
+            out_p = dest / rel
+            out_p.parent.mkdir(parents=True, exist_ok=True)
+            out_p.write_bytes(zf.read(info))
+            wrote = True
+        if not wrote or not (dest / PACK_FILE).is_file():
+            raise SystemExit(f"{doi} v{ver}: release archive contained no pack files")
+
+
+def get(ident, dest=None, source=None, fetch_data=False, rp_cmd="rp", quiet=False, version=None, unreleased=False, **_ignored):
+    """Create the workspace (latest published version by default; pass `unreleased=True` for local draft packs)."""
+    raw_ident = str(ident or "").strip()
+    if "@" in raw_ident and not raw_ident.startswith(("http://", "https://")):
+        base_ident, inline_ver = raw_ident.rsplit("@", 1)
+        if base_ident and inline_ver:
+            raw_ident = base_ident
+            if version is None:
+                version = inline_ver
+    want_ver = str(version).strip().lstrip("v") if version else None
+    if want_ver and unreleased:
+        raise SystemExit("cannot combine --version and --unreleased")
+
     src = source or (str(find_root()) if find_root() else DEFAULT_BASE)
-    tmp_dest = None
     if src.startswith(("http://", "https://")):
-        kind, val = ids.parse_id(ident)
-        if kind != "doi":
+        kind, val = ids.parse_id(raw_ident)
+        idx = None
+        if kind != "doi" or want_ver:
             idx = json.loads(_fetch_bytes(f"{src.rstrip('/')}/index.json"))
+        if kind != "doi":
             hit = [p for p in idx["papers"] if str(p.get(kind)).upper() == val.upper()]
             if not hit:
-                raise SystemExit(f"{ident}: not found at {src}")
+                raise SystemExit(f"{raw_ident}: not found at {src}")
             val = hit[0]["doi"]
         doi = val
-        tmp_dest = Path(dest) if dest else None
         stage = Path(dest or ".").resolve() / ".rp-incoming"
         if stage.exists():
             shutil.rmtree(stage)
         stage.mkdir(parents=True)
-        _copy_from_site(src, doi, stage)
-        pack = Pack(stage)
-        target = Path(dest).resolve() if dest else Path.cwd() / pack.slug
-        if target.exists() and any(p.name != ".rp-incoming" for p in target.iterdir()) and target != stage:
-            if not (target / WS_FILE).is_file():
-                shutil.rmtree(stage)
-                raise SystemExit(f"{target} exists and is not a RunPapers workspace")
-        target.mkdir(parents=True, exist_ok=True)
-        for item in stage.iterdir():
-            dst = target / item.name
-            if dst.is_dir():
-                shutil.rmtree(dst)
-            shutil.move(str(item), dst)
-        shutil.rmtree(stage)
+        try:
+            if want_ver:
+                matched_live = next((p for p in (idx or {}).get("papers", []) if p.get("doi") == doi), None)
+                if matched_live and str(matched_live.get("version")) == want_ver:
+                    _copy_from_site(src, doi, stage)
+                else:
+                    gh_repo = (idx or {}).get("github_repo") or "runpapers/runpapers"
+                    _copy_pinned_from_github_release(gh_repo, doi, want_ver, stage)
+            else:
+                _copy_from_site(src, doi, stage)
+            pack = Pack(stage)
+            target = Path(dest).resolve() if dest else Path.cwd() / pack.slug
+            if target.exists() and any(p.name != ".rp-incoming" for p in target.iterdir()) and target != stage:
+                if not (target / WS_FILE).is_file():
+                    raise SystemExit(f"{target} exists and is not a RunPapers workspace")
+            target.mkdir(parents=True, exist_ok=True)
+            for item in stage.iterdir():
+                dst = target / item.name
+                if dst.is_dir():
+                    shutil.rmtree(dst)
+                shutil.move(str(item), dst)
+        finally:
+            if stage.exists():
+                shutil.rmtree(stage, ignore_errors=True)
     else:
+        from . import release
         reg = Registry(src)
-        pk = reg.pack(ident)
-        target = Path(dest).resolve() if dest else Path.cwd() / pk.slug
+        pk = reg.pack(raw_ident)
+        if unreleased:
+            src_pk = pk
+        else:
+            mat = release.materialize_published(reg, pk, version=want_ver)
+            src_pk = mat["pack"]
+        target = Path(dest).resolve() if dest else Path.cwd() / src_pk.slug
+        if target.exists() and any(target.iterdir()) and not (target / WS_FILE).is_file():
+            raise SystemExit(f"{target} exists and is not a RunPapers workspace")
         target.mkdir(parents=True, exist_ok=True)
-        _copy_from_registry(pk, target)
+        _copy_from_registry(src_pk, target)
     pack = Pack(target)
     dd = data.data_dir(pack.doi)
     dd.mkdir(parents=True, exist_ok=True)
