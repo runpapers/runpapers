@@ -71,7 +71,9 @@ _INTERNAL_ENV_RE = re.compile(
     re.IGNORECASE,
 )
 _LOCAL_PATH_RE = re.compile(
-    r"(?:/" + r"home/|/" + r"gpfs/|/" + r"Users/|/" + r"root/|~/\." + r"config\b|\." + r"config/runpapers\b)"
+    r"(?:/" + r"home/|/" + r"gpfs/|/" + r"Users/|/" + r"root/"
+    r"|~/\." + r"config\b|\." + r"config/runpapers\b"
+    r"|\." + r"local/share/runpapers\b|\bprojects/" + r"runpapers/)"
 )
 _SECRET_TOKEN_RE = re.compile(
     r"(?:\b(?:ghp_|github_pat_|gho_|ghs_|ghu_|hf_|cfut_)[A-Za-z0-9_]{8,}\b|-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----)"
@@ -82,9 +84,9 @@ _BANNED_PIPELINE_RE = re.compile(
     r"|\b(?:verification|internal|pipeline|pack|build)\s+stages?\b|\bstage\s+\d+\b)",
     re.IGNORECASE,
 )
-_RAW_HTML_RE = re.compile(r"<(?:![A-Za-z-]|/?[A-Za-z][A-Za-z0-9:-]*(?:[\s/>]|$))[^>]*>|<!--|-->")
+_RAW_HTML_RE = re.compile(r"<(?:![A-Za-z-]|/?[A-Za-z][A-Za-z0-9:-]*(?:[\s/>]|$))[^>]*>|<!--")
 _DANGEROUS_URI_RE = re.compile(r"\b(?:javascript|data|vbscript)\s*:", re.IGNORECASE)
-_MENTION_RE = re.compile(r"(?<![A-Za-z0-9._%+-])@([A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?(?:/[A-Za-z0-9_.-]+)?)")
+_MENTION_RE = re.compile(r"(?<![A-Za-z0-9])@([A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?(?:/[A-Za-z0-9_.-]+)?)")
 
 
 class OutboxError(RuntimeError):
@@ -155,10 +157,10 @@ def escape_block(text, max_len=2000):
     """Escape untrusted multi-line slot text against raw HTML, Markdown links/code fences, headings, and fake rules."""
     s = _CTRL_RE.sub("", str(text or "")).replace("\r\n", "\n").replace("\r", "\n").strip()
     s = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-    for ch in ("`", "[", "]"):
+    for ch in ("\\", "`", "[", "]"):
         s = s.replace(ch, "\\" + ch)
-    s = re.sub(r"(?m)^(\s*)#", r"\1\\#", s)
-    s = re.sub(r"(?m)^(\s*)([-*_]{3,})\s*$", r"\1\\\2", s)
+    s = re.sub(r"(?m)^([ \t]*)#", r"\1\\#", s)
+    s = re.sub(r"(?m)^([ \t]*)((?:[-*_][ \t]*){3,})$", r"\1\\\2", s)
     if len(s) > max_len:
         s = s[: max_len - 1].rstrip("\\ ") + "…"
     return s
@@ -543,6 +545,30 @@ def validate_draft(draft):
 
     template_id = draft.get("template_id")
     slots = draft.get("slots")
+    draft_mode = draft.get("draft_mode")
+    if draft_mode not in (None, "drafts", "template_auto", "freetext_auto"):
+        errors.append(f"invalid draft_mode {draft_mode!r}")
+
+    intake_src = draft.get("intake_source")
+    if intake_src is not None:
+        if not isinstance(intake_src, dict):
+            errors.append("intake_source must be a dict or null")
+        elif (
+            action != "create_issue"
+            or template_id not in ("website-request-issue", "website-problem-issue")
+            or draft_mode not in (None, "drafts")
+        ):
+            errors.append("intake_source is permitted only on Mode 1 website create_issue drafts")
+
+    if draft_mode == "template_auto":
+        if draft.get("edited"):
+            errors.append("template_auto draft cannot have edited=True")
+        if intake_src is not None:
+            errors.append("template_auto draft cannot carry intake_source")
+        if action != "add_labels" and template_id not in TEMPLATES:
+            errors.append("template_auto draft requires a fixed template_id (or action='add_labels')")
+
+    slots_ok = False
     if template_id is not None:
         if template_id not in TEMPLATES:
             errors.append(f"unknown template_id {template_id!r}")
@@ -552,6 +578,7 @@ def validate_draft(draft):
                 errors.append(f"template {template_id!r} cannot be used with action {action!r}")
             try:
                 _validate_template_slots(template_id, slots, repo=repo or DEFAULT_REPO)
+                slots_ok = True
             except OutboxError as e:
                 errors.append(str(e))
     else:
@@ -563,7 +590,7 @@ def validate_draft(draft):
     category = draft.get("category")
     if not isinstance(category, str) or not category.strip():
         errors.append("category must be a non-empty string")
-    elif category in LOCKED_MODE_1_CATEGORIES and draft.get("draft_mode") not in (None, "drafts"):
+    elif category in LOCKED_MODE_1_CATEGORIES and draft_mode not in (None, "drafts"):
         errors.append(f"category {category!r} is permanently locked to Mode 1 ('drafts')")
 
     status_val = draft.get("status")
@@ -584,6 +611,20 @@ def validate_draft(draft):
     elif rendered_body not in (None, "") and isinstance(rendered_body, str):
         if not rendered_body.rstrip("\r\n").endswith(BOT_FOOTER):
             errors.append("non-empty rendered_body must end with the required automated RunPapers footer")
+
+    opener_ok = raw_opener is None or str(raw_opener).strip() == "" or allowed_opener is not None
+    if slots_ok and not draft.get("edited") and intake_src is None and opener_ok:
+        expected_title, expected_body = render_template(
+            template_id,
+            slots,
+            repo=repo or DEFAULT_REPO,
+            opener_login=allowed_opener,
+        )
+        actual_trimmed = (rendered_body if isinstance(rendered_body, str) else "").rstrip("\r\n")
+        if actual_trimmed != expected_body.rstrip("\r\n"):
+            errors.append("rendered_body does not match deterministic render_template output for unedited template draft")
+        if expected_title is not None and title != expected_title:
+            errors.append("title does not match deterministic render_template output for unedited template draft")
 
     if isinstance(title, str) and title:
         errors.extend(
@@ -628,10 +669,6 @@ def validate_draft(draft):
                         check_raw_html=True,
                     )
                 )
-
-    intake_src = draft.get("intake_source")
-    if intake_src is not None and not isinstance(intake_src, dict):
-        errors.append("intake_source must be a dict or null")
 
     evidence = draft.get("evidence")
     if evidence is not None:

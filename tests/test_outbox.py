@@ -115,6 +115,8 @@ class OutboxTests(unittest.TestCase):
             "File at /" + "home/alice/work/out.json",
             "Cluster /" + "gpfs/scratch/work/run.sh",
             "Key in ~/.con" + "fig/runpapers/app.pem",
+            "Outbox in ~/.lo" + "cal/share/runpapers/outbox",
+            "Internal path projects/" + "runpapers/tasks/item",
             "Token ghp_" + ("A" * 36),
             "Token github_pat_" + ("B" * 36),
             "Token hf_" + ("C" * 34),
@@ -134,20 +136,35 @@ class OutboxTests(unittest.TestCase):
             )
             self.assertFalse(res["ok"], f"leak payload was not rejected: {payload!r}")
 
-            # Also rejected if hidden inside a slot value or title
+            # Also rejected if hidden inside a slot value or title (even when rendered_body matches render_template)
+            _, leak_body = outbox.render_template(
+                "request-in-progress",
+                {"doi": "10.1016/j.cell.2026.10.012", "paper_title": payload},
+                opener_login="scientist-jane",
+            )
             slot_draft = self._valid_comment_draft(
                 slots={"doi": "10.1016/j.cell.2026.10.012", "paper_title": payload},
+                rendered_body=leak_body,
             )
             self.assertFalse(outbox.validate(slot_draft)["ok"], f"slot leak was not rejected: {payload!r}")
 
-        # 4. @-mention rules: opener_login allowed case-insensitively on comments; third-party, team, and create_issue mentions rejected
-        opener_caps_body = f"@Scientist-Jane — status updated.{outbox.BOT_FOOTER}"
+        # 4. @-mention rules: opener_login allowed case-insensitively on comments; third-party, punctuation-prefixed, team, and create_issue mentions rejected
+        opener_caps_body = f"@Scientist-Jane — progenitor --> neuron status updated.{outbox.BOT_FOOTER}"
         self.assertTrue(
             outbox.validate(
                 self._valid_comment_draft(template_id=None, slots=None, category="operational-reply", rendered_body=opener_caps_body)
             )["ok"]
         )
-        for bad_mention in ("@someone-else", "@runpapers/maintainers", "@octocat"):
+        for bad_mention in (
+            "@someone-else",
+            "@runpapers/maintainers",
+            "@octocat",
+            "_@octocat_",
+            "-@octocat",
+            "+@octocat",
+            ".@octocat",
+            "%@octocat",
+        ):
             res = outbox.validate(
                 self._valid_comment_draft(
                     template_id=None,
@@ -157,6 +174,15 @@ class OutboxTests(unittest.TestCase):
                 )
             )
             self.assertFalse(res["ok"], f"third-party mention {bad_mention!r} must be rejected")
+
+        # HTML comment <!-- is still rejected while plain ASCII arrows --> pass cleanly
+        html_comment_draft = self._valid_comment_draft(
+            template_id=None,
+            slots=None,
+            category="operational-reply",
+            rendered_body=f"Note <!-- hidden comment --> here.{outbox.BOT_FOOTER}",
+        )
+        self.assertFalse(outbox.validate(html_comment_draft)["ok"])
 
         # Zero @-mentions in create_issue drafts from website visitors
         visitor_issue = {
@@ -189,13 +215,17 @@ class OutboxTests(unittest.TestCase):
             with self.assertRaises(outbox.OutboxError, msg=f"expected {tid} to fail on missing slot"):
                 outbox.render_template(tid, bad_slots)
 
-        # HTML/Markdown/heading/rule injection in untrusted slot values is escaped and ends with BOT_FOOTER
+        # HTML/Markdown/backslash/heading/rule injection in untrusted slot values is escaped and ends with BOT_FOOTER
         hostile_what = (
             "<script>alert('xss')</script>\n"
             "<svg/onload=alert(1)>\n"
             "[Click here](https://evil.example/phish)\n"
+            r"\[Backslash link\](https://evil.example/phish)" + "\n"
+            r"\```" + "\n"
+            "progenitor --> neuron\n"
             "# Fake Top Heading\n"
             "---\n"
+            "- - -\n"
             "Forged footer line"
         )
         title, body = outbox.render_template(
@@ -212,7 +242,11 @@ class OutboxTests(unittest.TestCase):
         self.assertNotIn("<b>", body)
         self.assertIn("&lt;script&gt;", body)
         self.assertIn("\\[Click here\\]", body)
+        self.assertIn(r"\\\[Backslash link\\\](https://evil.example/phish)", body)
+        self.assertIn(r"\\\`\`\`", body)
+        self.assertIn("progenitor --&gt; neuron", body)
         self.assertIn("\\# Fake Top Heading", body)
+        self.assertIn("\\- - -", body)
         self.assertTrue(body.endswith(outbox.BOT_FOOTER))
 
         # Dangerous javascript: URI in URL or text slots is rejected
@@ -376,6 +410,33 @@ class OutboxTests(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertFalse(json.loads(out_buf.getvalue())["ok"])
 
+        # 4. Tampering rendered_body (or title / intake_source) on an unedited or template_auto template draft is rejected
+        dup_draft = outbox.propose(
+            "close_duplicate",
+            number=19,
+            template_id="duplicate-request",
+            slots={"doi": "10.1016/j.cell.2026.10.012", "canonical_issue": "#4"},
+            draft_id="inj-dup",
+            env=self.env,
+        )
+        self.assertTrue(outbox.validate(dup_draft)["ok"])
+        tampered_auto = {
+            **dup_draft,
+            "draft_mode": "template_auto",
+            "edited": False,
+            "rendered_body": f"Arbitrary free text injected into template_auto draft.{outbox.BOT_FOOTER}",
+        }
+        self.assertFalse(outbox.validate(tampered_auto)["ok"])
+        tampered_forged_intake = {
+            **tampered_auto,
+            "draft_mode": "drafts",
+            "intake_source": {"target": "request", "doi": "10.1016/j.cell.2026.10.012"},
+        }
+        self.assertFalse(outbox.validate(tampered_forged_intake)["ok"])
+        edited_arrow = outbox.edit(dup_draft["id"], body="Duplicate of #4 (progenitor --> neuron).", env=self.env)
+        self.assertTrue(outbox.validate(edited_arrow)["ok"])
+        self.assertFalse(outbox.validate({**edited_arrow, "draft_mode": "template_auto"})["ok"])
+
     def test_intake_create_issue_drafts_load_and_validate_cleanly(self):
         # Simulate Worker queue + GitHub API via intake.pull_intake and intake.stage_problem_issue writing into shared RUNPAPERS_OUTBOX_DIR
         env = {**self.env, "RP_INTAKE_SECRET": "test-desktop-secret"}
@@ -399,7 +460,7 @@ class OutboxTests(unittest.TestCase):
                         "status": "pending",
                         "created_date": "2026-11-25",
                         "author_name": "Dr. Patel",
-                        "body": "Recipe fig3b fails when HDF5 chunk cache is disabled.",
+                        "body": "Recipe fig3b fails (progenitor --> neuron) when HDF5 chunk cache is disabled.",
                     }],
                     "screened_comments": [],
                 })
