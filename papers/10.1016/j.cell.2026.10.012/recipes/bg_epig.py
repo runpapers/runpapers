@@ -170,6 +170,10 @@ def load_group_metadata() -> tuple[dict[str, str], dict[str, str], dict[str, str
         t = pd.read_csv(terms_p)
         g = t[t["cluster_annotation_term_set_name"] == "Group"]
         group_colors = dict(zip(g["name"], g["color_hex_triplet"]))
+        # Distinguish STR D2 SMYD2-HTR7 SPN (deep royal purple in Figure 4F) from STR D1D2 eSPN (#9467bd),
+        # which otherwise share near-identical purples (#9268ac vs #9467bd) in the taxonomy release table.
+        if "STR D2 SMYD2-HTR7 SPN" in group_colors:
+            group_colors["STR D2 SMYD2-HTR7 SPN"] = "#54278f"
         c = t[t["cluster_annotation_term_set_name"] == "Class"]
         class_colors = dict(zip(c["name"], c["color_hex_triplet"]))
     if mem_p.exists():

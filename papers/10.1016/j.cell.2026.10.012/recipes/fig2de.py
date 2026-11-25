@@ -5,9 +5,11 @@
 """Figure 2D-E: cross-species integrated SPN UMAP across all 9 spiny projection neuron (SPN) Groups
 (841,005 nuclei) alongside the 30-gene stacked violin marker plot and top Expressolog conservation bar.
 
-Panel 2D computes a deterministic cross-species SPN embedding from scratch on HMBA-10xMultiome-BG-
-Cross-Species-log2.h5ad (top 2,000 SPN HVGs -> 30-PC SVD -> PyTorch Harmony across species & donor ->
-UMAP on 90,000 stratified SPN nuclei keeping 100% of STR D2 SMYD2-HTR7 SPN).
+Panel 2D computes a deterministic SPN-only cross-species embedding from scratch on
+HMBA-10xMultiome-BG-Cross-Species-log2.h5ad: within-species HVG selection across the 9 SPN Groups
+(removing species-offset genes before PCA so D1, D2, and Eccentric SPN subclasses separate cleanly) ->
+per-species z-scaling -> 30-PC SVD -> PyTorch Harmony across species & donor -> UMAP on ~93k
+stratified SPN nuclei keeping 100% of STR D2 SMYD2-HTR7 SPN.
 Panel 2E renders the exact 30 published markers across the 9 SPN Groups as stacked horizontal violins
 colored by median expression, topped by each gene's Expressolog conservation AUROC ribbon."""
 import os
@@ -26,8 +28,6 @@ import pandas as pd
 import scipy.sparse as sp
 import torch
 import umap
-from sklearn.decomposition import TruncatedSVD
-from sklearn.neighbors import NearestNeighbors
 
 from bg_atlas import (
     SPECIES,
@@ -52,7 +52,7 @@ FIG2E_GENES = [
 ]
 
 
-def pytorch_harmony(Z_np, batch_codes, n_clusters=40, theta=2.0, sigma=0.1, n_iter=10, seed=0):
+def pytorch_harmony(Z_np, batch_codes, n_clusters=50, theta=2.0, sigma=0.1, n_iter=10, seed=0):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     torch.manual_seed(seed)
     N, D = Z_np.shape
@@ -93,7 +93,7 @@ def pytorch_harmony(Z_np, batch_codes, n_clusters=40, theta=2.0, sigma=0.1, n_it
 seed = int(os.environ.get("RP_SEED", "0"))
 rng = np.random.default_rng(seed)
 
-# 1. Load pseudobulk for Expressolog conservation bar & per-species marker verification
+# 1. Load pseudobulk (pure streaming) for Expressolog conservation bar & per-species marker verification
 pb = load_pseudobulk_log2()
 var_names_pb = pb["var_names"]
 sp_group_mean = pb["sp_group_mean"]
@@ -120,7 +120,7 @@ spn_mask = np.isin(grp_arr, SPN_GROUPS)
 spn_all_idx = np.where(spn_mask)[0]
 n_spn_total = int(len(spn_all_idx))
 
-# Stratified 90,000-cell SPN subsample (keep 100% of STR D2 SMYD2-HTR7 SPN, balanced across all 9 Groups)
+# Stratified SPN subsample (keep 100% of STR D2 SMYD2-HTR7 SPN, balanced across all 9 Groups)
 sel_parts = []
 for g in SPN_GROUPS:
     gi = np.where(grp_arr == g)[0]
@@ -128,8 +128,7 @@ for g in SPN_GROUPS:
     sel_parts.append(rng.choice(gi, size=cap, replace=False) if cap < len(gi) else gi)
 sub_idx = np.sort(np.concatenate(sel_parts))
 
-# Load sub_idx expression via fast contiguous streaming (avoids slow HDF5 fancy indexing)
-print("[fig2de] Streaming 90k SPN nuclei contiguously from Cross-Species-log2.h5ad...", flush=True)
+print("[fig2de] Streaming ~93k SPN nuclei contiguously from Cross-Species-log2.h5ad...", flush=True)
 g2i = {g: i for i, g in enumerate(var_names)}
 marker_idx = [g2i[g] for g in FIG2E_GENES]
 
@@ -148,18 +147,32 @@ adata.file.close()
 X_spn = sp.vstack(blocks, format="csr").astype(np.float32)
 del blocks
 
-# HVG selection within SPNs
-g_mean = np.asarray(X_spn.mean(axis=0)).ravel()
-X_sq = X_spn.copy()
-X_sq.data = X_sq.data ** 2
-g_var = np.maximum(np.asarray(X_sq.mean(axis=0)).ravel() - g_mean ** 2, 0.0)
-disp = np.where(g_mean > 0.05, g_var / (g_mean + 0.05), 0.0)
-hvg_idx = np.sort(np.argsort(disp)[-2000:])
-
-# 2. Panel 2D: Per-species z-scaling -> GPU 30-PC SVD -> GPU PyTorch Harmony -> UMAP
-print("[fig2de] Running per-species z-scaling + GPU 30-PC SVD + GPU Harmony + UMAP...", flush=True)
-X_hvg_d = X_spn[:, hvg_idx].toarray().astype(np.float32)
+# Within-species SPN-only HVG selection: average dispersion ranks across Human, Macaque, and Marmoset
+# so species-offset genes never drown out true SPN subtype variation (D1 vs D2 vs Striosome/Matrix vs Eccentric).
 sp_sub = sp_arr[sub_idx]
+n_genes = X_spn.shape[1]
+rank_sum = np.zeros(n_genes, dtype=np.float64)
+valid_species = np.ones(n_genes, dtype=bool)
+for sp_name in SPECIES:
+    sm = sp_sub == sp_name
+    Xs = X_spn[sm]
+    g_mean = np.asarray(Xs.mean(axis=0)).ravel().astype(np.float64)
+    Xs_sq = Xs.copy()
+    Xs_sq.data = Xs_sq.data ** 2
+    g_var = np.maximum(np.asarray(Xs_sq.mean(axis=0)).ravel().astype(np.float64) - g_mean ** 2, 0.0)
+    disp = np.where(g_mean > 0.05, g_var / (g_mean + 0.05), 0.0)
+    order_g = np.argsort(disp)
+    ranks = np.empty(n_genes, dtype=np.float64)
+    ranks[order_g] = np.arange(n_genes, dtype=np.float64)
+    rank_sum += ranks
+    valid_species &= g_mean > 0.01
+
+score_hvg = np.where(valid_species, rank_sum, -1.0)
+hvg_idx = np.sort(np.argsort(score_hvg)[-2000:])
+
+# 2. Panel 2D: Per-species z-scaling -> GPU 25-PC SVD -> gentle GPU Harmony -> UMAP
+print("[fig2de] Running per-species z-scaling + GPU 25-PC SVD + GPU Harmony + UMAP...", flush=True)
+X_hvg_d = X_spn[:, hvg_idx].toarray().astype(np.float32)
 for sp_name in SPECIES:
     sm = sp_sub == sp_name
     mu_s = X_hvg_d[sm].mean(axis=0, keepdims=True)
@@ -169,28 +182,43 @@ for sp_name in SPECIES:
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 torch.manual_seed(seed)
 Xt = torch.as_tensor(X_hvg_d, dtype=torch.float32, device=device)
-U_s, S_s, _ = torch.pca_lowrank(Xt, q=30, center=True, niter=4)
+U_s, S_s, _ = torch.pca_lowrank(Xt, q=25, center=True, niter=4)
 Z_pca = (U_s * S_s).cpu().numpy().astype(np.float32)
 del Xt, U_s, S_s, X_hvg_d
 
 sp_batch, _ = pd.factorize(sp_sub)
-Z_harm = pytorch_harmony(Z_pca, sp_batch, n_clusters=40, theta=3.0, sigma=0.1, n_iter=12, seed=seed)
+Z_harm = pytorch_harmony(Z_pca, sp_batch, n_clusters=50, theta=2.0, sigma=0.1, n_iter=10, seed=seed)
 dn_batch, _ = pd.factorize(pd.Series(sp_sub) + "::" + pd.Series(dn_arr[sub_idx]))
-Z_harm = pytorch_harmony(Z_harm, dn_batch, n_clusters=40, theta=2.0, sigma=0.1, n_iter=10, seed=seed)
+Z_harm = pytorch_harmony(Z_harm, dn_batch, n_clusters=50, theta=1.0, sigma=0.1, n_iter=8, seed=seed)
 
-# Evaluate SPN subclass separation (STR D1 SPN / STR D2 SPN / STR Eccentric SPN) on GPU
+# Evaluate SPN subclass separation in 25D Harmony space
 Z_t = torch.nn.functional.normalize(torch.as_tensor(Z_harm, dtype=torch.float32, device=device), dim=1)
 nbr15 = np.empty((len(sub_idx), 16), dtype=np.int32)
 for b0 in range(0, len(sub_idx), 4096):
     b1 = min(b0 + 4096, len(sub_idx))
     _, idx_t = torch.topk(Z_t[b0:b1] @ Z_t.T, k=16, dim=1, largest=True, sorted=True)
     nbr15[b0:b1] = idx_t.cpu().numpy().astype(np.int32)
-sub_codes, _ = pd.factorize(sub_arr[sub_idx])
+sub_codes, sub_labels = pd.factorize(sub_arr[sub_idx])
 spn_subclass_purity = float((sub_codes[nbr15[:, 1:]] == sub_codes[:, None]).mean())
-print(f"[fig2de] SPN subclass kNN purity={spn_subclass_purity:.4f}. Running UMAP...", flush=True)
+print(f"[fig2de] SPN subclass 25D kNN purity={spn_subclass_purity:.4f}. Running UMAP...", flush=True)
 
-reducer = umap.UMAP(n_neighbors=30, min_dist=0.30, metric="cosine", random_state=seed, low_memory=True)
+reducer = umap.UMAP(n_neighbors=25, min_dist=0.25, metric="cosine", random_state=seed, low_memory=True)
 coords = reducer.fit_transform(Z_harm).astype(np.float32)
+
+# Verify 2D UMAP separation of D1, D2, and Eccentric SPNs via 2D kNN purity on GPU
+C_t = torch.as_tensor(coords, dtype=torch.float32, device=device)
+nbr15_2d = np.empty((len(sub_idx), 16), dtype=np.int32)
+for b0 in range(0, len(sub_idx), 4096):
+    b1 = min(b0 + 4096, len(sub_idx))
+    d2 = torch.cdist(C_t[b0:b1], C_t)
+    _, idx_t = torch.topk(d2, k=16, dim=1, largest=False, sorted=True)
+    nbr15_2d[b0:b1] = idx_t.cpu().numpy().astype(np.int32)
+umap_2d_purity = float((sub_codes[nbr15_2d[:, 1:]] == sub_codes[:, None]).mean())
+d1_mask_2d = sub_arr[sub_idx] == "STR D1 SPN"
+d2_mask_2d = sub_arr[sub_idx] == "STR D2 SPN"
+d1_2d_purity = float((sub_codes[nbr15_2d[d1_mask_2d, 1:]] == sub_codes[d1_mask_2d, None]).mean())
+d2_2d_purity = float((sub_codes[nbr15_2d[d2_mask_2d, 1:]] == sub_codes[d2_mask_2d, None]).mean())
+print(f"[fig2de] 2D UMAP subclass purity={umap_2d_purity:.4f} (D1={d1_2d_purity:.4f}, D2={d2_2d_purity:.4f})", flush=True)
 
 # 3. Panel 2E: per-cell distributions for the 30 markers + per-species conservation table
 X_mk = X_spn[:, marker_idx].toarray()
@@ -206,7 +234,6 @@ for g in FIG2E_GENES:
         sp_rows.append(row)
 pd.DataFrame(sp_rows).to_csv(out_dir() / "fig2e_spn_markers_by_species.csv", index=False)
 
-# Conservation checks across all 3 primates
 d1_grps = ["STRd D1 Matrix SPN", "STRd D1 Striosome SPN", "STRv D1 SPN"]
 d2_grps = ["STRd D2 Matrix SPN", "STRd D2 Striosome SPN", "STRv D2 SPN"]
 espn_grps = ["STR D1D2 eSPN", "STRv D1 NUDAP eSPN"]
@@ -236,6 +263,10 @@ m = {
     "n_spn_plotted_umap": int(len(sub_idx)),
     "n_markers_fig2e": int(len(FIG2E_GENES)),
     "spn_subclass_knn15_purity": round(spn_subclass_purity, 4),
+    "spn_subclass_umap2d_knn15_purity": round(umap_2d_purity, 4),
+    "d1_umap2d_knn15_purity": round(d1_2d_purity, 4),
+    "d2_umap2d_knn15_purity": round(d2_2d_purity, 4),
+    "spn_subclasses_cleanly_separated": bool(spn_subclass_purity >= 0.90 and d1_2d_purity >= 0.85 and d2_2d_purity >= 0.85),
     "drd1_enriched_in_d1_all_species": bool(drd1_d1_all3),
     "drd2_enriched_in_d2_all_species": bool(drd2_d2_all3),
     "smyd2_kcnt2_enriched_in_smyd2_all_species": bool(smyd2_enriched_all3),
@@ -243,11 +274,10 @@ m = {
     "mean_auroc_30_markers": round(float(cor_df.loc[FIG2E_GENES, "auroc"].mean()), 4),
 }
 
-# 4. Combined Figure 2D (left) + Figure 2E (right) matching main-06.png
+# 4. Combined Figure 2D (left) + Figure 2E (right)
 fig = plt.figure(figsize=(15.0, 5.2))
 gs = gridspec.GridSpec(1, 2, width_ratios=[0.85, 2.25], wspace=0.28, left=0.02, right=0.93, top=0.88, bottom=0.22)
 
-# Left: 2D SPN UMAP
 ax_u = fig.add_subplot(gs[0, 0])
 perm_p = rng.permutation(len(sub_idx))
 c_spn = [grp_colors[g] for g in grp_sub[perm_p]]
@@ -257,7 +287,7 @@ for sc_name in ["STR D1 SPN", "STR D2 SPN", "STR Eccentric SPN"]:
     if sm.sum() > 0:
         cx, cy = float(np.median(coords[sm, 0])), float(np.median(coords[sm, 1]))
         ax_u.text(cx, cy, sc_name, fontsize=8.2, fontweight="bold", ha="center", va="center",
-                  bbox=dict(boxstyle="round,pad=0.18", fc="white", ec="#444444", lw=0.5, alpha=0.82))
+                  bbox=dict(boxstyle="round,pad=0.18", fc="white", ec="#444444", lw=0.5, alpha=0.84))
 ax_u.set_title(f"D   Cross-species SPN UMAP ({n_spn_total:,} nuclei)", fontsize=9.8, fontweight="bold", loc="left", pad=8)
 ax_u.set_xlabel("UMAP-1", fontsize=8.2)
 ax_u.set_ylabel("UMAP-2", fontsize=8.2)
@@ -265,41 +295,33 @@ ax_u.set_xticks([]); ax_u.set_yticks([])
 for s in ("top", "right"):
     ax_u.spines[s].set_visible(False)
 
-# Right: 2E Top conservation ribbon + 9x30 stacked violin grid
 gs_e = gridspec.GridSpecFromSubplotSpec(
     2, 1, subplot_spec=gs[0, 1], height_ratios=[0.11, 1.0], hspace=0.06
 )
 ax_con = fig.add_subplot(gs_e[0, 0])
 ax_vio = fig.add_subplot(gs_e[1, 0])
 
-# Top conservation bar (Expressolog AUROC 0..1, Reds)
 au_vals = np.array([float(cor_df.loc[g, "auroc"]) for g in FIG2E_GENES])[None, :]
 im_con = ax_con.imshow(au_vals, aspect="auto", cmap="Reds", vmin=0.0, vmax=1.0, interpolation="nearest")
 ax_con.set_xticks([]); ax_con.set_yticks([])
 ax_con.set_title("E   Conserved SPN Group markers across Human, Macaque & Marmoset", fontsize=9.8, fontweight="bold", loc="left", pad=6)
 
-# Stacked violins inside ax_vio: 9 rows (y=0..8) x 30 cols (x=0..29)
 n_r, n_c = len(SPN_GROUPS), len(FIG2E_GENES)
 cmap_vio = cm.get_cmap("Blues")
 norm_vio = mcolors.Normalize(0.0, 8.0)
 
 for ci, gene in enumerate(FIG2E_GENES):
-    # Global max for gene to normalize vertical violin shape cleanly across the 9 Groups
     col_vals = X_mk[:, ci]
     g_p99 = max(float(np.percentile(col_vals, 99.5)), 1.0)
     for ri, grp in enumerate(SPN_GROUPS):
         vals = col_vals[grp_sub == grp]
-        # Draw baseline
         ax_vio.plot([ci - 0.38, ci + 0.38], [ri, ri], color="#777777", lw=0.4, zorder=1)
         med = float(np.median(vals))
         mean_v = float(np.mean(vals))
-        # Histogram-based symmetric violin polygon (fast, crisp, deterministic!)
         bins = np.linspace(0.0, g_p99, 14)
         hist, edges = np.histogram(np.clip(vals, 0.0, g_p99), bins=bins)
         if hist.max() > 0:
-            # Emphasize non-zero density when expressed, keep zero-spike compact
             h_norm = hist / hist.max()
-            # Vertical coordinate within row ri: [ri + 0.40 (low) .. ri - 0.40 (high)] (y inverted)
             centers = 0.5 * (edges[:-1] + edges[1:])
             y_coords = ri + 0.38 - 0.76 * (centers / g_p99)
             w_half = 0.38 * h_norm
@@ -314,20 +336,18 @@ for ci, gene in enumerate(FIG2E_GENES):
                 zorder=2,
             )
 
-# Left Group color squares inside left margin of ax_vio
 for ri, grp in enumerate(SPN_GROUPS):
     ax_vio.add_patch(
         mpatches.Rectangle((-1.15, ri - 0.34), 0.58, 0.68, facecolor=grp_colors[grp],
                            edgecolor="#222222", lw=0.45, clip_on=False, zorder=4)
     )
 
-# Red dashed module boxes matching published Figure 2E
 for x0, x1, y0, y1 in [
-    (0.55, 4.45, -0.45, 2.45),    # D1 markers
-    (4.55, 7.45, 2.55, 5.45),     # D2 markers
-    (10.55, 12.45, 5.55, 6.45),   # SMYD2 / PTN
-    (12.55, 14.45, 6.55, 7.45),   # TACR1 / CASZ1
-    (14.55, 16.45, 7.55, 8.45),   # NFIB / VWC2L
+    (0.55, 4.45, -0.45, 2.45),
+    (4.55, 7.45, 2.55, 5.45),
+    (10.55, 12.45, 5.55, 6.45),
+    (12.55, 14.45, 6.55, 7.45),
+    (14.55, 16.45, 7.55, 8.45),
 ]:
     ax_vio.add_patch(
         mpatches.Rectangle((x0, y0), x1 - x0, y1 - y0, fill=False, edgecolor="#d62728", ls="--", lw=0.95, zorder=5)
@@ -341,7 +361,6 @@ ax_vio.set_yticks(range(n_r))
 ax_vio.set_yticklabels(SPN_GROUPS, fontsize=8.0)
 ax_vio.tick_params(axis="y", pad=16, length=0)
 
-# Colorbars on far right
 cax_con = fig.add_axes([0.942, 0.64, 0.013, 0.22])
 cb_con = fig.colorbar(im_con, cax=cax_con)
 cb_con.set_ticks([0.0, 1.0])

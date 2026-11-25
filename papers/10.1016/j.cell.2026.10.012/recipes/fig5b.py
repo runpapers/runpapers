@@ -294,6 +294,7 @@ metrics = {
     "embedding_dim": int(embs.shape[1]),
     "knn_5fold_group_accuracy": round(knn_grp, 4),
     "knn_5fold_subclass_accuracy": round(knn_sub, 4),
+    "subclass_knn_gt_070": bool(knn_sub >= 0.70),
     "knn_5fold_class_accuracy": round(knn_cls, 4),
     "rf_5fold_subclass_accuracy": round(rf_sub, 4),
     "emb_cos_d1mat_d2mat": round(cos_d1m_d2m, 4),

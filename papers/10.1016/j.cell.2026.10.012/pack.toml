@@ -3,20 +3,20 @@ spec = "runpapers/0.2"
 [paper]
 doi = "10.1016/j.cell.2026.10.012"
 pmid = "43020019"
-pmcid = ""
+pmcid = "PMC13786409"
 preprint_doi = "10.64898/2025.12.15.694496"
 title = "Cross-species multiomic atlas of the primate basal ganglia"
 first_author = "Nelson J. Johansen"
 senior_author = "Trygve E. Bakken"
 journal = "Cell"
 year = 2026
-license = "CC-BY-NC-ND-4.0"   # Crossref VoR license: published figure images are not redistributed
+license = "CC-BY-NC-ND-4.0"
 collections = ["bican-2026"]
 
 [pack]
-version = "0.2.0"
+version = "0.1.0"
 summary = "A consensus multiomic and spatial atlas of the primate basal ganglia across 1,896,133 single nuclei (referred to as '1.8 million' in the text) from 10 human, 8 macaque, and 4 marmoset donors (61 consensus Groups), paired with primate MERSCOPE/Xenium and mouse MERFISH spatial maps, macaque Patch-seq electrophysiology, primate snATAC-seq chromatin landscapes, DeepHumanBG sequence-to-accessibility models, and MAGMA disease-genetics enrichment across 31 main-figure recipes."
-license = "CC-BY-4.0"   # pack content; recipe code is MIT
+license = "CC-BY-4.0"
 code_license = "MIT"
 maintainers = [{ name = "RunPapers maintainers", orcid = "" }]
 
@@ -700,7 +700,7 @@ access = "open"
 
 [[data]]
 id = "rna-human-log2"
-title = "Human BG snRNA-seq full-gene log2(CPM+1) matrix (for 453-cluster MAGMA v1.10 specificity)"
+title = "Human BG snRNA-seq all-gene log2(CPM+1) matrix (for 453-cluster MAGMA v1.10 specificity)"
 url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/expression_matrices/HMBA-10xMultiome-BG/20250630/HMBA-10xMultiome-BG-Human-log2.h5ad"
 filename = "HMBA-10xMultiome-BG-Human-log2.h5ad"
 size = 15647020882
@@ -807,7 +807,7 @@ needs = { memory_gb = 32, gpu = false, minutes = 15 }
 
 [[recipes]]
 id = "fig3c"
-title = "Mouse MERFISH coronal striatal distribution of STR D2 SMYD2-HTR7 homologous supertypes (0279 STR D2 Gaba_6 vs. 0276 STR D2 Gaba_3)"
+title = "Mouse MERFISH coronal striatal distribution of the two mouse D2 SPN supertypes homologous to STR D2 SMYD2-HTR7 SPN"
 panel = "Figure 3C"
 script = "recipes/fig3c.py"
 data = ["mouse-merfish-cells"]
@@ -831,15 +831,15 @@ needs = { memory_gb = 24, gpu = false, minutes = 5 }
 
 [[recipes]]
 id = "fig4d"
-title = "TF-motif cell-type specificity (Gini) versus RefSeq promoter enrichment across JASPAR2024 vertebrate motifs in human BG cCREs (447-mammal Cactus HAL unbundled)"
+title = "Figure 4D (partial: TF-motif cell-type specificity axis only; 447-mammal Cactus conservation axis unbundled) \u2014 continuous DeepHumanBG Gini and RefSeq promoter count across JASPAR2024 motifs"
 panel = "Figure 4D"
 script = "recipes/fig4d.py"
-data = ["atac-human-group-by-peaks", "jaspar2024-core-meme", "ref-hg38-fa-gz", "ucsc-refseq-hg38"]
-needs = { memory_gb = 4, gpu = false, minutes = 5 }
+data = ["crested-human-model", "atac-human-group-by-peaks", "jaspar2024-core-meme", "ref-hg38-fa-gz", "ucsc-refseq-hg38"]
+needs = { memory_gb = 16, gpu = true, minutes = 5 }
 
 [[recipes]]
 id = "fig4e"
-title = "Three-species (Human, Macaque, Marmoset) Group-specific cCRE accessibility heatmaps, consensus cCRE counts, and Human SPN Jaccard similarity"
+title = "Figure 4E (partial: left 3-species heatmaps show per-species Group-specific cCREs without unbundled Cactus epi-conserved selection; right consensus cCRE counts and human Jaccard heatmaps reproduced)"
 panel = "Figure 4E"
 script = "recipes/fig4e.py"
 data = ["terms", "cluster-terms", "atac-human-group-by-peaks", "atac-human-consensus-peaks", "atac-macaque-group-by-peaks", "atac-macaque-consensus-peaks", "atac-marmoset-group-by-peaks", "atac-marmoset-consensus-peaks"]
@@ -855,7 +855,7 @@ needs = { memory_gb = 4, gpu = false, minutes = 3 }
 
 [[recipes]]
 id = "fig4g"
-title = "Intersection of human basal ganglia cCREs with 1,581 HAQERs (504/1,581 exact) and 60-Group accessibility heatmap"
+title = "Figure 4G (partial: HAQER-cCRE overlap, 60-Group accessibility heatmap, % Coverage and Specificity; Alignment and Near-hDEG sidebars omitted)"
 panel = "Figure 4G"
 script = "recipes/fig4g.py"
 data = ["terms", "cluster-terms", "atac-human-group-by-peaks", "haqer-hg38-bed"]
@@ -871,7 +871,7 @@ needs = { memory_gb = 16, gpu = true, minutes = 10 }
 
 [[recipes]]
 id = "fig5c"
-title = "DeepHumanBG cell-type TF-motif importance (JASPAR2024 IG) combined with scaled human snRNA-seq TF expression across 59 BG Groups"
+title = "Figure 5C (partial: JASPAR2024 IG seqlet-count motif contribution x scaled human TF expression across 59 BG Groups; ~110 de-novo TF-MoDISco patterns omitted)"
 panel = "Figure 5C"
 script = "recipes/fig5c.py"
 data = ["cells", "donors", "cell-clusters", "terms", "cluster-terms", "rna-cross-species-log2", "crested-human-model", "atac-human-group-by-peaks", "ref-hg38-fa-gz", "jaspar2024-core-meme"]
@@ -887,7 +887,7 @@ needs = { memory_gb = 16, gpu = true, minutes = 5 }
 
 [[recipes]]
 id = "fig5e"
-title = "DeepHumanBG D1-SPN nucleotide Integrated Gradients sequence logo for mouse enhancer AiE0779m (MEIS2/EGR1/RARB drivers) and concatemer strength (447-mammal HAL unbundled)"
+title = "Figure 5E (partial: mouse AiE0779m D1-SPN nucleotide Integrated Gradients logo with MEIS2/EGR1/RARB drivers and concatemer strength; 447-mammal Cactus HAL scatter omitted)"
 panel = "Figure 5E"
 script = "recipes/fig5e.py"
 data = ["crested-human-model", "atac-human-group-by-peaks", "gta-v2-snapshot", "ref-hg38-fa-gz", "ref-mm10-fa-gz", "jaspar2024-core-meme"]
@@ -903,7 +903,7 @@ needs = { memory_gb = 24, gpu = false, minutes = 5 }
 
 [[recipes]]
 id = "fig6b"
-title = "Human snATAC-seq chromatin accessibility tracks at the SMYD2 locus across four SPN subtypes (companion methylation/histone/Hi-C tracks omitted)"
+title = "Figure 6B (partial: human SMYD2 locus snATAC-seq tracks across four SPN subtypes; companion human mCG/mCH/H3K27ac/H3K27me3/E-P/Hi-C tracks omitted)"
 panel = "Figure 6B"
 script = "recipes/fig6b.py"
 data = ["atac-human-consensus-peaks", "ucsc-refseq-hg38", "bw-human-str-d2-smyd2", "bw-human-strd-d2-striosome", "bw-human-strd-d2-matrix", "bw-human-str-d1d2-espn"]
@@ -927,7 +927,7 @@ needs = { memory_gb = 2, gpu = false, minutes = 1 }
 
 [[recipes]]
 id = "fig7b"
-title = "From-scratch MAGMA v1.10 cell-type genetic risk enrichment across 453 human BG clusters on open Bellenguez AD (GRCh38) and PGC3 SCZ EUR (GRCh37) GWAS"
+title = "Figure 7B (partial: from-scratch MAGMA v1.10 across 453 human BG clusters on open Bellenguez AD and PGC3 SCZ EUR; MDD/BD/PTSD/ancient-DNA rows and LDSC omitted)"
 panel = "Figure 7B"
 script = "recipes/fig7b.py"
 data = ["cell-clusters", "cluster-terms", "rna-human-log2", "magma-v1-10-linux-static", "magma-g1000-eur", "magma-gene-loc-hg38", "magma-gene-loc-hg37", "gwas-ad-bellenguez-grch38", "gwas-scz-pgc3-eur"]

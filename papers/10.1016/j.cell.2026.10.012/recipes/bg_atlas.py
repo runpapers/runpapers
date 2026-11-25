@@ -91,12 +91,20 @@ SPN_GROUPS = [
 ]
 
 # Published Figure 1A anterior-to-posterior anatomical region order (Human & Macaque).
-# In the ABC 20261031 release, GPeR/GPeC are pooled under GPe and SN-VTA is labeled VTA; Marmoset slabs are 'Br'.
+# GPeR and GPeC are recovered from library.specimen_dissected_roi_label; VTA corresponds to SN-VTA; Marmoset slabs are 'Br'.
 PUBLISHED_REGION_ORDER = [
     "Ca", "CaH", "CaB", "CaT",
     "Pu", "PuR", "PuC", "PuPV",
     "NAC", "NACs", "NACc",
     "GP", "GPe", "GPi",
+    "VeP", "Eca", "STH", "SN", "VTA",
+]
+
+PUBLISHED_FINE_REGION_ORDER = [
+    "Ca", "CaH", "CaB", "CaT",
+    "Pu", "PuR", "PuC", "PuPV",
+    "NAC", "NACs", "NACc",
+    "GP", "GPe", "GPeR", "GPeC", "GPi",
     "VeP", "Eca", "STH", "SN", "VTA",
 ]
 
@@ -120,7 +128,7 @@ def taxonomy():
 
 
 def group_taxonomy_map():
-    """Group -> dict with Neighborhood, Class, Subclass derived directly from the release taxonomy."""
+    """Group -> DataFrame with Neighborhood, Class, Subclass derived directly from the release taxonomy."""
     tax = taxonomy()
     g = tax[["Group", "Neighborhood", "Class", "Subclass"]].drop_duplicates("Group").set_index("Group")
     return g
@@ -181,64 +189,8 @@ def write_metrics(metrics):
     (out_dir() / "metrics.json").write_text(json.dumps(clean, indent=1, sort_keys=True) + "\n")
 
 
-def load_pseudobulk_log2(chunk_size=50000):
-    """Return donor-by-Group and Species-by-Group log2(CPM+1) expression summaries across all 61 Groups
-    and 16,630 1:1 primate orthologs.
-
-    Reads HMBA-10xMultiome-BG-Cross-Species-log2.h5ad from $RP_DATA_DIR in streaming chunks (low RAM).
-    If the optional read-only environment variable RP_PSEUDOBULK_CACHE points to a precomputed AnnData
-    pseudobulk file (with layers 'sum' and 'n_expressing' and obs columns Species/Donor/Group/n_cells),
-    it is loaded directly to avoid redundant streaming across recipes."""
-    import anndata as ad
+def _summarize_species_group(sdg_meta, sdg_sum, sdg_nz, sdg_cnt, var_names, order):
     import numpy as np
-    import scipy.sparse as sp
-
-    order, _ = group_order()
-    cache_path = os.environ.get("RP_PSEUDOBULK_CACHE", "").strip()
-    if cache_path and Path(cache_path).is_file():
-        pb = ad.read_h5ad(cache_path)
-        sdg_meta = pb.obs.reset_index(drop=True).copy()
-        sdg_sum = np.asarray(pb.layers["sum"], dtype=np.float64)
-        sdg_nz = np.asarray(pb.layers["n_expressing"], dtype=np.int64)
-        sdg_cnt = sdg_meta["n_cells"].values.astype(np.int64)
-        var_names = pb.var_names.astype(str).values
-    else:
-        cells, _ = load_cells()
-        adata = ad.read_h5ad(data_dir() / "HMBA-10xMultiome-BG-Cross-Species-log2.h5ad", backed="r")
-        var_names = (
-            adata.var["gene_symbol"].astype(str).values
-            if "gene_symbol" in adata.var.columns
-            else adata.var_names.astype(str).values
-        )
-        n_cells, n_genes = adata.shape
-        meta_idx = cells.set_index("cell_label").reindex(adata.obs_names)
-        sp_arr = meta_idx["species_genus"].astype(str).values
-        dn_arr = meta_idx["donor_label"].astype(str).values
-        gp_arr = meta_idx["Group"].astype(str).values
-
-        keys = pd.Series(sp_arr) + "||" + pd.Series(dn_arr) + "||" + pd.Series(gp_arr)
-        sdg_codes, sdg_uniques = pd.factorize(keys)
-        n_sdg = len(sdg_uniques)
-        sdg_sum = np.zeros((n_sdg, n_genes), dtype=np.float64)
-        sdg_nz = np.zeros((n_sdg, n_genes), dtype=np.int64)
-        sdg_cnt = np.bincount(sdg_codes, minlength=n_sdg)
-
-        for start in range(0, n_cells, chunk_size):
-            end = min(start + chunk_size, n_cells)
-            x_sub = adata.X[start:end]
-            x_sub = x_sub.tocsr() if sp.issparse(x_sub) else sp.csr_matrix(x_sub)
-            c_sub = sdg_codes[start:end]
-            m_ind = sp.csr_matrix(
-                (np.ones(end - start, dtype=np.float64), (c_sub, np.arange(end - start))),
-                shape=(n_sdg, end - start),
-            )
-            sdg_sum += (m_ind @ x_sub).toarray()
-            x_bin = x_sub.copy()
-            x_bin.data = np.ones_like(x_bin.data)
-            sdg_nz += (m_ind @ x_bin).toarray().astype(np.int64)
-        adata.file.close()
-        sdg_meta = pd.DataFrame([u.split("||") for u in sdg_uniques], columns=["Species", "Donor", "Group"])
-        sdg_meta["n_cells"] = sdg_cnt
 
     sp_group_mean = {}
     sp_group_pct = {}
@@ -257,7 +209,117 @@ def load_pseudobulk_log2(chunk_size=50000):
                 g_pcts.loc[grp] = sdg_nz[rows].sum(axis=0) / tot
         sp_group_mean[sp_name] = g_means
         sp_group_pct[sp_name] = g_pcts
+    return sp_group_mean, sp_group_pct
 
+
+def load_pseudobulk_log2(chunk_size=50000):
+    """Return donor-by-Group and Species-by-Group log2(CPM+1) expression summaries across all 61 Groups
+    and 16,630 1:1 primate orthologs by streaming HMBA-10xMultiome-BG-Cross-Species-log2.h5ad in chunks."""
+    import anndata as ad
+    import numpy as np
+    import scipy.sparse as sp
+
+    order, _ = group_order()
+    cells, _ = load_cells()
+    adata = ad.read_h5ad(data_dir() / "HMBA-10xMultiome-BG-Cross-Species-log2.h5ad", backed="r")
+    var_names = (
+        adata.var["gene_symbol"].astype(str).values
+        if "gene_symbol" in adata.var.columns
+        else adata.var_names.astype(str).values
+    )
+    n_cells, n_genes = adata.shape
+    meta_idx = cells.set_index("cell_label").reindex(adata.obs_names)
+    sp_arr = meta_idx["species_genus"].astype(str).values
+    dn_arr = meta_idx["donor_label"].astype(str).values
+    gp_arr = meta_idx["Group"].astype(str).values
+
+    keys = pd.Series(sp_arr) + "||" + pd.Series(dn_arr) + "||" + pd.Series(gp_arr)
+    sdg_codes, sdg_uniques = pd.factorize(keys)
+    n_sdg = len(sdg_uniques)
+    sdg_sum = np.zeros((n_sdg, n_genes), dtype=np.float64)
+    sdg_nz = np.zeros((n_sdg, n_genes), dtype=np.int64)
+    sdg_cnt = np.bincount(sdg_codes, minlength=n_sdg)
+
+    for start in range(0, n_cells, chunk_size):
+        end = min(start + chunk_size, n_cells)
+        x_sub = adata.X[start:end]
+        x_sub = x_sub.tocsr() if sp.issparse(x_sub) else sp.csr_matrix(x_sub)
+        c_sub = sdg_codes[start:end]
+        m_ind = sp.csr_matrix(
+            (np.ones(end - start, dtype=np.float64), (c_sub, np.arange(end - start))),
+            shape=(n_sdg, end - start),
+        )
+        sdg_sum += (m_ind @ x_sub).toarray()
+        x_bin = x_sub.copy()
+        x_bin.data = np.ones_like(x_bin.data)
+        sdg_nz += (m_ind @ x_bin).toarray().astype(np.int64)
+    adata.file.close()
+
+    sdg_meta = pd.DataFrame([u.split("||") for u in sdg_uniques], columns=["Species", "Donor", "Group"])
+    sdg_meta["n_cells"] = sdg_cnt
+    sp_group_mean, sp_group_pct = _summarize_species_group(sdg_meta, sdg_sum, sdg_nz, sdg_cnt, var_names, order)
+    return {
+        "var_names": var_names,
+        "sdg_meta": sdg_meta,
+        "sdg_sum": sdg_sum,
+        "sdg_nz": sdg_nz,
+        "sdg_cnt": sdg_cnt,
+        "sp_group_mean": sp_group_mean,
+        "sp_group_pct": sp_group_pct,
+    }
+
+
+def load_pseudobulk_ln_cp10k(chunk_size=50000):
+    """Return donor-by-Group and Species-by-Group ln(CP10K+1) expression summaries across all 61 Groups
+    and 16,630 1:1 primate orthologs by streaming HMBA-10xMultiome-BG-Cross-Species-raw.h5ad in chunks
+    and applying exact per-cell normalize_total(target_sum=1e4) + log1p normalization."""
+    import anndata as ad
+    import numpy as np
+    import scipy.sparse as sp
+
+    order, _ = group_order()
+    cells, _ = load_cells()
+    adata = ad.read_h5ad(data_dir() / "HMBA-10xMultiome-BG-Cross-Species-raw.h5ad", backed="r")
+    var_names = (
+        adata.var["gene_symbol"].astype(str).values
+        if "gene_symbol" in adata.var.columns
+        else adata.var_names.astype(str).values
+    )
+    n_cells, n_genes = adata.shape
+    meta_idx = cells.set_index("cell_label").reindex(adata.obs_names)
+    sp_arr = meta_idx["species_genus"].astype(str).values
+    dn_arr = meta_idx["donor_label"].astype(str).values
+    gp_arr = meta_idx["Group"].astype(str).values
+
+    keys = pd.Series(sp_arr) + "||" + pd.Series(dn_arr) + "||" + pd.Series(gp_arr)
+    sdg_codes, sdg_uniques = pd.factorize(keys)
+    n_sdg = len(sdg_uniques)
+    sdg_sum = np.zeros((n_sdg, n_genes), dtype=np.float64)
+    sdg_nz = np.zeros((n_sdg, n_genes), dtype=np.int64)
+    sdg_cnt = np.bincount(sdg_codes, minlength=n_sdg)
+
+    for start in range(0, n_cells, chunk_size):
+        end = min(start + chunk_size, n_cells)
+        x_raw = adata.X[start:end]
+        x_raw = x_raw.tocsr() if sp.issparse(x_raw) else sp.csr_matrix(x_raw)
+        c_sub = sdg_codes[start:end]
+        m_ind = sp.csr_matrix(
+            (np.ones(end - start, dtype=np.float64), (c_sub, np.arange(end - start))),
+            shape=(n_sdg, end - start),
+        )
+        lib = np.asarray(x_raw.sum(axis=1)).ravel().astype(np.float64)
+        inv = np.where(lib > 0, 1e4 / np.where(lib > 0, lib, 1.0), 0.0)
+        x_ln = x_raw.astype(np.float64)
+        x_ln.data = np.log1p(x_ln.data * np.repeat(inv, np.diff(x_ln.indptr)))
+        sdg_sum += (m_ind @ x_ln).toarray()
+        x_bin = x_raw.copy()
+        x_bin.data = np.ones_like(x_bin.data)
+        sdg_nz += (m_ind @ x_bin).toarray().astype(np.int64)
+    adata.file.close()
+
+    sdg_meta = pd.DataFrame([u.split("||") for u in sdg_uniques], columns=["Species", "Donor", "Group"])
+    sdg_meta["n_cells"] = sdg_cnt
+    sp_group_mean, sp_group_pct = _summarize_species_group(sdg_meta, sdg_sum, sdg_nz, sdg_cnt, var_names, order)
     return {
         "var_names": var_names,
         "sdg_meta": sdg_meta,
@@ -290,4 +352,3 @@ def compute_expressolog_auroc(sp_group_mean, var_names):
     cor_df["auroc"] = np.nan
     cor_df.loc[valid, "auroc"] = (ranks - 1.0) / (valid.sum() - 1.0)
     return cor_df
-

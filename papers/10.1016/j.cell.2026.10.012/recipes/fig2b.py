@@ -5,11 +5,13 @@
 """Figure 2B: Expressolog conservation (AUROC) vs cross-species cell-type specificity (Tau, xspecies_min)
 and conserved transcription factor (TF) expression heatmap across neuronal Groups.
 
-Follows the paper's exact two-step pipeline:
+Follows the paper's exact two-step pipeline on the ABC Atlas cross-species expression matrix:
   1. Expressolog AUROC across all 61 Groups and 3 primates (missing species-Groups zero-filled).
   2. 10x donor-subsampled Tau per species (sampling max(2, ceil(n_donors/3)) donors per iteration,
-     requiring max Group mean > 1, averaging across 10 iterations, and taking xspecies_min = min across
-     Human, Macaque, and Marmoset), filtered to xspecies_min > 0 before plotting.
+     converting the release's log2(CPM+1) values to natural-log ln(CPM+1) = log2(CPM+1) * ln(2) to
+     apply the exact STAR Methods p.29 expression filter mean > 1.0 in at least one Group, averaging
+     across 10 iterations, and taking xspecies_min = min across Human, Macaque, and Marmoset),
+     filtered to xspecies_min > 0 before plotting.
   3. TF annotation using the open Lambert et al. (2018) human TF catalog (v1.01, 1,639 HGNC symbols),
      with Fisher's exact test for TF enrichment among Group markers (Tau > 0.75) and the right-hand
      conserved TF marker (AUROC > 0.75, Tau > 0.75) heatmap across the 44 neuronal Groups."""
@@ -37,6 +39,7 @@ from bg_atlas import (
 )
 
 LANDMARK_TFS = ["BCL11B", "POU3F1", "RARB", "TBR1", "ONECUT1", "DPF3", "PRDM8", "TWIST1", "POU3F2", "EN1"]
+LN2 = float(np.log(2.0))
 
 seed = int(os.environ.get("RP_SEED", "0"))
 rng = np.random.default_rng(seed)
@@ -52,10 +55,11 @@ n_genes = len(var_names)
 order, _ = group_order()
 gtax = group_taxonomy_map()
 
-# 1. Expressolog AUROC
+# 1. Expressolog AUROC (linear base change ln(2) leaves Pearson correlations and AUROC invariant)
 cor_df = compute_expressolog_auroc(sp_group_mean, var_names)
 
-# 2. 10x Donor-subsampled Tau per species (STAR Methods p.29 / 0_calc_tau_beta.py)
+# 2. 10x Donor-subsampled Tau per species on natural-log ln(CPM+1) = log2(CPM+1) * ln(2)
+# Exact STAR Methods p.29 filter: retain genes with Group mean > 1.0 in at least one Group.
 tau_species = {}
 for sp_name in SPECIES:
     sp_mask = (sdg_meta["Species"] == sp_name).values
@@ -72,12 +76,9 @@ for sp_name in SPECIES:
             gm = sub_m & (sdg_meta["Group"] == grp).values
             tot = sdg_cnt[gm].sum()
             if tot > 0:
-                mat[gi] = sdg_sum[gm].sum(axis=0) / tot
+                mat[gi] = (sdg_sum[gm].sum(axis=0) / tot) * LN2
         mx = mat.max(axis=0)
-        # Convert log2(CPM+1) expression threshold matching ln(CP10K+1) > 1.0 (0_calc_tau_beta.py):
-        # 1.0 in natural log equals 1/ln(2) ~= 1.4427 in log2; using > 2.0 on log2(CPM+1) matches
-        # the ~11,432 expressed ortholog universe of Table S8 (suppressing low-count noise in Q3).
-        keep = mx > 2.0
+        keep = mx > 1.0
         if keep.any() and len(sub_grps) > 1:
             norm_m = mat[:, keep] / mx[keep][None, :]
             taus[keep, itr] = (1.0 - norm_m).sum(axis=0) / (len(sub_grps) - 1.0)
@@ -98,7 +99,7 @@ lambert_tfs = set(
 full_df["is_tf"] = full_df.index.isin(lambert_tfs)
 full_df.to_csv(out_dir() / "fig2b_expressolog_tau_all.csv")
 
-# Filter to xspecies_min > 0 (matches published expressologs_auroc_plots.R)
+# Filter to xspecies_min > 0
 f2b = full_df[(full_df["auroc"].notna()) & (full_df["xspecies_min"] > 0)].copy()
 
 q1 = int(((f2b["auroc"] > 0.75) & (f2b["xspecies_min"] > 0.75)).sum())
@@ -112,7 +113,6 @@ tf_q2 = int(((tf_sub["auroc"] > 0.75) & (tf_sub["xspecies_min"] <= 0.75)).sum())
 tf_q3 = int(((tf_sub["auroc"] <= 0.75) & (tf_sub["xspecies_min"] > 0.75)).sum())
 tf_q4 = int(((tf_sub["auroc"] <= 0.75) & (tf_sub["xspecies_min"] <= 0.75)).sum())
 
-# Fisher's exact test: TF enrichment among Group markers (Tau > 0.75)
 is_tf = f2b["is_tf"].values
 is_mk = (f2b["xspecies_min"] > 0.75).values
 ct = [
@@ -121,13 +121,15 @@ ct = [
 ]
 tf_or, tf_p = stats.fisher_exact(ct)
 
-# Also check conserved marker (Q1) enrichment among TFs
 is_q1 = ((f2b["auroc"] > 0.75) & (f2b["xspecies_min"] > 0.75)).values
 ct_q1 = [
     [int((is_tf & is_q1).sum()), int((is_tf & ~is_q1).sum())],
     [int((~is_tf & is_q1).sum()), int((~is_tf & ~is_q1).sum())],
 ]
 tf_q1_or, tf_q1_p = stats.fisher_exact(ct_q1)
+
+conserved_tfs = list(tf_sub[(tf_sub["auroc"] > 0.75) & (tf_sub["xspecies_min"] > 0.75)].index)
+found_lm = [g for g in LANDMARK_TFS if g in set(conserved_tfs)]
 
 m = {
     "n_orthologs_total": int(len(full_df)),
@@ -141,6 +143,7 @@ m = {
     "tf_q2_conserved_broad": tf_q2,
     "tf_q3_divergent_marker": tf_q3,
     "tf_q4_divergent_broad": tf_q4,
+    "n_landmark_tfs_in_q1": int(len(found_lm)),
     "tf_marker_fisher_or": round(float(tf_or), 4),
     "tf_marker_fisher_p": float(tf_p),
     "tf_q1_fisher_or": round(float(tf_q1_or), 4),
@@ -150,20 +153,17 @@ m = {
 
 # Build right-hand conserved TF heatmap across the 44 neuronal Groups
 neuronal_groups = [g for g in order if str(gtax.loc[g, "Neighborhood"]) != "Nonneuron"]
-conserved_tfs = list(tf_sub[(tf_sub["auroc"] > 0.75) & (tf_sub["xspecies_min"] > 0.75)].index)
 mean_3sp = sum(sp_group_mean[sp].loc[neuronal_groups, conserved_tfs] for sp in SPECIES) / 3.0
-# Normalize each TF (row) to [0, 1] across neuronal Groups (as in Fig 2B heatmap)
-tf_mat = mean_3sp.T  # (n_conserved_tfs, 44)
+tf_mat = mean_3sp.T
 row_max = tf_mat.max(axis=1).replace(0, 1.0)
 tf_norm = tf_mat.div(row_max, axis=0)
-# Order conserved TFs diagonally by their peak neuronal Group
 peak_col = tf_norm.values.argmax(axis=1)
 peak_val = tf_norm.values.max(axis=1)
 tf_order_idx = np.lexsort((-peak_val, peak_col))
 tf_norm = tf_norm.iloc[tf_order_idx]
 tf_norm.to_csv(out_dir() / "fig2b_conserved_tf_heatmap.csv")
 
-# Plot matching published Figure 2B (left scatter + right conserved TF heatmap)
+# Plot matching published Figure 2B
 fig = plt.figure(figsize=(10.2, 6.2))
 gs = gridspec.GridSpec(2, 2, width_ratios=[1.25, 0.92], height_ratios=[1.0, 0.045], wspace=0.14, hspace=0.04,
                        left=0.08, right=0.89, top=0.88, bottom=0.10)
@@ -172,7 +172,6 @@ ax_sc = fig.add_subplot(gs[0, 0])
 ax_hm = fig.add_subplot(gs[0, 1])
 ax_bar = fig.add_subplot(gs[1, 1])
 
-# Quadrant background shading matching expressologs_auroc_plots.R
 ax_sc.add_patch(mpatches.Rectangle((0.0, 0.0), 0.75, 0.75, facecolor="#ffe6e6", alpha=0.55, zorder=0))
 ax_sc.add_patch(mpatches.Rectangle((0.75, 0.75), 0.25, 0.25, facecolor="#e6ffe6", alpha=0.55, zorder=0))
 ax_sc.add_patch(mpatches.Rectangle((0.0, 0.75), 0.75, 0.25, facecolor="#e6f7ff", alpha=0.55, zorder=0))
@@ -185,7 +184,6 @@ ax_sc.axvline(0.75, ls="--", color="#222222", lw=0.9)
 ax_sc.axhline(0.75, ls="--", color="#222222", lw=0.9)
 ax_sc.add_patch(mpatches.Rectangle((0.75, 0.75), 0.25, 0.25, fill=False, edgecolor="#d01c8b", ls="--", lw=0.9, zorder=4))
 
-# Quadrant counts (TFs in magenta | all genes in green)
 ax_sc.text(0.375, 1.02, f"{tf_q3}", ha="right", va="bottom", color="#d01c8b", fontsize=9.0, fontweight="bold", style="italic")
 ax_sc.text(0.375, 1.02, f" | {q3}", ha="left", va="bottom", color="#33a02c", fontsize=9.0, fontweight="bold", style="italic")
 ax_sc.text(0.875, 1.02, f"{tf_q1}", ha="right", va="bottom", color="#d01c8b", fontsize=9.0, fontweight="bold", style="italic")
@@ -203,17 +201,14 @@ ax_sc.spines["top"].set_visible(False)
 ax_sc.spines["right"].set_visible(False)
 ax_sc.legend(loc="lower center", bbox_to_anchor=(0.5, -0.17), ncol=2, frameon=False, fontsize=8.5, markerscale=1.4)
 
-# Right-hand conserved TF heatmap
 im = ax_hm.imshow(tf_norm.values, aspect="auto", cmap="YlGnBu", vmin=0.0, vmax=1.0, interpolation="nearest")
 ax_hm.set_title(f"Conserved TFs (n = {len(tf_norm)})", fontsize=9.5, fontweight="bold", pad=6)
 ax_hm.set_xticks([])
 ax_hm.set_yticks([])
 
-# Annotate landmark TFs on the right edge if present in conserved TFs
 tf_index_list = list(tf_norm.index)
 found_landmarks = [(tf_index_list.index(g), g) for g in LANDMARK_TFS if g in tf_index_list]
 found_landmarks.sort()
-# Avoid overlapping text labels by enforcing minimum vertical spacing
 n_rows_hm = max(1, len(tf_index_list))
 min_gap = max(2.0, n_rows_hm / 24.0)
 last_y = -1e9
@@ -232,7 +227,6 @@ for r_idx, gname in found_landmarks:
         arrowprops=dict(arrowstyle="-", color="#444444", lw=0.6),
     )
 
-# Bottom Class color strip across the 44 neuronal Groups
 cls_palette = {
     "CN LGE GABA": "#f39c12",
     "F M GABA": "#c0392b",
@@ -260,4 +254,5 @@ fig.suptitle(
 )
 fig.savefig(out_dir() / "fig2b.png", dpi=180)
 write_metrics(m)
+print("Landmarks in Q1:", found_lm)
 print(m)

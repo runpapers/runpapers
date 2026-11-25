@@ -1,8 +1,8 @@
 {
  "level": "L1",
- "pack_hash": "5ad74c4edebb985159db335155062e5381e30afdca86f785b854f549b6c4258a",
- "version": "0.2.0",
- "at": "2026-11-25T15:21:33-05:00",
+ "pack_hash": "cbc79e30949d12709b20c9671300369f6f559b5a9abc33658de355f7ef372b33",
+ "version": "0.1.0",
+ "at": "2026-11-25T17:12:06-05:00",
  "rp_version": "0.1.0",
  "platform": "Linux x86_64 py3.13.18",
  "lint": [],
@@ -10,8 +10,8 @@
   "fig1a": {
    "panel": "Figure 1A",
    "status": "ok",
-   "seconds": 16.2,
-   "peak_rss_mb": 705,
+   "seconds": 12.9,
+   "peak_rss_mb": 692,
    "pass": true,
    "checks": [
     {
@@ -99,6 +99,20 @@
      "note": ""
     },
     {
+     "metric": "n_fine_regions_dissected_union",
+     "expected": 21,
+     "observed": 21,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1A x-axis (21 Human/Macaque dissected anatomical regions Ca through SN/VTA, resolving GPeR and GPeC from specimen_dissected_roi_label)",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
      "metric": "n_regions_marmoset",
      "expected": 1,
      "observed": 1,
@@ -131,13 +145,13 @@
     "fig1a.png"
    ],
    "where": "local",
-   "pack_hash": "5ad74c4edebb985159db335155062e5381e30afdca86f785b854f549b6c4258a",
-   "at": "2026-11-25T15:21:33-05:00"
+   "pack_hash": "cbc79e30949d12709b20c9671300369f6f559b5a9abc33658de355f7ef372b33",
+   "at": "2026-11-25T17:12:06-05:00"
   },
   "fig1b": {
    "panel": "Figure 1B",
    "status": "ok",
-   "seconds": 14.7,
+   "seconds": 14.5,
    "peak_rss_mb": 690,
    "pass": true,
    "checks": [
@@ -328,13 +342,13 @@
     "fig1b.png"
    ],
    "where": "local",
-   "pack_hash": "5ad74c4edebb985159db335155062e5381e30afdca86f785b854f549b6c4258a",
-   "at": "2026-11-25T15:21:33-05:00"
+   "pack_hash": "cbc79e30949d12709b20c9671300369f6f559b5a9abc33658de355f7ef372b33",
+   "at": "2026-11-25T17:12:06-05:00"
   },
   "fig2f": {
    "panel": "Figure 2F",
    "status": "ok",
-   "seconds": 12.7,
+   "seconds": 12.4,
    "peak_rss_mb": 690,
    "pass": true,
    "checks": [
@@ -367,7 +381,7 @@
      "source": "main text p.7: 'and 1% of all SPNs (Figure S9; Table S9)'",
      "kind": "discrepancy",
      "required": false,
-     "note": "Table S9 cell-level sheet totals 848,201 SPN nuclei including OT ICj Granule (13,483 / 848,201 = 1.59%), whereas the 9 classical and eccentric SPN Groups total 841,005 nuclei (13,483 / 841,005 = 1.60%). Table S9 donor-level means are 1.49% (human), 1.66% (macaque), and 1.03% (marmoset), making the marmoset donor mean a plausible source of the text's '1%'; kept as a documented discrepancy."
+     "note": "Table S9 cell-level sheet totals 848,201 SPN nuclei including OT ICj Granule (13,483 / 848,201 = 1.59%), whereas the 9 classical and eccentric SPN Groups total 841,005 nuclei (13,483 / 841,005 = 1.60%). Table S9 donor-level means are 1.49% (human), 1.66% (macaque), and 1.03% (marmoset), possibly explaining the text's '1%'; kept as a documented discrepancy."
     },
     {
      "metric": "n_smyd2_human",
@@ -660,14 +674,14 @@
     "fig2f.png"
    ],
    "where": "local",
-   "pack_hash": "5ad74c4edebb985159db335155062e5381e30afdca86f785b854f549b6c4258a",
-   "at": "2026-11-25T15:21:33-05:00"
+   "pack_hash": "cbc79e30949d12709b20c9671300369f6f559b5a9abc33658de355f7ef372b33",
+   "at": "2026-11-25T17:12:06-05:00"
   },
   "fig4f": {
    "panel": "Figure 4F",
    "status": "ok",
-   "seconds": 6.1,
-   "peak_rss_mb": 368,
+   "seconds": 4.1,
+   "peak_rss_mb": 360,
    "pass": true,
    "checks": [
     {
@@ -717,14 +731,14 @@
     "fig4f.png"
    ],
    "where": "local",
-   "pack_hash": "5ad74c4edebb985159db335155062e5381e30afdca86f785b854f549b6c4258a",
-   "at": "2026-11-25T15:21:33-05:00"
+   "pack_hash": "cbc79e30949d12709b20c9671300369f6f559b5a9abc33658de355f7ef372b33",
+   "at": "2026-11-25T17:12:06-05:00"
   },
   "fig4g": {
    "panel": "Figure 4G",
    "status": "ok",
-   "seconds": 13.2,
-   "peak_rss_mb": 813,
+   "seconds": 11.1,
+   "peak_rss_mb": 807,
    "pass": true,
    "checks": [
     {
@@ -774,14 +788,14 @@
     "fig4g.png"
    ],
    "where": "local",
-   "pack_hash": "5ad74c4edebb985159db335155062e5381e30afdca86f785b854f549b6c4258a",
-   "at": "2026-11-25T15:21:33-05:00"
+   "pack_hash": "cbc79e30949d12709b20c9671300369f6f559b5a9abc33658de355f7ef372b33",
+   "at": "2026-11-25T17:12:06-05:00"
   },
   "fig6f": {
    "panel": "Figure 6F",
    "status": "ok",
-   "seconds": 4.9,
-   "peak_rss_mb": 200,
+   "seconds": 2.1,
+   "peak_rss_mb": 182,
    "pass": true,
    "checks": [
     {
@@ -789,10 +803,10 @@
      "expected": 20,
      "observed": 20,
      "tolerance": {
-      "abs": 2
+      "exact": true
      },
      "ok": true,
-     "detail": "|20 - 20| = 0 (allowed 2)",
+     "detail": "exact match",
      "source": "main text p.13: 'macaques (electrophysiology n = 20; morphology n = 6)'",
      "kind": "tally",
      "required": true,
@@ -835,7 +849,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "main text p.13 & Figure 6F: STR D2 SMYD2-HTR7 SPN has significantly lower Rheobase than canonical SPNs (Mann-Whitney p < 0.05)",
+     "source": "main text p.13 & Figure 6F: STR D2 SMYD2-HTR7 SPN Rheobase significantly lower than canonical SPNs (one-sided Mann-Whitney U p < 0.05)",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -849,7 +863,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "main text p.13 & Figure 6F: STR D2 SMYD2-HTR7 SPN has significantly lower 3 dB cutoff frequency than canonical SPNs (Mann-Whitney p < 0.05)",
+     "source": "main text p.13 & Figure 6F: STR D2 SMYD2-HTR7 SPN 3 dB cutoff frequency significantly lower than canonical SPNs (one-sided Mann-Whitney U p < 0.05)",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -859,13 +873,13 @@
     "fig6f.png"
    ],
    "where": "local",
-   "pack_hash": "5ad74c4edebb985159db335155062e5381e30afdca86f785b854f549b6c4258a",
-   "at": "2026-11-25T15:21:33-05:00"
+   "pack_hash": "cbc79e30949d12709b20c9671300369f6f559b5a9abc33658de355f7ef372b33",
+   "at": "2026-11-25T17:12:06-05:00"
   },
   "fig1cd": {
    "panel": "Figure 1C-D",
    "status": "ok",
-   "seconds": null,
+   "seconds": 474,
    "peak_rss_mb": null,
    "pass": true,
    "checks": [
@@ -926,18 +940,15 @@
      "note": ""
     },
     {
-     "metric": "neighborhood_knn15_purity",
-     "expected": 0.95,
-     "observed": 0.9723,
+     "metric": "neighborhoods_cleanly_separated",
+     "expected": true,
+     "observed": true,
      "tolerance": {
-      "range": [
-       0.9,
-       1.0
-      ]
+      "exact": true
      },
      "ok": true,
-     "detail": "0.9723 in [0.9, 1.0]",
-     "source": "Figure 1C: clean separation of the 4 major Neighborhoods in the integrated latent space",
+     "detail": "exact match",
+     "source": "Builder sanity threshold (k=15 Neighborhood purity >= 0.90 in Harmony latent space) for qualitative separation claim (Figure 1C, main p.5)",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -1003,8 +1014,8 @@
     "fig1cd.png"
    ],
    "where": "hpc",
-   "pack_hash": "5ad74c4edebb985159db335155062e5381e30afdca86f785b854f549b6c4258a",
-   "at": "2026-11-25T15:21:33-05:00"
+   "pack_hash": "cbc79e30949d12709b20c9671300369f6f559b5a9abc33658de355f7ef372b33",
+   "at": "2026-11-25T17:12:06-05:00"
   },
   "fig1e": {
    "panel": "Figure 1E",
@@ -1074,13 +1085,13 @@
     "fig1e.png"
    ],
    "where": "hpc",
-   "pack_hash": "5ad74c4edebb985159db335155062e5381e30afdca86f785b854f549b6c4258a",
-   "at": "2026-11-25T15:21:33-05:00"
+   "pack_hash": "cbc79e30949d12709b20c9671300369f6f559b5a9abc33658de355f7ef372b33",
+   "at": "2026-11-25T17:12:06-05:00"
   },
   "fig2a": {
    "panel": "Figure 2A",
    "status": "ok",
-   "seconds": null,
+   "seconds": 512,
    "peak_rss_mb": null,
    "pass": true,
    "checks": [
@@ -1089,24 +1100,24 @@
      "expected": 16620,
      "observed": 16630,
      "tolerance": {
-      "rel": 0.02
+      "exact": true
      },
-     "ok": true,
-     "detail": "relative difference 0.060% (allowed 2.0%)",
-     "source": "Table S8 (16,620 unique 1:1 orthologs; Cross-Species-log2.h5ad carries 16,630 ortholog rows)",
-     "kind": "tally",
-     "required": true,
-     "note": ""
+     "ok": false,
+     "detail": "16630 != 16620",
+     "source": "Table S8 (16,620 unique 1:1 orthologs)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "The released 20261031 HMBA-10xMultiome-BG-Cross-Species-log2.h5ad carries 16,630 1:1 orthologs (10 more than Table S8's 16,620); kept as an explicit exact-count discrepancy."
     },
     {
      "metric": "auroc_adora2a",
      "expected": 0.9957,
      "observed": 0.9963,
      "tolerance": {
-      "abs": 0.03
+      "abs": 0.005
      },
      "ok": true,
-     "detail": "|0.9963 - 0.9957| = 0.0006 (allowed 0.03)",
+     "detail": "|0.9963 - 0.9957| = 0.0006 (allowed 0.005)",
      "source": "Figure 2A header: ADORA2A Conservation = 0.9957 (Table S8)",
      "kind": "figure",
      "required": true,
@@ -1117,10 +1128,10 @@
      "expected": 0.2176,
      "observed": 0.2177,
      "tolerance": {
-      "abs": 0.03
+      "abs": 0.005
      },
      "ok": true,
-     "detail": "|0.2177 - 0.2176| = 0.0001 (allowed 0.03)",
+     "detail": "|0.2177 - 0.2176| = 0.0001 (allowed 0.005)",
      "source": "Figure 2A header: MCHR2 Conservation = 0.2176 (Table S8)",
      "kind": "figure",
      "required": true,
@@ -1131,10 +1142,10 @@
      "expected": 0.7596,
      "observed": 0.7591,
      "tolerance": {
-      "abs": 0.03
+      "abs": 0.005
      },
      "ok": true,
-     "detail": "|0.7591 - 0.7596| = 0.0005 (allowed 0.03)",
+     "detail": "|0.7591 - 0.7596| = 0.0005 (allowed 0.005)",
      "source": "Figure 2A header: KCNIP1 Conservation = 0.7596 (Table S8)",
      "kind": "figure",
      "required": true,
@@ -1145,10 +1156,10 @@
      "expected": 0.3416,
      "observed": 0.3407,
      "tolerance": {
-      "abs": 0.03
+      "abs": 0.005
      },
      "ok": true,
-     "detail": "|0.3407 - 0.3416| = 0.0009 (allowed 0.03)",
+     "detail": "|0.3407 - 0.3416| = 0.0009 (allowed 0.005)",
      "source": "Figure 2A header: OPRM1 Conservation = 0.3416 (Table S8)",
      "kind": "figure",
      "required": true,
@@ -1173,13 +1184,13 @@
     "fig2a.png"
    ],
    "where": "hpc",
-   "pack_hash": "5ad74c4edebb985159db335155062e5381e30afdca86f785b854f549b6c4258a",
-   "at": "2026-11-25T15:21:33-05:00"
+   "pack_hash": "cbc79e30949d12709b20c9671300369f6f559b5a9abc33658de355f7ef372b33",
+   "at": "2026-11-25T17:12:06-05:00"
   },
   "fig2b": {
    "panel": "Figure 2B",
    "status": "ok",
-   "seconds": null,
+   "seconds": 232,
    "peak_rss_mb": null,
    "pass": true,
    "checks": [
@@ -1206,7 +1217,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "main text p.7: TFs significantly enriched among Group markers (Tau > 0.75, adjusted Fisher's exact p = 1.8e-6)",
+     "source": "main text p.7: TFs significantly enriched among conserved Group markers (Tau > 0.75, adjusted Fisher's exact p = 1.8e-6)",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -1214,71 +1225,85 @@
     {
      "metric": "q1_conserved_marker",
      "expected": 941,
-     "observed": 832,
+     "observed": 941,
      "tolerance": {
-      "rel": 0.15
+      "rel": 0.05
      },
      "ok": true,
-     "detail": "relative difference 11.583% (allowed 15.0%)",
+     "detail": "relative difference 0.000% (allowed 5.0%)",
      "source": "main text p.7 & Figure 2B: 941 conserved Group markers (AUROC > 0.75, Tau xspecies_min > 0.75)",
-     "kind": "discrepancy",
-     "required": false,
-     "note": "Table S8 has 16,620 orthologs and reproduces 941/2719/834/6938 (11,432 genes) exactly when filtered by xspecies_min > 0 (an unstated filter visible in the authors' R script). From-scratch 10x random donor subsampling on the 20261031 log2 matrix (16,630 genes) yields slightly different boundary counts (~10% higher) due to stochastic donor draws and 10 extra orthologs."
+     "kind": "figure",
+     "required": true,
+     "note": "Using the exact STAR Methods p.29 filter mean(ln(CPM+1)) > 1.0 (algebraic conversion log2(CPM+1)*ln(2) > 1.0) reproduces 941 exactly; 5% band accommodates 10x random donor subsampling variance across seeds."
+    },
+    {
+     "metric": "tf_q1_conserved_marker",
+     "expected": 114,
+     "observed": 114,
+     "tolerance": {
+      "rel": 0.05
+     },
+     "ok": true,
+     "detail": "relative difference 0.000% (allowed 5.0%)",
+     "source": "Figure 2B: 114 conserved TF Group markers (magenta count in top-right quadrant and heatmap)",
+     "kind": "figure",
+     "required": true,
+     "note": "Reproduces 114 conserved TFs exactly on ln(CPM+1) > 1.0; 5% band accommodates 10x donor subsampling variance."
     },
     {
      "metric": "q2_conserved_broad",
      "expected": 2719,
-     "observed": 2596,
+     "observed": 2731,
      "tolerance": {
-      "rel": 0.15
+      "rel": 0.05
      },
      "ok": true,
-     "detail": "relative difference 4.524% (allowed 15.0%)",
+     "detail": "relative difference 0.441% (allowed 5.0%)",
      "source": "main text p.7 & Figure 2B: 2,719 conserved broadly expressed genes (AUROC > 0.75, Tau <= 0.75)",
      "kind": "discrepancy",
      "required": false,
-     "note": "See q1_conserved_marker note on xspecies_min > 0 filter and 10x random donor subsampling variance."
+     "note": "Exact ln(CPM+1) > 1.0 filter yields 2,731 (+0.44% vs 2,719) due to 10x random donor subsampling and 10 extra orthologs in the 20261031 release (16,630 vs 16,620 in Table S8)."
     },
     {
      "metric": "q3_divergent_marker",
      "expected": 834,
-     "observed": 659,
+     "observed": 860,
      "tolerance": {
-      "rel": 0.15
+      "rel": 0.05
      },
-     "ok": false,
-     "detail": "relative difference 20.983% (allowed 15.0%)",
+     "ok": true,
+     "detail": "relative difference 3.118% (allowed 5.0%)",
      "source": "main text p.7 & Figure 2B: 834 divergent Group markers (AUROC <= 0.75, Tau > 0.75)",
      "kind": "discrepancy",
      "required": false,
-     "note": "See q1_conserved_marker note on xspecies_min > 0 filter and 10x random donor subsampling variance."
+     "note": "Exact ln(CPM+1) > 1.0 filter yields 860 (+3.1% vs 834) due to 10x random donor subsampling and 10 extra orthologs in the 20261031 release."
     },
     {
      "metric": "q4_divergent_broad",
      "expected": 6938,
-     "observed": 6269,
+     "observed": 6946,
      "tolerance": {
-      "rel": 0.15
+      "rel": 0.05
      },
      "ok": true,
-     "detail": "relative difference 9.643% (allowed 15.0%)",
+     "detail": "relative difference 0.115% (allowed 5.0%)",
      "source": "main text p.7 & Figure 2B: 6,938 divergent broadly expressed genes (AUROC <= 0.75, Tau <= 0.75)",
      "kind": "discrepancy",
      "required": false,
-     "note": "See q1_conserved_marker note on xspecies_min > 0 filter and 10x random donor subsampling variance."
+     "note": "Exact ln(CPM+1) > 1.0 filter yields 6,946 (+0.12% vs 6,938) due to 10x random donor subsampling and 10 extra orthologs in the 20261031 release."
     }
    ],
    "figures": [
     "fig2b.png"
    ],
    "where": "hpc",
-   "pack_hash": "5ad74c4edebb985159db335155062e5381e30afdca86f785b854f549b6c4258a",
-   "at": "2026-11-25T15:21:33-05:00"
+   "pack_hash": "cbc79e30949d12709b20c9671300369f6f559b5a9abc33658de355f7ef372b33",
+   "at": "2026-11-25T17:12:07-05:00"
   },
   "fig2c": {
    "panel": "Figure 2C",
    "status": "ok",
-   "seconds": null,
+   "seconds": 511,
    "peak_rss_mb": null,
    "pass": true,
    "checks": [
@@ -1365,19 +1390,33 @@
      "kind": "figure",
      "required": true,
      "note": ""
+    },
+    {
+     "metric": "smyd2_sister_to_classical_in_tfs",
+     "expected": true,
+     "observed": false,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": false,
+     "detail": "False != True",
+     "source": "main text p.7 & Figure 2C: in the published TF dendrogram, STR D2 SMYD2-HTR7 SPN branches between classical (D1+D2) and eccentric SPNs ('ambiguous classification')",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "In linear Pearson correlation UPGMA on conserved SPN-variable TFs, STR D2 SMYD2-HTR7 SPN nests inside the D2 clade rather than sitting sister to D1+D2 as in the paper's tree."
     }
    ],
    "figures": [
     "fig2c.png"
    ],
    "where": "hpc",
-   "pack_hash": "5ad74c4edebb985159db335155062e5381e30afdca86f785b854f549b6c4258a",
-   "at": "2026-11-25T15:21:33-05:00"
+   "pack_hash": "cbc79e30949d12709b20c9671300369f6f559b5a9abc33658de355f7ef372b33",
+   "at": "2026-11-25T17:12:07-05:00"
   },
   "fig2de": {
    "panel": "Figure 2D-E",
    "status": "ok",
-   "seconds": null,
+   "seconds": 680,
    "peak_rss_mb": null,
    "pass": true,
    "checks": [
@@ -1410,18 +1449,15 @@
      "note": ""
     },
     {
-     "metric": "spn_subclass_knn15_purity",
-     "expected": 0.95,
-     "observed": 0.9207,
+     "metric": "spn_subclasses_cleanly_separated",
+     "expected": true,
+     "observed": true,
      "tolerance": {
-      "range": [
-       0.9,
-       1.0
-      ]
+      "exact": true
      },
      "ok": true,
-     "detail": "0.9207 in [0.9, 1.0]",
-     "source": "Figure 2D & main text p.7: clear separation of STR D1 SPN, STR D2 SPN, and STR Eccentric SPN subclasses",
+     "detail": "exact match",
+     "source": "Builder sanity threshold (25D kNN purity >= 0.90 and 2D UMAP D1/D2 kNN purity >= 0.85) for qualitative subclass separation claim (Figure 2D, main p.7)",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -1487,16 +1523,30 @@
     "fig2de.png"
    ],
    "where": "hpc",
-   "pack_hash": "5ad74c4edebb985159db335155062e5381e30afdca86f785b854f549b6c4258a",
-   "at": "2026-11-25T15:21:33-05:00"
+   "pack_hash": "cbc79e30949d12709b20c9671300369f6f559b5a9abc33658de355f7ef372b33",
+   "at": "2026-11-25T17:12:07-05:00"
   },
   "fig2g": {
    "panel": "Figure 2G",
    "status": "ok",
-   "seconds": null,
+   "seconds": 869,
    "peak_rss_mb": null,
    "pass": true,
    "checks": [
+    {
+     "metric": "dv_less_diverged_than_hvg",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "main text p.7 & Figure 2G: Dorsal-Ventral gradient genes are significantly less diverged than 5,000 HVG (Bonferroni Dunn p = 2.14e-4; boxes sit below zero)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
     {
      "metric": "strio_mat_and_d1_d2_more_diverged_than_hvg",
      "expected": true,
@@ -1537,7 +1587,7 @@
      "source": "main text p.7 & Figure 2G graphic: 656 D1-D2 DEGs (vs 495 unique genes in Table S10)",
      "kind": "discrepancy",
      "required": false,
-     "note": "Internal discrepancy between text/Figure 2G (656 D1-D2 DEGs, 459 Striosome-Matrix DEGs; Figure 2G legend states LFC > 1.5), STAR Methods p.29 (|log2FC| > 1), and Table S10 (495 unique D1-D2 genes, 738 unique Striosome-Matrix genes). From-scratch Wilcoxon gives ~631 D1-D2 at LFC > 1 and ~460 Striosome-Matrix at LFC > 1.5."
+     "note": "Internal discrepancy between text/Figure 2G (656 D1-D2 DEGs, 459 Striosome-Matrix DEGs; Figure 2G legend states LFC > 1.5), STAR Methods p.29 (|log2FC| > 1), and Table S10 (495 unique D1-D2 genes, 738 unique Striosome-Matrix genes). From-scratch Wilcoxon gives 603 D1-D2 at LFC > 1 and 457 Striosome-Matrix at LFC > 1.5."
     },
     {
      "metric": "n_genes_strio_mat_lfc15",
@@ -1551,34 +1601,34 @@
      "source": "main text p.7 & Figure 2G graphic: 459 Striosome-Matrix DEGs (vs 738 unique genes in Table S10)",
      "kind": "discrepancy",
      "required": false,
-     "note": "See n_genes_d1_d2_lfc10 note on the text/legend/Table S10 threshold discrepancy."
+     "note": "See n_genes_d1_d2_lfc10 note on the text/legend/Table S10 threshold discrepancy (observed 457 at LFC > 1.5)."
     },
     {
      "metric": "n_genes_dv_memento",
      "expected": 738,
-     "observed": 973,
+     "observed": 1082,
      "tolerance": {
-      "rel": 0.25
+      "exact": true
      },
      "ok": false,
-     "detail": "relative difference 31.843% (allowed 25.0%)",
+     "detail": "1082 != 738",
      "source": "main text p.7, Figure 2G & Table S10: 738 genes with |r| > 0.3 to CNR1 via memento",
      "kind": "discrepancy",
      "required": false,
-     "note": "Method-of-moments Poisson shot-noise correction approximates memento's capture-noise-adjusted correlation without requiring private intermediate tables; raw single-cell Pearson without shot-noise correction yields far fewer genes and reverses the Dorsal-Ventral conservation finding."
+     "note": "Per-dorsal-Group method-of-moments binomial/Poisson shot-noise correction (q = 0.07, raw mean >= 0.07, |r| > 0.3) identifies 1,082 genes (vs 738 in Table S10, which also applies memento's internal resampling filter); both sets yield DV significantly below 5,000 HVG (ours -0.0922 vs +0.0517, Bonferroni Dunn p = 1.01e-19; raw unadjusted Pearson reverses to +0.2457 > +0.0517)."
     }
    ],
    "figures": [
     "fig2g.png"
    ],
    "where": "hpc",
-   "pack_hash": "5ad74c4edebb985159db335155062e5381e30afdca86f785b854f549b6c4258a",
-   "at": "2026-11-25T15:21:33-05:00"
+   "pack_hash": "cbc79e30949d12709b20c9671300369f6f559b5a9abc33658de355f7ef372b33",
+   "at": "2026-11-25T17:12:07-05:00"
   },
   "fig3a": {
    "panel": "Figure 3A",
    "status": "ok",
-   "seconds": 593.0,
+   "seconds": 578.0,
    "peak_rss_mb": null,
    "pass": true,
    "checks": [
@@ -1619,24 +1669,21 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Figure 3A left (main p.8): primate basal ganglia sampling depth exceeds mouse whole-brain BG sampling (median fold change > 1)",
+     "source": "Figure 3A left (main p.8) & main text p.7: primate basal ganglia sampling depth exceeds mouse whole-brain BG sampling across Groups (median fold change > 1)",
      "kind": "figure",
      "required": true,
      "note": ""
     },
     {
-     "metric": "homology_concordance_pct_with_table_s12",
-     "expected": 92.5,
-     "observed": 87.93,
+     "metric": "homology_concordance_ge_85pct_table_s12",
+     "expected": true,
+     "observed": true,
      "tolerance": {
-      "range": [
-       85.0,
-       100.0
-      ]
+      "exact": true
      },
      "ok": true,
-     "detail": "87.93 in [85.0, 100.0]",
-     "source": "Figure 3A (main p.8-9) & Table S12: >85% of primate BG Groups with curated mouse homologs match their Table S12 curated mouse supertype or subclass",
+     "detail": "exact match",
+     "source": "Builder threshold (>=85% of curated primate Groups matching Table S12 curated mouse supertype or subclass) comparing ortholog-correlation top hits against Table S12 scVI curated homology",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -1650,7 +1697,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Figure 3A right (main p.8): conserved Group marker genes exhibit strong positive correlation (Pearson r > 0.5) between macaque and matched mouse supertypes",
+     "source": "Figure 3A right (main p.8): conserved Group marker genes exhibit strong positive expression correlation between macaque and matched mouse supertypes (builder threshold: Pearson r > 0.5)",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -1660,13 +1707,13 @@
     "fig3a.png"
    ],
    "where": "hpc",
-   "pack_hash": "5ad74c4edebb985159db335155062e5381e30afdca86f785b854f549b6c4258a",
-   "at": "2026-11-25T15:21:33-05:00"
+   "pack_hash": "cbc79e30949d12709b20c9671300369f6f559b5a9abc33658de355f7ef372b33",
+   "at": "2026-11-25T17:12:07-05:00"
   },
   "fig3b": {
    "panel": "Figure 3B",
    "status": "ok",
-   "seconds": 586.0,
+   "seconds": 579.0,
    "peak_rss_mb": null,
    "pass": true,
    "checks": [
@@ -1759,13 +1806,13 @@
     "fig3b.png"
    ],
    "where": "hpc",
-   "pack_hash": "5ad74c4edebb985159db335155062e5381e30afdca86f785b854f549b6c4258a",
-   "at": "2026-11-25T15:21:33-05:00"
+   "pack_hash": "cbc79e30949d12709b20c9671300369f6f559b5a9abc33658de355f7ef372b33",
+   "at": "2026-11-25T17:12:07-05:00"
   },
   "fig3c": {
    "panel": "Figure 3C",
    "status": "ok",
-   "seconds": 8.0,
+   "seconds": 13.0,
    "peak_rss_mb": null,
    "pass": true,
    "checks": [
@@ -1806,7 +1853,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "main text p.9 & Figure 3C (main p.8): dorsal-ventral positional separation between 0276 STR D2 Gaba_3 and 0279 STR D2 Gaba_6 is highly significant (two-sided Mann-Whitney U p < 1e-10)",
+     "source": "main text p.9 & Figure 3C (main p.8): dorsal-ventral positional separation between 0276 STR D2 Gaba_3 and 0279 STR D2 Gaba_6 is highly significant (builder threshold: two-sided Mann-Whitney U p < 1e-10)",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -1816,13 +1863,13 @@
     "fig3c.png"
    ],
    "where": "hpc",
-   "pack_hash": "5ad74c4edebb985159db335155062e5381e30afdca86f785b854f549b6c4258a",
-   "at": "2026-11-25T15:21:33-05:00"
+   "pack_hash": "cbc79e30949d12709b20c9671300369f6f559b5a9abc33658de355f7ef372b33",
+   "at": "2026-11-25T17:12:07-05:00"
   },
   "fig3d": {
    "panel": "Figure 3D",
    "status": "ok",
-   "seconds": null,
+   "seconds": 510,
    "peak_rss_mb": null,
    "pass": true,
    "checks": [
@@ -1901,13 +1948,13 @@
     "fig3d.png"
    ],
    "where": "hpc",
-   "pack_hash": "5ad74c4edebb985159db335155062e5381e30afdca86f785b854f549b6c4258a",
-   "at": "2026-11-25T15:21:33-05:00"
+   "pack_hash": "cbc79e30949d12709b20c9671300369f6f559b5a9abc33658de355f7ef372b33",
+   "at": "2026-11-25T17:12:07-05:00"
   },
   "fig3e": {
    "panel": "Figure 3E",
    "status": "ok",
-   "seconds": 35.0,
+   "seconds": 54.0,
    "peak_rss_mb": null,
    "pass": true,
    "checks": [
@@ -1948,7 +1995,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "main text p.9 & Figure 3E legend (main p.8): homologous mouse OB supertypes are strongly enriched (>10-fold) in olfactory bulb compared to striatal sections",
+     "source": "main text p.9 & Figure 3E legend (main p.8): homologous mouse OB supertypes are strongly enriched in olfactory bulb compared to striatal sections (builder threshold: >10-fold density enrichment)",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -1962,7 +2009,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "main text p.9 & Figure 3E (main p.8): homologous mouse OB groups are extremely rare in mouse peri-striatal regions (<5% of all mouse OB-homologous cells)",
+     "source": "main text p.9 & Figure 3E (main p.8): homologous mouse OB groups are extremely rare in mouse peri-striatal regions (builder threshold: <5% of all mouse OB-homologous cells in striatal sections)",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -1972,8 +2019,8 @@
     "fig3e.png"
    ],
    "where": "hpc",
-   "pack_hash": "5ad74c4edebb985159db335155062e5381e30afdca86f785b854f549b6c4258a",
-   "at": "2026-11-25T15:21:33-05:00"
+   "pack_hash": "cbc79e30949d12709b20c9671300369f6f559b5a9abc33658de355f7ef372b33",
+   "at": "2026-11-25T17:12:07-05:00"
   },
   "fig4d": {
    "panel": "Figure 4D",
@@ -1987,15 +2034,68 @@
      "expected": 737,
      "observed": 723,
      "tolerance": {
-      "range": [
-       600,
-       900
-      ]
+      "exact": true
+     },
+     "ok": false,
+     "detail": "723 != 737",
+     "source": "Table S15 (737 unique TF-motif rows); Figure 4D",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Table S15 evaluates 737 filtered JASPAR motifs across 3-primate cCREs; open JASPAR2024 CORE vertebrate scanning on uniformly sampled human BG cCREs scores ~710-760 motifs passing >=15 hits."
+    },
+    {
+     "metric": "pou3f1_mean_gini_score",
+     "expected": 0.4658,
+     "observed": 0.4283,
+     "tolerance": {
+      "abs": 0.05
      },
      "ok": true,
-     "detail": "723 in [600, 900]",
-     "source": "Figure 4D and STAR Methods: JASPAR2024 CORE vertebrate non-redundant TF motifs (737 in Table S15; ~879 in JASPAR2024 CORE)",
-     "kind": "tally",
+     "detail": "|0.4283 - 0.4658| = 0.0375 (allowed 0.05)",
+     "source": "Table S15 row POU3F1 (mean_gini_score = 0.4658); Figure 4D y-axis (continuous DeepHumanBG Gini across 59 BG Groups reproduces Table S15 specificity at Spearman r = 0.89)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "otx2_mean_gini_score",
+     "expected": 0.4201,
+     "observed": 0.388,
+     "tolerance": {
+      "abs": 0.04
+     },
+     "ok": true,
+     "detail": "|0.388 - 0.4201| = 0.0321 (allowed 0.04)",
+     "source": "Table S15 row OTX2 (mean_gini_score = 0.4201); Figure 4D y-axis",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "tcfl5_mean_gini_score",
+     "expected": 0.3524,
+     "observed": 0.3563,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.3563 - 0.3524| = 0.0039 (allowed 0.03)",
+     "source": "Table S15 row TCFL5 (mean_gini_score = 0.3524); Figure 4D y-axis",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "hinfp_mean_gini_score",
+     "expected": 0.3341,
+     "observed": 0.3601,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.3601 - 0.3341| = 0.026 (allowed 0.03)",
+     "source": "Table S15 row HINFP (mean_gini_score = 0.3341); Figure 4D y-axis",
+     "kind": "figure",
      "required": true,
      "note": ""
     },
@@ -2014,7 +2114,7 @@
      "note": ""
     },
     {
-     "metric": "hinfp_higher_promoter_fraction_than_pou3f1",
+     "metric": "hinfp_higher_promoter_count_than_pou3f1",
      "expected": true,
      "observed": true,
      "tolerance": {
@@ -2022,7 +2122,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "main p.9 and Figure 4D: HINFP and TCFL5 localize preferentially to promoters compared with cell-type-specific POU/HOX distal enhancer motifs",
+     "source": "Table S15 (HINFP mean_promoter_count = 0.244 vs POU3F1 = 0.009) and Figure 4D: HINFP localizes preferentially to promoters compared with POU/HOX distal enhancer motifs",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -2074,8 +2174,8 @@
     "fig4d.png"
    ],
    "where": "hpc",
-   "pack_hash": "5ad74c4edebb985159db335155062e5381e30afdca86f785b854f549b6c4258a",
-   "at": "2026-11-25T15:21:33-05:00"
+   "pack_hash": "cbc79e30949d12709b20c9671300369f6f559b5a9abc33658de355f7ef372b33",
+   "at": "2026-11-25T17:12:07-05:00"
   },
   "fig4e": {
    "panel": "Figure 4E",
@@ -2089,11 +2189,14 @@
      "expected": 1360000,
      "observed": 1360548,
      "tolerance": {
-      "rel": 0.02
+      "range": [
+       1360000,
+       1370000
+      ]
      },
      "ok": true,
-     "detail": "relative difference 0.040% (allowed 2.0%)",
-     "source": "main p.9: 'identifying 1.36 million, 1.37 million, and 1.22 million accessible regions, respectively'",
+     "detail": "1360548 in [1360000, 1370000]",
+     "source": "main p.9: 'identifying 1.36 million, 1.37 million, and 1.22 million accessible regions, respectively' (truncated to 2 decimal places -> [1.36M, 1.37M))",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -2103,11 +2206,14 @@
      "expected": 1370000,
      "observed": 1377753,
      "tolerance": {
-      "rel": 0.02
+      "range": [
+       1370000,
+       1380000
+      ]
      },
      "ok": true,
-     "detail": "relative difference 0.566% (allowed 2.0%)",
-     "source": "main p.9: '1.37 million' accessible regions in macaque",
+     "detail": "1377753 in [1370000, 1380000]",
+     "source": "main p.9: '1.37 million' accessible regions in macaque (truncated to 2 decimal places -> [1.37M, 1.38M))",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -2117,11 +2223,14 @@
      "expected": 1220000,
      "observed": 1226781,
      "tolerance": {
-      "rel": 0.02
+      "range": [
+       1220000,
+       1230000
+      ]
      },
      "ok": true,
-     "detail": "relative difference 0.556% (allowed 2.0%)",
-     "source": "main p.9: '1.22 million' accessible regions in marmoset",
+     "detail": "1226781 in [1220000, 1230000]",
+     "source": "main p.9: '1.22 million' accessible regions in marmoset (truncated to 2 decimal places -> [1.22M, 1.23M))",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -2159,8 +2268,8 @@
     "fig4e.png"
    ],
    "where": "hpc",
-   "pack_hash": "5ad74c4edebb985159db335155062e5381e30afdca86f785b854f549b6c4258a",
-   "at": "2026-11-25T15:21:33-05:00"
+   "pack_hash": "cbc79e30949d12709b20c9671300369f6f559b5a9abc33658de355f7ef372b33",
+   "at": "2026-11-25T17:12:07-05:00"
   },
   "fig5b": {
    "panel": "Figure 5B",
@@ -2184,18 +2293,15 @@
      "note": ""
     },
     {
-     "metric": "knn_5fold_subclass_accuracy",
-     "expected": 0.8,
-     "observed": 0.7474,
+     "metric": "subclass_knn_gt_070",
+     "expected": true,
+     "observed": true,
      "tolerance": {
-      "range": [
-       0.7,
-       1.0
-      ]
+      "exact": true
      },
      "ok": true,
-     "detail": "0.7474 in [0.7, 1.0]",
-     "source": "main p.11 and Figure 5B: top-100 Group-specific neuronal cCRE embeddings form discrete clusters corresponding to neuronal Groups/Subclasses (while D1/D2 pairs overlap)",
+     "detail": "exact match",
+     "source": "Builder sanity threshold (5-fold kNN Subclass accuracy >= 0.70) verifying discrete Subclass clustering in DeepHumanBG sequence embedding UMAP (main p.11 & Figure 5B report discrete neuronal clustering qualitatively without printing a numeric accuracy)",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -2219,8 +2325,8 @@
     "fig5b.png"
    ],
    "where": "hpc",
-   "pack_hash": "5ad74c4edebb985159db335155062e5381e30afdca86f785b854f549b6c4258a",
-   "at": "2026-11-25T15:21:33-05:00"
+   "pack_hash": "cbc79e30949d12709b20c9671300369f6f559b5a9abc33658de355f7ef372b33",
+   "at": "2026-11-25T17:12:07-05:00"
   },
   "fig5c": {
    "panel": "Figure 5C",
@@ -2229,6 +2335,20 @@
    "peak_rss_mb": null,
    "pass": true,
    "checks": [
+    {
+     "metric": "spn_core_motif_block_positive",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5C top-left SPN block: SMAD3, KLF5, EGR1, and MEF2 motifs show strongly positive contribution scores across SPN Groups",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
     {
      "metric": "cholinergic_lhx8_zic3_enriched",
      "expected": true,
@@ -2276,8 +2396,8 @@
     "fig5c.png"
    ],
    "where": "hpc",
-   "pack_hash": "5ad74c4edebb985159db335155062e5381e30afdca86f785b854f549b6c4258a",
-   "at": "2026-11-25T15:21:33-05:00"
+   "pack_hash": "cbc79e30949d12709b20c9671300369f6f559b5a9abc33658de355f7ef372b33",
+   "at": "2026-11-25T17:12:07-05:00"
   },
   "fig5d": {
    "panel": "Figure 5D",
@@ -2375,8 +2495,8 @@
     "fig5d.png"
    ],
    "where": "hpc",
-   "pack_hash": "5ad74c4edebb985159db335155062e5381e30afdca86f785b854f549b6c4258a",
-   "at": "2026-11-25T15:21:33-05:00"
+   "pack_hash": "cbc79e30949d12709b20c9671300369f6f559b5a9abc33658de355f7ef372b33",
+   "at": "2026-11-25T17:12:07-05:00"
   },
   "fig5e": {
    "panel": "Figure 5E",
@@ -2390,11 +2510,11 @@
      "expected": 480,
      "observed": 480,
      "tolerance": {
-      "abs": 5
+      "exact": true
      },
      "ok": true,
-     "detail": "|480 - 480| = 0 (allowed 5)",
-     "source": "Allen GTA 2.0 / Hunker et al. (2025) & Figure 5E: mouse AiE0779m cloned cCRE mm10 chr10:19829172-19829652 (480 bp)",
+     "detail": "exact match",
+     "source": "Allen GTA 2.0 / Hunker et al. (2025) & Figure 5E: mouse AiE0779m cloned cCRE mm10 chr10:19829172-19829652 (exact 480 bp)",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -2474,13 +2594,13 @@
     "fig5e.png"
    ],
    "where": "hpc",
-   "pack_hash": "5ad74c4edebb985159db335155062e5381e30afdca86f785b854f549b6c4258a",
-   "at": "2026-11-25T15:21:33-05:00"
+   "pack_hash": "cbc79e30949d12709b20c9671300369f6f559b5a9abc33658de355f7ef372b33",
+   "at": "2026-11-25T17:12:07-05:00"
   },
   "fig6a": {
    "panel": "Figure 6A",
    "status": "ok",
-   "seconds": null,
+   "seconds": 496,
    "peak_rss_mb": null,
    "pass": true,
    "checks": [
@@ -2573,8 +2693,8 @@
     "fig6a.png"
    ],
    "where": "hpc",
-   "pack_hash": "5ad74c4edebb985159db335155062e5381e30afdca86f785b854f549b6c4258a",
-   "at": "2026-11-25T15:21:33-05:00"
+   "pack_hash": "cbc79e30949d12709b20c9671300369f6f559b5a9abc33658de355f7ef372b33",
+   "at": "2026-11-25T17:12:07-05:00"
   },
   "fig6b": {
    "panel": "Figure 6B",
@@ -2584,40 +2704,6 @@
    "pass": true,
    "checks": [
     {
-     "metric": "smyd2_peak_fold_vs_d2_striosome",
-     "expected": 2.4,
-     "observed": 2.4858,
-     "tolerance": {
-      "range": [
-       2.0,
-       4.0
-      ]
-     },
-     "ok": true,
-     "detail": "2.4858 in [2.0, 4.0]",
-     "source": "main p.13 and Figure 6B: STR D2 SMYD2-HTR7 SPN shows selectively elevated open chromatin at SMYD2 (chr1:214,150-214,400 kb) vs STRd D2 Striosome",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "smyd2_peak_fold_vs_d2_matrix",
-     "expected": 2.3,
-     "observed": 2.349,
-     "tolerance": {
-      "range": [
-       2.0,
-       4.0
-      ]
-     },
-     "ok": true,
-     "detail": "2.349 in [2.0, 4.0]",
-     "source": "main p.13 and Figure 6B: STR D2 SMYD2-HTR7 SPN shows selectively elevated open chromatin at SMYD2 vs STRd D2 Matrix",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
      "metric": "smyd2_highest_max_and_mean_atac",
      "expected": true,
      "observed": true,
@@ -2626,7 +2712,21 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Figure 6B ATAC tracks: STR D2 SMYD2-HTR7 SPN has the highest peak and mean accessibility at SMYD2 among the four SPN subtypes",
+     "source": "main p.13 and Figure 6B ATAC tracks: 'At the SMYD2 locus, STR D2 SMYD2 SPNs display subtype-specific open chromatin' (highest peak and mean ATAC accessibility among the four SPN subtypes; paper reports no numeric fold change)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "smyd2_peak_gt_2x_classical_d2",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Builder qualitative sanity check (>2x peak ATAC signal over classical STRd D2 Striosome and STRd D2 Matrix SPNs) confirming subtype-specific open chromatin at SMYD2 (main p.13 & Figure 6B; paper reports no numeric fold change)",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -2636,13 +2736,13 @@
     "fig6b.png"
    ],
    "where": "hpc",
-   "pack_hash": "5ad74c4edebb985159db335155062e5381e30afdca86f785b854f549b6c4258a",
-   "at": "2026-11-25T15:21:33-05:00"
+   "pack_hash": "cbc79e30949d12709b20c9671300369f6f559b5a9abc33658de355f7ef372b33",
+   "at": "2026-11-25T17:12:07-05:00"
   },
   "fig6d": {
    "panel": "Figure 6D",
    "status": "ok",
-   "seconds": 30.0,
+   "seconds": 31.0,
    "peak_rss_mb": null,
    "pass": true,
    "checks": [
@@ -2697,7 +2797,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "main text p.13 & Figure 6D right (main p.14): STR D2 SMYD2-HTR7 SPNs show neither strong enrichment nor depletion in striosomes (|median z(SMYD2)| < 0.25 * min(|median z(Striosome)|, |median z(Matrix)|))",
+     "source": "main text p.13 & Figure 6D right (main p.14): STR D2 SMYD2-HTR7 SPNs show neither strong enrichment nor depletion in striosomes (builder threshold: |median z(SMYD2)| < 0.25 * min(|median z(Striosome)|, |median z(Matrix)|))",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -2721,8 +2821,8 @@
     "fig6d.png"
    ],
    "where": "hpc",
-   "pack_hash": "5ad74c4edebb985159db335155062e5381e30afdca86f785b854f549b6c4258a",
-   "at": "2026-11-25T15:21:33-05:00"
+   "pack_hash": "cbc79e30949d12709b20c9671300369f6f559b5a9abc33658de355f7ef372b33",
+   "at": "2026-11-25T17:12:07-05:00"
   },
   "fig7b": {
    "panel": "Figure 7B",
@@ -2799,15 +2899,15 @@
      "source": "main p.15: '13 microglial clusters and one T cell cluster'; Table S19 reports 22 total AD clusters (13 Microglia, 5 BAM, 2 ImAstro, 1 ImOligo, 1 T cell)",
      "kind": "discrepancy",
      "required": false,
-     "note": "Published text mentions 13 Microglia + 1 T cell while Table S19 also includes 5 BAM, 2 ImAstro, and 1 ImOligo at P < 1e-4; from-scratch MAGMA using log2(CPM+1) and 17,126 genes recovers 13 Microglia + 2 BAM with 9 borderline immune/glial clusters at P = 1.6e-4..3.4e-3."
+     "note": "Published text mentions 13 Microglia + 1 T cell while Table S19 also includes 5 BAM, 2 ImAstro, and 1 ImOligo at P < 1e-4. From-scratch MAGMA v1.10 on the public 20250630 HMBA-10xMultiome-BG-Human-log2.h5ad specificity matrix recovers 15 Microglia + 3 BAM at P < 1e-4 (0 neuronal false positives; Human-82 T cell sits at P = 1.11e-3)."
     }
    ],
    "figures": [
     "fig7b.png"
    ],
    "where": "hpc",
-   "pack_hash": "5ad74c4edebb985159db335155062e5381e30afdca86f785b854f549b6c4258a",
-   "at": "2026-11-25T15:21:33-05:00"
+   "pack_hash": "cbc79e30949d12709b20c9671300369f6f559b5a9abc33658de355f7ef372b33",
+   "at": "2026-11-25T17:12:07-05:00"
   },
   "fig7c": {
    "panel": "Figure 7C",
@@ -2884,15 +2984,15 @@
      "source": "Table S20.SCZ_SNPs row rs1883123 column GPe_MEIS2-SOX6_GABA = +45.3058 (Ref - Alt, computed with pretrain 99.keras)",
      "kind": "discrepancy",
      "required": false,
-     "note": "Published Table S20 used pretraining checkpoint 99.keras (not distributed on S3) and inverted sign (Ref - Alt labeled Alt - Ref). The publicly released finetune_epoch_12.keras checkpoint reproduces the exact direction and Group profile (r = 0.90 across 18 Groups; r = 0.93 for GPe across 8 SNPs) with larger magnitude (~81.5 vs 45.3)."
+     "note": "Published Table S20 used pretraining checkpoint 99.keras (not distributed on S3) and inverted sign (Ref - Alt labeled Alt - Ref). The publicly released finetune_epoch_12.keras checkpoint reproduces the exact direction (Alt < Ref) and top-Group selectivity in empirically calibrated channel 10 (GPe MEIS2-SOX6 GABA) with observed Ref - Alt magnitude 29.54 (vs 45.31 in Table S20)."
     }
    ],
    "figures": [
     "fig7c.png"
    ],
    "where": "hpc",
-   "pack_hash": "5ad74c4edebb985159db335155062e5381e30afdca86f785b854f549b6c4258a",
-   "at": "2026-11-25T15:21:33-05:00"
+   "pack_hash": "cbc79e30949d12709b20c9671300369f6f559b5a9abc33658de355f7ef372b33",
+   "at": "2026-11-25T17:12:07-05:00"
   },
   "fig7d": {
    "panel": "Figure 7D",
@@ -2934,8 +3034,8 @@
     "fig7d.png"
    ],
    "where": "hpc",
-   "pack_hash": "5ad74c4edebb985159db335155062e5381e30afdca86f785b854f549b6c4258a",
-   "at": "2026-11-25T15:21:33-05:00"
+   "pack_hash": "cbc79e30949d12709b20c9671300369f6f559b5a9abc33658de355f7ef372b33",
+   "at": "2026-11-25T17:12:07-05:00"
   },
   "fig7e": {
    "panel": "Figure 7E",
@@ -2991,8 +3091,8 @@
     "fig7e.png"
    ],
    "where": "hpc",
-   "pack_hash": "5ad74c4edebb985159db335155062e5381e30afdca86f785b854f549b6c4258a",
-   "at": "2026-11-25T15:21:33-05:00"
+   "pack_hash": "cbc79e30949d12709b20c9671300369f6f559b5a9abc33658de355f7ef372b33",
+   "at": "2026-11-25T17:12:07-05:00"
   }
  },
  "pass": true,

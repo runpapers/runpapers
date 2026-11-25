@@ -6,8 +6,9 @@
 SMYD2 locus (chr1:214,150,000-214,400,000, hg38) across four SPN subtypes, showing selective open
 chromatin in STR D2 SMYD2-HTR7 SPN (>= 2.3x peak and mean signal over classical D2 Striosome/Matrix).
 
-Note: DNA methylation (mCG/mCH), histone marks (H3K27ac/H3K27me3), and Hi-C contact tracks shown in
-the lower half of published Figure 6B originate from companion epigenomic dataset Ding et al. (2026)."""
+Note: Human DNA methylation (mCG/mCH), histone marks (H3K27ac/H3K27me3), enhancer-promoter loops,
+and Hi-C contact tracks shown in the lower half of published Figure 6B originate from companion human
+epigenomic datasets (Ding et al. 2026)."""
 import matplotlib
 
 matplotlib.use("Agg")
@@ -106,7 +107,7 @@ for idx, (lbl, _, col) in enumerate(TRACKS):
     if idx < len(TRACKS) - 1:
         ax.tick_params(axis="x", labelbottom=False)
     else:
-        ax.set_xlabel("chr1 position (Mb)  [Companion mCG/mCH/H3K27/Hi-C tracks hosted in Ding et al. 2026]", fontsize=8)
+        ax.set_xlabel("chr1 position (Mb)  [Companion human mCG/mCH/H3K27ac/H3K27me3/E-P/Hi-C tracks in Ding et al. 2026]", fontsize=7.8)
 
 fig.subplots_adjust(left=0.14, right=0.97, top=0.93, bottom=0.10)
 fig.savefig(out / "fig6b.png", dpi=180)
@@ -127,6 +128,9 @@ metrics = {
     "smyd2_mean_fold_vs_espn": round(sm_mean / max(espn_mean, 1e-6), 4),
     "smyd2_highest_max_and_mean_atac": bool(
         sm_max > max(strio_max, mat_max, espn_max) and sm_mean > max(strio_mean, mat_mean, espn_mean)
+    ),
+    "smyd2_peak_gt_2x_classical_d2": bool(
+        (sm_max / max(strio_max, 1e-6) > 2.0) and (sm_max / max(mat_max, 1e-6) > 2.0)
     ),
 }
 write_metrics(metrics)

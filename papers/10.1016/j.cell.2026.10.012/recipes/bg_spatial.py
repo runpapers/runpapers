@@ -238,10 +238,22 @@ def load_group_colors() -> dict[str, str]:
     return dict(zip(g["name"], g["color_hex_triplet"]))
 
 
-def load_primate_spatial(prefix: str, need_section: bool = False) -> pd.DataFrame:
-    """Load merged primate spatial table (cell_label, Group, x_slab_mm, y_slab_mm, slab_plane_label, STR, parcellation)."""
+def load_primate_spatial(
+    prefix: str,
+    need_section: bool = False,
+    filter_qc: bool = False,
+    need_prob: bool = False,
+) -> pd.DataFrame:
+    """Load merged primate spatial table (cell_label, Group, x_slab_mm, y_slab_mm, slab_plane_label, STR, parcellation).
+
+    Optional flags:
+      - need_section: include brain_section_label from cell_metadata.csv
+      - filter_qc: keep only cells with qc_pass == True in cell_metadata.csv
+      - need_prob: include Group_bootstrapping_probability from mmc_results.csv
+    """
     d = data_dir()
-    mm = pd.read_csv(d / f"{prefix}_mmc_results.csv", usecols=["cell_label", "Group"], low_memory=False)
+    mm_cols = ["cell_label", "Group"] + (["Group_bootstrapping_probability"] if need_prob else [])
+    mm = pd.read_csv(d / f"{prefix}_mmc_results.csv", usecols=mm_cols, low_memory=False)
     mm["Group"] = mm["Group"].map(canon_group)
     sl = pd.read_csv(
         d / f"{prefix}_slab_plane_coordinates.csv",
@@ -254,13 +266,16 @@ def load_primate_spatial(prefix: str, need_section: bool = False) -> pd.DataFram
         low_memory=False,
     )
     df = mm.merge(sl, on="cell_label", how="left").merge(an, on="cell_label", how="left")
-    if need_section:
-        cm = pd.read_csv(
-            d / f"{prefix}_cell_metadata.csv",
-            usecols=["cell_label", "brain_section_label"],
-            low_memory=False,
-        )
+    if need_section or filter_qc:
+        cm_cols = ["cell_label"]
+        if need_section:
+            cm_cols.append("brain_section_label")
+        if filter_qc:
+            cm_cols.append("qc_pass")
+        cm = pd.read_csv(d / f"{prefix}_cell_metadata.csv", usecols=cm_cols, low_memory=False)
         df = df.merge(cm, on="cell_label", how="left")
+        if filter_qc:
+            df = df[df["qc_pass"] == True].copy()
     return df
 
 
@@ -268,8 +283,12 @@ def compute_primate_mouse_homology(chunk_size: int = 50000):
     """Stream primate Cross-Species-log2.h5ad and Mouse WMB-10Xv3 {STR,PAL,MB,OLF}-log2.h5ad to compute:
       - sim_df: 61 Primate Groups x Mouse WMB supertypes (>=50 cells) z-scored 2,000-HVG Pearson similarity
       - primate_cnt: Series of total primate nuclei per Group
-      - mouse_cnt: Series of total mouse WMB BG cells per supertype
-      - macaque_marker_mean / macaque_marker_pct: DataFrames (44 neuronal Groups x 57 marker genes)
+      - mouse_cnt: Series of total mouse WMB (STR+PAL+MB+OLF) cells per supertype
+      - mouse_bg_cnt: Series of mouse WMB BG (STR+PAL+MB) cells per supertype
+      - mouse_bg_total_cells: int total cells in mouse WMB BG (STR+PAL+MB)
+      - primate_group_lib_counts: Series indexed by (Group, library_label) with primate nucleus counts
+      - primate_lib_totals: Series indexed by library_label with total primate nuclei per sequencing library
+      - macaque_marker_mean / macaque_marker_pct: DataFrames (61 Groups x 57 marker genes)
       - mouse_marker_mean / mouse_marker_pct: DataFrames (Mouse supertypes x 57 marker genes)
       - mouse_st_to_subclass: dict[supertype -> subclass]
     """
@@ -278,7 +297,7 @@ def compute_primate_mouse_homology(chunk_size: int = 50000):
 
     d = data_dir()
 
-    # 1. Primate cell -> (Group, species_genus)
+    # 1. Primate cell -> (Group, species_genus, library_label)
     c2c = pd.read_csv(
         d / "cell_to_cluster_membership.csv",
         usecols=["cell_label", "cluster_alias"],
@@ -292,12 +311,17 @@ def compute_primate_mouse_homology(chunk_size: int = 50000):
     cell_grp = c2c.merge(c2g, on="cluster_alias", how="inner")
     cm = pd.read_csv(
         d / "cell_metadata.csv",
-        usecols=["cell_label", "donor_label"],
-        dtype={"cell_label": "string", "donor_label": "string"},
+        usecols=["cell_label", "donor_label", "library_label"],
+        dtype={"cell_label": "string", "donor_label": "string", "library_label": "string"},
     )
     donors = pd.read_csv(d / "donor.csv", usecols=["donor_label", "species_genus"])
     cm = cm.merge(donors, on="donor_label", how="left")
-    cell_info = cell_grp.merge(cm[["cell_label", "species_genus"]], on="cell_label", how="left")
+    cell_info = cell_grp.merge(cm[["cell_label", "species_genus", "library_label"]], on="cell_label", how="left")
+
+    # Per-library primate sampling counts (library_label is the replicate unit in Milo)
+    primate_group_lib_counts = cell_info.groupby(["cluster_annotation_term_name", "library_label"]).size()
+    primate_lib_totals = cell_info.groupby("library_label").size()
+
     cell_info = cell_info.set_index("cell_label")
 
     g2i = {g: i for i, g in enumerate(ALL_GROUP_ORDER)}
@@ -382,10 +406,10 @@ def compute_primate_mouse_homology(chunk_size: int = 50000):
         columns=marker_p_names,
     ).reindex(columns=FIG3A_MARKER_GENES)
 
-    # 2. Mouse WMB metadata -> supertype & subclass
+    # 2. Mouse WMB metadata -> supertype, subclass, and BG-restricted (STR+PAL+MB) cell counts
     wmb_meta = pd.read_csv(
         d / "mouse_wmb_cell_metadata.csv",
-        usecols=["cell_label", "cluster_alias"],
+        usecols=["cell_label", "cluster_alias", "feature_matrix_label"],
         low_memory=False,
     )
     wmb_mem = pd.read_csv(d / "mouse_wmb_cluster_to_cluster_annotation_membership.csv", low_memory=False)
@@ -399,11 +423,14 @@ def compute_primate_mouse_homology(chunk_size: int = 50000):
         zip(wmb_piv["supertype"].dropna(), wmb_piv.loc[wmb_piv["supertype"].notna(), "subclass"])
     )
     wmb_meta = wmb_meta.merge(wmb_piv[["cluster_alias", "supertype"]], on="cluster_alias", how="left")
+    wmb_bg = wmb_meta[wmb_meta["feature_matrix_label"].isin(["WMB-10Xv3-STR", "WMB-10Xv3-PAL", "WMB-10Xv3-MB"])]
+    mouse_bg_cnt = wmb_bg.groupby("supertype").size()
+    mouse_bg_total_cells = int(len(wmb_bg))
     wmb_idx = wmb_meta.set_index("cell_label")["supertype"]
-    del wmb_meta, wmb_mem, wmb_piv
+    del wmb_meta, wmb_bg, wmb_mem, wmb_piv
     gc.collect()
 
-    # Stream 4 Mouse WMB BG h5ad files (STR, PAL, MB, OLF)
+    # Stream 4 Mouse WMB h5ad files (STR, PAL, MB, OLF)
     mouse_st_sum: dict[str, np.ndarray] = {}
     mouse_st_cnt: dict[str, int] = {}
     mouse_m_sum: dict[str, np.ndarray] = {}
@@ -511,6 +538,10 @@ def compute_primate_mouse_homology(chunk_size: int = 50000):
         "sim_df": sim_df,
         "primate_cnt": pd.Series(p_cnt, index=ALL_GROUP_ORDER),
         "mouse_cnt": pd.Series({st: mouse_st_cnt[st] for st in valid_sts}),
+        "mouse_bg_cnt": mouse_bg_cnt.reindex(valid_sts).fillna(0).astype(int),
+        "mouse_bg_total_cells": mouse_bg_total_cells,
+        "primate_group_lib_counts": primate_group_lib_counts,
+        "primate_lib_totals": primate_lib_totals,
         "macaque_marker_mean": macaque_marker_mean,
         "macaque_marker_pct": macaque_marker_pct,
         "mouse_marker_mean": mouse_marker_mean,

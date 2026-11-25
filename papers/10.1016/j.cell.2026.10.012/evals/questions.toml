@@ -1,25 +1,24 @@
-# Held-out test questions for Johansen et al., Cell 2026 (10.1016/j.cell.2026.10.012).
-# Every answer was computed twice: by the recipes and by independent code that does not import the pack.
-# Never shipped to users.
+# Held-out evaluation questions for Johansen et al., Cell 2026 (10.1016/j.cell.2026.10.012).
+# Every answer is verified independently of the pack helpers. Never shipped to users.
 
 [[question]]
 id = "q1"
-ask = "Pooled across human, macaque and marmoset, what percentage of classical D2 spiny projection neurons (the four STR D2 Groups) belong to the STR D2 SMYD2-HTR7 SPN Group?"
-answer = 3.49
-tolerance = { abs = 0.05 }
+ask = "In the consensus basal ganglia atlas, how many single nuclei are assigned to the STR D2 SMYD2-HTR7 SPN Group in macaque?"
+answer = 4782
+tolerance = { exact = true }
 kind = "number"
 level = "reproduce"
-source = "recipe fig2f metric smyd2_pct_of_d2_pooled (3.4907); independent count 3.491"
+source = "recipe fig2f metric n_smyd2_macaque (4782); Table S1.Macaque_qc_Group; independent raw CSV join confirms 4782"
 public = true
 
 [[question]]
 id = "q2"
-ask = "How many nuclei in the consensus basal ganglia atlas come from marmoset?"
-answer = 313033
-tolerance = { exact = true }
+ask = "Across the 10 human donors in the consensus basal ganglia atlas, what is the median per-donor percentage of classical D2 spiny projection neurons (the four STR D2 Groups) that belong to the STRd D2 Matrix SPN Group?"
+answer = 62.79
+tolerance = { abs = 0.1 }
 kind = "number"
 level = "reproduce"
-source = "recipe fig1b metric n_nuclei_marmoset; Table S1"
+source = "recipe fig2f metric median_pct_matrix_human (62.79); independent raw cell_metadata + cell_to_cluster_membership + donor join confirms 62.79%"
 public = true
 
 [[question]]

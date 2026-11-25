@@ -143,7 +143,7 @@ for row_i, (sp_lbl, hm, n_c) in enumerate([
         bbox=dict(facecolor="black", alpha=0.45, pad=2, edgecolor="none"),
     )
     if row_i == 0:
-        ax.set_title("Group-specific cCRE accessibility (61 BG Groups)", fontsize=10)
+        ax.set_title("Per-species Group-specific cCREs (partial: Cactus epi-conserved selection unbundled)", fontsize=8.8)
 
 ax_c = fig.add_subplot(gs_l[3, 0])
 cls_hex = [class_colors.get(group_to_class.get(g, ""), "#999999") for g in PUBLISHED_GROUP_ORDER]
@@ -168,6 +168,13 @@ sns.heatmap(
 )
 ax_jspn.set_xticklabels(spn_avail, rotation=45, ha="right", fontsize=8)
 ax_jspn.set_yticklabels(spn_avail, rotation=0, fontsize=8)
+ax_jspn.tick_params(axis="y", pad=14)
+# Color y-tick markers with distinct SPN colors (SMYD2-HTR7 = #54278f vs D1D2 eSPN = #9467bd)
+for yi, g in enumerate(spn_avail):
+    ax_jspn.scatter(
+        [-0.45], [yi + 0.5], s=48, marker="s", color=group_colors.get(g, "#888888"),
+        edgecolors="#222222", lw=0.4, clip_on=False, zorder=5,
+    )
 ax_jspn.set_title("Human SPN cCRE Jaccard Similarity", fontsize=9.5)
 
 fig.savefig(out / "fig4e.png", dpi=180)

@@ -6,8 +6,10 @@
 across Human MERSCOPE, Macaque MERSCOPE, Marmoset Xenium, and Mouse MERFISH (striatal
 section plus Mouse Olfactory Bulb inset).
 
-Demonstrates conserved peri-striatal distribution across the three primates contrasted with
-extreme rarity in mouse peri-striatal regions and strong enrichment in the mouse olfactory bulb.
+Filters primate spatial cells by qc_pass == True and MapMyCells Group_bootstrapping_probability
+>= 0.9 to remove low-quality and low-confidence assignments, demonstrating crisp peri-striatal
+border distribution across the three primates contrasted with extreme rarity in mouse
+peri-striatal regions and strong enrichment in the mouse olfactory bulb.
 """
 import gc
 
@@ -32,6 +34,8 @@ OB_MOUSE_SUBCLASSES = [
     ("043 OB-mi Frmd7 Gaba", "OB-mi FRMD7 GABA", "#9ecae1"),
 ]
 
+OB_CONF_THRESHOLD = 0.90
+
 summary_rows = []
 primate_panels = {}
 
@@ -40,27 +44,42 @@ for sp_name, prefix in [
     ("Macaque", "macaque_merscope"),
     ("Marmoset", "marmoset_xenium"),
 ]:
-    df = load_primate_spatial(prefix)
-    ob = df[df["Group"].isin(["OB Dopa-GABA", "OB FRMD7 GABA"])].copy()
+    df = load_primate_spatial(prefix, need_section=True, filter_qc=True, need_prob=True)
+    ob_qc = df[df["Group"].isin(["OB Dopa-GABA", "OB FRMD7 GABA"])].copy()
+    ob = ob_qc[ob_qc["Group_bootstrapping_probability"] >= OB_CONF_THRESHOLD].copy()
+
     n_tot = int(len(df))
+    n_dopa_qc = int((ob_qc["Group"] == "OB Dopa-GABA").sum())
+    n_frmd7_qc = int((ob_qc["Group"] == "OB FRMD7 GABA").sum())
     n_dopa = int((ob["Group"] == "OB Dopa-GABA").sum())
     n_frmd7 = int((ob["Group"] == "OB FRMD7 GABA").sum())
     n_str = int((ob["parcellation_term_symbol"] == "STR").sum())
     n_adj = int((ob["parcellation_term_symbol"] == "Basal ganglia and adjacent").sum())
 
-    # Pick coronal slab plane with richest representation of both OB Groups and major striatal coverage
+    # Select coronal slab plane with full striatal coverage and both high-confidence OB Groups
     tab = ob.groupby(["slab_plane_label", "Group"]).size().unstack(fill_value=0)
     for col in ("OB Dopa-GABA", "OB FRMD7 GABA"):
         if col not in tab.columns:
             tab[col] = 0
     tab["tot"] = tab["OB Dopa-GABA"] + tab["OB FRMD7 GABA"]
     str_per_slab = df[df["STR"] == True].groupby("slab_plane_label").size()
+    tot_per_slab = df.groupby("slab_plane_label").size()
+    tiles_per_slab = df.groupby("slab_plane_label")["brain_section_label"].nunique()
     tab["str_cells"] = tab.index.map(str_per_slab).fillna(0)
-    # Prefer full striatal coronal planes (top half of striatal area) containing both OB Groups
+    tab["tot_cells"] = tab.index.map(tot_per_slab).fillna(1)
+    tab["str_frac"] = tab["str_cells"] / tab["tot_cells"]
+    tab["n_tiles"] = tab.index.map(tiles_per_slab).fillna(0)
+
     both_ok = tab[(tab["OB Dopa-GABA"] >= 5) & (tab["OB FRMD7 GABA"] >= 5)]
-    str_ok = both_ok[both_ok["str_cells"] >= both_ok["str_cells"].median()] if len(both_ok) else both_ok
-    cand = str_ok if len(str_ok) else (both_ok if len(both_ok) else tab)
-    best_slab = str(cand.sort_values("tot", ascending=False).index[0])
+    # When multi-tile anterior striatal-dominant planes exist (e.g., Human CX.16 planes with
+    # >= 8 tiles and >= 85% STR cells), select the plane with maximum striatal cell coverage.
+    ant_str_mosaic = both_ok[(both_ok["n_tiles"] >= 8) & (both_ok["str_frac"] >= 0.85)]
+    if len(ant_str_mosaic):
+        best_slab = str(ant_str_mosaic.sort_values("str_cells", ascending=False).index[0])
+    else:
+        str_ok = both_ok[both_ok["str_cells"] >= both_ok["str_cells"].median()] if len(both_ok) else both_ok
+        cand = str_ok if len(str_ok) else (both_ok if len(both_ok) else tab)
+        best_slab = str(cand.sort_values("tot", ascending=False).index[0])
 
     sec = df[(df["slab_plane_label"] == best_slab) & df["x_slab_mm"].notna() & df["y_slab_mm"].notna()].copy()
     # Downsample background cells deterministically to keep PNG rendering crisp and fast
@@ -70,22 +89,29 @@ for sp_name, prefix in [
         bg = sec.iloc[bg_idx][["x_slab_mm", "y_slab_mm", "STR"]].copy()
     else:
         bg = sec[["x_slab_mm", "y_slab_mm", "STR"]].copy()
-    sec_ob = sec[sec["Group"].isin(["OB Dopa-GABA", "OB FRMD7 GABA"])][["x_slab_mm", "y_slab_mm", "Group"]].copy()
+    sec_ob = sec[
+        sec["Group"].isin(["OB Dopa-GABA", "OB FRMD7 GABA"])
+        & (sec["Group_bootstrapping_probability"] >= OB_CONF_THRESHOLD)
+    ][["x_slab_mm", "y_slab_mm", "Group"]].copy()
 
     primate_panels[sp_name] = {"slab": best_slab, "bg": bg, "ob": sec_ob}
     summary_rows.append(
         {
             "species": sp_name,
-            "total_cells": n_tot,
+            "total_qc_pass_cells": n_tot,
+            "ob_dopa_gaba_qc_pass": n_dopa_qc,
+            "ob_frmd7_gaba_qc_pass": n_frmd7_qc,
             "ob_dopa_gaba": n_dopa,
             "ob_frmd7_gaba": n_frmd7,
             "ob_total": n_dopa + n_frmd7,
             "ob_pct_of_total": round(100.0 * (n_dopa + n_frmd7) / max(n_tot, 1), 4),
             "ob_in_str_or_adjacent_pct": round(100.0 * (n_str + n_adj) / max(n_dopa + n_frmd7, 1), 2),
             "plotted_section": best_slab,
+            "plotted_ob_dopa": int((sec_ob["Group"] == "OB Dopa-GABA").sum()),
+            "plotted_ob_frmd7": int((sec_ob["Group"] == "OB FRMD7 GABA").sum()),
         }
     )
-    del df, ob, sec
+    del df, ob_qc, ob, sec
     gc.collect()
 
 # Mouse MERFISH
@@ -123,16 +149,22 @@ str_ob_counts = m_ob_in_str[m_ob_in_str["brain_section_label"].isin(str_rich_sec
 best_mouse_str_sec = str(str_ob_counts.sort_values(ascending=False).index[0])
 best_mouse_ob_sec = str(ob_per_sec.sort_values(ascending=False).index[0])
 
+n_mouse_dopa = int((m_ob["subclass"] == "044 OB Dopa-Gaba").sum())
+n_mouse_frmd7 = int(m_ob["subclass"].isin(["041 OB-in Frmd7 Gaba", "042 OB-out Frmd7 Gaba", "043 OB-mi Frmd7 Gaba"]).sum())
 summary_rows.append(
     {
         "species": "Mouse",
-        "total_cells": int(len(m_df)),
-        "ob_dopa_gaba": int((m_ob["subclass"] == "044 OB Dopa-Gaba").sum()),
-        "ob_frmd7_gaba": int(m_ob["subclass"].isin(["041 OB-in Frmd7 Gaba", "042 OB-out Frmd7 Gaba", "043 OB-mi Frmd7 Gaba"]).sum()),
+        "total_qc_pass_cells": int(len(m_df)),
+        "ob_dopa_gaba_qc_pass": n_mouse_dopa,
+        "ob_frmd7_gaba_qc_pass": n_mouse_frmd7,
+        "ob_dopa_gaba": n_mouse_dopa,
+        "ob_frmd7_gaba": n_mouse_frmd7,
         "ob_total": n_mouse_ob_total,
         "ob_pct_of_total": round(100.0 * n_mouse_ob_total / max(len(m_df), 1), 4),
         "ob_in_str_or_adjacent_pct": round(mouse_ob_pct_str, 2),
         "plotted_section": f"{best_mouse_str_sec} (STR) + {best_mouse_ob_sec} (OB inset)",
+        "plotted_ob_dopa": int(((m_df["brain_section_label"] == best_mouse_str_sec) & (m_df["subclass"] == "044 OB Dopa-Gaba")).sum()),
+        "plotted_ob_frmd7": int(((m_df["brain_section_label"] == best_mouse_str_sec) & m_df["subclass"].isin(["041 OB-in Frmd7 Gaba", "042 OB-out Frmd7 Gaba", "043 OB-mi Frmd7 Gaba"])).sum()),
     }
 )
 pd.DataFrame(summary_rows).to_csv(out_dir() / "fig3e_4species_ob_summary.csv", index=False)
@@ -153,7 +185,7 @@ for sp_name, ax in panel_order:
         ax.scatter(
             sub["x_slab_mm"],
             -sub["y_slab_mm"],
-            s=4.5 if sp_name != "Marmoset" else 7.5,
+            s=6.5 if sp_name in ("Human", "Marmoset") else 4.8,
             c=col,
             alpha=0.92,
             linewidths=0,
@@ -163,7 +195,7 @@ for sp_name, ax in panel_order:
     ax.set_aspect("equal")
     ax.axis("off")
     ax.set_title(f"{sp_name} ({p['slab']})", fontsize=10, fontweight="bold", pad=4)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.01), ncol=2, frameon=False, fontsize=7.8, markerscale=1.8)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.01), ncol=2, frameon=False, fontsize=7.8, markerscale=1.6)
 
 # Bottom-right: Mouse MERFISH striatal hemisphere + OB inset
 ax_m = axes[1, 1]
@@ -211,7 +243,11 @@ ins.set_aspect("equal")
 ins.axis("off")
 ins.set_title("Mouse OB inset", fontsize=8, pad=2)
 
-fig.suptitle("Peri-striatal distribution of OB Groups across primates vs. mouse olfactory bulb (Figure 3E)", fontsize=11, y=0.98)
+fig.suptitle(
+    "Peri-striatal distribution of OB Groups across primates (qc_pass, p>=0.9) vs. mouse OB (Figure 3E)",
+    fontsize=10.6,
+    y=0.98,
+)
 fig.tight_layout(rect=(0, 0, 1, 0.96))
 fig.savefig(out_dir() / "fig3e.png", dpi=200)
 plt.close(fig)
@@ -219,6 +255,8 @@ plt.close(fig)
 row_by_sp = {r["species"]: r for r in summary_rows}
 metrics = {
     "n_species_plotted": 4,
+    "primate_ob_confidence_threshold": OB_CONF_THRESHOLD,
+    "human_plotted_section": row_by_sp["Human"]["plotted_section"],
     "human_ob_dopa": int(row_by_sp["Human"]["ob_dopa_gaba"]),
     "human_ob_frmd7": int(row_by_sp["Human"]["ob_frmd7_gaba"]),
     "macaque_ob_dopa": int(row_by_sp["Macaque"]["ob_dopa_gaba"]),
