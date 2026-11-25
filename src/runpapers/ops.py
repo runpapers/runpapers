@@ -26,6 +26,8 @@ GREY_CLOUD_FALLBACK = (
 
 
 def board(reg):
+    from . import triage
+
     packs = {p.doi: p for p in reg.packs()}
     planned = reg.planned()
     reqs = {r["doi"]: r for r in requests_summary(reg)}
@@ -36,13 +38,35 @@ def board(reg):
         st["pmid"] = pk.paper.get("pmid")
         st["votes"] = reqs.get(doi, {}).get("votes", 0)
         st["short"] = planned.get(doi, {}).get("short") or pk.slug
+        st["triage"] = "packed"
+        st["triage_ready"] = True
         rows.append(st)
     for doi, p in planned.items():
         if doi in packs:
             continue
-        rows.append({"doi": doi, "title": p.get("title"), "pmid": p.get("pmid"), "short": p.get("short"),
-                     "collections": [p["collection"]], "stage": "planned", "next": "scaffold the pack (`rp new " + doi + "`)",
-                     "badges": {}, "votes": reqs.get(doi, {}).get("votes", 0)})
+        tst = triage.triage_status(reg.root, doi)
+        if tst["ready"]:
+            next_step = "scaffold the pack (`rp new " + doi + "`)"
+        elif tst["state"] == "not_possible":
+            reason = (tst["record"] or {}).get("not_possible_reason") or "not feasible"
+            next_step = f"not possible: {reason}"
+        elif tst["state"] == "invalid":
+            next_step = f"fix triage errors (requests/triage/{ids.doi_slug(doi)}.toml)"
+        else:
+            next_step = f"triage first (requests/triage/{ids.doi_slug(doi)}.toml required before `rp new`)"
+        rows.append({
+            "doi": doi,
+            "title": p.get("title"),
+            "pmid": p.get("pmid"),
+            "short": p.get("short"),
+            "collections": [p["collection"]],
+            "stage": "planned",
+            "triage": tst["state"],
+            "triage_ready": tst["ready"],
+            "next": next_step,
+            "badges": {},
+            "votes": reqs.get(doi, {}).get("votes", 0),
+        })
     order = {s: i for i, s in enumerate(STAGES)}
     rows.sort(key=lambda r: (-order.get(r["stage"], 0), -r.get("votes", 0), r.get("short") or ""))
     counts = {s: sum(1 for r in rows if r["stage"] == s) for s in STAGES}
@@ -50,9 +74,15 @@ def board(reg):
     site_dir = reg.root / "build" / "site"
     nightly = read_json(reg.root / "build" / "nightly.json")
     git = _git(reg.root)
+    req_rows = []
+    for r in reqs.values():
+        if r["doi"] in packs:
+            continue
+        tst = triage.triage_status(reg.root, r["doi"])
+        req_rows.append({**r, "triage": tst["state"], "triage_ready": tst["ready"]})
     return {"generated": now(), "rp_version": __version__, "repo": str(reg.root), "counts": counts, "papers": rows,
             "signoff_queue": [{"doi": r["doi"], "title": r["title"], "review": r.get("review")} for r in signoff],
-            "requests": [r for r in reqs.values() if r["doi"] not in packs][:30],
+            "requests": req_rows[:30],
             "site": {"built": site_dir.is_dir(), "built_at": _mtime(site_dir / "index.json")},
             "nightly": nightly, "git": git}
 

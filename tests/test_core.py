@@ -816,7 +816,7 @@ source = "Fig 6B interval"
         verify.run_l1(self.pack(), ci=False, quiet=True, keep_out=ops.l1_out(self.reg, self.pack()))
         sdir, _ = site.build(self.reg, out=self.tmp / "site-clean", base_url="https://runpapers.com", include_unreleased=True)
         mdir, _ = meeting.build_meeting("A test paper", dest=self.tmp / "meeting-clean", source=str(self.root), quiet=True)
-        scaf = newpack.scaffold(self.reg, "10.9999/planned.1")
+        scaf = newpack.scaffold(self.reg, "10.9999/planned.1", bootstrap=True)
 
         forbidden = re.compile(r"\b(lite|tier|tiers|tiered)\b|full[- ]tier|lite_bytes|full_data_bytes", re.I)
         checked = 0

@@ -6,12 +6,12 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thank you! If the paper is already requested (see https://runpapers.com/requests.html), add a 👍 to that issue instead: the most-voted papers are packed first.
+        Thank you! If the paper is already requested (see https://runpapers.com/requests/), add a 👍 to that issue instead: votes are combined into one queue per paper.
   - type: input
     id: doi
     attributes:
       label: DOI or PMID
-      description: The published paper's DOI (preferred) or PubMed ID.
+      description: The published paper's DOI (preferred), PubMed ID, PMCID, or preprint DOI.
       placeholder: "10.1016/j.cell.2026.10.012 or 41234567"
     validations:
       required: true
@@ -19,4 +19,4 @@ body:
     id: why
     attributes:
       label: What would you like to do with its data?
-      description: Optional. Figures you want reproduced or questions you'd ask. It helps us decide what goes in the laptop-size pack.
+      description: Optional. Main-figure panels you want reproduced or new questions you want to ask with the paper's public data.

@@ -31,6 +31,7 @@ _PMID_FIND_RE = re.compile(
     r"(?:\bpmid[:\s]+|pubmed\.ncbi\.nlm\.nih\.gov/)(\d{1,9})\b",
     re.IGNORECASE,
 )
+_PMCID_FIND_RE = re.compile(r"\b(PMC\d{4,12})\b", re.IGNORECASE)
 _DRAFT_ID_RE = re.compile(r"^[A-Za-z0-9_.-]{1,80}$")
 
 
@@ -176,9 +177,9 @@ def _is_selftest_item(item):
     )
 
 
-def _extract_issue_ids(issue):
-    """Extract all canonical DOIs and PMIDs referenced in a GitHub `request` issue (open or closed)."""
-    dois, pmids = set(), set()
+def _extract_issue_ids_with_pmcid(issue):
+    """Extract canonical DOIs, PMIDs, and PMCIDs referenced in a GitHub `request` issue (open or closed)."""
+    dois, pmids, pmcids = set(), set(), set()
     title = str(issue.get("title") or "")
     body = str(issue.get("body") or "")
 
@@ -197,6 +198,8 @@ def _extract_issue_ids(issue):
                 dois.add(val)
             elif kind == "pmid":
                 pmids.add(val)
+            elif kind == "pmcid":
+                pmcids.add(val)
         except ids.IdError:
             pass
 
@@ -211,11 +214,34 @@ def _extract_issue_ids(issue):
             pass
     for m in _PMID_FIND_RE.finditer(combined):
         pmids.add(m.group(1))
+    for m in _PMCID_FIND_RE.finditer(combined):
+        pmcids.add(m.group(1).upper())
+    return dois, pmids, pmcids
+
+
+def _extract_issue_ids(issue):
+    """Extract all canonical DOIs and PMIDs referenced in a GitHub `request` issue (open or closed)."""
+    dois, pmids, _ = _extract_issue_ids_with_pmcid(issue)
     return dois, pmids
 
 
-def list_github_request_issues(repo=None, github_token=None, env=None, requester=None, max_pages=20):
-    """Fetch all open and closed `request` issues on GitHub, returning `(by_doi, by_pmid)` URL maps."""
+def _local_alias_maps(env=None):
+    """Load `(alias_to_canonical, canonical_to_aliases)` from the local RunPapers registry when present."""
+    e = os.environ if env is None else env
+    start = Path(e["RUNPAPERS_HOME"]).expanduser() if e.get("RUNPAPERS_HOME") else None
+    root = find_root(start)
+    if root is None or not (Path(root) / "runpapers.toml").is_file():
+        return {}, {}
+    from . import registry, requests_log
+    reg = registry.Registry(root)
+    amap = requests_log.alias_index(reg)
+    rev = {}
+    for k, canon in amap.items():
+        rev.setdefault(canon, set()).add(k)
+    return amap, rev
+
+
+def _list_github_request_issues_all(repo=None, github_token=None, env=None, requester=None, max_pages=20):
     target_repo = _resolve_repo(repo, env=env)
     issues = []
     for page in range(1, max_pages + 1):
@@ -233,16 +259,26 @@ def list_github_request_issues(repo=None, github_token=None, env=None, requester
             break
 
     issues.sort(key=lambda i: (0 if i.get("state") == "open" else 1, int(i.get("number") or 0)))
-    by_doi, by_pmid = {}, {}
+    by_doi, by_pmid, by_pmcid = {}, {}, {}
     for issue in issues:
         url = str(issue.get("html_url") or "")
         if not url:
             continue
-        dois, pmids = _extract_issue_ids(issue)
+        dois, pmids, pmcids = _extract_issue_ids_with_pmcid(issue)
         for d in dois:
             by_doi.setdefault(d, url)
         for p in pmids:
             by_pmid.setdefault(p, url)
+        for pmc in pmcids:
+            by_pmcid.setdefault(pmc, url)
+    return by_doi, by_pmid, by_pmcid
+
+
+def list_github_request_issues(repo=None, github_token=None, env=None, requester=None, max_pages=20):
+    """Fetch all open and closed `request` issues on GitHub, returning `(by_doi, by_pmid)` URL maps."""
+    by_doi, by_pmid, _ = _list_github_request_issues_all(
+        repo=repo, github_token=github_token, env=env, requester=requester, max_pages=max_pages
+    )
     return by_doi, by_pmid
 
 
@@ -348,9 +384,28 @@ def pull_intake(repo=None, base_url=None, outbox=None, intake_secret=None, githu
     ob_dir = outbox_dir(outbox, env=env)
     queue = fetch_queue(base_url=base_url, intake_secret=intake_secret, env=env, requester=requester)
     raw_pending = queue.get("pending_requests") or []
-    by_doi, by_pmid = list_github_request_issues(
+    by_doi, by_pmid, by_pmcid = _list_github_request_issues_all(
         repo=target_repo, github_token=github_token, env=env, requester=requester
     )
+    amap, rev_aliases = _local_alias_maps(env=env)
+    for k, canon in list(amap.items()):
+        kind, val = k
+        hit_url = None
+        if kind == "doi":
+            hit_url = by_doi.get(val)
+        elif kind == "pmid":
+            hit_url = by_pmid.get(val)
+        elif kind == "pmcid":
+            hit_url = by_pmcid.get(val)
+        if hit_url:
+            by_doi.setdefault(canon, hit_url)
+            for ak_kind, ak_val in rev_aliases.get(canon, ()):
+                if ak_kind == "doi":
+                    by_doi.setdefault(ak_val, hit_url)
+                elif ak_kind == "pmid":
+                    by_pmid.setdefault(ak_val, hit_url)
+                elif ak_kind == "pmcid":
+                    by_pmcid.setdefault(ak_val, hit_url)
 
     staged, already_staged, duplicates, skipped = [], [], [], []
     seen_batch_dois = set()
@@ -359,16 +414,28 @@ def pull_intake(repo=None, base_url=None, outbox=None, intake_secret=None, githu
             skipped.append(str(req.get("doi") or ""))
             continue
         try:
-            doi = ids.normalize_doi(req.get("doi") or "")
+            raw_req_doi = ids.normalize_doi(req.get("doi") or "")
         except ids.IdError:
             skipped.append(str(req.get("doi") or ""))
             continue
         pmid = str(req.get("pmid") or "").strip() or None
+        pmcid = str(req.get("pmcid") or "").strip().upper() or None
+        doi = (
+            amap.get(("doi", raw_req_doi))
+            or (amap.get(("pmid", pmid)) if pmid else None)
+            or (amap.get(("pmcid", pmcid)) if pmcid else None)
+            or raw_req_doi
+        )
 
-        existing_url = by_doi.get(doi) or (by_pmid.get(pmid) if pmid else None)
+        existing_url = (
+            by_doi.get(doi)
+            or by_doi.get(raw_req_doi)
+            or (by_pmid.get(pmid) if pmid else None)
+            or (by_pmcid.get(pmcid) if pmcid else None)
+        )
         if existing_url:
             moderate_request(
-                doi,
+                raw_req_doi,
                 verdict="duplicate",
                 github_issue_url=existing_url,
                 base_url=base_url,
@@ -376,11 +443,11 @@ def pull_intake(repo=None, base_url=None, outbox=None, intake_secret=None, githu
                 env=env,
                 requester=requester,
             )
-            duplicates.append({"doi": doi, "github_issue_url": existing_url})
+            duplicates.append({"doi": doi, "submitted_doi": raw_req_doi, "github_issue_url": existing_url})
             continue
 
         if doi in seen_batch_dois:
-            skipped.append(doi)
+            skipped.append(raw_req_doi)
             continue
         seen_batch_dois.add(doi)
 
@@ -399,7 +466,12 @@ def pull_intake(repo=None, base_url=None, outbox=None, intake_secret=None, githu
             "title": issue_title,
             "slots": slots,
             "rendered_body": issue_body,
-            "intake_source": {"target": "request", "doi": doi, "pmid": pmid},
+            "intake_source": {
+                "target": "request",
+                "doi": raw_req_doi,
+                "pmid": pmid,
+                **({"canonical_doi": doi} if raw_req_doi != doi else {}),
+            },
             "draft_mode": "drafts",
             "status": "pending",
             "edited": False,

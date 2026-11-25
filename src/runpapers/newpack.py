@@ -103,16 +103,40 @@ TODO: the analyses this data supports well, the ones it cannot support, and a wo
 """
 
 
-def scaffold(reg, ident, meta=None, collection=None):
-    """Create papers/<doi>/ with a valid skeleton. meta: dict with paper fields (from a collection or resolve_online)."""
-    doi = reg.resolve(ident) or (meta or {}).get("doi")
+def scaffold(reg, ident, meta=None, collection=None, bootstrap=False):
+    """Create papers/<doi>/ with a valid skeleton.
+
+    Requires a lint-clean `feasible = true` triage file at `requests/triage/<DOI as a name>.toml` unless
+    `bootstrap=True` is explicitly passed for legacy/test fixtures.
+    """
+    from pathlib import Path
+    from . import requests_log, triage
+
+    doi = requests_log.resolve_request_id(reg, ident) or reg.resolve(ident) or (meta or {}).get("doi")
     if not doi:
         raise SystemExit(f"{ident}: unknown offline; try `rp new {ident} --online`")
     doi = ids.normalize_doi(doi)
-    m = {**reg.planned().get(doi, {}), **(meta or {})}
     d = reg.pack_dir(doi)
     if (d / PACK_FILE).exists():
         raise SystemExit(f"{doi}: pack already exists at {d}")
+
+    triage_meta = {}
+    if not bootstrap:
+        st = triage.triage_status(reg.root, doi)
+        if st["state"] == "missing":
+            rel = Path("requests") / "triage" / f"{ids.doi_slug(doi)}.toml"
+            raise SystemExit(f"{doi}: pre-build triage required before `rp new` (missing {rel})")
+        if st["state"] == "invalid":
+            raise SystemExit(f"{doi}: triage file failed lint: {'; '.join(st['errors'][:3])}")
+        if not st["ready"]:
+            reason = (st["record"] or {}).get("not_possible_reason") or "feasible=false"
+            raise SystemExit(f"{doi}: triage marks paper not feasible ({reason})")
+        rec = st["record"] or {}
+        for k in ("pmid", "pmcid", "preprint_doi", "title", "collection"):
+            if rec.get(k):
+                triage_meta[k] = rec[k]
+
+    m = {**triage_meta, **reg.planned().get(doi, {}), **(meta or {})}
     (d / "recipes").mkdir(parents=True)
     (d / "evals").mkdir()
     cols = [collection or m.get("collection")] if (collection or m.get("collection")) else []
@@ -168,3 +192,6 @@ key_genes = []
         f"species = []\ntissue_cell = []\ndata_type = []\ndisease = []\ncollection = {json.dumps(col_labels)}\n"
     )
     return d
+
+
+create = scaffold
