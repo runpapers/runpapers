@@ -842,6 +842,79 @@ class OutboxTests(unittest.TestCase):
         self.assertEqual(outbox.get_draft(auto_d["id"], env=grad_env)["status"], "sent")
         self.assertEqual(outbox.get_draft(skip_ed["id"], env=grad_env)["status"], "pending")
 
+        # Graduating `duplicate-request` NEVER allows spoofing its category on free-text comments, ungraduated templates, or pending intake drafts
+        with self.assertRaises(outbox.OutboxError):
+            outbox.propose("comment", number=382, body="Unapproved free-text reply.", category="duplicate-request", env=grad_env)
+        with self.assertRaises(outbox.OutboxError):
+            outbox.propose(
+                "comment",
+                number=383,
+                template_id="request-not-possible",
+                slots={"doi": "10.1016/j.cell.2026.10.012", "reason": "controlled access"},
+                category="duplicate-request",
+                env=grad_env,
+            )
+        # Even raw queue JSON tampering for all three bypass vectors is blocked by both _is_auto_eligible and validate
+        spoof_freetext = {
+            **outbox.get_draft(auto_d["id"], env=grad_env),
+            "id": "spoof-ft",
+            "status": "pending",
+            "action": "comment",
+            "template_id": None,
+            "slots": None,
+            "category": "duplicate-request",
+            "rendered_body": f"Free text masquerading as Mode 2.{outbox.BOT_FOOTER}",
+        }
+        spoof_other_tpl = {
+            **outbox.get_draft(auto_d["id"], env=grad_env),
+            "id": "spoof-tpl",
+            "status": "pending",
+            "action": "comment",
+            "template_id": "request-in-progress",
+            "slots": {"doi": "10.1016/j.cell.2026.10.012"},
+            "category": "duplicate-request",
+            "rendered_body": outbox.render_template("request-in-progress", {"doi": "10.1016/j.cell.2026.10.012"})[1],
+        }
+        req_t, req_b = outbox.render_template(
+            "website-request-issue",
+            {"doi": "10.1016/j.cell.2026.10.012", "paper_title": "Atlas"},
+        )
+        outbox.set_category_mode("website-request-issue", "auto", pi_graduated=True, env=grad_env)
+        intake_pending = {
+            "id": "spoof-intake",
+            "created_at": "2026-11-25T18:00:00Z",
+            "repo": "runpapers/runpapers",
+            "number": None,
+            "opener_login": None,
+            "action": "create_issue",
+            "category": "website-request-issue",
+            "template_id": "website-request-issue",
+            "labels": ["request"],
+            "title": req_t,
+            "slots": {"doi": "10.1016/j.cell.2026.10.012", "paper_title": "Atlas"},
+            "rendered_body": f"Unverified visitor [link](https://example.org){outbox.BOT_FOOTER}",
+            "intake_source": {"target": "request", "doi": "10.1016/j.cell.2026.10.012"},
+            "draft_mode": "drafts",
+            "status": "pending",
+            "edited": False,
+            "approved_by": None,
+            "sent_at": None,
+            "github_issue_url": None,
+            "evidence": [],
+        }
+        self.assertFalse(outbox.validate(spoof_freetext)["ok"])
+        self.assertFalse(outbox.validate(spoof_other_tpl)["ok"])
+        self.assertFalse(outbox.validate({**intake_pending, "draft_mode": "auto"})["ok"])
+        (self.ob_dir / "queue" / "spoof-intake.json").write_text(json.dumps(intake_pending))
+        spoof_send = outbox.send(
+            auto=True,
+            now_epoch=1_795_650_100,
+            env=grad_env,
+            requester=lambda m, u, b, h: (_ for _ in ()).throw(AssertionError(f"unexpected HTTP {m} {u}")),
+        )
+        self.assertEqual(spoof_send["sent"], [])
+        (self.ob_dir / "queue" / "spoof-intake.json").unlink()
+
         # Rejecting a draft resets clean_streak to 0 and drops graduated mode back to 'drafts'
         rej_draft = outbox.propose(
             "close_duplicate",
@@ -1016,6 +1089,83 @@ class OutboxTests(unittest.TestCase):
         for f in self.ob_dir.rglob("*"):
             if f.is_file():
                 self.assertNotIn("ghs_secret_in_memory_only_999", f.read_text(encoding="utf-8", errors="replace"))
+
+        # 3. Partial close retry (comment 201 -> PATCH 502 -> retry 60s later) succeeds without 24h comment deadlock or double-commenting
+        close_d = outbox.propose(
+            "close_duplicate",
+            number=77,
+            template_id="duplicate-request",
+            slots={"doi": "10.1016/j.cell.2026.10.012", "canonical_issue": "#4"},
+            draft_id="partial-close-1",
+            env=env,
+        )
+        outbox.approve(close_d["id"], env=env)
+        patch_attempts = []
+        comment_posts = []
+
+        def flaky_close_http(method, url, body_bytes, headers):
+            if url.endswith("/access_tokens"):
+                return 201, json.dumps({"token": "ghs_flaky_close_tok"})
+            if method == "POST" and url.endswith("/repos/runpapers/runpapers/issues/77/comments"):
+                comment_posts.append(url)
+                return 201, json.dumps({"html_url": "https://github.com/runpapers/runpapers/issues/77#issuecomment-9"})
+            if method == "PATCH" and url.endswith("/repos/runpapers/runpapers/issues/77"):
+                patch_attempts.append(url)
+                if len(patch_attempts) == 1:
+                    return 502, json.dumps({"message": "Bad Gateway"})
+                return 200, json.dumps({"number": 77, "state": "closed"})
+            raise AssertionError(f"unexpected {method} {url}")
+
+        with self.assertRaises(outbox.OutboxError):
+            outbox.send(draft_id=close_d["id"], now_epoch=1_795_700_100, env=env, requester=flaky_close_http)
+        self.assertEqual(len(comment_posts), 1)
+        self.assertEqual(len(patch_attempts), 1)
+
+        retry_res = outbox.send(draft_id=close_d["id"], now_epoch=1_795_700_160, env=env, requester=flaky_close_http)
+        self.assertTrue(retry_res["ok"])
+        self.assertEqual(len(comment_posts), 1)
+        self.assertEqual(len(patch_attempts), 2)
+        self.assertEqual(outbox.get_draft(close_d["id"], env=env)["status"], "sent")
+
+        # 4. Transient Worker 502 during post-send intake callback preserves sent GitHub URL and emits clean CLI JSON
+        pulled2 = intake.pull_intake(
+            repo="runpapers/runpapers",
+            env=env,
+            requester=lambda m, u, b, h: (
+                (200, json.dumps({
+                    "pending_requests": [{
+                        "doi": "10.1038/s41586-026-08888-2",
+                        "pmid": "40888882",
+                        "title": "Second intake request",
+                        "year": 2026,
+                    }],
+                    "pending_comments": [],
+                    "screened_comments": [],
+                }))
+                if "/_rp/api/admin/queue" in u
+                else (200, "[]")
+            ),
+        )
+        d2_id = pulled2["staged_requests"][0]["id"]
+        outbox.approve(d2_id, env=env)
+
+        def worker_502_http(method, url, body_bytes, headers):
+            if url.endswith("/access_tokens"):
+                return 201, json.dumps({"token": "ghs_w502_tok"})
+            if method == "POST" and url.endswith("/repos/runpapers/runpapers/issues"):
+                return 201, json.dumps({"number": 89, "html_url": "https://github.com/runpapers/runpapers/issues/89"})
+            if method == "POST" and url.endswith("/_rp/api/admin/moderate"):
+                return 502, "Bad Gateway"
+            raise AssertionError(f"unexpected {method} {url}")
+
+        cli_out = io.StringIO()
+        rc = outbox.main(["send", "--id", d2_id, "--json"], env=env, requester=worker_502_http, out=cli_out)
+        self.assertEqual(rc, 0)
+        cli_json = json.loads(cli_out.getvalue())
+        self.assertTrue(cli_json["ok"])
+        self.assertFalse(cli_json["sent"][0]["intake_synced"])
+        self.assertIn("502", cli_json["sent"][0]["intake_sync_error"])
+        self.assertEqual(outbox.get_draft(d2_id, env=env)["github_issue_url"], "https://github.com/runpapers/runpapers/issues/89")
 
 
 if __name__ == "__main__":

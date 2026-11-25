@@ -512,7 +512,7 @@ def validate_draft(draft):
     draft_id = draft.get("id")
     try:
         validate_draft_id(draft_id)
-    except OutboxError as e:
+    except (OutboxError, intake.IntakeError) as e:
         errors.append(str(e))
 
     repo = str(draft.get("repo") or "").strip()
@@ -575,12 +575,15 @@ def validate_draft(draft):
         elif (
             action != "create_issue"
             or template_id not in ("website-request-issue", "website-problem-issue")
-            or draft_mode not in (None, "drafts", "auto")
+            or draft_mode not in (None, "drafts")
         ):
-            errors.append("intake_source is permitted only on website create_issue drafts")
+            errors.append("intake_source is permitted only on Mode 1 website create_issue drafts")
 
-    if draft_mode == "auto" and draft.get("edited"):
-        errors.append("auto draft cannot have edited=True")
+    if draft_mode == "auto":
+        if draft.get("edited"):
+            errors.append("auto draft cannot have edited=True")
+        if intake_src is not None:
+            errors.append("auto draft cannot carry intake_source")
 
     if draft_mode == "template_auto":
         if draft.get("edited"):
@@ -592,7 +595,9 @@ def validate_draft(draft):
 
     slots_ok = False
     if template_id is not None:
-        if template_id not in TEMPLATES:
+        if action == "add_labels":
+            errors.append("add_labels draft must have template_id=None")
+        elif template_id not in TEMPLATES:
             errors.append(f"unknown template_id {template_id!r}")
         else:
             tspec = TEMPLATES[template_id]
@@ -601,7 +606,7 @@ def validate_draft(draft):
             try:
                 _validate_template_slots(template_id, slots, repo=repo or DEFAULT_REPO)
                 slots_ok = True
-            except OutboxError as e:
+            except (OutboxError, intake.IntakeError) as e:
                 errors.append(str(e))
     else:
         if action not in ("add_labels", "comment"):
@@ -612,8 +617,15 @@ def validate_draft(draft):
     category = draft.get("category")
     if not isinstance(category, str) or not category.strip():
         errors.append("category must be a non-empty string")
-    elif category in LOCKED_MODE_1_CATEGORIES and draft_mode not in (None, "drafts"):
-        errors.append(f"category {category!r} is permanently locked to Mode 1 ('drafts')")
+    else:
+        if category in LOCKED_MODE_1_CATEGORIES and draft_mode not in (None, "drafts"):
+            errors.append(f"category {category!r} is permanently locked to Mode 1 ('drafts')")
+        if template_id is not None and category != template_id:
+            errors.append(f"category {category!r} must match template_id {template_id!r}")
+        elif action == "add_labels" and category != "add-labels":
+            errors.append(f"add_labels draft must use category 'add-labels', got {category!r}")
+        elif template_id is None and action == "comment" and category in MODE2_CATEGORIES:
+            errors.append(f"free-text comment draft cannot use Mode 2 category {category!r}")
 
     status_val = draft.get("status")
     if status_val not in ("pending", "approved", "rejected", "sent"):
@@ -992,6 +1004,10 @@ def propose(
     if template_id is not None:
         if body is not None:
             raise OutboxError("Pass either template_id + slots or free-text body, not both.")
+        if action == "add_labels":
+            raise OutboxError("add_labels cannot use a template_id.")
+        if category is not None and str(category).strip() != template_id:
+            raise OutboxError(f"category {category!r} must match template_id {template_id!r}.")
         default_title, rendered = render_template(
             template_id,
             slots or {},
@@ -1000,17 +1016,28 @@ def propose(
         )
         use_title = str(title).strip() if title is not None else default_title
         use_labels = list(labels) if labels is not None else list(TEMPLATES[template_id]["default_labels"])
-        use_cat = str(category or template_id).strip()
+        use_cat = template_id
         use_slots = dict(slots or {})
     else:
         use_title = str(title).strip() if title is not None else None
         use_labels = list(labels) if labels is not None else ([] if action != "add_labels" else [])
-        use_cat = str(category or ("add-labels" if action == "add_labels" else "operational-reply")).strip()
+        if action == "add_labels":
+            if category is not None and str(category).strip() != "add-labels":
+                raise OutboxError(f"add_labels must use category 'add-labels', got {category!r}.")
+            use_cat = "add-labels"
+        else:
+            use_cat = str(category or "operational-reply").strip()
+            if use_cat in MODE2_CATEGORIES:
+                raise OutboxError(f"Free-text draft cannot use Mode 2 category {use_cat!r}.")
         use_slots = None
         rendered = _ensure_footer(body) if body is not None else ("" if action == "add_labels" else "")
 
     cat_state = pol["categories"].get(use_cat) or _default_category_state(use_cat)
-    draft_mode = "drafts" if (pol["paused"] or use_cat in LOCKED_MODE_1_CATEGORIES) else cat_state["mode"]
+    draft_mode = (
+        "drafts"
+        if (pol["paused"] or use_cat in LOCKED_MODE_1_CATEGORIES or intake_source is not None)
+        else cat_state["mode"]
+    )
 
     did = validate_draft_id(draft_id) if draft_id is not None else f"ob-{uuid.uuid4().hex[:12]}"
     draft = {
@@ -1371,6 +1398,8 @@ def check_issue_comment_rate_limit(draft, *, outbox=None, now_epoch=None, token=
     repo = draft.get("repo") or DEFAULT_REPO
     if action not in ("comment", "close_duplicate", "close_completed") or not isinstance(number, int) or isinstance(number, bool):
         return
+    if action in ("close_duplicate", "close_completed") and draft.get("comment_posted_url"):
+        return
 
     ob = outbox_dir(outbox, env=env)
     use_ep = float(time.time() if now_epoch is None else now_epoch)
@@ -1482,7 +1511,7 @@ def _execute_github_action(draft, *, token, requester=None):
                 payload={"state": "closed", "state_reason": reason},
                 requester=requester,
             )
-        except OutboxError as e:
+        except (OutboxError, intake.IntakeError) as e:
             e.comment_posted_url = html_url
             raise
         return {"github_url": html_url, "number": number}
@@ -1496,10 +1525,18 @@ def _is_auto_eligible(draft, pol):
     status = draft.get("status")
     if status == "approved":
         return True
-    if status != "pending" or draft.get("edited"):
+    if status != "pending" or draft.get("edited") or draft.get("intake_source") is not None:
         return False
     cat = str(draft.get("category") or "")
     if not cat or cat in LOCKED_MODE_1_CATEGORIES:
+        return False
+    template_id = draft.get("template_id")
+    action = draft.get("action")
+    if template_id is not None and cat != template_id:
+        return False
+    if action == "add_labels" and (template_id is not None or cat != "add-labels"):
+        return False
+    if template_id is None and action == "comment" and cat in MODE2_CATEGORIES:
         return False
     cstate = (pol.get("categories") or {}).get(cat) or {}
     return bool(cstate.get("pi_graduated")) and cstate.get("mode") in ("auto", "template_auto", "freetext_auto")
@@ -1612,11 +1649,12 @@ def send(
             continue
 
         qpath = ob / "queue" / f"{did}.json"
+        had_prior_comment = bool(cand.get("comment_posted_url"))
         try:
             gh_res = _execute_github_action(cand, token=tok, requester=requester)
         except OutboxError as exc:
             partial_url = getattr(exc, "comment_posted_url", None)
-            if partial_url and not cand.get("comment_posted_url"):
+            if partial_url and not had_prior_comment:
                 write_json(qpath, {**cand, "comment_posted_url": partial_url})
                 append_audit_event(
                     {
@@ -1646,7 +1684,7 @@ def send(
         write_json(qpath, updated_draft)
         append_audit_event(
             {
-                "event": "sent",
+                "event": "close_completed_retry" if had_prior_comment else "sent",
                 "at": use_iso,
                 "epoch": use_ep,
                 "id": did,
@@ -1661,29 +1699,38 @@ def send(
         )
 
         intake_synced = False
+        intake_sync_error = None
         if cand["action"] == "create_issue" and isinstance(cand.get("intake_source"), dict):
             secret = "".join(str(e.get("RP_INTAKE_SECRET") or "").split())
             if secret:
-                intake.record_sent_issue(
-                    html_url,
-                    draft_id=did,
-                    outbox=str(ob),
-                    env=e,
-                    requester=requester,
-                )
-                updated_draft["intake_synced"] = True
+                try:
+                    intake.record_sent_issue(
+                        html_url,
+                        draft_id=did,
+                        outbox=str(ob),
+                        env=e,
+                        requester=requester,
+                    )
+                    intake_synced = True
+                except intake.IntakeError as ie:
+                    intake_sync_error = str(ie)
+                updated_draft["intake_synced"] = intake_synced
+                if intake_sync_error:
+                    updated_draft["intake_sync_error"] = intake_sync_error
                 updated_draft["sent_at"] = use_iso
                 write_json(qpath, updated_draft)
-                intake_synced = True
 
-        sent_items.append({
+        sent_entry = {
             "id": did,
             "action": cand["action"],
             "repo": repo,
             "number": final_num,
             "github_url": html_url,
             "intake_synced": intake_synced,
-        })
+        }
+        if intake_sync_error:
+            sent_entry["intake_sync_error"] = intake_sync_error
+        sent_items.append(sent_entry)
 
     tokens_by_repo.clear()
     return {
@@ -1857,7 +1904,7 @@ def main(argv=None, env=None, requester=None, out=None, err=None):
             exit_code = 0 if res.get("ok") else 1
         else:
             raise OutboxError(f"Unknown command: {args.cmd}")
-    except OutboxError as e:
+    except (OutboxError, intake.IntakeError) as e:
         if getattr(args, "json", False):
             print(json.dumps({"ok": False, "error": str(e)}, indent=2, sort_keys=True), file=out, flush=True)
         else:
