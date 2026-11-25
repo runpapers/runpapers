@@ -107,7 +107,7 @@ html{max-width:100%}
 body{margin:0;max-width:100%;background:var(--rp-slide);color:var(--rp-hematoxylin);font:400 17px/1.6 var(--rp-font-sans);overflow-wrap:break-word}
 a{color:var(--rp-eosin-ink);text-decoration:none}
 a:hover{text-decoration:underline}
-a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--rp-eosin);outline-offset:2px}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--rp-eosin);outline-offset:2px}
 .wrap{max-width:1000px;margin:0 auto;padding:0 20px}
 header.site-header{background:var(--rp-surface);border-bottom:1px solid var(--rp-coverslip)}
 header.site-header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;min-height:64px;padding-top:10px;padding-bottom:10px}
@@ -226,6 +226,737 @@ function tab(btn) {
 }
 """
 
+FORMS_CSS = """
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.btn-vote{display:none}
+.js-forms .btn-vote{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:72px;padding:8px 14px;border-radius:9px;border:1px solid var(--rp-eosin-ink);background:var(--rp-surface);color:var(--rp-eosin-ink);font:700 14px/1.2 var(--rp-font-sans);cursor:pointer}
+.js-forms .btn-vote:hover:not(:disabled){background:var(--rp-eosin-wash)}
+.js-forms .btn-vote:disabled,.js-forms .btn-vote.voted{background:var(--rp-eosin-wash);color:var(--rp-hematoxylin);border-color:var(--rp-coverslip);cursor:default}
+.vote-feedback{font-size:13.5px;color:var(--rp-hematoxylin);line-height:1.45}
+.vote-feedback a,.form-status a{color:var(--rp-eosin-ink);text-decoration:underline;font-weight:600}
+.vote-feedback:empty,.form-status:empty,.turnstile-slot:empty{display:none;margin:0}
+.intake-box{background:var(--rp-surface);border:1px solid var(--rp-coverslip);border-radius:12px;padding:18px 20px;margin:18px 0 22px;max-width:760px;min-width:0}
+.intake-box h2{margin:0 0 6px;padding-top:0;border-top:0;font-size:1.2rem}
+.intake-lead{margin:0 0 14px;color:var(--rp-counterstain);font-size:15px}
+.rp-intake-form{display:flex;flex-direction:column;gap:12px;max-width:100%;min-width:0;margin:0}
+.zero-box .rp-intake-form{margin-top:12px}
+.form-field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.form-field label{font:600 14.5px/1.35 var(--rp-font-sans);color:var(--rp-hematoxylin)}
+.rp-intake-form input[type="text"],.rp-intake-form textarea{width:100%;max-width:100%;min-width:0;padding:10px 12px;border:1px solid var(--rp-coverslip);border-radius:9px;background:var(--rp-slide);color:var(--rp-hematoxylin);font:400 16px/1.45 var(--rp-font-sans)}
+.rp-intake-form textarea{resize:vertical;min-height:84px}
+.form-help{margin:0;color:var(--rp-counterstain);font-size:13.5px;line-height:1.45}
+.intake-kind-group{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.kind-pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid var(--rp-coverslip);border-radius:9px;background:var(--rp-slide);color:var(--rp-hematoxylin);font:600 14.5px/1.25 var(--rp-font-sans);cursor:pointer}
+.kind-pill input[type="radio"]{margin:0;width:16px;height:16px;accent-color:var(--rp-eosin-ink);flex:0 0 auto}
+.kind-pill.on,.kind-pill:has(input:checked){background:var(--rp-eosin-wash);border-color:var(--rp-eosin-ink)}
+.kind-pill:focus-within{outline:3px solid var(--rp-eosin);outline-offset:2px}
+.turnstile-slot{max-width:100%;overflow-x:auto;margin:2px 0}
+.form-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:2px}
+.rp-intake-form .form-submit{min-height:44px;padding:10px 18px;font-size:15px}
+.form-actions .btn-request,.form-actions .btn-secondary,.form-gh-fallback{min-height:44px;display:inline-flex;align-items:center}
+.form-gh-fallback{font-size:14px;font-weight:600;color:var(--rp-eosin-ink)}
+.form-status{padding:11px 14px;border-radius:9px;background:var(--rp-eosin-wash);border-left:3px solid var(--rp-eosin);color:var(--rp-hematoxylin);font-size:14.5px;line-height:1.5;overflow-wrap:anywhere}
+@media(max-width:760px){
+  .intake-box,.zero-box{padding:16px}
+}
+"""
+
+FORMS_JS = r"""/* Self-hosted progressive enhancement for no-sign-in votes, paper requests, comments, and problem reports. */
+(function () {
+  "use strict";
+
+  const TURNSTILE_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+  const FALLBACK_PREFIX = "Verification is unavailable right now — please try again later, or ";
+  const COMMENT_OK_TEXT = "Thank you — comments appear on this page after daily review.";
+  const PROBLEM_OK_TEXT = "Thank you — our maintainers check every problem report.";
+
+  function normalizeDoiKey(raw) {
+    const clean = String(raw || "")
+      .trim()
+      .replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, "")
+      .replace(/^doi:\s*/i, "")
+      .replace(/[.,;:)\]]+$/, "")
+      .trim()
+      .toLowerCase();
+    return /^10\.\d{4,9}\/\S+$/.test(clean) ? clean : "";
+  }
+
+  function formatVotesHover(wv, gv) {
+    const w = Math.max(0, Math.floor(Number(wv) || 0));
+    const g = Math.max(0, Math.floor(Number(gv) || 0));
+    return w.toLocaleString("en-US") + " on runpapers.com, " + g.toLocaleString("en-US") + " on GitHub";
+  }
+
+  function formatStatusWithVotes(statusLabel, statusKind, totalVotes) {
+    const v = Math.max(0, Math.floor(Number(totalVotes) || 0));
+    const voteWord = v === 1 ? "1 vote" : v.toLocaleString("en-US") + " votes";
+    const kind = String(statusKind || "requested");
+    const lbl = String(statusLabel || "Requested");
+    if (kind === "not_possible" || kind === "available") return lbl;
+    if (kind === "requested" || kind === "planned") return "Requested, " + voteWord;
+    return v > 0 ? lbl + ", " + voteWord : lbl;
+  }
+
+  function buildGithubRequestHref(repo, rawQuery, rawWhy) {
+    const ghRepo = String(repo || "runpapers/runpapers").trim() || "runpapers/runpapers";
+    const q = String(rawQuery || "").trim();
+    const why = String(rawWhy || "").trim();
+    const doiMatch = q.match(/10\.\d{4,9}\/[^\s<>",;)\]]+/i);
+    const pmidMatch = q.match(/^(?:https?:\/\/pubmed\.ncbi\.nlm\.nih\.gov\/|pmid:\s*)?(\d{5,9})\/?$/i);
+    const ident = doiMatch ? doiMatch[0].toLowerCase() : (pmidMatch ? pmidMatch[1] : "");
+    const params = new URLSearchParams();
+    params.set("template", "request-paper.yml");
+    params.set("labels", "request");
+    params.set("title", ident ? "Paper request: " + ident : "Paper request:");
+    if (ident) {
+      params.set("doi", ident);
+      if (why) params.set("why", why);
+    } else {
+      const combinedWhy = [q, why].filter(Boolean).join(" — ");
+      if (combinedWhy) params.set("why", combinedWhy);
+    }
+    return "https://github.com/" + ghRepo + "/issues/new?" + params.toString();
+  }
+
+  function buildGithubProblemHref(repo, doi) {
+    const ghRepo = String(repo || "runpapers/runpapers").trim() || "runpapers/runpapers";
+    const d = String(doi || "").trim();
+    const params = new URLSearchParams();
+    params.set("template", "pack-problem.yml");
+    params.set("title", "Pack problem: " + d);
+    if (d) params.set("doi", d);
+    return "https://github.com/" + ghRepo + "/issues/new?" + params.toString();
+  }
+
+  function clearNode(node) {
+    if (!node) return;
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  function setStatusText(statusEl, text) {
+    if (!statusEl) return;
+    clearNode(statusEl);
+    statusEl.textContent = String(text || "");
+  }
+
+  function renderTurnstileFallback(doc, statusEl, fallbackHref) {
+    if (!statusEl) return;
+    clearNode(statusEl);
+    statusEl.appendChild(doc.createTextNode(FALLBACK_PREFIX));
+    const link = doc.createElement("a");
+    link.setAttribute("href", String(fallbackHref || "https://github.com/runpapers/runpapers/issues"));
+    link.setAttribute("rel", "noopener");
+    link.textContent = "use GitHub";
+    statusEl.appendChild(link);
+    statusEl.appendChild(doc.createTextNode("."));
+  }
+
+  function initFormsPage(doc, win, options) {
+    if (!doc || !doc.documentElement || !win) return null;
+    const opts = options || {};
+    doc.documentElement.classList.add("js-forms");
+
+    const bodyEl = doc.body || doc.querySelector("body");
+    const defaultRepo = (bodyEl && bodyEl.getAttribute && bodyEl.getAttribute("data-repo")) || "runpapers/runpapers";
+    let sitekey = String(
+      opts.turnstileSitekey !== undefined
+        ? opts.turnstileSitekey
+        : ((bodyEl && bodyEl.getAttribute && bodyEl.getAttribute("data-turnstile-sitekey")) || "")
+    ).trim();
+
+    const fetchFn = opts.fetch || (typeof win.fetch === "function" ? win.fetch.bind(win) : null);
+    const scriptTimeoutMs = typeof opts.scriptTimeoutMs === "number" ? opts.scriptTimeoutMs : 10000;
+    const tokenTimeoutMs = typeof opts.tokenTimeoutMs === "number" ? opts.tokenTimeoutMs : 15000;
+
+    const liveWebsiteVotes = new Map();
+    const votedToday = new Set();
+    doc.__rpFormsState = { liveWebsiteVotes, votedToday };
+
+    let publicCountsPromise = null;
+    let turnstileScriptPromise = null;
+
+    function updateRowVoteDom(doiKey, nextWebsiteVotes, markVoted) {
+      const d = normalizeDoiKey(doiKey);
+      if (!d) return;
+      if (typeof nextWebsiteVotes === "number" && !Number.isNaN(nextWebsiteVotes)) {
+        liveWebsiteVotes.set(d, Math.max(0, Math.floor(nextWebsiteVotes)));
+      }
+      if (markVoted) votedToday.add(d);
+
+      const pills = doc.querySelectorAll('[data-vote-status-doi]');
+      for (const pill of pills) {
+        if (normalizeDoiKey(pill.getAttribute("data-vote-status-doi")) !== d) continue;
+        const staticWv = Math.max(0, Math.floor(Number(pill.getAttribute("data-website-votes") || 0)));
+        const gv = Math.max(0, Math.floor(Number(pill.getAttribute("data-github-votes") || 0)));
+        const wv = liveWebsiteVotes.has(d) ? Math.max(staticWv, liveWebsiteVotes.get(d)) : staticWv;
+        pill.setAttribute("data-website-votes", String(wv));
+        const kind = pill.getAttribute("data-status-kind") || "requested";
+        const lbl = pill.getAttribute("data-status-label") || "Requested";
+        pill.textContent = formatStatusWithVotes(lbl, kind, wv + gv);
+        pill.setAttribute("title", formatVotesHover(wv, gv));
+      }
+
+      const btns = doc.querySelectorAll(".btn-vote");
+      for (const btn of btns) {
+        if (normalizeDoiKey(btn.getAttribute("data-vote-doi")) !== d) continue;
+        const staticWv = Math.max(0, Math.floor(Number(btn.getAttribute("data-website-votes") || 0)));
+        const wv = liveWebsiteVotes.has(d) ? Math.max(staticWv, liveWebsiteVotes.get(d)) : staticWv;
+        btn.setAttribute("data-website-votes", String(wv));
+        if (votedToday.has(d)) {
+          btn.disabled = true;
+          btn.classList.add("voted");
+          btn.textContent = "Voted today";
+        }
+      }
+    }
+
+    function applyLiveCountsPayload(payload) {
+      if (!payload || typeof payload !== "object") return;
+      if (typeof payload.turnstile_sitekey === "string" && payload.turnstile_sitekey.trim() && !sitekey) {
+        sitekey = payload.turnstile_sitekey.trim();
+      }
+      if (payload.votes && typeof payload.votes === "object") {
+        for (const [rawDoi, rawVal] of Object.entries(payload.votes)) {
+          const d = normalizeDoiKey(rawDoi);
+          if (!d) continue;
+          const wv = Math.max(0, Math.floor(Number(rawVal) || 0));
+          updateRowVoteDom(d, wv, false);
+        }
+      }
+    }
+
+    function fetchPublicCounts() {
+      if (publicCountsPromise) return publicCountsPromise;
+      if (typeof fetchFn !== "function") return Promise.resolve(null);
+      publicCountsPromise = Promise.resolve()
+        .then(function () {
+          return fetchFn("/_rp/api/public-counts", {
+            method: "GET",
+            headers: { Accept: "application/json" }
+          });
+        })
+        .then(function (resp) {
+          if (!resp || !resp.ok) return null;
+          return resp.json();
+        })
+        .then(function (data) {
+          applyLiveCountsPayload(data);
+          return data;
+        })
+        .catch(function () {
+          publicCountsPromise = null;
+          return null;
+        });
+      return publicCountsPromise;
+    }
+
+    function ensureSitekey() {
+      if (sitekey) return Promise.resolve(sitekey);
+      return fetchPublicCounts().then(function () {
+        return sitekey;
+      });
+    }
+
+    function loadTurnstileScript() {
+      if (win.turnstile && typeof win.turnstile.render === "function") {
+        return Promise.resolve(win.turnstile);
+      }
+      if (turnstileScriptPromise) return turnstileScriptPromise;
+      turnstileScriptPromise = new Promise(function (resolve) {
+        let settled = false;
+        const script = doc.createElement("script");
+        script.setAttribute("src", TURNSTILE_SRC);
+        script.setAttribute("async", "");
+        script.setAttribute("defer", "");
+        script.setAttribute("data-rp-turnstile", "1");
+
+        const timer = setTimeout(function () {
+          finish(null);
+        }, scriptTimeoutMs);
+        if (timer && typeof timer.unref === "function") timer.unref();
+
+        function finish(tsObj) {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          if (!tsObj) {
+            turnstileScriptPromise = null;
+            if (script.parentNode && typeof script.parentNode.removeChild === "function") {
+              try { script.parentNode.removeChild(script); } catch (_e) {}
+            }
+          }
+          resolve(tsObj);
+        }
+
+        script.onload = function () {
+          const ts = win.turnstile && typeof win.turnstile.render === "function" ? win.turnstile : null;
+          finish(ts);
+        };
+        script.onerror = function () {
+          finish(null);
+        };
+        if (typeof script.addEventListener === "function") {
+          script.addEventListener("load", script.onload);
+          script.addEventListener("error", script.onerror);
+        }
+
+        const parent = doc.head || doc.querySelector("head") || doc.documentElement;
+        parent.appendChild(script);
+      });
+      return turnstileScriptPromise;
+    }
+
+    function preloadTurnstile() {
+      return ensureSitekey()
+        .then(function (key) {
+          if (!key) return null;
+          return loadTurnstileScript();
+        })
+        .catch(function () {
+          return null;
+        });
+    }
+
+    function acquireTurnstileToken(slotEl) {
+      return ensureSitekey().then(function (key) {
+        if (!key) return { ok: false, reason: "missing_sitekey" };
+        return loadTurnstileScript().then(function (ts) {
+          if (!ts || typeof ts.render !== "function") {
+            return { ok: false, reason: "script_unavailable" };
+          }
+          const container = slotEl || doc.createElement("div");
+          clearNode(container);
+          return new Promise(function (resolve) {
+            let settled = false;
+            let widgetId = null;
+            const timer = setTimeout(function () {
+              finish({ ok: false, reason: "timeout" });
+            }, tokenTimeoutMs);
+            if (timer && typeof timer.unref === "function") timer.unref();
+
+            function finish(result) {
+              if (settled) return;
+              settled = true;
+              clearTimeout(timer);
+              if (widgetId !== null && widgetId !== undefined && typeof ts.remove === "function") {
+                try { ts.remove(widgetId); } catch (_e) {}
+              }
+              clearNode(container);
+              resolve(result);
+            }
+
+            try {
+              widgetId = ts.render(container, {
+                sitekey: key,
+                theme: "auto",
+                appearance: "interaction-only",
+                callback: function (tok) {
+                  const cleanTok = String(tok || "").trim();
+                  if (cleanTok) finish({ ok: true, token: cleanTok });
+                  else finish({ ok: false, reason: "empty_token" });
+                },
+                "error-callback": function () {
+                  finish({ ok: false, reason: "turnstile_error" });
+                },
+                "expired-callback": function () {
+                  finish({ ok: false, reason: "turnstile_expired" });
+                }
+              });
+            } catch (_err) {
+              finish({ ok: false, reason: "render_exception" });
+            }
+          });
+        });
+      });
+    }
+
+    function syncCommentKindUi(formEl, forceKind) {
+      if (!formEl) return;
+      const radios = formEl.querySelectorAll('input[type="radio"][name="kind"]');
+      if (forceKind) {
+        for (const r of radios) {
+          r.checked = r.value === forceKind;
+        }
+      }
+      let activeKind = "comment";
+      for (const r of radios) {
+        if (r.checked) activeKind = r.value;
+        const pill = r.closest ? r.closest(".kind-pill") : r.parentNode;
+        if (pill && pill.classList) {
+          pill.classList.toggle("on", Boolean(r.checked));
+        }
+      }
+      const submitBtn = formEl.querySelector(".form-submit");
+      if (submitBtn && !submitBtn.disabled) {
+        submitBtn.textContent = activeKind === "problem" ? "Send problem report" : "Post comment";
+      }
+    }
+
+    function syncFromHash() {
+      const h = String((win.location && win.location.hash) || "");
+      if (h === "#report-problem") {
+        const forms = doc.querySelectorAll('form[data-rp-form="comment"]');
+        for (const f of forms) syncCommentKindUi(f, "problem");
+      }
+    }
+
+    function postJson(urlPath, payload) {
+      if (typeof fetchFn !== "function") {
+        return Promise.resolve({ status: 0, data: null });
+      }
+      return Promise.resolve()
+        .then(function () {
+          return fetchFn(urlPath, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json"
+            },
+            body: JSON.stringify(payload)
+          });
+        })
+        .then(function (resp) {
+          return Promise.resolve()
+            .then(function () { return resp.json(); })
+            .then(function (data) { return { status: resp.status || 0, ok: Boolean(resp.ok), data }; })
+            .catch(function () { return { status: resp.status || 0, ok: false, data: null }; });
+        })
+        .catch(function () {
+          return { status: 0, ok: false, data: null };
+        });
+    }
+
+    function handleVoteClick(btn) {
+      if (!btn || btn.disabled) return Promise.resolve();
+      const doi = normalizeDoiKey(btn.getAttribute("data-vote-doi"));
+      const fallbackHref = btn.getAttribute("data-fallback-href") || buildGithubRequestHref(defaultRepo, doi, "");
+      const row = btn.closest ? btn.closest(".paper-row-requested, .paper-row") : btn.parentNode;
+      const feedbackEl = row ? row.querySelector(".vote-feedback") : null;
+      let slotEl = row ? row.querySelector("[data-turnstile-slot]") : null;
+      if (!slotEl && row) {
+        slotEl = doc.createElement("div");
+        slotEl.className = "turnstile-slot";
+        slotEl.setAttribute("data-turnstile-slot", "");
+        row.appendChild(slotEl);
+      }
+
+      btn.disabled = true;
+      btn.setAttribute("aria-busy", "true");
+      btn.textContent = "Voting…";
+      setStatusText(feedbackEl, "");
+
+      return acquireTurnstileToken(slotEl).then(function (tokRes) {
+        if (!tokRes.ok) {
+          btn.disabled = false;
+          btn.removeAttribute("aria-busy");
+          btn.textContent = "Vote";
+          renderTurnstileFallback(doc, feedbackEl, fallbackHref);
+          return;
+        }
+        return postJson("/_rp/api/vote", { doi, turnstile_token: tokRes.token }).then(function (res) {
+          btn.removeAttribute("aria-busy");
+          if (res.ok && res.data && res.data.ok) {
+            updateRowVoteDom(doi, res.data.website_votes, true);
+            setStatusText(
+              feedbackEl,
+              res.data.already_voted ? "Already counted today." : "Vote counted — thank you."
+            );
+            return;
+          }
+          btn.disabled = false;
+          btn.textContent = "Vote";
+          if (res.status === 0 || res.status >= 500) {
+            renderTurnstileFallback(doc, feedbackEl, fallbackHref);
+          } else {
+            setStatusText(
+              feedbackEl,
+              (res.data && res.data.error) || "Could not record vote right now — please try again or use GitHub."
+            );
+          }
+        });
+      });
+    }
+
+    function handleRequestSubmit(formEl) {
+      const repo = formEl.getAttribute("data-repo") || defaultRepo;
+      const qInput = formEl.querySelector('input[name="query"], input[name="doi"]');
+      const whyInput = formEl.querySelector('textarea[name="why"]');
+      const submitBtn = formEl.querySelector('button[type="submit"]');
+      const statusEl = formEl.querySelector(".form-status");
+      const slotEl = formEl.querySelector("[data-turnstile-slot]");
+
+      const query = String((qInput && qInput.value) || "").trim();
+      const why = String((whyInput && whyInput.value) || "").trim();
+      const fallbackHref = buildGithubRequestHref(repo, query, why);
+
+      if (!query) {
+        setStatusText(statusEl, "Please enter a DOI, PMID, or paper title.");
+        return Promise.resolve();
+      }
+
+      const origLabel = (submitBtn && submitBtn.textContent) || "Request paper";
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.setAttribute("aria-busy", "true");
+        submitBtn.textContent = "Checking…";
+      }
+      setStatusText(statusEl, "");
+
+      return acquireTurnstileToken(slotEl).then(function (tokRes) {
+        if (!tokRes.ok) {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.removeAttribute("aria-busy");
+            submitBtn.textContent = origLabel;
+          }
+          renderTurnstileFallback(doc, statusEl, fallbackHref);
+          return;
+        }
+        return postJson("/_rp/api/request", {
+          query,
+          why,
+          turnstile_token: tokRes.token
+        }).then(function (res) {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.removeAttribute("aria-busy");
+            submitBtn.textContent = origLabel;
+          }
+          if (res.ok && res.data && res.data.ok) {
+            const d = res.data;
+            if (d.mode === "already_available") {
+              clearNode(statusEl);
+              statusEl.appendChild(
+                doc.createTextNode("Good news — “" + (d.title || d.doi) + "” is already available on RunPapers: ")
+              );
+              const link = doc.createElement("a");
+              link.setAttribute("href", String(d.url || ("/papers/" + String(d.doi || "").replace(/[^a-z0-9]+/gi, "-").toLowerCase() + "/")));
+              link.textContent = "open the paper pack";
+              statusEl.appendChild(link);
+              statusEl.appendChild(doc.createTextNode("."));
+              return;
+            }
+            if (d.mode === "voted_existing") {
+              updateRowVoteDom(d.doi, d.website_votes, true);
+              clearNode(statusEl);
+              const msg = d.already_voted
+                ? "“" + (d.title || d.doi) + "” (DOI " + d.doi + ") is already requested — your vote was already counted today."
+                : "“" + (d.title || d.doi) + "” (DOI " + d.doi + ") is already requested — we added your vote.";
+              statusEl.appendChild(doc.createTextNode(msg));
+              if (d.github_issue_url && String(d.github_issue_url).startsWith("https://github.com/")) {
+                statusEl.appendChild(doc.createTextNode(" "));
+                const ghLink = doc.createElement("a");
+                ghLink.setAttribute("href", String(d.github_issue_url));
+                ghLink.setAttribute("rel", "noopener");
+                ghLink.textContent = "Follow on GitHub";
+                statusEl.appendChild(ghLink);
+                statusEl.appendChild(doc.createTextNode("."));
+              }
+              return;
+            }
+            updateRowVoteDom(d.doi, d.website_votes, true);
+            if (qInput) qInput.value = "";
+            if (whyInput) whyInput.value = "";
+            setStatusText(
+              statusEl,
+              "Thank you — we recorded your request and vote for “" + (d.title || d.doi) + "” (DOI " + d.doi + "). Papers with the most votes are built first."
+            );
+            return;
+          }
+          if (res.status === 0 || res.status === 503) {
+            renderTurnstileFallback(doc, statusEl, fallbackHref);
+            return;
+          }
+          setStatusText(
+            statusEl,
+            (res.data && res.data.error) || "Could not submit your request right now — please try again or use GitHub."
+          );
+        });
+      });
+    }
+
+    function handleCommentSubmit(formEl) {
+      const repo = formEl.getAttribute("data-repo") || defaultRepo;
+      const doi = formEl.getAttribute("data-doi") || "";
+      const nameInput = formEl.querySelector('input[name="name"]');
+      const bodyInput = formEl.querySelector('textarea[name="body"]');
+      const submitBtn = formEl.querySelector('button[type="submit"]');
+      const statusEl = formEl.querySelector(".form-status");
+      const slotEl = formEl.querySelector("[data-turnstile-slot]");
+
+      let kind = "comment";
+      for (const r of formEl.querySelectorAll('input[type="radio"][name="kind"]')) {
+        if (r.checked) kind = r.value;
+      }
+
+      const name = String((nameInput && nameInput.value) || "").trim();
+      const messageBody = String((bodyInput && bodyInput.value) || "").trim();
+      const fallbackHref = formEl.getAttribute("data-fallback-href") || buildGithubProblemHref(repo, doi);
+
+      if (!messageBody) {
+        setStatusText(statusEl, "Please enter a message before submitting.");
+        return Promise.resolve();
+      }
+
+      const origLabel = (submitBtn && submitBtn.textContent) || (kind === "problem" ? "Send problem report" : "Post comment");
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.setAttribute("aria-busy", "true");
+        submitBtn.textContent = "Sending…";
+      }
+      setStatusText(statusEl, "");
+
+      return acquireTurnstileToken(slotEl).then(function (tokRes) {
+        if (!tokRes.ok) {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.removeAttribute("aria-busy");
+            submitBtn.textContent = origLabel;
+          }
+          renderTurnstileFallback(doc, statusEl, fallbackHref);
+          return;
+        }
+        return postJson("/_rp/api/comment", {
+          doi,
+          kind,
+          name,
+          body: messageBody,
+          turnstile_token: tokRes.token
+        }).then(function (res) {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.removeAttribute("aria-busy");
+            submitBtn.textContent = origLabel;
+          }
+          if (res.ok && res.data && res.data.ok) {
+            if (bodyInput) bodyInput.value = "";
+            setStatusText(statusEl, kind === "problem" ? PROBLEM_OK_TEXT : COMMENT_OK_TEXT);
+            return;
+          }
+          if (res.status === 0 || res.status >= 500) {
+            renderTurnstileFallback(doc, statusEl, fallbackHref);
+            return;
+          }
+          setStatusText(
+            statusEl,
+            (res.data && res.data.error) || "Could not send your message right now — please try again or use GitHub."
+          );
+        });
+      });
+    }
+
+    // Delegated listeners so dynamically rendered /papers/ rows and zero-results forms work automatically.
+    const rootTarget = doc.documentElement;
+
+    rootTarget.addEventListener("focusin", function (ev) {
+      const t = ev.target;
+      if (!t || !t.closest) return;
+      if (t.closest("[data-rp-form]") || t.closest(".btn-vote")) {
+        preloadTurnstile();
+      }
+    });
+
+    rootTarget.addEventListener("change", function (ev) {
+      const t = ev.target;
+      if (!t || !t.closest) return;
+      if (t.tagName === "INPUT" && t.getAttribute("name") === "kind") {
+        const formEl = t.closest('form[data-rp-form="comment"]');
+        if (formEl) syncCommentKindUi(formEl);
+      }
+    });
+
+    rootTarget.addEventListener("click", function (ev) {
+      const t = ev.target;
+      if (!t || !t.closest) return;
+      const problemLink = t.closest('[data-select-kind="problem"]');
+      if (problemLink) {
+        const formEl = doc.querySelector('form[data-rp-form="comment"]');
+        if (formEl) {
+          syncCommentKindUi(formEl, "problem");
+          const msgBox = formEl.querySelector('textarea[name="body"]');
+          if (msgBox && typeof msgBox.focus === "function") msgBox.focus();
+        }
+        return;
+      }
+      const voteBtn = t.closest(".btn-vote");
+      if (voteBtn) {
+        if (typeof ev.preventDefault === "function") ev.preventDefault();
+        handleVoteClick(voteBtn);
+      }
+    });
+
+    rootTarget.addEventListener("submit", function (ev) {
+      const t = ev.target;
+      const formEl = t && t.getAttribute && t.getAttribute("data-rp-form")
+        ? t
+        : (t && t.closest ? t.closest("form[data-rp-form]") : null);
+      if (!formEl) return;
+      if (typeof ev.preventDefault === "function") ev.preventDefault();
+      const formKind = formEl.getAttribute("data-rp-form");
+      if (formKind === "request") {
+        handleRequestSubmit(formEl);
+      } else if (formKind === "comment") {
+        handleCommentSubmit(formEl);
+      }
+    });
+
+    if (typeof win.addEventListener === "function") {
+      win.addEventListener("hashchange", syncFromHash);
+    }
+
+    for (const f of doc.querySelectorAll('form[data-rp-form="comment"]')) {
+      syncCommentKindUi(f);
+    }
+    syncFromHash();
+
+    // Live-refresh displayed vote counts on HTTP(S) pages that render vote rows (same-origin only, zero external scripts).
+    const proto = String((win.location && win.location.protocol) || "");
+    const hasVoteSurface = Boolean(doc.querySelector("[data-vote-status-doi]") || doc.getElementById("papers-app"));
+    if (!opts.skipAutoPublicCounts && (proto === "http:" || proto === "https:") && hasVoteSurface) {
+      fetchPublicCounts();
+    }
+
+    return {
+      getSitekey: function () { return sitekey; },
+      ensureSitekey,
+      fetchPublicCounts,
+      preloadTurnstile,
+      handleVoteClick,
+      handleRequestSubmit,
+      handleCommentSubmit,
+      syncFromHash
+    };
+  }
+
+  const api = {
+    TURNSTILE_SRC,
+    FALLBACK_PREFIX,
+    COMMENT_OK_TEXT,
+    PROBLEM_OK_TEXT,
+    normalizeDoiKey,
+    formatVotesHover,
+    formatStatusWithVotes,
+    buildGithubRequestHref,
+    buildGithubProblemHref,
+    initFormsPage
+  };
+
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = api;
+  }
+  if (typeof globalThis !== "undefined") {
+    globalThis.RunPapersForms = api;
+  }
+  if (typeof document !== "undefined" && typeof window !== "undefined") {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { initFormsPage(document, window); });
+    } else {
+      initFormsPage(document, window);
+    }
+  }
+})();
+"""
+
 HOW = {
     "Claude Code": "Open an empty folder in a terminal, start claude, and paste the prompt below.",
     "Codex": "Open an empty folder in a terminal, start codex, and paste the prompt below.",
@@ -303,12 +1034,13 @@ with your agent:
 
 ## Request a paper or report a problem {#request}
 
-- **Request or vote:** On the [Requests](../requests/) page, press **Request a paper** to ask for a paper by DOI or
-  PMID, or click **Vote on GitHub** on an existing request. Each thumbs-up on [GitHub](https://github.com/{repo}/issues?q=label%3Arequest)
-  is a vote, and papers with the most votes are built first.
-- **Report a problem:** If a figure fails to run, a number disagrees with the paper, or a pack misled your agent, open
-  the [Report a problem](https://github.com/{repo}/issues/new?template=pack-problem.yml) form on GitHub with the DOI
-  and your agent's last few messages.
+- **Request or vote:** On the [Requests](../requests/) page (or when a search on [Papers](../papers/) finds no match),
+  enter a DOI, PMID or paper title to request a paper, or press **Vote** on any requested paper — no account or email
+  needed. You can also vote with a thumbs-up on [GitHub](https://github.com/{repo}/issues?q=label%3Arequest); website
+  votes and GitHub thumbs-up count together, and papers with the most votes are built first.
+- **Comment or report a problem:** Every paper page has a comment and problem box at the bottom — no sign-in or email
+  needed — or you can open the [Report a problem](https://github.com/{repo}/issues/new?template=pack-problem.yml) form
+  directly on GitHub with the DOI and your agent's last few messages.
 
 ## Optional: terminal commands and MCP {#power}
 
@@ -471,7 +1203,19 @@ def _copy_brand_assets(out, reg_root):
     return tokens_css
 
 
-def page(title, body, depth=0, desc="", md_twin="index.md", extra_scripts=(), active="", base=DEFAULT_BASE, repo="runpapers/runpapers", extra_head=""):
+def page(
+    title,
+    body,
+    depth=0,
+    desc="",
+    md_twin="index.md",
+    extra_scripts=(),
+    active="",
+    base=DEFAULT_BASE,
+    repo="runpapers/runpapers",
+    extra_head="",
+    turnstile_sitekey="",
+):
     up = "../" * depth
     home_href = up if up else "./"
     use_desc = desc or ONE_SENTENCE
@@ -491,6 +1235,8 @@ def page(title, body, depth=0, desc="", md_twin="index.md", extra_scripts=(), ac
     scripts_html = "".join(f'<script src="{e(src)}" defer></script>' for src in scripts)
     og_img = f"{base.rstrip('/')}/assets/social/og-card.png"
     head_extra = f"\n{extra_head}" if extra_head else ""
+    sk_attr = f' data-turnstile-sitekey="{e(turnstile_sitekey)}"' if turnstile_sitekey else ""
+    body_attrs = f' data-repo="{e(repo)}"{sk_attr}'
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -509,7 +1255,7 @@ def page(title, body, depth=0, desc="", md_twin="index.md", extra_scripts=(), ac
 {alt}
 <link rel="stylesheet" href="{up}style.css">{head_extra}
 </head>
-<body>
+<body{body_attrs}>
 <header class="site-header"><div class="wrap">
 <a class="brand-link" href="{home_href}">
 <picture class="brand-pic">
@@ -1077,7 +1823,7 @@ def _grouped_tags_html(tags):
     return f'<div class="tag-groups">{"".join(groups_out)}</div>' if groups_out else ""
 
 
-def paper_html(card, base, install, figs, results=None, repo="runpapers/runpapers"):
+def paper_html(card, base, install, figs, results=None, repo="runpapers/runpapers", turnstile_sitekey=""):
     doi = card["doi"]
     depth = len(ids.page_path(doi).split("/"))
     up = "../" * depth
@@ -1246,9 +1992,43 @@ def paper_html(card, base, install, figs, results=None, repo="runpapers/runpaper
     else:
         comments_section = ""
 
-    # 10. Report a problem pre-filled with the DOI
+    # 10. Unified comment & Report a problem box (no account or email; falls back to GitHub without JS)
     problem_qs = urllib.parse.urlencode({"title": f"Pack problem: {doi}", "doi": doi})
     problem_url = f"https://github.com/{repo}/issues/new?template=pack-problem.yml&{problem_qs}"
+    gh_new_issue = f"https://github.com/{repo}/issues/new"
+    feedback_section = (
+        f'<section id="report-problem" class="intake-box">'
+        f'<h2>Leave a comment or report a problem</h2>'
+        f'<p class="intake-lead">Share how this pack worked on your data, or tell us if a figure, command, or number looks wrong.</p>'
+        f'<form class="rp-intake-form" data-rp-form="comment" data-doi="{e(doi)}" data-repo="{e(repo)}" '
+        f'data-fallback-href="{e(problem_url)}" action="{e(gh_new_issue)}" method="get">'
+        f'<input type="hidden" name="template" value="pack-problem.yml">'
+        f'<input type="hidden" name="title" value="{e("Pack problem: " + doi)}">'
+        f'<input type="hidden" name="doi" value="{e(doi)}">'
+        f'<fieldset class="intake-kind-group">'
+        f'<legend class="sr-only">Message type</legend>'
+        f'<label class="kind-pill on"><input type="radio" name="kind" value="comment" checked><span>Comment on this pack</span></label>'
+        f'<label class="kind-pill"><input type="radio" name="kind" value="problem"><span>Something is wrong</span></label>'
+        f'</fieldset>'
+        f'<div class="form-field">'
+        f'<label for="comment-name">Name <span class="mut small">(optional)</span></label>'
+        f'<input id="comment-name" name="name" type="text" maxlength="80" autocomplete="off" placeholder="Optional display name">'
+        f'</div>'
+        f'<div class="form-field">'
+        f'<label for="comment-body">Message</label>'
+        f'<textarea id="comment-body" name="body" rows="4" maxlength="2000" required '
+        f'placeholder="What did you run or find, or which figure or command had a problem?"></textarea>'
+        f'</div>'
+        f'<p class="form-help">No account or email needed — please don\'t include email addresses.</p>'
+        f'<div class="turnstile-slot" data-turnstile-slot></div>'
+        f'<div class="form-actions">'
+        f'<button type="submit" class="btn-primary form-submit">Post comment</button>'
+        f'<a class="form-gh-fallback" href="{e(problem_url)}" rel="noopener">Open on GitHub instead</a>'
+        f'</div>'
+        f'<div class="form-status" role="status" aria-live="polite"></div>'
+        f'</form>'
+        f'</section>'
+    )
 
     # Schema.org Dataset JSON-LD in <head>
     ld_str = (
@@ -1291,7 +2071,8 @@ def paper_html(card, base, install, figs, results=None, repo="runpapers/runpaper
 </ol>
 {tags_and_counts}
 {comments_section}
-<p class="small mut">Something wrong? <a href="{e(problem_url)}" rel="noopener">Report a problem</a> · For AI agents: <a href="index.md">index.md</a> · <a href="AGENT.md">AGENT.md</a> · <a href="pack.json">pack.json</a></p>
+{feedback_section}
+<p class="small mut">Something wrong? <a href="#report-problem" data-select-kind="problem">Report a problem</a> (<a href="{e(problem_url)}" rel="noopener">or on GitHub</a>) · For AI agents: <a href="index.md">index.md</a> · <a href="AGENT.md">AGENT.md</a> · <a href="pack.json">pack.json</a></p>
 """
     return page(
         f"{card['title']} · RunPapers",
@@ -1299,10 +2080,12 @@ def paper_html(card, base, install, figs, results=None, repo="runpapers/runpaper
         depth=depth,
         desc=card.get("summary", ""),
         md_twin="index.md",
+        extra_scripts=(f"{up}forms.js",),
         active="papers",
         base=base,
         repo=repo,
         extra_head=ld_head,
+        turnstile_sitekey=turnstile_sitekey,
     )
 
 
@@ -1417,9 +2200,9 @@ def home_html(cards, new_req):
 <h2>Newest available papers</h2>
 {papers_block}
 <div class="callout">
-<p><b>Can't find your paper?</b> Request it. Papers with the most votes are built first.</p>
+<p><b>Can't find your paper?</b> Request it — no account needed. Papers with the most votes are built first.</p>
 <div class="callout-actions">
-<a class="btn-primary" href="{e(new_req)}" rel="noopener">Request a paper</a>
+<a class="btn-primary" href="requests/#request-paper">Request a paper</a>
 <a class="btn-secondary" href="requests/">See requested papers</a>
 </div>
 </div>"""
@@ -1606,8 +2389,10 @@ def requests_html(reqs, planned, install, repo="runpapers/runpapers"):
         cards_out = []
         for item in items:
             st = item["status"]
+            wv = item["website_votes"]
+            gv = item["github_votes"]
             votes = item["votes"]
-            vote_hover = _votes_hover_text(item["website_votes"], item["github_votes"])
+            vote_hover = _votes_hover_text(wv, gv)
             vote_word = "1 vote" if votes == 1 else f"{votes:,} votes"
             status_lbl = _human_request_status(st, item.get("status_reason"))
             pill_txt = f"{status_lbl}, {vote_word}" if st not in ("available", "not_possible") and votes > 0 else (
@@ -1618,23 +2403,69 @@ def requests_html(reqs, planned, install, repo="runpapers/runpapers"):
             )
             action_href = f"../{ids.page_path(item['doi'])}/" if st == "available" else item["issue_url"]
             action_rel = "" if st == "available" else ' rel="noopener"'
+            vote_btn_html = (
+                f'<button type="button" class="btn-vote" data-vote-doi="{e(item["doi"])}" '
+                f'data-website-votes="{wv}" data-github-votes="{gv}" '
+                f'data-fallback-href="{e(action_href)}" aria-label="Vote for {e(item["title"])}">Vote</button>'
+                if st not in ("available", "not_possible")
+                else ""
+            )
+            feedback_html = '<span class="vote-feedback" role="status" aria-live="polite"></span>' if st not in ("available", "not_possible") else ""
+            status_data_attrs = (
+                f' data-vote-status-doi="{e(item["doi"])}" data-status-kind="{e(st)}" '
+                f'data-status-label="{e(status_lbl)}" data-website-votes="{wv}" data-github-votes="{gv}"'
+            )
             cards_out.append(
-                f'<article class="paper-row paper-row-requested" data-doi="{e(item["doi"])}">'
+                f'<article class="paper-row paper-row-requested" data-doi="{e(item["doi"])}" data-status="{e(st)}">'
                 f'<div class="paper-title-line"><span class="paper-title">{e(item["title"])}</span></div>'
                 f'{papers_page._citation_html(item)}'
-                f'<div class="paper-req-line"><span class="req-status" title="{e(vote_hover)}">{e(pill_txt)}</span>'
-                f'<a class="vote-link" href="{e(action_href)}"{action_rel}>{e(action_txt)}</a></div>'
+                f'<div class="paper-req-line"><span class="req-status"{status_data_attrs} title="{e(vote_hover)}">{e(pill_txt)}</span>'
+                f'{vote_btn_html}'
+                f'<a class="vote-link" href="{e(action_href)}"{action_rel}>{e(action_txt)}</a>'
+                f'{feedback_html}</div>'
                 f'{papers_page._tags_html(item.get("tags"))}'
                 f'</article>'
             )
         list_html = f'<div class="req-list">{"".join(cards_out)}</div>'
     else:
-        list_html = '<div class="empty-panel"><p>No paper requests yet. Press <b>Request a paper</b> above to suggest the first one.</p></div>'
+        list_html = '<div class="empty-panel"><p>No paper requests yet. Use the form above to suggest the first one.</p></div>'
+
+    gh_new_issue = f"https://github.com/{repo}/issues/new"
+    request_box = (
+        f'<section id="request-paper" class="intake-box">'
+        f'<h2>Request a paper</h2>'
+        f'<p class="intake-lead">Enter a DOI, PMID, or paper title — if it is already requested, we add your vote instead of creating a duplicate.</p>'
+        f'<form class="rp-intake-form" data-rp-form="request" data-repo="{e(repo)}" '
+        f'data-fallback-href="{e(new_req)}" action="{e(gh_new_issue)}" method="get">'
+        f'<input type="hidden" name="template" value="request-paper.yml">'
+        f'<input type="hidden" name="labels" value="request">'
+        f'<input type="hidden" name="title" value="Paper request:">'
+        f'<div class="form-field">'
+        f'<label for="req-query">DOI, PMID, or paper title</label>'
+        f'<input id="req-query" name="doi" type="text" maxlength="300" required autocomplete="off" '
+        f'placeholder="10.1038/... or PMID or paper title">'
+        f'</div>'
+        f'<div class="form-field">'
+        f'<label for="req-why">Why this paper? <span class="mut small">(optional)</span></label>'
+        f'<textarea id="req-why" name="why" rows="2" maxlength="500" '
+        f'placeholder="Which figure or biological question do you want to explore?"></textarea>'
+        f'</div>'
+        f'<p class="form-help">No account or email needed — please don\'t include email addresses.</p>'
+        f'<div class="turnstile-slot" data-turnstile-slot></div>'
+        f'<div class="form-actions">'
+        f'<button type="submit" class="btn-primary form-submit">Request paper</button>'
+        f'<a class="btn-secondary" href="{e(new_req)}" rel="noopener">Or request on GitHub</a>'
+        f'</div>'
+        f'<div class="form-status" role="status" aria-live="polite"></div>'
+        f'</form>'
+        f'</section>'
+    )
 
     return f"""<h1>Requested papers</h1>
-<p class="mut">Ask for a paper you want to use with your agent. Each thumbs-up on GitHub is a vote, and papers with the
-most votes are built first. We check every request for open data and data terms before building.</p>
-<p><a class="btn-primary" href="{e(new_req)}" rel="noopener">Request a paper</a></p>
+<p class="mut">Ask for a paper you want to use with your agent, or vote on an existing request — no account needed.
+Website votes and GitHub thumbs-up count together, and papers with the most votes are built first. We check every request
+for open data and data terms before building.</p>
+{request_box}
 <ul class="status-legend" aria-label="Request statuses">
 <li>Requested</li><li>Checking the data</li><li>Being built</li><li>Being checked</li><li>Available</li><li>Not possible</li>
 </ul>
@@ -1768,9 +2599,10 @@ def build(
     out.mkdir(parents=True)
     (out / "papers").mkdir(parents=True, exist_ok=True)
     tokens_css = _copy_brand_assets(out, reg.root)
-    (out / "style.css").write_text(tokens_css + FONT_FACES_CSS + CSS + papers_page.PAPERS_CSS)
+    (out / "style.css").write_text(tokens_css + FONT_FACES_CSS + CSS + FORMS_CSS + papers_page.PAPERS_CSS)
     (out / "site.js").write_text(SITE_JS)
     (out / "search.js").write_text(papers_page.SEARCH_JS)
+    (out / "forms.js").write_text(FORMS_JS)
     l1_dir = Path(l1_dir or reg.root / "build" / "l1")
 
     planned_all = reg.planned()
@@ -1858,7 +2690,9 @@ def build(
                         name = f"{rid}-{f.name}"
                         shutil.copy2(f, pdir / "figures" / name)
                         figs.append((name, rid))
-        (pdir / "index.html").write_text(paper_html(card, base, install, figs, panel_results, repo=repo))
+        (pdir / "index.html").write_text(
+            paper_html(card, base, install, figs, panel_results, repo=repo, turnstile_sitekey=turnstile_sitekey)
+        )
         (pdir / "index.md").write_text(paper_md(card, base, install, panel_results, repo=repo))
         (pdir / "AGENT.md").write_text(agent_md(card, base, install))
         _redirect(out / "doi" / ids.doi_relpath(pk.doi), f"{base}/{ids.page_path(pk.doi)}/", card["title"])
@@ -1964,10 +2798,11 @@ def build(
             depth=1,
             desc=ONE_SENTENCE,
             md_twin="index.md",
-            extra_scripts=("../search.js",),
+            extra_scripts=("../search.js", "../forms.js"),
             active="papers",
             base=base,
             repo=repo,
+            turnstile_sitekey=turnstile_sitekey,
         )
     )
     (out / "papers" / "index.md").write_text(papers_page.papers_md(search_index, base, install=install, repo=repo))
@@ -1995,9 +2830,11 @@ def build(
             depth=1,
             desc="Ask for a paper you want to use with your AI agent or vote on requested papers.",
             md_twin="index.md",
+            extra_scripts=("../forms.js",),
             active="requests",
             base=base,
             repo=repo,
+            turnstile_sitekey=turnstile_sitekey,
         )
     )
     (out / "requests" / "index.md").write_text(requests_md(reqs, planned, install, repo))

@@ -1489,6 +1489,99 @@ class SiteV1Tests(unittest.TestCase):
         paper_bytes, _ = self._first_load_bytes(sdir, sdir / "papers" / rel_slug / "index.html")
         self.assertLess(paper_bytes, 300_000, paper_bytes)
 
+    # Self-hosted /forms.js, progressive-enhancement Vote/Request/Comment/Problem forms,
+    # zero external <script src= tags, zero <input type="email">, and < 300 KB passive transfer.
+    def test_self_hosted_forms_js_and_accessible_no_email_html_forms(self):
+        closed_np_doi = "10.1126/science.closed77"
+        write_json(self.root / "requests" / "github.json", {
+            "repo": "runpapers/runpapers",
+            "synced": "2026-11-26T00:00:00Z",
+            "issues": [
+                {
+                    "number": 10,
+                    "url": "https://github.com/runpapers/runpapers/issues/10",
+                    "ident": self.DOI_PLANNED,
+                    "doi": self.DOI_PLANNED,
+                    "state": "open",
+                    "state_reason": None,
+                    "opened": "2026-11-20T00:00:00Z",
+                    "votes": 5,
+                },
+                {
+                    "number": 77,
+                    "url": "https://github.com/runpapers/runpapers/issues/77",
+                    "ident": closed_np_doi,
+                    "doi": closed_np_doi,
+                    "state": "closed",
+                    "state_reason": "not_planned",
+                    "reason": "restricted clinical data",
+                    "opened": "2026-11-21T00:00:00Z",
+                    "votes": 3,
+                },
+            ],
+        })
+        intake_file = self.tmp / "intake-forms.json"
+        write_json(intake_file, {
+            "turnstile_sitekey": "0x4AAA_forms_sitekey",
+            "votes": {self.DOI_PLANNED: 4, closed_np_doi: 2},
+            "approved_comments": {},
+        })
+
+        sdir, _ = site.build(
+            self.reg,
+            out=self.tmp / "site-forms",
+            base_url="https://runpapers.com",
+            intake_path=intake_file,
+        )
+        rel_slug = ids.doi_slug(self.DOI_RELEASED)
+
+        self.assertTrue((sdir / "forms.js").is_file())
+        forms_js = (sdir / "forms.js").read_text()
+        self.assertIn("https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit", forms_js)
+        self.assertIn("Verification is unavailable right now — please try again later, or ", forms_js)
+
+        req_html = (sdir / "requests" / "index.html").read_text()
+        papers_html = (sdir / "papers" / "index.html").read_text()
+        paper_html_txt = (sdir / "papers" / rel_slug / "index.html").read_text()
+
+        # Zero external <script src=> tags, zero Turnstile URLs in static HTML, and zero email inputs anywhere.
+        for hp in sorted(sdir.rglob("*.html")):
+            txt = hp.read_text()
+            self.assertIsNone(re.search(r'<script[^>]+src=["\']https?:', txt, re.I), hp)
+            self.assertNotIn("challenges.cloudflare.com", txt, hp)
+            self.assertIsNone(re.search(r'type=["\']email["\']', txt, re.I), hp)
+            self.assertIsNone(re.search(r'name=["\']email["\']', txt, re.I), hp)
+
+        # /requests/ and /papers/ include forms.js, sitekey, Vote buttons on open requests, and NO Vote button on not_possible.
+        for html_txt in (req_html, papers_html):
+            self.assertIn('src="../forms.js"', html_txt)
+            self.assertIn('data-turnstile-sitekey="0x4AAA_forms_sitekey"', html_txt)
+            self.assertIn(f'class="btn-vote" data-vote-doi="{self.DOI_PLANNED}"', html_txt)
+            self.assertNotIn(f'data-vote-doi="{closed_np_doi}"', html_txt)
+
+        self.assertIn('<section id="request-paper" class="intake-box">', req_html)
+        self.assertIn('data-rp-form="request"', req_html)
+        self.assertIn('maxlength="500"', req_html)
+
+        # /papers/<slug>/ includes forms.js, unified comment & problem box (#report-problem), and no-JS GitHub fallback.
+        self.assertIn('src="../../forms.js"', paper_html_txt)
+        self.assertIn('<section id="report-problem" class="intake-box">', paper_html_txt)
+        self.assertIn('data-rp-form="comment"', paper_html_txt)
+        self.assertIn('maxlength="80"', paper_html_txt)
+        self.assertIn('maxlength="2000"', paper_html_txt)
+        self.assertIn("No account or email needed — please don't include email addresses.", paper_html_txt)
+        self.assertIn('href="#report-problem"', paper_html_txt)
+
+        # First-load transfer stays well under 300 KB across /, /requests/, /papers/, and /papers/<slug>/.
+        for page_path in (
+            sdir / "index.html",
+            sdir / "requests" / "index.html",
+            sdir / "papers" / "index.html",
+            sdir / "papers" / rel_slug / "index.html",
+        ):
+            total_b, _ = self._first_load_bytes(sdir, page_path)
+            self.assertLess(total_b, 300_000, f"{page_path}: {total_b} B")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -592,3 +592,5 @@ test("exact zero counts, download hover breakdown, 7-day New window, and 0-usage
   assert.equal(reqPill.textContent, "Requested, 12 votes");
   assert.equal(reqPill.getAttribute("title"), "7 on runpapers.com, 5 on GitHub");
 });
+
+import "./forms_ui.test.mjs";

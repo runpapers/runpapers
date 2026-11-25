@@ -466,15 +466,19 @@ SEARCH_JS = r"""/* Self-hosted five-group search, filter, sort, and URL sync for
     return cmpStr(String(a.doi || ""), String(b.doi || ""));
   }
 
-  function entryVoteCounts(entry) {
+  function entryVoteCounts(entry, doc) {
     const hasSplit = entry && (typeof entry.website_votes === "number" || typeof entry.github_votes === "number");
-    const wv = hasSplit ? Math.max(0, Number(entry.website_votes || 0)) : 0;
+    let wv = hasSplit ? Math.max(0, Number(entry.website_votes || 0)) : 0;
     const gv = hasSplit ? Math.max(0, Number(entry.github_votes || 0)) : Math.max(0, Number((entry && entry.votes) || 0));
-    return { website_votes: wv, github_votes: gv, votes: hasSplit ? (wv + gv) : gv };
+    const doiLow = String((entry && entry.doi) || "").trim().toLowerCase();
+    if (doiLow && doc && doc.__rpFormsState && doc.__rpFormsState.liveWebsiteVotes && doc.__rpFormsState.liveWebsiteVotes.has(doiLow)) {
+      wv = Math.max(wv, Number(doc.__rpFormsState.liveWebsiteVotes.get(doiLow) || 0));
+    }
+    return { website_votes: wv, github_votes: gv, votes: (hasSplit || wv > 0) ? (wv + gv) : gv };
   }
 
-  function votesHoverTitle(entry) {
-    const vc = entryVoteCounts(entry);
+  function votesHoverTitle(entry, doc) {
+    const vc = entryVoteCounts(entry, doc);
     return vc.website_votes.toLocaleString("en-US") + " on runpapers.com, " + vc.github_votes.toLocaleString("en-US") + " on GitHub";
   }
 
@@ -755,9 +759,10 @@ SEARCH_JS = r"""/* Self-hosted five-group search, filter, sort, and URL sync for
   }
 
   function buildRequestedRow(doc, entry, repo) {
+    const st = entry.status || "requested";
     const row = el(doc, "article", "paper-row paper-row-requested");
     row.setAttribute("data-doi", entry.doi);
-    row.setAttribute("data-status", entry.status || "requested");
+    row.setAttribute("data-status", st);
 
     const titleLine = el(doc, "div", "paper-title-line");
     titleLine.appendChild(el(doc, "span", "paper-title", entry.title || entry.doi));
@@ -765,39 +770,152 @@ SEARCH_JS = r"""/* Self-hosted five-group search, filter, sort, and URL sync for
     row.appendChild(buildCitationLine(doc, entry));
 
     const reqLine = el(doc, "div", "paper-req-line");
-    const vc = entryVoteCounts(entry);
+    const vc = entryVoteCounts(entry, doc);
     const votes = vc.votes;
     const voteWord = votes === 1 ? "1 vote" : votes.toLocaleString("en-US") + " votes";
+    let statusLabel = "Requested";
     let statusTxt = "Requested, " + voteWord;
     let actionTxt = "Vote on GitHub";
-    if (entry.status === "in_progress") {
+    if (st === "in_progress") {
+      statusLabel = "In progress";
       statusTxt = votes > 0 ? "In progress, " + voteWord : "In progress";
       actionTxt = "Follow or vote on GitHub";
-    } else if (entry.status === "checking_data") {
+    } else if (st === "checking_data") {
+      statusLabel = "Checking the data";
       statusTxt = votes > 0 ? "Checking the data, " + voteWord : "Checking the data";
       actionTxt = "Follow or vote on GitHub";
-    } else if (entry.status === "checking") {
+    } else if (st === "checking") {
+      statusLabel = "Being checked";
       statusTxt = votes > 0 ? "Being checked, " + voteWord : "Being checked";
       actionTxt = "Follow or vote on GitHub";
-    } else if (entry.status === "not_possible") {
-      statusTxt = entry.status_reason ? "Not possible: " + entry.status_reason : "Not possible";
+    } else if (st === "not_possible") {
+      statusLabel = entry.status_reason ? "Not possible: " + entry.status_reason : "Not possible";
+      statusTxt = statusLabel;
       actionTxt = "Details on GitHub";
     }
     const statusSpan = el(doc, "span", "req-status", statusTxt);
-    statusSpan.setAttribute("title", votesHoverTitle(entry));
+    statusSpan.setAttribute("data-vote-status-doi", entry.doi);
+    statusSpan.setAttribute("data-status-kind", st);
+    statusSpan.setAttribute("data-status-label", statusLabel);
+    statusSpan.setAttribute("data-website-votes", String(vc.website_votes));
+    statusSpan.setAttribute("data-github-votes", String(vc.github_votes));
+    statusSpan.setAttribute("title", votesHoverTitle(entry, doc));
     reqLine.appendChild(statusSpan);
 
     const rawIssue = String(entry.issue_url || "");
     const safeIssue = rawIssue.startsWith("https://github.com/") ? rawIssue : requestIssueUrl(repo, entry.doi);
+
+    if (st !== "not_possible" && st !== "available") {
+      const doiLow = String(entry.doi || "").trim().toLowerCase();
+      const alreadyVoted = Boolean(doc && doc.__rpFormsState && doc.__rpFormsState.votedToday && doc.__rpFormsState.votedToday.has(doiLow));
+      const voteBtn = el(doc, "button", alreadyVoted ? "btn-vote voted" : "btn-vote", alreadyVoted ? "Voted today" : "Vote");
+      voteBtn.setAttribute("type", "button");
+      voteBtn.setAttribute("data-vote-doi", entry.doi);
+      voteBtn.setAttribute("data-website-votes", String(vc.website_votes));
+      voteBtn.setAttribute("data-github-votes", String(vc.github_votes));
+      voteBtn.setAttribute("data-fallback-href", safeIssue);
+      voteBtn.setAttribute("aria-label", "Vote for " + (entry.title || entry.doi));
+      if (alreadyVoted) voteBtn.disabled = true;
+      reqLine.appendChild(voteBtn);
+    }
+
     const act = el(doc, "a", "vote-link", actionTxt);
     act.setAttribute("href", safeIssue);
     act.setAttribute("rel", "noopener");
     reqLine.appendChild(act);
+
+    if (st !== "not_possible" && st !== "available") {
+      const fb = el(doc, "span", "vote-feedback");
+      fb.setAttribute("role", "status");
+      fb.setAttribute("aria-live", "polite");
+      reqLine.appendChild(fb);
+    }
     row.appendChild(reqLine);
 
     const tagsEl = buildTagChips(doc, entry.tags);
     if (tagsEl) row.appendChild(tagsEl);
     return row;
+  }
+
+  function buildZeroResultsBox(doc, repo, rawQuery) {
+    const ghRepo = repo || "runpapers/runpapers";
+    const qTrim = String(rawQuery || "").trim();
+    const ghHref = requestIssueUrl(ghRepo, qTrim);
+    const box = el(doc, "div", "zero-box");
+    const msg = qTrim
+      ? 'No pack matches "' + qTrim + '" yet. Request it below — papers with the most votes are built first.'
+      : "No pack matches the selected filters yet. Request a paper below — papers with the most votes are built first.";
+    box.appendChild(el(doc, "p", "zero-msg", msg));
+
+    const form = el(doc, "form", "rp-intake-form");
+    form.setAttribute("data-rp-form", "request");
+    form.setAttribute("data-repo", ghRepo);
+    form.setAttribute("data-fallback-href", ghHref);
+    form.setAttribute("action", "https://github.com/" + ghRepo + "/issues/new");
+    form.setAttribute("method", "get");
+
+    for (const [hName, hVal] of [["template", "request-paper.yml"], ["labels", "request"], ["title", "Paper request:"]]) {
+      const hid = el(doc, "input");
+      hid.setAttribute("type", "hidden");
+      hid.setAttribute("name", hName);
+      hid.setAttribute("value", hVal);
+      form.appendChild(hid);
+    }
+
+    const fQuery = el(doc, "div", "form-field");
+    const lQuery = el(doc, "label", null, "DOI, PMID, or paper title");
+    lQuery.setAttribute("for", "papers-req-query");
+    fQuery.appendChild(lQuery);
+    const iQuery = el(doc, "input");
+    iQuery.id = "papers-req-query";
+    iQuery.setAttribute("name", "doi");
+    iQuery.setAttribute("type", "text");
+    iQuery.setAttribute("maxlength", "300");
+    iQuery.setAttribute("required", "");
+    iQuery.setAttribute("autocomplete", "off");
+    iQuery.setAttribute("placeholder", "10.1038/... or PMID or paper title");
+    iQuery.setAttribute("value", qTrim);
+    iQuery.value = qTrim;
+    fQuery.appendChild(iQuery);
+    form.appendChild(fQuery);
+
+    const fWhy = el(doc, "div", "form-field");
+    const lWhy = el(doc, "label", null, "Why this paper? (optional)");
+    lWhy.setAttribute("for", "papers-req-why");
+    fWhy.appendChild(lWhy);
+    const tWhy = el(doc, "textarea");
+    tWhy.id = "papers-req-why";
+    tWhy.setAttribute("name", "why");
+    tWhy.setAttribute("rows", "2");
+    tWhy.setAttribute("maxlength", "500");
+    tWhy.setAttribute("placeholder", "Which figure or biological question do you want to explore?");
+    fWhy.appendChild(tWhy);
+    form.appendChild(fWhy);
+
+    form.appendChild(el(doc, "p", "form-help", "No account or email needed — please don't include email addresses."));
+
+    const slot = el(doc, "div", "turnstile-slot");
+    slot.setAttribute("data-turnstile-slot", "");
+    form.appendChild(slot);
+
+    const actions = el(doc, "div", "form-actions");
+    const submitBtn = el(doc, "button", "btn-primary form-submit", "Request paper");
+    submitBtn.setAttribute("type", "submit");
+    actions.appendChild(submitBtn);
+
+    const ghBtn = el(doc, "a", "btn-request", "Request on GitHub");
+    ghBtn.setAttribute("href", ghHref);
+    ghBtn.setAttribute("rel", "noopener");
+    actions.appendChild(ghBtn);
+    form.appendChild(actions);
+
+    const statusDiv = el(doc, "div", "form-status");
+    statusDiv.setAttribute("role", "status");
+    statusDiv.setAttribute("aria-live", "polite");
+    form.appendChild(statusDiv);
+
+    box.appendChild(form);
+    return box;
   }
 
   function renderResults(doc, container, summaryEl, clearBtn, searchData, state, vocIdx, repo) {
@@ -832,17 +950,7 @@ SEARCH_JS = r"""/* Self-hosted five-group search, filter, sort, and URL sync for
     while (container.firstChild) container.removeChild(container.firstChild);
 
     if (!visible.length) {
-      const box = el(doc, "div", "zero-box");
-      const qTrim = String(state.query || "").trim();
-      const msg = qTrim
-        ? 'No pack matches "' + qTrim + '" yet. Request it: papers with the most votes are built first.'
-        : "No pack matches the selected filters yet. Request a paper: papers with the most votes are built first.";
-      box.appendChild(el(doc, "p", "zero-msg", msg));
-      const btn = el(doc, "a", "btn-request", "Request this paper");
-      btn.setAttribute("href", requestIssueUrl(repo, qTrim));
-      btn.setAttribute("rel", "noopener");
-      box.appendChild(btn);
-      container.appendChild(box);
+      container.appendChild(buildZeroResultsBox(doc, repo, state.query));
       return res;
     }
 
@@ -1172,28 +1280,47 @@ def _requested_row_html(entry, repo):
     vote_word = "1 vote" if votes == 1 else f"{votes:,} votes"
     st = entry.get("status") or "requested"
     if st == "in_progress":
+        status_lbl = "In progress"
         status_txt = f"In progress, {vote_word}" if votes > 0 else "In progress"
         action_txt = "Follow or vote on GitHub"
     elif st == "checking_data":
+        status_lbl = "Checking the data"
         status_txt = f"Checking the data, {vote_word}" if votes > 0 else "Checking the data"
         action_txt = "Follow or vote on GitHub"
     elif st == "checking":
+        status_lbl = "Being checked"
         status_txt = f"Being checked, {vote_word}" if votes > 0 else "Being checked"
         action_txt = "Follow or vote on GitHub"
     elif st == "not_possible":
         reason = entry.get("status_reason")
-        status_txt = f"Not possible: {reason}" if reason else "Not possible"
+        status_lbl = f"Not possible: {reason}" if reason else "Not possible"
+        status_txt = status_lbl
         action_txt = "Details on GitHub"
     else:
+        status_lbl = "Requested"
         status_txt = f"Requested, {vote_word}"
         action_txt = "Vote on GitHub"
     issue = entry.get("issue_url") or requests_log.issue_url(repo, entry["doi"])
+    status_attrs = (
+        f' data-vote-status-doi="{_esc(entry["doi"])}" data-status-kind="{_esc(st)}" '
+        f'data-status-label="{_esc(status_lbl)}" data-website-votes="{wv}" data-github-votes="{gv}"'
+    )
+    vote_btn_html = (
+        f'<button type="button" class="btn-vote" data-vote-doi="{_esc(entry["doi"])}" '
+        f'data-website-votes="{wv}" data-github-votes="{gv}" data-fallback-href="{_esc(issue)}" '
+        f'aria-label="Vote for {_esc(entry["title"])}">Vote</button>'
+        if st not in ("available", "not_possible")
+        else ""
+    )
+    feedback_html = '<span class="vote-feedback" role="status" aria-live="polite"></span>' if st not in ("available", "not_possible") else ""
     return (
         f'<article class="paper-row paper-row-requested" data-doi="{_esc(entry["doi"])}" data-status="{_esc(st)}">'
         f'<div class="paper-title-line"><span class="paper-title">{_esc(entry["title"])}</span></div>'
         f'{_citation_html(entry)}'
-        f'<div class="paper-req-line"><span class="req-status" title="{_esc(vote_hover)}">{_esc(status_txt)}</span>'
-        f'<a class="vote-link" href="{_esc(issue)}" rel="noopener">{_esc(action_txt)}</a></div>'
+        f'<div class="paper-req-line"><span class="req-status"{status_attrs} title="{_esc(vote_hover)}">{_esc(status_txt)}</span>'
+        f'{vote_btn_html}'
+        f'<a class="vote-link" href="{_esc(issue)}" rel="noopener">{_esc(action_txt)}</a>'
+        f'{feedback_html}</div>'
         f'{_tags_html(entry.get("tags"))}'
         f'</article>'
     )
@@ -1236,10 +1363,33 @@ def papers_body_html(search_index, repo="runpapers/runpapers"):
     rows_html = []
     if not entries:
         req_url = requests_log.issue_url(repo)
+        gh_new_issue = f"https://github.com/{repo}/issues/new"
         rows_html.append(
             f'<div class="zero-box">'
-            f'<p class="zero-msg">No papers are listed yet. Request a paper: papers with the most votes are built first.</p>'
-            f'<a class="btn-request" href="{_esc(req_url)}" rel="noopener">Request this paper</a>'
+            f'<p class="zero-msg">No papers are listed yet. Request a paper below — papers with the most votes are built first.</p>'
+            f'<form class="rp-intake-form" data-rp-form="request" data-repo="{_esc(repo)}" '
+            f'data-fallback-href="{_esc(req_url)}" action="{_esc(gh_new_issue)}" method="get">'
+            f'<input type="hidden" name="template" value="request-paper.yml">'
+            f'<input type="hidden" name="labels" value="request">'
+            f'<input type="hidden" name="title" value="Paper request:">'
+            f'<div class="form-field">'
+            f'<label for="papers-req-query">DOI, PMID, or paper title</label>'
+            f'<input id="papers-req-query" name="doi" type="text" maxlength="300" required autocomplete="off" '
+            f'placeholder="10.1038/... or PMID or paper title">'
+            f'</div>'
+            f'<div class="form-field">'
+            f'<label for="papers-req-why">Why this paper? (optional)</label>'
+            f'<textarea id="papers-req-why" name="why" rows="2" maxlength="500" '
+            f'placeholder="Which figure or biological question do you want to explore?"></textarea>'
+            f'</div>'
+            f'<p class="form-help">No account or email needed — please don\'t include email addresses.</p>'
+            f'<div class="turnstile-slot" data-turnstile-slot></div>'
+            f'<div class="form-actions">'
+            f'<button type="submit" class="btn-primary form-submit">Request paper</button>'
+            f'<a class="btn-request" href="{_esc(req_url)}" rel="noopener">Request on GitHub</a>'
+            f'</div>'
+            f'<div class="form-status" role="status" aria-live="polite"></div>'
+            f'</form>'
             f'</div>'
         )
     else:
