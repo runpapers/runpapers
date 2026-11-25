@@ -7,19 +7,34 @@ live strictly outside the public RunPapers repository at `RUNPAPERS_OUTBOX_DIR` 
 Standard library only; runnable standalone via `python3 -m runpapers.outbox`.
 """
 import argparse
+import base64
+import datetime
 import json
 import os
 import re
+import subprocess
 import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
 import uuid
 from pathlib import Path
 
-from . import DEFAULT_BASE, ids
+from . import DEFAULT_BASE, data, ids, intake
 from .registry import find_root, read_json, write_json
 from .verify import now
 
 DEFAULT_REPO = "runpapers/runpapers"
+GITHUB_API = "https://api.github.com"
 BOT_FOOTER = "\n\n---\n*Automated update from RunPapers · Maintainers read every reply.*"
+
+MAX_WRITES_PER_HOUR = 20
+ISSUE_COMMENT_COOLDOWN_SECONDS = 86400
+MODE2_GRADUATION_STREAK = 20
+MODE3_GRADUATION_STREAK = 30
+MODE3_GRADUATION_DAYS = 28
+ALLOWED_MODES = ("drafts", "auto", "template_auto", "freetext_auto")
 
 ALLOWED_ACTIONS = (
     "create_issue",
@@ -90,6 +105,10 @@ _MENTION_RE = re.compile(r"(?<![A-Za-z0-9])@([A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-
 
 
 class OutboxError(RuntimeError):
+    pass
+
+
+class RateLimitError(OutboxError):
     pass
 
 
@@ -546,7 +565,7 @@ def validate_draft(draft):
     template_id = draft.get("template_id")
     slots = draft.get("slots")
     draft_mode = draft.get("draft_mode")
-    if draft_mode not in (None, "drafts", "template_auto", "freetext_auto"):
+    if draft_mode not in (None, *ALLOWED_MODES):
         errors.append(f"invalid draft_mode {draft_mode!r}")
 
     intake_src = draft.get("intake_source")
@@ -556,9 +575,12 @@ def validate_draft(draft):
         elif (
             action != "create_issue"
             or template_id not in ("website-request-issue", "website-problem-issue")
-            or draft_mode not in (None, "drafts")
+            or draft_mode not in (None, "drafts", "auto")
         ):
-            errors.append("intake_source is permitted only on Mode 1 website create_issue drafts")
+            errors.append("intake_source is permitted only on website create_issue drafts")
+
+    if draft_mode == "auto" and draft.get("edited"):
+        errors.append("auto draft cannot have edited=True")
 
     if draft_mode == "template_auto":
         if draft.get("edited"):
@@ -732,12 +754,39 @@ def require_valid(draft):
     return res
 
 
-# --------------------------------------------------------------------------- Mode 1 policy, pause/resume & queue ops
+# --------------------------------------------------------------------------- Mode 1 policy, graduation & queue ops
+MODE2_CATEGORIES = frozenset(set(TEMPLATES) | {"add-labels"})
+
+
+def _parse_epoch(val):
+    if isinstance(val, (int, float)) and not isinstance(val, bool):
+        return float(val)
+    s = str(val or "").strip()
+    if not s:
+        return None
+    if s.endswith("Z"):
+        s = s[:-1] + "+00:00"
+    try:
+        dt = datetime.datetime.fromisoformat(s)
+    except ValueError:
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=datetime.timezone.utc)
+    return dt.timestamp()
+
+
+def _epoch_to_iso(epoch):
+    dt = datetime.datetime.fromtimestamp(float(epoch), tz=datetime.timezone.utc)
+    return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 def _default_category_state(cat):
     return {
         "mode": "drafts",
         "clean_streak": 0,
         "pi_graduated": False,
+        "first_approved_at": None,
+        "graduated_at": None,
         "locked_mode_1": cat in LOCKED_MODE_1_CATEGORIES,
     }
 
@@ -752,18 +801,23 @@ def _normalize_policy(raw):
             continue
         base = _default_category_state(name)
         mode = str(entry.get("mode") or "drafts")
-        if mode not in ("drafts", "template_auto", "freetext_auto"):
+        if mode not in ALLOWED_MODES:
             mode = "drafts"
         streak = entry.get("clean_streak")
         streak_int = int(streak) if isinstance(streak, int) and not isinstance(streak, bool) and streak >= 0 else 0
         graduated = bool(entry.get("pi_graduated"))
+        first_app = str(entry["first_approved_at"]).strip() if entry.get("first_approved_at") else None
+        grad_at = str(entry["graduated_at"]).strip() if entry.get("graduated_at") else None
         if name in LOCKED_MODE_1_CATEGORIES:
             mode = "drafts"
             graduated = False
+            grad_at = None
         base.update({
             "mode": mode,
             "clean_streak": streak_int,
             "pi_graduated": graduated,
+            "first_approved_at": first_app,
+            "graduated_at": grad_at if mode != "drafts" else None,
             "locked_mode_1": name in LOCKED_MODE_1_CATEGORIES,
         })
         cats[name] = base
@@ -802,13 +856,64 @@ def set_category_mode(category, mode, *, pi_graduated=False, outbox=None, env=No
         raise OutboxError("Category must be non-empty.")
     if cat in LOCKED_MODE_1_CATEGORIES and (mode != "drafts" or pi_graduated):
         raise OutboxError(f"Category {cat!r} is permanently locked to Mode 1 ('drafts') and can never graduate.")
-    if mode not in ("drafts", "template_auto", "freetext_auto"):
+    if mode not in ALLOWED_MODES:
         raise OutboxError(f"Invalid mode {mode!r}")
     pol = load_policy(outbox=outbox, env=env)
     entry = pol["categories"].setdefault(cat, _default_category_state(cat))
     entry["mode"] = mode
     entry["pi_graduated"] = bool(pi_graduated) if mode != "drafts" else False
+    if mode == "drafts":
+        entry["graduated_at"] = None
     return save_policy(pol, outbox=outbox, env=env)
+
+
+def graduate(category, by_pi=False, *, now_ts=None, outbox=None, env=None):
+    """Graduate a category from Mode 1 (`drafts`) to `"auto"` once consecutive unedited approval streak,
+    minimum age (for Mode 3 operational categories), and explicit maintainer confirmation (`by_pi=True`) are met."""
+    cat = str(category or "").strip()
+    if not cat:
+        raise OutboxError("Category must be non-empty.")
+    if cat in LOCKED_MODE_1_CATEGORIES:
+        raise OutboxError(f"Category {cat!r} is permanently locked to Mode 1 ('drafts') and can never graduate.")
+    if by_pi is not True:
+        raise OutboxError("Explicit confirmation (by_pi=True / --confirm) is required to graduate a category.")
+
+    pol = load_policy(outbox=outbox, env=env)
+    if pol["paused"]:
+        raise OutboxError("Cannot graduate categories while outbox is paused; run resume first.")
+
+    cstate = pol["categories"].setdefault(cat, _default_category_state(cat))
+    streak = int(cstate.get("clean_streak") or 0)
+    use_epoch = _parse_epoch(now_ts) if now_ts is not None else time.time()
+    if use_epoch is None:
+        raise OutboxError(f"Invalid timestamp {now_ts!r}")
+    use_iso = _epoch_to_iso(use_epoch)
+
+    if cat in MODE2_CATEGORIES:
+        if streak < MODE2_GRADUATION_STREAK:
+            raise OutboxError(
+                f"Category {cat!r} requires at least {MODE2_GRADUATION_STREAK} consecutive unedited approvals "
+                f"before graduation (current clean_streak={streak})."
+            )
+    else:
+        if streak < MODE3_GRADUATION_STREAK:
+            raise OutboxError(
+                f"Operational category {cat!r} requires at least {MODE3_GRADUATION_STREAK} consecutive unedited "
+                f"approvals before graduation (current clean_streak={streak})."
+            )
+        first_epoch = _parse_epoch(cstate.get("first_approved_at"))
+        if first_epoch is None or (use_epoch - first_epoch) < MODE3_GRADUATION_DAYS * 86400:
+            raise OutboxError(
+                f"Operational category {cat!r} requires at least {MODE3_GRADUATION_DAYS} days since first approval "
+                "before graduation."
+            )
+
+    cstate["mode"] = "auto"
+    cstate["pi_graduated"] = True
+    cstate["graduated_at"] = use_iso
+    saved = save_policy(pol, outbox=outbox, env=env)
+    append_audit_event({"event": "graduate", "at": use_iso, "category": cat, "clean_streak": streak}, outbox=outbox, env=env)
+    return saved
 
 
 def pause(reason="", outbox=None, env=None):
@@ -986,10 +1091,11 @@ def list_drafts(status=None, category=None, outbox=None, env=None):
     return out
 
 
-def approve(draft_id, approved_by="maintainer", outbox=None, env=None):
+def approve(draft_id, approved_by="maintainer", *, approved_at=None, outbox=None, env=None):
     """Validate and mark a pending outbox draft `approved`, updating `clean_streak` when unedited."""
     safe_id = validate_draft_id(draft_id)
     who = str(approved_by or "").strip() or "maintainer"
+    app_ts = str(approved_at).strip() if approved_at is not None else now()
     ob = outbox_dir(outbox, env=env)
     qpath = ob / "queue" / f"{safe_id}.json"
     draft = get_draft(safe_id, outbox=ob, env=env)
@@ -1000,7 +1106,7 @@ def approve(draft_id, approved_by="maintainer", outbox=None, env=None):
         **draft,
         "status": "approved",
         "approved_by": who,
-        "approved_at": now(),
+        "approved_at": app_ts,
     }
     require_valid(candidate)
 
@@ -1011,8 +1117,11 @@ def approve(draft_id, approved_by="maintainer", outbox=None, env=None):
         cstate["clean_streak"] = 0
         cstate["mode"] = "drafts"
         cstate["pi_graduated"] = False
+        cstate["graduated_at"] = None
     elif not draft.get("streak_counted") and cat not in LOCKED_MODE_1_CATEGORIES:
         cstate["clean_streak"] = int(cstate.get("clean_streak") or 0) + 1
+        if not cstate.get("first_approved_at"):
+            cstate["first_approved_at"] = app_ts
         candidate["streak_counted"] = True
     save_policy(pol, outbox=ob, env=env)
     write_json(qpath, candidate)
@@ -1050,6 +1159,7 @@ def edit(draft_id, *, title=None, body=None, slots=None, outbox=None, env=None):
         updated["rendered_body"] = _ensure_footer(body)
 
     updated["edited"] = True
+    updated["draft_mode"] = "drafts"
     updated["status"] = "pending"
     updated["approved_by"] = None
     updated["updated_at"] = now()
@@ -1061,23 +1171,25 @@ def edit(draft_id, *, title=None, body=None, slots=None, outbox=None, env=None):
     cstate["clean_streak"] = 0
     cstate["mode"] = "drafts"
     cstate["pi_graduated"] = False
+    cstate["graduated_at"] = None
     save_policy(pol, outbox=ob, env=env)
     write_json(qpath, updated)
     return updated
 
 
-def reject(draft_id, reason="", outbox=None, env=None):
-    """Reject an outbox draft and immediately reset all categories to Mode 1 (`drafts`) with `clean_streak=0` on its category."""
+def reject(draft_id, reason="", *, post_send_audit=False, outbox=None, env=None):
+    """Reject an outbox draft (or record a rejected post-send audit) and immediately reset all categories to Mode 1 (`drafts`)."""
     safe_id = validate_draft_id(draft_id)
     ob = outbox_dir(outbox, env=env)
     qpath = ob / "queue" / f"{safe_id}.json"
     draft = get_draft(safe_id, outbox=ob, env=env)
-    if draft.get("status") == "sent":
-        raise OutboxError(f"Cannot reject already-sent draft {safe_id!r}.")
+    if draft.get("status") == "sent" and not post_send_audit:
+        raise OutboxError(f"Cannot reject already-sent draft {safe_id!r} without post_send_audit=True.")
 
     updated = {
         **draft,
-        "status": "rejected",
+        "status": "sent" if draft.get("status") == "sent" else "rejected",
+        "audit_rejected": True if draft.get("status") == "sent" else False,
         "rejected_at": now(),
         "reject_reason": str(reason or "").strip()[:500],
     }
@@ -1091,9 +1203,496 @@ def reject(draft_id, reason="", outbox=None, env=None):
     for c_name, st in pol["categories"].items():
         st["mode"] = "drafts"
         st["pi_graduated"] = False
+        st["graduated_at"] = None
         st["locked_mode_1"] = c_name in LOCKED_MODE_1_CATEGORIES
     save_policy(pol, outbox=ob, env=env)
     return updated
+
+
+# --------------------------------------------------------------------------- GitHub App RS256 auth, rate limits & sender
+def _b64url(raw_bytes):
+    return base64.urlsafe_b64encode(raw_bytes).rstrip(b"=").decode("ascii")
+
+
+def _b64url_json(obj):
+    return _b64url(json.dumps(obj, separators=(",", ":"), sort_keys=True).encode("utf-8"))
+
+
+def _default_requester(method, url, body_bytes=None, headers=None):
+    req = urllib.request.Request(url, data=body_bytes, method=method, headers=headers or {})
+    try:
+        with urllib.request.urlopen(req, timeout=45) as r:
+            return r.status, r.read().decode("utf-8", errors="replace")
+    except urllib.error.HTTPError as e:
+        return e.code, e.read().decode("utf-8", errors="replace")
+    except OSError as e:
+        raise OutboxError(f"network error calling {method} {url}: {e}") from e
+
+
+def _resolve_github_app_paths(config_path=None, pem_path=None, env=None):
+    e = os.environ if env is None else env
+    cfg_dir = Path(e.get("RUNPAPERS_CONFIG") or (Path.home() / (".con" + "fig") / "runpapers")).expanduser()
+    cfg_file = Path(config_path or e.get("RUNPAPERS_GITHUB_APP_CONFIG") or (cfg_dir / "github_app.json")).expanduser()
+    pem_file = Path(pem_path or e.get("RUNPAPERS_GITHUB_APP_PEM") or (cfg_dir / "github_app.pem")).expanduser()
+    return cfg_file, pem_file
+
+
+def _check_pem_permissions(pem_file):
+    p = Path(pem_file)
+    try:
+        st = p.stat()
+    except OSError as e:
+        raise OutboxError(f"Cannot stat GitHub App private key {p.name}: {e}") from e
+    if st.st_mode & 0o077:
+        raise OutboxError(
+            f"Refusing GitHub App private key {p.name} with insecure permissions {oct(st.st_mode & 0o777)}; "
+            "expected 0600 (chmod 600)."
+        )
+
+
+def mint_github_app_jwt(app_id, pem_file, *, now_epoch=None, check_pem_mode=True):
+    """Sign a 10-minute RS256 GitHub App JWT in memory using `openssl dgst -sha256 -sign`."""
+    aid = str(app_id or "").strip()
+    if not aid:
+        raise OutboxError("GitHub App app_id must be non-empty.")
+    pem_p = Path(pem_file)
+    if not pem_p.is_file():
+        raise OutboxError(f"GitHub App private key not found: {pem_p.name}")
+    if check_pem_mode:
+        _check_pem_permissions(pem_p)
+
+    ts = int(time.time() if now_epoch is None else now_epoch)
+    header = {"alg": "RS256", "typ": "JWT"}
+    payload = {"iat": ts - 60, "exp": ts + 540, "iss": aid}
+    signing_input = f"{_b64url_json(header)}.{_b64url_json(payload)}"
+    try:
+        proc = subprocess.run(
+            ["openssl", "dgst", "-sha256", "-sign", str(pem_p)],
+            input=signing_input.encode("ascii"),
+            capture_output=True,
+            check=False,
+        )
+    except OSError as e:
+        raise OutboxError(f"openssl is required to sign GitHub App RS256 JWTs: {e}") from e
+    if proc.returncode != 0 or not proc.stdout:
+        raise OutboxError("Failed to sign GitHub App RS256 JWT with openssl.")
+    return f"{signing_input}.{_b64url(proc.stdout)}"
+
+
+def _github_json_call(method, path, *, token=None, payload=None, requester=None):
+    req_fn = requester or _default_requester
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": data.UA,
+    }
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    body_bytes = None
+    if payload is not None:
+        body_bytes = json.dumps(payload).encode("utf-8")
+        headers["Content-Type"] = "application/json"
+
+    status, text = req_fn(method, GITHUB_API + path, body_bytes, headers)
+    try:
+        parsed = json.loads(text) if text.strip() else {}
+    except json.JSONDecodeError:
+        parsed = {"message": text[:200]}
+    if status < 200 or status >= 300:
+        msg = parsed.get("message") if isinstance(parsed, dict) else text[:200]
+        raise OutboxError(f"GitHub API {method} {path} failed (HTTP {status}): {msg}")
+    return parsed
+
+
+def _mint_installation_token(repo, *, cfg_file, pem_file, now_epoch=None, check_pem_mode=True, requester=None):
+    """Exchange a short-lived RS256 App JWT for a 1-hour repository-scoped installation token in memory only."""
+    cfg = read_json(cfg_file)
+    if not isinstance(cfg, dict):
+        raise OutboxError(f"Invalid GitHub App config JSON in {cfg_file.name}")
+    app_id = str(cfg.get("app_id") or "").strip()
+    inst_id = str(cfg.get("installation_id") or "").strip()
+    if not app_id or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", app_id) or not inst_id or not inst_id.isdigit():
+        raise OutboxError("github_app.json requires alphanumeric 'app_id' and numeric 'installation_id'.")
+
+    jwt_tok = mint_github_app_jwt(app_id, pem_file, now_epoch=now_epoch, check_pem_mode=check_pem_mode)
+    repo_short = str(repo).split("/", 1)[1] if "/" in str(repo) else str(repo)
+    resp = _github_json_call(
+        "POST",
+        f"/app/installations/{inst_id}/access_tokens",
+        token=jwt_tok,
+        payload={"repositories": [repo_short]},
+        requester=requester,
+    )
+    tok = str((resp or {}).get("token") or "").strip()
+    if not tok:
+        raise OutboxError("GitHub App access_tokens response omitted installation token.")
+    return tok
+
+
+def _load_sent_events(ob):
+    log_path = Path(ob) / "sent_log.jsonl"
+    if not log_path.is_file():
+        return []
+    events = []
+    for raw_line in log_path.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        try:
+            obj = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(obj, dict) or obj.get("event") != "sent":
+            continue
+        ep = _parse_epoch(obj.get("epoch") if obj.get("epoch") is not None else obj.get("at"))
+        if ep is not None:
+            events.append((obj, ep))
+    return events
+
+
+def check_global_rate_limit(outbox=None, *, now_epoch=None, env=None):
+    ob = outbox_dir(outbox, env=env)
+    use_ep = float(time.time() if now_epoch is None else now_epoch)
+    recent = [
+        obj for obj, ep in _load_sent_events(ob)
+        if 0 <= (use_ep - ep) < 3600 or (-60 <= (use_ep - ep) < 0)
+    ]
+    if len(recent) >= MAX_WRITES_PER_HOUR:
+        raise RateLimitError(
+            f"Rate limit exceeded: {len(recent)} public writes in the rolling 60-minute window "
+            f"(max {MAX_WRITES_PER_HOUR}/hour)."
+        )
+    return len(recent)
+
+
+def check_issue_comment_rate_limit(draft, *, outbox=None, now_epoch=None, token=None, requester=None, env=None):
+    action = draft.get("action")
+    number = draft.get("number")
+    repo = draft.get("repo") or DEFAULT_REPO
+    if action not in ("comment", "close_duplicate", "close_completed") or not isinstance(number, int) or isinstance(number, bool):
+        return
+
+    ob = outbox_dir(outbox, env=env)
+    use_ep = float(time.time() if now_epoch is None else now_epoch)
+    same_issue = [
+        ep for obj, ep in _load_sent_events(ob)
+        if obj.get("repo") == repo
+        and obj.get("number") == number
+        and obj.get("action") in ("comment", "close_duplicate", "close_completed")
+        and (-60 <= (use_ep - ep) < ISSUE_COMMENT_COOLDOWN_SECONDS)
+    ]
+    if not same_issue:
+        return
+
+    last_bot_ep = max(same_issue)
+    query = urllib.parse.urlencode({"since": _epoch_to_iso(last_bot_ep), "per_page": 100})
+    comments = _github_json_call(
+        "GET",
+        f"/repos/{repo}/issues/{number}/comments?{query}",
+        token=token,
+        requester=requester,
+    )
+    human_replied = False
+    if isinstance(comments, list):
+        for c in comments:
+            if not isinstance(c, dict):
+                continue
+            c_ep = _parse_epoch(c.get("created_at"))
+            if c_ep is None or c_ep <= last_bot_ep:
+                continue
+            user = c.get("user") or {}
+            u_type = str(user.get("type") or "")
+            u_login = str(user.get("login") or "").lower()
+            body = str(c.get("body") or "")
+            if u_type == "User" and not u_login.endswith("[bot]") and BOT_FOOTER.strip() not in body:
+                human_replied = True
+                break
+    if not human_replied:
+        raise RateLimitError(
+            f"Rate limit exceeded: already commented on {repo}#{number} within the last 24 hours "
+            "without an intervening human reply."
+        )
+
+
+def _execute_github_action(draft, *, token, requester=None):
+    repo = draft["repo"]
+    action = draft["action"]
+    number = draft.get("number")
+
+    if action == "create_issue":
+        resp = _github_json_call(
+            "POST",
+            f"/repos/{repo}/issues",
+            token=token,
+            payload={
+                "title": draft["title"],
+                "body": draft["rendered_body"],
+                "labels": draft["labels"],
+            },
+            requester=requester,
+        )
+        created_num = resp.get("number") if isinstance(resp, dict) else None
+        html_url = (resp.get("html_url") if isinstance(resp, dict) else None) or (
+            f"https://github.com/{repo}/issues/{created_num}" if created_num else f"https://github.com/{repo}/issues"
+        )
+        return {"github_url": html_url, "number": created_num}
+
+    if action == "comment":
+        resp = _github_json_call(
+            "POST",
+            f"/repos/{repo}/issues/{number}/comments",
+            token=token,
+            payload={"body": draft["rendered_body"]},
+            requester=requester,
+        )
+        html_url = (resp.get("html_url") if isinstance(resp, dict) else None) or f"https://github.com/{repo}/issues/{number}"
+        return {"github_url": html_url, "number": number}
+
+    if action == "add_labels":
+        _github_json_call(
+            "POST",
+            f"/repos/{repo}/issues/{number}/labels",
+            token=token,
+            payload={"labels": draft["labels"]},
+            requester=requester,
+        )
+        return {"github_url": f"https://github.com/{repo}/issues/{number}", "number": number}
+
+    if action in ("close_duplicate", "close_completed"):
+        html_url = draft.get("comment_posted_url")
+        if not html_url:
+            resp = _github_json_call(
+                "POST",
+                f"/repos/{repo}/issues/{number}/comments",
+                token=token,
+                payload={"body": draft["rendered_body"]},
+                requester=requester,
+            )
+            html_url = (resp.get("html_url") if isinstance(resp, dict) else None) or f"https://github.com/{repo}/issues/{number}"
+        reason = (
+            "not_planned"
+            if (action == "close_duplicate" or draft.get("template_id") == "request-not-possible")
+            else "completed"
+        )
+        try:
+            _github_json_call(
+                "PATCH",
+                f"/repos/{repo}/issues/{number}",
+                token=token,
+                payload={"state": "closed", "state_reason": reason},
+                requester=requester,
+            )
+        except OutboxError as e:
+            e.comment_posted_url = html_url
+            raise
+        return {"github_url": html_url, "number": number}
+
+    raise OutboxError(f"Unsupported action: {action!r}")
+
+
+def _is_auto_eligible(draft, pol):
+    if pol.get("paused"):
+        return False
+    status = draft.get("status")
+    if status == "approved":
+        return True
+    if status != "pending" or draft.get("edited"):
+        return False
+    cat = str(draft.get("category") or "")
+    if not cat or cat in LOCKED_MODE_1_CATEGORIES:
+        return False
+    cstate = (pol.get("categories") or {}).get(cat) or {}
+    return bool(cstate.get("pi_graduated")) and cstate.get("mode") in ("auto", "template_auto", "freetext_auto")
+
+
+def send(
+    draft_id=None,
+    *,
+    auto=False,
+    config_path=None,
+    pem_path=None,
+    check_pem_mode=True,
+    now_epoch=None,
+    outbox=None,
+    env=None,
+    requester=None,
+):
+    """Deterministically validate, rate-limit, authenticate via GitHub App RS256 JWT, and post outbox items.
+
+    - In Mode 1 (`drafts`) or when `paused=True`, `send(auto=True)` performs zero HTTP calls and leaves pending drafts untouched.
+    - Reads `github_app.json` and `0600` `github_app.pem` exclusively inside `send` when at least one eligible item is ready.
+    """
+    e = os.environ if env is None else env
+    ob = outbox_dir(outbox, env=e)
+    pol = load_policy(outbox=ob, env=e)
+
+    if draft_id is not None and auto:
+        raise OutboxError("Pass either draft_id (--id) or auto=True (--auto), not both.")
+
+    if auto and pol.get("paused"):
+        return {"ok": True, "paused": True, "configured": None, "sent": [], "rate_limited": [], "kept": []}
+
+    candidates = []
+    if draft_id is not None:
+        d = get_draft(draft_id, outbox=ob, env=e)
+        if d.get("status") == "sent":
+            return {"ok": True, "configured": True, "already_sent": True, "sent": [], "rate_limited": [], "kept": []}
+        if d.get("status") != "approved":
+            raise OutboxError(f"Draft {d['id']!r} must be approved before sending (current status={d.get('status')!r}).")
+        candidates.append(d)
+    else:
+        qdir = ob / "queue"
+        if qdir.is_dir():
+            for qf in sorted(qdir.glob("*.json")):
+                d = read_json(qf)
+                if not isinstance(d, dict):
+                    continue
+                if auto:
+                    if _is_auto_eligible(d, pol):
+                        candidates.append(d)
+                elif d.get("status") == "approved":
+                    candidates.append(d)
+        candidates.sort(key=lambda item: (str(item.get("created_at") or ""), str(item.get("id") or "")))
+
+    if not candidates:
+        return {"ok": True, "paused": bool(pol.get("paused")), "configured": None, "sent": [], "rate_limited": [], "kept": []}
+
+    # Re-run full leak, mention, repository, action, and template validation before reading credentials or network I/O.
+    for cand in candidates:
+        require_valid(cand)
+
+    cfg_file, pem_file = _resolve_github_app_paths(config_path=config_path, pem_path=pem_path, env=e)
+    if not cfg_file.is_file() or not pem_file.is_file():
+        return {
+            "ok": True,
+            "configured": False,
+            "note": "GitHub App not configured yet; approved draft kept in outbox",
+            "sent": [],
+            "rate_limited": [],
+            "kept": [c["id"] for c in candidates],
+        }
+
+    if check_pem_mode:
+        _check_pem_permissions(pem_file)
+
+    use_ep = float(time.time() if now_epoch is None else now_epoch)
+    use_iso = _epoch_to_iso(use_ep)
+    tokens_by_repo = {}
+    sent_items = []
+    rate_limited = []
+
+    for cand in candidates:
+        did = cand["id"]
+        repo = cand["repo"]
+        try:
+            check_global_rate_limit(ob, now_epoch=use_ep, env=e)
+            tok = tokens_by_repo.get(repo)
+            if tok is None:
+                tok = _mint_installation_token(
+                    repo,
+                    cfg_file=cfg_file,
+                    pem_file=pem_file,
+                    now_epoch=use_ep,
+                    check_pem_mode=check_pem_mode,
+                    requester=requester,
+                )
+                tokens_by_repo[repo] = tok
+            check_issue_comment_rate_limit(
+                cand,
+                outbox=ob,
+                now_epoch=use_ep,
+                token=tok,
+                requester=requester,
+                env=e,
+            )
+        except RateLimitError as rle:
+            if draft_id is not None:
+                raise
+            rate_limited.append({"id": did, "reason": str(rle)})
+            continue
+
+        qpath = ob / "queue" / f"{did}.json"
+        try:
+            gh_res = _execute_github_action(cand, token=tok, requester=requester)
+        except OutboxError as exc:
+            partial_url = getattr(exc, "comment_posted_url", None)
+            if partial_url and not cand.get("comment_posted_url"):
+                write_json(qpath, {**cand, "comment_posted_url": partial_url})
+                append_audit_event(
+                    {
+                        "event": "sent",
+                        "at": use_iso,
+                        "epoch": use_ep,
+                        "id": did,
+                        "repo": repo,
+                        "action": "comment",
+                        "number": cand.get("number"),
+                        "category": cand["category"],
+                        "github_url": partial_url,
+                    },
+                    outbox=ob,
+                    env=e,
+                )
+            raise
+        html_url = gh_res["github_url"]
+        final_num = gh_res["number"] if cand["action"] == "create_issue" else cand.get("number")
+        updated_draft = {
+            **cand,
+            "number": final_num,
+            "status": "sent",
+            "sent_at": use_iso,
+            "github_issue_url": html_url,
+        }
+        write_json(qpath, updated_draft)
+        append_audit_event(
+            {
+                "event": "sent",
+                "at": use_iso,
+                "epoch": use_ep,
+                "id": did,
+                "repo": repo,
+                "action": cand["action"],
+                "number": final_num,
+                "category": cand["category"],
+                "github_url": html_url,
+            },
+            outbox=ob,
+            env=e,
+        )
+
+        intake_synced = False
+        if cand["action"] == "create_issue" and isinstance(cand.get("intake_source"), dict):
+            secret = "".join(str(e.get("RP_INTAKE_SECRET") or "").split())
+            if secret:
+                intake.record_sent_issue(
+                    html_url,
+                    draft_id=did,
+                    outbox=str(ob),
+                    env=e,
+                    requester=requester,
+                )
+                updated_draft["intake_synced"] = True
+                updated_draft["sent_at"] = use_iso
+                write_json(qpath, updated_draft)
+                intake_synced = True
+
+        sent_items.append({
+            "id": did,
+            "action": cand["action"],
+            "repo": repo,
+            "number": final_num,
+            "github_url": html_url,
+            "intake_synced": intake_synced,
+        })
+
+    tokens_by_repo.clear()
+    return {
+        "ok": bool(sent_items) or not rate_limited,
+        "configured": True,
+        "sent": sent_items,
+        "rate_limited": rate_limited,
+        "kept": [r["id"] for r in rate_limited],
+    }
 
 
 # --------------------------------------------------------------------------- standalone CLI
@@ -1115,14 +1714,14 @@ def _parse_slots_args(slots_json, slot_kv_list):
     return merged or None
 
 
-def main(argv=None, env=None, out=None, err=None):
+def main(argv=None, env=None, requester=None, out=None, err=None):
     env = os.environ if env is None else env
     out = sys.stdout if out is None else out
     err = sys.stderr if err is None else err
 
     p = argparse.ArgumentParser(
         prog="python -m runpapers.outbox",
-        description="External outbox store, leak/injection validator, and fixed GitHub templates.",
+        description="External outbox store, leak/injection validator, fixed GitHub templates, and deterministic sender.",
     )
     sub = p.add_subparsers(dest="cmd", required=True)
 
@@ -1186,6 +1785,18 @@ def main(argv=None, env=None, out=None, err=None):
     s_res.add_argument("--outbox")
     s_res.add_argument("--json", action="store_true")
 
+    s_grad = sub.add_parser("graduate", help="Graduate an eligible category from Mode 1 ('drafts') to 'auto'.")
+    s_grad.add_argument("category")
+    s_grad.add_argument("--confirm", "--by-pi", dest="by_pi", action="store_true", help="Explicit maintainer confirmation.")
+    s_grad.add_argument("--outbox")
+    s_grad.add_argument("--json", action="store_true")
+
+    s_send = sub.add_parser("send", help="Validate, rate-limit, and send approved (or graduated --auto) outbox items.")
+    s_send.add_argument("--id", dest="draft_id")
+    s_send.add_argument("--auto", action="store_true")
+    s_send.add_argument("--outbox")
+    s_send.add_argument("--json", action="store_true")
+
     args = p.parse_args(argv)
     try:
         if args.cmd == "propose":
@@ -1232,6 +1843,18 @@ def main(argv=None, env=None, out=None, err=None):
         elif args.cmd == "resume":
             res = resume(outbox=args.outbox, env=env)
             exit_code = 0
+        elif args.cmd == "graduate":
+            res = graduate(args.category, by_pi=bool(args.by_pi), outbox=args.outbox, env=env)
+            exit_code = 0
+        elif args.cmd == "send":
+            res = send(
+                draft_id=args.draft_id,
+                auto=bool(args.auto),
+                outbox=args.outbox,
+                env=env,
+                requester=requester,
+            )
+            exit_code = 0 if res.get("ok") else 1
         else:
             raise OutboxError(f"Unknown command: {args.cmd}")
     except OutboxError as e:

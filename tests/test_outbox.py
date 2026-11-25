@@ -1,5 +1,6 @@
 """Unit tests for the external outbox store, leak/injection/mention validator, fixed zero-LLM GitHub
 templates, Mode 1 policy & pause kill-switch, website intake interoperability, and wheel/site exclusion."""
+import base64
 import io
 import json
 import os
@@ -555,6 +556,466 @@ class OutboxTests(unittest.TestCase):
                     self.assertNotIn("canary-draft", zname)
                     self.assertNotIn("sent_log", zname)
                     self.assertNotIn("policy.json", zname)
+
+    def _create_temp_app_creds(self, mode=0o600):
+        if not shutil.which("openssl"):
+            self.skipTest("openssl not installed")
+        app_dir = self.tmp_path / "app_creds"
+        app_dir.mkdir(exist_ok=True)
+        pem_path = app_dir / "github_app.pem"
+        pub_path = app_dir / "github_app_pub.pem"
+        cfg_path = app_dir / "github_app.json"
+        if not pem_path.is_file():
+            subprocess.run(["openssl", "genrsa", "-out", str(pem_path), "2048"], check=True, capture_output=True)
+            subprocess.run(
+                ["openssl", "rsa", "-in", str(pem_path), "-pubout", "-out", str(pub_path)],
+                check=True,
+                capture_output=True,
+            )
+            cfg_path.write_text(json.dumps({"app_id": "246810", "installation_id": "97531"}))
+            os.chmod(cfg_path, 0o600)
+        os.chmod(pem_path, mode)
+        return cfg_path, pem_path, pub_path
+
+    def test_mode1_auto_send_makes_zero_http_calls(self):
+        calls = []
+
+        def fail_if_called(method, url, body_bytes, headers):
+            calls.append((method, url))
+            raise AssertionError(f"unexpected HTTP call in Mode 1 --auto: {method} {url}")
+
+        # Queue multiple proposals across categories in default Mode 1 ('drafts')
+        d1 = outbox.propose(
+            "comment",
+            number=10,
+            template_id="request-in-progress",
+            slots={"doi": "10.1016/j.cell.2026.10.012"},
+            draft_id="m1-a",
+            env=self.env,
+        )
+        d2 = outbox.propose(
+            "close_duplicate",
+            number=11,
+            template_id="duplicate-request",
+            slots={"doi": "10.1016/j.cell.2026.10.012", "canonical_issue": "#4"},
+            draft_id="m1-b",
+            env=self.env,
+        )
+
+        # CLI `send --auto` makes zero HTTP calls and leaves queued Mode 1 drafts untouched
+        out_buf = io.StringIO()
+        rc = outbox.main(["send", "--auto", "--json"], env=self.env, requester=fail_if_called, out=out_buf)
+        self.assertEqual(rc, 0)
+        self.assertEqual(calls, [])
+        res = json.loads(out_buf.getvalue())
+        self.assertEqual(res["sent"], [])
+        self.assertEqual(outbox.get_draft(d1["id"], env=self.env)["status"], "pending")
+        self.assertEqual(outbox.get_draft(d2["id"], env=self.env)["status"], "pending")
+
+        # Even if a category was graduated, `pause` blocks `send --auto` with zero HTTP calls
+        outbox.set_category_mode("duplicate-request", "auto", pi_graduated=True, env=self.env)
+        outbox.pause(reason="test pause", env=self.env)
+        paused_res = outbox.send(auto=True, env=self.env, requester=fail_if_called)
+        self.assertTrue(paused_res["paused"])
+        self.assertEqual(paused_res["sent"], [])
+        self.assertEqual(calls, [])
+        outbox.resume(env=self.env)
+
+        # When approved but GitHub App files are not configured yet, `send` keeps the approved draft cleanly with zero HTTP calls
+        unconfigured_env = {
+            **self.env,
+            "RUNPAPERS_GITHUB_APP_CONFIG": str(self.tmp_path / "missing_app.json"),
+            "RUNPAPERS_GITHUB_APP_PEM": str(self.tmp_path / "missing_app.pem"),
+        }
+        outbox.approve(d1["id"], env=unconfigured_env)
+        unconf_res = outbox.send(draft_id=d1["id"], env=unconfigured_env, requester=fail_if_called)
+        self.assertIs(unconf_res["configured"], False)
+        self.assertIn("GitHub App not configured yet", unconf_res["note"])
+        self.assertEqual(calls, [])
+        self.assertEqual(outbox.get_draft(d1["id"], env=unconfigured_env)["status"], "approved")
+
+    def test_rate_limits_20_per_hour_and_1_per_issue_per_24h_unless_human_replied(self):
+        cfg_path, pem_path, _ = self._create_temp_app_creds(mode=0o600)
+        env = {
+            **self.env,
+            "RUNPAPERS_GITHUB_APP_CONFIG": str(cfg_path),
+            "RUNPAPERS_GITHUB_APP_PEM": str(pem_path),
+        }
+        t0 = 1_795_600_000.0
+        issue_comments_fixture = []
+        write_calls = []
+
+        def fake_gh(method, url, body_bytes, headers):
+            if url.endswith("/app/installations/97531/access_tokens"):
+                return 201, json.dumps({"token": "ghs_test_ephemeral_123"})
+            if method == "GET" and "/issues/50/comments" in url:
+                return 200, json.dumps(issue_comments_fixture)
+            if method in ("POST", "PATCH"):
+                write_calls.append((method, url))
+                return 201, json.dumps({"id": len(write_calls), "html_url": "https://github.com/runpapers/runpapers/issues/50#issuecomment-1"})
+            raise AssertionError(f"unexpected {method} {url}")
+
+        # 1. First comment on issue #50 succeeds
+        c1 = outbox.propose(
+            "comment",
+            number=50,
+            template_id="request-in-progress",
+            slots={"doi": "10.1016/j.cell.2026.10.012"},
+            draft_id="rl-c1",
+            env=env,
+        )
+        outbox.approve(c1["id"], env=env)
+        res1 = outbox.send(draft_id=c1["id"], now_epoch=t0, env=env, requester=fake_gh)
+        self.assertEqual(len(res1["sent"]), 1)
+        self.assertEqual(len(write_calls), 1)
+
+        # 2. Second bot comment on issue #50 within 24h WITHOUT an intervening human comment is refused
+        c2 = outbox.propose(
+            "comment",
+            number=50,
+            template_id="request-in-progress",
+            slots={"doi": "10.1016/j.cell.2026.10.012", "paper_title": "Follow-up"},
+            draft_id="rl-c2",
+            env=env,
+        )
+        outbox.approve(c2["id"], env=env)
+        issue_comments_fixture = [{
+            "created_at": outbox._epoch_to_iso(t0 + 60),
+            "user": {"login": "runpapers-bot[bot]", "type": "Bot"},
+            "body": "Bot comment" + outbox.BOT_FOOTER,
+        }]
+        with self.assertRaises(outbox.RateLimitError):
+            outbox.send(draft_id=c2["id"], now_epoch=t0 + 3600, env=env, requester=fake_gh)
+        self.assertEqual(len(write_calls), 1)
+        self.assertEqual(outbox.get_draft(c2["id"], env=env)["status"], "approved")
+
+        # 3. Once a human (`user.type == "User"`, non-bot) replies after `t0`, the second comment within 24h succeeds
+        issue_comments_fixture.append({
+            "created_at": outbox._epoch_to_iso(t0 + 900),
+            "user": {"login": "scientist-jane", "type": "User"},
+            "body": "We uploaded the processed matrix to Zenodo.",
+        })
+        res2 = outbox.send(draft_id=c2["id"], now_epoch=t0 + 1800, env=env, requester=fake_gh)
+        self.assertEqual(len(res2["sent"]), 1)
+        self.assertEqual(len(write_calls), 2)
+
+        # 4. Global rolling 60-minute cap: seed 18 more writes within (t2 - 600, t2] so total in the rolling hour is 20
+        t2 = t0 + 2400
+        for i in range(18):
+            outbox.append_audit_event(
+                {
+                    "event": "sent",
+                    "at": outbox._epoch_to_iso(t2 - 600 + i),
+                    "epoch": t2 - 600 + i,
+                    "id": f"seed-{i}",
+                    "repo": "runpapers/runpapers",
+                    "action": "comment",
+                    "number": 100 + i,
+                    "category": "request-in-progress",
+                    "github_url": f"https://github.com/runpapers/runpapers/issues/{100 + i}",
+                },
+                env=env,
+            )
+
+        # 21st write within the rolling hour is refused with zero write HTTP calls
+        c21 = outbox.propose(
+            "comment",
+            number=999,
+            template_id="request-in-progress",
+            slots={"doi": "10.1016/j.cell.2026.10.012"},
+            draft_id="rl-c21",
+            env=env,
+        )
+        outbox.approve(c21["id"], env=env)
+        calls_before_21 = len(write_calls)
+        with self.assertRaises(outbox.RateLimitError):
+            outbox.send(draft_id=c21["id"], now_epoch=t2, env=env, requester=fake_gh)
+        self.assertEqual(len(write_calls), calls_before_21)
+        self.assertEqual(outbox.get_draft(c21["id"], env=env)["status"], "approved")
+
+        # Batch `--auto` also records `rate_limited` cleanly without losing the draft
+        batch_rl = outbox.send(auto=True, now_epoch=t2, env=env, requester=fake_gh)
+        self.assertEqual(batch_rl["sent"], [])
+        self.assertEqual(len(batch_rl["rate_limited"]), 1)
+        self.assertEqual(batch_rl["rate_limited"][0]["id"], "rl-c21")
+
+        # After the 60-minute window rolls past (`t2 + 3601`), the 21st write succeeds
+        res21 = outbox.send(draft_id=c21["id"], now_epoch=t2 + 3601, env=env, requester=fake_gh)
+        self.assertEqual(len(res21["sent"]), 1)
+
+    def test_graduation_requires_20_unedited_approvals_plus_explicit_confirm_and_locks_scientific_judgement(self):
+        # 1. 19 consecutive unedited approvals are NOT enough to graduate a Mode 2 template
+        for i in range(19):
+            d = outbox.propose(
+                "close_duplicate",
+                number=200 + i,
+                template_id="duplicate-request",
+                slots={"doi": "10.1016/j.cell.2026.10.012", "canonical_issue": "#4"},
+                draft_id=f"grad-pre-{i}",
+                env=self.env,
+            )
+            outbox.approve(d["id"], env=self.env)
+        self.assertEqual(outbox.load_policy(env=self.env)["categories"]["duplicate-request"]["clean_streak"], 19)
+        with self.assertRaises(outbox.OutboxError):
+            outbox.graduate("duplicate-request", by_pi=True, env=self.env)
+
+        # 2. Editing a draft resets clean_streak immediately to 0
+        ed_draft = outbox.propose(
+            "close_duplicate",
+            number=250,
+            template_id="duplicate-request",
+            slots={"doi": "10.1016/j.cell.2026.10.012", "canonical_issue": "#4"},
+            draft_id="grad-edited",
+            env=self.env,
+        )
+        outbox.edit(ed_draft["id"], slots={"paper_title": "Edited title"}, env=self.env)
+        self.assertEqual(outbox.load_policy(env=self.env)["categories"]["duplicate-request"]["clean_streak"], 0)
+
+        # 3. Build 20 consecutive unedited approvals: stays in 'drafts' until explicit by_pi=True confirmation
+        for i in range(20):
+            d = outbox.propose(
+                "close_duplicate",
+                number=300 + i,
+                template_id="duplicate-request",
+                slots={"doi": "10.1016/j.cell.2026.10.012", "canonical_issue": "#4"},
+                draft_id=f"grad-ok-{i}",
+                env=self.env,
+            )
+            outbox.approve(d["id"], env=self.env)
+        pol20 = outbox.load_policy(env=self.env)
+        self.assertEqual(pol20["categories"]["duplicate-request"]["clean_streak"], 20)
+        self.assertEqual(pol20["categories"]["duplicate-request"]["mode"], "drafts")
+        self.assertFalse(pol20["categories"]["duplicate-request"]["pi_graduated"])
+
+        # Missing explicit confirmation fails both programmatically and via CLI
+        with self.assertRaises(outbox.OutboxError):
+            outbox.graduate("duplicate-request", by_pi=False, env=self.env)
+        err_buf = io.StringIO()
+        self.assertEqual(outbox.main(["graduate", "duplicate-request"], env=self.env, err=err_buf), 1)
+
+        # Explicit `--confirm` (`by_pi=True`) switches mode from 'drafts' to 'auto'
+        out_buf = io.StringIO()
+        self.assertEqual(outbox.main(["graduate", "duplicate-request", "--confirm", "--json"], env=self.env, out=out_buf), 0)
+        grad_pol = outbox.load_policy(env=self.env)
+        self.assertEqual(grad_pol["categories"]["duplicate-request"]["mode"], "auto")
+        self.assertTrue(grad_pol["categories"]["duplicate-request"]["pi_graduated"])
+
+        # Once graduated, `send --auto` posts unedited pending drafts in that category while skipping edited drafts
+        for old_qf in (self.ob_dir / "queue").glob("grad-*.json"):
+            old_qf.unlink()
+        cfg_path, pem_path, _ = self._create_temp_app_creds(mode=0o600)
+        grad_env = {
+            **self.env,
+            "RUNPAPERS_GITHUB_APP_CONFIG": str(cfg_path),
+            "RUNPAPERS_GITHUB_APP_PEM": str(pem_path),
+        }
+        auto_d = outbox.propose(
+            "close_duplicate",
+            number=380,
+            template_id="duplicate-request",
+            slots={"doi": "10.1016/j.cell.2026.10.012", "canonical_issue": "#4"},
+            draft_id="grad-auto-send",
+            env=grad_env,
+        )
+        skip_ed = outbox.propose(
+            "close_duplicate",
+            number=381,
+            template_id="duplicate-request",
+            slots={"doi": "10.1016/j.cell.2026.10.012", "canonical_issue": "#4"},
+            draft_id="grad-auto-edited",
+            env=grad_env,
+        )
+        # Manually editing resets clean_streak -> re-graduate to verify edited=True itself still blocks auto-send
+        outbox.edit(skip_ed["id"], slots={"paper_title": "Edited duplicate"}, env=grad_env)
+        outbox.set_category_mode("duplicate-request", "auto", pi_graduated=True, env=grad_env)
+        auto_res = outbox.send(
+            auto=True,
+            now_epoch=1_795_650_000,
+            env=grad_env,
+            requester=lambda m, u, b, h: (
+                (201, json.dumps({"token": "ghs_grad_tok"}))
+                if u.endswith("/access_tokens")
+                else (200, json.dumps({"html_url": "https://github.com/runpapers/runpapers/issues/380"}))
+            ),
+        )
+        self.assertEqual([s["id"] for s in auto_res["sent"]], [auto_d["id"]])
+        self.assertEqual(outbox.get_draft(auto_d["id"], env=grad_env)["status"], "sent")
+        self.assertEqual(outbox.get_draft(skip_ed["id"], env=grad_env)["status"], "pending")
+
+        # Rejecting a draft resets clean_streak to 0 and drops graduated mode back to 'drafts'
+        rej_draft = outbox.propose(
+            "close_duplicate",
+            number=399,
+            template_id="duplicate-request",
+            slots={"doi": "10.1016/j.cell.2026.10.012", "canonical_issue": "#4"},
+            draft_id="grad-rej",
+            env=self.env,
+        )
+        outbox.reject(rej_draft["id"], reason="not a duplicate", env=self.env)
+        after_rej = outbox.load_policy(env=self.env)
+        self.assertEqual(after_rej["categories"]["duplicate-request"]["clean_streak"], 0)
+        self.assertEqual(after_rej["categories"]["duplicate-request"]["mode"], "drafts")
+        self.assertFalse(after_rej["categories"]["duplicate-request"]["pi_graduated"])
+
+        # 4. Mode 3 operational category requires >= 30 consecutive approvals AND >= 28 days since first approval + by_pi=True
+        t_start = 1_790_000_000.0
+        for i in range(30):
+            op_d = outbox.propose(
+                "comment",
+                number=500 + i,
+                body="Please share the exact command output so we can check checksums.",
+                category="operational-reply",
+                draft_id=f"op-{i}",
+                env=self.env,
+            )
+            outbox.approve(op_d["id"], approved_at=outbox._epoch_to_iso(t_start + i * 60), env=self.env)
+        # Fails after only 10 days even with clean_streak == 30
+        with self.assertRaises(outbox.OutboxError):
+            outbox.graduate("operational-reply", by_pi=True, now_ts=t_start + 10 * 86400, env=self.env)
+        # Succeeds at 29 days (>= 28 days) with clean_streak == 30 + by_pi=True
+        op_pol = outbox.graduate("operational-reply", by_pi=True, now_ts=t_start + 29 * 86400, env=self.env)
+        self.assertEqual(op_pol["categories"]["operational-reply"]["mode"], "auto")
+
+        # 5. scientific_judgement is permanently locked to 'drafts' even if clean_streak >= 100 and > 1 year old
+        raw_pol = json.loads((self.ob_dir / "policy.json").read_text())
+        raw_pol["categories"]["scientific_judgement"] = {
+            "mode": "drafts",
+            "clean_streak": 120,
+            "pi_graduated": False,
+            "first_approved_at": "2025-01-01T00:00:00Z",
+            "graduated_at": None,
+            "locked_mode_1": True,
+        }
+        (self.ob_dir / "policy.json").write_text(json.dumps(raw_pol))
+        with self.assertRaises(outbox.OutboxError):
+            outbox.graduate("scientific_judgement", by_pi=True, now_ts=t_start + 400 * 86400, env=self.env)
+        self.assertEqual(outbox.load_policy(env=self.env)["categories"]["scientific_judgement"]["mode"], "drafts")
+
+        # Maintainer setup guide exists and passes hygiene checks
+        guide = REPO_ROOT / "docs" / "setup-github-app.md"
+        self.assertTrue(guide.is_file())
+        guide_txt = guide.read_text()
+        self.assertIn("runpapers-bot", guide_txt)
+        self.assertIn("Issues", guide_txt)
+        self.assertIn("chmod 600", guide_txt)
+
+    def test_rs256_jwt_signing_pem_0600_check_and_intake_callback(self):
+        cfg_path, pem_path, pub_path = self._create_temp_app_creds(mode=0o644)
+        env = {
+            **self.env,
+            "RUNPAPERS_GITHUB_APP_CONFIG": str(cfg_path),
+            "RUNPAPERS_GITHUB_APP_PEM": str(pem_path),
+            "RP_INTAKE_SECRET": "desktop-intake-secret-xyz",
+            "RUNPAPERS_BASE": "https://runpapers.com",
+        }
+
+        # Stage a website request issue via intake.pull_intake into shared outbox and approve it
+        def intake_pull_http(method, url, body_bytes, headers):
+            if "/_rp/api/admin/queue" in url:
+                return 200, json.dumps({
+                    "pending_requests": [{
+                        "doi": "10.1038/s41586-026-07777-1",
+                        "pmid": "40777771",
+                        "title": "Single-nucleus atlas of primate basal ganglia",
+                        "first_author": "Kim",
+                        "journal": "Nature",
+                        "year": 2026,
+                        "why": "Compare cell-type proportions across donors.",
+                    }],
+                    "pending_comments": [],
+                    "screened_comments": [],
+                })
+            if "api.github.com/repos/" in url:
+                return 200, "[]"
+            raise AssertionError(f"unexpected pull URL {url}")
+
+        pulled = intake.pull_intake(repo="runpapers/runpapers", env=env, requester=intake_pull_http)
+        draft_id = pulled["staged_requests"][0]["id"]
+        outbox.approve(draft_id, env=env)
+
+        # 1. Insecure 0644 permissions on github_app.pem are refused BEFORE any HTTP call
+        http_events = []
+
+        def send_http(method, url, body_bytes, headers):
+            http_events.append((method, url, body_bytes, dict(headers or {})))
+            if url.endswith("/app/installations/97531/access_tokens"):
+                auth = headers.get("Authorization", "")
+                self.assertTrue(auth.startswith("Bearer "))
+                jwt_str = auth.split(" ", 1)[1]
+                h_b64, p_b64, s_b64 = jwt_str.split(".")
+                pad = lambda s: s + "=" * (-len(s) % 4)
+                hdr = json.loads(base64.urlsafe_b64decode(pad(h_b64)))
+                pay = json.loads(base64.urlsafe_b64decode(pad(p_b64)))
+                sig = base64.urlsafe_b64decode(pad(s_b64))
+                self.assertEqual(hdr, {"alg": "RS256", "typ": "JWT"})
+                self.assertEqual(pay["iss"], "246810")
+                self.assertLessEqual(pay["exp"] - pay["iat"], 600)
+
+                # Cryptographically verify RS256 signature against pub_path using openssl
+                sig_file = self.tmp_path / "jwt.sig"
+                sig_file.write_bytes(sig)
+                verify_proc = subprocess.run(
+                    ["openssl", "dgst", "-sha256", "-verify", str(pub_path), "-signature", str(sig_file)],
+                    input=f"{h_b64}.{p_b64}".encode("ascii"),
+                    capture_output=True,
+                )
+                self.assertEqual(verify_proc.returncode, 0, verify_proc.stderr.decode("utf-8", errors="replace"))
+                sig_file.unlink()
+
+                req_body = json.loads(body_bytes.decode("utf-8"))
+                self.assertEqual(req_body, {"repositories": ["runpapers"]})
+                return 201, json.dumps({"token": "ghs_secret_in_memory_only_999"})
+
+            if method == "POST" and url.endswith("/repos/runpapers/runpapers/issues"):
+                self.assertEqual(headers.get("Authorization"), "Bearer ghs_secret_in_memory_only_999")
+                payload = json.loads(body_bytes.decode("utf-8"))
+                self.assertEqual(payload["labels"], ["request"])
+                self.assertIn("10.1038/s41586-026-07777-1", payload["title"])
+                return 201, json.dumps({
+                    "number": 88,
+                    "html_url": "https://github.com/runpapers/runpapers/issues/88",
+                })
+
+            if method == "POST" and url.endswith("/_rp/api/admin/moderate"):
+                self.assertEqual(headers.get("Authorization"), "Bearer desktop-intake-secret-xyz")
+                self.assertEqual(headers.get("X-RunPapers-Internal"), "1")
+                mod_payload = json.loads(body_bytes.decode("utf-8"))
+                self.assertEqual(mod_payload, {
+                    "target": "request",
+                    "doi": "10.1038/s41586-026-07777-1",
+                    "verdict": "issue_opened",
+                    "github_issue_url": "https://github.com/runpapers/runpapers/issues/88",
+                })
+                return 200, json.dumps({"ok": True})
+
+            raise AssertionError(f"unexpected send HTTP call: {method} {url}")
+
+        with self.assertRaises(outbox.OutboxError):
+            outbox.send(draft_id=draft_id, env=env, requester=send_http)
+        self.assertEqual(http_events, [])
+
+        # 2. Tightening github_app.pem to 0600 signs RS256 JWT, opens GitHub issue, and notifies Worker intake callback
+        os.chmod(pem_path, 0o600)
+        sent_res = outbox.send(draft_id=draft_id, now_epoch=1_795_700_000, env=env, requester=send_http)
+        self.assertTrue(sent_res["ok"])
+        self.assertEqual(len(sent_res["sent"]), 1)
+        self.assertTrue(sent_res["sent"][0]["intake_synced"])
+        self.assertEqual(sent_res["sent"][0]["github_url"], "https://github.com/runpapers/runpapers/issues/88")
+        self.assertEqual([ (m, u) for m, u, _, _ in http_events ], [
+            ("POST", "https://api.github.com/app/installations/97531/access_tokens"),
+            ("POST", "https://api.github.com/repos/runpapers/runpapers/issues"),
+            ("POST", "https://runpapers.com/_rp/api/admin/moderate"),
+        ])
+
+        # Verify draft updated to sent and ephemeral installation token was NEVER written to disk or return value
+        final_draft = outbox.get_draft(draft_id, env=env)
+        self.assertEqual(final_draft["status"], "sent")
+        self.assertEqual(final_draft["number"], 88)
+        self.assertEqual(final_draft["github_issue_url"], "https://github.com/runpapers/runpapers/issues/88")
+        self.assertNotIn("ghs_secret_in_memory_only_999", json.dumps(sent_res))
+        for f in self.ob_dir.rglob("*"):
+            if f.is_file():
+                self.assertNotIn("ghs_secret_in_memory_only_999", f.read_text(encoding="utf-8", errors="replace"))
 
 
 if __name__ == "__main__":
