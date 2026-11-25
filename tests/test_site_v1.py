@@ -14,6 +14,7 @@ import textwrap
 import threading
 import unittest
 import urllib.parse
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -334,6 +335,11 @@ class SiteV1Tests(unittest.TestCase):
         self.assertIn(self.DOI_RELEASED, llms_txt)
         self.assertNotIn(self.DOI_UNRELEASED, llms_txt)
 
+        sitemap_txt = (sdir / "sitemap.xml").read_text()
+        self.assertIn(f"https://runpapers.com/papers/{rel_slug}/", sitemap_txt)
+        self.assertNotIn(unrel_slug, sitemap_txt)
+        self.assertNotIn(self.DOI_UNRELEASED, sitemap_txt)
+
         idx = json.loads((sdir / "index.json").read_text())
         self.assertEqual([p["doi"] for p in idx["papers"]], [self.DOI_RELEASED])
 
@@ -597,6 +603,170 @@ class SiteV1Tests(unittest.TestCase):
         )
         self.assertLess(real_home_bytes, 300_000, real_home_bytes)
         self.assertLess(real_paper_bytes, 300_000, real_paper_bytes)
+
+    # Copy prompt contains DOI, PMID, and AGENT.md URL, with zero '<' placeholders anywhere;
+    # paper page includes top-to-bottom biologist sections, collapsible long authors, hidden usage when stats.json is absent,
+    # and DOI-prefilled Report a problem link.
+    def test_copy_prompt_has_doi_pmid_agent_url_and_no_placeholder(self):
+        sdir, n = site.build(self.reg, out=self.tmp / "site-ac4", base_url="https://runpapers.com")
+        self.assertEqual(n, 1)
+        rel_slug = ids.doi_slug(self.DOI_RELEASED)
+        agent_url = f"https://runpapers.com/papers/{rel_slug}/AGENT.md"
+
+        phtml = (sdir / "papers" / rel_slug / "index.html").read_text()
+        pmd = (sdir / "papers" / rel_slug / "index.md").read_text()
+        agent_md_txt = (sdir / "papers" / rel_slug / "AGENT.md").read_text()
+
+        m_prompt = re.search(r'<pre class="prompt" id="p0">(.*?)</pre>', phtml, re.S)
+        self.assertIsNotNone(m_prompt)
+        import html as std_html
+        prompt_txt = std_html.unescape(m_prompt.group(1))
+
+        self.assertIn(self.DOI_RELEASED, prompt_txt)
+        self.assertIn("PMID 11111111", prompt_txt)
+        self.assertIn(agent_url, prompt_txt)
+        self.assertNotIn("<", prompt_txt)
+        self.assertNotIn(">", prompt_txt)
+        self.assertIn(">Copy prompt</button>", phtml)
+
+        # Even if a title or panel contains '<' or '>', copy_prompt strips angle brackets so '<' never appears.
+        tricky_prompt = site.copy_prompt(
+            {
+                "doi": "10.9999/angle.test",
+                "pmid": "33333333",
+                "title": "Variants with P < 0.05 in cortex",
+                "first_author": "Ada Lovelace",
+                "journal": "Cell",
+                "year": 2026,
+                "recipes": [{"id": "fig1", "panel": "Figure 1 (q < 0.01)", "memory_gb": 4, "gpu": False}],
+            },
+            "https://runpapers.com",
+        )
+        self.assertNotIn("<", tricky_prompt)
+        self.assertNotIn(">", tricky_prompt)
+        self.assertIn("10.9999/angle.test", tricky_prompt)
+        self.assertIn("PMID 33333333", tricky_prompt)
+        self.assertIn("https://runpapers.com/papers/10-9999-angle-test/AGENT.md", tricky_prompt)
+
+        # Paper page top-to-bottom sections, hidden usage counts when stats.json is absent, and pre-filled Report a problem link.
+        for heading in (
+            "What you can do with this pack",
+            "Copy this into your AI agent",
+            "Figures it reproduces",
+            "Questions this data can answer",
+            "Questions it can't answer",
+            "Data and terms",
+            "Cite",
+            "Tags",
+        ):
+            self.assertIn(heading, phtml, heading)
+        self.assertNotIn("views by people", phtml)
+        self.assertIn("template=pack-problem.yml", phtml)
+        self.assertIn(urllib.parse.quote(self.DOI_RELEASED, safe=""), phtml)
+        self.assertIn("Ask the user once, then work without further questions.", agent_md_txt)
+        self.assertIn(agent_url, pmd)
+
+        # Long author lists (> 6 authors) render inside a no-JS collapsible <details class="authors-collapse">.
+        many_authors = [f"Author {i}" for i in range(1, 10)]
+        long_html = site.paper_html(
+            {
+                **self.reg.pack(self.DOI_RELEASED).card(),
+                "authors": many_authors,
+                "unsupported_questions": ["Raw FASTQ realignment."],
+                "data": self.reg.pack(self.DOI_RELEASED).data,
+                "release": release.published(self.reg.pack(self.DOI_RELEASED)),
+                "resources": verify.resources(self.reg.pack(self.DOI_RELEASED), ops.l1_out(self.reg, self.reg.pack(self.DOI_RELEASED))),
+            },
+            "https://runpapers.com",
+            "uvx runpapers",
+            [],
+            {},
+        )
+        self.assertIn('<details class="authors-collapse">', long_html)
+        self.assertIn("Author 1 … Author 9 (9 authors)", long_html)
+        self.assertIn("Author 5", long_html)
+
+    # Paper page JSON-LD parses cleanly and has @type Dataset, paper ScholarlyArticle DOI & PMID, license, and archive DOI.
+    def test_paper_jsonld_dataset_schema(self):
+        sdir, _ = site.build(self.reg, out=self.tmp / "site-ac7", base_url="https://runpapers.com")
+        rel_slug = ids.doi_slug(self.DOI_RELEASED)
+        phtml = (sdir / "papers" / rel_slug / "index.html").read_text()
+
+        m_ld = re.search(r'<script type="application/ld\+json">(.*?)</script>', phtml, re.S)
+        self.assertIsNotNone(m_ld)
+        ld = json.loads(m_ld.group(1))
+
+        self.assertEqual(ld["@context"], "https://schema.org")
+        self.assertEqual(ld["@type"], "Dataset")
+        self.assertEqual(ld["@id"], "https://doi.org/10.5281/zenodo.9999999")
+        self.assertEqual(ld["license"], "https://creativecommons.org/licenses/by/4.0/")
+        self.assertEqual(ld["url"], f"https://runpapers.com/papers/{rel_slug}/")
+
+        ds_ids = {item["propertyID"]: item["value"] for item in ld["identifier"]}
+        self.assertEqual(ds_ids["DOI"], self.DOI_RELEASED)
+        self.assertEqual(ds_ids["PMID"], "11111111")
+        self.assertEqual(ds_ids["archive_doi"], "10.5281/zenodo.9999999")
+
+        article = ld["isBasedOn"]
+        self.assertEqual(article["@type"], "ScholarlyArticle")
+        self.assertEqual(article["@id"], f"https://doi.org/{self.DOI_RELEASED}")
+        art_ids = {item["propertyID"]: item["value"] for item in article["identifier"]}
+        self.assertEqual(art_ids["DOI"], self.DOI_RELEASED)
+        self.assertEqual(art_ids["PMID"], "11111111")
+        self.assertIn("https://pubmed.ncbi.nlm.nih.gov/11111111/", article["sameAs"])
+
+        # Adversarial </script> in title cannot break out of <script type="application/ld+json">.
+        xss_html = site.paper_html(
+            {
+                **self.reg.pack(self.DOI_RELEASED).card(),
+                "title": "Atlas </script><script>alert(1)</script>",
+                "unsupported_questions": [],
+                "data": [],
+                "release": None,
+                "resources": {},
+            },
+            "https://runpapers.com",
+            "uvx runpapers",
+            [],
+            {},
+        )
+        m_xss = re.search(r'<script type="application/ld\+json">(.*?)</script>', xss_html, re.S)
+        self.assertIsNotNone(m_xss)
+        self.assertNotIn("</script>", m_xss.group(1))
+        self.assertEqual(json.loads(m_xss.group(1))["isBasedOn"]["name"], "Atlas </script><script>alert(1)</script>")
+
+    # robots.txt allows search engines, user-triggered AI agents, and AI training crawlers and links sitemap.xml;
+    # sitemap.xml parses as valid sitemaps.org XML and lists canonical routes + released packs only.
+    def test_robots_txt_allows_ai_training_and_links_sitemap(self):
+        sdir, _ = site.build(self.reg, out=self.tmp / "site-robots", base_url="https://runpapers.com")
+        rel_slug = ids.doi_slug(self.DOI_RELEASED)
+        unrel_slug = ids.doi_slug(self.DOI_UNRELEASED)
+
+        robots = (sdir / "robots.txt").read_text()
+        self.assertIn("User-agent: *", robots)
+        self.assertIn("Allow: /", robots)
+        self.assertNotIn("Disallow: /", robots)
+        self.assertIn("Content-Signal: search=yes, ai-input=yes, ai-train=yes", robots)
+        self.assertIn("Sitemap: https://runpapers.com/sitemap.xml", robots)
+
+        sm_txt = (sdir / "sitemap.xml").read_text()
+        root = ET.fromstring(sm_txt)
+        ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+        locs = [el.text for el in root.findall("sm:url/sm:loc", ns)]
+        self.assertEqual(
+            locs,
+            [
+                "https://runpapers.com/",
+                "https://runpapers.com/papers/",
+                "https://runpapers.com/requests/",
+                "https://runpapers.com/guide/",
+                "https://runpapers.com/about/",
+                f"https://runpapers.com/papers/{rel_slug}/",
+            ],
+        )
+        self.assertNotIn(f"https://runpapers.com/papers/{unrel_slug}/", locs)
+        lastmods = [el.text for el in root.findall("sm:url/sm:lastmod", ns)]
+        self.assertEqual(lastmods, ["2026-11-25"])
 
 
 if __name__ == "__main__":

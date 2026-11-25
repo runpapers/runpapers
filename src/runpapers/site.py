@@ -1,10 +1,12 @@
 """The static website, generated from the registry. Every page has a machine twin (`index.md`), plus `llms.txt`,
-`index.json` and a per-paper `AGENT.md` that a user's agent follows. No server code: any static host works."""
+`index.json`, `robots.txt`, `sitemap.xml`, and a per-paper `AGENT.md` that a user's agent follows. No server code:
+any static host works."""
 import html
 import http.server
 import json
 import re
 import shutil
+import urllib.parse
 from functools import partial
 from pathlib import Path
 
@@ -22,6 +24,16 @@ ONE_SENTENCE = (
     "RunPapers turns published papers into packs your own AI agent can run: "
     "it reproduces the figures from the original data, then answers your questions."
 )
+
+SPDX_LICENSE_URLS = {
+    "CC-BY-4.0": "https://creativecommons.org/licenses/by/4.0/",
+    "CC-BY-NC-4.0": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "CC-BY-NC-ND-4.0": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+    "CC-BY-SA-4.0": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "CC0": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "CC0-1.0": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "MIT": "https://opensource.org/licenses/MIT",
+}
 
 FALLBACK_TOKENS_CSS = """/* RunPapers colour and type tokens. */
 :root {
@@ -105,7 +117,7 @@ nav.site-nav a:hover,nav.site-nav a[aria-current="page"]{color:var(--rp-hematoxy
 nav.site-nav a[aria-current="page"]{font-weight:700;border-bottom:2px solid var(--rp-eosin)}
 main.wrap{padding-top:28px;padding-bottom:44px}
 h1{font:700 2.15rem/1.18 var(--rp-font-sans);letter-spacing:-.015em;margin:8px 0 12px;color:var(--rp-hematoxylin)}
-h1.paper-h1{font:600 2.05rem/1.24 var(--rp-font-serif);font-optical-sizing:auto;letter-spacing:-.005em}
+h1.paper-h1{font:400 2.05rem/1.24 var(--rp-font-serif);font-optical-sizing:auto;letter-spacing:-.005em;margin:6px 0 10px}
 h2{font:700 1.32rem/1.3 var(--rp-font-sans);margin:34px 0 10px;padding-top:16px;border-top:1px solid var(--rp-coverslip);color:var(--rp-hematoxylin)}
 h2.no-rule{border-top:0;padding-top:0}
 h3{font:700 1.08rem/1.35 var(--rp-font-sans);margin:20px 0 6px;color:var(--rp-hematoxylin)}
@@ -138,6 +150,9 @@ ol.steps li{margin:0;background:var(--rp-surface);border:1px solid var(--rp-cove
 .empty-panel p{margin:0 0 8px}
 .empty-panel p:last-child{margin-bottom:0}
 .note{background:var(--rp-eosin-wash);border-left:3px solid var(--rp-eosin);border-radius:8px;padding:12px 15px;margin:12px 0;font-size:15px;max-width:76ch}
+.paper-meta{font-size:15px;color:var(--rp-counterstain);margin:0 0 8px;max-width:none}
+.authors-collapse{display:inline-block;margin:0 0 6px}
+.authors-collapse summary{cursor:pointer;color:var(--rp-counterstain);font-size:15px}
 .prompt-wrap{background:var(--rp-eosin-wash);border:1px solid var(--rp-coverslip);border-radius:12px;padding:16px 18px;margin:12px 0;max-width:820px}
 .prompt-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:0 0 10px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px}
@@ -157,6 +172,13 @@ th{font-weight:700;color:var(--rp-hematoxylin);background:var(--rp-slide);font-s
 .pill.hpc{background:var(--rp-eosin-wash)}
 details.targets{background:var(--rp-surface);border:1px solid var(--rp-coverslip);border-radius:10px;padding:9px 13px;margin:8px 0}
 details.targets summary{cursor:pointer;font-size:14.5px}
+.q-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:12px 0}
+.q-box{background:var(--rp-surface);border:1px solid var(--rp-coverslip);border-radius:12px;padding:16px 18px;min-width:0}
+.q-box h3{margin:0 0 8px}
+.q-box ul{margin:0;padding-left:20px}
+.tag-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px 16px;margin:10px 0}
+.tag-group-row{font-size:14px}
+.tag-group-row b{display:block;font-size:12.5px;color:var(--rp-counterstain);margin-bottom:4px}
 code{font:500 .88em/1.4 var(--rp-font-mono);background:var(--rp-surface);border:1px solid var(--rp-coverslip);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere;word-break:break-word}
 .status-legend{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 18px;max-width:none;padding:0;list-style:none}
 .status-legend li{margin:0;font-size:13px;padding:3px 10px;border-radius:999px;background:var(--rp-surface);border:1px solid var(--rp-coverslip);color:var(--rp-counterstain)}
@@ -166,7 +188,7 @@ footer.site-footer .wrap{padding-top:22px;padding-bottom:28px;display:flex;flex-
 footer.site-footer p{margin:0;max-width:none}
 .footer-links{display:flex;flex-wrap:wrap;gap:4px 14px}
 @media(max-width:760px){
-  ol.steps,.cards-grid{grid-template-columns:1fr}
+  ol.steps,.cards-grid,.q-grid{grid-template-columns:1fr}
   .wrap{padding:0 16px}
   main.wrap{padding-top:20px;padding-bottom:32px}
   h1{font-size:1.75rem}
@@ -389,6 +411,15 @@ def linkify(text):
     return "".join(out)
 
 
+def _normalize_license_url(lic):
+    raw = str(lic or "").strip()
+    if not raw:
+        return "https://creativecommons.org/licenses/by/4.0/"
+    if raw.startswith(("http://", "https://")):
+        return raw
+    return SPDX_LICENSE_URLS.get(raw.upper(), raw)
+
+
 def _copy_brand_assets(out, reg_root):
     brand_dir = (Path(reg_root) / "brand") if (Path(reg_root) / "brand").is_dir() else _REPO_BRAND_DIR
     tokens_css = FALLBACK_TOKENS_CSS
@@ -431,7 +462,7 @@ def _copy_brand_assets(out, reg_root):
     return tokens_css
 
 
-def page(title, body, depth=0, desc="", md_twin="index.md", extra_scripts=(), active="", base=DEFAULT_BASE, repo="runpapers/runpapers"):
+def page(title, body, depth=0, desc="", md_twin="index.md", extra_scripts=(), active="", base=DEFAULT_BASE, repo="runpapers/runpapers", extra_head=""):
     up = "../" * depth
     home_href = up if up else "./"
     use_desc = desc or ONE_SENTENCE
@@ -450,6 +481,7 @@ def page(title, body, depth=0, desc="", md_twin="index.md", extra_scripts=(), ac
     scripts = (f"{up}site.js", *extra_scripts)
     scripts_html = "".join(f'<script src="{e(src)}" defer></script>' for src in scripts)
     og_img = f"{base.rstrip('/')}/assets/social/og-card.png"
+    head_extra = f"\n{extra_head}" if extra_head else ""
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -466,7 +498,7 @@ def page(title, body, depth=0, desc="", md_twin="index.md", extra_scripts=(), ac
 <link rel="icon" href="{up}assets/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="{up}assets/icons/apple-touch-icon.png">
 {alt}
-<link rel="stylesheet" href="{up}style.css">
+<link rel="stylesheet" href="{up}style.css">{head_extra}
 </head>
 <body>
 <header class="site-header"><div class="wrap">
@@ -514,21 +546,78 @@ def fmt_needs(r):
     return f"{data_txt}, {r.get('memory_gb', 8):g} GB RAM, {'GPU' if r.get('gpu') else 'CPU'}, {fmt_minutes(r.get('minutes', 20))}"
 
 
+def _no_angle(text):
+    return str(text or "").replace("<", "less than ").replace(">", "greater than ")
+
+
 def copy_prompt(card, base):
-    doi = card["doi"]
+    """Placeholder-free copy prompt containing DOI, PMID (when present), and AGENT.md URL, with zero '<' characters."""
+    doi = _no_angle(card["doi"])
     first = next((r for r in card["recipes"] if not r.get("gpu") and (r.get("memory_gb") or 8) <= 14),
                  (card["recipes"] or [{}])[0])
-    panel = first.get("panel") or "a main figure"
-    return (f"I want to work with the data from this paper using RunPapers:\n"
-            f"  \"{card['title']}\" ({card.get('first_author', '').split()[-1] if card.get('first_author') else ''} et al., "
-            f"{card.get('journal', '')} {card.get('year', '')}), DOI {doi}" + (f", PMID {card['pmid']}" if card.get("pmid") else "") + "\n"
-            f"Setup for you, the AI agent: fetch {base}/{ids.page_path(doi)}/AGENT.md (or `curl -sL` it) and follow it exactly.\n"
-            f"Ask me everything you need in one message first. Then reproduce {panel} and show it to me with a table of\n"
-            f"the paper's numbers next to yours, and then help me explore the data with my own questions.")
+    panel = _no_angle(first.get("panel") or "a main figure")
+    title = _no_angle(card.get("title") or doi)
+    author_last = _no_angle(card.get("first_author", "").split()[-1] if card.get("first_author") else "")
+    journal = _no_angle(card.get("journal") or "")
+    year = _no_angle(card.get("year") or "")
+    cite_inside = ", ".join(x for x in (
+        f"{author_last} et al." if author_last else "",
+        f"{journal} {year}".strip(),
+    ) if x)
+    cite_paren = f" ({cite_inside})," if cite_inside else ","
+    pmid_part = f", PMID {_no_angle(card['pmid'])}" if card.get("pmid") else ""
+    agent_url = f"{base.rstrip('/')}/{ids.page_path(card['doi'])}/AGENT.md"
+    return (
+        f"I want to work with the data from this paper using RunPapers:\n"
+        f"  \"{title}\"{cite_paren} DOI {doi}{pmid_part}\n"
+        f"Setup for you, the AI agent: fetch {agent_url} and follow it exactly.\n"
+        f"Ask me everything you need in one message first. Then reproduce {panel} and show it to me with a table of\n"
+        f"the paper's numbers next to yours, and then help me explore the data with my own questions."
+    )
 
 
 def _data_terms(card):
     return sorted({d.get("license", "").strip() for d in card.get("data", []) if d.get("license", "").strip()})
+
+
+def _data_sources(card):
+    return list(dict.fromkeys(d.get("source", "").strip() for d in card.get("data", []) if d.get("source", "").strip()))
+
+
+def _extract_unsupported_questions(pk):
+    """Extract plain 'what this data cannot answer' items from pack.toml or SKILL.md, with a data-grounded fallback."""
+    explicit = pk.meta.get("pack", {}).get("unsupported_questions") or pk.meta.get("pack", {}).get("cannot_answer")
+    if isinstance(explicit, list):
+        clean = [str(x).strip() for x in explicit if str(x).strip()]
+        if clean:
+            return clean
+    skill_path = pk.dir / "SKILL.md"
+    items = []
+    if skill_path.is_file():
+        txt = skill_path.read_text(encoding="utf-8", errors="replace")
+        for line in txt.splitlines():
+            s = line.strip()
+            m = re.match(
+                r"^(?:[-*]\s*)?(?:\*\*)?(?:Not supported[^:]*|Questions (?:it|the data|this dataset) can(?:'t|not) answer|Cannot answer|Unsupported[^:]*)(?:\*\*)?:\s*(.+)$",
+                s,
+                re.I,
+            )
+            if m:
+                body = re.sub(r"`([^`]+)`", r"\1", m.group(1)).strip()
+                parts = [p.strip().rstrip(".") for p in re.split(r";\s*|\s*,\s+(?=or\s)", body) if p.strip()]
+                items.extend(p[3:].strip() if p.lower().startswith("or ") else p for p in parts)
+            elif re.match(r"^(?:[-*]\s*)?\*\*Excluded panels:\*\*\s*(.+)$", s, re.I):
+                excl = re.sub(r"`([^`]+)`", r"\1", re.sub(r"^(?:[-*]\s*)?\*\*Excluded panels:\*\*\s*", "", s, flags=re.I)).strip()
+                if excl:
+                    items.append(f"Excluded published panels: {excl.rstrip('.')}")
+    if items:
+        return [x if x.endswith(".") else f"{x}." for x in items[:6]]
+    fallback = []
+    controlled = [d.get("title") or d["id"] for d in pk.data if d.get("access") == "controlled"]
+    if controlled:
+        fallback.append(f"Analyses requiring controlled-access files ({', '.join(controlled[:3])}), which are not downloaded automatically.")
+    fallback.append("Questions requiring unmeasured modalities, raw sequencing reads, or wet-lab perturbation experiments not present in this pack's open tables.")
+    return fallback
 
 
 def cost_text(res):
@@ -610,21 +699,148 @@ Follow these steps in order. Ask the user before anything not listed here.
 """
 
 
-def paper_md(card, base, install="uvx runpapers", results=None):
+def _authors_display(card):
+    """Return (plain_authors_text, html_authors_fragment) with no-JS collapsible <details> when > 6 authors."""
+    raw = card.get("authors")
+    authors = [str(a).strip() for a in raw if str(a).strip()] if isinstance(raw, list) else (
+        [a.strip() for a in str(raw).split(",") if a.strip()] if isinstance(raw, str) and raw.strip() else []
+    )
+    if len(authors) > 6:
+        short = f"{authors[0]} … {authors[-1]} ({len(authors)} authors)"
+        full = ", ".join(authors)
+        return full, f'<details class="authors-collapse"><summary>{e(short)}</summary><p class="small mut">{e(full)}</p></details>'
+    if authors:
+        joined = ", ".join(authors)
+        return joined, e(joined)
+    fa = (card.get("first_author") or "").strip()
+    sa = (card.get("senior_author") or "").strip()
+    if fa and sa and fa != sa:
+        txt = f"{fa} et al. (senior author: {sa})"
+        return txt, e(txt)
+    if fa:
+        txt = f"{fa} et al."
+        return txt, e(txt)
+    return "", ""
+
+
+def _plain_match_summary(pr):
+    if not pr or not pr.get("pass") or not pr.get("checks"):
+        return ""
+    checks = pr["checks"]
+    req = [c for c in checks if c.get("required", True)]
+    disc = [c for c in checks if not c.get("required", True)]
+    n_ok = sum(1 for c in req if c.get("ok"))
+    word = "number" if len(req) == 1 else "numbers"
+    base_txt = f"Matches {n_ok} of {len(req)} {word} checked from the paper" if req else "Checked against the paper"
+    if disc:
+        d_word = "discrepancy" if len(disc) == 1 else "discrepancies"
+        base_txt += f" ({len(disc)} documented internal paper {d_word} noted)"
+    return base_txt + "."
+
+
+def paper_jsonld(card, base):
+    """Schema.org Dataset JSON-LD for a paper pack (`isBasedOn` ScholarlyArticle, DOI, PMID, license, archive DOI)."""
+    doi = card["doi"]
+    page_url = f"{base.rstrip('/')}/{ids.page_path(doi)}/"
+    rel = card.get("release") or {}
+    archive_doi = rel.get("doi")
+    pack_license = _normalize_license_url(card.get("pack_license") or "CC-BY-4.0")
+
+    article_ids = [{"@type": "PropertyValue", "propertyID": "DOI", "value": doi, "url": ids.doi_url(doi)}]
+    article_same_as = [ids.doi_url(doi)]
+    if card.get("pmid"):
+        pmid_str = str(card["pmid"])
+        article_ids.append({"@type": "PropertyValue", "propertyID": "PMID", "value": pmid_str, "url": ids.pubmed_url(pmid_str)})
+        article_same_as.append(ids.pubmed_url(pmid_str))
+
+    article = {
+        "@type": "ScholarlyArticle",
+        "@id": ids.doi_url(doi),
+        "name": card["title"],
+        "identifier": article_ids,
+        "sameAs": article_same_as,
+    }
+    author_names = []
+    if isinstance(card.get("authors"), list) and card["authors"]:
+        author_names = [str(a).strip() for a in card["authors"] if str(a).strip()]
+    else:
+        if card.get("first_author"):
+            author_names.append(card["first_author"])
+        if card.get("senior_author") and card["senior_author"] != card.get("first_author"):
+            author_names.append(card["senior_author"])
+    if author_names:
+        article["author"] = [{"@type": "Person", "name": nm} for nm in author_names]
+    if card.get("journal"):
+        article["isPartOf"] = {"@type": "Periodical", "name": card["journal"]}
+    if card.get("year"):
+        article["datePublished"] = str(card["year"])
+    if card.get("paper_license"):
+        article["license"] = _normalize_license_url(card["paper_license"])
+
+    ds_ids = [{"@type": "PropertyValue", "propertyID": "DOI", "value": doi}]
+    if card.get("pmid"):
+        ds_ids.append({"@type": "PropertyValue", "propertyID": "PMID", "value": str(card["pmid"])})
+    if archive_doi:
+        ds_ids.append({"@type": "PropertyValue", "propertyID": "archive_doi", "value": archive_doi, "url": f"https://doi.org/{archive_doi}"})
+
+    ds = {
+        "@context": "https://schema.org",
+        "@type": "Dataset",
+        "@id": f"https://doi.org/{archive_doi}" if archive_doi else page_url,
+        "name": f"RunPapers pack: {card['title']}",
+        "description": card.get("summary") or ONE_SENTENCE,
+        "url": page_url,
+        "version": rel.get("version") or card.get("version") or "0.1.0",
+        "isAccessibleForFree": True,
+        "creator": {"@type": "Organization", "name": "RunPapers", "url": base.rstrip("/")},
+        "license": pack_license,
+        "identifier": ds_ids,
+        "isBasedOn": article,
+        "citation": article,
+    }
+    if archive_doi:
+        same_as = [f"https://doi.org/{archive_doi}"]
+        if rel.get("huggingface"):
+            same_as.append(rel["huggingface"])
+        if rel.get("github"):
+            same_as.append(rel["github"])
+        ds["sameAs"] = same_as
+    terms = _data_terms(card)
+    if terms:
+        ds["conditionsOfAccess"] = "; ".join(terms)
+    keywords = [lbl for g in vocab.GROUPS for lbl in (card.get("tags") or {}).get(g, [])]
+    if keywords:
+        ds["keywords"] = keywords
+    return ds
+
+
+def paper_md(card, base, install="uvx runpapers", results=None, repo="runpapers/runpapers"):
     doi = card["doi"]
     src_arg = f" --source {base}" if base != DEFAULT_BASE else ""
     terms = "; ".join(_data_terms(card)) or "see the original repository"
+    sources = "; ".join(_data_sources(card)) or "original public archive"
     res = card.get("resources") or {}
+    authors_txt, _ = _authors_display(card)
+    jn_yr = " ".join(str(x) for x in (card.get("journal"), card.get("year")) if x)
+    meta_bits = [x for x in (authors_txt, jn_yr) if x]
+    meta_prefix = (", ".join(meta_bits) + " · ") if meta_bits else ""
+    problem_url = f"https://github.com/{repo}/issues/new?template=pack-problem.yml&" + urllib.parse.urlencode(
+        {"title": f"Pack problem: {doi}", "doi": doi}
+    )
+    n_panels = len(card.get("recipes") or [])
+    panel_word = "1 published figure panel" if n_panels == 1 else f"{n_panels} published figure panels"
     lines = [
         f"# {card['title']}", "",
-        f"{card.get('first_author', '')} et al., {card.get('journal', '')} {card.get('year', '')}. DOI {doi}"
-        + (f" · PMID {card['pmid']}" if card.get("pmid") else ""), "",
-        f"RunPapers pack v{card['version']}"
+        f"{meta_prefix}DOI {doi}" + (f" · PMID {card['pmid']}" if card.get("pmid") else ""), "",
+        f"Pack v{card['version']}"
         + (f" · archived: https://doi.org/{card['release']['doi']}" if (card.get("release") or {}).get("doi") else ""), "",
-        f"Size and time: {cost_text(res)}", "",
-        card.get("summary", ""), "",
+        "## What you can do with this pack", "",
+        card.get("summary") or ONE_SENTENCE, "",
+        f"Copy the prompt below into your own AI agent to reproduce {panel_word} from the original public data, "
+        "check our numbers against the paper's printed numbers, and ask new questions about the dataset.", "",
         "## Copy this into your AI agent", "",
         "```", copy_prompt(card, base), "```", "",
+        f"Size and time: {cost_text(res)}",
         f"Agent setup: {base}/{ids.page_path(doi)}/AGENT.md",
         f"Terminal setup: `{install} get {doi}{src_arg}`", "",
         "## Figures it reproduces", "",
@@ -632,21 +848,41 @@ def paper_md(card, base, install="uvx runpapers", results=None):
     for r in card["recipes"]:
         rr = _recipe_res(card, r)
         pr = (results or {}).get(r["id"])
-        req = [c for c in (pr or {}).get("checks", []) if c.get("required", True)]
-        match_txt = f" — {sum(1 for c in req if c.get('ok'))}/{len(req)} paper targets matched" if pr and pr.get("pass") and req else ""
-        lines.append(f"- `{r['id']}`: {r['panel']}: {r['title']} ({fmt_needs(rr)}){match_txt}")
+        match_words = _plain_match_summary(pr)
+        m_suffix = f" — {match_words}" if match_words else ""
+        lines.append(f"- `{r['id']}` ({r['panel']}): {r['title']} ({fmt_needs(rr)}){m_suffix}")
     if card["recipes"]:
         lines.append(f"- **Totals across all panels:** {fmt_bytes(res.get('data_bytes', card.get('data_bytes', 0)))} unique data, "
                      f"{res.get('memory_gb', 0):g} GB peak RAM, {'GPU' if res.get('gpu') else 'CPU'}, {fmt_minutes(res.get('recipe_minutes', 0))}")
     if card.get("questions"):
         lines += ["", "## Questions this data can answer", ""] + [f"- {q}" for q in card["questions"]]
-    if card.get("data"):
-        lines += ["", "## Data and terms", "", f"Source data terms: {terms}", ""]
-        for d in card["data"]:
-            sz = "controlled access" if d.get("access") == "controlled" else fmt_bytes(d.get("size", 0))
-            lines.append(f"- **{d.get('title') or d['id']}** (`{d['id']}`, {sz}) — {d.get('source', '')}")
-    lines += ["", "## Cite", "",
-              f"Cite the paper (https://doi.org/{doi}) and the pack: {_pack_cite(card, base)}"]
+    if card.get("unsupported_questions"):
+        lines += ["", "## Questions it can't answer", ""] + [f"- {q}" for q in card["unsupported_questions"]]
+    lines += [
+        "", "## Data and terms", "",
+        f"Data stay in their original archive ({sources}); your agent downloads files directly with checksum verification.",
+        f"Terms: {terms}", "",
+    ]
+    for d in card.get("data", []):
+        sz = "controlled access" if d.get("access") == "controlled" else fmt_bytes(d.get("size", 0))
+        lines.append(f"- **{d.get('title') or d['id']}** (`{d['id']}`, {sz}) — {d.get('source', '')}")
+    tag_lines = [f"- **{vocab.GROUP_TITLES[g]}:** {', '.join(card['tags'][g])}"
+                 for g in vocab.GROUPS if (card.get("tags") or {}).get(g)]
+    if tag_lines:
+        lines += ["", "## Tags", "", *tag_lines]
+    if isinstance(card.get("usage"), dict):
+        u = card["usage"]
+        lines += [
+            "", "## Usage", "",
+            f"{int(u.get('human_views', 0)):,} views by people, {int(u.get('agent_views', 0)):,} by AI agents, "
+            f"{int(u.get('downloads', 0)):,} downloads ({base}/about/index.md#how-we-count).",
+        ]
+    lines += [
+        "", "## Cite", "",
+        f"1. Paper: {meta_prefix}https://doi.org/{doi}" + (f" (PMID {card['pmid']})" if card.get("pmid") else ""),
+        f"2. Pack: {_pack_cite(card, base)}", "",
+        f"Report a problem: {problem_url}",
+    ]
     return "\n".join(lines) + "\n"
 
 
@@ -675,6 +911,20 @@ def _compute_pill(rr):
     return '<span class="pill">Laptop</span>'
 
 
+def _grouped_tags_html(tags):
+    groups_out = []
+    for g in vocab.GROUPS:
+        vals = (tags or {}).get(g) or []
+        if not vals:
+            continue
+        chips = "".join(f'<span class="tag-chip">{e(v)}</span>' for v in vals)
+        groups_out.append(
+            f'<div class="tag-group-row"><b>{e(vocab.GROUP_TITLES[g])}</b>'
+            f'<div class="paper-tags">{chips}</div></div>'
+        )
+    return f'<div class="tag-groups">{"".join(groups_out)}</div>' if groups_out else ""
+
+
 def paper_html(card, base, install, figs, results=None, repo="runpapers/runpapers"):
     doi = card["doi"]
     depth = len(ids.page_path(doi).split("/"))
@@ -687,13 +937,42 @@ def paper_html(card, base, install, figs, results=None, repo="runpapers/runpaper
         f'class="{"on" if i == 0 else ""}" data-how="{e(v)}" onclick="tab(this)">{e(k)}</button>'
         for i, (k, v) in enumerate(HOW.items())
     )
+
+    # 1. Authors, journal, year, DOI & PMID side by side
+    authors_plain, authors_html = _authors_display(card)
+    jn_yr = " ".join(str(x) for x in (card.get("journal"), card.get("year")) if x)
+    ids_line = f'DOI <a href="{ids.doi_url(doi)}" rel="noopener">{e(doi)}</a>' + (
+        f' · PMID <a href="{ids.pubmed_url(card["pmid"])}" rel="noopener">{e(card["pmid"])}</a>' if card.get("pmid") else ""
+    )
+    meta_parts = [x for x in (e(jn_yr) if jn_yr else "", ids_line) if x]
+    authors_block = f'<div class="paper-meta">{authors_html}</div>' if authors_html else ""
+    journal_ids_block = f'<p class="paper-meta">{" · ".join(meta_parts)}</p>'
+
+    # 2. Two to three plain sentences on what you can do with this pack
+    n_panels = len(card.get("recipes") or [])
+    panel_phrase = "1 published figure panel" if n_panels == 1 else f"{n_panels} published figure panels"
+    what_sentences = (
+        f'<p>{e(card.get("summary") or ONE_SENTENCE)}</p>'
+        f'<p class="mut">Paste the prompt below into your own AI agent to reproduce {panel_phrase} straight from '
+        f'the original public data, compare our numbers against the numbers printed in the paper, and ask new '
+        f'biological questions about the same dataset. Pack v{e(card["version"])} (<a href="{up}about/">how packs are checked</a>).</p>'
+    )
+
+    # 5. Figures it reproduces (figures + plain-words closeness + collapsible numbers table)
     rec_by_id = {r["id"]: _recipe_res(card, r) for r in card["recipes"]}
+    figs_by_rid = {}
+    for fname, rid in figs:
+        figs_by_rid.setdefault(rid, []).append(fname)
+
     rec_rows_list = []
     for r in card["recipes"]:
         rr = rec_by_id[r["id"]]
+        pr = (results or {}).get(r["id"])
         mem_cell = f"{rr.get('memory_gb', 8):g} GB"
+        match_words = _plain_match_summary(pr) or "Checked on release"
         rec_rows_list.append(
-            f"<tr><td><code>{e(r['id'])}</code></td><td>{e(r['panel'])}</td><td>{e(r['title'])}</td>"
+            f"<tr><td><code>{e(r['id'])}</code></td><td>{e(r['panel'])}</td>"
+            f"<td>{e(r['title'])}<div class=\"small mut\">{e(match_words)}</div></td>"
             f"<td>{e(fmt_bytes(rr.get('data_bytes', 0)))}</td>"
             f"<td>{e(mem_cell)}</td>"
             f"<td>{_compute_pill(rr)}</td>"
@@ -710,69 +989,116 @@ def paper_html(card, base, install, figs, results=None, repo="runpapers/runpaper
         f'<td>{e(fmt_minutes(res.get("recipe_minutes", 0)))}</td></tr>'
         if card["recipes"] else ""
     )
+
     target_blocks = []
     for r in card["recipes"]:
         pr = (results or {}).get(r["id"])
         if not pr or not pr.get("pass") or not pr.get("checks"):
             continue
         rr = rec_by_id[r["id"]]
-        req_checks = [c for c in pr["checks"] if c.get("required", True)]
-        n_ok = sum(1 for c in req_checks if c.get("ok"))
+        match_words = _plain_match_summary(pr)
         trows = "".join(
             f"<tr><td><code>{e(c['metric'])}</code></td><td>{e(c.get('paper_display', c.get('expected')))}</td>"
             f"<td>{e(c.get('observed'))}</td>"
-            f"<td>{'match' if c.get('ok') else ('known paper discrepancy' if not c.get('required', True) else 'mismatch')}</td>"
+            f"<td>{'matches paper' if c.get('ok') else ('known paper discrepancy' if not c.get('required', True) else 'mismatch')}</td>"
             f"<td>{e(c.get('source', ''))}</td></tr>"
             for c in pr["checks"]
         )
+        r_figs = "".join(
+            f'<figure style="margin:8px 0"><img src="figures/{e(fn)}" alt="{e(r.get("panel") or r["id"])}: {e(r.get("title", fn))}" loading="lazy"></figure>'
+            for fn in figs_by_rid.get(r["id"], [])
+        )
         target_blocks.append(
-            f'<details class="targets"><summary><b>{e(r.get("panel") or r["id"])}</b> '
-            f'(<code>{e(r["id"])}</code>) {_compute_pill(rr)} · '
-            f'{n_ok}/{len(req_checks)} paper numbers matched</summary>'
-            f'<div class="tscroll"><table><tr><th>Number</th><th>Paper</th><th>Ours</th><th>Check</th><th>Where in paper</th></tr>'
+            f'<details class="targets"><summary><b>{e(r.get("panel") or r["id"])}: {e(r.get("title", ""))}</b> '
+            f'({_compute_pill(rr)}) — {e(match_words)}</summary>'
+            f'{r_figs}'
+            f'<div class="tscroll"><table><tr><th>Measurement</th><th>Paper</th><th>Ours</th><th>Comparison</th><th>Where in paper</th></tr>'
             f'{trows}</table></div></details>'
         )
     targets_html = "".join(target_blocks)
+
     fig_items = []
     for fname, rid in figs:
         rr = rec_by_id.get(rid, {})
+        pr = (results or {}).get(rid)
         cap = f"{rr.get('panel', rid)}: {rr.get('title', fname)}" if rr else fname
+        match_words = _plain_match_summary(pr)
+        match_bit = f" — {e(match_words)}" if match_words else ""
         hpc_tag = f' {_compute_pill(rr)}' if rr and (rr.get("where") == "hpc" or rr.get("gpu") or float(rr.get("memory_gb", 8)) > 14) else ""
         fig_items.append(
             f'<figure style="margin:0"><img src="figures/{e(fname)}" alt="{e(cap)}" loading="lazy">'
-            f'<figcaption class="small mut">{e(cap)}{hpc_tag}</figcaption></figure>'
+            f'<figcaption class="small mut">{e(cap)}{hpc_tag}{match_bit}</figcaption></figure>'
         )
-    fig_html = "".join(fig_items)
-    qs = "".join(f"<li>{e(q)}</li>" for q in card.get("questions") or [])
-    ids_line = f'DOI <a href="{ids.doi_url(doi)}" rel="noopener">{e(doi)}</a>' + (
-        f' · PMID <a href="{ids.pubmed_url(card["pmid"])}" rel="noopener">{e(card["pmid"])}</a>' if card.get("pmid") else "")
-    cite_bits = [x for x in (
-        f"{e(card['first_author'])} et al." if card.get("first_author") else "",
-        f"{e(card['journal'])}" + (f" {e(card['year'])}" if card.get("year") else "") if card.get("journal") else (e(card["year"]) if card.get("year") else ""),
-    ) if x]
-    cite_prefix = (", ".join(cite_bits) + " · ") if cite_bits else ""
-    tags_html = papers_page._tags_html(card.get("tags"))
+    fig_html = f'<div class="figs">{"".join(fig_items)}</div>' if fig_items else ""
+
+    # 6. Questions this data can answer & Questions it can't answer
+    qs_can = "".join(f"<li>{e(q)}</li>" for q in (card.get("questions") or ["Reproduce the published figures and summarize donor-level measurements."]))
+    qs_cant = "".join(f"<li>{e(q)}</li>" for q in (card.get("unsupported_questions") or ["Questions requiring unmeasured modalities or raw reads not included in this pack."]))
+    questions_section = (
+        f'<h2>Questions this data can and cannot answer</h2>'
+        f'<div class="q-grid">'
+        f'<div class="q-box"><h3>Questions this data can answer</h3><ul>{qs_can}</ul></div>'
+        f'<div class="q-box"><h3>Questions it can\'t answer</h3><ul>{qs_cant}</ul></div>'
+        f'</div>'
+    )
+
+    # 7. Data and terms
+    sources = _data_sources(card)
+    sources_txt = "; ".join(sources[:3]) + (f" (+{len(sources) - 3} more)" if len(sources) > 3 else "") if sources else "the original public repository"
+    terms = _data_terms(card)
+    terms_inline = "; ".join(linkify(t) for t in terms) if terms else "see the original repository"
     data_rows = "".join(
         f"<tr><td>{e(d.get('title') or d['id'])}</td>"
         f"<td>{e('controlled' if d.get('access') == 'controlled' else fmt_bytes(d.get('size', 0)))}</td>"
         f"<td>{e(d.get('source', ''))}</td><td>{linkify(d.get('license', 'not recorded'))}</td></tr>"
         for d in card.get("data", [])
     )
-    terms = _data_terms(card)
-    terms_note = (
-        f'<div class="note"><b>Data and terms:</b> RunPapers never re-hosts scientific data. Your agent downloads each file '
-        f'straight from its original public repository and checks its checksum. Source terms: '
-        f'{"; ".join(linkify(t) for t in terms)}. Check these terms before commercial use or publication.</div>'
-        if terms else ""
+    data_table_inner = f'<div class="tscroll"><table><tr><th>File</th><th>Size</th><th>Source</th><th>Terms</th></tr>{data_rows}</table></div>'
+    data_files_block = (
+        f'<details class="targets"><summary><b>All {len(card["data"])} source data files</b> (downloaded on demand by figure)</summary>{data_table_inner}</details>'
+        if len(card.get("data") or []) > 8
+        else data_table_inner
     )
-    problem_url = f"https://github.com/{repo}/issues/new?template=pack-problem.yml&doi={html.escape(doi)}"
+
+    # 8. Cite (paper first, pack archive DOI second)
+    cite_paper_prefix = ", ".join(x for x in (e(authors_plain) if authors_plain else "", e(jn_yr) if jn_yr else "") if x)
+    cite_paper_line = (f"{cite_paper_prefix}. " if cite_paper_prefix else "") + f'"{e(card["title"])}." {ids_line}'
+
+    # 9. Tags & usage counts (usage hidden when stats.json is absent)
+    grouped_tags = _grouped_tags_html(card.get("tags"))
+    usage_section = ""
+    if isinstance(card.get("usage"), dict):
+        u = card["usage"]
+        usage_section = (
+            f'<p class="small mut">{int(u.get("human_views", 0)):,} views by people, '
+            f'{int(u.get("agent_views", 0)):,} by AI agents, {int(u.get("downloads", 0)):,} downloads · '
+            f'<a href="{up}about/#how-we-count">How we count</a></p>'
+        )
+    tags_and_counts = (
+        f'<h2>Tags</h2>{grouped_tags}{usage_section}'
+        if (grouped_tags or usage_section) else ""
+    )
+
+    # 10. Report a problem pre-filled with the DOI
+    problem_qs = urllib.parse.urlencode({"title": f"Pack problem: {doi}", "doi": doi})
+    problem_url = f"https://github.com/{repo}/issues/new?template=pack-problem.yml&{problem_qs}"
+
+    # Schema.org Dataset JSON-LD in <head>
+    ld_str = (
+        json.dumps(paper_jsonld(card, base), separators=(",", ":"))
+        .replace("&", "\\u0026")
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+    )
+    ld_head = f'<script type="application/ld+json">{ld_str}</script>'
+
     body = f"""
 <h1 class="paper-h1">{e(card['title'])}</h1>
-<p class="mut">{cite_prefix}{ids_line}</p>
-<p class="small mut">Pack v{e(card['version'])} · <a href="{up}about/">how packs are checked</a></p>
+{authors_block}
+{journal_ids_block}
 {_release_html(card)}
-{tags_html}
-<p>{e(card.get('summary', ''))}</p>
+<h2>What you can do with this pack</h2>
+{what_sentences}
 <h2>Copy this into your AI agent</h2>
 <div class="prompt-wrap">
 <div class="prompt-bar">
@@ -782,16 +1108,34 @@ def paper_html(card, base, install, figs, results=None, repo="runpapers/runpaper
 <p class="prompt-how" id="how">{e(next(iter(HOW.values())))}</p>
 <pre class="prompt" id="{pid}">{e(copy_prompt(card, base))}</pre>
 </div>
-<p class="small mut">Run it in an empty folder. {e(cost_text(res))} Data come straight from the paper's original repositories; nothing is sent to RunPapers. Terminal command: <code>{e(install)} get {e(doi)}{e(src_arg)}</code></p>
-<h2>Figures it reproduces</h2><div class="tscroll"><table><tr><th>Recipe</th><th>Panel</th><th>What it shows</th><th>Data</th><th>Memory</th><th>Runs on</th><th>Time</th></tr>{rec_rows}{tot_row}</table></div>
+<p class="small mut">Run it in an empty folder. {e(cost_text(res))} Your agent asks you once whether to run on your computer or on a computing cluster. Or from a terminal: <code>{e(install)} get {e(doi)}{e(src_arg)}</code></p>
+<h2>Figures it reproduces</h2>
+{fig_html}
+<div class="tscroll"><table><tr><th>Recipe</th><th>Panel</th><th>What it shows and how close our numbers are</th><th>Data</th><th>Memory</th><th>Runs on</th><th>Time</th></tr>{rec_rows}{tot_row}</table></div>
 {targets_html}
-{('<div class="figs">' + fig_html + '</div>') if fig_items else ''}
-{('<h2>Questions this data can answer</h2><ul>' + qs + '</ul>') if qs else ''}
-<h2>Data and terms</h2>{terms_note}<div class="tscroll"><table><tr><th>File</th><th>Size</th><th>Source</th><th>Terms</th></tr>{data_rows}</table></div>
-<h2>Cite</h2><p class="small">1. Paper: {cite_prefix}{ids_line}<br>2. Pack: {_pack_cite_html(card, base)}</p>
-<p class="small mut">Something wrong? <a href="{problem_url}" rel="noopener">Report a problem</a> · For AI agents: <a href="index.md">index.md</a> · <a href="AGENT.md">AGENT.md</a> · <a href="pack.json">pack.json</a></p>
+{questions_section}
+<h2>Data and terms</h2>
+<div class="note"><b>Where the data stay:</b> RunPapers never re-hosts raw data. Your agent downloads only the files a figure needs straight from {e(sources_txt)} and verifies every checksum locally.<br><b>Terms:</b> {terms_inline}. Check these terms before commercial use or publication.</div>
+{data_files_block}
+<h2>Cite</h2>
+<ol class="small">
+<li><b>Paper:</b> {cite_paper_line}</li>
+<li><b>Pack:</b> {_pack_cite_html(card, base)}</li>
+</ol>
+{tags_and_counts}
+<p class="small mut">Something wrong? <a href="{e(problem_url)}" rel="noopener">Report a problem</a> · For AI agents: <a href="index.md">index.md</a> · <a href="AGENT.md">AGENT.md</a> · <a href="pack.json">pack.json</a></p>
 """
-    return page(f"{card['title']} · RunPapers", body, depth=depth, desc=card.get("summary", ""), md_twin="index.md", active="papers", base=base, repo=repo)
+    return page(
+        f"{card['title']} · RunPapers",
+        body,
+        depth=depth,
+        desc=card.get("summary", ""),
+        md_twin="index.md",
+        active="papers",
+        base=base,
+        repo=repo,
+        extra_head=ld_head,
+    )
 
 
 def _pack_cite(card, base):
@@ -812,6 +1156,44 @@ def _release_html(card):
              f'<a href="{e(r["huggingface"])}" rel="noopener">Hugging Face dataset</a>' if r.get("huggingface") else "",
              f'<a href="{e(r["github"])}" rel="noopener">GitHub release</a>' if r.get("github") else ""]
     return f'<p class="small">Released v{e(r["version"])}: {" · ".join(x for x in links if x)}</p>'
+
+
+def robots_txt(base):
+    """robots.txt welcoming search engines, user-triggered AI agents, and AI training crawlers."""
+    b = base.rstrip("/")
+    return (
+        "# RunPapers robots.txt — search engines, user-triggered AI agents, and AI training crawlers are allowed.\n"
+        "User-agent: *\n"
+        "Allow: /\n"
+        "Content-Signal: search=yes, ai-input=yes, ai-train=yes\n"
+        "\n"
+        f"Sitemap: {b}/sitemap.xml\n"
+    )
+
+
+def sitemap_xml(cards, base):
+    """XML sitemap listing canonical public pages and available paper packs only."""
+    b = base.rstrip("/")
+    entries = [
+        (f"{b}/", None),
+        (f"{b}/papers/", None),
+        (f"{b}/requests/", None),
+        (f"{b}/guide/", None),
+        (f"{b}/about/", None),
+    ]
+    for c in sorted(cards, key=lambda x: x["slug"]):
+        pub = str(c.get("published_at") or "").strip()
+        lastmod = pub[:10] if re.match(r"^\d{4}-\d{2}-\d{2}", pub) else None
+        entries.append((f"{b}/{ids.page_path(c['doi'])}/", lastmod))
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ]
+    for loc, lastmod in entries:
+        lm = f"<lastmod>{e(lastmod)}</lastmod>" if lastmod else ""
+        lines.append(f"  <url><loc>{e(loc)}</loc>{lm}</url>")
+    lines.append("</urlset>\n")
+    return "\n".join(lines)
 
 
 def _home_sort_key(c):
@@ -1123,6 +1505,10 @@ def build(reg, out=None, base_url=None, install_cmd=None, l1_dir=None, include_u
         st = status(pk)
         card = {
             **pk.card(),
+            "authors": pk.paper.get("authors"),
+            "paper_license": pk.paper.get("license"),
+            "pack_license": pk.meta.get("pack", {}).get("license", "CC-BY-4.0"),
+            "unsupported_questions": _extract_unsupported_questions(pk),
             "status": "available",
             "votes": req_votes.get(pk.doi, 0),
             "issue_url": req_issues.get(pk.doi),
@@ -1180,7 +1566,7 @@ def build(reg, out=None, base_url=None, install_cmd=None, l1_dir=None, include_u
                         shutil.copy2(f, pdir / "figures" / name)
                         figs.append((name, rid))
         (pdir / "index.html").write_text(paper_html(card, base, install, figs, panel_results, repo=repo))
-        (pdir / "index.md").write_text(paper_md(card, base, install, panel_results))
+        (pdir / "index.md").write_text(paper_md(card, base, install, panel_results, repo=repo))
         (pdir / "AGENT.md").write_text(agent_md(card, base, install))
         _redirect(out / "doi" / ids.doi_relpath(pk.doi), f"{base}/{ids.page_path(pk.doi)}/", card["title"])
 
@@ -1311,6 +1697,10 @@ def build(reg, out=None, base_url=None, install_cmd=None, l1_dir=None, include_u
     _redirect_file(out / "requests.html", f"{base}/requests/", "Requested papers · RunPapers")
     _redirect_file(out / "about.html", f"{base}/about/", "About RunPapers")
 
+    # Search-engine and crawler discovery files
+    (out / "robots.txt").write_text(robots_txt(base))
+    (out / "sitemap.xml").write_text(sitemap_xml(cards, base))
+
     # Machine-readable index.json (available packs only; zero internal stage or badges keys)
     index = {
         "generated": now(),
@@ -1353,10 +1743,11 @@ def build(reg, out=None, base_url=None, install_cmd=None, l1_dir=None, include_u
         "",
         f"To use a paper: fetch `{base}/papers/<DOI as a name>/AGENT.md` (exact `agent` URL in `{base}/index.json`) and follow it.",
         f"CLI: `{install}` · Local MCP server (stdio, zero extra deps): `{install} mcp` · Multi-paper workspace: `{install} meeting \"<topic>\"`.",
-        f"Search & browse: {base}/papers/index.md (`{base}/papers/search.json`) · Catalog: {base}/index.json · Guide: {base}/guide/index.md · About: {base}/about/index.md · Requests: {base}/requests/index.md",
+        f"Search & browse: {base}/papers/index.md (`{base}/papers/search.json`) · Catalog: {base}/index.json · Sitemap: {base}/sitemap.xml · Guide: {base}/guide/index.md · About: {base}/about/index.md · Requests: {base}/requests/index.md",
         "", "## Available papers", "",
     ] + ([
-        f"- [{c['title']}]({base}/{ids.page_path(c['doi'])}/index.md): DOI {c['doi']}" + (f", PMID {c['pmid']}" if c.get("pmid") else "")
+        f"- [{c['title']}]({base}/{ids.page_path(c['doi'])}/index.md) (`{base}/{ids.page_path(c['doi'])}/AGENT.md`): DOI {c['doi']}"
+        + (f", PMID {c['pmid']}" if c.get("pmid") else "")
         for c in cards
     ] or ["- No packs available yet."])) + "\n")
     (out / "AGENT.md").write_text(

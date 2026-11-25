@@ -36,7 +36,8 @@ def token(name):
 def targets(reg):
     """Which publishing targets are configured (without revealing any secret)."""
     pub = reg.config.get("publish", {})
-    remote = subprocess.run(["git", "-C", str(reg.root), "remote", "get-url", "origin"], capture_output=True, text=True)
+    remote = subprocess.run(["git", "-C", str(reg.root), "remote", "get-url", "origin"],
+                            capture_output=True, encoding="utf-8", errors="replace")
     gh = shutil.which("gh") is not None and subprocess.run(["gh", "auth", "status"], capture_output=True).returncode == 0
     return {
         "github": {"ready": remote.returncode == 0 and gh, "remote": remote.stdout.strip() or None, "gh_auth": gh,
@@ -71,14 +72,19 @@ def prepublish_scan(reg, extra_words=()):
                     r"|\b(hf_[A-Za-z0-9]{30,}|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})\b|-----BEGIN [A-Z ]*PRIVATE KEY-----")
     email_rx = re.compile(r"\b[A-Za-z0-9._%+-]+@(?!runpapers\.(?:org|com)\b|anthropic\.com\b|example\.org\b|users\.noreply\.github\.com\b)[A-Za-z0-9.-]+\.[a-z]{2,}\b")
     found = []
-    files = subprocess.run(["git", "-C", str(reg.root), "ls-files"], capture_output=True, text=True).stdout.split("\n")
+    files = subprocess.run(
+        ["git", "-C", str(reg.root), "ls-files"],
+        capture_output=True,
+        encoding="utf-8",
+        errors="replace",
+    ).stdout.split("\n")
     for f in filter(None, files):
         if f.startswith("refs/"):
             found.append(("error", f, "published figure images must never be tracked"))
             continue
         p = reg.root / f
         try:
-            text = p.read_text(errors="ignore")
+            text = p.read_text(encoding="utf-8", errors="replace")
         except (IsADirectoryError, FileNotFoundError):
             continue
         for m in rx.finditer(text):
@@ -89,8 +95,13 @@ def prepublish_scan(reg, extra_words=()):
                 if _is_private_email(m.group(0)):
                     found.append(("warn", f, f"e-mail address: {m.group(0)}"))
                     break
-    hist = subprocess.run(["git", "-C", str(reg.root), "log", "--exclude=refs/heads/pre-public-*", "--all", "-p",
-                           "--format=%an <%ae> %cn <%ce>"], capture_output=True, text=True).stdout
+    hist = subprocess.run(
+        ["git", "-C", str(reg.root), "log", "--exclude=refs/heads/pre-public-*", "--all", "-p",
+         "--format=%an <%ae> %cn <%ce>"],
+        capture_output=True,
+        encoding="utf-8",
+        errors="replace",
+    ).stdout
     # Commits are deposited from the PI's own GitHub account on purpose (2026-11-25): its public noreply address
     # (<id>+<login>@users.noreply.github.com) may carry the login, which is not a leak.
     hist = re.sub(r"\b\d+\+[A-Za-z0-9-]+@users\.noreply\.github\.com\b", "<github-noreply>", hist)
@@ -107,7 +118,8 @@ def fresh_history(reg, message="RunPapers: first public version"):
     """Replace main with a single commit of the current tree. The old history stays in a local branch
     (pre-public-<date>) that is never pushed."""
     root = str(reg.root)
-    if subprocess.run(["git", "-C", root, "status", "--porcelain"], capture_output=True, text=True).stdout.strip():
+    if subprocess.run(["git", "-C", root, "status", "--porcelain"],
+                      capture_output=True, encoding="utf-8", errors="replace").stdout.strip():
         raise SystemExit("commit or stash your changes first")
     backup = "pre-public-" + now()[:10]
     subprocess.run(["git", "-C", root, "branch", "-f", backup, "main"], check=True)

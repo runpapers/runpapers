@@ -1138,3 +1138,27 @@ class Release(Base):
                 os.chdir(old_cwd)
             self.assertTrue(backup.startswith("pre-public-"))
             self.assertEqual(release.prepublish_scan(self.reg), [])
+
+    def test_prepublish_scan_non_utf8_git_history(self):
+        from runpapers import release
+        git = lambda *args: subprocess.run(
+            ["git", "-C", str(self.root), "-c", "user.name=RunPapers", "-c", "user.email=noreply@runpapers.org", *args],
+            check=True, capture_output=True, encoding="utf-8", errors="replace",
+        )
+        subprocess.run(["git", "init", "-q", "-b", "main", str(self.root)], check=True)
+        # 1. Non-UTF-8 bytes in tracked files and git log -p without leaks must not crash and must return [].
+        (self.root / "latin1.txt").write_bytes(b"\xff\xfe\x80\x9f microgram symbol \xb5g\n")
+        git("add", "-A")
+        git("commit", "-q", "-m", "Add non-UTF-8 scientific text")
+        self.assertEqual(release.prepublish_scan(self.reg), [])
+
+        # 2. Non-UTF-8 bytes alongside a leaked home path committed and then deleted still report git history error without crashing.
+        leak_bytes = b"\xff\xfe\xfd prefix " + f"{os.path.expanduser('~')}/private-folder\n".encode("utf-8")
+        (self.root / "leaked.dat").write_bytes(leak_bytes)
+        git("add", "-A")
+        git("commit", "-q", "-m", "Commit non-UTF-8 file with private path")
+        (self.root / "leaked.dat").unlink()
+        git("add", "-A")
+        git("commit", "-q", "-m", "Delete leaked file")
+        findings = release.prepublish_scan(self.reg)
+        self.assertIn(("error", "git history"), {(s, w) for s, w, _ in findings})
