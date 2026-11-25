@@ -523,3 +523,112 @@ def github_setup(reg, repo):
         raise SystemExit(f"git push failed: {p.stderr[-400:]}")
     subprocess.run(["gh", "api", "-X", "POST", f"repos/{repo}/pages", "-f", "build_type=workflow"], capture_output=True)
     return {"repo": repo, "remote": url, "pages": f"https://{repo.split('/')[0]}.github.io/{repo.split('/')[1]}/"}
+
+
+# --------------------------------------------------------------------------- tool release (PyPI + MCP Registry sync)
+def check_tool_version_sync(root=None):
+    """Verify `pyproject.toml`, `src/runpapers/__init__.py`, and `server.json` carry the identical semver."""
+    import tomllib
+    repo_root = Path(root) if root is not None else Path(__file__).resolve().parents[2]
+    errors = []
+    versions = {}
+
+    pyproject_path = repo_root / "pyproject.toml"
+    if pyproject_path.is_file():
+        versions["pyproject.toml"] = str((tomllib.loads(pyproject_path.read_text()).get("project") or {}).get("version") or "")
+    else:
+        errors.append("missing pyproject.toml")
+
+    init_path = repo_root / "src" / "runpapers" / "__init__.py"
+    if init_path.is_file():
+        m = re.search(r'^__version__\s*=\s*"([^"]+)"', init_path.read_text(), re.MULTILINE)
+        versions["__init__.py"] = m.group(1) if m else ""
+    else:
+        versions["__init__.py"] = __version__
+
+    server_path = repo_root / "server.json"
+    if server_path.is_file():
+        srv = read_json(server_path) or {}
+        versions["server.json"] = str(srv.get("version") or "")
+        pkgs = srv.get("packages") or []
+        versions["server.json.packages[0]"] = str((pkgs[0] if pkgs else {}).get("version") or "")
+    else:
+        errors.append("missing server.json")
+
+    distinct = {v for v in versions.values() if v}
+    ver = next(iter(distinct), __version__)
+    if len(distinct) != 1 or any(not v for v in versions.values()):
+        errors.append(f"version mismatch: {versions}")
+    if ver and not re.fullmatch(r"\d+\.\d+\.\d+", ver):
+        errors.append(f"version {ver!r} is not X.Y.Z semver")
+    return {
+        "ok": not errors,
+        "version": ver,
+        "tag": f"v{ver}",
+        "versions": versions,
+        "errors": errors,
+    }
+
+
+def _pypi_version_is_live(package, version):
+    url = f"https://pypi.org/pypi/{package}/{version}/json"
+    req = urllib.request.Request(url, headers={"User-Agent": f"runpapers/{__version__}", "Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            if r.status != 200:
+                return False
+            data = json.loads(r.read())
+            return str((data.get("info") or {}).get("version") or "") == str(version)
+    except (OSError, ValueError):
+        return False
+
+
+def switch_install_cmd_to_pypi(reg, package="runpapers", pypi_check_fn=None, require_live=True):
+    """Switch `runpapers.toml` `[site] install_cmd` to `'uvx runpapers'` during the maintainer Publish flow once
+    `runpapers==<version>` resolves on PyPI (never called automatically before PyPI publication)."""
+    sync = check_tool_version_sync(reg.root)
+    if not sync["ok"]:
+        raise SystemExit("tool version check failed: " + "; ".join(sync["errors"]))
+    checker = pypi_check_fn or _pypi_version_is_live
+    if require_live and not checker(package, sync["version"]):
+        raise SystemExit(
+            f"{package}=={sync['version']} is not live on PyPI yet; push tag {sync['tag']} and wait for pypi.yml first"
+        )
+    cfg_path = reg.root / "runpapers.toml"
+    text = cfg_path.read_text()
+    new_cmd = f"uvx {package}"
+    updated, n = re.subn(
+        r'^(\s*install_cmd\s*=\s*)"[^"]*"',
+        rf'\1"{new_cmd}"',
+        text,
+        count=1,
+        flags=re.MULTILINE,
+    )
+    if n == 0:
+        raise SystemExit("install_cmd not found in runpapers.toml")
+    cfg_path.write_text(updated)
+    import tomllib
+    reg.config = tomllib.loads(updated)
+    return {"version": sync["version"], "install_cmd": new_cmd, "changed": updated != text}
+
+
+def publish_tool_tag(reg, version=None, push=False):
+    """Validate tool version sync + privacy scan and create semver tool tag `v<version>` (pushing only on explicit
+    maintainer publish; automated go-live never pushes tags)."""
+    sync = check_tool_version_sync(reg.root)
+    if not sync["ok"]:
+        raise SystemExit("tool version check failed: " + "; ".join(sync["errors"]))
+    ver = str(version or sync["version"]).lstrip("v")
+    if ver != sync["version"]:
+        raise SystemExit(f"requested version {ver!r} does not match synced version {sync['version']!r}")
+    bad = [f for f in prepublish_scan(reg) if f[0] == "error"]
+    if bad:
+        raise SystemExit("pre-publication scan failed: " + "; ".join(f"{a}: {c}" for _, a, c in bad[:5]))
+    tag = f"v{ver}"
+    root = str(reg.root)
+    subprocess.run(["git", "-C", root, "tag", "-f", tag], check=True, capture_output=True)
+    if push:
+        p = subprocess.run(["git", "-C", root, "push", "-q", "origin", tag], capture_output=True, text=True)
+        if p.returncode != 0:
+            raise SystemExit(f"git push {tag} failed: {p.stderr[-400:]}")
+    return {"tag": tag, "version": ver, "pushed": bool(push)}

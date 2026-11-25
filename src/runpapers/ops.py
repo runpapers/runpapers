@@ -7,6 +7,8 @@ import os
 import socket
 import ssl
 import subprocess
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 from . import __version__, ids, spec
@@ -232,4 +234,61 @@ def cert_check(domain="runpapers.com", warn_days=14, origin_ip=GITHUB_PAGES_IP, 
         "ok": overall_ok,
         "checks": checks,
         "fallback": None if overall_ok else GREY_CLOUD_FALLBACK,
+    }
+
+
+def _default_json_fetch(url, timeout=20):
+    req = urllib.request.Request(url, headers={"User-Agent": f"runpapers/{__version__}", "Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, json.loads(r.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        return e.code, None
+    except (OSError, ValueError):
+        return 0, None
+
+
+def pypi_health(package="runpapers", expected_version=None, fetch_fn=None):
+    """Tool-level PyPI publication & install health check for maintainer ops (never added to per-paper pack download counts)."""
+    want = str(expected_version or __version__)
+    fetcher = fetch_fn or _default_json_fetch
+    code, data = fetcher(f"https://pypi.org/pypi/{package}/json")
+    if code == 404:
+        return {
+            "package": package,
+            "published": False,
+            "latest_version": None,
+            "expected_version": want,
+            "version_matches": False,
+            "releases": [],
+            "recent_downloads": None,
+            "scope": "tool_only",
+            "note": "not yet published on PyPI",
+        }
+    if code != 200 or not isinstance(data, dict):
+        return {
+            "package": package,
+            "published": None,
+            "latest_version": None,
+            "expected_version": want,
+            "version_matches": False,
+            "releases": [],
+            "recent_downloads": None,
+            "scope": "tool_only",
+            "error": f"PyPI lookup returned HTTP {code}",
+        }
+    latest = str((data.get("info") or {}).get("version") or "") or None
+    releases = sorted(k for k, files in (data.get("releases") or {}).items() if files)
+    s_code, stats_data = fetcher(f"https://pypistats.org/api/packages/{package}/recent")
+    recent = (stats_data.get("data") if isinstance(stats_data, dict) and s_code == 200 else None)
+    return {
+        "package": package,
+        "published": bool(latest),
+        "latest_version": latest,
+        "expected_version": want,
+        "version_matches": latest == want,
+        "releases": releases,
+        "recent_downloads": recent,
+        "scope": "tool_only",
+        "error": None,
     }

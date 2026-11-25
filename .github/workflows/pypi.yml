@@ -1,18 +1,151 @@
-# Publishes the rp tool to PyPI when a tool version tag (v0.1.0, ...) is pushed. Uses PyPI trusted publishing:
-# on pypi.org add a (pending) publisher for project "runpapers", this repository, workflow pypi.yml, environment pypi.
+# Publishes the `runpapers` tool to PyPI exclusively when a tool version tag (`v0.1.0`, ...) is pushed.
+# Automated go-live never pushes tags; pack tags (`pack/<slug>/v*`) do not match `v*`.
+# Uses PyPI OIDC Trusted Publishing (see docs/setup-pypi-and-mcp-registry.md — zero stored PyPI API tokens).
 name: pypi
 on:
   push:
     tags: ["v*"]
+permissions:
+  contents: read
 jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: astral-sh/setup-uv@v6
+      - name: Verify tag matches pyproject.toml, __init__.py, and server.json
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          uv run --no-project python - <<'PY'
+          import json, os, pathlib, re, sys, tomllib
+          tag = os.environ["TAG_NAME"]
+          if not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
+              sys.exit(f"Refusing non-semver tool tag: {tag}")
+          want = tag[1:]
+          py_ver = tomllib.loads(pathlib.Path("pyproject.toml").read_text())["project"]["version"]
+          sys.path.insert(0, "src")
+          import runpapers
+          srv = json.loads(pathlib.Path("server.json").read_text())
+          versions = {
+              "tag": want,
+              "pyproject.toml": py_ver,
+              "__init__.py": runpapers.__version__,
+              "server.json": srv.get("version"),
+              "server.json.packages[0]": (srv.get("packages") or [{}])[0].get("version"),
+          }
+          if len(set(versions.values())) != 1:
+              sys.exit(f"Version mismatch across release files: {versions}")
+          print(f"Verified tool release version {want}")
+          PY
+      - name: Run Python and Node test suites
+        run: |
+          uv run --no-project python -W default -m unittest discover -s tests
+          node --test deploy/cloudflare/worker.test.mjs
+          node --test tests/search_ui.test.mjs
+      - name: Build wheel and sdist and smoke-test isolated wheel without git
+        run: |
+          uv build
+          uv run --no-project python - <<'PY'
+          import json, os, pathlib, subprocess, sys, tempfile, venv, zipfile
+          wheels = list(pathlib.Path("dist").glob("runpapers-*.whl"))
+          sdists = list(pathlib.Path("dist").glob("runpapers-*.tar.gz"))
+          assert len(wheels) == 1 and len(sdists) == 1, f"expected 1 wheel and 1 sdist, got {wheels}, {sdists}"
+          assert sdists[0].stat().st_size > 0, "empty sdist"
+          whl_size = wheels[0].stat().st_size
+          assert whl_size < 250 * 1024, f"{wheels[0].name} exceeds 250 KB ({whl_size} bytes)"
+          with zipfile.ZipFile(wheels[0]) as zf:
+              names = zf.namelist()
+              bad = [n for n in names if not (n.startswith("runpapers/") or n.startswith("runpapers-"))]
+              assert not bad, f"unexpected paths in wheel: {bad}"
+              meta_name = [n for n in names if n.endswith(".dist-info/METADATA")][0]
+              meta = zf.read(meta_name).decode("utf-8")
+              req_lines = [ln for ln in meta.splitlines() if ln.startswith("Requires-Dist:")]
+              bad_reqs = [ln for ln in req_lines if "extra ==" not in ln]
+              assert not bad_reqs, f"unexpected runtime dependencies in wheel: {bad_reqs}"
+
+          with tempfile.TemporaryDirectory() as td:
+              td_path = pathlib.Path(td)
+              venv_dir = td_path / "venv"
+              venv.create(venv_dir, with_pip=True)
+              py = venv_dir / "bin" / "python"
+              bin_dir = venv_dir / "bin"
+              subprocess.run([str(py), "-m", "pip", "install", "--quiet", "--no-deps", str(wheels[0])], check=True)
+
+              # Shadow git by putting only the venv bin + minimal system tools without git on a clean bin dir
+              no_git_bin = td_path / "nogit"
+              no_git_bin.mkdir()
+              env = {"PATH": f"{bin_dir}:{no_git_bin}", "HOME": str(td_path)}
+              ver_out = subprocess.check_output([str(bin_dir / "runpapers"), "--version"], cwd=td, env=env, text=True)
+              assert ver_out.strip(), "runpapers --version produced empty output"
+              subprocess.check_output([str(bin_dir / "rp"), "search", "--help"], cwd=td, env=env, text=True)
+
+              rpc_in = (
+                  json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-03-26", "capabilities": {}, "clientInfo": {"name": "ci", "version": "0.1"}}}) + "\n" +
+                  json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}) + "\n" +
+                  json.dumps({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}}) + "\n"
+              )
+              mcp_out = subprocess.check_output([str(bin_dir / "rp"), "mcp"], input=rpc_in, cwd=td, env=env, text=True)
+              msgs = [json.loads(line) for line in mcp_out.splitlines() if line.strip()]
+              tool_names = {t["name"] for t in msgs[1]["result"]["tools"]}
+              assert "search_papers" in tool_names and "get_skill" in tool_names, f"missing MCP tools: {tool_names}"
+          print("Isolated wheel smoke test passed")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/*
+
   publish:
+    needs: verify
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
       id-token: write
+      contents: read
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
-      - run: uv run --no-project python -m unittest discover -s tests
-      - run: uv build
-      - uses: pypa/gh-action-pypi-publish@release/v1
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - name: Publish wheel and sdist to PyPI via Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@release/v1
+      - name: Verify PyPI resolution, uvx startup, and MCP Registry DNS readiness
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess, time, urllib.error, urllib.request
+          ver = os.environ["TAG_NAME"].lstrip("v")
+          url = f"https://pypi.org/pypi/runpapers/{ver}/json"
+          live = False
+          for _ in range(12):
+              try:
+                  with urllib.request.urlopen(url, timeout=15) as r:
+                      if r.status == 200 and json.loads(r.read()).get("info", {}).get("version") == ver:
+                          live = True
+                          break
+              except (OSError, ValueError):
+                  pass
+              time.sleep(5)
+          if live:
+              uvx_run = subprocess.run(["uvx", "--refresh", f"runpapers=={ver}", "--version"], capture_output=True, text=True)
+              if uvx_run.returncode == 0:
+                  print(f"Verified uvx runpapers=={ver}: {uvx_run.stdout.strip()}")
+              else:
+                  print(f"::notice::PyPI index not yet refreshed for uvx ({uvx_run.stderr.strip()[:200]}).")
+          else:
+              print(f"::notice::PyPI CDN still propagating runpapers=={ver}; verify `{url}` before running `mcp-publisher publish`.")
+
+          dns = subprocess.run(["dig", "+short", "TXT", "runpapers.com"], capture_output=True, text=True)
+          if dns.returncode == 0 and "v=MCPv1;" in dns.stdout:
+              print("MCPv1 DNS TXT record verified on runpapers.com. Run `mcp-publisher publish` from desktop per docs/setup-pypi-and-mcp-registry.md Part 2.")
+          else:
+              print("::notice::MCPv1 DNS TXT record not yet visible on runpapers.com; follow docs/setup-pypi-and-mcp-registry.md Part 2 before running `mcp-publisher publish`.")
+          PY

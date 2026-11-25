@@ -3,16 +3,17 @@
 **Ask a published paper's data your own questions, with your own AI agent.**
 
 A RunPapers *pack* turns one published paper into a verified workspace that any AI agent (Claude Code, Codex,
-Antigravity, Gemini CLI, Cursor, ...) can run on your computer: links and checksums for the original public data,
-recipes that reproduce published figure panels, the paper's own numbers locked in as targets, and plain-language
-instructions (`SKILL.md`, the open Agent Skills format) that keep new biological analyses honest (true replicate units
-such as donors rather than individual cells, dissection or batch confounders, label history, and questions the dataset
-cannot answer).
+Antigravity, Gemini CLI, Cursor, ...) can run on your computer or cluster: links and checksums for the original public
+data, recipes that reproduce every computationally reproducible main-figure panel, the paper's own numbers locked in as
+targets, and plain-language instructions (`SKILL.md`, the open Agent Skills format) that keep new biological analyses
+honest (true replicate units such as donors rather than individual cells, dissection or batch confounders, label
+history, and questions the dataset cannot answer).
 
-RunPapers hosts no AI model and sees none of your prompts or analyses: everything runs locally on your machine.
+RunPapers hosts no AI model and sees none of your prompts or analyses: everything runs locally on your machine or your
+cluster.
 
-Website: **[runpapers.com](https://runpapers.com)** · Step-by-step guide: [runpapers.com/guide.html](https://runpapers.com/guide.html)
-· Request a paper: [Requests](https://runpapers.com/requests.html)
+Website: **[runpapers.com](https://runpapers.com)** · Browse papers: [runpapers.com/papers/](https://runpapers.com/papers/)
+· Guide: [runpapers.com/guide/](https://runpapers.com/guide/) · Request a paper: [runpapers.com/requests/](https://runpapers.com/requests/)
 
 ## For scientists
 
@@ -34,7 +35,7 @@ every checksum, reproduces the figure so you can see the numbers match, and then
 Or run it directly from a terminal:
 
 ```bash
-RP="uvx --from git+https://github.com/runpapers/runpapers runpapers"   # "uvx runpapers" once it is on PyPI
+RP="uvx runpapers"   # or before PyPI release: uvx --from git+https://github.com/runpapers/runpapers runpapers
 $RP get 10.1016/j.cell.2026.10.012     # or by PMID: $RP get 43020019
 cd 10-1016-j-cell-2026-10-012 && $RP needs && $RP run fig1b
 ```
@@ -48,7 +49,7 @@ Connect any MCP-capable agent directly to RunPapers over `stdio` (stdlib-only, i
   "mcpServers": {
     "runpapers": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/runpapers/runpapers", "runpapers", "mcp"]
+      "args": ["runpapers", "mcp"]
     }
   }
 }
@@ -59,21 +60,21 @@ Connect any MCP-capable agent directly to RunPapers over `stdio` (stdlib-only, i
 shared-donor and taxonomy-alignment guardrails):
 
 ```bash
-uvx --from git+https://github.com/runpapers/runpapers runpapers meeting "striatal D2 SPN subtypes across primates"
+uvx runpapers meeting "striatal D2 SPN subtypes across primates"
 ```
 
-## Verification badges
+## How packs are checked before release
 
-Every badge is cryptographically bound to the SHA-256 content hash of the pack (`verify/*.json`); any change to a
-recipe, target, data entry, or `SKILL.md` marks earlier badges as `stale` (`re-checking`) until re-verified.
+Every pack listed as available on `runpapers.com` has passed a full chain of checks bound to the SHA-256 content hash
+of the pack (`verify/*.json`):
 
-| Badge | What was verified |
+| Check | What was verified |
 |---|---|
-| **Runs** | Format, licenses, and security checks pass; source data checksums match; every recipe in the pack met the paper's target numbers on the current content hash (re-run automatically under free-CI limits of 4 CPUs and 14 GB RAM, or recorded from HPC via `rp verify --record` for heavier/GPU panels). |
-| **Checked** | An independent reviewer (never the pack builder) compared every reproduced panel side by side with the published figure and audited targets and guardrails (`rp gallery`, `rp review`). |
-| **Reproduces** | A named scientist signed off the reproduction after a passing independent review (`rp signoff`). |
-| **Agent-tested** | Fresh AI agents from at least two companies (e.g. Claude Code, Antigravity, Codex), given only the copy-prompt in an empty folder, reproduced the figure and answered held-out test questions (`rp usertest`). |
-| **Author-endorsed** | An ORCID-verified author of the paper approved the pack (`rp endorse`). |
+| **Format & security** | Pack format `0.2`, licenses, per-recipe resource needs, target definitions, and static security scan pass cleanly (`rp lint`). |
+| **Target reproduction** | Source data checksums match and every reproducible main-figure recipe hits the paper's locked target numbers on the current content hash (`rp verify`). |
+| **Independent review** | A reviewer distinct from the pack builder compared every reproduced panel side by side with the published figure and audited targets and guardrails (`rp gallery`, `rp review`). |
+| **Scientist sign-off** | A named scientist signed off the reproduction after passing review (`rp signoff`). |
+| **Multi-agent user testing** | Fresh AI agents from at least two model families (Claude Code, Antigravity, Codex), given only the copy-prompt in an empty folder, reproduced a panel and answered held-out test questions (`rp usertest`). |
 
 ## Data and source-specific terms
 
@@ -99,9 +100,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [spec/pack-spec.md](spec/pack-spec.md
 
 ```bash
 rp new <DOI or PMID> --online   # scaffold papers/<doi>/ from Crossref and PubMed metadata
-rp lint <DOI>                   # Level-0 checks: format 0.2, licenses, per-recipe needs, completeness, security scan
-rp verify <DOI>                 # Level-1 check: run CI-fitting recipes and verify every recipe meets its targets
-rp status <DOI>                 # current stage, badges, and next step
+rp lint <DOI>                   # format 0.2, licenses, per-recipe needs, completeness, and security scan
+rp verify <DOI>                 # run CI-fitting recipes and check every recipe against its targets
+rp status <DOI>                 # check verification status and next step
 ```
 
 The `skills/runpapers-builder` skill walks an AI agent step by step through building and checking a pack.
@@ -119,8 +120,10 @@ Every command supports `--help` and `--json` for machine-readable output:
 
 The paper-reading and verifier-independence ideas build on [Paper2Agent](https://github.com/jmiao24/Paper2Agent)
 (Miao et al., *Nature* 2026; MIT). RunPapers adds checksummed original-repository data manifests, figure-level target
-verification, content-hash badges, a DOI registry, and naive-user testing across multiple agent families.
+verification, content-hash verification records, a DOI registry, and naive-user testing across multiple agent families.
 
 - **RunPapers tool & recipe code:** MIT (`LICENSE`).
 - **Pack instructions & metadata:** CC BY 4.0 unless a pack specifies otherwise.
 - **Underlying scientific data:** remain with their original repositories under their own terms of use.
+
+<!-- mcp-name: com.runpapers/runpapers -->
