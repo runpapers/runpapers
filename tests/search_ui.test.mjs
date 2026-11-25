@@ -554,4 +554,41 @@ test("exact zero counts, download hover breakdown, 7-day New window, and 0-usage
     assert.equal(sp.textContent, "0 views by people, 0 by AI agents, 0 downloads");
     assert.equal(sp.getAttribute("title"), "Downloads: 0 via rp get, 0 on Zenodo, 0 on Hugging Face, 0 on GitHub releases");
   }
+
+  // Combined website + GitHub vote counts and hover breakdown on requested rows.
+  assert.deepEqual(SearchUI.entryVoteCounts({ website_votes: 7, github_votes: 5 }), { website_votes: 7, github_votes: 5, votes: 12 });
+  assert.equal(SearchUI.votesHoverTitle({ website_votes: 7, github_votes: 5 }), "7 on runpapers.com, 5 on GitHub");
+  const reqVoteData = {
+    vocab: searchData.vocab,
+    entries: [
+      {
+        doi: "10.1234/split.votes",
+        pmid: null,
+        slug: "10-1234-split-votes",
+        url: null,
+        title: "Requested split-vote study",
+        first_author: "Lin",
+        journal: "Cell",
+        year: 2026,
+        summary: "",
+        panels: [],
+        status: "requested",
+        status_reason: null,
+        website_votes: 7,
+        github_votes: 5,
+        votes: 12,
+        issue_url: "https://github.com/runpapers/runpapers/issues/77",
+        tags: { species: ["Human"], tissue_cell: [], data_type: [], disease: [], collection: [] },
+        tag_slugs: { species: ["human"], tissue_cell: [], data_type: [], disease: [], collection: [] },
+        search_text: "requested split-vote study human 10.1234/split.votes",
+        published_at: null,
+        usage: null,
+      },
+    ],
+  };
+  SearchUI.renderResults(doc, results, summaryEl, clearBtn, reqVoteData, { query: "", sort: "most_used" }, vocIdx, "runpapers/runpapers");
+  const reqPill = results.walk().find((n) => n.className === "req-status");
+  assert.ok(reqPill);
+  assert.equal(reqPill.textContent, "Requested, 12 votes");
+  assert.equal(reqPill.getAttribute("title"), "7 on runpapers.com, 5 on GitHub");
 });

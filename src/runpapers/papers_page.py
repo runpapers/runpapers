@@ -63,6 +63,7 @@ background:var(--rp-slide);border:1px solid var(--rp-coverslip);color:var(--rp-h
 .paper-req-line{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:6px 0 4px;font-size:13.5px}
 .req-status{display:inline-block;font-weight:600;padding:2px 9px;border-radius:999px;
 background:var(--rp-eosin-wash);color:var(--rp-hematoxylin)}
+.req-status[title]{cursor:help}
 .vote-link{font-weight:600;color:var(--rp-eosin-ink)}
 .zero-box{border:1px solid var(--rp-coverslip);background:var(--rp-surface);border-radius:12px;padding:22px 20px;margin:8px 0}
 .zero-msg{margin:0 0 12px;color:var(--rp-hematoxylin);font-size:15px}
@@ -465,6 +466,18 @@ SEARCH_JS = r"""/* Self-hosted five-group search, filter, sort, and URL sync for
     return cmpStr(String(a.doi || ""), String(b.doi || ""));
   }
 
+  function entryVoteCounts(entry) {
+    const hasSplit = entry && (typeof entry.website_votes === "number" || typeof entry.github_votes === "number");
+    const wv = hasSplit ? Math.max(0, Number(entry.website_votes || 0)) : 0;
+    const gv = hasSplit ? Math.max(0, Number(entry.github_votes || 0)) : Math.max(0, Number((entry && entry.votes) || 0));
+    return { website_votes: wv, github_votes: gv, votes: hasSplit ? (wv + gv) : gv };
+  }
+
+  function votesHoverTitle(entry) {
+    const vc = entryVoteCounts(entry);
+    return vc.website_votes.toLocaleString("en-US") + " on runpapers.com, " + vc.github_votes.toLocaleString("en-US") + " on GitHub";
+  }
+
   function compareItems(itemA, itemB, hasQuery, sortMode) {
     const a = itemA.entry;
     const b = itemB.entry;
@@ -473,8 +486,8 @@ SEARCH_JS = r"""/* Self-hosted five-group search, filter, sort, and URL sync for
     if (availA !== availB) return availA - availB;
 
     if (availA === 1) {
-      const va = Number(a.votes || 0);
-      const vb = Number(b.votes || 0);
+      const va = entryVoteCounts(a).votes;
+      const vb = entryVoteCounts(b).votes;
       if (va !== vb) return vb - va;
       const ya = Number(a.year || 0);
       const yb = Number(b.year || 0);
@@ -752,8 +765,9 @@ SEARCH_JS = r"""/* Self-hosted five-group search, filter, sort, and URL sync for
     row.appendChild(buildCitationLine(doc, entry));
 
     const reqLine = el(doc, "div", "paper-req-line");
-    const votes = Number(entry.votes || 0);
-    const voteWord = votes === 1 ? "1 vote" : votes + " votes";
+    const vc = entryVoteCounts(entry);
+    const votes = vc.votes;
+    const voteWord = votes === 1 ? "1 vote" : votes.toLocaleString("en-US") + " votes";
     let statusTxt = "Requested, " + voteWord;
     let actionTxt = "Vote on GitHub";
     if (entry.status === "in_progress") {
@@ -769,7 +783,9 @@ SEARCH_JS = r"""/* Self-hosted five-group search, filter, sort, and URL sync for
       statusTxt = entry.status_reason ? "Not possible: " + entry.status_reason : "Not possible";
       actionTxt = "Details on GitHub";
     }
-    reqLine.appendChild(el(doc, "span", "req-status", statusTxt));
+    const statusSpan = el(doc, "span", "req-status", statusTxt);
+    statusSpan.setAttribute("title", votesHoverTitle(entry));
+    reqLine.appendChild(statusSpan);
 
     const rawIssue = String(entry.issue_url || "");
     const safeIssue = rawIssue.startsWith("https://github.com/") ? rawIssue : requestIssueUrl(repo, entry.doi);
@@ -989,6 +1005,8 @@ SEARCH_JS = r"""/* Self-hosted five-group search, filter, sort, and URL sync for
     formatPanelsSentence,
     isEntryNew,
     downloadsHoverTitle,
+    entryVoteCounts,
+    votesHoverTitle,
     renderResults,
     initPapersPage
   };
@@ -1133,9 +1151,25 @@ def _available_row_html(entry, href_prefix="./", about_prefix="../about/"):
     )
 
 
+def _entry_vote_counts(entry):
+    if not isinstance(entry, dict):
+        return 0, 0, 0
+    if "website_votes" in entry or "github_votes" in entry:
+        wv = max(0, int(entry.get("website_votes") or 0))
+        gv = max(0, int(entry.get("github_votes") or 0))
+        return wv, gv, wv + gv
+    gv = max(0, int(entry.get("votes") or 0))
+    return 0, gv, gv
+
+
+def _votes_hover_text(wv, gv):
+    return f"{int(wv):,} on runpapers.com, {int(gv):,} on GitHub"
+
+
 def _requested_row_html(entry, repo):
-    votes = int(entry.get("votes") or 0)
-    vote_word = "1 vote" if votes == 1 else f"{votes} votes"
+    wv, gv, votes = _entry_vote_counts(entry)
+    vote_hover = _votes_hover_text(wv, gv)
+    vote_word = "1 vote" if votes == 1 else f"{votes:,} votes"
     st = entry.get("status") or "requested"
     if st == "in_progress":
         status_txt = f"In progress, {vote_word}" if votes > 0 else "In progress"
@@ -1158,7 +1192,7 @@ def _requested_row_html(entry, repo):
         f'<article class="paper-row paper-row-requested" data-doi="{_esc(entry["doi"])}" data-status="{_esc(st)}">'
         f'<div class="paper-title-line"><span class="paper-title">{_esc(entry["title"])}</span></div>'
         f'{_citation_html(entry)}'
-        f'<div class="paper-req-line"><span class="req-status">{_esc(status_txt)}</span>'
+        f'<div class="paper-req-line"><span class="req-status" title="{_esc(vote_hover)}">{_esc(status_txt)}</span>'
         f'<a class="vote-link" href="{_esc(issue)}" rel="noopener">{_esc(action_txt)}</a></div>'
         f'{_tags_html(entry.get("tags"))}'
         f'</article>'
@@ -1293,8 +1327,8 @@ def papers_md(search_index, base, install="uvx runpapers", repo="runpapers/runpa
         lines += ["", f"## Requested and upcoming papers ({len(rest)})", ""]
         for e in rest:
             pmid_txt = f" · PMID {e['pmid']}" if e.get("pmid") else ""
-            votes = int(e.get("votes") or 0)
-            vote_word = "1 vote" if votes == 1 else f"{votes} votes"
+            _, _, votes = _entry_vote_counts(e)
+            vote_word = "1 vote" if votes == 1 else f"{votes:,} votes"
             st = e.get("status") or "requested"
             if st == "in_progress":
                 st_txt = f"In progress, {vote_word}" if votes > 0 else "In progress"

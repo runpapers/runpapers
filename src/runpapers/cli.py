@@ -376,13 +376,14 @@ def c_site(a):
     from . import site
     reg = reg_()
     inc = bool(getattr(a, "include_unreleased", False))
+    intake_p = getattr(a, "intake", None)
     if a.action == "build":
-        d, n = site.build(reg, out=a.out, base_url=a.base_url, install_cmd=a.install, include_unreleased=inc)
+        d, n = site.build(reg, out=a.out, base_url=a.base_url, install_cmd=a.install, include_unreleased=inc, intake_path=intake_p)
         out({"dir": str(d), "papers": n}, a.json, f"built {n} paper page(s) into {d}")
     else:
         d = Path(a.out or reg.root / "build" / "site")
         if not d.is_dir() or inc:
-            site.build(reg, out=d, base_url=f"http://{a.host}:{a.port}", include_unreleased=inc)
+            site.build(reg, out=d, base_url=f"http://{a.host}:{a.port}", include_unreleased=inc, intake_path=intake_p)
         httpd = site.serve(d, a.host, a.port)
         print(f"serving {d} at http://{a.host}:{a.port}/  (Ctrl-C to stop)")
         try:
@@ -401,12 +402,61 @@ def c_stats(a):
         out_path=a.out,
         force_backfill=bool(a.force_backfill),
         sync_requests=bool(a.sync_requests),
+        intake_path=getattr(a, "intake", None),
     )
     spikes_note = f"  ({len(res['held_spikes'])} held spike(s))" if res["held_spikes"] else ""
     txt = (
         f"stats {res['date']}: {'wrote' if res['daily_written'] else 'kept'} {res['daily_file']} · "
         f"{res['events_appended']} status transition(s) · {res['stats_file']}{spikes_note}"
     )
+    out(res, a.json, txt)
+
+
+def c_intake(a):
+    from . import intake
+    try:
+        if a.intake_cmd in ("pull", "sync"):
+            res = intake.pull_intake(repo=a.repo, base_url=a.base_url, outbox=a.outbox)
+            txt = (
+                f"intake pull: {len(res['staged_requests'])} staged, {len(res['already_staged'])} already staged, "
+                f"{len(res['duplicates'])} duplicate(s), {res['pending_comments']} pending comment(s) (outbox: {res['outbox']})"
+            )
+        elif a.intake_cmd == "queue":
+            res = intake.fetch_queue(base_url=a.base_url)
+            txt = (
+                f"intake queue: {len(res['pending_requests'])} pending request(s), "
+                f"{len(res['pending_comments'])} pending comment(s), {len(res['screened_comments'])} screened comment(s)"
+            )
+        elif a.intake_cmd == "screen":
+            res = intake.screen_comment(a.id, screen_note=a.note or "", base_url=a.base_url)
+            txt = f"screened {a.id}: {res.get('status', 'screened')}"
+        elif a.intake_cmd == "approve":
+            res = intake.approve_comment(a.id, screen_note=a.note, base_url=a.base_url)
+            txt = f"approved {a.id}: {res.get('status', 'approved')}"
+        elif a.intake_cmd == "reject":
+            res = intake.reject_item(item_id=a.id, doi=a.doi, base_url=a.base_url)
+            txt = f"rejected {a.id or a.doi}: deleted={res.get('deleted')}"
+        elif a.intake_cmd == "problem-issue":
+            res = intake.stage_problem_issue(a.id, repo=a.repo, outbox=a.outbox, screen_note=a.note, base_url=a.base_url)
+            txt = f"staged pack-problem draft {res['draft_id']} -> {res['draft_path']}"
+        elif a.intake_cmd == "mark-opened":
+            res = intake.record_sent_issue(
+                a.url,
+                draft_id=a.draft_id,
+                doi=a.doi,
+                comment_id=a.comment_id,
+                outbox=a.outbox,
+                base_url=a.base_url,
+            )
+            txt = f"recorded issue {res['github_issue_url']}"
+        elif a.intake_cmd == "export":
+            res = intake.export_public(out_path=a.out, base_url=a.base_url)
+            n_comments = sum(len(v) for v in (res.get("approved_comments") or {}).values())
+            txt = f"exported {len(res.get('votes') or {})} vote total(s) and {n_comments} approved comment(s)" + (f" -> {a.out}" if a.out else "")
+        else:
+            raise SystemExit(f"unknown intake action: {a.intake_cmd}")
+    except intake.IntakeError as e:
+        raise SystemExit(f"intake error: {e}")
     out(res, a.json, txt)
 
 
@@ -527,6 +577,7 @@ def main(argv=None):
     s.add_argument("--timeout", type=int, default=45, help="minutes per agent"); s.add_argument("--no-record", action="store_true")
     s = cmd("site", c_site, "Build or serve the static website."); s.add_argument("action", choices=["build", "serve"])
     s.add_argument("--out"); s.add_argument("--base-url"); s.add_argument("--install")
+    s.add_argument("--intake", help="path to exported public intake JSON (default: <root>/build/intake.json)")
     s.add_argument("--include-unreleased", action="store_true", help="include unreleased packs for local preview")
     s.add_argument("--host", default="127.0.0.1"); s.add_argument("--port", type=int, default=8765)
     s = cmd("release", c_release, "Freeze a verified pack version (zip + archive metadata), or check readiness.")
@@ -540,8 +591,36 @@ def main(argv=None):
     s.add_argument("--date", help="UTC date YYYY-MM-DD (default: today UTC)")
     s.add_argument("--stats-dir", help="directory holding events.jsonl and daily/ (default: <root>/stats)")
     s.add_argument("--out", help="output path for compiled public stats.json (default: <root>/build/stats.json)")
+    s.add_argument("--intake", help="path to exported public intake JSON (default: <root>/build/intake.json)")
     s.add_argument("--sync-requests", action="store_true", help="sync GitHub request issues before pulling")
     s.add_argument("--force-backfill", action="store_true", help="overwrite an existing daily snapshot for --date")
+    s_in = cmd("intake", c_intake, "Website requests, combined votes, and comment moderation (pull, queue, screen, approve, reject, export).")
+    in_sub = s_in.add_subparsers(dest="intake_cmd", required=True)
+    for in_name in ("pull", "sync"):
+        sp = in_sub.add_parser(in_name, help="Deduplicate pending website requests against GitHub and stage outbox drafts.")
+        sp.add_argument("--repo"); sp.add_argument("--base-url"); sp.add_argument("--outbox")
+        sp.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
+    sp = in_sub.add_parser("queue", help="List pending requests and pending/screened comments.")
+    sp.add_argument("--base-url"); sp.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
+    sp = in_sub.add_parser("screen", help="Mark a pending comment or problem report as screened.")
+    sp.add_argument("id"); sp.add_argument("--note", default=""); sp.add_argument("--base-url")
+    sp.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
+    sp = in_sub.add_parser("approve", help="Approve a comment for display on the paper page.")
+    sp.add_argument("id"); sp.add_argument("--note"); sp.add_argument("--base-url")
+    sp.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
+    sp = in_sub.add_parser("reject", help="Permanently delete a rejected comment or request from D1.")
+    sp.add_argument("id", nargs="?"); sp.add_argument("--doi"); sp.add_argument("--base-url")
+    sp.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
+    sp = in_sub.add_parser("problem-issue", help="Stage a pack-problem GitHub issue draft in the local outbox.")
+    sp.add_argument("id"); sp.add_argument("--repo"); sp.add_argument("--outbox"); sp.add_argument("--note"); sp.add_argument("--base-url")
+    sp.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
+    sp = in_sub.add_parser("mark-opened", help="Record on the Worker that an approved outbox draft was opened on GitHub.")
+    sp.add_argument("--url", required=True); sp.add_argument("--draft-id"); sp.add_argument("--doi")
+    sp.add_argument("--comment-id"); sp.add_argument("--outbox"); sp.add_argument("--base-url")
+    sp.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
+    sp = in_sub.add_parser("export", help="Export public website vote counts and approved comments.")
+    sp.add_argument("--out"); sp.add_argument("--base-url")
+    sp.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
     s = cmd("ops", c_ops, "Maintainer: board, nightly, targets, prepublish, fresh-history, github-setup, cert-check.")
     s.add_argument("action", choices=["board", "nightly", "targets", "prepublish", "fresh-history", "github-setup", "cert-check"])
     s.add_argument("--repo")

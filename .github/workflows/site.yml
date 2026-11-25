@@ -1,5 +1,5 @@
-# The public website on GitHub Pages. Every deploy re-runs CI-eligible recipes from the original data, pulls daily
-# usage numbers onto the separate orphan `stats` branch (keeping `main` clean), and builds the static site.
+# The public website on GitHub Pages. Every deploy re-runs CI-eligible recipes from the original data, pulls public
+# website votes and approved comments, updates closed daily snapshots on the orphan `stats` branch, and builds the site.
 name: site
 on:
   push:
@@ -34,11 +34,16 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: uvx --from . rp requests --sync --json > /dev/null || echo "request sync failed; the site shows the last known requests"
+      - name: Snapshot public website votes and approved comments
+        run: |
+          mkdir -p build
+          uvx --from . rp intake export --out build/intake.json --json > /dev/null || echo "public intake snapshot unavailable; continuing with GitHub votes only"
       - name: Pull usage numbers and update the orphan stats branch
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          RUNPAPERS_INTAKE: build/intake.json
           EVENT_NAME: ${{ github.event_name }}
           REF_NAME: ${{ github.ref }}
         run: |
@@ -100,6 +105,7 @@ jobs:
       - name: Build the site
         env:
           RUNPAPERS_STATS: build/stats.json
+          RUNPAPERS_INTAKE: build/intake.json
         run: uvx --from . rp site build --out _site
       - uses: actions/upload-pages-artifact@v3
         with:

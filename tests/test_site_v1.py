@@ -60,9 +60,17 @@ class SiteV1Tests(unittest.TestCase):
     def setUp(self):
         self._saved = {
             k: os.environ.get(k)
-            for k in ("RUNPAPERS_HOME", "RUNPAPERS_CACHE", "RUNPAPERS_NO_CAP", "RUNPAPERS_BASE", "RUNPAPERS_STATS")
+            for k in (
+                "RUNPAPERS_HOME",
+                "RUNPAPERS_CACHE",
+                "RUNPAPERS_NO_CAP",
+                "RUNPAPERS_BASE",
+                "RUNPAPERS_STATS",
+                "RUNPAPERS_INTAKE",
+            )
         }
         os.environ.pop("RUNPAPERS_STATS", None)
+        os.environ.pop("RUNPAPERS_INTAKE", None)
         self.tmp = Path(tempfile.mkdtemp(prefix="rp-site-v1-"))
         self.root = self.tmp / "reg"
         (self.root / "papers").mkdir(parents=True)
@@ -1200,6 +1208,286 @@ class SiteV1Tests(unittest.TestCase):
         self.assertIn("stats/daily/2026-11-27.json", ls_day4)
         self.assertIn("stats/daily/2026-11-28.json", ls_day4)
         self.assertNotIn("stats/daily/2026-11-29.json", ls_day4)
+
+    # website_votes and github_votes stay separate in stats/daily, index.json, and
+    # papers/search.json while displaying their sum as one vote count with hover breakdown ("N on runpapers.com, M on GitHub").
+    def test_combined_votes_keep_sources_separate_and_render_hover_breakdown(self):
+        web_only_doi = "10.1038/s41586-026-88888-2"
+        closed_np_doi = "10.1126/science.closed99"
+        # Snapshot GitHub votes: 5 on DOI_PLANNED, 2 on DOI_UNRELEASED, and 4 on a closed not_planned issue (#42).
+        write_json(self.root / "requests" / "github.json", {
+            "repo": "runpapers/runpapers",
+            "synced": "2026-11-26T00:00:00Z",
+            "issues": [
+                {
+                    "number": 10,
+                    "url": "https://github.com/runpapers/runpapers/issues/10",
+                    "ident": self.DOI_PLANNED,
+                    "doi": self.DOI_PLANNED,
+                    "state": "open",
+                    "state_reason": None,
+                    "opened": "2026-11-20T00:00:00Z",
+                    "votes": 5,
+                },
+                {
+                    "number": 11,
+                    "url": "https://github.com/runpapers/runpapers/issues/11",
+                    "ident": self.DOI_UNRELEASED,
+                    "doi": self.DOI_UNRELEASED,
+                    "state": "open",
+                    "state_reason": None,
+                    "opened": "2026-11-21T00:00:00Z",
+                    "votes": 2,
+                },
+                {
+                    "number": 42,
+                    "url": "https://github.com/runpapers/runpapers/issues/42",
+                    "ident": closed_np_doi,
+                    "doi": closed_np_doi,
+                    "state": "closed",
+                    "state_reason": "not_planned",
+                    "reason": "controlled-access cohort",
+                    "opened": "2026-11-22T00:00:00Z",
+                    "votes": 4,
+                },
+            ],
+        })
+
+        # Malformed keys passed to summary() or collect_public_statuses() must be ignored without raising IdError.
+        self.assertEqual(requests_log.summary(self.reg, website_votes={"not-a-doi": 3, "st-x:10.1000/a": 9}), [
+            r for r in requests_log.summary(self.reg, website_votes={})
+        ])
+        self.assertNotIn("not-a-doi", stats.collect_public_statuses(self.reg, website_votes={"not-a-doi": 3}))
+
+        intake_file = self.root / "build" / "intake.json"
+        write_json(intake_file, {
+            "turnstile_sitekey": "0x4AAA_test_key",
+            "votes": {
+                self.DOI_PLANNED: 7,
+                self.DOI_UNRELEASED: 4,
+                web_only_doi: 3,
+                closed_np_doi: 5,
+                "st-deadbeef:" + self.DOI_PLANNED: 99,
+            },
+            "approved_comments": {},
+        })
+
+        # Closed not_planned issue with website_votes > 0 must NOT resurrect in requests_log.summary() as open "requested".
+        summary_by_doi = {r["doi"]: r for r in requests_log.summary(self.reg, intake_path=intake_file)}
+        self.assertNotIn(closed_np_doi, summary_by_doi)
+
+        sdir_stats = self.tmp / "stats-votes"
+        stats_out = self.root / "build" / "stats.json"
+        stats.pull(
+            self.reg,
+            date_str="2026-11-26",
+            stats_dir=sdir_stats,
+            out_path=stats_out,
+            intake_path=intake_file,
+            env={"CLOUDFLARE_API_TOKEN": "", "CLOUDFLARE_ACCOUNT_ID": ""},
+            http_fn=lambda url, **kw: (200, "[]" if "releases" in url else "{}"),
+        )
+
+        daily_snap = json.loads((sdir_stats / "daily" / "2026-11-26.json").read_text())
+        self.assertEqual(daily_snap["papers"][self.DOI_PLANNED]["website_votes"], 7)
+        self.assertEqual(daily_snap["papers"][self.DOI_PLANNED]["github_votes"], 5)
+        self.assertEqual(daily_snap["papers"][self.DOI_PLANNED]["votes"], 12)
+        self.assertEqual(daily_snap["papers"][self.DOI_UNRELEASED]["website_votes"], 4)
+        self.assertEqual(daily_snap["papers"][self.DOI_UNRELEASED]["github_votes"], 2)
+        self.assertEqual(daily_snap["papers"][self.DOI_UNRELEASED]["votes"], 6)
+        self.assertEqual(daily_snap["papers"][web_only_doi]["website_votes"], 3)
+        self.assertEqual(daily_snap["papers"][web_only_doi]["github_votes"], 0)
+        self.assertEqual(daily_snap["papers"][web_only_doi]["votes"], 3)
+        self.assertEqual(daily_snap["papers"][closed_np_doi]["status"], "Not possible")
+        self.assertEqual(daily_snap["papers"][closed_np_doi]["website_votes"], 5)
+        self.assertEqual(daily_snap["papers"][closed_np_doi]["github_votes"], 4)
+        self.assertEqual(daily_snap["papers"][closed_np_doi]["votes"], 9)
+
+        sdir = self.tmp / "site-combined-votes"
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            cli.main([
+                "site", "build",
+                "--out", str(sdir),
+                "--base-url", "https://runpapers.com",
+                "--intake", str(intake_file),
+            ])
+
+        idx = json.loads((sdir / "index.json").read_text())
+        self.assertEqual(idx["turnstile_sitekey"], "0x4AAA_test_key")
+        planned_by_doi = {p["doi"]: p for p in idx["planned"]}
+        self.assertEqual(planned_by_doi[self.DOI_PLANNED]["website_votes"], 7)
+        self.assertEqual(planned_by_doi[self.DOI_PLANNED]["github_votes"], 5)
+        self.assertEqual(planned_by_doi[self.DOI_PLANNED]["votes"], 12)
+        reqs_by_doi = {r["doi"]: r for r in idx["requests"]}
+        self.assertEqual(reqs_by_doi[web_only_doi]["website_votes"], 3)
+        self.assertEqual(reqs_by_doi[web_only_doi]["github_votes"], 0)
+        self.assertEqual(reqs_by_doi[web_only_doi]["votes"], 3)
+        self.assertEqual(reqs_by_doi[closed_np_doi]["status"], "not_possible")
+        self.assertEqual(reqs_by_doi[closed_np_doi]["website_votes"], 5)
+        self.assertEqual(reqs_by_doi[closed_np_doi]["github_votes"], 4)
+        self.assertEqual(reqs_by_doi[closed_np_doi]["votes"], 9)
+        self.assertEqual(reqs_by_doi[closed_np_doi]["issue"], "https://github.com/runpapers/runpapers/issues/42")
+
+        sjson = json.loads((sdir / "papers" / "search.json").read_text())
+        srch_by_doi = {e["doi"]: e for e in sjson["entries"]}
+        self.assertEqual(srch_by_doi[self.DOI_PLANNED]["website_votes"], 7)
+        self.assertEqual(srch_by_doi[self.DOI_PLANNED]["github_votes"], 5)
+        self.assertEqual(srch_by_doi[self.DOI_PLANNED]["votes"], 12)
+        self.assertEqual(srch_by_doi[self.DOI_UNRELEASED]["website_votes"], 4)
+        self.assertEqual(srch_by_doi[self.DOI_UNRELEASED]["github_votes"], 2)
+        self.assertEqual(srch_by_doi[self.DOI_UNRELEASED]["votes"], 6)
+        self.assertEqual(srch_by_doi[closed_np_doi]["status"], "not_possible")
+        self.assertEqual(srch_by_doi[closed_np_doi]["website_votes"], 5)
+        self.assertEqual(srch_by_doi[closed_np_doi]["github_votes"], 4)
+        self.assertEqual(srch_by_doi[closed_np_doi]["votes"], 9)
+        self.assertEqual(srch_by_doi[closed_np_doi]["issue_url"], "https://github.com/runpapers/runpapers/issues/42")
+
+        req_html = (sdir / "requests" / "index.html").read_text()
+        papers_html = (sdir / "papers" / "index.html").read_text()
+        closed_new_issue_qs = urllib.parse.quote(closed_np_doi, safe="")
+        for html_txt in (req_html, papers_html):
+            self.assertIn("Requested, 12 votes", html_txt)
+            self.assertIn('title="7 on runpapers.com, 5 on GitHub"', html_txt)
+            self.assertIn('title="4 on runpapers.com, 2 on GitHub"', html_txt)
+            self.assertIn("Requested, 3 votes", html_txt)
+            self.assertIn('title="3 on runpapers.com, 0 on GitHub"', html_txt)
+            self.assertIn("Not possible: controlled-access cohort", html_txt)
+            self.assertIn('href="https://github.com/runpapers/runpapers/issues/42"', html_txt)
+            self.assertIn('title="5 on runpapers.com, 4 on GitHub"', html_txt)
+            self.assertNotIn(f"issues/new?template=request-paper.yml&amp;labels=request&amp;title=Paper+request%3A+{closed_new_issue_qs}", html_txt)
+            self.assertNotIn(f"doi={closed_new_issue_qs}", html_txt)
+
+        self.assertIn("(12 votes)", (sdir / "requests" / "index.md").read_text())
+        self.assertIn("Requested, 12 votes", (sdir / "papers" / "index.md").read_text())
+
+        about_html_txt = (sdir / "about" / "index.html").read_text()
+        about_md_txt = (sdir / "about" / "index.md").read_text()
+        for phrase in ("N on runpapers.com, M on GitHub", "without sign-in or cookies"):
+            self.assertIn(phrase, about_html_txt)
+            self.assertIn(phrase, about_md_txt)
+
+        wf_txt = (ROOT / ".github" / "workflows" / "site.yml").read_text()
+        self.assertIn("rp intake export --out build/intake.json", wf_txt)
+        self.assertIn("RUNPAPERS_INTAKE: build/intake.json", wf_txt)
+        self.assertNotIn("RP_INTAKE_SECRET", wf_txt)
+
+    # Only approved reader comments render on /papers/<slug>/index.html and index.md,
+    # showing date + optional name + plain-text body only, with XSS tags escaped and emails/secrets stripped.
+    def test_only_approved_comments_render_on_paper_page_with_date_and_optional_name(self):
+        rel_slug = ids.doi_slug(self.DOI_RELEASED)
+        intake_file = self.tmp / "intake-comments.json"
+        write_json(intake_file, {
+            "turnstile_sitekey": "0x4AAA_sitekey",
+            "votes": {},
+            "approved_comments": {
+                self.DOI_RELEASED: [
+                    {
+                        "id": "c_named",
+                        "status": "approved",
+                        "kind": "comment",
+                        "name": 'Dr. <script>alert(1)</script>\n## FakeHeading "O\'Connor"',
+                        "date": "2026-11-25",
+                        "body": "Matches Figure 1B <img src=x onerror=alert(2)> ![beacon](https://evil.example.com/p.png) [link](https://evil.example.com) — reach me at hidden@example.org",
+                        "screen_note": "INTERNAL_SCREEN_NOTE",
+                        "dedup_hash": "INTERNAL_HASH_999",
+                        "ip": "203.0.113.9",
+                    },
+                    {
+                        "id": "c_anon",
+                        "status": "approved",
+                        "kind": "comment",
+                        "name": None,
+                        "date": "2026-11-26",
+                        "body": "Clean donor-level replication on Linux.",
+                    },
+                    {
+                        "id": "c_pending",
+                        "status": "pending",
+                        "kind": "comment",
+                        "name": "Pending Author",
+                        "date": "2026-11-26",
+                        "body": "UNAPPROVED_PENDING_COMMENT",
+                    },
+                    {
+                        "id": "c_screened",
+                        "status": "screened",
+                        "kind": "comment",
+                        "name": "Screened Author",
+                        "date": "2026-11-26",
+                        "body": "UNAPPROVED_SCREENED_COMMENT",
+                    },
+                    {
+                        "id": "c_problem",
+                        "status": "approved",
+                        "kind": "problem",
+                        "name": "Bug Reporter",
+                        "date": "2026-11-26",
+                        "body": "PROBLEM_REPORT_BODY_NEVER_IN_COMMENTS",
+                    },
+                    {
+                        "id": "st-deadbeef-1",
+                        "status": "approved",
+                        "kind": "comment",
+                        "test_action": "st-deadbeef",
+                        "name": "SelfTest",
+                        "date": "2026-11-26",
+                        "body": "SELFTEST_COMMENT_BODY",
+                    },
+                ]
+            },
+        })
+
+        sdir, _ = site.build(
+            self.reg,
+            out=self.tmp / "site-comments",
+            base_url="https://runpapers.com",
+            intake_path=intake_file,
+        )
+        phtml = (sdir / "papers" / rel_slug / "index.html").read_text()
+        pmd = (sdir / "papers" / rel_slug / "index.md").read_text()
+
+        # Approved comments appear with date, optional name (omitted cleanly when None), and escaped body.
+        self.assertIn('<section id="comments" class="comments-section"><h2>Comments</h2>', phtml)
+        self.assertIn("2026-11-25", phtml)
+        self.assertIn("2026-11-26", phtml)
+        self.assertIn("Clean donor-level replication on Linux.", phtml)
+        self.assertIn("Clean donor-level replication on Linux.", pmd)
+        self.assertIn('<div class="comment-meta"><time datetime="2026-11-26">2026-11-26</time></div>', phtml)
+        self.assertIn("- (2026-11-26): Clean donor-level replication on Linux.", pmd)
+
+        # XSS payloads are HTML-escaped, spam URLs are not turned into <a> links, and email addresses are stripped.
+        self.assertNotIn("<script>alert(1)</script>", phtml)
+        self.assertNotIn("<img src=x onerror=alert(2)>", phtml)
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", phtml)
+        self.assertIn("&lt;img src=x onerror=alert(2)&gt;", phtml)
+        self.assertNotIn("<script>alert(1)</script>", pmd)
+        self.assertNotIn("![beacon](", pmd)
+        self.assertNotIn("[link](", pmd)
+        self.assertIn(r"!\[beacon\]", pmd)
+        self.assertIn(r"\[link\]", pmd)
+        self.assertNotIn("\n## FakeHeading", pmd)
+        self.assertNotIn('href="https://evil.example.com"', phtml)
+        self.assertNotIn("hidden@example.org", phtml)
+        self.assertNotIn("hidden@example.org", pmd)
+
+        # Unapproved/screened/problem/self-test rows and internal fields never leak anywhere.
+        for secret_tok in (
+            "UNAPPROVED_PENDING_COMMENT",
+            "UNAPPROVED_SCREENED_COMMENT",
+            "PROBLEM_REPORT_BODY_NEVER_IN_COMMENTS",
+            "SELFTEST_COMMENT_BODY",
+            "INTERNAL_SCREEN_NOTE",
+            "INTERNAL_HASH_999",
+            "203.0.113.9",
+            "c_named",
+            "c_anon",
+        ):
+            self.assertNotIn(secret_tok, phtml, secret_tok)
+            self.assertNotIn(secret_tok, pmd, secret_tok)
+
+        # First-load transfer budget stays well under 300 KB with approved comments rendered.
+        paper_bytes, _ = self._first_load_bytes(sdir, sdir / "papers" / rel_slug / "index.html")
+        self.assertLess(paper_bytes, 300_000, paper_bytes)
 
 
 if __name__ == "__main__":

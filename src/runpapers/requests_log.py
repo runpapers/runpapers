@@ -121,10 +121,86 @@ def vote(reg, ident, by=None):
     return {"doi": doi, "new": True}
 
 
-def summary(reg):
+def normalize_votes_map(raw_votes):
+    """Normalize a `{doi: count}` mapping, ignoring `st-*` self-test keys and invalid DOIs."""
+    votes = {}
+    for raw_doi, count in (raw_votes or {}).items():
+        if not raw_doi or str(raw_doi).startswith("st-"):
+            continue
+        try:
+            d = ids.normalize_doi(str(raw_doi))
+        except ids.IdError:
+            continue
+        try:
+            n = int(count or 0)
+        except (TypeError, ValueError):
+            continue
+        if n > 0:
+            votes[d] = votes.get(d, 0) + n
+    return votes
+
+
+def closed_not_planned_issues(reg):
+    """Return `{doi: {url, votes, reason, note, opened}}` for DOIs closed as `not_planned` with no open `request` issue."""
+    gh = read_json(reg.root / "requests" / GITHUB_FILE, {}) or {}
+    open_dois = set()
+    closed = {}
+    for r in sorted(gh.get("issues") or [], key=lambda x: x.get("number") or 0):
+        raw_doi = r.get("doi")
+        if not raw_doi:
+            continue
+        try:
+            d = ids.normalize_doi(raw_doi)
+        except ids.IdError:
+            continue
+        if r.get("state") == "open":
+            open_dois.add(d)
+        elif r.get("state_reason") == "not_planned":
+            cur = closed.setdefault(
+                d,
+                {
+                    "doi": d,
+                    "url": r.get("url"),
+                    "votes": 0,
+                    "reason": r.get("reason"),
+                    "note": r.get("note"),
+                    "title": r.get("title"),
+                    "opened": r.get("opened"),
+                },
+            )
+            cur["votes"] += int(r.get("votes") or 0)
+            if r.get("url") and not cur.get("url"):
+                cur["url"] = r["url"]
+            if r.get("reason"):
+                cur["reason"] = r["reason"]
+            if r.get("note"):
+                cur["note"] = r["note"]
+    return {d: info for d, info in closed.items() if d not in open_dois}
+
+
+def intake_votes(reg, intake_path=None):
+    """Read website vote totals `{doi: count}` from an exported public intake snapshot (never overwriting GitHub votes)."""
+    if intake_path is not None:
+        p = Path(intake_path)
+    else:
+        env_p = os.environ.get("RUNPAPERS_INTAKE", "").strip()
+        p = Path(env_p) if env_p else (reg.root / "build" / "intake.json")
+    if not p.is_file():
+        return {}
+    raw = read_json(p, {}) or {}
+    return normalize_votes_map(raw.get("votes"))
+
+
+def summary(reg, website_votes=None, intake_path=None):
     from .verify import status  # local import: verify imports nothing from here
     packs = {p.doi: p for p in reg.packs()}
     planned = reg.planned()
+    web_map = (
+        normalize_votes_map(website_votes)
+        if website_votes is not None
+        else intake_votes(reg, intake_path=intake_path)
+    )
+    closed_np = closed_not_planned_issues(reg)
     agg = {}
     for e in events(reg):
         a = agg.setdefault(e["doi"], {"doi": e["doi"], "title": None, "voters": set(), "first": e["at"], "notes": []})
@@ -141,6 +217,9 @@ def summary(reg):
         a["gh_votes"] = a.get("gh_votes", 0) + r["votes"]
         a.setdefault("issue", r["url"])
         a["first"] = min(a["first"], r.get("opened") or a["first"])
+    for d, wv in web_map.items():
+        if wv > 0 and (d not in closed_np or d in packs):
+            agg.setdefault(d, {"doi": d, "title": None, "voters": set(), "first": now(), "notes": []})
     out = []
     for d, a in agg.items():
         if d in packs:
@@ -150,7 +229,17 @@ def summary(reg):
             state = "planned"
         else:
             state = "requested"
-        out.append({"doi": d, "title": a["title"] or (packs[d].title if d in packs else planned.get(d, {}).get("title")),
-                    "votes": len(a["voters"]) + a.get("gh_votes", 0), "first": a["first"], "status": state,
-                    "notes": a["notes"][-3:], "issue": a.get("issue")})
+        gh_v = len(a["voters"]) + a.get("gh_votes", 0)
+        web_v = max(0, int(web_map.get(d, 0) or 0))
+        out.append({
+            "doi": d,
+            "title": a["title"] or (packs[d].title if d in packs else planned.get(d, {}).get("title")),
+            "website_votes": web_v,
+            "github_votes": gh_v,
+            "votes": web_v + gh_v,
+            "first": a["first"],
+            "status": state,
+            "notes": a["notes"][-3:],
+            "issue": a.get("issue"),
+        })
     return sorted(out, key=lambda r: (-r["votes"], r["first"]))

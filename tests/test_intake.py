@@ -6,15 +6,18 @@ import importlib.util
 import io
 import json
 import os
+import sys
 import tempfile
 import unittest
 import urllib.parse
 from pathlib import Path
 from unittest import mock
 
-from runpapers import intake, requests_log
-
 REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "src"))
+
+from runpapers import cli, intake, requests_log  # noqa: E402
 
 
 def _load_selftest():
@@ -452,6 +455,97 @@ class IntakePullOutboxAndModerationTests(unittest.TestCase):
 
         self.assertEqual(len(selftest.results), 8)
         self.assertTrue(all(ok for ok, _, _ in selftest.results), selftest.results)
+
+    def test_rp_intake_cli_subcommands_pull_queue_screen_approve_reject_export(self):
+        doi = "10.1016/j.cell.2026.10.012"
+        new_req_doi = "10.1038/s41593-026-01111-4"
+        backend = _FakeIntakeBackend(
+            votes={doi: 9},
+            requests=[
+                {
+                    "doi": new_req_doi,
+                    "pmid": "39111114",
+                    "title": "Basal ganglia circuit dynamics",
+                    "status": "pending_issue",
+                    "test_action": "",
+                }
+            ],
+            comments=[
+                {
+                    "id": "c_good",
+                    "doi": doi,
+                    "kind": "comment",
+                    "author_name": "Prof. Kim",
+                    "body": "Reproduced Figure 2B cleanly on 4 donors.",
+                    "status": "pending",
+                    "test_action": "",
+                    "created_date": "2026-11-25",
+                },
+                {
+                    "id": "c_spam",
+                    "doi": doi,
+                    "kind": "comment",
+                    "author_name": "Spammer",
+                    "body": "Buy cheap reagents",
+                    "status": "pending",
+                    "test_action": "",
+                    "created_date": "2026-11-25",
+                },
+            ],
+            gh_pages=[[]],
+        )
+
+        with tempfile.TemporaryDirectory() as td:
+            ob = Path(td) / "outbox"
+            exp_file = Path(td) / "intake.json"
+            env_patch = {
+                "RP_INTAKE_SECRET": "test-intake-secret",
+                "RUNPAPERS_OUTBOX_DIR": str(ob),
+                "GITHUB_REPOSITORY": "runpapers/runpapers",
+            }
+            with mock.patch.dict(os.environ, env_patch, clear=False), \
+                 mock.patch("runpapers.intake._default_requester", side_effect=backend):
+                # 1. rp intake pull --json
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    cli.main(["intake", "pull", "--outbox", str(ob), "--json"])
+                pull_res = json.loads(buf.getvalue())
+                self.assertEqual(len(pull_res["staged_requests"]), 1)
+                self.assertEqual(pull_res["staged_requests"][0]["doi"], new_req_doi)
+
+                # 2. rp intake queue --json
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    cli.main(["intake", "queue", "--json"])
+                q_res = json.loads(buf.getvalue())
+                self.assertEqual(len(q_res["pending_comments"]), 2)
+
+                # 3. rp intake reject c_spam --json
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    cli.main(["intake", "reject", "c_spam", "--json"])
+                self.assertTrue(json.loads(buf.getvalue())["deleted"])
+
+                # 4. rp intake screen c_good --note ... --json
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    cli.main(["intake", "screen", "c_good", "--note", "Clean replication note", "--json"])
+                self.assertEqual(json.loads(buf.getvalue())["status"], "screened")
+
+                # 5. rp intake approve c_good --json
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    cli.main(["intake", "approve", "c_good", "--json"])
+                self.assertEqual(json.loads(buf.getvalue())["status"], "approved")
+
+                # 6. rp intake export --out ... --json
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    cli.main(["intake", "export", "--out", str(exp_file), "--json"])
+                exp_res = json.loads(buf.getvalue())
+                self.assertEqual(exp_res["votes"], {doi: 9})
+                self.assertEqual(len(exp_res["approved_comments"][doi]), 1)
+                self.assertEqual(json.loads(exp_file.read_text()), exp_res)
 
 
 if __name__ == "__main__":

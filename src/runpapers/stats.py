@@ -222,19 +222,23 @@ def fetch_archive_downloads(reg, available_packs, *, env=None, http_fn=None):
     return totals, notes
 
 
-def collect_public_statuses(reg, website_votes=None):
+def collect_public_statuses(reg, website_votes=None, intake_path=None):
     """Map every known paper across packs, collections, and requests to one of the four public statuses.
 
-    Returns `{doi: {"status": str, "reason": str, "issue": str|None, "votes": int}}`.
+    Returns `{doi: {"status": str, "reason": str, "issue": str|None, "website_votes": int, "github_votes": int, "votes": int}}`.
     Internal stages (`runs`, `checked`, `reproduces`, `agent-tested`, etc.) are never exposed.
     """
-    web_votes = {ids.normalize_doi(k): int(v or 0) for k, v in (website_votes or {}).items() if k}
+    web_votes = (
+        requests_log.normalize_votes_map(website_votes)
+        if website_votes is not None
+        else requests_log.intake_votes(reg, intake_path=intake_path)
+    )
     packs = {pk.doi: pk for pk in reg.packs()}
     planned = reg.planned()
-    req_rows = {r["doi"]: r for r in requests_log.summary(reg)}
+    req_rows = {r["doi"]: r for r in requests_log.summary(reg, website_votes=web_votes)}
 
     gh_raw = read_json(reg.root / "requests" / requests_log.GITHUB_FILE, {}) or {}
-    closed_not_planned = {}
+    closed_not_planned = requests_log.closed_not_planned_issues(reg)
     open_gh_issues = {}
     for issue in sorted(gh_raw.get("issues") or [], key=lambda x: x.get("number") or 0):
         raw_doi = issue.get("doi")
@@ -246,16 +250,17 @@ def collect_public_statuses(reg, website_votes=None):
             continue
         if issue.get("state") == "open":
             open_gh_issues[d] = issue
-        elif issue.get("state_reason") == "not_planned":
-            closed_not_planned[d] = issue
 
     all_dois = sorted(set(packs) | set(planned) | set(req_rows) | set(closed_not_planned) | set(web_votes))
     out = {}
     for doi in all_dois:
         req = req_rows.get(doi)
         closed = closed_not_planned.get(doi)
-        base_votes = int(req["votes"]) if req else (int(closed.get("votes") or 0) if closed else 0)
-        votes = base_votes + web_votes.get(doi, 0)
+        req_gv = int(req.get("github_votes", req.get("votes", 0))) if req else 0
+        closed_gv = int(closed.get("votes") or 0) if (closed and doi not in open_gh_issues) else 0
+        gh_v = req_gv + closed_gv
+        web_v = max(0, int(web_votes.get(doi, 0) or 0))
+        votes = web_v + gh_v
         issue_url = (req or {}).get("issue") or (open_gh_issues.get(doi) or {}).get("url") or (closed or {}).get("url")
 
         if doi in packs:
@@ -281,12 +286,14 @@ def collect_public_statuses(reg, website_votes=None):
                 reason = "pack queued for building"
             else:
                 st = "Requested"
-                reason = "open paper request" if (req or doi in open_gh_issues or web_votes.get(doi, 0) > 0) else "listed in collection"
+                reason = "open paper request" if (req or doi in open_gh_issues or web_v > 0) else "listed in collection"
 
         out[doi] = {
             "status": st,
             "reason": reason,
             "issue": issue_url,
+            "website_votes": web_v,
+            "github_votes": gh_v,
             "votes": votes,
         }
     return out
@@ -488,10 +495,15 @@ def compile_public_stats(reg, stats_dir, as_of_date, status_map=None, all_events
         pk = packs_by_doi.get(doi)
         first_rel = first_released_date(doi, pk, all_events) if pub_status == "Available" else None
         new_flag = is_new_on(first_rel, as_of_date) if pub_status == "Available" else False
+        wv = int((st_info or {}).get("website_votes") or 0)
+        gv = int((st_info or {}).get("github_votes") or 0)
+        tot_votes = int((st_info or {}).get("votes") if st_info and "votes" in st_info else (wv + gv))
 
         papers_out[doi] = {
             "status": pub_status or "Requested",
-            "votes": int((st_info or {}).get("votes") or 0),
+            "website_votes": wv,
+            "github_votes": gv,
+            "votes": tot_votes,
             "first_released": first_rel,
             "is_new": new_flag,
             "people_views": people_sum,
@@ -523,6 +535,7 @@ def pull(
     force_backfill=False,
     sync_requests=False,
     website_votes=None,
+    intake_path=None,
     env=None,
     http_fn=None,
 ):
@@ -544,7 +557,7 @@ def pull(
     if sync_requests:
         requests_log.sync_github(reg)
 
-    status_map = collect_public_statuses(reg, website_votes=website_votes)
+    status_map = collect_public_statuses(reg, website_votes=website_votes, intake_path=intake_path)
     all_events, appended_events = append_status_events(events_file, use_date, status_map)
 
     notes = []
@@ -586,7 +599,9 @@ def pull(
             held, hold_reason = evaluate_spike_holdout(doi, w, prior_snaps)
             daily_papers[doi] = {
                 "status": st_label,
-                "votes": st_info["votes"],
+                "website_votes": int(st_info["website_votes"]),
+                "github_votes": int(st_info["github_votes"]),
+                "votes": int(st_info["votes"]),
                 "people_views": int(w["people_views"]),
                 "agent_views": int(w["agent_views"]),
                 "crawlers": int(w["crawlers"]),
