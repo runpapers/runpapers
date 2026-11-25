@@ -15,7 +15,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from runpapers import data, registry, usertest, workspace
+from runpapers import cli, data, ids, ops, registry, release, requests_log, stats, usertest, verify, workspace
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -326,6 +326,391 @@ class UsageCounterAndHeadersTests(unittest.TestCase):
         self.assertIn("workflow_dispatch:", wf)
         self.assertIn("ops/usage-selftest", wf)
         self.assertNotIn("branches: [main]", wf)
+
+
+class StatsPipelineAndCertTests(unittest.TestCase):
+    DOI_AVAIL = "10.9999/avail.stats.1"
+    DOI_ZERO = "10.9999/zero.stats.2"
+    DOI_INPROG = "10.9999/inprog.stats.3"
+    DOI_REQ = "10.9999/req.stats.4"
+    DOI_CLOSED = "10.9999/closed.stats.5"
+
+    def setUp(self):
+        self._saved = {k: os.environ.get(k) for k in ("RUNPAPERS_HOME", "RUNPAPERS_CACHE", "RUNPAPERS_NO_CAP")}
+        self.tmp = Path(tempfile.mkdtemp(prefix="rp-stats-test-"))
+        self.root = self.tmp / "reg"
+        (self.root / "papers").mkdir(parents=True)
+        (self.root / "collections").mkdir()
+        (self.root / "runpapers.toml").write_text(
+            'name = "RunPapers"\n[publish]\ngithub_repo = "runpapers/runpapers"\nhf_org = "RunPapers"\n'
+        )
+        shutil.copytree(REPO_ROOT / "vocab", self.root / "vocab")
+        os.environ["RUNPAPERS_HOME"] = str(self.root)
+        os.environ["RUNPAPERS_CACHE"] = str(self.tmp / "cache")
+        os.environ["RUNPAPERS_NO_CAP"] = "1"
+        self.reg = registry.Registry(self.root)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+        for k, v in self._saved.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+
+    def _scaffold_pack(self, doi, *, title="Stats test paper", publish_at=None, zenodo_id="9999999"):
+        d = self.reg.pack_dir(doi)
+        (d / "recipes").mkdir(parents=True, exist_ok=True)
+        (d / "evals").mkdir(exist_ok=True)
+        csv_bytes = b"donor,n\nd1,10\n"
+        (d / "pack.toml").write_text(
+            f'spec = "runpapers/0.2"\n'
+            f'[paper]\ndoi = "{doi}"\npmid = "12345678"\ntitle = {json.dumps(title)}\n'
+            f'first_author = "Ada"\nsenior_author = "Grace"\njournal = "Cell"\nyear = 2026\nlicense = "CC-BY-4.0"\n'
+            f'[pack]\nversion = "0.1.0"\nsummary = "Summary"\nlicense = "CC-BY-4.0"\n'
+            f'maintainers = [{{ name = "RunPapers" }}]\n'
+            f'[[data]]\nid = "counts"\nurl = "https://example.org/counts.csv"\nsize = {len(csv_bytes)}\n'
+            f'md5 = "{hashlib.md5(csv_bytes).hexdigest()}"\nsource = "Archive"\nlicense = "CC0"\n'
+            f'[[recipes]]\nid = "fig1"\ntitle = "Panel 1"\npanel = "Figure 1"\nscript = "recipes/fig1.py"\n'
+            f'data = ["counts"]\nneeds = {{ memory_gb = 2, gpu = false, minutes = 1 }}\n'
+        )
+        (d / "targets.toml").write_text(
+            '[[target]]\nrecipe = "fig1"\nmetric = "m"\nexpected = 1\ntolerance = { exact = true }\nsource = "Fig 1"\n'
+        )
+        (d / "SKILL.md").write_text(
+            f"---\nname: {ids.skill_name(doi)}\ndescription: d\n---\n"
+            "# Skill\n## What this paper did and found\nx\n## Data\nx\n## Recipes\nx\n## Guardrails\nx\n## Answering new questions\nx\n"
+        )
+        (d / "recipes" / "fig1.py").write_text(
+            'import json, os\nfrom pathlib import Path\n'
+            'out = Path(os.environ["RP_OUT_DIR"])\n'
+            '(out / "metrics.json").write_text(json.dumps({"m": 1}))\n'
+        )
+        (d / "evals" / "questions.toml").write_text(
+            "".join(
+                f'[[question]]\nid = "q{i}"\nask = "Q{i}?"\nanswer = {i}\ntolerance = {{ exact = true }}\nsource = "s"\n'
+                for i in range(1, 4)
+            )
+        )
+        pk = self.reg.pack(doi)
+        h = pk.content_hash()
+        # Give pre-release packs internal verification badges ("checked") so we also prove internal stages never leak publicly.
+        registry.write_json(d / "verify" / "l1.json", {"pack_hash": h, "pass": True, "at": "2026-11-24T00:00:00Z", "recipes": {"fig1": {"pass": True}}})
+        registry.write_json(d / "verify" / "review.json", {"pack_hash": h, "verdict": "pass", "by": "reviewer", "at": "2026-11-24T00:05:00Z"})
+        if publish_at:
+            registry.write_json(d / "verify" / "signoff.json", {"pack_hash": h, "decision": "approve", "by": "RunPapers", "at": publish_at})
+            registry.write_json(d / "verify" / "usertest.json", {
+                "runs": [
+                    {"agent": "claude", "family": "anthropic", "pass": True, "pack_hash": h, "at": publish_at},
+                    {"agent": "agy", "family": "google", "pass": True, "pack_hash": h, "at": publish_at},
+                ]
+            })
+            registry.write_json(d / "verify" / "release.json", {
+                "pack_hash": h,
+                "releases": [{
+                    "version": "0.1.0",
+                    "pack_hash": h,
+                    "built": publish_at,
+                    "zip": f"runpapers-{pk.slug}-v0.1.0.zip",
+                    "published": {
+                        "zenodo": {
+                            "at": publish_at,
+                            "doi": f"10.5281/zenodo.{zenodo_id}",
+                            "url": f"https://zenodo.org/records/{zenodo_id}",
+                        },
+                        "huggingface": {
+                            "at": publish_at,
+                            "repo": f"RunPapers/{pk.slug}",
+                            "url": f"https://huggingface.co/datasets/RunPapers/{pk.slug}",
+                        },
+                        "github": {
+                            "at": publish_at,
+                            "tag": f"pack/{pk.slug}/v0.1.0",
+                            "url": f"https://github.com/runpapers/runpapers/releases/tag/pack/{pk.slug}/v0.1.0",
+                        },
+                    },
+                }],
+            })
+        return pk
+
+    # AC 1: rp stats pull writes stats.json and one daily snapshot, and a second run on the same day replaces nothing.
+    def test_stats_pull_writes_snapshot_and_is_idempotent_on_same_day(self):
+        pk_avail = self._scaffold_pack(self.DOI_AVAIL, title="Available stats pack", publish_at="2026-11-24T12:00:00Z", zenodo_id="11111")
+        pk_zero = self._scaffold_pack(self.DOI_ZERO, title="Unvisited available pack", publish_at="2026-11-25T12:00:00Z", zenodo_id="22222")
+        self._scaffold_pack(self.DOI_INPROG, title="In-progress pack", publish_at=None)
+        registry.write_json(self.root / "requests" / "github.json", {
+            "repo": "runpapers/runpapers",
+            "synced": "2026-11-26T00:00:00Z",
+            "issues": [
+                {"number": 1, "url": "https://github.com/runpapers/runpapers/issues/1", "doi": self.DOI_REQ, "state": "open", "votes": 6, "opened": "2026-11-20T00:00:00Z"},
+                {"number": 2, "url": "https://github.com/runpapers/runpapers/issues/2", "doi": self.DOI_CLOSED, "state": "closed", "state_reason": "not_planned", "votes": 2, "opened": "2026-11-21T00:00:00Z", "reason": "controlled-access human cohort"},
+            ],
+        })
+
+        cf_env = {"CLOUDFLARE_API_TOKEN": "cf_tok_test", "CLOUDFLARE_ACCOUNT_ID": "a" * 32}
+
+        def make_http(people_n, zenodo_n):
+            def fake_http(url, *, method="GET", headers=None, body=None, timeout=60):
+                if "analytics_engine/sql" in url:
+                    self.assertEqual(method, "POST")
+                    self.assertIn("AND blob4 NOT LIKE 'st-%'", body)
+                    return 200, json.dumps({
+                        "data": [
+                            {"kind": "person", "type": "html", "paper": pk_avail.slug, "action": "", "n": str(people_n)},
+                            {"kind": "agent", "type": "agent", "paper": pk_avail.slug, "action": "", "n": "14"},
+                            {"kind": "script", "type": "md", "paper": pk_avail.slug, "action": "", "n": "5"},
+                            {"kind": "script", "type": "pack", "paper": pk_avail.slug, "action": "get", "n": "7"},
+                            {"kind": "crawler", "type": "md", "paper": pk_avail.slug, "action": "", "n": "11"},
+                        ]
+                    })
+                if url == "https://zenodo.org/api/records/11111":
+                    return 200, json.dumps({"stats": {"unique_downloads": zenodo_n}})
+                if url == "https://zenodo.org/api/records/22222":
+                    return 200, json.dumps({"stats": {"unique_downloads": 0}})
+                if f"datasets/RunPapers/{pk_avail.slug}" in url:
+                    return 200, json.dumps({"downloadsAllTime": 5})
+                if f"datasets/RunPapers/{pk_zero.slug}" in url:
+                    return 200, json.dumps({"downloadsAllTime": 0})
+                if "api.github.com/repos/runpapers/runpapers/releases" in url:
+                    return 200, json.dumps([
+                        {
+                            "tag_name": f"pack/{pk_avail.slug}/v0.1.0",
+                            "draft": False,
+                            "assets": [{"name": f"runpapers-{pk_avail.slug}-v0.1.0.zip", "download_count": 3}],
+                        }
+                    ])
+                raise AssertionError(f"unexpected URL {url}")
+            return fake_http
+
+        # Run 1 via CLI (`rp stats pull --date 2026-11-26 --json`)
+        buf1 = io.StringIO()
+        with mock.patch.dict(os.environ, cf_env, clear=False), \
+             mock.patch("runpapers.stats.default_http", side_effect=make_http(42, 12)), \
+             contextlib.redirect_stdout(buf1):
+            cli.main(["stats", "pull", "--date", "2026-11-26", "--json"])
+        res1 = json.loads(buf1.getvalue())
+        self.assertTrue(res1["daily_written"])
+
+        daily_path = self.root / "stats" / "daily" / "2026-11-26.json"
+        events_path = self.root / "stats" / "events.jsonl"
+        stats_path = self.root / "build" / "stats.json"
+        for p in (daily_path, events_path, stats_path):
+            self.assertTrue(p.is_file(), p)
+
+        snap1_bytes = daily_path.read_bytes()
+        events1_bytes = events_path.read_bytes()
+        stats1_bytes = stats_path.read_bytes()
+
+        public1 = json.loads(stats1_bytes)
+        p_avail = public1["papers"][self.DOI_AVAIL]
+        self.assertEqual(p_avail["status"], "Available")
+        self.assertEqual(p_avail["people_views"], 42)
+        self.assertEqual(p_avail["human_views"], 42)
+        self.assertEqual(p_avail["agent_views"], 19)  # 14 agent + 5 script md
+        self.assertEqual(p_avail["downloads"], 27)    # 7 rp_get + 12 zenodo + 5 hf + 3 github
+        self.assertEqual(p_avail["downloads_breakdown"], {"rp_get": 7, "zenodo": 12, "huggingface": 5, "github": 3})
+
+        # Zero-visit paper shows exact 0s, and all four public statuses map without exposing internal stages.
+        p_zero = public1["papers"][self.DOI_ZERO]
+        self.assertEqual((p_zero["people_views"], p_zero["agent_views"], p_zero["downloads"]), (0, 0, 0))
+        self.assertEqual(public1["papers"][self.DOI_INPROG]["status"], "In progress")
+        self.assertEqual(public1["papers"][self.DOI_REQ]["status"], "Requested")
+        self.assertEqual(public1["papers"][self.DOI_REQ]["votes"], 6)
+        self.assertEqual(public1["papers"][self.DOI_CLOSED]["status"], "Not possible")
+        for raw_txt in (snap1_bytes.decode(), events1_bytes.decode(), stats1_bytes.decode()):
+            for internal_stage in ("agent-tested", "reproduces", "checked"):
+                self.assertNotIn(internal_stage, raw_txt)
+
+        # Run 2 on the SAME date with mutated API values (9999 views, 888 downloads) replaces NOTHING already written.
+        res2 = stats.pull(self.reg, date_str="2026-11-26", env=cf_env, http_fn=make_http(9999, 888))
+        self.assertFalse(res2["daily_written"])
+        self.assertEqual(res2["events_appended"], 0)
+        self.assertEqual(daily_path.read_bytes(), snap1_bytes)
+        self.assertEqual(events_path.read_bytes(), events1_bytes)
+        self.assertEqual(stats_path.read_bytes(), stats1_bytes)
+
+    # AC 2: Moving a test paper from Requested to In progress to Available appends exact two lines to events.jsonl.
+    def test_status_transitions_append_exact_events(self):
+        doi = "10.9999/journey.2026"
+        issue_url = "https://github.com/runpapers/runpapers/issues/42"
+        registry.write_json(self.root / "requests" / "github.json", {
+            "repo": "runpapers/runpapers",
+            "synced": "2026-11-24T00:00:00Z",
+            "issues": [{"number": 42, "url": issue_url, "doi": doi, "state": "open", "votes": 9, "opened": "2026-11-24T00:00:00Z"}],
+        })
+        noop_http = lambda url, **kw: (200, "[]" if "releases" in url else "{}")
+
+        # Initial observation as Requested on 2026-11-24.
+        stats.pull(self.reg, date_str="2026-11-24", env={}, http_fn=noop_http)
+        events_path = self.root / "stats" / "events.jsonl"
+        initial_lines = events_path.read_text().splitlines()
+        self.assertEqual(len(initial_lines), 1)
+        ev0 = json.loads(initial_lines[0])
+        self.assertEqual((ev0["from"], ev0["to"]), (None, "Requested"))
+
+        # Transition 1 (2026-11-25): Requested -> In progress (pack created in registry, not yet released).
+        self._scaffold_pack(doi, title="Journey test paper", publish_at=None)
+        stats.pull(self.reg, date_str="2026-11-25", env={}, http_fn=noop_http)
+
+        # Transition 2 (2026-11-26): In progress -> Available (pack released as v0.1.0).
+        self._scaffold_pack(doi, title="Journey test paper", publish_at="2026-11-26T10:00:00Z", zenodo_id="55555")
+        stats.pull(self.reg, date_str="2026-11-26", env={}, http_fn=noop_http)
+        # Re-run on 2026-11-26 must append nothing.
+        stats.pull(self.reg, date_str="2026-11-26", env={}, http_fn=noop_http)
+
+        all_lines = events_path.read_text().splitlines()
+        self.assertEqual(all_lines[:1], initial_lines)  # Initial line never rewritten
+        appended = [json.loads(line) for line in all_lines[1:]]
+        self.assertEqual(len(appended), 2)
+        self.assertEqual(
+            [(e["date"], e["doi"], e["from"], e["to"]) for e in appended],
+            [
+                ("2026-11-25", doi, "Requested", "In progress"),
+                ("2026-11-26", doi, "In progress", "Available"),
+            ],
+        )
+        self.assertTrue(all(bool(e["reason"]) for e in appended))
+        self.assertEqual(appended[1]["reason"], "released v0.1.0")
+        self.assertEqual(appended[0]["issue"], issue_url)
+
+    # Self-test `st-*` rows are excluded in both WAE SQL and Python row classification.
+    def test_selftest_st_rows_excluded(self):
+        sql = stats.build_wae_sql("2026-11-26")
+        self.assertIn("AND blob4 NOT LIKE 'st-%'", sql)
+        with self.assertRaises(ValueError):
+            stats.build_wae_sql("2026-11-26' OR 1=1--")
+
+        pk = self._scaffold_pack(self.DOI_AVAIL, publish_at="2026-11-25T00:00:00Z")
+        rows = [
+            {"kind": "person", "type": "html", "paper": pk.slug, "action": "st-deadbeef", "n": "50"},
+            {"kind": "agent", "type": "agent", "paper": pk.slug, "action": "st-0123abcd", "n": "40"},
+            {"kind": "script", "type": "pack", "paper": pk.slug, "action": "st-9999", "n": "30"},
+            {"kind": "crawler", "type": "md", "paper": pk.slug, "action": "ST-UPPER", "n": "20"},
+            {"kind": "person", "type": "html", "paper": pk.slug, "action": "", "n": "3"},
+            {"kind": "agent", "type": "agent", "paper": pk.slug, "action": "", "n": "2"},
+            {"kind": "script", "type": "pack", "paper": pk.slug, "action": "get", "n": "1"},
+        ]
+        classified = stats.classify_wae_rows(rows, {pk.slug: pk.doi})
+        self.assertEqual(
+            classified[pk.doi],
+            {"people_views": 3, "agent_views": 2, "rp_get": 1, "crawlers": 0},
+        )
+
+    # 10x daily spike is held out of public totals and surfaced in held_spikes; crawlers stay out of stats.json.
+    def test_10x_spike_held_out_and_crawlers_hidden(self):
+        pk = self._scaffold_pack(self.DOI_AVAIL, publish_at="2026-11-20T00:00:00Z", zenodo_id="77777")
+        cf_env = {"CLOUDFLARE_API_TOKEN": "cf_tok", "CLOUDFLARE_ACCOUNT_ID": "b" * 32}
+
+        def run_day(day_str, pv, av, rg, cr):
+            def fake_http(url, *, method="GET", headers=None, body=None, timeout=60):
+                if "analytics_engine/sql" in url:
+                    return 200, json.dumps({"data": [
+                        {"kind": "person", "type": "html", "paper": pk.slug, "action": "", "n": str(pv)},
+                        {"kind": "agent", "type": "agent", "paper": pk.slug, "action": "", "n": str(av)},
+                        {"kind": "script", "type": "pack", "paper": pk.slug, "action": "get", "n": str(rg)},
+                        {"kind": "crawler", "type": "html", "paper": pk.slug, "action": "", "n": str(cr)},
+                    ]})
+                if "zenodo.org" in url:
+                    return 200, json.dumps({"stats": {"unique_downloads": 10}})
+                if "huggingface.co" in url:
+                    return 200, json.dumps({"downloadsAllTime": 4})
+                return 200, "[]"
+            return stats.pull(self.reg, date_str=day_str, env=cf_env, http_fn=fake_http)
+
+        # 4 normal days establish trailing baseline B = max(20, 25) = 25 (10x threshold = 250).
+        for d in ("2026-11-21", "2026-11-22", "2026-11-23", "2026-11-24"):
+            r = run_day(d, pv=25, av=8, rg=2, cr=30)
+            self.assertEqual(r["held_spikes"], [])
+
+        # Day 5 has a 400-view bot spike (> 250) plus 95 crawler hits.
+        r_spike = run_day("2026-11-25", pv=400, av=8, rg=2, cr=95)
+        self.assertEqual(len(r_spike["held_spikes"]), 1)
+        self.assertEqual(r_spike["held_spikes"][0]["date"], "2026-11-25")
+        self.assertEqual(r_spike["held_spikes"][0]["doi"], self.DOI_AVAIL)
+
+        # Internal daily snapshot keeps crawlers=95 and held=True.
+        daily_spike = json.loads((self.root / "stats" / "daily" / "2026-11-25.json").read_text())
+        self.assertTrue(daily_spike["papers"][self.DOI_AVAIL]["held"])
+        self.assertEqual(daily_spike["papers"][self.DOI_AVAIL]["crawlers"], 95)
+
+        # Public stats.json excludes the held day's WAE counts (4 * 25 = 100, NOT 500) and hides crawlers completely.
+        pub_raw = (self.root / "build" / "stats.json").read_text()
+        self.assertNotIn("crawler", pub_raw.lower())
+        pub = json.loads(pub_raw)
+        p = pub["papers"][self.DOI_AVAIL]
+        self.assertEqual(p["people_views"], 100)
+        self.assertEqual(p["agent_views"], 32)
+        self.assertEqual(p["downloads_breakdown"]["rp_get"], 8)
+        self.assertEqual(p["downloads"], 8 + 10 + 4)
+
+    # AC 5: "New" is True on days 0..7 after first release and False on day 8+.
+    def test_new_flag_7_days_and_not_day_8(self):
+        self._scaffold_pack(self.DOI_AVAIL, publish_at="2026-11-10T09:00:00Z", zenodo_id="33333")
+        noop_http = lambda url, **kw: (200, "[]" if "releases" in url else "{}")
+        stats.pull(self.reg, date_str="2026-11-10", env={}, http_fn=noop_http)
+
+        for offset in range(0, 8):
+            day_str = (dt.date(2026, 11, 10) + dt.timedelta(days=offset)).isoformat()
+            compiled = stats.compile_public_stats(self.reg, self.root / "stats", day_str)
+            self.assertTrue(compiled["papers"][self.DOI_AVAIL]["is_new"], f"expected is_new=True on day {offset} ({day_str})")
+
+        for offset in (8, 9, 30):
+            day_str = (dt.date(2026, 11, 10) + dt.timedelta(days=offset)).isoformat()
+            compiled = stats.compile_public_stats(self.reg, self.root / "stats", day_str)
+            self.assertFalse(compiled["papers"][self.DOI_AVAIL]["is_new"], f"expected is_new=False on day {offset} ({day_str})")
+
+    # AC 7: rp ops cert-check validates both Cloudflare edge and GitHub Pages origin TLS and warns at <= 14 days.
+    def test_ops_cert_check_warns_at_14_days(self):
+        ref_now = dt.datetime(2027, 2, 1, 12, 0, 0, tzinfo=dt.timezone.utc)
+
+        def make_cert(not_after_str, org):
+            return {
+                "notAfter": not_after_str,
+                "issuer": ((("organizationName", org),),),
+            }
+
+        # 1. Both edge (60d) and GitHub Pages origin (22d > 14d) healthy -> ok=True, exit 0, no fallback note.
+        healthy_certs = {
+            ("runpapers.com", "runpapers.com"): make_cert("Apr 02 23:59:59 2027 GMT", "Google Trust Services"),
+            ("185.199.108.153", "runpapers.com"): make_cert("Feb 23 23:59:59 2027 GMT", "Let's Encrypt"),
+        }
+        ok_res = ops.cert_check(now_dt=ref_now, inspect_fn=lambda host, sni: healthy_certs[(host, sni)])
+        self.assertTrue(ok_res["ok"])
+        self.assertIsNone(ok_res["fallback"])
+        self.assertEqual([c["days_left"] for c in ok_res["checks"]], [60, 22])
+
+        buf_ok = io.StringIO()
+        with mock.patch("runpapers.ops._fetch_peer_cert", side_effect=lambda h, s, timeout=20: healthy_certs[(h, s)]), \
+             mock.patch("runpapers.ops._now_utc", return_value=ref_now), \
+             contextlib.redirect_stdout(buf_ok):
+            with self.assertRaises(SystemExit) as ctx_ok:
+                cli.main(["ops", "cert-check", "--json"])
+        self.assertEqual(ctx_ok.exception.code, 0)
+        self.assertTrue(json.loads(buf_ok.getvalue())["ok"])
+
+        # 2. Exactly 14 days remaining on GitHub Pages origin -> warns (ok=False, exit 1) with grey-cloud fallback note.
+        expiring_certs = {
+            ("runpapers.com", "runpapers.com"): make_cert("Apr 02 23:59:59 2027 GMT", "Google Trust Services"),
+            ("185.199.108.153", "runpapers.com"): make_cert("Feb 15 12:00:00 2027 GMT", "Let's Encrypt"),
+        }
+        warn_res = ops.cert_check(now_dt=ref_now, inspect_fn=lambda host, sni: expiring_certs[(host, sni)])
+        self.assertFalse(warn_res["ok"])
+        by_target = {c["target"]: c for c in warn_res["checks"]}
+        self.assertTrue(by_target["edge"]["ok"])
+        self.assertFalse(by_target["origin"]["ok"])
+        self.assertTrue(by_target["origin"]["warning"])
+        self.assertEqual(by_target["origin"]["days_left"], 14)
+        self.assertIn("DNS only", warn_res["fallback"])
+
+        buf_warn = io.StringIO()
+        with mock.patch("runpapers.ops._fetch_peer_cert", side_effect=lambda h, s, timeout=20: expiring_certs[(h, s)]), \
+             mock.patch("runpapers.ops._now_utc", return_value=ref_now), \
+             contextlib.redirect_stdout(buf_warn):
+            with self.assertRaises(SystemExit) as ctx_warn:
+                cli.main(["ops", "cert-check"])
+        self.assertEqual(ctx_warn.exception.code, 1)
+        self.assertIn("WARN GitHub Pages origin", buf_warn.getvalue())
+        self.assertIn("DNS only", buf_warn.getvalue())
 
 
 if __name__ == "__main__":

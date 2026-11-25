@@ -1,8 +1,11 @@
 """Maintainer operations: the pipeline board (one JSON the Lab panel and agents both read), the sign-off
 gallery (published vs reproduced, side by side) and the nightly run."""
+import datetime as dt
 import html
 import json
 import os
+import socket
+import ssl
 import subprocess
 from pathlib import Path
 
@@ -11,6 +14,13 @@ from .recipes import check_tolerance, format_expected
 from .registry import read_json, write_json
 from .requests_log import summary as requests_summary
 from .verify import STAGES, fits_ci, now, record, run_l1, status
+
+GITHUB_PAGES_IP = "185.199.108.153"
+GREY_CLOUD_FALLBACK = (
+    "Grey-cloud fallback (docs/setup-usage-counting.md Part 6): switch the 9 DNS records for runpapers.com in "
+    "Cloudflare from orange Proxied to grey DNS only until GitHub Pages renews its HTTPS certificate, then switch "
+    "them back to Proxied and run usage-selftest."
+)
 
 
 def board(reg):
@@ -148,3 +158,78 @@ def nightly(reg, run_l1_stale=True, quiet=True):
     rep["site"] = {"dir": str(out), "papers": n}
     write_json(reg.root / "build" / "nightly.json", rep)
     return rep
+
+
+def _fetch_peer_cert(connect_host, server_hostname, timeout=20):
+    ctx = ssl.create_default_context()
+    with socket.create_connection((connect_host, 443), timeout=timeout) as sock:
+        with ctx.wrap_socket(sock, server_hostname=server_hostname) as tls:
+            return tls.getpeercert()
+
+
+def _now_utc():
+    return dt.datetime.now(dt.timezone.utc)
+
+
+def cert_check(domain="runpapers.com", warn_days=14, origin_ip=GITHUB_PAGES_IP, now_dt=None, inspect_fn=None):
+    """Check HTTPS certificate validity and expiry on both Cloudflare edge and GitHub Pages origin (`<= warn_days`)."""
+    host = str(domain or "runpapers.com").strip().lower().rstrip("/")
+    if "://" in host:
+        host = host.split("://", 1)[1].split("/", 1)[0]
+    ref = now_dt if now_dt is not None else _now_utc()
+    if ref.tzinfo is None:
+        ref = ref.replace(tzinfo=dt.timezone.utc)
+    fetch = inspect_fn or _fetch_peer_cert
+
+    checks = []
+    targets = (
+        ("edge", f"Cloudflare edge ({host})", host),
+        ("origin", f"GitHub Pages origin ({origin_ip})", origin_ip),
+    )
+    for target_key, label, connect_host in targets:
+        try:
+            cert = fetch(connect_host, host)
+            if not cert or "notAfter" not in cert:
+                raise ssl.SSLError("no peer certificate returned")
+            end = dt.datetime.strptime(cert["notAfter"], "%b %d %H:%M:%S %Y %Z").replace(tzinfo=dt.timezone.utc)
+            issuer_map = {k: v for rdn in cert.get("issuer", ()) for k, v in rdn}
+            issuer = issuer_map.get("organizationName") or issuer_map.get("commonName") or "?"
+            days_left = (end - ref).days
+            ok = days_left > int(warn_days)
+            checks.append({
+                "target": target_key,
+                "label": label,
+                "connect_host": connect_host,
+                "sni": host,
+                "valid": days_left >= 0,
+                "ok": ok,
+                "warning": not ok,
+                "days_left": days_left,
+                "expires": end.date().isoformat(),
+                "issuer": issuer,
+                "error": None,
+            })
+        except Exception as exc:  # noqa: BLE001
+            checks.append({
+                "target": target_key,
+                "label": label,
+                "connect_host": connect_host,
+                "sni": host,
+                "valid": False,
+                "ok": False,
+                "warning": True,
+                "days_left": None,
+                "expires": None,
+                "issuer": None,
+                "error": f"{type(exc).__name__}: {exc}",
+            })
+
+    overall_ok = all(c["ok"] for c in checks)
+    return {
+        "checked_at": ref.isoformat(timespec="seconds").replace("+00:00", "Z"),
+        "domain": host,
+        "warn_days": int(warn_days),
+        "ok": overall_ok,
+        "checks": checks,
+        "fallback": None if overall_ok else GREY_CLOUD_FALLBACK,
+    }

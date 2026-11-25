@@ -391,8 +391,40 @@ def c_site(a):
             pass
 
 
+def c_stats(a):
+    from . import stats
+    reg = reg_()
+    res = stats.pull(
+        reg,
+        date_str=a.date,
+        stats_dir=a.stats_dir,
+        out_path=a.out,
+        force_backfill=bool(a.force_backfill),
+        sync_requests=bool(a.sync_requests),
+    )
+    spikes_note = f"  ({len(res['held_spikes'])} held spike(s))" if res["held_spikes"] else ""
+    txt = (
+        f"stats {res['date']}: {'wrote' if res['daily_written'] else 'kept'} {res['daily_file']} · "
+        f"{res['events_appended']} status transition(s) · {res['stats_file']}{spikes_note}"
+    )
+    out(res, a.json, txt)
+
+
 def c_ops(a):
     from . import ops
+    if a.action == "cert-check":
+        res = ops.cert_check(domain=a.domain, warn_days=a.warn_days, origin_ip=a.origin_ip)
+        lines = []
+        for c in res["checks"]:
+            tag = "OK  " if c["ok"] else "WARN"
+            if c["error"]:
+                lines.append(f"{tag} {c['label']}: {c['error']}")
+            else:
+                lines.append(f"{tag} {c['label']}: {c['issuer']}, valid until {c['expires']} ({c['days_left']} days left)")
+        if res["fallback"]:
+            lines.append(res["fallback"])
+        out(res, a.json, "\n".join(lines))
+        sys.exit(0 if res["ok"] else 1)
     reg = reg_()
     if a.action == "board":
         b = ops.board(reg)
@@ -503,8 +535,19 @@ def main(argv=None):
     s.add_argument("target", choices=["github", "zenodo", "huggingface"]); s.add_argument("id")
     s.add_argument("--sandbox", action="store_true", help="Zenodo sandbox (test DOI)"); s.add_argument("--draft", action="store_true", help="Zenodo: a private draft (DOI reserved), not published")
     s.add_argument("--private", action="store_true", help="Hugging Face: a private dataset (preview)")
-    s = cmd("ops", c_ops, "Maintainer: board, nightly, targets, prepublish (privacy scan), fresh-history, github-setup.")
-    s.add_argument("action", choices=["board", "nightly", "targets", "prepublish", "fresh-history", "github-setup"]); s.add_argument("--repo")
+    s = cmd("stats", c_stats, "Pull daily usage numbers, archive downloads, and append-only paper status history.")
+    s.add_argument("action", choices=["pull"])
+    s.add_argument("--date", help="UTC date YYYY-MM-DD (default: today UTC)")
+    s.add_argument("--stats-dir", help="directory holding events.jsonl and daily/ (default: <root>/stats)")
+    s.add_argument("--out", help="output path for compiled public stats.json (default: <root>/build/stats.json)")
+    s.add_argument("--sync-requests", action="store_true", help="sync GitHub request issues before pulling")
+    s.add_argument("--force-backfill", action="store_true", help="overwrite an existing daily snapshot for --date")
+    s = cmd("ops", c_ops, "Maintainer: board, nightly, targets, prepublish, fresh-history, github-setup, cert-check.")
+    s.add_argument("action", choices=["board", "nightly", "targets", "prepublish", "fresh-history", "github-setup", "cert-check"])
+    s.add_argument("--repo")
+    s.add_argument("--domain", default="runpapers.com", help="domain for cert-check (default: runpapers.com)")
+    s.add_argument("--warn-days", type=int, default=14, help="warn when <= N days remain on either TLS certificate (default: 14)")
+    s.add_argument("--origin-ip", default="185.199.108.153", help="GitHub Pages origin IP for cert-check")
     a = p.parse_args(argv)
     try:
         a.fn(a)
