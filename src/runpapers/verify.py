@@ -10,6 +10,7 @@ Badges (each record in papers/<doi>/verify/ is bound to the pack's content hash;
 """
 import datetime as dt
 import json
+import os
 import platform
 import shutil
 import tempfile
@@ -22,6 +23,8 @@ STAGES = ["planned", "building", "ready", "runs", "checked", "reproduces", "agen
 MIN_FAMILIES = 2
 PUBLIC_TARGETS = {"github", "zenodo", "huggingface"}
 CI_LIMITS = recipes.CI_LIMITS
+code_hashes = recipes.code_hashes
+recipe_hash = recipes.recipe_hash
 
 
 def now():
@@ -67,16 +70,25 @@ def needs(pack, out_dirs=()):
     for r in pack.recipes:
         rid = r["id"]
         decl = pack.recipe_needs(r)
+        cur_rh = recipes.recipe_hash(pack, r)
         run_rec = None
         for d in out_dirs or ():
             cand = read_json(Path(d) / rid / "result.json")
-            if cand and cand.get("pack_hash") in (None, h) and (cand.get("pass") or cand.get("status") == "ok"):
+            if (
+                cand
+                and (cand.get("pack_hash") in (None, h) or cand.get("recipe_hash") == cur_rh)
+                and (cand.get("pass") or cand.get("status") == "ok")
+            ):
                 run_rec = cand
                 break
         if run_rec is None:
             lr = l1_recs.get(rid)
             if isinstance(lr, dict) and lr.get("pack_hash", h) == h and (lr.get("pass") or lr.get("status") == "ok"):
                 run_rec = lr
+            else:
+                prev_lr = (l1.get("recipes") or {}).get(rid)
+                if _can_reuse_hpc_entry(pack, r, prev_lr):
+                    run_rec = prev_lr
         rss_mb = run_rec.get("peak_rss_mb") if run_rec else None
         secs = run_rec.get("seconds") if run_rec else None
         mem_gb = _measured_mem_gb(rss_mb) if rss_mb is not None else decl["memory_gb"]
@@ -111,21 +123,91 @@ def needs(pack, out_dirs=()):
     }
 
 
+def _entry_env_overrides(entry):
+    return recipes.extract_recorded_overrides(entry)
+
+
+def _record_env_override_findings(l1_rec):
+    if not isinstance(l1_rec, dict):
+        return []
+    out = []
+    for rid, entry in sorted((l1_rec.get("recipes") or {}).items()):
+        ovs = _entry_env_overrides(entry)
+        if ovs:
+            out.append((
+                "error",
+                "verify.env_override",
+                f"{rid}: recorded with non-standard RP_* environment override(s): {', '.join(ovs)}",
+            ))
+    return out
+
+
 def _all_recipes_pass(pack, rec_map, h):
     return bool(pack.recipes) and all(
         isinstance(rec_map.get(r["id"]), dict)
         and rec_map[r["id"]].get("pass")
         and rec_map[r["id"]].get("pack_hash", h) == h
+        and not _entry_env_overrides(rec_map[r["id"]])
         for r in pack.recipes
     )
 
 
+def _can_reuse_hpc_entry(pack, r, old_entry):
+    """True when `old_entry` is a passing `where == 'hpc'` record whose `recipe_hash` matches current `r` and has no env overrides."""
+    if not isinstance(old_entry, dict):
+        return False
+    if old_entry.get("where") != "hpc" or not old_entry.get("pass") or old_entry.get("status", "ok") != "ok":
+        return False
+    if _entry_env_overrides(old_entry):
+        return False
+    rec_rh = old_entry.get("recipe_hash")
+    if not isinstance(rec_rh, str) or not rec_rh:
+        return False
+    cur_rh = recipes.recipe_hash(pack, r)
+    if rec_rh != cur_rh:
+        return False
+    rec_ch = old_entry.get("code_hashes")
+    if rec_ch is not None and rec_ch != recipes.code_hashes(pack, r):
+        return False
+    return True
+
+
+def _carry_forward_hpc_entry(pack, r, old_entry, new_pack_hash, keep_out=None):
+    rid = r["id"]
+    cur_ch = recipes.code_hashes(pack, r)
+    cur_rh = recipes.recipe_hash(pack, r)
+    carried = {
+        **old_entry,
+        "pack_hash": new_pack_hash,
+        "code_hashes": cur_ch,
+        "recipe_hash": cur_rh,
+        "rp_env_overrides": [],
+    }
+    orig_ph = old_entry.get("recorded_pack_hash") or old_entry.get("pack_hash")
+    if orig_ph and orig_ph != new_pack_hash:
+        carried["recorded_pack_hash"] = orig_ph
+    if keep_out is not None:
+        rjson = Path(keep_out) / rid / "result.json"
+        if rjson.is_file():
+            disk = read_json(rjson) or {}
+            disk["pack_hash"] = new_pack_hash
+            disk["code_hashes"] = cur_ch
+            disk["recipe_hash"] = cur_rh
+            disk["rp_env_overrides"] = []
+            if orig_ph and orig_ph != new_pack_hash:
+                disk["recorded_pack_hash"] = orig_ph
+            rjson.write_text(json.dumps(disk, indent=1) + "\n")
+    return carried
+
+
 def run_l1(pack, ci=True, quiet=False, keep_out=None):
-    """L1 on the registry copy of a pack. Runs recipes that fit CI limits and preserves current-hash HPC records."""
+    """L1 on the registry copy of a pack. Runs recipes that fit CI limits and reuses valid HPC records whose
+    `recipe_hash` matches the current recipe code, helpers, declared data checksums, and targets."""
     h = pack.content_hash()
-    findings = spec.lint(pack)
+    findings = list(spec.lint(pack))
     prev = record(pack, "l1") or {}
-    prev_recs = (prev.get("recipes") or {}) if prev.get("pack_hash") == h else {}
+    same_pack_hash = prev.get("pack_hash") == h
+    prev_all_recs = prev.get("recipes") or {}
     rec = {"level": "L1", "pack_hash": h, "version": pack.version, "at": now(), "rp_version": __version__,
            "platform": f"{platform.system()} {platform.machine()} py{platform.python_version()}",
            "lint": [list(x) for x in findings], "recipes": {}, "pass": False, "notes": []}
@@ -133,36 +215,65 @@ def run_l1(pack, ci=True, quiet=False, keep_out=None):
         rec["notes"].append("lint errors: recipes not run")
         write_json(vdir(pack) / "l1.json", rec)
         return rec
-    out_root = Path(keep_out) if keep_out else Path(tempfile.mkdtemp(prefix="rp-l1-"))
     if not pack.recipes:
         rec["notes"].append("no recipes in pack")
         write_json(vdir(pack) / "l1.json", rec)
         return rec
+    temp_out = Path(tempfile.mkdtemp(prefix="rp-l1-")) if keep_out is None else None
+    out_root = Path(keep_out) if keep_out is not None else temp_out
     where = "ci" if ci else "local"
-    for r in pack.recipes:
-        rid = r["id"]
-        if fits_ci(pack, r):
-            only = set(r["data"]) if "data" in r else None
-            _, notes = data.fetch(pack, only=only, quiet=quiet)
-            for n in notes:
-                if n not in rec["notes"]:
-                    rec["notes"].append(n)
-            res = recipes.run(pack, rid, data.data_dir(pack.doi), out_root, ci=ci, quiet=quiet)
-            rec["recipes"][rid] = {
-                **{k: res[k] for k in ("panel", "status", "seconds", "peak_rss_mb", "pass", "checks", "figures")},
-                "where": where, "pack_hash": h, "at": now(),
-            }
-        else:
-            old = prev_recs.get(rid)
-            if isinstance(old, dict) and old.get("pack_hash", h) == h:
-                rec["recipes"][rid] = old
+    try:
+        for r in pack.recipes:
+            rid = r["id"]
+            if fits_ci(pack, r):
+                only = set(r["data"]) if "data" in r else None
+                _, notes = data.fetch(pack, only=only, quiet=quiet)
+                for n in notes:
+                    if n not in rec["notes"]:
+                        rec["notes"].append(n)
+                res = recipes.run(pack, rid, data.data_dir(pack.doi), out_root, ci=ci, quiet=quiet)
+                ovs = recipes.extract_recorded_overrides(res)
+                entry = {
+                    **{k: res[k] for k in ("panel", "status", "seconds", "peak_rss_mb", "pass", "checks", "figures")},
+                    "code_hashes": res["code_hashes"],
+                    "recipe_hash": res["recipe_hash"],
+                    "rp_env_overrides": ovs,
+                    "where": where,
+                    "pack_hash": h,
+                    "at": now(),
+                }
+                if ovs:
+                    entry["env_overrides"] = list(ovs)
+                    entry["pass"] = False
+                    msg = f"{rid}: non-standard RP_* environment override(s) active during run: {', '.join(ovs)}"
+                    rec["lint"].append(["error", "verify.env_override", msg])
+                    rec["notes"].append(msg)
+                rec["recipes"][rid] = entry
             else:
-                nd = pack.recipe_needs(r)
-                rec["notes"].append(
-                    f"{rid}: exceeds CI limits ({nd['memory_gb']:g} GB RAM, {'GPU' if nd['gpu'] else 'CPU'}, "
-                    f"{nd['minutes']:g} min); run on HPC and record with `rp verify {pack.doi} --record <out_dir>`"
-                )
-    rec["pass"] = _all_recipes_pass(pack, rec["recipes"], h)
+                old = prev_all_recs.get(rid)
+                if same_pack_hash and isinstance(old, dict) and old.get("pack_hash", h) == h and (
+                    old.get("code_hashes") in (None, recipes.code_hashes(pack, r))
+                ):
+                    rec["recipes"][rid] = old
+                    ovs = _entry_env_overrides(old)
+                    if ovs:
+                        msg = f"{rid}: recorded with non-standard RP_* environment override(s): {', '.join(ovs)}"
+                        if ["error", "verify.env_override", msg] not in rec["lint"]:
+                            rec["lint"].append(["error", "verify.env_override", msg])
+                        if msg not in rec["notes"]:
+                            rec["notes"].append(msg)
+                elif not same_pack_hash and _can_reuse_hpc_entry(pack, r, old):
+                    rec["recipes"][rid] = _carry_forward_hpc_entry(pack, r, old, h, keep_out=keep_out)
+                else:
+                    nd = pack.recipe_needs(r)
+                    rec["notes"].append(
+                        f"{rid}: exceeds CI limits ({nd['memory_gb']:g} GB RAM, {'GPU' if nd['gpu'] else 'CPU'}, "
+                        f"{nd['minutes']:g} min); run on HPC and record with `rp verify {pack.doi} --record <out_dir>`"
+                    )
+    finally:
+        if temp_out is not None:
+            shutil.rmtree(temp_out, ignore_errors=True)
+    rec["pass"] = not spec.errors([tuple(x) for x in rec["lint"]]) and _all_recipes_pass(pack, rec["recipes"], h)
     write_json(vdir(pack) / "l1.json", rec)
     return rec
 
@@ -190,13 +301,72 @@ def _discover_run_dirs(pack, source_path):
     return found
 
 
-def record_run(pack, source_path, where="hpc", keep_out=None):
+def _verify_record_provenance(pack, r, res, cur_ch, cur_rh, allow_env_override=False, env=None):
+    """Validate script/helper `code_hashes` (or `script_sha256`), `recipe_hash`, `pack_hash`, and `RP_*` overrides."""
+    rid = r["id"]
+    script_rel = Path(r["script"]).as_posix()
+    cur_script_sha = cur_ch.get(script_rel)
+
+    if "code_hashes" in res and res["code_hashes"] is not None:
+        rec_ch = res["code_hashes"]
+        if not isinstance(rec_ch, dict) or not rec_ch:
+            raise SystemExit(f"{rid}: malformed 'code_hashes' in result.json; re-run {rid} on current pack")
+        diffs = []
+        for rel_path in sorted(set(cur_ch) | set(rec_ch)):
+            old_sha = rec_ch.get(rel_path)
+            new_sha = cur_ch.get(rel_path)
+            if old_sha != new_sha:
+                old_disp = str(old_sha)[:12] if old_sha else "missing"
+                new_disp = str(new_sha)[:12] if new_sha else "removed"
+                diffs.append(f"{rel_path} (recorded {old_disp}, current {new_disp})")
+        if diffs:
+            raise SystemExit(
+                f"{rid}: code provenance mismatch — script or helper modified after output was produced: "
+                f"{'; '.join(diffs)}; re-run {rid} on current pack"
+            )
+
+    if "script_sha256" in res and res["script_sha256"] is not None:
+        if not isinstance(res["script_sha256"], str) or res["script_sha256"] != cur_script_sha:
+            raise SystemExit(
+                f"{rid}: script {script_rel} sha256 mismatch (recorded {str(res['script_sha256'])[:12]}, "
+                f"current {str(cur_script_sha)[:12]}); re-run {rid} on current pack"
+            )
+
+    if "recipe_hash" in res and res["recipe_hash"] is not None:
+        if not isinstance(res["recipe_hash"], str) or res["recipe_hash"] != cur_rh:
+            raise SystemExit(
+                f"{rid}: recipe_hash mismatch (recorded {str(res['recipe_hash'])[:12]}, current {cur_rh[:12]}) — "
+                f"recipe code, helper, declared data checksum, or target changed; re-run {rid} on current pack"
+            )
+
+    h = pack.content_hash()
+    if "pack_hash" in res and res["pack_hash"] is not None:
+        if not isinstance(res["pack_hash"], str) or res["pack_hash"] != h:
+            raise SystemExit(
+                f"{rid}: output was produced on pack_hash {str(res['pack_hash'])[:12]}, "
+                f"current pack is {h[:12]}; re-run on current pack"
+            )
+
+    overrides = sorted(
+        set(recipes.extract_recorded_overrides(res))
+        | set(recipes.rp_env_overrides(os.environ if env is None else env))
+    )
+    if overrides and not allow_env_override:
+        raise SystemExit(
+            f"{rid}: refusing to record run produced with non-standard RP_* environment override(s): "
+            f"{', '.join(overrides)} (re-run cleanly without overrides, or pass allow_env_override=True to flag visibly)"
+        )
+    return overrides
+
+
+def record_run(pack, source_path, where="hpc", keep_out=None, allow_env_override=False, env=None):
     """Record external/HPC recipe outputs into verify/l1.json (bound to current pack_hash) and build/l1/<doi>/."""
     h = pack.content_hash()
-    findings = spec.lint(pack)
+    findings = list(spec.lint(pack))
     if spec.errors(findings):
         raise SystemExit("cannot record runs while pack has lint errors; run `rp lint` first")
     pairs = _discover_run_dirs(pack, source_path)
+    incoming_rids = {rid for rid, _ in pairs}
     prev = record(pack, "l1")
     if prev and prev.get("pack_hash") == h:
         rec = prev
@@ -207,14 +377,27 @@ def record_run(pack, source_path, where="hpc", keep_out=None):
         rec = {"level": "L1", "pack_hash": h, "version": pack.version, "at": now(), "rp_version": __version__,
                "platform": f"{platform.system()} {platform.machine()} py{platform.python_version()}",
                "lint": [list(x) for x in findings], "recipes": {}, "pass": False, "notes": []}
+        if prev and isinstance(prev.get("recipes"), dict):
+            by_rid = {r["id"]: r for r in pack.recipes}
+            for old_rid, old_entry in prev["recipes"].items():
+                if old_rid not in incoming_rids and old_rid in by_rid and _can_reuse_hpc_entry(pack, by_rid[old_rid], old_entry):
+                    rec["recipes"][old_rid] = _carry_forward_hpc_entry(pack, by_rid[old_rid], old_entry, h, keep_out=keep_out)
+
     for rid, rdir in pairs:
         r = pack.recipe(rid)
         res = read_json(rdir / "result.json") or {}
-        if res.get("pack_hash") and res["pack_hash"] != h:
-            raise SystemExit(
-                f"{rid}: output was produced on pack_hash {res['pack_hash'][:12]}, "
-                f"current pack is {h[:12]}; re-run on current pack"
-            )
+        cur_ch = recipes.code_hashes(pack, r)
+        cur_rh = recipes.recipe_hash(pack, r)
+        script_sha = cur_ch.get(Path(r["script"]).as_posix())
+        overrides = _verify_record_provenance(
+            pack,
+            r,
+            res,
+            cur_ch,
+            cur_rh,
+            allow_env_override=allow_env_override,
+            env=env,
+        )
         metrics = read_json(rdir / "metrics.json")
         obs_fallback = {c.get("metric"): c.get("observed") for c in (res.get("checks") or []) if "metric" in c}
         checks = []
@@ -226,8 +409,9 @@ def record_run(pack, source_path, where="hpc", keep_out=None):
                            "tolerance": tol, "ok": ok, "detail": detail, "source": t.get("source", ""),
                            "kind": t.get("kind", "figure"), "required": t.get("required", True), "note": t.get("note", "")})
         status_val = res.get("status", "ok" if (metrics is not None or obs_fallback) else "no-metrics")
-        passed = (status_val == "ok" and any(c["required"] for c in checks)
-                  and all(c["ok"] for c in checks if c["required"]))
+        checks_ok = (status_val == "ok" and any(c["required"] for c in checks)
+                     and all(c["ok"] for c in checks if c["required"]))
+        passed = checks_ok and not overrides
         figures = sorted(f.name for f in rdir.iterdir() if f.is_file() and f.suffix.lower() in (".png", ".svg", ".pdf", ".jpg"))
         secs = res.get("seconds")
         peak_mb = res.get("peak_rss_mb")
@@ -240,19 +424,66 @@ def record_run(pack, source_path, where="hpc", keep_out=None):
                 for f in sorted(rdir.iterdir()):
                     if f.is_file() and not f.name.startswith(".") and f.suffix.lower() in (".png", ".svg", ".pdf", ".jpg", ".csv", ".json"):
                         shutil.copy2(f, dst / f.name)
-            norm_res = {"recipe": rid, "panel": r.get("panel", ""), "pack_hash": h, "status": status_val,
-                        "returncode": res.get("returncode", 0 if status_val == "ok" else 1), "seconds": secs,
-                        "peak_rss_mb": peak_mb, "ci": False, "where": where, "checks": checks,
-                        "pass": passed, "figures": figures, "log": "run.log"}
+            norm_res = {
+                "recipe": rid,
+                "panel": r.get("panel", ""),
+                "pack_hash": h,
+                "script_sha256": script_sha,
+                "code_hashes": cur_ch,
+                "recipe_hash": cur_rh,
+                "rp_env": list(overrides),
+                "rp_env_overrides": list(overrides),
+                "status": status_val,
+                "returncode": res.get("returncode", 0 if status_val == "ok" else 1),
+                "seconds": secs,
+                "peak_rss_mb": peak_mb,
+                "ci": False,
+                "where": where,
+                "checks": checks,
+                "pass": passed,
+                "figures": figures,
+                "log": "run.log",
+            }
+            if overrides:
+                norm_res["env_overrides"] = list(overrides)
             (dst / "result.json").write_text(json.dumps(norm_res, indent=1) + "\n")
-        rec["recipes"][rid] = {"panel": r.get("panel", ""), "status": status_val, "seconds": secs,
-                               "peak_rss_mb": peak_mb, "pass": passed, "checks": checks, "figures": figures,
-                               "where": where, "pack_hash": h, "at": now()}
+
+        rec_entry = {
+            "panel": r.get("panel", ""),
+            "status": status_val,
+            "seconds": secs,
+            "peak_rss_mb": peak_mb,
+            "pass": passed,
+            "checks": checks,
+            "figures": figures,
+            "code_hashes": cur_ch,
+            "recipe_hash": cur_rh,
+            "rp_env_overrides": list(overrides),
+            "where": where,
+            "pack_hash": h,
+            "at": now(),
+        }
+        if overrides:
+            rec_entry["env_overrides"] = list(overrides)
+        rec["recipes"][rid] = rec_entry
+
+    # Recompute env-override lint findings across all recorded recipes in `rec`
+    ov_findings = _record_env_override_findings(rec)
+    rec["lint"] = [list(x) for x in findings] + [list(x) for x in ov_findings]
+    active_ov_msgs = {msg for _, _, msg in ov_findings}
+    rec["notes"] = [
+        n for n in (rec.get("notes") or [])
+        if "non-standard RP_* environment override(s)" not in n or n in active_ov_msgs
+    ]
+    for _, _, msg in ov_findings:
+        if msg not in rec["notes"]:
+            rec["notes"].append(msg)
+
     # Prune notes for recipes that have now been recorded cleanly.
     rec["notes"] = [n for n in (rec.get("notes") or [])
                     if not any(n.startswith(f"{rid}: exceeds CI limits") and rec["recipes"].get(rid, {}).get("pass")
                                for rid, _ in pairs)]
-    rec["pass"] = _all_recipes_pass(pack, rec["recipes"], h)
+    rec["pass"] = not spec.errors([tuple(x) for x in rec["lint"]]) and _all_recipes_pass(pack, rec["recipes"], h)
     write_json(vdir(pack) / "l1.json", rec)
     return rec
 
@@ -263,7 +494,7 @@ def record_review(pack, verdict, by, note="", figs=None):
         raise SystemExit("verdict must be pass or revise")
     l1 = record(pack, "l1")
     h = pack.content_hash()
-    if verdict == "pass" and not (_current(l1, h) and l1.get("pass")):
+    if verdict == "pass" and not (_current(l1, h) and l1.get("pass") and not _record_env_override_findings(l1)):
         raise SystemExit("a review can pass only a pack whose current L1 passes (run `rp verify` first)")
     rec = {"pack_hash": h, "version": pack.version, "at": now(), "by": by, "verdict": verdict, "note": note,
            "figures": figs or {}}
@@ -298,13 +529,15 @@ def family(agent):
 def status(pack):
     """Badges, stage, components and the next step for one pack."""
     h = pack.content_hash()
-    findings = spec.lint(pack)
+    findings = list(spec.lint(pack))
+    l1, rv, so = record(pack, "l1"), record(pack, "review"), record(pack, "signoff")
+    if _current(l1, h):
+        findings.extend(_record_env_override_findings(l1))
     errs = spec.errors(findings)
     comp = {
         "data": bool(pack.data), "recipes": bool(pack.recipes), "targets": bool(pack.targets),
         "skill": (pack.dir / "SKILL.md").is_file(), "questions": len(pack.evals) >= spec.MIN_QUESTIONS,
     }
-    l1, rv, so = record(pack, "l1"), record(pack, "review"), record(pack, "signoff")
     ut, en, rel = record(pack, "usertest") or {}, record(pack, "endorsement"), record(pack, "release")
 
     def badge(rec, ok):
@@ -317,7 +550,7 @@ def status(pack):
     runs = [r for r in (ut.get("runs") or []) if r.get("pack_hash") == h]
     fams = sorted({family(r["agent"]) for r in runs if r.get("pass")})
     badges = {
-        "runs": badge(l1, lambda r: r.get("pass")),
+        "runs": badge(l1, lambda r: r.get("pass") and not _record_env_override_findings(r)),
         "checked": badge(rv, lambda r: r.get("verdict") == "pass"),
         "reproduces": badge(so, lambda r: r.get("decision") == "approve"),
         "agent-tested": ("pass" if len(fams) >= MIN_FAMILIES else ("partial" if fams else
@@ -353,8 +586,18 @@ def status(pack):
             "stage": stage, "next": nxt, "badges": badges, "components": comp,
             "lint": {"errors": len(errs), "warnings": len(findings) - len(errs)},
             "l1": {"at": l1.get("at"), "pass": l1.get("pass"),
-                   "recipes": {k: {"pass": v.get("pass"), "seconds": v.get("seconds"), "peak_rss_mb": v.get("peak_rss_mb"),
-                                   "panel": v.get("panel"), "where": v.get("where")} for k, v in (l1.get("recipes") or {}).items()}} if l1 else None,
+                   "recipes": {
+                       k: {
+                           "pass": v.get("pass"),
+                           "seconds": v.get("seconds"),
+                           "peak_rss_mb": v.get("peak_rss_mb"),
+                           "panel": v.get("panel"),
+                           "where": v.get("where"),
+                           **({"recipe_hash": v["recipe_hash"]} if v.get("recipe_hash") else {}),
+                           **({"rp_env_overrides": _entry_env_overrides(v)} if _entry_env_overrides(v) else {}),
+                       }
+                       for k, v in (l1.get("recipes") or {}).items()
+                   }} if l1 else None,
             "review": {k: rv.get(k) for k in ("at", "by", "verdict", "note")} if rv else None,
             "signoff": {k: so.get(k) for k in ("at", "by", "decision", "note")} if so else None,
             "usertest": {"families": fams, "runs": [{k: r.get(k) for k in ("agent", "model", "at", "pass", "score", "seconds")}

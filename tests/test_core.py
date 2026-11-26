@@ -800,14 +800,18 @@ source = "Fig 6B interval"
         self.assertIn("fig6b-tracks.png", (pdir / "index.html").read_text())
         self.assertIn("[1.8, 2.2]", (pdir / "index.html").read_text())
 
-        # 4. Pack content change invalidates the HPC record and rejects recording stale old-hash outputs.
+        # 4. SKILL.md edit marks runs stale and rejects recording old-pack_hash outputs, while run_l1 reuses unchanged fig6b;
+        #    modifying fig6b.py itself invalidates the HPC record.
         (self.dir / "SKILL.md").write_text(SKILL + "\nupdated guardrail\n")
         pk_new = self.pack()
         self.assertEqual(verify.status(pk_new)["badges"]["runs"], "stale")
         with self.assertRaises(SystemExit):
             verify.record_run(pk_new, hpc_out, where="hpc", keep_out=l1_dir)
         rec3 = verify.run_l1(pk_new, ci=False, quiet=True, keep_out=l1_dir)
-        self.assertFalse(rec3["pass"])
+        self.assertTrue(rec3["pass"])
+        (self.dir / "recipes" / "fig6b.py").write_text((self.dir / "recipes" / "fig6b.py").read_text() + "\n# code edit\n")
+        rec4 = verify.run_l1(self.pack(), ci=False, quiet=True, keep_out=l1_dir)
+        self.assertFalse(rec4["pass"])
 
     def test_spec005_ac5_zero_tier_language_in_public_outputs(self):
         import re
