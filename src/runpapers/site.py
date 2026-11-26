@@ -1880,148 +1880,246 @@ def minify_css(css_text):
     return "".join(buf).strip() + "\n"
 
 
-def _compact_js_line(line):
-    """Safely strip optional spaces around JS punctuation/operators outside string literals when no regex `/` is present."""
-    # First check whether `/` appears outside quotes; if so, keep internal spacing untouched to preserve regex literals.
-    q = None
-    i = 0
-    n = len(line)
+_JS_REGEX_KEYWORDS = frozenset({
+    "return", "throw", "case", "delete", "void", "typeof",
+    "instanceof", "in", "of", "new", "yield", "await", "else", "do",
+})
+_JS_PUNCT_NO_SPACE = frozenset("{}()[];,=:")
+
+
+def _scan_js_template_segment(text, start):
+    """Scan inside a template literal from `start` until unescaped `` ` `` or `${`."""
+    n = len(text)
+    i = start
     while i < n:
-        ch = line[i]
-        if ch == "\\" and q is not None:
+        ch = text[i]
+        if ch == "\\":
             i += 2
             continue
-        if q is not None:
-            if ch == q:
-                q = None
-        elif ch in ("'", '"', "`"):
-            q = ch
-        elif ch == "/":
-            return line
+        if ch == "`":
+            return i + 1, False
+        if ch == "$" and i + 1 < n and text[i + 1] == "{":
+            return i + 2, True
         i += 1
+    return n, False
 
-    punct = set("{}()[];,=?:&|!<>")
-    out = []
-    q = None
-    i = 0
+
+def _scan_js_regex_literal(text, start):
+    """Scan a single-line `/pattern/flags` literal starting at `text[start] == '/'`, or return `0`."""
+    n = len(text)
+    i = start + 1
+    in_class = False
     while i < n:
-        ch = line[i]
-        if ch == "\\" and q is not None:
-            out.append(ch)
-            if i + 1 < n:
+        ch = text[i]
+        if ch == "\n":
+            return 0
+        if ch == "\\":
+            if i + 1 >= n or text[i + 1] == "\n":
+                return 0
+            i += 2
+            continue
+        if ch == "[":
+            in_class = True
+        elif ch == "]":
+            in_class = False
+        elif ch == "/" and not in_class:
+            i += 1
+            while i < n and ("a" <= text[i] <= "z" or "A" <= text[i] <= "Z"):
                 i += 1
-                out.append(line[i])
-            i += 1
-            continue
-        if q is not None:
-            out.append(ch)
-            if ch == q:
-                q = None
-            i += 1
-            continue
-        if ch in ("'", '"', "`"):
-            q = ch
-            out.append(ch)
-            i += 1
-            continue
-        if ch in " \t":
-            prev_c = out[-1] if out else ""
-            j = i + 1
-            while j < n and line[j] in " \t":
-                j += 1
-            next_c = line[j] if j < n else ""
-            if prev_c and next_c and not (prev_c in punct or next_c in punct):
-                out.append(" ")
-            i = j
-            continue
-        out.append(ch)
+            return i
         i += 1
-    return "".join(out)
-
-
-def _join_safe_js_lines(lines):
-    """Join lines ending in unambiguous statement/block terminators (`;`, `{`, `,`) to trim redundant newlines."""
-    if not lines:
-        return ""
-    parts = [lines[0]]
-    for ln in lines[1:]:
-        prev = parts[-1]
-        if prev and prev[-1] in ";{," and not prev.endswith("`"):
-            parts[-1] = prev + ln
-        else:
-            parts.append(ln)
-    return "\n".join(parts)
+    return 0
 
 
 def minify_js(js_text):
-    """Strip full-line `//` and `/* ... */` comments, blank lines, and redundant spacing without altering literals or ASI."""
-    out_lines = []
-    in_block = False
-    in_template = False
-    for raw_line in str(js_text or "").splitlines():
-        if in_template:
-            line = raw_line.rstrip("\r")
-            out_lines.append(line)
-        else:
-            s = raw_line.strip()
-            if in_block:
-                end = s.find("*/")
-                if end < 0:
-                    continue
-                in_block = False
-                s = s[end + 2 :].strip()
-            while s.startswith("/*"):
-                end = s.find("*/", 2)
-                if end < 0:
-                    in_block = True
-                    s = ""
-                    break
-                s = s[end + 2 :].strip()
-            if not s or s.startswith("//"):
-                continue
-            line = s
-            scan_line = line
-            j = 0
-            q = None
-            has_tpl = False
-            while j < len(scan_line):
-                c = scan_line[j]
-                if c == "\\" and q is not None:
+    """Strip JS comments, blank lines, and redundant spacing without altering literals or ASI."""
+    text = str(js_text or "").replace("\r\n", "\n").replace("\r", "\n")
+    n = len(text)
+    i = 0
+    raw_tokens = []
+    tpl_braces = []
+    paren_regex_stack = []
+    can_start_regex = True
+    after_dot = False
+    last_kw = ""
+
+    while i < n:
+        ch = text[i]
+        if ch in " \t":
+            i += 1
+            while i < n and text[i] in " \t":
+                i += 1
+            raw_tokens.append(("ws", " "))
+            continue
+        if ch == "\n":
+            i += 1
+            raw_tokens.append(("nl", "\n"))
+            continue
+        if ch == "/" and i + 1 < n and text[i + 1] == "/":
+            i += 2
+            while i < n and text[i] != "\n":
+                i += 1
+            continue
+        if ch == "/" and i + 1 < n and text[i + 1] == "*":
+            end = text.find("*/", i + 2)
+            comment_end = n if end < 0 else (end + 2)
+            has_nl = "\n" in text[i + 2 : comment_end]
+            raw_tokens.append(("nl", "\n") if has_nl else ("ws", " "))
+            i = comment_end
+            continue
+        if ch in ("'", '"'):
+            q = ch
+            j = i + 1
+            while j < n:
+                c = text[j]
+                if c == "\\":
                     j += 2
                     continue
-                if q is not None:
-                    if c == q:
-                        q = None
-                elif c in ("'", '"'):
-                    q = c
-                elif c == "`":
-                    q = "`"
-                    has_tpl = True
                 j += 1
-            if q == "`":
-                in_template = True
-            out_lines.append(line if has_tpl else _compact_js_line(line))
+                if c == q:
+                    break
+            raw_tokens.append(("lit", text[i:j]))
+            i = j
+            can_start_regex = False
+            after_dot = False
+            last_kw = ""
+            continue
+        if ch == "`":
+            end, hit_interp = _scan_js_template_segment(text, i + 1)
+            raw_tokens.append(("lit", text[i:end]))
+            i = end
+            if hit_interp:
+                tpl_braces.append(0)
+                can_start_regex = True
+            else:
+                can_start_regex = False
+            after_dot = False
+            last_kw = ""
+            continue
+        if ch == "/" and can_start_regex:
+            reg_end = _scan_js_regex_literal(text, i)
+            if reg_end > i:
+                raw_tokens.append(("lit", text[i:reg_end]))
+                i = reg_end
+                can_start_regex = False
+                after_dot = False
+                last_kw = ""
+                continue
+        if ("a" <= ch <= "z") or ("A" <= ch <= "Z") or ("0" <= ch <= "9") or ch in "_$" or ord(ch) >= 128:
+            j = i + 1
+            while j < n:
+                c = text[j]
+                if ("a" <= c <= "z") or ("A" <= c <= "Z") or ("0" <= c <= "9") or c in "_$" or ord(c) >= 128:
+                    j += 1
+                else:
+                    break
+            word = text[i:j]
+            raw_tokens.append(("code", word))
+            i = j
+            can_start_regex = (not after_dot) and (word in _JS_REGEX_KEYWORDS)
+            last_kw = word if not after_dot else ""
+            after_dot = False
+            continue
+        if ch in ("+", "-") and i + 1 < n and text[i + 1] == ch:
+            raw_tokens.append(("code", ch + ch))
+            i += 2
+            can_start_regex = False
+            after_dot = False
+            last_kw = ""
+            continue
+        if ch == "}" and tpl_braces and tpl_braces[-1] == 0:
+            tpl_braces.pop()
+            end, hit_interp = _scan_js_template_segment(text, i + 1)
+            raw_tokens.append(("lit", text[i:end]))
+            i = end
+            if hit_interp:
+                tpl_braces.append(0)
+                can_start_regex = True
+            else:
+                can_start_regex = False
+            after_dot = False
+            last_kw = ""
             continue
 
-        j = 0
-        q = "`"
-        while j < len(line):
-            c = line[j]
-            if c == "\\" and q is not None:
-                j += 2
+        raw_tokens.append(("code", ch))
+        i += 1
+        if ch == "(":
+            paren_regex_stack.append(last_kw in ("if", "while", "for", "with"))
+            can_start_regex = True
+            after_dot = False
+            last_kw = ""
+        elif ch == ")":
+            can_start_regex = paren_regex_stack.pop() if paren_regex_stack else False
+            after_dot = False
+            last_kw = ""
+        elif ch == "]":
+            can_start_regex = False
+            after_dot = False
+            last_kw = ""
+        elif ch == ".":
+            can_start_regex = False
+            after_dot = True
+            last_kw = ""
+        elif ch == "{":
+            if tpl_braces:
+                tpl_braces[-1] += 1
+            can_start_regex = True
+            after_dot = False
+            last_kw = ""
+        elif ch == "}":
+            if tpl_braces:
+                tpl_braces[-1] -= 1
+            can_start_regex = True
+            after_dot = False
+            last_kw = ""
+        else:
+            can_start_regex = True
+            after_dot = False
+            last_kw = ""
+
+    tokens = []
+    idx = 0
+    m = len(raw_tokens)
+    while idx < m:
+        kind, val = raw_tokens[idx]
+        if kind in ("ws", "nl"):
+            has_nl = (kind == "nl")
+            idx += 1
+            while idx < m and raw_tokens[idx][0] in ("ws", "nl"):
+                if raw_tokens[idx][0] == "nl":
+                    has_nl = True
+                idx += 1
+            tokens.append(("nl", "\n") if has_nl else ("ws", " "))
+        else:
+            tokens.append((kind, val))
+            idx += 1
+
+    while tokens and tokens[0][0] in ("ws", "nl"):
+        tokens.pop(0)
+    while tokens and tokens[-1][0] in ("ws", "nl"):
+        tokens.pop()
+    if not tokens:
+        return ""
+
+    out = []
+    tlen = len(tokens)
+    for k, (kind, val) in enumerate(tokens):
+        if kind == "ws":
+            prev_kind, prev_val = tokens[k - 1]
+            next_kind, next_val = tokens[k + 1]
+            if (prev_kind == "code" and prev_val[-1] in _JS_PUNCT_NO_SPACE) or (
+                next_kind == "code" and next_val[0] in _JS_PUNCT_NO_SPACE
+            ):
                 continue
-            if q is not None:
-                if c == q:
-                    if q == "`":
-                        in_template = False
-                    q = None
-            elif c in ("'", '"'):
-                q = c
-            elif c == "`":
-                q = "`"
-                in_template = True
-            j += 1
-    return _join_safe_js_lines(out_lines) + "\n"
+            out.append(" ")
+        elif kind == "nl":
+            prev_kind, prev_val = tokens[k - 1]
+            if prev_kind == "code" and prev_val[-1] in ";{,":
+                continue
+            out.append("\n")
+        else:
+            out.append(val)
+    return "".join(out) + "\n"
 
 
 def _compute_pill(rr):

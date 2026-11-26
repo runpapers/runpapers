@@ -1925,6 +1925,82 @@ class SiteV1Tests(unittest.TestCase):
             m = forbidden_status_rx.search(doc_txt)
             self.assertIsNone(m, f"forbidden status/stage token {m.group(0) if m else None!r}")
 
+    def test_minify_js_preserves_inline_comments_template_literals_regex_and_asi(self):
+        sample_js = textwrap.dedent("""\
+            function inlineComments() {
+              const a = 1; // note ending in semicolon;
+              const b = 2; // note ending in brace {
+              const c = 3; // note ending in comma,
+              const d = (12 + 6) / 3; /* inline block;
+              // comment line inside block */ const e = d / 2;
+              return a + b + c + e;
+            }
+            function multiLineTemplate() {
+              const tag = "ok";
+              const s = `line1;
+            line2,
+            line3{
+
+            ${(() => {
+              const obj = { x: 4, y: 5 }; // inner comment;
+              return `${obj.x};
+            ${obj.y}`;
+            })()}
+            line4:${tag}`;
+              return s;
+            }
+            function urlsRegexAndAsi() {
+              const u = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; // url;
+              const re = /^https?:\\/\\/(?:dx\\.)?doi\\.org\\/[/*"']+$/i; // regex with // and [/*];
+              let ok = false;
+              if ((4 + 2) / 2 === 3) /turnstile\\/v0/.test(u) && (ok = re.test("https://doi.org/*"));
+              function asiReturn() {
+                return
+                42;
+              }
+              function asiBlockComment() {
+                return /*
+                newline inside block comment triggers ASI
+                */ 99;
+              }
+              const sumUnary = 5 + +3 - -2;
+              return { u, ok, r1: asiReturn() === undefined, r2: asiBlockComment() === undefined, sumUnary };
+            }
+        """)
+        minified = site.minify_js(sample_js)
+        self.assertIn("`line1;\nline2,\nline3{\n\n${", minified)
+        self.assertIn("https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit", minified)
+        self.assertNotIn("note ending in semicolon", minified)
+        self.assertNotIn("inner comment", minified)
+
+        node_bin = shutil.which("node")
+        if node_bin:
+            harness = (
+                minified
+                + "\nconsole.log(JSON.stringify({"
+                + "ic: inlineComments(), tpl: multiLineTemplate(), ura: urlsRegexAndAsi()"
+                + "}));\n"
+            )
+            proc = subprocess.run(
+                [node_bin, "-e", harness],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            res = json.loads(proc.stdout.strip())
+            self.assertEqual(res["ic"], 9)
+            self.assertEqual(res["tpl"], "line1;\nline2,\nline3{\n\n4;\n5\nline4:ok")
+            self.assertEqual(
+                res["ura"],
+                {
+                    "u": "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit",
+                    "ok": True,
+                    "r1": True,
+                    "r2": True,
+                    "sumUnary": 10,
+                },
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
