@@ -83,6 +83,37 @@ function nowMs(env) {
   return env && typeof env._NOW_MS === "number" ? env._NOW_MS : Date.now();
 }
 
+const META_REFRESH_RE = /<meta\s+http-equiv\s*=\s*["']?refresh["']?/i;
+
+async function isMetaRefreshRedirect(responseClone) {
+  if (!responseClone || !responseClone.body || typeof responseClone.body.getReader !== "function") {
+    if (responseClone && typeof responseClone.text === "function") {
+      const txt = await responseClone.text();
+      return META_REFRESH_RE.test(txt.slice(0, 1024));
+    }
+    return false;
+  }
+  const reader = responseClone.body.getReader();
+  const dec = new TextDecoder();
+  let head = "";
+  try {
+    while (head.length < 1024) {
+      const { value, done } = await reader.read();
+      if (done || !value) break;
+      head += dec.decode(value, { stream: true });
+      if (META_REFRESH_RE.test(head)) return true;
+    }
+    head += dec.decode();
+    return META_REFRESH_RE.test(head);
+  } finally {
+    try {
+      await reader.cancel();
+    } catch {
+      // ignore stream cancellation errors
+    }
+  }
+}
+
 async function record(request, response, env) {
   if (!env || !env.HITS || !["GET", "HEAD"].includes(request.method)) return;
   if (response.status !== 200 && response.status !== 304) return;
@@ -90,6 +121,12 @@ async function record(request, response, env) {
   const url = new URL(request.url);
   const { paper, type } = pageOf(url.pathname);
   if (!type) return;
+  let htmlClone = null;
+  if (type === "html" && paper && request.method === "GET" && response.status === 200 && typeof response.clone === "function") {
+    const clen = Number(response.headers && response.headers.get ? response.headers.get("content-length") : 0);
+    if (!clen || clen <= 4096) htmlClone = response.clone();
+  }
+  if (htmlClone && (await isMetaRefreshRedirect(htmlClone))) return;
   const ua = request.headers.get("User-Agent") || "";
   const kind = kindOf(ua);
   const action = (request.headers.get("X-RunPapers-Action") || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 16);

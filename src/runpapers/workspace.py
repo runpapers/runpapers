@@ -149,6 +149,28 @@ def _copy_pinned_from_github_release(repo, doi, ver, dest, *, expected_sha256, z
         raise SystemExit(f"{doi} v{ver}: corrupted release archive ({exc})")
 
 
+def _match_index_paper(idx, kind, val):
+    """Find a published paper entry in `index.json` matching `doi` (including `preprint_doi` and `other_dois`), `pmid`, or `pmcid`."""
+    papers = (idx or {}).get("papers") or []
+    if kind == "doi":
+        for p in papers:
+            if not isinstance(p, dict):
+                continue
+            for raw_cand in [p.get("doi"), p.get("preprint_doi"), *(p.get("other_dois") or [])]:
+                if not raw_cand:
+                    continue
+                try:
+                    if ids.normalize_doi(str(raw_cand)) == val:
+                        return p
+                except ids.IdError:
+                    continue
+        return None
+    for p in papers:
+        if isinstance(p, dict) and str(p.get(kind) or "").upper() == val.upper():
+            return p
+    return None
+
+
 def get(ident, dest=None, source=None, fetch_data=False, rp_cmd=None, quiet=False, version=None, unreleased=False, **_ignored):
     """Create the workspace (latest published version by default; pass `unreleased=True` for local draft packs)."""
     raw_ident = str(ident or "").strip()
@@ -169,13 +191,13 @@ def get(ident, dest=None, source=None, fetch_data=False, rp_cmd=None, quiet=Fals
     if src.startswith(("http://", "https://")):
         kind, val = ids.parse_id(raw_ident)
         idx = None
+        matched_live = None
         if kind != "doi" or want_ver:
             idx = json.loads(_fetch_bytes(f"{src.rstrip('/')}/index.json"))
-        if kind != "doi":
-            hit = [p for p in idx["papers"] if str(p.get(kind)).upper() == val.upper()]
-            if not hit:
+            matched_live = _match_index_paper(idx, kind, val)
+            if matched_live is None:
                 raise SystemExit(f"{raw_ident}: not found at {src}")
-            val = hit[0]["doi"]
+            val = matched_live["doi"]
         doi = val
         stage = Path(dest or ".").resolve() / ".rp-incoming"
         if stage.exists():
@@ -183,9 +205,6 @@ def get(ident, dest=None, source=None, fetch_data=False, rp_cmd=None, quiet=Fals
         stage.mkdir(parents=True)
         try:
             if want_ver:
-                matched_live = next((p for p in (idx or {}).get("papers", []) if p.get("doi") == doi), None)
-                if matched_live is None:
-                    raise SystemExit(f"{doi}: not found at {src}")
                 if str(matched_live.get("version")) == want_ver:
                     listing = _copy_from_site(src, doi, stage)
                     canonical_pack_hash = listing.get("pack_hash")
@@ -208,7 +227,17 @@ def get(ident, dest=None, source=None, fetch_data=False, rp_cmd=None, quiet=Fals
                     )
                     canonical_pack_hash = rel_entry.get("pack_hash")
             else:
-                listing = _copy_from_site(src, doi, stage)
+                try:
+                    listing = _copy_from_site(src, doi, stage)
+                except urllib.error.HTTPError as exc:
+                    if exc.code != 404:
+                        raise
+                    idx = json.loads(_fetch_bytes(f"{src.rstrip('/')}/index.json"))
+                    matched_live = _match_index_paper(idx, "doi", doi)
+                    if matched_live is None or matched_live.get("doi") == doi:
+                        raise SystemExit(f"{raw_ident}: not found at {src}") from None
+                    doi = matched_live["doi"]
+                    listing = _copy_from_site(src, doi, stage)
                 canonical_pack_hash = listing.get("pack_hash")
             pack = Pack(stage)
             target = Path(dest).resolve() if dest else Path.cwd() / pack.slug

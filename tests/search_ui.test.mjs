@@ -284,6 +284,17 @@ test("searching marmoset, Callithrix, DOI, PMID, or SMYD2 finds 10.1016/j.cell.2
     const res = SearchUI.filterSearchIndex(searchData, { query: exactQ });
     assert.deepEqual(res.entries.map((e) => e.doi), [targetDoi]);
   }
+  // `other_dois` on promoted packs match in browser `search.js` with exact parity to `search.py` and MCP `search_papers`.
+  const otherDoiData = {
+    vocab: searchData.vocab,
+    entries: searchData.entries.map((e) =>
+      e.doi === targetDoi ? { ...e, other_dois: ["10.1101/2025.01.01.555999"], search_text: e.search_text + " 10.1101/2025.01.01.555999" } : e
+    ),
+  };
+  assert.deepEqual(
+    SearchUI.filterSearchIndex(otherDoiData, { query: "https://doi.org/10.1101/2025.01.01.555999" }).entries.map((e) => e.doi),
+    [targetDoi],
+  );
   // "marmoset" and "Callithrix" never leak via "NHP" to Macaque-only papers (e.g. 10.1016/j.cell.2026.09.014).
   for (const q of ["marmoset", "Callithrix"]) {
     const dois = SearchUI.filterSearchIndex(searchData, { query: q }).entries.map((e) => e.doi);

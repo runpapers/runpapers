@@ -148,7 +148,7 @@ def _hf_repo_id(reg, pk, rel):
     return None
 
 
-def fetch_archive_downloads(reg, available_packs, *, env=None, http_fn=None):
+def fetch_archive_downloads(reg, available_packs, *, prior_snapshots=(), env=None, http_fn=None):
     """Fetch cumulative download totals from Zenodo, Hugging Face, and GitHub Releases for released packs."""
     use_http = http_fn or default_http
     e = os.environ if env is None else env
@@ -201,29 +201,69 @@ def fetch_archive_downloads(reg, available_packs, *, env=None, http_fn=None):
             except (OSError, ValueError) as exc:
                 notes.append(f"Zenodo {zid} error: {exc}")
 
-        hf_total = 0
-        hf_repo = _hf_repo_id(reg, pk, rel)
-        if hf_repo:
-            hf_q = f"https://huggingface.co/api/datasets/{urllib.parse.quote(hf_repo, safe='/')}?expand[]=downloadsAllTime&expand[]=downloads"
+        hf_org = reg.config.get("publish", {}).get("hf_org", "RunPapers")
+        primary_hf_repo = _hf_repo_id(reg, pk, rel)
+
+        def _query_hf_repo(repo_name, *, report_errors=True):
+            hf_q = f"https://huggingface.co/api/datasets/{urllib.parse.quote(repo_name, safe='/')}?expand[]=downloadsAllTime&expand[]=downloads"
             try:
                 h_code, h_txt = use_http(hf_q, headers={"Accept": "application/json"})
                 if h_code == 200 and h_txt.strip():
                     h_obj = json.loads(h_txt)
                     if isinstance(h_obj, dict):
-                        hf_total = int(h_obj.get("downloadsAllTime", h_obj.get("downloads", 0)) or 0)
-                elif h_code not in (200, 404):
-                    notes.append(f"Hugging Face {hf_repo} HTTP {h_code}")
+                        return int(h_obj.get("downloadsAllTime", h_obj.get("downloads", 0)) or 0)
+                elif h_code not in (200, 404) and report_errors:
+                    notes.append(f"Hugging Face {repo_name} HTTP {h_code}")
             except (OSError, ValueError) as exc:
-                notes.append(f"Hugging Face {hf_repo} error: {exc}")
+                if report_errors:
+                    notes.append(f"Hugging Face {repo_name} error: {exc}")
+            return 0
 
-        gh_total = sum(
-            gh_by_slug.get(s, 0)
-            for s in dict.fromkeys([pk.slug, *(ids.doi_slug(ad) for ad in pk.alias_dois())])
-        )
+        hf_primary = _query_hf_repo(primary_hf_repo, report_errors=True) if primary_hf_repo else 0
+        seen_hf_repos = {primary_hf_repo.lower()} if primary_hf_repo else set()
+        hf_alias_sum = 0
+        for ad in pk.alias_dois():
+            alias_repo = f"{hf_org}/{ids.doi_slug(ad)}"
+            live_alias_hf = 0
+            if alias_repo.lower() not in seen_hf_repos:
+                seen_hf_repos.add(alias_repo.lower())
+                live_alias_hf = _query_hf_repo(alias_repo, report_errors=False)
+            hist_alias_hf = max(
+                (
+                    int((((snap.get("papers") or {}).get(ad) or {}).get("downloads") or {}).get("huggingface_total") or 0)
+                    for _, snap in (prior_snapshots or ())
+                    if isinstance((snap.get("papers") or {}).get(ad), dict)
+                ),
+                default=0,
+            )
+            hf_alias_sum += max(live_alias_hf, hist_alias_hf)
+        hf_total = hf_primary + hf_alias_sum
+
+        gh_primary = gh_by_slug.get(pk.slug, 0)
+        seen_gh_slugs = {pk.slug}
+        gh_alias_sum = 0
+        for ad in pk.alias_dois():
+            aslug = ids.doi_slug(ad)
+            live_alias_gh = 0
+            if aslug not in seen_gh_slugs:
+                seen_gh_slugs.add(aslug)
+                live_alias_gh = gh_by_slug.get(aslug, 0)
+            hist_alias_gh = max(
+                (
+                    int((((snap.get("papers") or {}).get(ad) or {}).get("downloads") or {}).get("github_total") or 0)
+                    for _, snap in (prior_snapshots or ())
+                    if isinstance((snap.get("papers") or {}).get(ad), dict)
+                ),
+                default=0,
+            )
+            gh_alias_sum += max(live_alias_gh, hist_alias_gh)
+        gh_total = gh_primary + gh_alias_sum
+
         totals[pk.doi] = {
             "zenodo_total": max(0, z_total),
             "huggingface_total": max(0, hf_total),
             "github_total": max(0, gh_total),
+            "includes_aliases": bool(pk.alias_dois()),
         }
     return totals, notes
 
@@ -522,6 +562,10 @@ def compile_public_stats(reg, stats_dir, as_of_date, status_map=None, all_events
         agent_sum = 0
         rp_get_sum = 0
         wae_30d = 0
+        zen_by_key = {k: 0 for k in group_keys}
+        hf_by_key = {k: 0 for k in group_keys}
+        gh_by_key = {k: 0 for k in group_keys}
+        canon_includes_aliases = False
         latest_zenodo = 0
         latest_hf = 0
         latest_gh = 0
@@ -529,10 +573,10 @@ def compile_public_stats(reg, stats_dir, as_of_date, status_map=None, all_events
 
         for snap_date, snap in snaps:
             papers_map = snap.get("papers") or {}
-            day_rows = [papers_map.get(k) for k in group_keys if isinstance(papers_map.get(k), dict)]
-            if not day_rows:
+            day_pairs = [(k, papers_map.get(k)) for k in group_keys if isinstance(papers_map.get(k), dict)]
+            if not day_pairs:
                 continue
-            for p in day_rows:
+            for k, p in day_pairs:
                 if pub_status is None:
                     snap_key = requests_log.normalize_public_status_key(p.get("status"))
                     pub_status = {
@@ -542,16 +586,18 @@ def compile_public_stats(reg, stats_dir, as_of_date, status_map=None, all_events
                         "requested": "Requested",
                     }[snap_key]
                 dl_obj = p.get("downloads") or {}
-                z_tot = int(dl_obj.get("zenodo_total") or 0)
-                h_tot = int(dl_obj.get("huggingface_total") or 0)
-                g_tot = int(dl_obj.get("github_total") or 0)
-                latest_zenodo = max(latest_zenodo, z_tot)
-                latest_hf = max(latest_hf, h_tot)
-                latest_gh = max(latest_gh, g_tot)
+                if k == doi and dl_obj.get("includes_aliases"):
+                    canon_includes_aliases = True
+                zen_by_key[k] = max(zen_by_key[k], int(dl_obj.get("zenodo_total") or 0))
+                hf_by_key[k] = max(hf_by_key[k], int(dl_obj.get("huggingface_total") or 0))
+                gh_by_key[k] = max(gh_by_key[k], int(dl_obj.get("github_total") or 0))
+            latest_zenodo = max(zen_by_key.values()) if zen_by_key else 0
+            latest_hf = (max(hf_by_key.values()) if canon_includes_aliases else sum(hf_by_key.values())) if hf_by_key else 0
+            latest_gh = (max(gh_by_key.values()) if canon_includes_aliases else sum(gh_by_key.values())) if gh_by_key else 0
             if snap_date < cutoff_30d:
                 baseline_archive_before_30d = latest_zenodo + latest_hf + latest_gh
 
-            for p in day_rows:
+            for _, p in day_pairs:
                 dl_obj = p.get("downloads") or {}
                 if p.get("held"):
                     held_spikes.append({
@@ -663,15 +709,20 @@ def pull(
         wae_by_doi, wae_notes = fetch_wae_counts(use_date, slug_to_doi, env=env, http_fn=http_fn)
         notes.extend(wae_notes)
 
+        prior_snaps = load_daily_snapshots(sdir / "daily", before_date=use_date)
         avail_packs = []
         for pk in packs:
             rel = release.latest_published(pk)
             if rel is not None:
                 avail_packs.append((pk, rel))
-        arch_by_doi, arch_notes = fetch_archive_downloads(reg, avail_packs, env=env, http_fn=http_fn)
+        arch_by_doi, arch_notes = fetch_archive_downloads(
+            reg,
+            avail_packs,
+            prior_snapshots=prior_snaps,
+            env=env,
+            http_fn=http_fn,
+        )
         notes.extend(arch_notes)
-
-        prior_snaps = load_daily_snapshots(sdir / "daily", before_date=use_date)
         summary_counts = {"available": 0, "in_progress": 0, "requested": 0, "not_possible": 0}
         status_key_map = {
             "Available": "available",
@@ -692,6 +743,14 @@ def pull(
                 prior_snaps,
                 alias_dois=canonical_to_aliases.get(doi, ()),
             )
+            dl_entry = {
+                "rp_get": int(w["rp_get"]),
+                "zenodo_total": int(a["zenodo_total"]),
+                "huggingface_total": int(a["huggingface_total"]),
+                "github_total": int(a["github_total"]),
+            }
+            if a.get("includes_aliases"):
+                dl_entry["includes_aliases"] = True
             daily_papers[doi] = {
                 "status": st_label,
                 "website_votes": int(st_info["website_votes"]),
@@ -700,12 +759,7 @@ def pull(
                 "people_views": int(w["people_views"]),
                 "agent_views": int(w["agent_views"]),
                 "crawlers": int(w["crawlers"]),
-                "downloads": {
-                    "rp_get": int(w["rp_get"]),
-                    "zenodo_total": int(a["zenodo_total"]),
-                    "huggingface_total": int(a["huggingface_total"]),
-                    "github_total": int(a["github_total"]),
-                },
+                "downloads": dl_entry,
                 "held": held,
                 "hold_reason": hold_reason,
             }

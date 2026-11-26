@@ -2692,8 +2692,8 @@ def build(
             av = int(prev_s.get("agent_views", 0) or 0) + int(s_obj.get("agent_views", 0) or 0)
             rg = int(prev_bd.get("rp_get", 0) or 0) + int(cur_bd.get("rp_get", 0) or 0)
             zen = max(int(prev_bd.get("zenodo", 0) or 0), int(cur_bd.get("zenodo", 0) or 0))
-            hf = max(int(prev_bd.get("huggingface", 0) or 0), int(cur_bd.get("huggingface", 0) or 0))
-            gh = max(int(prev_bd.get("github", 0) or 0), int(cur_bd.get("github", 0) or 0))
+            hf = int(prev_bd.get("huggingface", 0) or 0) + int(cur_bd.get("huggingface", 0) or 0)
+            gh = int(prev_bd.get("github", 0) or 0) + int(cur_bd.get("github", 0) or 0)
             frs = [str(x)[:10] for x in (prev_s.get("first_released"), s_obj.get("first_released")) if x and stats.DATE_RE.fullmatch(str(x)[:10])]
             prev_s.update({
                 "people_views": pv,
@@ -2905,7 +2905,8 @@ def build(
                 "doi": d,
                 "pmid": upk.paper.get("pmid"),
                 "pmcid": upk.paper.get("pmcid"),
-                "preprint_doi": upk.paper.get("preprint_doi"),
+                "preprint_doi": upk.preprint_doi,
+                "other_dois": upk.other_dois,
                 "title": upk.title,
                 "first_author": upk.paper.get("first_author"),
                 "senior_author": upk.paper.get("senior_author"),

@@ -675,7 +675,12 @@ class ReleasesV2SnapshotTests(unittest.TestCase):
         (d / "CHANGELOG.md").write_text("# Changelog\n\n## 0.1.1 (2026-12-05)\n- TODO\n")
         self.assertIn("changelog.empty", [c for _, c, _ in spec.errors(spec.lint(self.reg.pack(self.DOI_PUB), expected_dir=d))])
 
-        # 6. `spec.scan_text` on `CHANGELOG.md` blocks Lab codes, agent names, local paths, and banned tier/badge/stage jargon.
+        # Empty `### Fixed` subheadings with zero bullet/prose notes also fail `changelog.empty`.
+        (d / "CHANGELOG.md").write_text("# Changelog\n\n## 0.1.1 (2026-12-05)\n### Fixed\n\n## 0.1.0 (2026-11-25)\n- Initial.\n")
+        self.assertIn("changelog.empty", [c for _, c, _ in spec.errors(spec.lint(self.reg.pack(self.DOI_PUB), expected_dir=d))])
+
+        # 6. `spec.scan_text` on `CHANGELOG.md` blocks Lab codes, agent names, local paths, and banned tier/badge/stage jargon,
+        # while quoting the paper's own bibliographic `[paper] title` containing `"Top-tier"`, `"lite"`, or `"badge"` is allowed!
         for bad_note in (
             "- Fixed issue tracked in " + "T-" + "0435.\n",
             "- Updated by " + "packer" + "-bican.\n",
@@ -686,6 +691,14 @@ class ReleasesV2SnapshotTests(unittest.TestCase):
             (d / "CHANGELOG.md").write_text(f"# Changelog\n\n## 0.1.1 (2026-12-05)\n{bad_note}")
             errs = spec.errors(spec.lint(self.reg.pack(self.DOI_PUB), expected_dir=d))
             self.assertTrue(errs, f"bad changelog line was not rejected: {bad_note!r}")
+
+        legit_bib_title = "Top-tier spatial transcriptomics and cell-badge lineage tracing in lite-chain organoids"
+        (d / "pack.toml").write_text(self._pack_toml_text(self.DOI_PUB, "12121212", legit_bib_title, version="0.1.1"))
+        (d / "CHANGELOG.md").write_text(
+            f"# Changelog\n\n## 0.1.1 (2026-12-05)\n### Fixed\n- Updated donor guardrail for {legit_bib_title}.\n"
+        )
+        self.assertEqual(spec.lint(self.reg.pack(self.DOI_PUB), expected_dir=d), [])
+        (d / "pack.toml").write_text(self._pack_toml_text(self.DOI_PUB, "12121212", "Published primate striatal atlas", version="0.1.1"))
 
         # 7. Valid `## 0.1.1 (2026-12-05)` and `## v0.1.1 (2026-12-05)` pass `spec.lint`, appear in `Pack.files()`,
         # and ship in user workspaces and release zip archives!
@@ -777,7 +790,7 @@ class ReleasesV2SnapshotTests(unittest.TestCase):
                     "downloads": {
                         "rp_get": 4,
                         "zenodo_total": 11,
-                        "huggingface_total": 3,
+                        "huggingface_total": 50,
                         "github_total": 5,
                     },
                     "held": False,
@@ -903,8 +916,8 @@ class ReleasesV2SnapshotTests(unittest.TestCase):
         self.assertEqual(jp["people_views"], 25 + 10)
         self.assertEqual(jp["agent_views"], 9 + 3)
         self.assertEqual(jp["website_votes"], 4 + 2)
-        self.assertEqual(jp["downloads_breakdown"], {"rp_get": 4 + 2, "zenodo": 16, "huggingface": 7, "github": 5 + 4})
-        self.assertEqual(jp["downloads"], 6 + 16 + 7 + 9)
+        self.assertEqual(jp["downloads_breakdown"], {"rp_get": 4 + 2, "zenodo": 16, "huggingface": 50 + 7, "github": 5 + 4})
+        self.assertEqual(jp["downloads"], 6 + 16 + 57 + 9)
 
         # 3. `site.build` writes static HTML redirect stub at `/papers/<preprint-slug>/index.html`, carries over comments & usage,
         # and emits zero orphaned `preprint_doi` entries in `index.json` or `papers/search.json`!
@@ -939,6 +952,35 @@ class ReleasesV2SnapshotTests(unittest.TestCase):
         self.assertNotIn(preprint_doi, [e["doi"] for e in srch_doc["entries"]])
         j_entry = [e for e in srch_doc["entries"] if e["doi"] == journal_doi][0]
         self.assertEqual(j_entry["preprint_doi"], preprint_doi)
+
+        # 4. Outside the local registry, remote `rp get <preprint_doi>` and `rp get <preprint_doi>@1.0.0` resolve
+        # `preprint_doi` via `index.json` to `journal_doi` without hitting HTTP 404 on `/papers/<preprint-slug>/pack.json`!
+        httpd = site.serve(sdir, port=0, quiet=True)
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        try:
+            http_url = f"http://127.0.0.1:{httpd.server_address[1]}"
+            saved_home = os.environ.pop("RUNPAPERS_HOME", None)
+            old_cwd = os.getcwd()
+            try:
+                os.chdir(self.tmp)
+                ws_pre_default, _ = workspace.get(preprint_doi, dest=self.tmp / "ws-remote-preprint", source=http_url, quiet=True)
+                ws_pre_meta = json.loads((ws_pre_default / ".runpapers.json").read_text(encoding="utf-8"))
+                self.assertEqual(ws_pre_meta["doi"], journal_doi)
+                self.assertEqual(ws_pre_meta["version"], "1.0.0")
+                self.assertEqual(ws_pre_meta["pack_hash"], h_j)
+                self.assertTrue((ws_pre_default / "CHANGELOG.md").is_file())
+
+                ws_pre_pinned, _ = workspace.get(f"{preprint_doi}@1.0.0", dest=self.tmp / "ws-remote-preprint-pin", source=http_url, quiet=True)
+                ws_pin_meta = json.loads((ws_pre_pinned / ".runpapers.json").read_text(encoding="utf-8"))
+                self.assertEqual(ws_pin_meta["doi"], journal_doi)
+                self.assertEqual(ws_pin_meta["pack_hash"], h_j)
+            finally:
+                os.chdir(old_cwd)
+                if saved_home is not None:
+                    os.environ["RUNPAPERS_HOME"] = saved_home
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
 
 
 if __name__ == "__main__":

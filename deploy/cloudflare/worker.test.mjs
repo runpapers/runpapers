@@ -105,6 +105,33 @@ test("serves the page unchanged, sets no cookie, stores no IP anywhere, and dedu
   const dumped = JSON.stringify({ points, cacheKeys: [...store] });
   assert.ok(!dumped.includes(clientIp), "IPv4 address must never appear in points or cache keys");
   assert.ok(!dumped.includes("2001:db8::42"), "IPv6 address must never appear in points or cache keys");
+
+  // Promoted preprint static `<meta http-equiv="refresh">` redirect stubs under `/papers/<preprint-slug>/` are served
+  // intact with HTTP 200 and skipped by the counter so following the redirect to `/papers/<journal-slug>/` counts once.
+  const redirectHtml =
+    '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Moved</title>' +
+    '<link rel="canonical" href="https://runpapers.com/papers/10-1038-s41586-026-09999-1/">' +
+    '<meta http-equiv="refresh" content="0; url=https://runpapers.com/papers/10-1038-s41586-026-09999-1/">' +
+    '<meta name="robots" content="noindex"></head><body>Moved</body></html>';
+  const canonicalHtml = "<!doctype html><html><head><title>Journal pack</title></head><body><h1>Pack</h1></body></html>";
+  points.length = 0;
+  waits.length = 0;
+  globalThis.fetch = async (r) => {
+    const u = new URL(r.url);
+    const body = u.pathname.includes("10-1101-") ? redirectHtml : canonicalHtml;
+    return new Response(body, { status: 200, headers: { "Content-Type": "text/html" } });
+  };
+  const rPre = await worker.fetch(new Request("https://runpapers.com/papers/10-1101-2026-02-14-500111/", {
+    headers: { "User-Agent": "Mozilla/5.0 Chrome/131.0", "CF-Connecting-IP": "198.51.100.44" },
+  }), e, ctx);
+  assert.equal(await rPre.text(), redirectHtml);
+  const rJournal = await worker.fetch(new Request("https://runpapers.com/papers/10-1038-s41586-026-09999-1/", {
+    headers: { "User-Agent": "Mozilla/5.0 Chrome/131.0", "CF-Connecting-IP": "198.51.100.44" },
+  }), e, ctx);
+  assert.equal(await rJournal.text(), canonicalHtml);
+  await Promise.all(waits);
+  assert.equal(points.length, 1);
+  assert.equal(points[0].blobs[2], "10-1038-s41586-026-09999-1");
 });
 
 test("skips counting on X-RunPapers-Internal: 1 and X-RunPapers-NoCount: 1, while allowing st-* and get actions", async () => {

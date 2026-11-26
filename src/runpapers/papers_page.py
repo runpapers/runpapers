@@ -331,6 +331,11 @@ SEARCH_JS = r"""/* Self-hosted five-group search, filter, sort, and URL sync for
     if (parsed.kind === "doi") {
       if (String(entry.doi || "").toLowerCase() === parsed.value) return true;
       if (entry.preprint_doi && String(entry.preprint_doi).toLowerCase() === parsed.value) return true;
+      if (Array.isArray(entry.other_dois)) {
+        for (const od of entry.other_dois) {
+          if (od && String(od).toLowerCase() === parsed.value) return true;
+        }
+      }
       return false;
     }
     if (parsed.kind === "pmid") {
@@ -375,7 +380,12 @@ SEARCH_JS = r"""/* Self-hosted five-group search, filter, sort, and URL sync for
     for (const g of GROUPS) {
       for (const lbl of (entry.tags && entry.tags[g]) || []) tagVals.push(lbl);
     }
-    const idTexts = [entry.doi || "", entry.pmid || "", entry.preprint_doi || ""];
+    const idTexts = [
+      entry.doi || "",
+      entry.pmid || "",
+      entry.preprint_doi || "",
+      ...(Array.isArray(entry.other_dois) ? entry.other_dois : []),
+    ];
     const titles = [entry.title || ""];
     const authors = [entry.first_author || "", entry.senior_author || "", entry.slug || ""];
     const summaries = [entry.summary || "", entry.journal || ""];

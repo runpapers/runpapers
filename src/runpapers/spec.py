@@ -140,7 +140,7 @@ def _tol_ok(t):
     return True
 
 
-def scan_text(text, where):
+def scan_text(text, where, *, mask_jargon_substrings=()):
     out = []
     for rx, why in DANGER:
         if re.search(rx, text):
@@ -150,7 +150,11 @@ def scan_text(text, where):
         if m:
             out.append(("error", "privacy", f"{where}: {why} ({m.group(0)!r})"))
     if PurePosixPath(str(where).replace("\\", "/")).name == "CHANGELOG.md":
-        m = _CHANGELOG_JARGON_RE.search(text)
+        jargon_text = text
+        for sub in mask_jargon_substrings:
+            if sub:
+                jargon_text = jargon_text.replace(sub, " ")
+        m = _CHANGELOG_JARGON_RE.search(jargon_text)
         if m:
             out.append(("error", "changelog.jargon", f"{where}: internal tier/badge/stage term {m.group(0)!r} is forbidden"))
     if HIDDEN_CHARS.search(text):
@@ -170,8 +174,9 @@ def _extract_changelog_section(text, version):
     rest = text[m.end():]
     next_h = re.search(r"^#{1,2}\s+\S", rest, re.M)
     raw_body = rest[:next_h.start()] if next_h else rest
-    cleaned = HTML_COMMENT.sub(" ", raw_body).strip()
-    return True, cleaned
+    no_comments = HTML_COMMENT.sub(" ", raw_body)
+    no_subheadings = re.sub(r"^#{3,6}\s+.*$", " ", no_comments, flags=re.M)
+    return True, no_subheadings.strip()
 
 
 def _num(x):
@@ -339,6 +344,7 @@ def lint(pack, expected_dir=None, vocab_dir=None):
                     )
 
         cl_path = pack.dir / "CHANGELOG.md"
+        title_masks = (str(p.get("title") or "").strip(),) if str(p.get("title") or "").strip() else ()
         if raw_ver != "0.1.0":
             if not cl_path.is_file():
                 add("error", "changelog.missing", f"CHANGELOG.md is required when pack.version is {raw_ver!r} (after 0.1.0)")
@@ -349,9 +355,9 @@ def lint(pack, expected_dir=None, vocab_dir=None):
                     add("error", "changelog.section", f"CHANGELOG.md lacks a '## {raw_ver}' heading for pack.version {raw_ver!r}")
                 elif not re.search(r"[A-Za-z0-9]", body_txt) or re.search(r"\bTODO\b", body_txt):
                     add("error", "changelog.empty", f"CHANGELOG.md section '## {raw_ver}' must include non-empty plain-language change notes")
-                f.extend(scan_text(cl_text, "CHANGELOG.md"))
+                f.extend(scan_text(cl_text, "CHANGELOG.md", mask_jargon_substrings=title_masks))
         elif cl_path.is_file():
-            f.extend(scan_text(cl_path.read_text(encoding="utf-8", errors="replace"), "CHANGELOG.md"))
+            f.extend(scan_text(cl_path.read_text(encoding="utf-8", errors="replace"), "CHANGELOG.md", mask_jargon_substrings=title_masks))
 
     # data
     seen = set()
