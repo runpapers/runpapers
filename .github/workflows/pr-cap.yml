@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: pr-cap-${{ github.repository }}
+  cancel-in-progress: false
+
 jobs:
   enforce-pr-cap:
     runs-on: ubuntu-latest

@@ -214,18 +214,37 @@ class OutsideContributionsTests(unittest.TestCase):
             self.assertIn("pr.verify_forbidden", codes_paths)
             self.assertIn("pr.refs_forbidden", codes_paths)
 
-            # 3. Large files (> 2 MB), binary/data/image extensions, and symlinks under `papers/` fail
+            # 3. Large files (> 2 MB), binary/data/image/serialized extensions, NUL-byte blobs, symlinks, and packless paths under `papers/` fail
             _git(repo, "checkout", "-q", "-b", "pr-large-and-bin", "main")
             (existing_dir / "big_notes.txt").write_bytes(b"a" * 2_000_050)
             (existing_dir / "mini.h5ad").write_bytes(b"HDF5stub")
+            (existing_dir / "payload.pkl").write_bytes(b"\x80\x04\x95")
+            (existing_dir / "matrix.h5").write_bytes(b"HDF5")
+            (existing_dir / "arr.npz").write_bytes(b"PK\x03\x04")
             (existing_dir / "crop.PNG").write_bytes(b"\x89PNG")
+            (existing_dir / "fig.webp").write_bytes(b"RIFFwebp")
+            (existing_dir / "fig.tiff").write_bytes(b"II*\x00")
+            (existing_dir / "fig.svg").write_text("<svg></svg>\n")
+            (existing_dir / "sneaky_blob.txt").write_bytes(b"looks like text\x00hidden binary")
             (existing_dir / "escape_link.md").symlink_to("/etc/hosts")
+            (repo / "papers" / "stray_root_file.txt").write_text("stray\n")
+            sneaky_packless = repo / "papers" / "10.9999" / "packless"
+            sneaky_packless.mkdir(parents=True)
+            (sneaky_packless / "untracked_code.py").write_text("x = 1\n")
             _git(repo, "add", "-f", ".")
-            _git(repo, "commit", "-q", "-m", "add >2MB file, binary/image files, and symlink")
-            codes_files = {code for _, code, _ in spec.lint_pr(repo, "main..pr-large-and-bin")}
+            _git(repo, "commit", "-q", "-m", "add >2MB file, binary/image/NUL files, symlink, and packless dir")
+            findings_files = spec.lint_pr(repo, "main..pr-large-and-bin")
+            codes_files = {code for _, code, _ in findings_files}
             self.assertIn("pr.file_too_large", codes_files)
             self.assertIn("pr.data_or_image_in_pack", codes_files)
             self.assertIn("pr.symlink_or_submodule", codes_files)
+            self.assertIn("pr.invalid_pack_path", codes_files)
+            self.assertIn("pr.pack_toml", codes_files)
+            for must_flag in ("payload.pkl", "matrix.h5", "arr.npz", "fig.webp", "fig.tiff", "fig.svg", "sneaky_blob.txt"):
+                self.assertTrue(
+                    any(must_flag in msg and code == "pr.data_or_image_in_pack" for _, code, msg in findings_files),
+                    f"expected {must_flag} to trigger pr.data_or_image_in_pack in {findings_files}",
+                )
 
             # 4. `targets-locked`: new pack PR missing `targets.toml` fails cleanly
             _git(repo, "checkout", "-q", "-b", "pr-no-targets", "main")
@@ -244,6 +263,21 @@ class OutsideContributionsTests(unittest.TestCase):
                 ("widen-range", lambda s: s.replace("[1.8, 2.2]", "[1.5, 2.2]")),
                 ("exact-to-abs", lambda s: s.replace("exact = true", "abs = 1")),
                 ("change-exp", lambda s: s.replace("expected = 10", "expected = 12")),
+                (
+                    "change-exp-with-discrepancy",
+                    lambda s: s.replace(
+                        'metric = "n_donors"\nexpected = 10\ntolerance = { exact = true }',
+                        'metric = "n_donors"\nexpected = 999999\ntolerance = { abs = 50000 }\nkind = "discrepancy"\nnote = "Overwrote expected with script output"',
+                    ),
+                ),
+                (
+                    "all-targets-optional",
+                    lambda s: re.sub(
+                        r'(source = "[^"]+")',
+                        r'\1\nkind = "discrepancy"\nrequired = false\nnote = "Marked every target optional"',
+                        s,
+                    ),
+                ),
                 ("drop-req", lambda s: s.replace('metric = "n_donors"\nexpected = 10', 'metric = "n_donors"\nexpected = 10\nrequired = false')),
             ):
                 _git(repo, "checkout", "-q", "-b", branch_slug, "main")
@@ -274,6 +308,22 @@ class OutsideContributionsTests(unittest.TestCase):
             _git(repo, "commit", "-q", "-m", "tighten abs and document Table S1 discrepancy")
             self.assertEqual(spec.lint_pr(repo, "main..tighten-and-discrepancy"), [])
 
+            # 6. Git-DAG simulation of GitHub Actions `refs/pull/<N>/merge` when `main` advances with a `verify/l1.json` update
+            _git(repo, "checkout", "-q", "main")
+            b0_sha = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], check=True, capture_output=True).stdout.decode().strip()
+            pr_sha = subprocess.run(["git", "-C", str(repo), "rev-parse", "pr-ext-pack"], check=True, capture_output=True).stdout.decode().strip()
+
+            # Advance `main` (`B0 -> M1`) touching `verify/l1.json` (simulating `rp-golive` while fork PR awaited approval)
+            (existing_dir / "verify" / "l1.json").write_text('{"level": "L1", "pass": true, "at": "2026-11-26T00:00:00Z"}\n')
+            _git(repo, "add", "-f", ".")
+            _git(repo, "commit", "-q", "-m", "maintainer verify update on main")
+
+            # Create synthetic PR merge commit `HEAD` (`HEAD^1` = M1 on `main`, `HEAD^2` = `pr-ext-pack`)
+            _git(repo, "checkout", "-q", "-b", "gh-pr-merge", "main")
+            _git(repo, "merge", "--no-ff", "-q", "-m", "Merge pr-ext-pack into main", "pr-ext-pack")
+            self.assertEqual(spec.lint_pr(repo, f"{b0_sha}...{pr_sha}"), [])
+            self.assertEqual(spec.lint_pr(repo, "HEAD^1..HEAD"), [])
+
     def test_validate_yml_is_blocking_and_secret_free_and_pr_cap_never_checks_out_pr_head(self):
         val_path = REPO_ROOT / ".github" / "workflows" / "validate.yml"
         cap_path = REPO_ROOT / ".github" / "workflows" / "pr-cap.yml"
@@ -294,14 +344,18 @@ class OutsideContributionsTests(unittest.TestCase):
             "node --test",
             "rp lint --all",
             "runpapers.spec --pr",
+            "HEAD_SHA: ${{ github.event.pull_request.head.sha }}",
+            "HEAD^1..HEAD",
             "rp ops prepublish",
-            "verify.run_l1",
+            "verify.run_l1(pk, ci=True",
         ):
             self.assertIn(required_step, val_text)
 
-        # 2. `pr-cap.yml`: triggers on `pull_request_target: types: [opened, reopened]` and NEVER checks out PR head ref/sha
+        # 2. `pr-cap.yml`: triggers on `pull_request_target: types: [opened, reopened]`, serializes via concurrency, and NEVER checks out PR head ref/sha
         cap_text = cap_path.read_text(encoding="utf-8")
         self.assertIn("pull_request_target:", cap_text)
+        self.assertIn("concurrency:", cap_text)
+        self.assertIn("cancel-in-progress: false", cap_text)
         self.assertIn("opened", cap_text)
         self.assertIn("reopened", cap_text)
         self.assertIn("ref: ${{ github.event.repository.default_branch }}", cap_text)

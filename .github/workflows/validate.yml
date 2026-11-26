@@ -38,13 +38,19 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: PYTHONPATH=src python3 -m runpapers.spec --pr "${BASE_SHA}...HEAD"
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          PYTHONPATH=src python3 -m runpapers.spec --pr "${BASE_SHA}...${HEAD_SHA}"
+          if git rev-parse --verify -q HEAD^2 >/dev/null; then
+            PYTHONPATH=src python3 -m runpapers.spec --pr "HEAD^1..HEAD"
+          fi
       - name: privacy scan (nothing private in tracked files)
         run: uvx --from . rp ops prepublish
       - name: clean-room runs of CI-eligible recipes on changed packs
         if: github.event_name == 'pull_request'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           PYTHONPATH=src uv run --no-project python - <<'PY'
           import os
@@ -54,10 +60,16 @@ jobs:
           from runpapers import registry, spec, verify
 
           base_sha = os.environ["BASE_SHA"]
+          head_sha = os.environ["HEAD_SHA"]
           root = Path.cwd()
-          reg = registry.Registry(root)
+          has_merge_parent = subprocess.run(
+              ["git", "rev-parse", "--verify", "-q", "HEAD^2"],
+              capture_output=True,
+              check=False,
+          ).returncode == 0
+          diff_range = "HEAD^1..HEAD" if has_merge_parent else f"{base_sha}...{head_sha}"
           diff = subprocess.run(
-              ["git", "diff", "--name-only", "-z", f"{base_sha}...HEAD", "--", "papers"],
+              ["git", "diff", "--name-only", "-z", diff_range, "--", "papers"],
               capture_output=True,
               check=True,
           )
@@ -70,7 +82,7 @@ jobs:
           for rel_dir in changed_dirs:
               pk = registry.Pack(root / rel_dir)
               l1_out = root / "build" / "l1-pr" / pk.slug
-              rec = verify.run_l1(pk, ci=False, quiet=False, keep_out=l1_out)
+              rec = verify.run_l1(pk, ci=True, quiet=False, keep_out=l1_out)
               lint_errs = spec.errors([tuple(x) for x in rec.get("lint", [])])
               if lint_errs:
                   print(f"FAIL {pk.doi}: lint errors: {lint_errs}", file=sys.stderr)

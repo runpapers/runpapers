@@ -21,22 +21,62 @@ FORBIDDEN_PACK_EXTS = (
     ".h5ad",
     ".loom",
     ".parquet",
+    ".feather",
+    ".arrow",
     ".rds",
+    ".rda",
+    ".rdata",
     ".bam",
     ".cram",
     ".fastq",
     ".fq",
+    ".vcf",
+    ".bcf",
+    ".bw",
+    ".bigwig",
+    ".mtx",
+    ".h5",
+    ".hdf5",
+    ".npz",
+    ".npy",
+    ".mat",
+    ".pkl",
+    ".pickle",
+    ".joblib",
+    ".pt",
+    ".pth",
+    ".ckpt",
+    ".safetensors",
+    ".onnx",
+    ".keras",
     ".gz",
     ".bz2",
     ".xz",
     ".zst",
     ".zip",
     ".tar",
+    ".tgz",
     ".7z",
+    ".rar",
     ".pdf",
     ".png",
     ".jpg",
     ".jpeg",
+    ".webp",
+    ".gif",
+    ".tif",
+    ".tiff",
+    ".bmp",
+    ".svg",
+    ".ico",
+    ".eps",
+    ".so",
+    ".dylib",
+    ".dll",
+    ".exe",
+    ".wasm",
+    ".whl",
+    ".pyc",
 )
 SKILL_SECTIONS = ("## What this paper", "## Data", "## Recipes", "## Guardrails", "## Answering new questions")
 
@@ -238,8 +278,11 @@ def lint(pack, expected_dir=None, vocab_dir=None):
                     add("error", "recipe.needs", f"{rid}: needs.gpu must be true or false")
         if not r.get("panel"):
             add("warn", "recipe.panel", f"{rid}: say which published panel it reproduces (e.g. 'Figure 2F')")
-        if not pack.targets_for(rid):
+        r_targets = pack.targets_for(rid)
+        if not r_targets:
             add("error", "recipe.targets", f"{rid}: no targets (numbers from the paper the output must match)")
+        elif not any(bool(t.get("required", True)) for t in r_targets):
+            add("error", "recipe.targets", f"{rid}: at least one target must have required = true")
     if not pack.recipes:
         add("error", "recipes", "no [[recipes]]")
     # every file an agent might run or read (recipes and their helpers, references) gets the security scan
@@ -493,6 +536,13 @@ def _git_blob_size(rpath, commit_sha, rel_path):
         return None
 
 
+def _git_tree_files(rpath, commit_sha, prefix):
+    p = _git_run(rpath, ["ls-tree", "-r", "--name-only", commit_sha, "--", prefix])
+    if p.returncode != 0:
+        return []
+    return [ln for ln in p.stdout.decode("utf-8", errors="replace").splitlines() if ln.strip()]
+
+
 def _check_pack_targets_pr(rpath, base_sha, head_sha, pack_prefix, add):
     """Enforce `targets-locked` on new packs and the tolerance-widening guard on existing packs."""
     tpath = f"{pack_prefix}/targets.toml"
@@ -505,23 +555,29 @@ def _check_pack_targets_pr(rpath, base_sha, head_sha, pack_prefix, add):
 
     existed_in_base = (base_pack_bytes is not None) or (base_targets_bytes is not None)
 
-    # Entire pack removed in HEAD (nothing left of pack.toml/targets.toml)
-    if head_pack_bytes is None and head_targets_bytes is None:
+    # Treat `pack_prefix` as removed ONLY when zero files remain under `pack_prefix` in `head_sha`
+    head_tree_files = _git_tree_files(rpath, head_sha, pack_prefix)
+    if not head_tree_files:
         return
 
-    head_meta = None
-    if head_pack_bytes is not None:
-        try:
-            head_meta = tomllib.loads(head_pack_bytes.decode("utf-8"))
-        except (UnicodeDecodeError, tomllib.TOMLDecodeError) as e:
-            add("error", "pr.pack_toml", f"{ppath}: invalid TOML ({e})")
-            return
+    if head_pack_bytes is None:
+        add("error", "pr.pack_toml", f"{ppath}: pack directory {pack_prefix} is missing pack.toml")
+        if head_targets_bytes is None:
+            add("error", "pr.targets_locked", f"{tpath}: pack directory {pack_prefix} is missing targets.toml")
+        return
+
+    try:
+        head_meta = tomllib.loads(head_pack_bytes.decode("utf-8"))
+    except (UnicodeDecodeError, tomllib.TOMLDecodeError) as e:
+        add("error", "pr.pack_toml", f"{ppath}: invalid TOML ({e})")
+        return
+
+    recipes_decl = [r for r in ((head_meta or {}).get("recipes") or (head_meta or {}).get("recipe") or []) if isinstance(r, dict)]
 
     if not existed_in_base:
-        # New pack PR: enforce format 0.2 and `targets-locked` (targets.toml present with cited sources for every recipe)
-        if head_meta is not None and head_meta.get("spec") != SPEC:
+        # New pack PR: enforce format 0.2 and `targets-locked` (targets.toml present with >=1 required cited target per recipe)
+        if head_meta.get("spec") != SPEC:
             add("error", "pr.spec_version", f"{ppath}: new pack PR must use spec = {SPEC!r} (got {head_meta.get('spec')!r})")
-        recipes_decl = (head_meta or {}).get("recipes") or (head_meta or {}).get("recipe") or []
         if head_targets_bytes is None:
             add("error", "pr.targets_locked", f"{tpath}: missing targets.toml on new pack PR (lock paper targets with recipes)")
             return
@@ -530,17 +586,20 @@ def _check_pack_targets_pr(rpath, base_sha, head_sha, pack_prefix, add):
         except (UnicodeDecodeError, tomllib.TOMLDecodeError) as e:
             add("error", "pr.targets_locked", f"{tpath}: invalid TOML ({e})")
             return
-        t_list = head_tdoc.get("target") or []
-        if not isinstance(t_list, list) or not t_list:
+        t_list = [t for t in (head_tdoc.get("target") or []) if isinstance(t, dict)]
+        if not t_list:
             add("error", "pr.targets_locked", f"{tpath}: new pack PR must declare [[target]] entries from the paper")
             return
         covered_rids = set()
+        required_rids = set()
         for t in t_list:
             rid = t.get("recipe")
             metric = t.get("metric")
             tag = f"{tpath}:{rid}:{metric}"
             if rid:
                 covered_rids.add(rid)
+                if bool(t.get("required", True)):
+                    required_rids.add(rid)
             if "expected" not in t:
                 add("error", "pr.targets_locked", f"{tag}: expected value is required")
             if not isinstance(t.get("source"), str) or not t["source"].strip():
@@ -551,13 +610,15 @@ def _check_pack_targets_pr(rpath, base_sha, head_sha, pack_prefix, add):
             rid = r.get("id")
             if rid and rid not in covered_rids:
                 add("error", "pr.targets_locked", f"{tpath}: recipe {rid!r} has no locked [[target]] entry")
+            elif rid and rid not in required_rids:
+                add("error", "pr.targets_locked", f"{tpath}: recipe {rid!r} must have at least one target with required = true")
         return
 
     # Existing pack in `<base>`: check edits to `targets.toml` and newly added recipes
-    if base_targets_bytes is None:
-        return
     if head_targets_bytes is None:
         add("error", "pr.tolerance_widened", f"{tpath}: deleting an existing pack's targets.toml is forbidden")
+        return
+    if base_targets_bytes is None:
         return
 
     try:
@@ -570,11 +631,14 @@ def _check_pack_targets_pr(rpath, base_sha, head_sha, pack_prefix, add):
     base_list = [t for t in (base_tdoc.get("target") or []) if isinstance(t, dict)]
     head_list = [t for t in (head_tdoc.get("target") or []) if isinstance(t, dict)]
 
-    if head_meta is not None:
-        covered_head_rids = {t.get("recipe") for t in head_list if t.get("recipe")}
-        for r in (head_meta.get("recipes") or head_meta.get("recipe") or []):
-            if isinstance(r, dict) and r.get("id") and r["id"] not in covered_head_rids:
-                add("error", "pr.targets_locked", f"{tpath}: recipe {r['id']!r} has no locked [[target]] entry")
+    covered_head_rids = {t.get("recipe") for t in head_list if t.get("recipe")}
+    required_head_rids = {t.get("recipe") for t in head_list if t.get("recipe") and bool(t.get("required", True))}
+    for r in recipes_decl:
+        rid = r.get("id")
+        if rid and rid not in covered_head_rids:
+            add("error", "pr.targets_locked", f"{tpath}: recipe {rid!r} has no locked [[target]] entry")
+        elif rid and rid not in required_head_rids:
+            add("error", "pr.tolerance_widened", f"{tpath}: recipe {rid!r} must retain at least one target with required = true")
 
     if head_targets_bytes == base_targets_bytes:
         return
@@ -595,16 +659,14 @@ def _check_pack_targets_pr(rpath, base_sha, head_sha, pack_prefix, add):
     for ht in head_list:
         head_by_key.setdefault((ht.get("recipe"), ht.get("metric")), []).append(ht)
 
-    head_rids = None
-    if head_meta is not None:
-        head_rids = {r.get("id") for r in (head_meta.get("recipes") or head_meta.get("recipe") or []) if isinstance(r, dict)}
+    head_rids = {r.get("id") for r in recipes_decl if r.get("id")}
 
     for key, old_group in base_by_key.items():
         rid, metric = key
         tag = f"{tpath}:{rid}:{metric}"
         new_group = list(head_by_key.get(key) or [])
         if len(new_group) < len(old_group):
-            if head_rids is not None and rid not in head_rids:
+            if head_rids and rid not in head_rids:
                 add(
                     "error",
                     "pr.tolerance_widened",
@@ -626,33 +688,34 @@ def _check_pack_targets_pr(rpath, base_sha, head_sha, pack_prefix, add):
                 0,
             )
             nt = remaining.pop(src_match_idx)
-            has_discrepancy = (
-                nt.get("kind") == "discrepancy"
-                and isinstance(nt.get("note"), str)
-                and bool(nt["note"].strip())
-            )
-            if has_discrepancy:
-                continue
 
+            # `expected` is the paper's printed value and must NEVER be overwritten on an existing locked target
             if not _same_scalar(ot.get("expected"), nt.get("expected")):
                 add(
                     "error",
                     "pr.tolerance_widened",
-                    f"{tag}: changing expected from {ot.get('expected')!r} to {nt.get('expected')!r} without kind='discrepancy' and a non-empty note is forbidden",
+                    f"{tag}: changing locked paper expected value from {ot.get('expected')!r} to {nt.get('expected')!r} is forbidden",
                 )
+
             old_req = bool(ot.get("required", True))
             new_req = bool(nt.get("required", True))
-            if old_req and not new_req:
+            valid_discrepancy = (
+                nt.get("kind") == "discrepancy"
+                and not new_req
+                and isinstance(nt.get("note"), str)
+                and bool(nt["note"].strip())
+            )
+            if old_req and not new_req and not valid_discrepancy:
                 add(
                     "error",
                     "pr.tolerance_widened",
-                    f"{tag}: flipping required=true to false without kind='discrepancy' and a non-empty note is forbidden",
+                    f"{tag}: flipping required=true to false requires kind='discrepancy' and a non-empty note",
                 )
-            if _is_tolerance_widened(ot.get("tolerance"), nt.get("tolerance"), nt.get("expected")):
+            if _is_tolerance_widened(ot.get("tolerance"), nt.get("tolerance"), ot.get("expected")) and not valid_discrepancy:
                 add(
                     "error",
                     "pr.tolerance_widened",
-                    f"{tag}: widening tolerance from {ot.get('tolerance', {'exact': True})!r} to {nt.get('tolerance', {'exact': True})!r} without kind='discrepancy' and a non-empty note is forbidden",
+                    f"{tag}: widening tolerance from {ot.get('tolerance', {'exact': True})!r} to {nt.get('tolerance', {'exact': True})!r} is forbidden",
                 )
 
 
@@ -717,8 +780,16 @@ def lint_pr(root, diff_range):
             continue
 
         if parts[0] == "papers":
-            if len(parts) >= 3:
-                touched_packs.add(f"papers/{parts[1]}/{parts[2]}")
+            if len(parts) < 4:
+                if not st.startswith("D"):
+                    add(
+                        "error",
+                        "pr.invalid_pack_path",
+                        f"{rel_path}: files under papers/ must belong to papers/<doi-prefix>/<doi-suffix>/",
+                    )
+                continue
+
+            touched_packs.add(f"papers/{parts[1]}/{parts[2]}")
 
             if not st.startswith("D"):
                 low_name = rel_path.lower()
@@ -727,7 +798,7 @@ def lint_pr(root, diff_range):
                     add(
                         "error",
                         "pr.data_or_image_in_pack",
-                        f"{rel_path}: raw data, archive, or image file ({matched_ext}) is forbidden under papers/",
+                        f"{rel_path}: raw data, archive, serialized binary, or image file ({matched_ext}) is forbidden under papers/",
                     )
                 size = _git_blob_size(rpath, head_sha, rel_path)
                 if size is not None and size > MAX_PR_PACK_FILE_BYTES:
@@ -736,10 +807,26 @@ def lint_pr(root, diff_range):
                         "pr.file_too_large",
                         f"{rel_path}: file is {size:,} bytes (exceeds {MAX_PR_PACK_FILE_BYTES:,}-byte limit under papers/)",
                     )
-                elif size is not None and low_name.endswith((".py", ".r", ".sh", ".md", ".ipynb", ".jl", ".toml")):
+                elif size is not None:
                     blob = _git_blob_bytes(rpath, head_sha, rel_path)
                     if blob is not None:
-                        findings.extend(scan_text(blob.decode("utf-8", errors="replace"), rel_path))
+                        if b"\x00" in blob:
+                            add(
+                                "error",
+                                "pr.data_or_image_in_pack",
+                                f"{rel_path}: binary content (NUL bytes) is forbidden under papers/",
+                            )
+                        else:
+                            try:
+                                text_body = blob.decode("utf-8")
+                            except UnicodeDecodeError:
+                                add(
+                                    "error",
+                                    "pr.data_or_image_in_pack",
+                                    f"{rel_path}: non-UTF-8 binary content is forbidden under papers/",
+                                )
+                            else:
+                                findings.extend(scan_text(text_body, rel_path))
 
     for pack_prefix in sorted(touched_packs):
         _check_pack_targets_pr(rpath, base_sha, head_sha, pack_prefix, add)
