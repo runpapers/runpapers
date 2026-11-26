@@ -626,7 +626,8 @@ def _record_completion_notice_meta(pack, version, meta):
 def queue_completion_notice(reg, pack, *, outbox_path=None, env=None):
     """Queue at most one `pack-available` (`close_completed`) outbox notice when `pack` is publicly `Available`
     with a published Zenodo archive DOI and has an open matching GitHub `request` issue (including PMID, PMCID,
-    and preprint DOI aliases)."""
+    and preprint DOI aliases). Never raises `OutboxError` after external publication."""
+    import sys
     from . import outbox, requests_log
 
     pub = published(pack) or latest_published(pack)
@@ -649,61 +650,94 @@ def queue_completion_notice(reg, pack, *, outbox_path=None, env=None):
     agent_url = f"{paper_url}AGENT.md"
     rel_ver = str(pub.get("version") or pack.version)
 
-    existing_list = outbox.list_drafts(category="pack-available", outbox=outbox_path, env=env)
-    for ex in existing_list:
-        if ex.get("status") == "rejected":
-            continue
-        ex_doi = (ex.get("slots") or {}).get("doi")
-        if ex.get("repo") == repo and (ex.get("number") == issue_num or ex_doi == pack.doi):
-            meta = {
-                "draft_id": ex["id"],
-                "issue_number": issue_num,
-                "issue_url": issue_url,
-                "zenodo_doi": zenodo_doi,
-                "paper_url": paper_url,
-                "ready_to_close": True,
-                "at": ex.get("created_at") or now(),
-            }
-            _record_completion_notice_meta(pack, rel_ver, meta)
-            return {
-                "queued": False,
-                "already_queued": True,
-                "draft_id": ex["id"],
-                "status": ex.get("status"),
-                "issue_number": issue_num,
-                "issue_url": issue_url,
-                "paper_url": paper_url,
-                "zenodo_doi": zenodo_doi,
-                "ready_to_close": True,
-            }
+    try:
+        existing_list = outbox.list_drafts(category="pack-available", outbox=outbox_path, env=env)
+        rel_rec = record(pack, "release")
+        recorded_cn = None
+        for entry_rec in (rel_rec.get("releases") or []):
+            if str(entry_rec.get("version") or "") == rel_ver and isinstance(entry_rec.get("completion_notice"), dict):
+                recorded_cn = entry_rec["completion_notice"]
+        if recorded_cn and recorded_cn.get("issue_number") == issue_num and recorded_cn.get("draft_id"):
+            rec_id = str(recorded_cn["draft_id"])
+            local_match = next((ex for ex in existing_list if ex.get("id") == rec_id), None)
+            if local_match is None or local_match.get("status") != "rejected":
+                return {
+                    "queued": False,
+                    "already_queued": True,
+                    "draft_id": rec_id,
+                    "status": (local_match or {}).get("status") or "recorded",
+                    "issue_number": issue_num,
+                    "issue_url": issue_url,
+                    "paper_url": paper_url,
+                    "zenodo_doi": zenodo_doi,
+                    "ready_to_close": True,
+                }
 
-    doi_digest = hashlib.sha256(pack.doi.encode("utf-8")).hexdigest()[:12]
-    base_id = f"avail-{issue_num}-{doi_digest}"
-    ob_dir = outbox.outbox_dir(outbox_path, env=env)
-    draft_id = base_id
-    attempt = 2
-    while (ob_dir / "queue" / f"{draft_id}.json").exists():
-        draft_id = f"{base_id}-r{attempt}"
-        attempt += 1
+        for ex in existing_list:
+            if ex.get("status") == "rejected":
+                continue
+            ex_doi = (ex.get("slots") or {}).get("doi")
+            same_issue = ex.get("number") == issue_num
+            active_doi_notice = ex_doi == pack.doi and ex.get("status") in ("pending", "approved")
+            if ex.get("repo") == repo and (same_issue or active_doi_notice):
+                meta = {
+                    "draft_id": ex["id"],
+                    "issue_number": issue_num,
+                    "issue_url": issue_url,
+                    "zenodo_doi": zenodo_doi,
+                    "paper_url": paper_url,
+                    "ready_to_close": True,
+                    "at": ex.get("created_at") or now(),
+                }
+                _record_completion_notice_meta(pack, rel_ver, meta)
+                return {
+                    "queued": False,
+                    "already_queued": True,
+                    "draft_id": ex["id"],
+                    "status": ex.get("status"),
+                    "issue_number": issue_num,
+                    "issue_url": issue_url,
+                    "paper_url": paper_url,
+                    "zenodo_doi": zenodo_doi,
+                    "ready_to_close": True,
+                }
 
-    draft = outbox.propose(
-        "close_completed",
-        repo=repo,
-        number=issue_num,
-        opener_login=issue.get("opener_login"),
-        template_id="pack-available",
-        slots={
-            "doi": pack.doi,
-            "paper_title": pack.title,
-            "paper_url": paper_url,
-            "agent_url": agent_url,
-            "zenodo_doi": zenodo_doi,
-        },
-        evidence=[paper_url, f"https://doi.org/{zenodo_doi}", issue_url],
-        draft_id=draft_id,
-        outbox=outbox_path,
-        env=env,
-    )
+        doi_digest = hashlib.sha256(pack.doi.encode("utf-8")).hexdigest()[:12]
+        base_id = f"avail-{issue_num}-{doi_digest}"
+        ob_dir = outbox.outbox_dir(outbox_path, env=env)
+        draft_id = base_id
+        attempt = 2
+        while (ob_dir / "queue" / f"{draft_id}.json").exists():
+            draft_id = f"{base_id}-r{attempt}"
+            attempt += 1
+
+        draft = outbox.propose(
+            "close_completed",
+            repo=repo,
+            number=issue_num,
+            opener_login=issue.get("opener_login"),
+            template_id="pack-available",
+            slots={
+                "doi": pack.doi,
+                "paper_title": pack.title,
+                "paper_url": paper_url,
+                "agent_url": agent_url,
+                "zenodo_doi": zenodo_doi,
+            },
+            evidence=[paper_url, f"https://doi.org/{zenodo_doi}", issue_url],
+            draft_id=draft_id,
+            outbox=outbox_path,
+            env=env,
+        )
+    except (outbox.OutboxError, OSError) as exc:
+        print(f"warning: completion notice not queued for {pack.doi}: {exc}", file=sys.stderr)
+        return {
+            "queued": False,
+            "already_queued": False,
+            "reason": "outbox_error",
+            "error": str(exc),
+        }
+
     meta = {
         "draft_id": draft["id"],
         "issue_number": issue_num,
@@ -849,7 +883,7 @@ def _zenodo_done(reg, pack, entry, kind, res, sandbox):
     _mark(pack, entry["version"], "zenodo-sandbox" if sandbox else "zenodo", out)
     if not sandbox:
         notice = queue_completion_notice(reg, pack)
-        if notice.get("queued") or notice.get("already_queued"):
+        if notice.get("queued") or notice.get("already_queued") or notice.get("reason") == "outbox_error":
             out = {**out, "completion_notice": notice}
     return out
 
@@ -946,7 +980,7 @@ def publish_hf(reg, pack, repo_id=None, private=False):
     _mark(pack, entry["version"], "huggingface-preview" if private else "huggingface", out)
     if not private:
         notice = queue_completion_notice(reg, pack)
-        if notice.get("queued") or notice.get("already_queued"):
+        if notice.get("queued") or notice.get("already_queued") or notice.get("reason") == "outbox_error":
             out = {**out, "completion_notice": notice}
     return out
 
@@ -978,7 +1012,7 @@ def publish_github(reg, pack):
     out = {"tag": tag, "url": (r.stdout.strip() or None)}
     _mark(pack, entry["version"], "github", out)
     notice = queue_completion_notice(reg, pack)
-    if notice.get("queued") or notice.get("already_queued"):
+    if notice.get("queued") or notice.get("already_queued") or notice.get("reason") == "outbox_error":
         out = {**out, "completion_notice": notice}
     return out
 

@@ -102,7 +102,7 @@ class OutboxTests(unittest.TestCase):
         self.assertFalse(outbox.validate(bad_label_issue)["ok"])
 
         # 3. Leak blocklist: internal IDs, agent names, local/cluster paths, tokens, e-mails, internal pipeline words
-        leak_samples = [
+        privacy_leak_samples = [
             "Tracked in " + "T-" + "0364",
             "Proposal " + "P-" + "0012",
             "Decision " + "D-" + "0024",
@@ -122,6 +122,8 @@ class OutboxTests(unittest.TestCase):
             "Token github_pat_" + ("B" * 36),
             "Token hf_" + ("C" * 34),
             "Mail user" + "@" + "example.org for details",
+        ]
+        pipeline_jargon_samples = [
             "Passed agent-tested check",
             "Status reproduces: fig1",
             "Earned all verification badges",
@@ -129,15 +131,17 @@ class OutboxTests(unittest.TestCase):
             "Moved to full tier",
             "Internal tier two",
             "Laptop-size dataset",
+            "At stage 3 of build",
         ]
-        for payload in leak_samples:
+        for payload in privacy_leak_samples + pipeline_jargon_samples:
             tampered_body = f"Update: {payload}{outbox.BOT_FOOTER}"
             res = outbox.validate(
                 self._valid_comment_draft(template_id=None, slots=None, category="operational-reply", rendered_body=tampered_body)
             )
             self.assertFalse(res["ok"], f"leak payload was not rejected: {payload!r}")
 
-            # Also rejected if hidden inside a slot value or title (even when rendered_body matches render_template)
+        for payload in privacy_leak_samples:
+            # Privacy, path, secret, and internal-code leaks are rejected even inside slots.paper_title
             _, leak_body = outbox.render_template(
                 "request-in-progress",
                 {"doi": "10.1016/j.cell.2026.10.012", "paper_title": payload},
@@ -147,7 +151,84 @@ class OutboxTests(unittest.TestCase):
                 slots={"doi": "10.1016/j.cell.2026.10.012", "paper_title": payload},
                 rendered_body=leak_body,
             )
-            self.assertFalse(outbox.validate(slot_draft)["ok"], f"slot leak was not rejected: {payload!r}")
+            self.assertFalse(outbox.validate(slot_draft)["ok"], f"slot privacy leak was not rejected: {payload!r}")
+
+        for payload in pipeline_jargon_samples:
+            # Pipeline jargon is rejected in non-title slots (such as reason/what/why) and free-text bodies
+            _, jargon_body = outbox.render_template(
+                "request-not-possible",
+                {
+                    "doi": "10.1016/j.cell.2026.10.012",
+                    "paper_title": "Human striatal multiome study",
+                    "reason": payload,
+                },
+                opener_login="scientist-jane",
+            )
+            jargon_draft = self._valid_comment_draft(
+                action="close_completed",
+                category="request-not-possible",
+                template_id="request-not-possible",
+                slots={
+                    "doi": "10.1016/j.cell.2026.10.012",
+                    "paper_title": "Human striatal multiome study",
+                    "reason": payload,
+                },
+                rendered_body=jargon_body,
+            )
+            self.assertFalse(outbox.validate(jargon_draft)["ok"], f"slot pipeline jargon was not rejected: {payload!r}")
+
+        # Legitimate bibliographic paper titles containing "Stage 3", "stage 2", "Top-tier", "lite", or "badge" pass all 5 paper templates,
+        # while dangerous URIs and third-party @mentions inside paper_title remain blocked.
+        for legit_title in (
+            "Single-nucleus transcriptomics of Stage 3 Huntington disease striatum",
+            "Chromatin architecture at developmental stage 2 in macaque cortex",
+            "Top-tier spatial transcriptomics and cell-badge lineage tracing in lite-chain organoids",
+        ):
+            for tpl_id, act, extra_slots in (
+                (
+                    "pack-available",
+                    "close_completed",
+                    {
+                        "paper_url": "https://runpapers.com/papers/10.1016/j.cell.2026.10.012/",
+                        "agent_url": "https://runpapers.com/papers/10.1016/j.cell.2026.10.012/AGENT.md",
+                        "zenodo_doi": "10.5281/zenodo.7654321",
+                    },
+                ),
+                ("website-request-issue", "create_issue", {}),
+                ("request-in-progress", "comment", {}),
+                ("duplicate-request", "close_duplicate", {"canonical_issue": "https://github.com/runpapers/runpapers/issues/5"}),
+                ("request-not-possible", "close_completed", {"reason": "Primary genotypes are controlled-access only."}),
+            ):
+                slots_data = {"doi": "10.1016/j.cell.2026.10.012", "paper_title": legit_title, **extra_slots}
+                t_out, b_out = outbox.render_template(
+                    tpl_id,
+                    slots_data,
+                    opener_login=None if act == "create_issue" else "scientist-jane",
+                )
+                d_check = self._valid_comment_draft(
+                    action=act,
+                    number=None if act == "create_issue" else 42,
+                    opener_login=None if act == "create_issue" else "scientist-jane",
+                    category=tpl_id,
+                    template_id=tpl_id,
+                    title=t_out,
+                    labels=["request"] if act == "create_issue" else None,
+                    slots=slots_data,
+                    rendered_body=b_out,
+                )
+                self.assertTrue(outbox.validate(d_check)["ok"], f"{tpl_id} falsely rejected {legit_title!r}: {outbox.validate(d_check)}")
+
+        for bad_pt in ("Study javascript:alert(1) link", "Study cc @octocat in title"):
+            _, bad_pt_body = outbox.render_template(
+                "request-in-progress",
+                {"doi": "10.1016/j.cell.2026.10.012", "paper_title": bad_pt},
+                opener_login="scientist-jane",
+            )
+            bad_pt_draft = self._valid_comment_draft(
+                slots={"doi": "10.1016/j.cell.2026.10.012", "paper_title": bad_pt},
+                rendered_body=bad_pt_body,
+            )
+            self.assertFalse(outbox.validate(bad_pt_draft)["ok"], f"dangerous paper_title was not rejected: {bad_pt!r}")
 
         # 4. @-mention rules: opener_login allowed case-insensitively on comments; third-party, punctuation-prefixed, team, and create_issue mentions rejected
         opener_caps_body = f"@Scientist-Jane — progenitor --> neuron status updated.{outbox.BOT_FOOTER}"
@@ -1319,6 +1400,55 @@ class OutboxTests(unittest.TestCase):
         self.assertTrue(paused["paused"])
         resumed = run_cli(["outbox", "resume", "--json"], extra_env=conf_env)
         self.assertFalse(resumed["paused"])
+
+        # 7. Adversarial titles, multi-number reasons, biology terms ("definitive endoderm", "proof of concept"),
+        # and polite reply openers ("Thanks for reporting...") pass strict prose + tone rules (<= max(4, words // 18) numbers).
+        import re
+
+        flattery_rx = re.compile(
+            r"^\W*(great|excellent|wonderful|fantastic|brilliant|amazing|perfect|good)\s+(question|point|catch|idea|work|insight|observation|suggestion)\b"
+            r"|^\W*(thank(s| you) (for|so much)|you(?:'| a)re (absolutely|completely|totally) right|absolutely|certainly!|of course!|i('| a)m (so )?(sorry|glad|happy|thrilled|excited))\b"
+            r"|\bwhat an? (excellent|great|fascinating|amazing|wonderful|brilliant)\b|\bi hope this helps\b|\bhappy to help\b",
+            re.IGNORECASE,
+        )
+        hype_rx = re.compile(
+            r"\b(prove[sd]?|proof of|definitive(ly)?|groundbreaking|revolutionary|game[- ]changing|paradigm[- ]shifting|unprecedented|undeniabl[ey]|irrefutabl[ey]|conclusively)\b",
+            re.IGNORECASE,
+        )
+        num_rx = re.compile(r"(?<![A-Za-z0-9])[-+±~≈<>=]*\d[\d.,:/]*(?:e-?\d+)?%?")
+
+        adversarial_drafts = [
+            {
+                "id": "adv-1",
+                "action": "close_completed",
+                "category": "request-not-possible",
+                "slots": {
+                    "doi": "10.1038/s41586-026-00099-1",
+                    "paper_title": "Definitive endoderm atlas across 32 regions and 12 donors at stage 3 (2026) — proof of concept",
+                    "reason": "Figures 1, 2, 3, and 4 depend on controlled-access dbGaP phs002345.v1.p1 genotypes from 1,250 participants at p < 1e-8.",
+                },
+                "rendered_body": f"Update{outbox.BOT_FOOTER}",
+            },
+            {
+                "id": "adv-2",
+                "action": "comment",
+                "category": "operational-reply",
+                "slots": {},
+                "rendered_body": f"Thanks for reporting Figures 1, 2, 3, and 4 on v0.2.1; this proves the cache check caught it.{outbox.BOT_FOOTER}",
+            },
+        ]
+        for adv in adversarial_drafts:
+            ask_adv = outbox.build_draft_lab_ask(adv, clean_streak=3)
+            combined_q = " ".join([ask_adv["context"], ask_adv["question"], ask_adv["why"]])
+            words_q = re.findall(r"[A-Za-z][A-Za-z'-]*", combined_q)
+            nums_q = num_rx.findall(combined_q)
+            self.assertLessEqual(len(ask_adv["question"]) + len(ask_adv["context"]), 1200)
+            self.assertLessEqual(len(nums_q), max(4, len(words_q) // 18), f"too many numbers {nums_q} in {combined_q!r}")
+            self.assertIsNone(flattery_rx.search(combined_q), f"flattery matched in {combined_q!r}")
+            self.assertIsNone(hype_rx.search(combined_q), f"hype matched in {combined_q!r}")
+            self.assertNotIn("`", combined_q)
+            self.assertNotIn("_", combined_q)
+            self.assertGreaterEqual(len(re.findall(r"[A-Za-z)\]][.!?](?:\s|$)", combined_q)), 2)
 
 
 if __name__ == "__main__":

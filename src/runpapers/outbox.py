@@ -461,7 +461,33 @@ def _iter_strings(obj, prefix="slots"):
             yield from _iter_strings(v, f"{prefix}[{i}]")
 
 
-def _scan_text_violations(field_name, text, *, action, allowed_opener, check_raw_html):
+def _mask_paper_title_for_pipeline_scan(text, paper_title_forms, *, whole_field=False):
+    if not text or not paper_title_forms:
+        return text
+    if whole_field:
+        return " "
+    masked = text
+    for pt in paper_title_forms:
+        if not pt:
+            continue
+        bold_pt = f"**{pt}**"
+        if bold_pt in masked:
+            masked = masked.replace(bold_pt, " ")
+        elif pt in masked:
+            masked = masked.replace(pt, " ", 1)
+    return masked
+
+
+def _scan_text_violations(
+    field_name,
+    text,
+    *,
+    action,
+    allowed_opener,
+    check_raw_html,
+    paper_title_forms=(),
+    is_paper_title_slot=False,
+):
     errors = []
     m = _TASK_ID_RE.search(text)
     if m:
@@ -481,7 +507,12 @@ def _scan_text_violations(field_name, text, *, action, allowed_opener, check_raw
     m = _EMAIL_RE.search(text)
     if m:
         errors.append(f"{field_name}: e-mail address {m.group(0)!r} is forbidden")
-    m = _BANNED_PIPELINE_RE.search(text)
+    pipeline_text = _mask_paper_title_for_pipeline_scan(
+        text,
+        paper_title_forms,
+        whole_field=is_paper_title_slot,
+    )
+    m = _BANNED_PIPELINE_RE.search(pipeline_text)
     if m:
         errors.append(f"{field_name}: internal pipeline/badge/tier term {m.group(0)!r} is forbidden")
     m = _DANGEROUS_URI_RE.search(text)
@@ -660,6 +691,14 @@ def validate_draft(draft):
         if expected_title is not None and title != expected_title:
             errors.append("title does not match deterministic render_template output for unedited template draft")
 
+    paper_title_forms = []
+    if isinstance(slots, dict) and isinstance(slots.get("paper_title"), str) and slots["paper_title"].strip():
+        raw_pt = slots["paper_title"].strip()
+        esc_pt = escape_inline(raw_pt, max_len=300)
+        for cand_pt in (esc_pt, raw_pt):
+            if cand_pt and cand_pt not in paper_title_forms:
+                paper_title_forms.append(cand_pt)
+
     if isinstance(title, str) and title:
         errors.extend(
             _scan_text_violations(
@@ -668,6 +707,7 @@ def validate_draft(draft):
                 action=action,
                 allowed_opener=allowed_opener,
                 check_raw_html=True,
+                paper_title_forms=paper_title_forms,
             )
         )
     if isinstance(slots, dict):
@@ -679,6 +719,8 @@ def validate_draft(draft):
                     action=action,
                     allowed_opener=allowed_opener,
                     check_raw_html=False,
+                    paper_title_forms=paper_title_forms if path_label == "slots.paper_title" else (),
+                    is_paper_title_slot=(path_label == "slots.paper_title"),
                 )
             )
     if isinstance(rendered_body, str) and rendered_body:
@@ -689,6 +731,7 @@ def validate_draft(draft):
                 action=action,
                 allowed_opener=allowed_opener,
                 check_raw_html=True,
+                paper_title_forms=paper_title_forms,
             )
         )
     if isinstance(labels, list):
@@ -1088,20 +1131,110 @@ def get_draft(draft_id, outbox=None, env=None):
     return data
 
 
-def _clean_prose_fragment(text, max_len=140):
-    """Convert markdown/slot text into plain prose without backticks, underscores, raw URLs, or high digit density."""
+_PROSE_ONES = (
+    "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+    "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen",
+)
+_PROSE_TENS = ("", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety")
+_PROSE_NUM_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9])[-+±~≈<>=]*\d[\d.,:/]*(?:e-?\d+)?%?", re.IGNORECASE)
+_PROSE_NEUTRALIZE_SUBS = (
+    (re.compile(r"\bthank(?:s| you)\s+(?:so much\s+)?for\b", re.IGNORECASE), "regarding"),
+    (re.compile(r"\bthank(?:s| you)\s+so much\b", re.IGNORECASE), "noted"),
+    (
+        re.compile(
+            r"\b(?:great|excellent|wonderful|fantastic|brilliant|amazing|perfect|good)\s+"
+            r"(?:question|point|catch|idea|work|insight|observation|suggestion)\b",
+            re.IGNORECASE,
+        ),
+        "observation",
+    ),
+    (re.compile(r"\byou(?:'| a)re\s+(?:absolutely|completely|totally)\s+right\b", re.IGNORECASE), "that matches"),
+    (re.compile(r"\bwhat an?\s+(?:excellent|great|fascinating|amazing|wonderful|brilliant)\b", re.IGNORECASE), "a notable"),
+    (re.compile(r"\bi(?:'| a)m\s+(?:so\s+)?(?:sorry|glad|happy|thrilled|excited)\b", re.IGNORECASE), "we note"),
+    (re.compile(r"\b(?:i hope this helps|happy to help)\b", re.IGNORECASE), ""),
+    (re.compile(r"^\W*(?:absolutely|certainly!|of course!)\b[!.,:\s]*", re.IGNORECASE), ""),
+    (re.compile(r"\bproof of\b", re.IGNORECASE), "evidence for"),
+    (re.compile(r"\bproves\b", re.IGNORECASE), "shows"),
+    (re.compile(r"\bproved\b", re.IGNORECASE), "showed"),
+    (re.compile(r"\bprove\b", re.IGNORECASE), "show"),
+    (re.compile(r"\bdefinitively\b", re.IGNORECASE), "clearly"),
+    (re.compile(r"\bdefinitive\b", re.IGNORECASE), "established"),
+    (re.compile(r"\bgroundbreaking\b", re.IGNORECASE), "notable"),
+    (re.compile(r"\brevolutionary\b", re.IGNORECASE), "major"),
+    (re.compile(r"\bgame[- ]changing\b", re.IGNORECASE), "substantial"),
+    (re.compile(r"\bparadigm[- ]shifting\b", re.IGNORECASE), "notable"),
+    (re.compile(r"\bunprecedented\b", re.IGNORECASE), "broad"),
+    (re.compile(r"\bundeniably\b", re.IGNORECASE), "clearly"),
+    (re.compile(r"\bundeniable\b", re.IGNORECASE), "clear"),
+    (re.compile(r"\birrefutably\b", re.IGNORECASE), "clearly"),
+    (re.compile(r"\birrefutable\b", re.IGNORECASE), "clear"),
+    (re.compile(r"\bconclusively\b", re.IGNORECASE), "clearly"),
+)
+
+
+def _int_to_prose_words(n):
+    if 0 <= n < 20:
+        return _PROSE_ONES[n]
+    if 20 <= n < 100:
+        tens, rem = divmod(n, 10)
+        return _PROSE_TENS[tens] if rem == 0 else f"{_PROSE_TENS[tens]}-{_PROSE_ONES[rem]}"
+    return "multiple"
+
+
+def _replace_prose_num_token(match):
+    tok = match.group(0)
+    trail = ""
+    while tok and tok[-1] in ".,:/":
+        trail = tok[-1] + trail
+        tok = tok[:-1]
+    if tok.isdigit():
+        val = int(tok)
+        if 0 <= val < 100:
+            return _int_to_prose_words(val) + (trail if trail in (",", ".") else "")
+    if any(ch in tok.lower() for ch in ("e", "%", "<", ">", "±", "~", "≈", "=")):
+        return "reported" + (trail if trail in (",", ".") else "")
+    return "multiple" + (trail if trail in (",", ".") else "")
+
+
+def sanitize_inbox_prose(text, max_len=140, *, fallback="", end_sentence=False):
+    """Sanitize untrusted titles, reasons, or body excerpts for one-click Inbox prose without code, hype, flattery, or digit dumps."""
     s = str(text or "")
     if BOT_FOOTER in s:
         s = s.split(BOT_FOOTER, 1)[0]
     s = re.sub(r"https?://\S+", "the linked page", s)
     s = re.sub(r"\b10\.\d{4,9}/\S+", "the paper DOI", s)
+    s = re.sub(r"\bdbGaP\s+phs\d[\w.-]*\b", "dbGaP controlled-access", s, flags=re.IGNORECASE)
+    s = re.sub(r"\b(?:phs|GSE|GSM|PRJNA|PRJEB|ERP|SRP|DRP|EGAS|EGAD|CRA|syn)\d[\w.-]*\b", "archive record", s, flags=re.IGNORECASE)
+    s = re.sub(r"\bE-MTAB-\d+\b", "archive record", s, flags=re.IGNORECASE)
+    s = re.sub(r"\bPMCID\s*:?\s*PMC\d+\b", "PubMed Central", s, flags=re.IGNORECASE)
+    s = re.sub(r"\bPMC\d+\b", "PubMed Central", s, flags=re.IGNORECASE)
+    s = re.sub(r"\bPMID\s*:?\s*\d+\b", "PubMed", s, flags=re.IGNORECASE)
+    s = re.sub(r"\b10x\b", "single-cell", s, flags=re.IGNORECASE)
+    s = re.sub(r"(?<![A-Za-z0-9])3'", "three-prime", s)
+    s = re.sub(r"(?<![A-Za-z0-9])5'", "five-prime", s)
+    s = re.sub(r"\bv\d+(?:\.\d+)+\b", "current release", s, flags=re.IGNORECASE)
+    s = re.sub(r"\(\s*(?:19|20)\d{2}\s*\)", " ", s)
     for ch in ("`", "*", "_", "#", "[", "]", "\\", "|", "<", ">"):
         s = s.replace(ch, " ")
+    for rx, repl in _PROSE_NEUTRALIZE_SUBS:
+        s = rx.sub(repl, s)
+    s = _PROSE_NUM_TOKEN_RE.sub(_replace_prose_num_token, s)
+    for rx, repl in _PROSE_NEUTRALIZE_SUBS:
+        s = rx.sub(repl, s)
     s = " ".join(s.split()).strip(" .,:;-")
+    if not s:
+        s = fallback
     if len(s) > max_len:
         cut = s[:max_len].rsplit(" ", 1)[0]
-        s = (cut if len(cut) >= max_len // 2 else s[:max_len]).rstrip(" .,:;-") + "..."
+        base = (cut if len(cut) >= max_len // 2 else s[:max_len]).rstrip(" .,:;-")
+        s = (base + ".") if end_sentence else (base + "...")
+    elif end_sentence and s and s[-1] not in ".!?":
+        s += "."
     return s
+
+
+def _clean_prose_fragment(text, max_len=140):
+    return sanitize_inbox_prose(text, max_len=max_len)
 
 
 def build_draft_lab_ask(draft, clean_streak=0):
@@ -1109,30 +1242,34 @@ def build_draft_lab_ask(draft, clean_streak=0):
     action = str(draft.get("action") or "comment")
     cat = str(draft.get("category") or "operational-reply")
     slots = draft.get("slots") if isinstance(draft.get("slots"), dict) else {}
-    paper_label = _clean_prose_fragment(slots.get("paper_title") or draft.get("title") or "this paper", max_len=95)
-    excerpt = _clean_prose_fragment(draft.get("rendered_body") or "", max_len=160)
+    paper_label = sanitize_inbox_prose(slots.get("paper_title") or draft.get("title") or "this paper", max_len=95, fallback="this paper")
+    excerpt = sanitize_inbox_prose(draft.get("rendered_body") or "", max_len=160)
 
     if action == "create_issue" and cat == "website-request-issue":
-        question = f"Should we open the public GitHub request issue for {paper_label}?"
+        question = "Should we open this public paper request issue on GitHub?"
         what_sentence = f"A reader requested {paper_label} through the website form, and no matching GitHub issue exists yet."
     elif action == "create_issue" and cat == "website-problem-issue":
-        question = f"Should we open the screened GitHub problem report for {paper_label}?"
+        question = "Should we open this screened pack problem report on GitHub?"
         what_sentence = f"A reader reported a reproducible pack issue for {paper_label} on the website."
     elif action == "close_duplicate":
-        question = f"Should we post the duplicate redirect note and close this duplicate request for {paper_label}?"
+        question = "Should we post the duplicate redirect note and close this duplicate request?"
         what_sentence = f"This GitHub request duplicates an existing thread for {paper_label}, so merging keeps all votes together."
     elif action == "close_completed" and cat == "pack-available":
-        question = f"Should we post the pack completion notice for {paper_label} and close its request issue?"
+        question = "Should we post the pack completion notice and close this request issue?"
         what_sentence = f"The verified pack and permanent archive record for {paper_label} are live, so voters can use it right away."
     elif action == "close_completed" and cat == "request-not-possible":
-        reason_txt = _clean_prose_fragment(slots.get("reason") or excerpt or "open data are unavailable", max_len=140)
-        question = f"Should we post the Not possible explanation for {paper_label} and close the request?"
+        reason_txt = sanitize_inbox_prose(
+            slots.get("reason") or excerpt or "open data are unavailable",
+            max_len=140,
+            fallback="open data are unavailable",
+        )
+        question = "Should we post the Not possible explanation and close this request issue?"
         what_sentence = f"The request for {paper_label} cannot be packed right now because {reason_txt}."
     elif action == "comment" and cat == "request-in-progress":
-        question = f"Should we post the In progress status update for {paper_label}?"
+        question = "Should we post the In progress status update on this request thread?"
         what_sentence = f"Pack building has started for {paper_label}, and this note lets voters follow progress on the request thread."
     elif action == "add_labels":
-        lbl_words = ", ".join(_clean_prose_fragment(lb, max_len=30) for lb in (draft.get("labels") or [])) or "status labels"
+        lbl_words = ", ".join(sanitize_inbox_prose(lb, max_len=30) for lb in (draft.get("labels") or [])) or "status labels"
         question = "Should we apply the proposed status labels on GitHub?"
         what_sentence = f"This update applies {lbl_words} on the GitHub thread so public status stays accurate."
     else:

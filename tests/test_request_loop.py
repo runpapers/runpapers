@@ -1080,6 +1080,81 @@ class RequestLoopTests(unittest.TestCase):
                 self.assertEqual(gh_actions[-1][0], "PATCH")
                 self.assertEqual(gh_actions[-1][2], {"state": "closed", "state_reason": "completed"})
 
+            # 6. Even if the local outbox directory is reset/fresh on another machine, verify/release.json prevents duplicate queueing for #18
+            fresh_ob = self.tmp / "fresh_outbox"
+            fresh_dup = release.queue_completion_notice(self.reg, pk, outbox_path=fresh_ob)
+            self.assertFalse(fresh_dup["queued"])
+            self.assertTrue(fresh_dup["already_queued"])
+            self.assertEqual(fresh_dup["issue_number"], 18)
+            self.assertEqual(outbox.list_drafts(outbox=fresh_ob), [])
+
+            # 7. Once canonical #18 is closed (`completed`) and an open duplicate #19 (`duplicate_of` #18) remains open,
+            # `queue_completion_notice` skips the duplicate rather than closing it as completed.
+            gh_closed_with_dup = [
+                {
+                    "number": 18,
+                    "html_url": "https://github.com/runpapers/runpapers/issues/18",
+                    "title": f"Paper request: {alias_preprint}",
+                    "body": f"### DOI or PMID\n\n{alias_preprint}\n",
+                    "state": "closed",
+                    "state_reason": "completed",
+                    "user": {"login": "scientist-lee"},
+                    "created_at": "2026-11-22T09:00:00Z",
+                    "reactions": {"+1": 6},
+                },
+                {
+                    "number": 19,
+                    "html_url": "https://github.com/runpapers/runpapers/issues/19",
+                    "title": f"Paper request: {canon_doi}",
+                    "body": f"### DOI or PMID\n\n{canon_doi}\n",
+                    "state": "open",
+                    "user": {"login": "reader-two"},
+                    "created_at": "2026-11-23T09:00:00Z",
+                    "reactions": {"+1": 1},
+                },
+            ]
+            # Write synced state where #18 was canonical and #19 was marked duplicate_of #18 before #18 closed
+            requests_log.sync_github(self.reg, fetch=lambda u, tok: [
+                {**gh_closed_with_dup[0], "state": "open", "state_reason": None},
+                gh_closed_with_dup[1],
+            ] if "page=1" in u else [], resolve_online=False)
+            gh_path = self.root / "requests" / "github.json"
+            gh_doc = json.loads(gh_path.read_text(encoding="utf-8"))
+            for row in gh_doc["issues"]:
+                if row["number"] == 18:
+                    row["state"] = "closed"
+                    row["state_reason"] = "completed"
+            gh_path.write_text(json.dumps(gh_doc, indent=2), encoding="utf-8")
+            self.assertIsNone(requests_log.open_request_issue(self.reg, canon_doi))
+            self.assertEqual(release.queue_completion_notice(self.reg, pk)["reason"], "no_open_request_issue")
+
+            # 8. If a brand-new canonical request issue #99 opens later (not a duplicate), historical `sent` #18 does NOT suppress #99
+            requests_log.sync_github(self.reg, fetch=lambda u, tok: [
+                gh_closed_with_dup[0],
+                {
+                    "number": 99,
+                    "html_url": "https://github.com/runpapers/runpapers/issues/99",
+                    "title": f"Paper request: {canon_doi}",
+                    "body": f"### DOI or PMID\n\n{canon_doi}\n",
+                    "state": "open",
+                    "user": {"login": "new-requester"},
+                    "created_at": "2026-11-25T09:00:00Z",
+                    "reactions": {"+1": 2},
+                },
+            ] if "page=1" in u else [], resolve_online=False)
+            reopened_notice = release.queue_completion_notice(self.reg, pk)
+            self.assertTrue(reopened_notice["queued"])
+            self.assertEqual(reopened_notice["issue_number"], 99)
+
+            # 9. Post-release outbox errors (e.g. outbox path inside repo checkout) warn and return cleanly without crashing publish_zenodo
+            bad_ob_env = {"RUNPAPERS_OUTBOX_DIR": str(self.root / "inside_repo_outbox")}
+            err_buf = io.StringIO()
+            with mock.patch.dict(os.environ, bad_ob_env, clear=False), mock.patch("sys.stderr", err_buf):
+                safe_notice = release.queue_completion_notice(self.reg, pk, outbox_path=self.root / "inside_repo_outbox")
+            self.assertFalse(safe_notice["queued"])
+            self.assertEqual(safe_notice["reason"], "outbox_error")
+            self.assertIn("warning: completion notice not queued", err_buf.getvalue())
+
     def test_one_click_shortlist_and_not_possible_inbox_payloads(self):
         import contextlib
 
@@ -1135,6 +1210,47 @@ class RequestLoopTests(unittest.TestCase):
             self.assertTrue(payload["question"].endswith("?"))
             self.assertTrue(payload["context"].endswith("."))
             self.assertTrue(payload["why"].endswith("."))
+
+        # Adversarial numeric-heavy & biology-term ("definitive endoderm", "proof of concept") titles and reasons pass Lab prose/tone rules
+        import re
+
+        adv_ranked = {
+            "recommended": [
+                {"doi": doi_a, "title": "Definitive endoderm cell atlas of 32 regions across 12 donors at stage 3 (2026)", "votes": 12},
+                {"doi": doi_b, "title": "Proof of concept 10x and 3' spatial map across 24 cortical areas in 8 macaques", "votes": 9},
+            ],
+            "ready": [
+                {"doi": doi_a, "title": "Definitive endoderm cell atlas of 32 regions across 12 donors at stage 3 (2026)", "votes": 12},
+                {"doi": doi_b, "title": "Proof of concept 10x and 3' spatial map across 24 cortical areas in 8 macaques", "votes": 9},
+                {"doi": doi_c, "title": "Groundbreaking stage-2 lineage map across 16 organoids", "votes": 6},
+            ],
+            "needs_not_possible_confirmation": [
+                {
+                    "doi": doi_np,
+                    "issue": "https://github.com/runpapers/runpapers/issues/34",
+                    "title": "Definitive endoderm atlas of 32 regions across 12 donors at stage 3",
+                    "votes": 4,
+                    "not_possible_reason": "Figures 1, 2, 3, and 4 depend on controlled-access dbGaP phs002345.v1.p1 genotypes from 1,250 donors at p < 1e-8.",
+                }
+            ],
+        }
+        adv_short = requests_log.build_shortlist_inbox_prompt(adv_ranked)
+        adv_np = requests_log.build_not_possible_inbox_prompts(adv_ranked)[0]
+        hype_rx = re.compile(
+            r"\b(prove[sd]?|proof of|definitive(ly)?|groundbreaking|revolutionary|game[- ]changing|paradigm[- ]shifting|unprecedented|undeniabl[ey]|irrefutabl[ey]|conclusively)\b",
+            re.IGNORECASE,
+        )
+        num_rx = re.compile(r"(?<![A-Za-z0-9])[-+±~≈<>=]*\d[\d.,:/]*(?:e-?\d+)?%?")
+        for adv_p in (adv_short, adv_np):
+            comb = " ".join([adv_p["context"], adv_p["question"], adv_p["why"]])
+            words = re.findall(r"[A-Za-z][A-Za-z'-]*", comb)
+            nums = num_rx.findall(comb)
+            self.assertLessEqual(len(adv_p["question"]) + len(adv_p["context"]), 1200)
+            self.assertLessEqual(len(nums), max(4, len(words) // 18), f"too many numbers {nums} in {comb!r}")
+            self.assertIsNone(hype_rx.search(comb), f"hype matched in {comb!r}")
+            self.assertIsNone(hype_rx.search(adv_p["options_str"]), f"hype matched in options {adv_p['options_str']!r}")
+            self.assertNotIn("`", comb + adv_p["options_str"])
+            self.assertNotIn("_", comb + adv_p["options_str"])
 
 
 if __name__ == "__main__":

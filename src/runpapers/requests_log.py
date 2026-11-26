@@ -425,11 +425,10 @@ def open_request_issue(reg, doi, alias_map=None):
     amap = alias_map if alias_map is not None else alias_index(reg)
     norm_doi = resolve_request_id(reg, doi, alias_map=amap) or ids.normalize_doi(doi)
     gh = read_json(reg.root / "requests" / GITHUB_FILE, {}) or {}
-    for r in sorted(
-        gh.get("issues") or [],
-        key=lambda x: (1 if x.get("duplicate_of") else 0, int(x.get("number") or 0)),
-    ):
+    for r in sorted(gh.get("issues") or [], key=lambda x: int(x.get("number") or 0)):
         if r.get("state") != "open" or r.get("state_reason") in ("not_planned", "duplicate"):
+            continue
+        if r.get("duplicate_of"):
             continue
         for cand in (r.get("doi"), r.get("ident"), r.get("pmid"), r.get("pmcid")):
             if cand and resolve_request_id(reg, cand, alias_map=amap) == norm_doi:
@@ -877,33 +876,20 @@ def rank(
 
 
 def _prose_title(raw_title, fallback="Requested paper", max_len=85):
-    s = str(raw_title or "")
-    s = re.sub(r"https?://\S+", "", s)
-    s = re.sub(r"\b10\.\d{4,9}/\S+", "", s)
-    for ch in ("`", "_", "*", "#", "[", "]", "|", "\\", "<", ">"):
-        s = s.replace(ch, " ")
-    s = " ".join(s.split()).strip(" .,:;-")
-    if not s:
-        s = fallback
-    if len(s) > max_len:
-        cut = s[:max_len].rsplit(" ", 1)[0]
-        s = (cut if len(cut) >= max_len // 2 else s[:max_len]).rstrip(" .,:;-") + "..."
-    return s
+    from . import outbox
+
+    return outbox.sanitize_inbox_prose(raw_title, max_len=max_len, fallback=fallback, end_sentence=False)
 
 
 def _prose_sentence(raw_text, max_len=200):
-    s = str(raw_text or "")
-    s = re.sub(r"https?://\S+", "the data repository", s)
-    s = re.sub(r"\b10\.\d{4,9}/\S+", "the paper DOI", s)
-    for ch in ("`", "_", "*", "#", "[", "]", "|", "\\", "<", ">"):
-        s = s.replace(ch, " ")
-    s = " ".join(s.split()).strip()
-    if len(s) > max_len:
-        cut = s[:max_len].rsplit(" ", 1)[0]
-        s = (cut if len(cut) >= max_len // 2 else s[:max_len]).rstrip(" .,:;-") + "."
-    elif s and s[-1] not in ".!?":
-        s += "."
-    return s
+    from . import outbox
+
+    return outbox.sanitize_inbox_prose(
+        raw_text,
+        max_len=max_len,
+        fallback="No main-figure panels have openly accessible primary data.",
+        end_sentence=True,
+    )
 
 
 def build_shortlist_inbox_prompt(ranked):
@@ -987,7 +973,7 @@ def build_not_possible_inbox_prompts(ranked):
             "doi": item["doi"],
             "issue": item.get("issue"),
             "not_possible_reason": item.get("not_possible_reason"),
-            "question": f"Should we mark the request for {title_txt} as Not possible?",
+            "question": "Should we mark this paper request as Not possible?",
             "context": (
                 f"Our data audit checked every main figure of {title_txt} ({votes_phrase}). "
                 f"{reason_sentence} "
