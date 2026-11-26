@@ -789,8 +789,8 @@ def zenodo_metadata(reg, pack, version):
                {"relation": "isDocumentedBy", "identifier": f"{base}/{ids.page_path(pack.doi)}/", "scheme": "url"}]
     if p.get("pmid"):
         rel_ids.append({"relation": "isSupplementTo", "identifier": str(p["pmid"]), "scheme": "pmid", "resource_type": "publication-article"})
-    if p.get("preprint_doi"):
-        rel_ids.append({"relation": "isSupplementTo", "identifier": p["preprint_doi"], "scheme": "doi", "resource_type": "publication-preprint"})
+    for pre_d in pack.alias_dois():
+        rel_ids.append({"relation": "isSupplementTo", "identifier": pre_d, "scheme": "doi", "resource_type": "publication-preprint"})
     for src in sorted({d["url"].split("/metadata/")[0] if "/metadata/" in d["url"] else d["url"] for d in pack.data})[:5]:
         rel_ids.append({"relation": "isDerivedFrom", "identifier": src, "scheme": "url"})
     gh = pub.get("github_repo") or "runpapers/runpapers"

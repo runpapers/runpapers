@@ -262,7 +262,6 @@ class LocalCatalog(_BaseCatalog):
             seen_dois.add(pk.doi)
             out.append({
                 **pk.card(),
-                "other_dois": list(pk.paper.get("other_dois") or []),
                 "pack_hash": pk.content_hash()[:12],
                 "stage": st["stage"],
                 "status": "available",

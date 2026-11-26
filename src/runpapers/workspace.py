@@ -115,7 +115,12 @@ def _copy_pinned_from_github_release(repo, doi, ver, dest, *, expected_sha256, z
             raw = _fetch_bytes(url, action="get")
             if raw:
                 break
-        except (OSError, urllib.error.URLError):
+        except (OSError, urllib.error.URLError) as exc:
+            if hasattr(exc, "close"):
+                try:
+                    exc.close()
+                except Exception:
+                    pass
             continue
     if not raw:
         raise SystemExit(f"{doi} v{ver}: release archive {zname} not found on GitHub ({repo})")
@@ -230,7 +235,12 @@ def get(ident, dest=None, source=None, fetch_data=False, rp_cmd=None, quiet=Fals
                 try:
                     listing = _copy_from_site(src, doi, stage)
                 except urllib.error.HTTPError as exc:
-                    if exc.code != 404:
+                    err_code = exc.code
+                    try:
+                        exc.close()
+                    except Exception:
+                        pass
+                    if err_code != 404:
                         raise
                     idx = json.loads(_fetch_bytes(f"{src.rstrip('/')}/index.json"))
                     matched_live = _match_index_paper(idx, "doi", doi)

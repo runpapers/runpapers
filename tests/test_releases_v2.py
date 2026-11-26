@@ -799,14 +799,15 @@ class ReleasesV2SnapshotTests(unittest.TestCase):
             },
         })
 
-        # Promote the pack to `journal_doi` (`version = "1.0.0"`) with `preprint_doi` recorded and `CHANGELOG.md`.
+        # Promote the pack to `journal_doi` (`version = "1.0.0"`) with `[pack] preprint_doi` & `[pack] other_dois` and `CHANGELOG.md`.
+        alt_preprint_doi = "10.1101/2025.01.01.444000"
         d = self.reg.pack_dir(journal_doi)
         (d / "recipes").mkdir(parents=True, exist_ok=True)
         (d / "evals").mkdir(exist_ok=True)
         (d / "pack.toml").write_text(
             self._pack_toml_text(journal_doi, "87654321", "Journal striatal patch-seq atlas", version="1.0.0").replace(
-                f'doi = "{journal_doi}"\n',
-                f'doi = "{journal_doi}"\npreprint_doi = "{preprint_doi}"\n',
+                '[pack]\n',
+                f'[pack]\npreprint_doi = "{preprint_doi}"\nother_dois = ["{alt_preprint_doi}"]\n',
             )
         )
         (d / "CHANGELOG.md").write_text(
@@ -860,21 +861,42 @@ class ReleasesV2SnapshotTests(unittest.TestCase):
         }
         write_json(d / "verify" / "release.json", rel_rec)
 
-        # 1. Both `journal_doi` and `preprint_doi` resolve to `journal_doi` in `Registry`, `rp resolve`, and `rp search`!
+        # 1. `journal_doi`, `[pack] preprint_doi`, and `[pack] other_dois` resolve to `journal_doi` across
+        # `Registry`, `rp resolve`, `rp search`, `LocalCatalog`, and `release.zenodo_metadata`!
+        from runpapers import catalog, search
+
         self.assertEqual(self.reg.resolve(journal_doi), journal_doi)
         self.assertEqual(self.reg.resolve(preprint_doi), journal_doi)
+        self.assertEqual(self.reg.resolve(alt_preprint_doi), journal_doi)
         self.assertEqual(self.reg.pack(preprint_doi).doi, journal_doi)
+        self.assertEqual(self.reg.pack(alt_preprint_doi).doi, journal_doi)
+
+        local_cat = catalog.LocalCatalog(self.reg)
+        self.assertEqual(local_cat.resolve_known(preprint_doi), journal_doi)
+        self.assertEqual(local_cat.resolve_known(alt_preprint_doi), journal_doi)
+        self.assertEqual(
+            [e["doi"] for _, e in search.search_entries(local_cat.entries(), query=alt_preprint_doi, voc=local_cat.vocab())],
+            [journal_doi],
+        )
+
+        z_meta = release.zenodo_metadata(self.reg, pk_j, "1.0.0")
+        z_preprint_ids = [
+            r["identifier"] for r in z_meta["related_identifiers"] if r.get("resource_type") == "publication-preprint"
+        ]
+        self.assertIn(preprint_doi, z_preprint_ids)
+        self.assertIn(alt_preprint_doi, z_preprint_ids)
 
         res_buf = io.StringIO()
         with contextlib.redirect_stdout(res_buf):
             cli.main(["resolve", preprint_doi, "--json"])
         self.assertEqual(json.loads(res_buf.getvalue())["doi"], journal_doi)
 
-        srch_buf = io.StringIO()
-        with contextlib.redirect_stdout(srch_buf):
-            cli.main(["search", preprint_doi, "--json"])
-        srch_hits = json.loads(srch_buf.getvalue())
-        self.assertEqual([r["doi"] for r in srch_hits], [journal_doi])
+        for q_doi in (preprint_doi, alt_preprint_doi):
+            srch_buf = io.StringIO()
+            with contextlib.redirect_stdout(srch_buf):
+                cli.main(["search", q_doi, "--json"])
+            srch_hits = json.loads(srch_buf.getvalue())
+            self.assertEqual([r["doi"] for r in srch_hits], [journal_doi])
 
         # 2. `stats.pull` carries over prior views, `rp_get`, votes, and `first_released` without double-counting or orphaning `preprint_doi`!
         def fake_stats_http(url, *, method="GET", headers=None, body=None, timeout=60):

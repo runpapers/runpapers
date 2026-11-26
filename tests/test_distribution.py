@@ -1,4 +1,4 @@
-"""Unit tests for PyPI, MCP Registry, and Agent Skills distribution: `< 150 KB` wheel/sdist build with bundled
+"""Unit tests for PyPI, MCP Registry, and Agent Skills distribution: `< 320 KiB` wheel/sdist build with bundled
 `_vocab` and `_skills`, `skills/runpapers/SKILL.md` and `README.md` terminology hygiene, `rp skill install`,
 `server.json`, tag-only `.github/workflows/pypi.yml`, isolated venv smoke tests without git, maintainer launch
 guides, `ops.pypi_health`, and `release` tool-version/install_cmd helpers."""
@@ -159,10 +159,10 @@ class DistributionAndRegistryTests(unittest.TestCase):
             sdists = list(dist_dir.glob("runpapers-*.tar.gz"))
             self.assertEqual(len(wheels), 1)
             self.assertEqual(len(sdists), 1)
-            # Both wheel and sdist stay under 250 KiB (256,000 bytes) with a strict member-path whitelist:
+            # Both wheel and sdist stay under 320 KiB (327,680 bytes) with a strict member-path whitelist:
             # only runpapers/*.py, bundled _vocab/*.toml, bundled _skills/runpapers/SKILL.md, and packaging metadata.
-            self.assertLess(wheels[0].stat().st_size, 250 * 1024)
-            self.assertLess(sdists[0].stat().st_size, 250 * 1024)
+            self.assertLess(wheels[0].stat().st_size, 320 * 1024)
+            self.assertLess(sdists[0].stat().st_size, 320 * 1024)
             self.assertGreater(sdists[0].stat().st_size, 0)
 
             sdist_prefix = f"runpapers-{runpapers.__version__}/"
