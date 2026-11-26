@@ -524,6 +524,102 @@ class VerifyProvenanceTests(unittest.TestCase):
         self.assertEqual(real_st["badges"]["checked"], "pass")
         self.assertEqual(real_st["stage"], "checked")
 
+    def test_relative_paths_and_same_directory_reruns_clear_stale_overrides_and_metrics(self):
+        # 1. Relative `pack`, `out_dir`, and `data_dir` work cleanly in both `recipes.main(['exec', ...])` and `recipes.run(...)`
+        work = self.tmp / "rel_ws"
+        shutil.copytree(self.pack_dir, work / "pack")
+        (work / "pack" / "data").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(data.data_dir(TEST_DOI) / "expr.csv", work / "pack" / "data" / "expr.csv")
+        shutil.copy2(data.data_dir(TEST_DOI) / "peaks.csv", work / "pack" / "data" / "peaks.csv")
+
+        prev_cwd = os.getcwd()
+        try:
+            os.chdir(work)
+            buf = io.StringIO()
+            rc = recipes.main(
+                ["exec", "pack", "fig1", "rel_out/fig1", "--data-dir", "pack/data", "--json"],
+                env={"PATH": os.environ.get("PATH", "")},
+                out=buf,
+            )
+            self.assertEqual(rc, 0, buf.getvalue())
+            exec_res = json.loads((work / "rel_out" / "fig1" / "result.json").read_text())
+            self.assertTrue(exec_res["pass"])
+            self.assertIsNotNone(exec_res["peak_rss_mb"])
+            self.assertEqual(exec_res["log"], "run.log")
+
+            rel_pk = registry.Pack(Path("pack"))
+            run_res = recipes.run(rel_pk, "fig1", "pack/data", "rel_run_out", ci=False, quiet=True, env={"PATH": os.environ.get("PATH", "")})
+            self.assertTrue(run_res["pass"])
+            self.assertIsNotNone(run_res["peak_rss_mb"])
+            disk_run = json.loads((work / "rel_run_out" / "fig1" / "result.json").read_text())
+            self.assertEqual(disk_run["log"], "run.log")
+
+            # 2. Same-folder re-run after an `RP_*` override clears `rp_env_overrides` / `env_overrides` while keeping Slurm logs
+            slurm_log = work / "rel_out" / "fig1" / "slurm-12345.out"
+            slurm_log.write_text("job log line\n")
+            rc_ov = recipes.main(
+                ["exec", "pack", "fig1", "rel_out/fig1", "--data-dir", "pack/data", "--json"],
+                env={"PATH": os.environ.get("PATH", ""), "RP_SWAP_CACHE": "/tmp/swap"},
+                out=io.StringIO(),
+            )
+            self.assertEqual(rc_ov, 0)
+            ov_disk = json.loads((work / "rel_out" / "fig1" / "result.json").read_text())
+            self.assertEqual(recipes.extract_recorded_overrides(ov_disk), ["RP_SWAP_CACHE"])
+
+            # Re-run `exec` cleanly in the SAME `rel_out/fig1` directory -> override cleared and Slurm log preserved!
+            rc_clean = recipes.main(
+                ["exec", "pack", "fig1", "rel_out/fig1", "--data-dir", "pack/data", "--json"],
+                env={"PATH": os.environ.get("PATH", "")},
+                out=io.StringIO(),
+            )
+            self.assertEqual(rc_clean, 0)
+            self.assertTrue(slurm_log.is_file())
+            clean_disk = json.loads((work / "rel_out" / "fig1" / "result.json").read_text())
+            self.assertEqual(recipes.extract_recorded_overrides(clean_disk), [])
+            self.assertNotIn("env_overrides", clean_disk)
+
+            # Also verify `provenance` in a previously overridden folder clears stale overrides and rejects missing `metrics.json`
+            (work / "rel_out" / "fig1" / "result.json").write_text(json.dumps({
+                **clean_disk,
+                "rp_env": ["RP_OLD_FLAG"],
+                "rp_env_overrides": ["RP_OLD_FLAG"],
+                "env_overrides": ["RP_OLD_FLAG"],
+            }))
+            recipes.main(
+                ["provenance", "pack", "fig1", "rel_out/fig1", "--json"],
+                env={"PATH": os.environ.get("PATH", "")},
+                out=io.StringIO(),
+            )
+            prov_clean = json.loads((work / "rel_out" / "fig1" / "result.json").read_text())
+            self.assertEqual(recipes.extract_recorded_overrides(prov_clean), [])
+            self.assertTrue(prov_clean["pass"])
+
+            # If `metrics.json` is missing (or a re-run script exits 0 without writing `metrics.json`), `provenance` & `exec` fail cleanly
+            (work / "rel_out" / "fig1" / "metrics.json").unlink()
+            recipes.main(
+                ["provenance", "pack", "fig1", "rel_out/fig1", "--json"],
+                env={"PATH": os.environ.get("PATH", "")},
+                out=io.StringIO(),
+            )
+            prov_missing = json.loads((work / "rel_out" / "fig1" / "result.json").read_text())
+            self.assertEqual(prov_missing["status"], "no-metrics")
+            self.assertFalse(prov_missing["pass"])
+
+            # Restore `metrics.json` temporarily, then make `fig1.py` exit 0 without writing `metrics.json` -> `exec` must NOT read stale `metrics.json`
+            (work / "rel_out" / "fig1" / "metrics.json").write_text(json.dumps({"sum_expr": 6.0}))
+            (work / "pack" / "recipes" / "fig1.py").write_text("pass\n")
+            rc_noop = recipes.main(
+                ["exec", "pack", "fig1", "rel_out/fig1", "--data-dir", "pack/data", "--json"],
+                env={"PATH": os.environ.get("PATH", "")},
+                out=io.StringIO(),
+            )
+            self.assertEqual(rc_noop, 1)
+            noop_disk = json.loads((work / "rel_out" / "fig1" / "result.json").read_text())
+            self.assertEqual(noop_disk["status"], "no-metrics")
+            self.assertFalse(noop_disk["pass"])
+        finally:
+            os.chdir(prev_cwd)
+
 
 if __name__ == "__main__":
     unittest.main()

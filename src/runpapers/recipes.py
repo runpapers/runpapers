@@ -367,9 +367,10 @@ def _evaluate_checks(pack, rid, metrics):
 def run(pack, rid, data_dir, out_root, ci=False, pack_dir=None, quiet=False, env=None):
     """Run recipe `rid`; returns the result dict (also written to <out>/result.json with code/env provenance)."""
     r = pack.recipe(rid)
-    base = Path(pack_dir or pack.dir).resolve()
-    script = base / r["script"]
-    out = Path(out_root) / rid
+    base = Path(pack_dir or pack.dir).expanduser().resolve()
+    script = (base / r["script"]).resolve()
+    abs_data_dir = Path(data_dir).expanduser().resolve()
+    out = (Path(out_root).expanduser() / rid).resolve()
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
@@ -384,7 +385,7 @@ def run(pack, rid, data_dir, out_root, ci=False, pack_dir=None, quiet=False, env
 
     child_env = {
         **raw_env,
-        "RP_DATA_DIR": str(data_dir),
+        "RP_DATA_DIR": str(abs_data_dir),
         "RP_OUT_DIR": str(out),
         "RP_PACK_DIR": str(base),
         "RP_SEED": "0",
@@ -464,9 +465,9 @@ run_recipe = run
 def _load_pack_arg(pack_or_ident):
     if isinstance(pack_or_ident, Pack):
         return pack_or_ident
-    cand = Path(str(pack_or_ident))
+    cand = Path(str(pack_or_ident)).expanduser()
     if (cand / "pack.toml").is_file():
-        return Pack(cand)
+        return Pack(cand.resolve())
     root = find_root()
     if root is not None:
         return Registry(root).pack(str(pack_or_ident))
@@ -478,19 +479,30 @@ def write_provenance(pack_or_ident, rid, out_dir, env=None, status=None, returnc
     for standalone cluster (`sbatch`) recipe executions."""
     pack = _load_pack_arg(pack_or_ident)
     r = pack.recipe(rid)
-    out = Path(out_dir)
+    out = Path(out_dir).expanduser().resolve()
     out.mkdir(parents=True, exist_ok=True)
-    existing = read_json(out / "result.json") or {}
+    raw_existing = read_json(out / "result.json") or {}
+    existing = {
+        k: v
+        for k, v in raw_existing.items()
+        if k not in ("env_overrides", "rp_env_overrides", "rp_env", "checks", "pass", "status")
+    }
     ch = code_hashes(pack, r)
     rh = recipe_hash(pack, r)
     script_sha = ch.get(Path(r["script"]).as_posix())
-    overrides = sorted(set(rp_env_overrides(env)) | set(extract_recorded_overrides(existing)))
+    overrides = rp_env_overrides(env)
 
     metrics = read_json(out / "metrics.json")
-    checks = _evaluate_checks(pack, rid, metrics) if isinstance(metrics, dict) else (existing.get("checks") or [])
-    use_status = status or existing.get("status") or ("ok" if isinstance(metrics, dict) else "no-metrics")
+    has_metrics = isinstance(metrics, dict)
+    checks = _evaluate_checks(pack, rid, metrics if has_metrics else {})
+    if has_metrics:
+        use_status = status or raw_existing.get("status") or "ok"
+    else:
+        cand_status = status or raw_existing.get("status")
+        use_status = cand_status if (cand_status and cand_status != "ok") else "no-metrics"
     passed = (
-        use_status == "ok"
+        has_metrics
+        and use_status == "ok"
         and bool(checks)
         and any(c["required"] for c in checks)
         and all(c["ok"] for c in checks if c["required"])
@@ -504,8 +516,8 @@ def write_provenance(pack_or_ident, rid, out_dir, env=None, status=None, returnc
         "script_sha256": script_sha,
         "code_hashes": ch,
         "recipe_hash": rh,
-        "rp_env": overrides,
-        "rp_env_overrides": overrides,
+        "rp_env": list(overrides),
+        "rp_env_overrides": list(overrides),
         "status": use_status,
         "returncode": existing.get("returncode", 0 if use_status == "ok" else 1) if returncode is None else returncode,
         "seconds": existing.get("seconds") if seconds is None else seconds,
@@ -516,6 +528,8 @@ def write_provenance(pack_or_ident, rid, out_dir, env=None, status=None, returnc
         "figures": figures,
         "log": "run.log",
     }
+    if overrides:
+        res["env_overrides"] = list(overrides)
     (out / "result.json").write_text(json.dumps(res, indent=1) + "\n")
     return res
 
@@ -525,14 +539,18 @@ def exec_standalone(pack_or_ident, rid, out_dir, data_dir=None, env=None, python
     `sbatch` jobs, capturing runtime, peak RSS, `code_hashes`, `recipe_hash`, and `rp_env_overrides` in `result.json`."""
     pack = _load_pack_arg(pack_or_ident)
     r = pack.recipe(rid)
-    base = pack.dir.resolve()
-    script = base / r["script"]
-    out = Path(out_dir)
+    base = pack.dir.expanduser().resolve()
+    script = (base / r["script"]).resolve()
+    out = Path(out_dir).expanduser().resolve()
     out.mkdir(parents=True, exist_ok=True)
+    for stale_name in ("metrics.json", "result.json", ".peak_rss"):
+        (out / stale_name).unlink(missing_ok=True)
+
     raw_env = dict(os.environ if env is None else env)
     for sec_key in _PLATFORM_SECRET_RP_ENV:
         raw_env.pop(sec_key, None)
-    dd = str(data_dir or raw_env.get("RP_DATA_DIR") or (base / "data"))
+    raw_dd = data_dir or raw_env.get("RP_DATA_DIR") or (base / "data")
+    dd = str(Path(raw_dd).expanduser().resolve())
     overrides = rp_env_overrides(raw_env)
     ch = code_hashes(pack, r, pack_dir=base)
     rh = recipe_hash(pack, r, pack_dir=base)
@@ -547,7 +565,11 @@ def exec_standalone(pack_or_ident, rid, out_dir, data_dir=None, env=None, python
         "PYTHONHASHSEED": "0",
         "MPLBACKEND": "Agg",
     }
-    py = python_exe or sys.executable
+    if python_exe:
+        py_cand = Path(python_exe).expanduser()
+        py = str(py_cand.resolve()) if (os.sep in str(python_exe) or py_cand.exists()) else (shutil.which(python_exe) or python_exe)
+    else:
+        py = sys.executable
     rss_file = out / ".peak_rss"
     cmd = [sys.executable, "-c", _PEAK, str(rss_file), py, str(script)]
     log = out / "run.log"
@@ -579,6 +601,10 @@ def exec_standalone(pack_or_ident, rid, out_dir, data_dir=None, env=None, python
     res["recipe_hash"] = rh
     res["rp_env"] = list(overrides)
     res["rp_env_overrides"] = list(overrides)
+    if overrides:
+        res["env_overrides"] = list(overrides)
+    else:
+        res.pop("env_overrides", None)
     (out / "result.json").write_text(json.dumps(res, indent=1) + "\n")
     if not quiet:
         print(f"{'PASS' if res['pass'] else 'FAIL'} {rid} ({r.get('panel', '')}) in {secs}s", file=sys.stderr)
