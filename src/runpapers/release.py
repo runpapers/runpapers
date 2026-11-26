@@ -55,7 +55,7 @@ def hold(pack, *, reason=None, clear=False, by="RunPapers", env=None):
         raise SystemExit("cannot combine --reason and --clear")
 
     actor = " ".join(str(by or "RunPapers").split()).strip() or "RunPapers"
-    actor_errs = [m for sev, _, m in spec.scan_text("hold.by", actor) if sev == "error"]
+    actor_errs = [m for sev, _, m in spec.scan_text(actor, "hold.by") if sev == "error"]
     if actor_errs:
         raise SystemExit(f"invalid --by value: {actor_errs[0]}")
 
@@ -75,7 +75,7 @@ def hold(pack, *, reason=None, clear=False, by="RunPapers", env=None):
         clean_reason = " ".join(str(reason or "").split()).strip()
         if not clean_reason:
             raise SystemExit("rp release hold requires a non-empty --reason")
-        reason_errs = [m for sev, _, m in spec.scan_text("hold.reason", clean_reason) if sev == "error"]
+        reason_errs = [m for sev, _, m in spec.scan_text(clean_reason, "hold.reason") if sev == "error"]
         if reason_errs:
             raise SystemExit(f"hold reason failed public text check: {reason_errs[0]}")
         m_jargon = _PUBLIC_HOLD_FORBIDDEN_RX.search(clean_reason)

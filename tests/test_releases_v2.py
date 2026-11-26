@@ -1275,6 +1275,21 @@ class ReleasesV2SnapshotTests(unittest.TestCase):
         self.assertIn("https://doi.org/10.5281/zenodo.1010102", pmd)
         self.assertIn("https://doi.org/10.5281/zenodo.1010101", pmd)
 
+        # Keep-a-Changelog bracketed headings (`## [0.1.1] - 2026-12-05`), HTML comments, and trailing non-version `##` sections
+        # parse cleanly without dropping bracketed versions, leaking HTML comments, or merging trailing headings.
+        parsed_kac = site.parse_changelog_sections(
+            "# Changelog\n<!-- maintainer internal note -->\n"
+            "## [0.1.2] (2026-12-10)\n### Fixed\n- Tightened QC filter.\n\n"
+            "## [0.1.1] - 2026-12-05\n- Updated donor covariate note <!-- inline comment --> (#42).\n\n"
+            "## Reference links\n- Unrelated trailing section item.\n"
+            "[0.1.1]: https://github.com/runpapers/runpapers/releases/tag/v0.1.1\n"
+        )
+        self.assertEqual([sec["version"] for sec in parsed_kac], ["0.1.2", "0.1.1"])
+        self.assertEqual(parsed_kac[0]["date"], "2026-12-10")
+        self.assertEqual(parsed_kac[0]["notes"], ["Tightened QC filter."])
+        self.assertEqual(parsed_kac[1]["date"], "2026-12-05")
+        self.assertEqual([" ".join(n.split()) for n in parsed_kac[1]["notes"]], ["Updated donor covariate note (#42)."])
+
         # 2. Cite displays BOTH the exact version Zenodo DOI and the concept DOI.
         cite_html_slice = phtml.split("<h2>Cite</h2>", 1)[1].split("</ol>", 1)[0]
         self.assertIn("https://doi.org/10.5281/zenodo.1010102", cite_html_slice)
@@ -1382,12 +1397,23 @@ class ReleasesV2SnapshotTests(unittest.TestCase):
                     self.assertFalse((ws_rem_at010 / "CHANGELOG.md").exists())
                     self.assertFalse((ws_rem_at010 / "evals").exists())
                     self.assertIn(f"{self.DOI_PUB} v0.1.0", (ws_rem_at010 / "AGENTS.md").read_text())
+                    self.assertEqual(len(gh_requested_urls), 1)
                     self.assertTrue(any(f"pack/{slug}/v0.1.0/runpapers-{slug}-v0.1.0.zip" in u for u in gh_requested_urls))
 
+                    # Second remote pinned fetch hits local `~/.cache/runpapers/releases` without a second GitHub HTTP call!
+                    cached_zip = Path(os.environ["RUNPAPERS_CACHE"]) / "releases" / slug / "0.1.0" / f"runpapers-{slug}-v0.1.0.zip"
+                    self.assertTrue(cached_zip.is_file())
                     ws_rem_flag010 = self.tmp / "ws-rem-flag-010"
                     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
                         cli.main(["get", "--json", self.DOI_PUB, "--version", "0.1.0", "--source", http_url, "--dir", str(ws_rem_flag010)])
                     self.assertEqual(json.loads((ws_rem_flag010 / ".runpapers.json").read_text())["pack_hash"], h_v010)
+                    self.assertEqual(len(gh_requested_urls), 1)
+
+                    # Corrupting the cached zip triggers SHA-256 eviction and a verified re-download.
+                    cached_zip.write_bytes(b"CORRUPTED_LOCAL_CACHE_ZIP")
+                    ws_rem_recache, _ = workspace.get(f"{self.DOI_PUB}@0.1.0", dest=self.tmp / "ws-rem-recache-010", source=http_url, quiet=True)
+                    self.assertEqual(json.loads((ws_rem_recache / ".runpapers.json").read_text())["pack_hash"], h_v010)
+                    self.assertEqual(len(gh_requested_urls), 2)
             finally:
                 os.chdir(old_cwd)
                 if saved_home is not None:
@@ -1420,13 +1446,31 @@ class ReleasesV2SnapshotTests(unittest.TestCase):
             self.assertIn("maintainer-only", str(ctx_cli_clear.exception))
         self.assertEqual(rel_path.read_bytes(), orig_release_bytes)
 
-        # 2. Validation rejects empty `--reason`, `--reason` + `--clear`, and internal stage/badge jargon in public hold notices.
+        # 2. Validation rejects empty `--reason`, `--reason` + `--clear`, internal stage/badge jargon,
+        # and internal task/decision codes, agent names, local `/home/` paths, or hidden bidirectional Unicode in `--reason` / `--by`.
         with self.assertRaises(SystemExit):
             cli.main(["release", "hold", self.DOI_PUB])
         with self.assertRaises(SystemExit):
             cli.main(["release", "hold", self.DOI_PUB, "--reason", "Checking table.", "--clear"])
         with self.assertRaises(SystemExit):
             cli.main(["release", "hold", self.DOI_PUB, "--reason", "Re-running agent-tested verification badge at stage 2."])
+        for leaked_reason in (
+            "Held per " + "T-" + "0443 while checking table.",
+            "Held per " + "DECISIONS" + " 22.",
+            "Checked by " + "packer" + "-bican.",
+            "Inspecting /" + "home/alice/secret/counts.csv.",
+            "Hidden direction \u202e override in notice.",
+        ):
+            with self.assertRaises(SystemExit, msg=f"leaked hold reason not rejected: {leaked_reason!r}"):
+                release.hold(pk, reason=leaked_reason, env={})
+        for leaked_by in (
+            "chief" + "-runpapers",
+            "/" + "home/alice",
+            "Maintainer \u202e",
+        ):
+            with self.assertRaises(SystemExit, msg=f"leaked hold --by not rejected: {leaked_by!r}"):
+                release.hold(pk, reason="Checking upstream table.", by=leaked_by, env={})
+        self.assertEqual(rel_path.read_bytes(), orig_release_bytes)
 
         # 3. Record initial `Available` status in `stats/events.jsonl` on 2026-11-25 before placing the hold.
         stats_dir = self.tmp / "hold-stats"
@@ -1462,6 +1506,22 @@ class ReleasesV2SnapshotTests(unittest.TestCase):
         self.assertIn("release hold", str(ctx_get_held.exception))
         ws_cited_010, _ = workspace.get(f"{self.DOI_PUB}@0.1.0", dest=self.tmp / "ws-held-pinned-010", quiet=True)
         self.assertEqual(json.loads((ws_cited_010 / ".runpapers.json").read_text())["pack_hash"], orig_hash)
+
+        # LocalCatalog (`paper_detail` and `get_skill` for `rp mcp`) warns agents clearly when a released pack is on hold!
+        from runpapers import catalog
+
+        local_cat = catalog.LocalCatalog(self.reg)
+        det_held = local_cat.paper_detail(self.DOI_PUB)
+        self.assertEqual(det_held["status"], "in_progress")
+        self.assertEqual(det_held["status_reason"], hold_notice)
+        self.assertIsNotNone(det_held["verification_warning"])
+        self.assertIn("release hold", det_held["verification_warning"])
+        self.assertIn(hold_notice, det_held["verification_warning"])
+
+        skill_held = local_cat.get_skill(self.DOI_PUB)
+        self.assertEqual(skill_held["status"], "in_progress")
+        self.assertEqual(skill_held["status_reason"], hold_notice)
+        self.assertEqual(skill_held["verification_warning"], det_held["verification_warning"])
 
         # `stats.pull` on 2026-11-26 transitions `Available -> In progress` with the hold reason.
         stats.pull(self.reg, date_str="2026-11-26", stats_dir=stats_dir, out_path=stats_out, env={}, http_fn=noop_http)

@@ -14,7 +14,7 @@ import zipfile
 from pathlib import Path
 
 from . import DEFAULT_BASE as _SITE, data, ids
-from .registry import PACK_FILE, Pack, Registry, find_root, read_json, write_json
+from .registry import PACK_FILE, Pack, Registry, find_root, read_json, sha256_file, write_json
 
 WS_FILE = ".runpapers.json"
 DEFAULT_BASE = os.environ.get("RUNPAPERS_BASE", _SITE)
@@ -108,32 +108,43 @@ def _copy_pinned_from_github_release(repo, doi, ver, dest, *, expected_sha256, z
     slug = ids.doi_slug(doi)
     tags = list(dict.fromkeys([t for t in (github_tag, f"pack/{slug}/v{ver}") if t]))
     zname = zip_name or f"runpapers-{slug}-v{ver}.zip"
+    cache_zip = data.cache_root() / "releases" / slug / str(ver) / zname
     raw = None
-    candidate_urls = []
-    for tag in tags:
-        for enc_tag in (urllib.parse.quote(tag, safe="/"), urllib.parse.quote(tag, safe="")):
-            u = f"https://github.com/{repo}/releases/download/{enc_tag}/{urllib.parse.quote(zname)}"
-            if u not in candidate_urls:
-                candidate_urls.append(u)
-    for url in candidate_urls:
-        try:
-            raw = _fetch_bytes(url, action="get")
-            if raw:
-                break
-        except (OSError, urllib.error.URLError) as exc:
-            if hasattr(exc, "close"):
-                try:
-                    exc.close()
-                except Exception:
-                    pass
-            continue
-    if not raw:
-        raise SystemExit(f"{doi} v{ver}: release archive {zname} not found on GitHub ({repo})")
-    got_sha = hashlib.sha256(raw).hexdigest()
-    if got_sha != expected_sha256:
-        raise SystemExit(
-            f"{doi} v{ver}: release archive failed SHA-256 verification ({got_sha[:12]} != {expected_sha256[:12]})"
-        )
+    if cache_zip.is_file():
+        if sha256_file(cache_zip) == expected_sha256:
+            raw = cache_zip.read_bytes()
+        else:
+            cache_zip.unlink(missing_ok=True)
+    if raw is None:
+        candidate_urls = []
+        for tag in tags:
+            for enc_tag in (urllib.parse.quote(tag, safe="/"), urllib.parse.quote(tag, safe="")):
+                u = f"https://github.com/{repo}/releases/download/{enc_tag}/{urllib.parse.quote(zname)}"
+                if u not in candidate_urls:
+                    candidate_urls.append(u)
+        for url in candidate_urls:
+            try:
+                raw = _fetch_bytes(url, action="get")
+                if raw:
+                    break
+            except (OSError, urllib.error.URLError) as exc:
+                if hasattr(exc, "close"):
+                    try:
+                        exc.close()
+                    except Exception:
+                        pass
+                continue
+        if not raw:
+            raise SystemExit(f"{doi} v{ver}: release archive {zname} not found on GitHub ({repo})")
+        got_sha = hashlib.sha256(raw).hexdigest()
+        if got_sha != expected_sha256:
+            raise SystemExit(
+                f"{doi} v{ver}: release archive failed SHA-256 verification ({got_sha[:12]} != {expected_sha256[:12]})"
+            )
+        cache_zip.parent.mkdir(parents=True, exist_ok=True)
+        tmp_zip = cache_zip.with_suffix(f".zip.tmp.{os.getpid()}")
+        tmp_zip.write_bytes(raw)
+        os.replace(tmp_zip, cache_zip)
     try:
         with zipfile.ZipFile(io.BytesIO(raw), "r") as zf:
             wrote = False

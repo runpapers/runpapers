@@ -2115,7 +2115,10 @@ def paper_html(card, base, install, figs, results=None, repo="runpapers/runpaper
     )
 
 
-_CHANGELOG_H2_RX = re.compile(r"^##\s+v?(\d+\.\d+\.\d+)(?:\s*(?:\(([^)]+)\)|[—–-]\s*(.+)))?\s*$")
+_CHANGELOG_H2_RX = re.compile(r"^##\s+\[?v?(\d+\.\d+\.\d+)\]?(?:\s*(?:\(([^)]+)\)|[—–-]\s*(.+)))?\s*$")
+_CHANGELOG_TOP_HEADING_RX = re.compile(r"^#{1,2}\s+\S")
+_CHANGELOG_LINK_DEF_RX = re.compile(r"^\[[^\]]+\]:\s+\S+")
+_HTML_COMMENT_RX = re.compile(r"<!--.*?-->", re.S)
 
 
 def _semver_key(ver):
@@ -2124,11 +2127,12 @@ def _semver_key(ver):
 
 
 def parse_changelog_sections(text):
-    """Parse `## <version> (YYYY-MM-DD)` sections from a pack's `CHANGELOG.md`."""
+    """Parse `## [v]<version> (YYYY-MM-DD)` / Keep-a-Changelog sections from `CHANGELOG.md`."""
+    cleaned = _HTML_COMMENT_RX.sub(" ", str(text or ""))
     sections = []
     cur = None
     in_fence = False
-    for raw_line in str(text or "").splitlines():
+    for raw_line in cleaned.splitlines():
         s = raw_line.strip()
         if s.startswith("```"):
             in_fence = not in_fence
@@ -2142,7 +2146,10 @@ def parse_changelog_sections(text):
             cur = {"version": ver, "date": raw_date, "notes": []}
             sections.append(cur)
             continue
-        if cur is None or not s or s.startswith("#"):
+        if _CHANGELOG_TOP_HEADING_RX.match(s):
+            cur = None
+            continue
+        if cur is None or not s or s.startswith("#") or _CHANGELOG_LINK_DEF_RX.match(s):
             continue
         note = re.sub(r"^[-*+]\s+", "", s).strip()
         if note:

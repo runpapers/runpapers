@@ -229,6 +229,8 @@ class _BaseCatalog:
             "description": fm["description"] or det.get("summary", ""),
             "version": det["version"],
             "pack_hash": det["pack_hash"],
+            "status": det.get("status", "available"),
+            "status_reason": det.get("status_reason"),
             "stage": det["stage"],
             "badges": det["badges"],
             "verification_warning": det["verification_warning"],
@@ -310,6 +312,11 @@ class LocalCatalog(_BaseCatalog):
         h_info = active_hold(pk)
         terms = sorted({d.get("license", "").strip() for d in pk.data if d.get("license", "").strip()})
         refs = [f for f in pk.files() if f.startswith("references/") and workspace.shipped(f)]
+        warn_msg = (
+            f"Pack is currently on release hold: {h_info.get('reason') or 'temporarily held'}"
+            if h_info
+            else _verification_warning(st["stage"], st["badges"])
+        )
         return {
             **pk.card(),
             "pack_hash": pk.content_hash()[:12],
@@ -318,7 +325,7 @@ class LocalCatalog(_BaseCatalog):
             "status_reason": h_info.get("reason") if h_info else None,
             "next": st["next"],
             "badges": st["badges"],
-            "verification_warning": _verification_warning(st["stage"], st["badges"]),
+            "verification_warning": warn_msg,
             "data": pk.data,
             "data_terms": terms,
             "available_references": refs,
