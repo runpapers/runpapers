@@ -399,6 +399,9 @@ def sync_github(reg, repo=None, token=None, fetch=None, resolve_online=True):
             row["labels"] = label_names
         if "in-progress" in label_names or "in_progress" in label_names:
             row["in_progress"] = True
+        opener_raw = str(((i.get("user") or {}).get("login") if isinstance(i.get("user"), dict) else "") or "").strip()
+        if opener_raw and not opener_raw.lower().endswith("[bot]") and re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?", opener_raw):
+            row["opener_login"] = opener_raw
         if doi and len(verified_pmids) == 1:
             row["pmid"] = verified_pmids[0]
         if doi and len(verified_pmcids) == 1:
@@ -417,8 +420,10 @@ def who(by=None):
     return by or f"local:{getpass.getuser()}"
 
 
-def _open_github_issue_for_doi(reg, doi, alias_map=None):
+def open_request_issue(reg, doi, alias_map=None):
+    """Find the open canonical GitHub `request` issue matching `doi` (including PMID, PMCID, and preprint DOI aliases)."""
     amap = alias_map if alias_map is not None else alias_index(reg)
+    norm_doi = resolve_request_id(reg, doi, alias_map=amap) or ids.normalize_doi(doi)
     gh = read_json(reg.root / "requests" / GITHUB_FILE, {}) or {}
     for r in sorted(
         gh.get("issues") or [],
@@ -426,10 +431,14 @@ def _open_github_issue_for_doi(reg, doi, alias_map=None):
     ):
         if r.get("state") != "open" or r.get("state_reason") in ("not_planned", "duplicate"):
             continue
-        r_doi = resolve_request_id(reg, r.get("doi") or r.get("ident"), alias_map=amap)
-        if r_doi == doi:
-            return r
+        for cand in (r.get("doi"), r.get("ident"), r.get("pmid"), r.get("pmcid")):
+            if cand and resolve_request_id(reg, cand, alias_map=amap) == norm_doi:
+                return r
     return None
+
+
+def _open_github_issue_for_doi(reg, doi, alias_map=None):
+    return open_request_issue(reg, doi, alias_map=alias_map)
 
 
 def request(reg, ident, note="", by=None, title=None, pmid=None, pmcid=None, preprint_doi=None):
@@ -849,12 +858,164 @@ def rank(
         clean_item = {k: v for k, v in item.items() if k != "_exact_ratio"}
         ready.append({"rank": idx, **clean_item})
 
-    return {
+    not_possible_pending = [x for x in needs_triage if x["needs_not_possible_confirmation"]]
+    recommended = ready[:limit_n]
+    ranked = {
         "generated": now(),
         "limit": limit_n,
         "needs_triage": needs_triage,
-        "needs_not_possible_confirmation": [x for x in needs_triage if x["needs_not_possible_confirmation"]],
+        "needs_not_possible_confirmation": not_possible_pending,
         "ready": ready,
-        "recommended": ready[:limit_n],
+        "recommended": recommended,
         "excluded_counts": excluded_counts,
     }
+    ranked["inbox_prompts"] = {
+        "shortlist": build_shortlist_inbox_prompt(ranked),
+        "not_possible": build_not_possible_inbox_prompts(ranked),
+    }
+    return ranked
+
+
+def _prose_title(raw_title, fallback="Requested paper", max_len=85):
+    s = str(raw_title or "")
+    s = re.sub(r"https?://\S+", "", s)
+    s = re.sub(r"\b10\.\d{4,9}/\S+", "", s)
+    for ch in ("`", "_", "*", "#", "[", "]", "|", "\\", "<", ">"):
+        s = s.replace(ch, " ")
+    s = " ".join(s.split()).strip(" .,:;-")
+    if not s:
+        s = fallback
+    if len(s) > max_len:
+        cut = s[:max_len].rsplit(" ", 1)[0]
+        s = (cut if len(cut) >= max_len // 2 else s[:max_len]).rstrip(" .,:;-") + "..."
+    return s
+
+
+def _prose_sentence(raw_text, max_len=200):
+    s = str(raw_text or "")
+    s = re.sub(r"https?://\S+", "the data repository", s)
+    s = re.sub(r"\b10\.\d{4,9}/\S+", "the paper DOI", s)
+    for ch in ("`", "_", "*", "#", "[", "]", "|", "\\", "<", ">"):
+        s = s.replace(ch, " ")
+    s = " ".join(s.split()).strip()
+    if len(s) > max_len:
+        cut = s[:max_len].rsplit(" ", 1)[0]
+        s = (cut if len(cut) >= max_len // 2 else s[:max_len]).rstrip(" .,:;-") + "."
+    elif s and s[-1] not in ".!?":
+        s += "."
+    return s
+
+
+def build_shortlist_inbox_prompt(ranked):
+    """Format a scientist-prose one-click Inbox choice payload (< 1,200 chars, zero code tokens) for the weekly shortlist."""
+    rec_items = list((ranked or {}).get("recommended") or [])
+    ready_items = list((ranked or {}).get("ready") or [])
+    if not rec_items:
+        return None
+
+    if len(rec_items) >= 2:
+        first, second = rec_items[0], rec_items[1]
+        t1 = _prose_title(first.get("title"), fallback="top ranked request", max_len=72)
+        t2 = _prose_title(second.get("title"), fallback="second ranked request", max_len=72)
+        v1 = int(first.get("votes") or 0)
+        v2 = int(second.get("votes") or 0)
+        v1_word = "1 combined vote" if v1 == 1 else f"{v1} combined votes"
+        v2_word = "1 combined vote" if v2 == 1 else f"{v2} combined votes"
+        rec_opt = f"Start packs for {t1} and {t2}"
+        if len(ready_items) >= 3:
+            third = ready_items[2]
+            t3 = _prose_title(third.get("title"), fallback="alternate ranked request", max_len=72)
+            alt_opt = f"Start {t1} and {t3} instead"
+            alt_dois = [first["doi"], third["doi"]]
+        else:
+            alt_opt = f"Start only {t1} first"
+            alt_dois = [first["doi"]]
+        hold_opt = "Hold new pack starts this week"
+        options = [rec_opt, alt_opt, hold_opt]
+        context = (
+            f"We audited the open paper requests for public data access, reuse terms, and figure reproducibility. "
+            f"The two highest-priority ready candidates are {t1} ({v1_word}) and {t2} ({v2_word}), both with verified open datasets."
+        )
+        rec_dois = [first["doi"], second["doi"]]
+    else:
+        only = rec_items[0]
+        t1 = _prose_title(only.get("title"), fallback="top ranked request", max_len=80)
+        v1 = int(only.get("votes") or 0)
+        v1_word = "1 combined vote" if v1 == 1 else f"{v1} combined votes"
+        rec_opt = f"Start a pack for {t1}"
+        hold_opt = "Hold new pack starts this week"
+        options = [rec_opt, hold_opt]
+        context = (
+            f"We audited the open paper requests for public data access, reuse terms, and figure reproducibility. "
+            f"One feasible candidate is ready now: {t1} ({v1_word}), with verified open main-figure datasets."
+        )
+        rec_dois = [only["doi"]]
+        alt_dois = []
+
+    return {
+        "kind": "weekly_shortlist",
+        "recommended_dois": rec_dois,
+        "alternate_dois": alt_dois,
+        "question": "Which requested papers should enter pack building next?",
+        "context": context,
+        "options": options,
+        "options_str": "|".join(options),
+        "rec": options[0],
+        "why": "They lead the audited request queue on combined community votes, collection priority, and open main-figure data.",
+        "meanwhile": "Continuing daily request audits and verification checks on active packs while waiting for your choice.",
+    }
+
+
+def build_not_possible_inbox_prompts(ranked):
+    """Format scientist-prose one-click Inbox choice payloads (< 1,200 chars, zero code tokens) for `feasible = false` requests."""
+    pending = list((ranked or {}).get("needs_not_possible_confirmation") or [])
+    prompts = []
+    for item in pending:
+        title_txt = _prose_title(item.get("title"), fallback="this requested paper", max_len=80)
+        votes = int(item.get("votes") or 0)
+        votes_phrase = "1 combined vote" if votes == 1 else f"{votes} combined votes"
+        reason_sentence = _prose_sentence(
+            item.get("not_possible_reason") or "No main-figure panels have openly accessible primary data.",
+            max_len=210,
+        )
+        options = [
+            "Confirm Not possible and queue explanation",
+            "Keep open in Requested and re-check sources",
+        ]
+        prompts.append({
+            "kind": "not_possible_confirmation",
+            "doi": item["doi"],
+            "issue": item.get("issue"),
+            "not_possible_reason": item.get("not_possible_reason"),
+            "question": f"Should we mark the request for {title_txt} as Not possible?",
+            "context": (
+                f"Our data audit checked every main figure of {title_txt} ({votes_phrase}). "
+                f"{reason_sentence} "
+                "Confirming records that explanation on the requests page and queues a closing note on the request thread."
+            ),
+            "options": options,
+            "options_str": "|".join(options),
+            "rec": options[0],
+            "why": "No main-figure panels have openly accessible primary data that an agent can reproduce right now.",
+            "meanwhile": "Keeping the paper listed as Requested until you confirm.",
+        })
+    return prompts
+
+
+def inbox_prompts(
+    reg,
+    *,
+    limit=2,
+    website_votes=None,
+    intake_path=None,
+    active_collections=("bican-2026",),
+):
+    """Return ready-to-send one-click Inbox prompts (`shortlist` and `not_possible`) for the request queue."""
+    ranked = rank(
+        reg,
+        limit=limit,
+        website_votes=website_votes,
+        intake_path=intake_path,
+        active_collections=active_collections,
+    )
+    return ranked["inbox_prompts"]

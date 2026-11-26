@@ -145,6 +145,17 @@ def c_requests(a):
         n = len(requests_log.sync_github(reg_()))
         if not a.json:
             print(f"synced {n} request issue(s) from GitHub")
+    if getattr(a, "action", "list") == "inbox-prompts":
+        if a.limit < 0:
+            raise SystemExit("--limit must be >= 0")
+        prompts = requests_log.inbox_prompts(reg_(), limit=a.limit, intake_path=getattr(a, "intake", None))
+        lines = []
+        if prompts["shortlist"]:
+            lines.append(f"Weekly shortlist: {prompts['shortlist']['rec']}")
+        for np_item in prompts["not_possible"]:
+            lines.append(f"Not possible confirmation ({np_item['doi']}): {np_item['question']}")
+        out(prompts, a.json, "\n".join(lines) or "no pending request decisions")
+        return
     if getattr(a, "action", "list") == "rank":
         if a.limit < 0:
             raise SystemExit("--limit must be >= 0")
@@ -548,6 +559,103 @@ def c_intake(a):
     out(res, a.json, txt)
 
 
+def c_outbox(a):
+    from . import intake, outbox
+    try:
+        cmd_name = a.outbox_cmd
+        if cmd_name == "propose":
+            slots = outbox._parse_slots_args(a.slots, a.slot)
+            res = outbox.propose(
+                a.action,
+                repo=a.repo,
+                number=a.number,
+                opener_login=a.opener_login,
+                template_id=a.template_id,
+                slots=slots,
+                title=a.title,
+                body=a.body,
+                labels=a.labels,
+                category=a.category,
+                evidence=a.evidence,
+                draft_id=a.draft_id,
+                outbox=a.outbox,
+            )
+            txt = f"queued {res['id']} ({res['action']} · {res['category']})"
+            exit_code = 0
+        elif cmd_name == "validate":
+            tgt = a.file_path or a.draft_id or a.target
+            if a.file_path:
+                tgt = Path(a.file_path)
+            res = outbox.validate(tgt, outbox=a.outbox)
+            errs = res.get("errors") or []
+            txt = "ok" if res["ok"] else "\n".join(f"error: {m}" for m in errs)
+            exit_code = 0 if res["ok"] else 1
+        elif cmd_name == "list":
+            res = outbox.list_drafts(status=a.status, category=a.category, outbox=a.outbox)
+            txt = "\n".join(
+                f"{d['id']}  {d['status']:8}  {d['action']:15}  {d['category']:22}  {d.get('issue_url') or d.get('title') or ''}"
+                for d in res
+            ) or "no outbox drafts"
+            exit_code = 0
+        elif cmd_name == "inbox":
+            res = outbox.inbox_items(category=a.category, outbox=a.outbox)
+            txt = "\n".join(
+                f"{d['id']}  [{d['category']}]  {d['lab_ask']['question']}  ({d['approve_cmd']})"
+                for d in res
+            ) or "no pending outbox drafts"
+            exit_code = 0
+        elif cmd_name == "approve":
+            if a.no_send:
+                res = outbox.approve(a.id, approved_by=a.by, outbox=a.outbox)
+                txt = f"approved {res['id']} (send skipped)"
+            else:
+                res = outbox.approve_and_send(a.id, approved_by=a.by, outbox=a.outbox)
+                txt = f"{res['id']}: {res['note']}"
+            exit_code = 0
+        elif cmd_name == "edit":
+            slots = outbox._parse_slots_args(a.slots, a.slot)
+            res = outbox.edit(a.id, title=a.title, body=a.body, slots=slots, outbox=a.outbox)
+            if a.send:
+                res = outbox.approve_and_send(res["id"], approved_by=a.by, outbox=a.outbox)
+                txt = f"edited {res['id']}: {res['note']}"
+            else:
+                txt = f"edited {res['id']} (status={res['status']}, clean_streak=0)"
+            exit_code = 0
+        elif cmd_name == "reject":
+            res = outbox.reject(a.id, reason=a.reason, post_send_audit=bool(a.post_send_audit), outbox=a.outbox)
+            txt = f"rejected {res['id']} (all categories reset to Mode 1 drafts)"
+            exit_code = 0
+        elif cmd_name == "pause":
+            res = outbox.pause(reason=a.reason, outbox=a.outbox)
+            txt = "outbox paused: all categories reset to Mode 1 drafts"
+            exit_code = 0
+        elif cmd_name == "resume":
+            res = outbox.resume(outbox=a.outbox)
+            txt = "outbox resumed (categories remain in Mode 1 drafts)"
+            exit_code = 0
+        elif cmd_name == "graduate":
+            res = outbox.graduate(a.category, by_pi=bool(a.by_pi), outbox=a.outbox)
+            txt = f"graduated {a.category} to auto mode"
+            exit_code = 0
+        elif cmd_name == "send":
+            res = outbox.send(draft_id=a.draft_id, auto=bool(a.auto), outbox=a.outbox)
+            if res.get("configured") is False:
+                txt = res.get("note") or "GitHub App not configured yet; approved draft kept in outbox"
+            else:
+                txt = f"sent {len(res.get('sent') or [])} outbox item(s)"
+            exit_code = 0 if res.get("ok") else 1
+        else:
+            raise SystemExit(f"unknown outbox action: {cmd_name}")
+    except (outbox.OutboxError, intake.IntakeError) as e:
+        if a.json:
+            print(json.dumps({"ok": False, "error": str(e)}, indent=1))
+            sys.exit(1)
+        raise SystemExit(f"outbox error: {e}")
+    out(res, a.json, txt)
+    if exit_code:
+        sys.exit(exit_code)
+
+
 def c_ops(a):
     from . import ops
     if a.action == "cert-check":
@@ -616,7 +724,7 @@ def main(argv=None):
     s.add_argument("id"); s.add_argument("--note"); s.add_argument("--by"); s.add_argument("--source", help="site URL (default https://runpapers.com)")
     s = cmd("vote", c_vote, "Vote for a requested paper."); s.add_argument("id"); s.add_argument("--by"); s.add_argument("--source")
     s = cmd("requests", c_requests, "Requested papers by votes, or deterministically rank feasible requests (`rp requests rank`).")
-    s.add_argument("action", nargs="?", choices=["list", "rank"], default="list", help="optional action: `list` (default) or `rank`")
+    s.add_argument("action", nargs="?", choices=["list", "rank", "inbox-prompts"], default="list", help="optional action: `list` (default), `rank`, or `inbox-prompts`")
     s.add_argument("--sync", action="store_true", help="first take a fresh snapshot of the request issues on GitHub")
     s.add_argument("--limit", type=int, default=2, help="for `rank`: number of top ready candidates to recommend (default: 2)")
     s.add_argument("--intake", help="path to exported public intake JSON (default: <root>/build/intake.json)")
@@ -728,6 +836,52 @@ def main(argv=None):
     sp = in_sub.add_parser("export", help="Export public website vote counts and approved comments.")
     sp.add_argument("--out"); sp.add_argument("--base-url")
     sp.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
+    from .outbox import ALLOWED_ACTIONS as _OUTBOX_ACTIONS
+    s_ob = cmd("outbox", c_outbox, "External public-voice outbox (propose, validate, list, inbox, approve, edit, reject, pause, resume, send, graduate).")
+    ob_sub = s_ob.add_subparsers(dest="outbox_cmd", required=True)
+    sp = ob_sub.add_parser("propose", help="Validate and queue a new outbox draft in Mode 1 (`drafts`).")
+    sp.add_argument("--action", required=True, choices=_OUTBOX_ACTIONS)
+    sp.add_argument("--repo"); sp.add_argument("--number", type=int); sp.add_argument("--opener-login")
+    sp.add_argument("--template", dest="template_id"); sp.add_argument("--slots"); sp.add_argument("--slot", action="append", default=[])
+    sp.add_argument("--title"); sp.add_argument("--body"); sp.add_argument("--label", action="append", dest="labels")
+    sp.add_argument("--category"); sp.add_argument("--evidence", action="append", default=[])
+    sp.add_argument("--id", dest="draft_id"); sp.add_argument("--outbox")
+    sp.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
+    sp = ob_sub.add_parser("validate", help="Validate a draft ID, JSON file, or all queued drafts.")
+    sp.add_argument("target", nargs="?"); sp.add_argument("--id", dest="draft_id"); sp.add_argument("--file", dest="file_path")
+    sp.add_argument("--outbox"); sp.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
+    sp = ob_sub.add_parser("list", help="List queued outbox drafts enriched with Inbox metadata.")
+    sp.add_argument("--status", choices=("pending", "approved", "rejected", "sent"))
+    sp.add_argument("--category"); sp.add_argument("--outbox")
+    sp.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
+    sp = ob_sub.add_parser("inbox", help="List pending outbox drafts with one-click Inbox choice payloads.")
+    sp.add_argument("--category"); sp.add_argument("--outbox")
+    sp.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
+    sp = ob_sub.add_parser("approve", help="Approve a queued draft and send it if GitHub App credentials are configured.")
+    sp.add_argument("id"); sp.add_argument("--by", default="maintainer")
+    sp.add_argument("--no-send", action="store_true", help="mark approved without attempting immediate send")
+    sp.add_argument("--outbox"); sp.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
+    sp = ob_sub.add_parser("edit", help="Edit a queued draft, reset clean_streak to 0, and optionally approve & send (--send).")
+    sp.add_argument("id"); sp.add_argument("--title"); sp.add_argument("--body")
+    sp.add_argument("--slots"); sp.add_argument("--slot", action="append", default=[])
+    sp.add_argument("--send", action="store_true", help="also approve and send immediately")
+    sp.add_argument("--by", default="maintainer"); sp.add_argument("--outbox")
+    sp.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
+    sp = ob_sub.add_parser("reject", help="Reject a queued draft and reset all categories to Mode 1 (`drafts`).")
+    sp.add_argument("id"); sp.add_argument("--reason", default="")
+    sp.add_argument("--post-send-audit", action="store_true"); sp.add_argument("--outbox")
+    sp.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
+    sp = ob_sub.add_parser("pause", help="Reset all categories to Mode 1 (`drafts`) and pause automatic sends.")
+    sp.add_argument("--reason", default=""); sp.add_argument("--outbox")
+    sp.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
+    sp = ob_sub.add_parser("resume", help="Clear paused flag while keeping categories in Mode 1 (`drafts`).")
+    sp.add_argument("--outbox"); sp.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
+    sp = ob_sub.add_parser("graduate", help="Graduate an eligible category from Mode 1 (`drafts`) to `auto`.")
+    sp.add_argument("category"); sp.add_argument("--confirm", "--by-pi", dest="by_pi", action="store_true")
+    sp.add_argument("--outbox"); sp.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
+    sp = ob_sub.add_parser("send", help="Validate, rate-limit, and send approved (or graduated --auto) outbox items.")
+    sp.add_argument("--id", dest="draft_id"); sp.add_argument("--auto", action="store_true")
+    sp.add_argument("--outbox"); sp.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
     s = cmd("ops", c_ops, "Maintainer: board, nightly, targets, prepublish, fresh-history, github-setup, cert-check.")
     s.add_argument("action", choices=["board", "nightly", "targets", "prepublish", "fresh-history", "github-setup", "cert-check"])
     s.add_argument("--repo")

@@ -16,7 +16,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from runpapers import cli, ids, intake, newpack, ops, registry, release, requests_log, stats, triage  # noqa: E402
+from runpapers import cli, ids, intake, newpack, ops, outbox, registry, release, requests_log, stats, triage  # noqa: E402
 
 
 VALID_FEASIBLE_TOML = textwrap.dedent("""\
@@ -929,6 +929,212 @@ class RequestLoopTests(unittest.TestCase):
         pub_stats = json.loads(stats_out.read_text(encoding="utf-8"))
         for p_info in pub_stats["papers"].values():
             self.assertIn(p_info["status"], stats.PUBLIC_STATUSES)
+
+    def test_publish_queues_single_completion_notice_with_page_and_zenodo_doi(self):
+        from unittest import mock
+
+        canon_doi = "10.1016/j.cell.2026.10.026"
+        alias_preprint = "10.1101/2025.09.10.612345"
+        self._write_triage(canon_doi, VALID_FEASIBLE_TOML)
+
+        # Open GitHub request issue #18 submitted under the bioRxiv preprint alias by user `scientist-lee`
+        gh_issues = [{
+            "number": 18,
+            "html_url": "https://github.com/runpapers/runpapers/issues/18",
+            "title": f"Paper request: {alias_preprint}",
+            "body": f"### DOI or PMID\n\n{alias_preprint}\n",
+            "state": "open",
+            "user": {"login": "scientist-lee", "type": "User"},
+            "created_at": "2026-11-20T10:00:00Z",
+            "reactions": {"+1": 6},
+        }]
+        requests_log.sync_github(self.reg, fetch=lambda u, tok: gh_issues if "page=1" in u else [], resolve_online=False)
+
+        # Build a release for canon_doi (with preprint_doi alias in pack.toml)
+        self._create_stub_pack(canon_doi, published=False)
+        pk_toml = self.reg.pack_dir(canon_doi) / "pack.toml"
+        pk_toml.write_text(
+            pk_toml.read_text(encoding="utf-8").replace(
+                f'doi = "{canon_doi}"\n',
+                f'doi = "{canon_doi}"\npreprint_doi = "{alias_preprint}"\npmid = "43020022"\n',
+            ),
+            encoding="utf-8",
+        )
+        pk = self.reg.pack(canon_doi)
+        release.build(self.reg, pk, force=True)
+
+        ob_dir = self.tmp / "pub_outbox"
+        ob_env = {**os.environ, "RUNPAPERS_OUTBOX_DIR": str(ob_dir), "RUNPAPERS_ZENODO_TOKEN": "z-tok", "RUNPAPERS_ZENODO_SANDBOX_TOKEN": "zs-tok"}
+
+        with mock.patch.dict(os.environ, ob_env, clear=True):
+            # 1. Publishing to GitHub first (before Zenodo archive DOI exists) does NOT queue a premature notice
+            release._mark(pk, "0.1.0", "github", {"tag": f"pack/{pk.slug}/v0.1.0", "url": "https://github.com/runpapers/runpapers/releases/tag/v0.1.0"})
+            pre_z = release.queue_completion_notice(self.reg, pk)
+            self.assertFalse(pre_z["queued"])
+            self.assertEqual(pre_z["reason"], "awaiting_zenodo_doi")
+            self.assertEqual(outbox.list_drafts(outbox=ob_dir), [])
+
+            # 2. Zenodo private draft (`publish=False`) and Zenodo sandbox (`sandbox=True`) do NOT queue a public notice
+            def fake_zenodo_http(method, url, tok, data=None, ctype="application/json", raw=None):
+                if method == "POST" and url.endswith("/api/deposit/depositions"):
+                    return {
+                        "id": 9001,
+                        "links": {"bucket": "https://zenodo.example/bucket/9001", "html": "https://zenodo.org/deposit/9001"},
+                        "metadata": {"prereserve_doi": {"doi": "10.5281/zenodo.9001"}},
+                    }
+                if method == "PUT" and "/bucket/" in url:
+                    return {}
+                if method == "PUT" and "/depositions/" in url:
+                    return {
+                        "id": 9001,
+                        "links": {"bucket": "https://zenodo.example/bucket/9001", "html": "https://zenodo.org/deposit/9001"},
+                        "metadata": {"prereserve_doi": {"doi": "10.5281/zenodo.9001"}},
+                    }
+                if method == "GET" and "/depositions/" in url:
+                    return {
+                        "id": 9001,
+                        "submitted": False,
+                        "files": [],
+                        "links": {"bucket": "https://zenodo.example/bucket/9001", "html": "https://zenodo.org/deposit/9001"},
+                    }
+                if method == "POST" and url.endswith("/actions/publish"):
+                    return {
+                        "id": 9001,
+                        "doi": "10.5281/zenodo.7654321",
+                        "conceptdoi": "10.5281/zenodo.7654320",
+                        "links": {"record_html": "https://zenodo.org/records/7654321"},
+                    }
+                raise AssertionError(f"unexpected Zenodo call {method} {url}")
+
+            with mock.patch("runpapers.release._http", side_effect=fake_zenodo_http):
+                release.publish_zenodo(self.reg, pk, sandbox=True, publish=True)
+                self.assertEqual(outbox.list_drafts(outbox=ob_dir), [])
+
+                release.publish_zenodo(self.reg, pk, sandbox=False, publish=False)
+                self.assertEqual(outbox.list_drafts(outbox=ob_dir), [])
+
+                # 3. Publishing the live Zenodo record queues EXACTLY ONE `pack-available` (`close_completed`) notice!
+                z_res = release.publish_zenodo(self.reg, pk, sandbox=False, publish=True)
+
+            self.assertIn("completion_notice", z_res)
+            self.assertTrue(z_res["completion_notice"]["queued"])
+            self.assertTrue(z_res["completion_notice"]["ready_to_close"])
+
+            queued = outbox.list_drafts(outbox=ob_dir)
+            self.assertEqual(len(queued), 1)
+            notice_draft = queued[0]
+            self.assertEqual(notice_draft["action"], "close_completed")
+            self.assertEqual(notice_draft["category"], "pack-available")
+            self.assertEqual(notice_draft["template_id"], "pack-available")
+            self.assertEqual(notice_draft["number"], 18)
+            self.assertEqual(notice_draft["opener_login"], "scientist-lee")
+            self.assertEqual(notice_draft["status"], "pending")
+            self.assertIn(f"https://runpapers.com/{ids.page_path(canon_doi)}/", notice_draft["rendered_body"])
+            self.assertIn(f"https://runpapers.com/{ids.page_path(canon_doi)}/AGENT.md", notice_draft["rendered_body"])
+            self.assertIn("10.5281/zenodo.7654321", notice_draft["rendered_body"])
+            self.assertIn("@scientist-lee", notice_draft["rendered_body"])
+            self.assertTrue(outbox.validate(notice_draft)["ok"])
+
+            # Verify release.json records completion_notice with ready_to_close=True
+            rel_rec = json.loads((pk.dir / "verify" / "release.json").read_text(encoding="utf-8"))
+            cn_meta = rel_rec["releases"][-1]["completion_notice"]
+            self.assertTrue(cn_meta["ready_to_close"])
+            self.assertEqual(cn_meta["issue_number"], 18)
+            self.assertEqual(cn_meta["zenodo_doi"], "10.5281/zenodo.7654321")
+
+            # 4. Subsequent Hugging Face publication and repeated `queue_completion_notice` calls are strictly idempotent (still 1 draft)
+            release._mark(pk, "0.1.0", "huggingface", {"repo": f"RunPapers/{pk.slug}", "url": f"https://huggingface.co/datasets/RunPapers/{pk.slug}"})
+            dup_check = release.queue_completion_notice(self.reg, pk)
+            self.assertFalse(dup_check["queued"])
+            self.assertTrue(dup_check["already_queued"])
+            self.assertEqual(dup_check["draft_id"], notice_draft["id"])
+            self.assertEqual(len(outbox.list_drafts(outbox=ob_dir)), 1)
+
+            # 5. Once approved and sent, `close_completed` posts the notice and closes issue #18 with state_reason="completed"
+            if shutil.which("openssl"):
+                app_dir = self.tmp / "app_creds"
+                app_dir.mkdir()
+                pem_p = app_dir / "github_app.pem"
+                cfg_p = app_dir / "github_app.json"
+                subprocess.run(["openssl", "genrsa", "-out", str(pem_p), "2048"], check=True, capture_output=True)
+                os.chmod(pem_p, 0o600)
+                cfg_p.write_text(json.dumps({"app_id": "112233", "installation_id": "445566"}))
+                os.chmod(cfg_p, 0o600)
+                send_env = {**ob_env, "RUNPAPERS_GITHUB_APP_CONFIG": str(cfg_p), "RUNPAPERS_GITHUB_APP_PEM": str(pem_p)}
+                gh_actions = []
+
+                def fake_close_gh(method, url, body_bytes, headers):
+                    payload = json.loads(body_bytes.decode("utf-8")) if body_bytes else None
+                    gh_actions.append((method, url, payload))
+                    if url.endswith("/access_tokens"):
+                        return 201, json.dumps({"token": "ghs_avail_tok"})
+                    if method == "POST" and url.endswith("/repos/runpapers/runpapers/issues/18/comments"):
+                        return 201, json.dumps({"html_url": "https://github.com/runpapers/runpapers/issues/18#issuecomment-77"})
+                    if method == "PATCH" and url.endswith("/repos/runpapers/runpapers/issues/18"):
+                        return 200, json.dumps({"number": 18, "state": "closed", "state_reason": "completed"})
+                    raise AssertionError(f"unexpected {method} {url}")
+
+                sent_res = outbox.approve_and_send(notice_draft["id"], env=send_env, requester=fake_close_gh)
+                self.assertTrue(sent_res["sent"])
+                self.assertEqual(sent_res["status"], "sent")
+                self.assertEqual(gh_actions[-1][0], "PATCH")
+                self.assertEqual(gh_actions[-1][2], {"state": "closed", "state_reason": "completed"})
+
+    def test_one_click_shortlist_and_not_possible_inbox_payloads(self):
+        import contextlib
+
+        doi_a = "10.1016/j.cell.2026.10.021"
+        doi_b = "10.1016/j.cell.2026.10.022"
+        doi_c = "10.1016/j.cell.2026.10.023"
+        doi_np = "10.1016/j.cell.2026.10.034"
+
+        self._make_feasible_triage(doi_a, title="Human putamen cell-type abundance atlas", collection="bican-2026")
+        self._make_feasible_triage(doi_b, title="Marmoset striatal patch-seq developmental map", collection="bican-2026")
+        self._make_feasible_triage(doi_c, title="Cross-species basal ganglia interneuron taxonomy", collection="bican-2026")
+        self._write_triage(doi_np, VALID_NOT_POSSIBLE_TOML)
+
+        gh_issues = [
+            {"number": 31, "html_url": "https://github.com/runpapers/runpapers/issues/31", "title": f"Paper request: {doi_a}", "body": "", "state": "open", "created_at": "2026-11-20T00:00:00Z", "reactions": {"+1": 11}},
+            {"number": 32, "html_url": "https://github.com/runpapers/runpapers/issues/32", "title": f"Paper request: {doi_b}", "body": "", "state": "open", "created_at": "2026-11-21T00:00:00Z", "reactions": {"+1": 8}},
+            {"number": 33, "html_url": "https://github.com/runpapers/runpapers/issues/33", "title": f"Paper request: {doi_c}", "body": "", "state": "open", "created_at": "2026-11-22T00:00:00Z", "reactions": {"+1": 5}},
+            {"number": 34, "html_url": "https://github.com/runpapers/runpapers/issues/34", "title": f"Paper request: {doi_np}", "body": "", "state": "open", "created_at": "2026-11-23T00:00:00Z", "reactions": {"+1": 3}},
+        ]
+        requests_log.sync_github(self.reg, fetch=lambda u, tok: gh_issues if "page=1" in u else [], resolve_online=False)
+
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            cli.main(["requests", "inbox-prompts", "--json"])
+        prompts = json.loads(buf.getvalue())
+
+        shortlist = prompts["shortlist"]
+        self.assertIsNotNone(shortlist)
+        self.assertEqual(shortlist["recommended_dois"], [doi_a, doi_b])
+        self.assertEqual(shortlist["alternate_dois"], [doi_a, doi_c])
+        self.assertEqual(len(shortlist["options"]), 3)
+        self.assertEqual(shortlist["rec"], shortlist["options"][0])
+        self.assertIn("Hold new pack starts this week", shortlist["options"])
+
+        np_list = prompts["not_possible"]
+        self.assertEqual(len(np_list), 1)
+        np_prompt = np_list[0]
+        self.assertEqual(np_prompt["doi"], doi_np)
+        self.assertIn("conceptual synthesis", np_prompt["context"])
+        self.assertEqual(
+            np_prompt["options"],
+            ["Confirm Not possible and queue explanation", "Keep open in Requested and re-check sources"],
+        )
+
+        # Every prose payload obeys < 1,200 chars, whole sentences, zero backticks, zero underscores, and zero CLI commands
+        for payload in (shortlist, np_prompt):
+            fields = [payload["question"], payload["context"], payload["options_str"], payload["rec"], payload["why"], payload["meanwhile"]]
+            joined = " ".join(fields)
+            self.assertLess(len(joined), 1200)
+            self.assertNotIn("`", joined)
+            self.assertNotIn("_", joined)
+            self.assertNotIn("rp ", joined.lower())
+            self.assertTrue(payload["question"].endswith("?"))
+            self.assertTrue(payload["context"].endswith("."))
+            self.assertTrue(payload["why"].endswith("."))
 
 
 if __name__ == "__main__":

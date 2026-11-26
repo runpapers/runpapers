@@ -15,7 +15,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from runpapers import intake, outbox, registry, site  # noqa: E402
+from runpapers import cli, intake, outbox, registry, site  # noqa: E402
 
 
 class OutboxTests(unittest.TestCase):
@@ -1166,6 +1166,159 @@ class OutboxTests(unittest.TestCase):
         self.assertFalse(cli_json["sent"][0]["intake_synced"])
         self.assertIn("502", cli_json["sent"][0]["intake_sync_error"])
         self.assertEqual(outbox.get_draft(d2_id, env=env)["github_issue_url"], "https://github.com/runpapers/runpapers/issues/89")
+
+    def test_cli_outbox_inbox_approve_edit_reject_roundtrip_and_auto_send(self):
+        import contextlib
+        from unittest import mock
+
+        unconf_env = {
+            **self.env,
+            "RUNPAPERS_GITHUB_APP_CONFIG": str(self.tmp_path / "absent_app.json"),
+            "RUNPAPERS_GITHUB_APP_PEM": str(self.tmp_path / "absent_app.pem"),
+        }
+
+        def run_cli(argv, extra_env=None):
+            merged_env = {**os.environ, **(extra_env or unconf_env)}
+            buf = io.StringIO()
+            with mock.patch.dict(os.environ, merged_env, clear=True), contextlib.redirect_stdout(buf):
+                cli.main(argv)
+            return json.loads(buf.getvalue())
+
+        # 1. Propose two drafts via `rp outbox propose --json` and validate via `rp outbox validate --json`
+        d1 = run_cli([
+            "outbox", "propose",
+            "--action", "comment",
+            "--number", "42",
+            "--opener-login", "scientist-jane",
+            "--template", "request-in-progress",
+            "--slot", "doi=10.1016/j.cell.2026.10.012",
+            "--slot", "paper_title=Primate basal ganglia cell atlas",
+            "--id", "inbox-d1",
+            "--json",
+        ])
+        self.assertEqual(d1["id"], "inbox-d1")
+        self.assertEqual(d1["status"], "pending")
+
+        d2 = run_cli([
+            "outbox", "propose",
+            "--action", "comment",
+            "--number", "43",
+            "--template", "request-in-progress",
+            "--slot", "doi=10.1016/j.cell.2026.10.012",
+            "--slot", "paper_title=Human striatal multiome study",
+            "--id", "inbox-d2",
+            "--json",
+        ])
+        self.assertEqual(d2["id"], "inbox-d2")
+
+        val_res = run_cli(["outbox", "validate", "--json"])
+        self.assertTrue(val_res["ok"])
+        self.assertEqual(val_res["count"], 2)
+
+        # 2. `rp outbox list --status pending --json` and `rp outbox inbox --json` emit structured Inbox payloads
+        listed = run_cli(["outbox", "list", "--status", "pending", "--json"])
+        inbox = run_cli(["outbox", "inbox", "--json"])
+        self.assertEqual([x["id"] for x in listed], ["inbox-d1", "inbox-d2"])
+        self.assertEqual([x["id"] for x in inbox], ["inbox-d1", "inbox-d2"])
+
+        item = inbox[0]
+        for req_key in (
+            "id", "repo", "action", "number", "issue_url", "category", "template_id",
+            "title", "rendered_body", "clean_streak", "approve_cmd", "edit_cmd", "reject_cmd", "lab_ask",
+        ):
+            self.assertIn(req_key, item)
+        self.assertEqual(item["issue_url"], "https://github.com/runpapers/runpapers/issues/42")
+        self.assertEqual(item["approve_cmd"], "rp outbox approve inbox-d1")
+        self.assertIn("rp outbox edit inbox-d1", item["edit_cmd"])
+        self.assertIn("rp outbox reject inbox-d1", item["reject_cmd"])
+
+        ask = item["lab_ask"]
+        for ask_key in ("question", "context", "options", "options_str", "rec", "why", "meanwhile"):
+            self.assertIn(ask_key, ask)
+        self.assertEqual(ask["rec"], ask["options"][0])
+        combined_prose = " ".join([ask["question"], ask["context"], ask["options_str"], ask["rec"], ask["why"], ask["meanwhile"]])
+        self.assertLess(len(combined_prose), 1200)
+        self.assertNotIn("`", combined_prose)
+        self.assertNotIn("_", combined_prose)
+
+        # 3. `rp outbox approve` when GitHub App is not configured increments clean_streak and keeps draft in outbox with exit 0
+        app_unconf = run_cli(["outbox", "approve", "inbox-d1", "--json"])
+        self.assertEqual(app_unconf["status"], "approved")
+        self.assertFalse(app_unconf["sent"])
+        self.assertIs(app_unconf["configured"], False)
+        self.assertEqual(app_unconf["note"], "approved; GitHub App not configured yet, kept in outbox")
+        self.assertEqual(outbox.load_policy(env=unconf_env)["categories"]["request-in-progress"]["clean_streak"], 1)
+
+        # 4. `rp outbox approve` when GitHub App IS configured increments clean_streak and auto-sends immediately
+        cfg_path, pem_path, _ = self._create_temp_app_creds(mode=0o600)
+        conf_env = {
+            **self.env,
+            "RUNPAPERS_GITHUB_APP_CONFIG": str(cfg_path),
+            "RUNPAPERS_GITHUB_APP_PEM": str(pem_path),
+        }
+        gh_calls = []
+
+        def fake_gh(method, url, body_bytes, headers):
+            gh_calls.append((method, url))
+            if url.endswith("/access_tokens"):
+                return 201, json.dumps({"token": "ghs_cli_inbox_tok"})
+            if method == "POST" and "/comments" in url:
+                num = url.split("/issues/", 1)[1].split("/", 1)[0]
+                return 201, json.dumps({"html_url": f"https://github.com/runpapers/runpapers/issues/{num}#issuecomment-1"})
+            raise AssertionError(f"unexpected {method} {url}")
+
+        with mock.patch("runpapers.outbox._default_requester", side_effect=fake_gh):
+            app_sent = run_cli(["outbox", "approve", "inbox-d2", "--json"], extra_env=conf_env)
+        self.assertEqual(app_sent["status"], "sent")
+        self.assertTrue(app_sent["sent"])
+        self.assertTrue(app_sent["configured"])
+        self.assertIn("issues/43#issuecomment-1", app_sent["github_issue_url"])
+        self.assertEqual(outbox.load_policy(env=conf_env)["categories"]["request-in-progress"]["clean_streak"], 2)
+
+        # 5. `rp outbox edit <id> --body ... --send` resets clean_streak to 0 and immediately approves & sends
+        d3 = run_cli([
+            "outbox", "propose",
+            "--action", "comment",
+            "--number", "44",
+            "--template", "request-in-progress",
+            "--slot", "doi=10.1016/j.cell.2026.10.012",
+            "--id", "inbox-d3",
+            "--json",
+        ], extra_env=conf_env)
+        self.assertEqual(d3["id"], "inbox-d3")
+        with mock.patch("runpapers.outbox._default_requester", side_effect=fake_gh):
+            ed_sent = run_cli([
+                "outbox", "edit", "inbox-d3",
+                "--body", "Pack building has started and we will share the release link here once verified.",
+                "--send",
+                "--json",
+            ], extra_env=conf_env)
+        self.assertTrue(ed_sent["edited"])
+        self.assertEqual(ed_sent["status"], "sent")
+        self.assertTrue(ed_sent["sent"])
+        self.assertEqual(outbox.load_policy(env=conf_env)["categories"]["request-in-progress"]["clean_streak"], 0)
+
+        # 6. `rp outbox reject`, `pause`, and `resume` round-trip via CLI
+        d4 = run_cli([
+            "outbox", "propose",
+            "--action", "comment",
+            "--number", "45",
+            "--template", "request-in-progress",
+            "--slot", "doi=10.1016/j.cell.2026.10.012",
+            "--id", "inbox-d4",
+            "--json",
+        ], extra_env=conf_env)
+        run_cli(["outbox", "approve", d4["id"], "--no-send", "--json"], extra_env=conf_env)
+        self.assertEqual(outbox.load_policy(env=conf_env)["categories"]["request-in-progress"]["clean_streak"], 1)
+
+        rej = run_cli(["outbox", "reject", d4["id"], "--reason", "superseded by release", "--json"], extra_env=conf_env)
+        self.assertEqual(rej["status"], "rejected")
+        self.assertEqual(outbox.load_policy(env=conf_env)["categories"]["request-in-progress"]["clean_streak"], 0)
+
+        paused = run_cli(["outbox", "pause", "--reason", "audit check", "--json"], extra_env=conf_env)
+        self.assertTrue(paused["paused"])
+        resumed = run_cli(["outbox", "resume", "--json"], extra_env=conf_env)
+        self.assertFalse(resumed["paused"])
 
 
 if __name__ == "__main__":

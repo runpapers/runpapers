@@ -609,6 +609,124 @@ def _mark(pack, version, target, info):
     write_json(vdir(pack) / "release.json", rel)
 
 
+def _record_completion_notice_meta(pack, version, meta):
+    rel = record(pack, "release")
+    if not isinstance(rel, dict):
+        return
+    changed = False
+    for x in rel.get("releases") or []:
+        if isinstance(x, dict) and str(x.get("version")) == str(version):
+            if x.get("completion_notice") != meta:
+                x["completion_notice"] = meta
+                changed = True
+    if changed:
+        write_json(vdir(pack) / "release.json", rel)
+
+
+def queue_completion_notice(reg, pack, *, outbox_path=None, env=None):
+    """Queue at most one `pack-available` (`close_completed`) outbox notice when `pack` is publicly `Available`
+    with a published Zenodo archive DOI and has an open matching GitHub `request` issue (including PMID, PMCID,
+    and preprint DOI aliases)."""
+    from . import outbox, requests_log
+
+    pub = published(pack) or latest_published(pack)
+    if pub is None:
+        return {"queued": False, "already_queued": False, "reason": "not_published"}
+
+    zenodo_doi = str(pub.get("doi") or "").strip()
+    if not zenodo_doi:
+        return {"queued": False, "already_queued": False, "reason": "awaiting_zenodo_doi"}
+
+    issue = requests_log.open_request_issue(reg, pack.doi)
+    if issue is None:
+        return {"queued": False, "already_queued": False, "reason": "no_open_request_issue"}
+
+    repo = reg.config.get("publish", {}).get("github_repo", "runpapers/runpapers")
+    issue_num = int(issue["number"])
+    issue_url = issue.get("url") or f"https://github.com/{repo}/issues/{issue_num}"
+    base = (reg.config.get("site", {}).get("base_url") or DEFAULT_BASE).rstrip("/")
+    paper_url = f"{base}/{ids.page_path(pack.doi)}/"
+    agent_url = f"{paper_url}AGENT.md"
+    rel_ver = str(pub.get("version") or pack.version)
+
+    existing_list = outbox.list_drafts(category="pack-available", outbox=outbox_path, env=env)
+    for ex in existing_list:
+        if ex.get("status") == "rejected":
+            continue
+        ex_doi = (ex.get("slots") or {}).get("doi")
+        if ex.get("repo") == repo and (ex.get("number") == issue_num or ex_doi == pack.doi):
+            meta = {
+                "draft_id": ex["id"],
+                "issue_number": issue_num,
+                "issue_url": issue_url,
+                "zenodo_doi": zenodo_doi,
+                "paper_url": paper_url,
+                "ready_to_close": True,
+                "at": ex.get("created_at") or now(),
+            }
+            _record_completion_notice_meta(pack, rel_ver, meta)
+            return {
+                "queued": False,
+                "already_queued": True,
+                "draft_id": ex["id"],
+                "status": ex.get("status"),
+                "issue_number": issue_num,
+                "issue_url": issue_url,
+                "paper_url": paper_url,
+                "zenodo_doi": zenodo_doi,
+                "ready_to_close": True,
+            }
+
+    doi_digest = hashlib.sha256(pack.doi.encode("utf-8")).hexdigest()[:12]
+    base_id = f"avail-{issue_num}-{doi_digest}"
+    ob_dir = outbox.outbox_dir(outbox_path, env=env)
+    draft_id = base_id
+    attempt = 2
+    while (ob_dir / "queue" / f"{draft_id}.json").exists():
+        draft_id = f"{base_id}-r{attempt}"
+        attempt += 1
+
+    draft = outbox.propose(
+        "close_completed",
+        repo=repo,
+        number=issue_num,
+        opener_login=issue.get("opener_login"),
+        template_id="pack-available",
+        slots={
+            "doi": pack.doi,
+            "paper_title": pack.title,
+            "paper_url": paper_url,
+            "agent_url": agent_url,
+            "zenodo_doi": zenodo_doi,
+        },
+        evidence=[paper_url, f"https://doi.org/{zenodo_doi}", issue_url],
+        draft_id=draft_id,
+        outbox=outbox_path,
+        env=env,
+    )
+    meta = {
+        "draft_id": draft["id"],
+        "issue_number": issue_num,
+        "issue_url": issue_url,
+        "zenodo_doi": zenodo_doi,
+        "paper_url": paper_url,
+        "ready_to_close": True,
+        "at": draft["created_at"],
+    }
+    _record_completion_notice_meta(pack, rel_ver, meta)
+    return {
+        "queued": True,
+        "already_queued": False,
+        "draft_id": draft["id"],
+        "status": draft["status"],
+        "issue_number": issue_num,
+        "issue_url": issue_url,
+        "paper_url": paper_url,
+        "zenodo_doi": zenodo_doi,
+        "ready_to_close": True,
+    }
+
+
 # --------------------------------------------------------------------------- Zenodo
 _NC_RX = re.compile(r"non-?commercial|\bNC\b|cc-by-nc", re.I)
 
@@ -697,7 +815,7 @@ def publish_zenodo(reg, pack, sandbox=False, publish=True, api=None):
     if z.get("draft_id"):   # the private draft made by a preview: publish that one (its DOI is already reserved)
         dep = _http("GET", f"{api}/api/deposit/depositions/{z['draft_id']}", tok)
         if dep.get("submitted"):   # published by hand on zenodo.org meanwhile
-            return _zenodo_done(pack, entry, kind, dep, sandbox)
+            return _zenodo_done(reg, pack, entry, kind, dep, sandbox)
     elif z.get("deposition_id"):   # already published once: a new version of the same record (same concept DOI)
         dep = _http("POST", f"{api}/api/deposit/depositions/{z['deposition_id']}/actions/newversion", tok)
         dep = _http("GET", dep["links"]["latest_draft"], tok)
@@ -719,16 +837,20 @@ def publish_zenodo(reg, pack, sandbox=False, publish=True, api=None):
         _mark(pack, entry["version"], ("zenodo-sandbox" if sandbox else "zenodo") + "-draft", out)
         return out
     res = _http("POST", f"{api}/api/deposit/depositions/{dep['id']}/actions/publish", tok)
-    return _zenodo_done(pack, entry, kind, res, sandbox)
+    return _zenodo_done(reg, pack, entry, kind, res, sandbox)
 
 
-def _zenodo_done(pack, entry, kind, res, sandbox):
+def _zenodo_done(reg, pack, entry, kind, res, sandbox):
     out = {"deposition_id": res["id"], "doi": res.get("doi"), "concept_doi": res.get("conceptdoi"),
            "url": (res.get("links") or {}).get("record_html") or (res.get("links") or {}).get("html"), "draft": False}
     rel = record(pack, "release")
     rel.setdefault("zenodo", {})[kind] = {"deposition_id": out["deposition_id"], "concept_doi": out.get("concept_doi")}
     write_json(vdir(pack) / "release.json", rel)
     _mark(pack, entry["version"], "zenodo-sandbox" if sandbox else "zenodo", out)
+    if not sandbox:
+        notice = queue_completion_notice(reg, pack)
+        if notice.get("queued") or notice.get("already_queued"):
+            out = {**out, "completion_notice": notice}
     return out
 
 
@@ -822,6 +944,10 @@ def publish_hf(reg, pack, repo_id=None, private=False):
         return {**out, "skipped": last[5:]}
     out["commit"] = last
     _mark(pack, entry["version"], "huggingface-preview" if private else "huggingface", out)
+    if not private:
+        notice = queue_completion_notice(reg, pack)
+        if notice.get("queued") or notice.get("already_queued"):
+            out = {**out, "completion_notice": notice}
     return out
 
 
@@ -851,6 +977,9 @@ def publish_github(reg, pack):
         raise SystemExit(f"gh release failed: {r.stderr[-400:]}")
     out = {"tag": tag, "url": (r.stdout.strip() or None)}
     _mark(pack, entry["version"], "github", out)
+    notice = queue_completion_notice(reg, pack)
+    if notice.get("queued") or notice.get("already_queued"):
+        out = {**out, "completion_notice": notice}
     return out
 
 

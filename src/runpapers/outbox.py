@@ -1088,8 +1088,102 @@ def get_draft(draft_id, outbox=None, env=None):
     return data
 
 
+def _clean_prose_fragment(text, max_len=140):
+    """Convert markdown/slot text into plain prose without backticks, underscores, raw URLs, or high digit density."""
+    s = str(text or "")
+    if BOT_FOOTER in s:
+        s = s.split(BOT_FOOTER, 1)[0]
+    s = re.sub(r"https?://\S+", "the linked page", s)
+    s = re.sub(r"\b10\.\d{4,9}/\S+", "the paper DOI", s)
+    for ch in ("`", "*", "_", "#", "[", "]", "\\", "|", "<", ">"):
+        s = s.replace(ch, " ")
+    s = " ".join(s.split()).strip(" .,:;-")
+    if len(s) > max_len:
+        cut = s[:max_len].rsplit(" ", 1)[0]
+        s = (cut if len(cut) >= max_len // 2 else s[:max_len]).rstrip(" .,:;-") + "..."
+    return s
+
+
+def build_draft_lab_ask(draft, clean_streak=0):
+    """Build a ready-to-send one-click Inbox choice payload (< 1,200 chars, plain prose, zero code tokens)."""
+    action = str(draft.get("action") or "comment")
+    cat = str(draft.get("category") or "operational-reply")
+    slots = draft.get("slots") if isinstance(draft.get("slots"), dict) else {}
+    paper_label = _clean_prose_fragment(slots.get("paper_title") or draft.get("title") or "this paper", max_len=95)
+    excerpt = _clean_prose_fragment(draft.get("rendered_body") or "", max_len=160)
+
+    if action == "create_issue" and cat == "website-request-issue":
+        question = f"Should we open the public GitHub request issue for {paper_label}?"
+        what_sentence = f"A reader requested {paper_label} through the website form, and no matching GitHub issue exists yet."
+    elif action == "create_issue" and cat == "website-problem-issue":
+        question = f"Should we open the screened GitHub problem report for {paper_label}?"
+        what_sentence = f"A reader reported a reproducible pack issue for {paper_label} on the website."
+    elif action == "close_duplicate":
+        question = f"Should we post the duplicate redirect note and close this duplicate request for {paper_label}?"
+        what_sentence = f"This GitHub request duplicates an existing thread for {paper_label}, so merging keeps all votes together."
+    elif action == "close_completed" and cat == "pack-available":
+        question = f"Should we post the pack completion notice for {paper_label} and close its request issue?"
+        what_sentence = f"The verified pack and permanent archive record for {paper_label} are live, so voters can use it right away."
+    elif action == "close_completed" and cat == "request-not-possible":
+        reason_txt = _clean_prose_fragment(slots.get("reason") or excerpt or "open data are unavailable", max_len=140)
+        question = f"Should we post the Not possible explanation for {paper_label} and close the request?"
+        what_sentence = f"The request for {paper_label} cannot be packed right now because {reason_txt}."
+    elif action == "comment" and cat == "request-in-progress":
+        question = f"Should we post the In progress status update for {paper_label}?"
+        what_sentence = f"Pack building has started for {paper_label}, and this note lets voters follow progress on the request thread."
+    elif action == "add_labels":
+        lbl_words = ", ".join(_clean_prose_fragment(lb, max_len=30) for lb in (draft.get("labels") or [])) or "status labels"
+        question = "Should we apply the proposed status labels on GitHub?"
+        what_sentence = f"This update applies {lbl_words} on the GitHub thread so public status stays accurate."
+    else:
+        question = "Should we post this drafted public reply on GitHub?"
+        what_sentence = f"We prepared a factual reply for the GitHub thread: {excerpt}." if excerpt else "We prepared a factual reply for the GitHub thread."
+
+    streak_n = max(0, int(clean_streak or 0))
+    streak_sentence = (
+        f"This category currently has {streak_n} consecutive unedited approvals toward template graduation."
+        if streak_n > 0
+        else "Approving without edits counts toward consecutive clean approvals, while editing or rejecting keeps manual review active."
+    )
+    context = f"{what_sentence} {streak_sentence}"
+    options = [
+        "Approve and send as drafted",
+        "Edit text before sending",
+        "Reject draft",
+    ]
+    return {
+        "question": question,
+        "context": context,
+        "options": options,
+        "options_str": "|".join(options),
+        "rec": options[0],
+        "why": "The draft passed automated schema, link, and privacy checks and posts only after explicit approval.",
+        "meanwhile": "Keeping the draft queued in the local outbox without posting publicly until you decide.",
+    }
+
+
+def enrich_inbox_item(draft, clean_streak=0):
+    """Attach `issue_url`, `clean_streak`, `approve_cmd`, `edit_cmd`, `reject_cmd`, and `lab_ask` to a draft dict."""
+    did = str(draft.get("id") or "")
+    num = draft.get("number")
+    repo = draft.get("repo") or DEFAULT_REPO
+    issue_url = draft.get("github_issue_url") or (
+        f"https://github.com/{repo}/issues/{num}" if isinstance(num, int) and not isinstance(num, bool) and num >= 1 else None
+    )
+    streak_int = int(clean_streak or 0)
+    return {
+        **draft,
+        "issue_url": issue_url,
+        "clean_streak": streak_int,
+        "approve_cmd": f"rp outbox approve {did}",
+        "edit_cmd": f'rp outbox edit {did} --body "..." --send',
+        "reject_cmd": f'rp outbox reject {did} --reason "..."',
+        "lab_ask": build_draft_lab_ask(draft, clean_streak=streak_int),
+    }
+
+
 def list_drafts(status=None, category=None, outbox=None, env=None):
-    """List outbox drafts enriched with `issue_url` and `clean_streak` for operator reports and Inbox display."""
+    """List outbox drafts enriched with `issue_url`, `clean_streak`, CLI action commands, and `lab_ask` Inbox payloads."""
     ob = outbox_dir(outbox, env=env)
     pol = load_policy(outbox=ob, env=env)
     qdir = ob / "queue"
@@ -1106,16 +1200,14 @@ def list_drafts(status=None, category=None, outbox=None, env=None):
             continue
         cat = str(d.get("category") or "")
         cstate = pol["categories"].get(cat) or _default_category_state(cat)
-        num = d.get("number")
-        repo = d.get("repo") or DEFAULT_REPO
-        issue_url = d.get("github_issue_url") or (f"https://github.com/{repo}/issues/{num}" if isinstance(num, int) and num >= 1 else None)
-        out.append({
-            **d,
-            "issue_url": issue_url,
-            "clean_streak": cstate["clean_streak"],
-        })
+        out.append(enrich_inbox_item(d, clean_streak=cstate["clean_streak"]))
     out.sort(key=lambda item: (str(item.get("created_at") or ""), str(item.get("id") or "")))
     return out
+
+
+def inbox_items(*, category=None, outbox=None, env=None):
+    """Return pending outbox drafts formatted for one-click Inbox review."""
+    return list_drafts(status="pending", category=category, outbox=outbox, env=env)
 
 
 def approve(draft_id, approved_by="maintainer", *, approved_at=None, outbox=None, env=None):
@@ -1153,6 +1245,53 @@ def approve(draft_id, approved_by="maintainer", *, approved_at=None, outbox=None
     save_policy(pol, outbox=ob, env=env)
     write_json(qpath, candidate)
     return candidate
+
+
+def approve_and_send(
+    draft_id,
+    approved_by="maintainer",
+    *,
+    approved_at=None,
+    now_epoch=None,
+    check_pem_mode=True,
+    outbox=None,
+    env=None,
+    requester=None,
+):
+    """Approve a draft (`clean_streak += 1` when unedited, `0` when edited) and trigger `send(draft_id=...)`
+    when GitHub App credentials are configured (gracefully keeping the approved draft in the outbox if absent)."""
+    approved = approve(
+        draft_id,
+        approved_by=approved_by,
+        approved_at=approved_at,
+        outbox=outbox,
+        env=env,
+    )
+    send_res = send(
+        draft_id=approved["id"],
+        now_epoch=now_epoch,
+        check_pem_mode=check_pem_mode,
+        outbox=outbox,
+        env=env,
+        requester=requester,
+    )
+    if send_res.get("configured") is False:
+        return {
+            **approved,
+            "send": send_res,
+            "sent": False,
+            "configured": False,
+            "note": "approved; GitHub App not configured yet, kept in outbox",
+        }
+    latest = get_draft(approved["id"], outbox=outbox, env=env)
+    was_sent = latest.get("status") == "sent"
+    return {
+        **latest,
+        "send": send_res,
+        "sent": was_sent,
+        "configured": True,
+        "note": f"approved and sent -> {latest.get('github_issue_url')}" if was_sent else "approved",
+    }
 
 
 def edit(draft_id, *, title=None, body=None, slots=None, outbox=None, env=None):
@@ -1802,24 +1941,33 @@ def main(argv=None, env=None, requester=None, out=None, err=None):
     s_ls.add_argument("--outbox")
     s_ls.add_argument("--json", action="store_true")
 
-    s_app = sub.add_parser("approve", help="Validate and approve a queued outbox draft.")
+    s_ib = sub.add_parser("inbox", help="List pending outbox drafts with one-click Inbox prompts.")
+    s_ib.add_argument("--category")
+    s_ib.add_argument("--outbox")
+    s_ib.add_argument("--json", action="store_true")
+
+    s_app = sub.add_parser("approve", help="Validate, approve, and send a queued outbox draft (if GitHub App is configured).")
     s_app.add_argument("id")
     s_app.add_argument("--by", default="maintainer")
+    s_app.add_argument("--no-send", action="store_true", help="Mark approved without attempting immediate send.")
     s_app.add_argument("--outbox")
     s_app.add_argument("--json", action="store_true")
 
-    s_ed = sub.add_parser("edit", help="Edit a queued draft and reset its category clean_streak.")
+    s_ed = sub.add_parser("edit", help="Edit a queued draft, reset clean_streak, and optionally approve & send (--send).")
     s_ed.add_argument("id")
     s_ed.add_argument("--title")
     s_ed.add_argument("--body")
     s_ed.add_argument("--slots")
     s_ed.add_argument("--slot", action="append", default=[])
+    s_ed.add_argument("--send", action="store_true", help="Also approve and send the edited draft immediately.")
+    s_ed.add_argument("--by", default="maintainer")
     s_ed.add_argument("--outbox")
     s_ed.add_argument("--json", action="store_true")
 
     s_rej = sub.add_parser("reject", help="Reject a queued draft and reset categories to Mode 1.")
     s_rej.add_argument("id")
     s_rej.add_argument("--reason", default="")
+    s_rej.add_argument("--post-send-audit", action="store_true")
     s_rej.add_argument("--outbox")
     s_rej.add_argument("--json", action="store_true")
 
@@ -1874,15 +2022,41 @@ def main(argv=None, env=None, requester=None, out=None, err=None):
         elif args.cmd == "list":
             res = list_drafts(status=args.status, category=args.category, outbox=args.outbox, env=env)
             exit_code = 0
+        elif args.cmd == "inbox":
+            res = inbox_items(category=args.category, outbox=args.outbox, env=env)
+            exit_code = 0
         elif args.cmd == "approve":
-            res = approve(args.id, approved_by=args.by, outbox=args.outbox, env=env)
+            if args.no_send:
+                res = approve(args.id, approved_by=args.by, outbox=args.outbox, env=env)
+            else:
+                res = approve_and_send(
+                    args.id,
+                    approved_by=args.by,
+                    outbox=args.outbox,
+                    env=env,
+                    requester=requester,
+                )
             exit_code = 0
         elif args.cmd == "edit":
             slots = _parse_slots_args(args.slots, args.slot)
             res = edit(args.id, title=args.title, body=args.body, slots=slots, outbox=args.outbox, env=env)
+            if args.send:
+                res = approve_and_send(
+                    res["id"],
+                    approved_by=args.by,
+                    outbox=args.outbox,
+                    env=env,
+                    requester=requester,
+                )
             exit_code = 0
         elif args.cmd == "reject":
-            res = reject(args.id, reason=args.reason, outbox=args.outbox, env=env)
+            res = reject(
+                args.id,
+                reason=args.reason,
+                post_send_audit=bool(args.post_send_audit),
+                outbox=args.outbox,
+                env=env,
+            )
             exit_code = 0
         elif args.cmd == "pause":
             res = pause(reason=args.reason, outbox=args.outbox, env=env)
