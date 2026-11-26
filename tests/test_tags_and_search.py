@@ -332,7 +332,8 @@ class TagsAndVocabTests(unittest.TestCase):
 
         # Wheel packaging bundles vocab/*.toml into runpapers/_vocab for standalone installs.
         pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text())
-        self.assertEqual(pyproject["tool"]["hatch"]["build"]["targets"]["wheel"]["force-include"], {"vocab": "runpapers/_vocab"})
+        force_inc = pyproject["tool"]["hatch"]["build"]["targets"]["wheel"]["force-include"]
+        self.assertEqual(force_inc.get("vocab"), "runpapers/_vocab")
 
     def _add_pack(self, doi, *, pmid, title, first_author, year=2026, preprint_doi=None, key_genes=(), cell_types=(), tags_toml=""):
         d = self.reg.pack_dir(doi)

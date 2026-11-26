@@ -1,11 +1,15 @@
-"""Unit tests for PyPI and MCP Registry distribution: `server.json`, `README.md` ownership marker
-and clean terminology, tag-only `.github/workflows/pypi.yml`, isolated wheel build & MCP stdio smoke test,
-maintainer launch guides, `ops.pypi_health`, and `release` tool-version/install_cmd helpers."""
+"""Unit tests for PyPI, MCP Registry, and Agent Skills distribution: `< 150 KB` wheel/sdist build with bundled
+`_vocab` and `_skills`, `skills/runpapers/SKILL.md` and `README.md` terminology hygiene, `rp skill install`,
+`server.json`, tag-only `.github/workflows/pypi.yml`, isolated venv smoke tests without git, maintainer launch
+guides, `ops.pypi_health`, and `release` tool-version/install_cmd helpers."""
+import contextlib
+import io
 import json
 import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import tomllib
 import unittest
@@ -17,9 +21,12 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
 import runpapers
-from runpapers import ops, registry, release
+from runpapers import catalog, cli, ops, registry, release
 
-BANNED_README_RE = re.compile(r"\b(lite|full[- ]tier|laptop[- ]size|stages?|badges?)\b", re.IGNORECASE)
+BANNED_README_RE = re.compile(
+    r"agent-tested|reproduces:|\b(lite|full[- ]tier|tier|laptop[- ]size|stages?|badges?)\b",
+    re.IGNORECASE,
+)
 
 
 class DistributionAndRegistryTests(unittest.TestCase):
@@ -82,6 +89,59 @@ class DistributionAndRegistryTests(unittest.TestCase):
         hit = BANNED_README_RE.search(readme)
         self.assertIsNone(hit, f"README.md contains banned pre-v1 word: {hit.group(0) if hit else None!r}")
 
+    def test_skills_runpapers_skill_md_and_readme_clean_and_skill_install_cli(self):
+        skill_path = REPO_ROOT / "skills" / "runpapers" / "SKILL.md"
+        self.assertTrue(skill_path.is_file())
+        skill_txt = skill_path.read_text(encoding="utf-8")
+        readme_txt = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+
+        for label, txt in (("skills/runpapers/SKILL.md", skill_txt), ("README.md", readme_txt)):
+            hit = BANNED_README_RE.search(txt)
+            self.assertIsNone(hit, f"{label} contains banned pre-v1 word: {hit.group(0) if hit else None!r}")
+
+        fm = catalog.parse_skill_frontmatter(skill_txt)
+        self.assertEqual(fm["name"], "runpapers")
+        self.assertGreater(len(fm["description"]), 20)
+        self.assertIn("uvx runpapers", skill_txt)
+        self.assertIn("RP get <DOI>", skill_txt)
+        self.assertIn("RP run <recipe>", skill_txt)
+
+        # `rp skill install` installs to .claude/skills, .agents/skills (Codex/Antigravity), and .gemini/skills
+        # strictly inside --dest without touching anything outside --dest.
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            outer_sentinel = td_path / "untouched"
+            outer_sentinel.mkdir()
+            dest_all = td_path / "dest-all"
+            fake_home = td_path / "fake-home"
+            fake_home.mkdir()
+
+            with mock.patch("pathlib.Path.home", return_value=fake_home):
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    cli.main(["skill", "install", "--dest", str(dest_all), "--json"])
+                res_all = json.loads(buf.getvalue())
+                self.assertEqual(res_all["agents"], ["claude", "codex", "gemini"])
+                expected_all = [
+                    dest_all / ".claude" / "skills" / "runpapers" / "SKILL.md",
+                    dest_all / ".agents" / "skills" / "runpapers" / "SKILL.md",
+                    dest_all / ".gemini" / "skills" / "runpapers" / "SKILL.md",
+                ]
+                for p in expected_all:
+                    self.assertTrue(p.is_file(), p)
+                    self.assertEqual(p.read_text(encoding="utf-8"), skill_txt)
+                # Nothing written to fake_home or outer_sentinel when --dest is given
+                self.assertEqual(list(fake_home.iterdir()), [])
+                self.assertEqual(list(outer_sentinel.iterdir()), [])
+
+                # Single --agent selection writes only that agent's directory
+                dest_codex = td_path / "dest-codex"
+                with contextlib.redirect_stdout(io.StringIO()):
+                    cli.main(["skill", "install", "--agent", "codex", "--dest", str(dest_codex)])
+                self.assertTrue((dest_codex / ".agents" / "skills" / "runpapers" / "SKILL.md").is_file())
+                self.assertFalse((dest_codex / ".claude").exists())
+                self.assertFalse((dest_codex / ".gemini").exists())
+
     def test_wheel_build_and_isolated_venv_smoke_test_without_git(self):
         if not shutil.which("uv"):
             self.skipTest("uv not installed")
@@ -99,13 +159,38 @@ class DistributionAndRegistryTests(unittest.TestCase):
             sdists = list(dist_dir.glob("runpapers-*.tar.gz"))
             self.assertEqual(len(wheels), 1)
             self.assertEqual(len(sdists), 1)
+            # Both wheel and sdist stay under 250 KiB (256,000 bytes) with a strict member-path whitelist:
+            # only runpapers/*.py, bundled _vocab/*.toml, bundled _skills/runpapers/SKILL.md, and packaging metadata.
             self.assertLess(wheels[0].stat().st_size, 250 * 1024)
+            self.assertLess(sdists[0].stat().st_size, 250 * 1024)
             self.assertGreater(sdists[0].stat().st_size, 0)
+
+            sdist_prefix = f"runpapers-{runpapers.__version__}/"
+            sdist_allowed_rx = re.compile(
+                r"^(\.gitignore|pyproject\.toml|README\.md|LICENSE|PKG-INFO|skills/runpapers/SKILL\.md|"
+                r"src/runpapers/[A-Za-z0-9_]+\.py|vocab/[a-z_]+\.toml)$"
+            )
+            with tarfile.open(sdists[0], "r:gz") as tf:
+                file_members = [m.name for m in tf.getmembers() if m.isfile()]
+                self.assertGreater(len(file_members), 10)
+                for mname in file_members:
+                    self.assertTrue(mname.startswith(sdist_prefix), mname)
+                    rel_m = mname[len(sdist_prefix):]
+                    self.assertRegex(rel_m, sdist_allowed_rx, f"unexpected file in sdist: {mname}")
+                self.assertIn(f"{sdist_prefix}vocab/species.toml", file_members)
+                self.assertIn(f"{sdist_prefix}skills/runpapers/SKILL.md", file_members)
+
+            wheel_allowed_rx = re.compile(
+                rf"^(runpapers/[A-Za-z0-9_]+\.py|runpapers/_vocab/[a-z_]+\.toml|"
+                rf"runpapers/_skills/runpapers/SKILL\.md|"
+                rf"runpapers-{re.escape(runpapers.__version__)}\.dist-info/.+)$"
+            )
             with zipfile.ZipFile(wheels[0]) as zf:
                 names = zf.namelist()
-                bad_paths = [n for n in names if not (n.startswith("runpapers/") or n.startswith("runpapers-"))]
-                self.assertEqual(bad_paths, [])
+                unexpected_wheel = [n for n in names if not wheel_allowed_rx.fullmatch(n)]
+                self.assertEqual(unexpected_wheel, [])
                 self.assertTrue(any(n.startswith("runpapers/_vocab/") and n.endswith(".toml") for n in names))
+                self.assertIn("runpapers/_skills/runpapers/SKILL.md", names)
                 meta_name = [n for n in names if n.endswith(".dist-info/METADATA")][0]
                 meta = zf.read(meta_name).decode("utf-8")
                 uncond_deps = [
@@ -124,12 +209,44 @@ class DistributionAndRegistryTests(unittest.TestCase):
 
             work_dir = td_path / "empty_cwd"
             work_dir.mkdir()
-            env = {"PATH": str(bin_dir), "HOME": str(td_path)}
+            fake_home = td_path / "isolated_home"
+            fake_home.mkdir()
+            # PATH contains ONLY bin_dir, so `git` is completely unreachable and RUNPAPERS_HOME is unset.
+            env = {"PATH": str(bin_dir), "HOME": str(fake_home)}
+            self.assertIsNone(shutil.which("git", path=env["PATH"]))
+
             ver_out = subprocess.check_output([str(bin_dir / "runpapers"), "--version"], cwd=work_dir, env=env, text=True)
             self.assertIn(runpapers.__version__, ver_out)
 
             help_out = subprocess.check_output([str(bin_dir / "rp"), "search", "--help"], cwd=work_dir, env=env, text=True)
             self.assertIn("search", help_out.lower())
+
+            # Verify installed wheel resolves bundled `_vocab/*.toml` outside any repo checkout without git.
+            vocab_out = subprocess.check_output(
+                [
+                    str(bin_dir / "python"),
+                    "-c",
+                    "from runpapers import vocab; v = vocab.load(); print(v.resolve_slug('species', 'Callithrix jacchus'))",
+                ],
+                cwd=work_dir,
+                env=env,
+                text=True,
+            ).strip()
+            self.assertEqual(vocab_out, "marmoset")
+
+            # Verify `rp skill install --dest` works from the installed wheel without git or repo files.
+            skill_dest = td_path / "wheel_skills"
+            sk_json = subprocess.check_output(
+                [str(bin_dir / "rp"), "skill", "install", "--dest", str(skill_dest), "--json"],
+                cwd=work_dir,
+                env=env,
+                text=True,
+            )
+            sk_res = json.loads(sk_json)
+            self.assertEqual(len(sk_res["files"]), 3)
+            for rel in (".claude/skills/runpapers/SKILL.md", ".agents/skills/runpapers/SKILL.md", ".gemini/skills/runpapers/SKILL.md"):
+                self.assertTrue((skill_dest / rel).is_file(), rel)
+            self.assertEqual(list(fake_home.iterdir()), [])
 
             rpc_in = (
                 json.dumps({

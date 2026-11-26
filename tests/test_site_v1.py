@@ -1586,6 +1586,82 @@ class SiteV1Tests(unittest.TestCase):
         wf_txt = (ROOT / ".github" / "workflows" / "site.yml").read_text()
         self.assertIn("~/.cache/runpapers/releases", wf_txt)
 
+    # Optional /.well-known/agent-skills/index.json and /skills/runpapers/SKILL.md:
+    # exact SHA-256 digests, strictly available (published) packs only, and never advertised as a standard.
+    def test_well_known_agent_skills_index_available_only_sha256_and_unadvertised(self):
+        rel_slug = ids.doi_slug(self.DOI_RELEASED)
+        unrel_slug = ids.doi_slug(self.DOI_UNRELEASED)
+        plan_slug = ids.doi_slug(self.DOI_PLANNED)
+
+        # Mutate working-tree SKILL.md on DOI_RELEASED without publishing a new release:
+        # site.build must still serve and hash the published v0.1.0 SKILL.md snapshot.
+        pk_rel = self.reg.pack(self.DOI_RELEASED)
+        orig_skill_bytes = (pk_rel.dir / "SKILL.md").read_bytes()
+        expected_pub_sha = hashlib.sha256(orig_skill_bytes).hexdigest()
+        (pk_rel.dir / "SKILL.md").write_text(
+            orig_skill_bytes.decode("utf-8") + "\n## Unreleased draft note\nPending check.\n",
+            encoding="utf-8",
+        )
+
+        sdir, _ = site.build(self.reg, out=self.tmp / "site-agent-skills", base_url="https://runpapers.com")
+
+        top_skill_file = sdir / "skills" / "runpapers" / "SKILL.md"
+        self.assertTrue(top_skill_file.is_file())
+        self.assertEqual(top_skill_file.read_bytes(), (ROOT / "skills" / "runpapers" / "SKILL.md").read_bytes())
+        expected_top_sha = hashlib.sha256(top_skill_file.read_bytes()).hexdigest()
+
+        wk_file = sdir / ".well-known" / "agent-skills" / "index.json"
+        self.assertTrue(wk_file.is_file())
+        wk = json.loads(wk_file.read_text(encoding="utf-8"))
+        skills_by_name = {s["name"]: s for s in wk["skills"]}
+
+        self.assertEqual(set(skills_by_name), {"runpapers", f"runpapers-{rel_slug}"})
+        self.assertNotIn(f"runpapers-{unrel_slug}", skills_by_name)
+        self.assertNotIn(f"runpapers-{plan_slug}", skills_by_name)
+
+        top_entry = skills_by_name["runpapers"]
+        self.assertEqual(top_entry["url"], "https://runpapers.com/skills/runpapers/SKILL.md")
+        self.assertEqual(top_entry["sha256"], expected_top_sha)
+        self.assertEqual(top_entry["digest"], f"sha256:{expected_top_sha}")
+
+        pack_entry = skills_by_name[f"runpapers-{rel_slug}"]
+        self.assertEqual(pack_entry["doi"], self.DOI_RELEASED)
+        self.assertEqual(pack_entry["version"], "0.1.0")
+        self.assertEqual(pack_entry["url"], f"https://runpapers.com/papers/{rel_slug}/pack/SKILL.md")
+        self.assertEqual(pack_entry["sha256"], expected_pub_sha)
+        self.assertEqual(pack_entry["digest"], f"sha256:{expected_pub_sha}")
+        self.assertEqual(
+            hashlib.sha256((sdir / "papers" / rel_slug / "pack" / "SKILL.md").read_bytes()).hexdigest(),
+            expected_pub_sha,
+        )
+
+        # Even in local preview mode (`include_unreleased=True`), `.well-known/agent-skills/index.json` excludes unreleased packs.
+        sdir_prev, _ = site.build(
+            self.reg,
+            out=self.tmp / "site-agent-skills-preview",
+            base_url="https://runpapers.com",
+            include_unreleased=True,
+        )
+        wk_prev = json.loads((sdir_prev / ".well-known" / "agent-skills" / "index.json").read_text(encoding="utf-8"))
+        prev_names = {s["name"] for s in wk_prev["skills"]}
+        self.assertNotIn(f"runpapers-{unrel_slug}", prev_names)
+        self.assertNotIn(f"runpapers-{plan_slug}", prev_names)
+
+        # Optional `.well-known/agent-skills` is NOT advertised anywhere on /guide/, /about/, llms.txt, AGENT.md, or README.md;
+        # primary paths remain llms.txt, index.json, AGENT.md, and skills/.
+        for primary_doc in (
+            sdir / "llms.txt",
+            sdir / "AGENT.md",
+            sdir / "guide" / "index.html",
+            sdir / "guide" / "index.md",
+            sdir / "about" / "index.html",
+            sdir / "about" / "index.md",
+            ROOT / "README.md",
+        ):
+            doc_txt = primary_doc.read_text(encoding="utf-8")
+            self.assertNotIn("agent-skills", doc_txt, primary_doc)
+            self.assertNotIn(".well-known", doc_txt, primary_doc)
+
 
 if __name__ == "__main__":
     unittest.main()

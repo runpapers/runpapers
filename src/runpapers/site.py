@@ -22,7 +22,22 @@ from .requests_log import summary as requests_summary
 from .verify import PUBLIC_TARGETS, _measured_mem_gb, _measured_minutes, fits_ci, now, record, resources, status
 from .workspace import shipped
 
-_REPO_BRAND_DIR = Path(__file__).resolve().parents[2] / "brand"
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+_REPO_BRAND_DIR = _REPO_ROOT / "brand"
+_REPO_SKILL_MD = _REPO_ROOT / "skills" / "runpapers" / "SKILL.md"
+_PKG_SKILL_MD = Path(__file__).resolve().parent / "_skills" / "runpapers" / "SKILL.md"
+
+
+def _default_skill_md_path(reg_root=None):
+    if reg_root is not None:
+        reg_skill = Path(reg_root) / "skills" / "runpapers" / "SKILL.md"
+        if reg_skill.is_file():
+            return reg_skill
+    if (_REPO_ROOT / "pyproject.toml").is_file() and _REPO_SKILL_MD.is_file():
+        return _REPO_SKILL_MD
+    if _PKG_SKILL_MD.is_file():
+        return _PKG_SKILL_MD
+    return None
 
 ONE_SENTENCE = (
     "RunPapers turns published papers into packs your own AI agent can run: "
@@ -2625,7 +2640,7 @@ def build(
     base = (base_url or cfg.get("base_url") or DEFAULT_BASE).rstrip("/")
     install = install_cmd or cfg.get("install_cmd") or "uvx runpapers"
     repo = reg.config.get("publish", {}).get("github_repo", "runpapers/runpapers")
-    from .catalog import _planned_entry, _published_at
+    from .catalog import _planned_entry, _published_at, parse_skill_frontmatter
     from .release import latest_published, materialize_published
     voc = vocab.load(root=reg.root)
     if intake_path is not None:
@@ -3070,6 +3085,49 @@ def build(
         f"3. Respect every guardrail in the pack's `SKILL.md` (replicate unit, confounders, unsupported questions) and inform the user of the source's `data_terms` before commercial use or publication.\n"
         f"4. Request or vote for a missing paper: `{install} request <DOI|PMID>` prints the GitHub link that files the request or adds the user's vote.\n"
     )
+
+    # Top-level skill copy + optional unadvertised /.well-known/agent-skills/index.json (available packs only)
+    agent_skills = []
+    top_skill_src = _default_skill_md_path(reg.root)
+    if top_skill_src is not None:
+        top_skill_dst = out / "skills" / "runpapers" / "SKILL.md"
+        top_skill_dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(top_skill_src, top_skill_dst)
+        top_fm = parse_skill_frontmatter(top_skill_dst.read_text(encoding="utf-8"))
+        top_sha = sha256_file(top_skill_dst)
+        agent_skills.append({
+            "name": top_fm.get("name") or "runpapers",
+            "type": "skill-md",
+            "description": top_fm.get("description") or ONE_SENTENCE,
+            "url": f"{base}/skills/runpapers/SKILL.md",
+            "sha256": top_sha,
+            "digest": f"sha256:{top_sha}",
+        })
+    for c in cards:
+        if not (c.get("release") or c.get("releases")):
+            continue
+        pack_skill_dst = out / ids.page_path(c["doi"]) / "pack" / "SKILL.md"
+        if not pack_skill_dst.is_file():
+            continue
+        pack_fm = parse_skill_frontmatter(pack_skill_dst.read_text(encoding="utf-8"))
+        pack_sha = sha256_file(pack_skill_dst)
+        pub_ver = str((c.get("release") or {}).get("version") or c["version"])
+        agent_skills.append({
+            "name": f"runpapers-{c['slug']}",
+            "type": "skill-md",
+            "description": pack_fm.get("description") or c.get("summary") or c["title"],
+            "doi": c["doi"],
+            "version": pub_ver,
+            "url": f"{base}/{ids.page_path(c['doi'])}/pack/SKILL.md",
+            "sha256": pack_sha,
+            "digest": f"sha256:{pack_sha}",
+        })
+    wk_index = out / ".well-known" / "agent-skills" / "index.json"
+    wk_index.parent.mkdir(parents=True, exist_ok=True)
+    wk_index.write_text(json.dumps({
+        "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+        "skills": agent_skills,
+    }, indent=1))
     return out, len(cards)
 
 

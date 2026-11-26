@@ -216,6 +216,49 @@ def c_mcp(a):
         mcp_server.serve_stdio(cat)
 
 
+SKILL_AGENT_PATHS = {
+    "claude": Path(".claude/skills/runpapers/SKILL.md"),
+    "codex": Path(".agents/skills/runpapers/SKILL.md"),
+    "gemini": Path(".gemini/skills/runpapers/SKILL.md"),
+}
+
+
+def bundled_skill_path():
+    repo_root = Path(__file__).resolve().parents[2]
+    repo_skill = repo_root / "skills" / "runpapers" / "SKILL.md"
+    if (repo_root / "pyproject.toml").is_file() and repo_skill.is_file():
+        return repo_skill
+    pkg_skill = Path(__file__).resolve().parent / "_skills" / "runpapers" / "SKILL.md"
+    if pkg_skill.is_file():
+        return pkg_skill
+    raise SystemExit("bundled RunPapers SKILL.md not found")
+
+
+def install_skill(agents=None, dest=None):
+    raw_agents = list(agents) if agents else ["all"]
+    if "all" in raw_agents:
+        selected = list(SKILL_AGENT_PATHS)
+    else:
+        selected = [k for k in SKILL_AGENT_PATHS if k in raw_agents]
+    root = Path(dest).expanduser() if dest is not None else Path.home()
+    content = bundled_skill_path().read_text(encoding="utf-8")
+    written = []
+    for agent in selected:
+        target = root / SKILL_AGENT_PATHS[agent]
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(content, encoding="utf-8")
+        written.append(str(target))
+    return {"skill": "runpapers", "dest": str(root), "agents": selected, "files": written}
+
+
+def c_skill(a):
+    if a.skill_cmd != "install":
+        raise SystemExit(f"unknown skill action: {a.skill_cmd}")
+    res = install_skill(agents=a.agent, dest=a.dest)
+    txt = "\n".join(f"installed {ag}: {fp}" for ag, fp in zip(res["agents"], res["files"]))
+    out(res, a.json, txt)
+
+
 def c_meeting(a):
     import shutil
     from . import meeting
@@ -554,6 +597,12 @@ def main(argv=None):
     s.add_argument("--source", help="registry folder or site URL")
     s.add_argument("--transport", default="stdio", choices=["stdio", "streamable-http"])
     s.add_argument("--host", default="127.0.0.1"); s.add_argument("--port", type=int, default=8766)
+    s_sk = cmd("skill", c_skill, "Install the RunPapers Agent Skill (`SKILL.md`) for Claude Code, Codex/Antigravity, and Gemini CLI.")
+    sk_sub = s_sk.add_subparsers(dest="skill_cmd", required=True)
+    sp = sk_sub.add_parser("install", help="Write `skills/runpapers/SKILL.md` into `.claude/skills/`, `.agents/skills/`, and/or `.gemini/skills/`.")
+    sp.add_argument("--agent", action="append", choices=["claude", "codex", "gemini", "all"], help="target agent directory (default: all)")
+    sp.add_argument("--dest", help="destination root directory (default: ~)")
+    sp.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
     s = cmd("meeting", c_meeting, "Assemble a multi-paper workspace for a topic using pack [profile] metadata.")
     s.add_argument("topic", help="scientific topic or cross-paper question")
     s.add_argument("--papers", action="append", help="explicit DOI/PMID (comma-separated or repeatable)")

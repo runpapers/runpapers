@@ -18,9 +18,14 @@ GROUP_TITLES = {
 }
 SLUG_RX = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 ALLOWED_TERM_KEYS = frozenset({"slug", "label", "scientific_name", "synonyms"})
-_REPO_VOCAB_DIR = Path(__file__).resolve().parents[2] / "vocab"
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+_REPO_VOCAB_DIR = _REPO_ROOT / "vocab"
 _PKG_VOCAB_DIR = Path(__file__).resolve().parent / "_vocab"
-DEFAULT_VOCAB_DIR = _REPO_VOCAB_DIR if _REPO_VOCAB_DIR.is_dir() else _PKG_VOCAB_DIR
+DEFAULT_VOCAB_DIR = (
+    _REPO_VOCAB_DIR
+    if (_REPO_ROOT / "pyproject.toml").is_file() and _REPO_VOCAB_DIR.is_dir()
+    else _PKG_VOCAB_DIR
+)
 
 
 def empty_tags():
