@@ -13,8 +13,10 @@ import json
 import math
 import os
 import shutil
+import stat
 import subprocess
 import sys
+import tempfile
 import time
 from collections import deque
 from pathlib import Path
@@ -30,7 +32,31 @@ STANDARD_RP_ENV = frozenset({
     "RP_THREADS",
     "RP_CACHE_DIR",
 })
-_PLATFORM_SECRET_RP_ENV = frozenset({"RP_INTAKE_SECRET"})
+_PLATFORM_SECRET_RP_ENV = frozenset({"RP_INTAKE_SECRET", "RP_APPTAINER_IMAGE"})
+_SENSITIVE_ENV_PREFIXES = (
+    "AWS_",
+    "CLOUDFLARE_",
+    "CF_",
+    "GITHUB_",
+    "GH_",
+    "HF_",
+    "HUGGING_FACE_",
+    "ZENODO_",
+    "ANTHROPIC_",
+    "OPENAI_",
+    "GEMINI_",
+    "GOOGLE_",
+    "RUNPAPERS_",
+    "LAB_",
+    "SSH_",
+    "GIT_",
+)
+_SENSITIVE_ENV_EXACT = frozenset({
+    "SSH_AUTH_SOCK",
+    "SSH_AGENT_PID",
+    "RP_INTAKE_SECRET",
+    "NETRC",
+})
 _PEAK = (
     "import resource,subprocess,sys;rc=subprocess.call(sys.argv[2:]);"
     "open(sys.argv[1],'w').write(str(resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss));sys.exit(rc)"
@@ -364,7 +390,271 @@ def _evaluate_checks(pack, rid, metrics):
     return checks
 
 
-def run(pack, rid, data_dir, out_root, ci=False, pack_dir=None, quiet=False, env=None):
+def _validate_bind_path(path_obj, label):
+    s = str(path_obj)
+    if any(ch in s for ch in (":", ",", "\n", "\r", "\x00")):
+        raise SystemExit(f"invalid character in sandbox {label} path: {s!r}")
+    return s
+
+
+def verify_code_audit(pack, *, code_audit_ok=False, audit_passed=False, audit_marker=None):
+    """Require an explicit passing code-audit flag or verified JSON audit marker before running an external
+    recipe inside the cluster sandbox."""
+    if audit_marker is not None:
+        mpath = Path(audit_marker).expanduser().resolve()
+        if not mpath.is_file():
+            raise SystemExit(f"code-audit marker file not found: {mpath}")
+        marker = read_json(mpath)
+        if not isinstance(marker, dict) or marker.get("verdict") != "pass":
+            raise SystemExit(f"code-audit marker {mpath} does not record verdict='pass'")
+        if marker.get("doi") is not None and marker.get("doi") != pack.doi:
+            raise SystemExit(f"code-audit marker {mpath} is for DOI {marker.get('doi')!r}, not {pack.doi!r}")
+        mph = marker.get("pack_hash")
+        cur_ph = pack.content_hash()
+        if not isinstance(mph, str) or not mph.strip() or mph != cur_ph:
+            raise SystemExit(
+                f"code-audit marker {mpath} must match current pack_hash {cur_ph[:12]} "
+                f"(got {str(mph)[:12] if mph else 'missing'})"
+            )
+        return True
+    if code_audit_ok is True or audit_passed is True:
+        return True
+    raise SystemExit(
+        f"refusing to run external recipe for {pack.doi} in sandbox without a passing code audit "
+        "(pass code_audit_ok=True / --code-audit-ok or a verified --audit-marker JSON)"
+    )
+
+
+_SAFE_APPTAINER_HOST_ENV = frozenset({
+    "APPTAINER_CACHEDIR",
+    "APPTAINER_TMPDIR",
+    "SINGULARITY_CACHEDIR",
+    "SINGULARITY_TMPDIR",
+})
+
+
+def sandbox_host_env(env=None):
+    """Strip credentials, SSH agent sockets, cloud tokens, APPTAINERENV_*/APPTAINER_BIND* overrides,
+    and internal env vars from the sandbox host environment."""
+    src = os.environ if env is None else env
+    clean = {}
+    for k, v in src.items():
+        if not isinstance(k, str) or v is None:
+            continue
+        uk = k.upper()
+        if uk in _SENSITIVE_ENV_EXACT or uk.startswith(_SENSITIVE_ENV_PREFIXES):
+            continue
+        if uk in ("PATH", "LANG", "LC_ALL", "LC_CTYPE", "TZ") or uk in _SAFE_APPTAINER_HOST_ENV:
+            clean[k] = str(v)
+    clean.setdefault("PATH", os.defpath)
+    return clean
+
+
+def _check_disjoint_sandbox_out(abs_out, base, abs_data):
+    if _is_within(abs_out, base) or _is_within(base, abs_out):
+        raise SystemExit(f"sandbox out_dir ({abs_out}) must not overlap pack directory ({base})")
+    if _is_within(abs_out, abs_data) or _is_within(abs_data, abs_out):
+        raise SystemExit(f"sandbox out_dir ({abs_out}) must not overlap data directory ({abs_data})")
+
+
+def apptainer_command(
+    pack,
+    rid,
+    *,
+    data_dir,
+    out_dir,
+    scratch_dir,
+    apptainer_image=None,
+    pack_dir=None,
+    apptainer_bin="apptainer",
+    python_bin="python3",
+    disable_network=True,
+    code_audit_ok=False,
+    audit_passed=False,
+    audit_marker=None,
+    env=None,
+):
+    """Construct the isolated credential-free `apptainer exec` argv for an audited outside recipe."""
+    verify_code_audit(
+        pack,
+        code_audit_ok=code_audit_ok,
+        audit_passed=audit_passed,
+        audit_marker=audit_marker,
+    )
+    e = os.environ if env is None else env
+    raw_img = apptainer_image or e.get("RP_APPTAINER_IMAGE")
+    if not raw_img or not str(raw_img).strip():
+        raise SystemExit("Apptainer sandbox requires apptainer_image or $RP_APPTAINER_IMAGE (.sif container path)")
+
+    r = pack.recipe(rid)
+    base = Path(pack_dir or pack.dir).expanduser().resolve()
+    abs_data = Path(data_dir).expanduser().resolve()
+    abs_out = Path(out_dir).expanduser().resolve()
+    _check_disjoint_sandbox_out(abs_out, base, abs_data)
+    img_path = Path(str(raw_img)).expanduser().resolve()
+    if not img_path.is_file():
+        raise SystemExit(f"Apptainer container image not found: {img_path}")
+
+    script_abs = (base / r["script"]).resolve()
+    if not _is_within(script_abs, base) or not script_abs.is_file():
+        raise SystemExit(f"recipe script {r['script']!r} must exist inside pack directory {base}")
+    script_rel = script_abs.relative_to(base).as_posix()
+
+    abs_scratch = Path(scratch_dir).expanduser().resolve()
+    work_dir = abs_scratch / "work"
+    tmp_dir = abs_scratch / "tmp"
+    empty_home = tmp_dir / "empty-home"
+    work_dir.mkdir(parents=True, exist_ok=True)
+    empty_home.mkdir(parents=True, exist_ok=True)
+    os.chmod(work_dir, 0o555)
+
+    s_data = _validate_bind_path(abs_data, "data_dir")
+    s_pack = _validate_bind_path(base, "pack_dir")
+    s_work = _validate_bind_path(work_dir, "work_dir")
+    s_out = _validate_bind_path(abs_out, "out_dir")
+    s_tmp = _validate_bind_path(tmp_dir, "tmp_dir")
+    s_img = _validate_bind_path(img_path, "apptainer_image")
+    needs_gpu = bool(pack.recipe_needs(r).get("gpu", False))
+
+    container_env = ",".join([
+        "RP_DATA_DIR=/data",
+        "RP_OUT_DIR=/out",
+        "RP_PACK_DIR=/pack",
+        "RP_SEED=0",
+        "HOME=/tmp/empty-home",
+        "TMPDIR=/tmp",
+        "PYTHONNOUSERSITE=1",
+        "PYTHONHASHSEED=0",
+        "MPLBACKEND=Agg",
+        "MPLCONFIGDIR=/tmp/mpl",
+    ])
+    argv = [
+        apptainer_bin,
+        "exec",
+        "--containall",
+        "--cleanenv",
+        "--no-home",
+    ]
+    if needs_gpu:
+        argv.append("--nv")
+    if disable_network:
+        argv.extend(["--net", "--network", "none"])
+    argv.extend([
+        "--pwd",
+        "/work",
+        "--bind",
+        f"{s_data}:/data:ro",
+        "--bind",
+        f"{s_pack}:/pack:ro",
+        "--bind",
+        f"{s_work}:/work:ro",
+        "--bind",
+        f"{s_out}:/out:rw",
+        "--bind",
+        f"{s_tmp}:/tmp:rw",
+        "--env",
+        container_env,
+        s_img,
+        python_bin,
+        f"/pack/{script_rel}",
+    ])
+    return argv
+
+
+def _chmod_tree_readonly(root_dir):
+    for cur_root, dirs, files in os.walk(root_dir, topdown=False):
+        cur_p = Path(cur_root)
+        for fname in files:
+            fp = cur_p / fname
+            if not fp.is_symlink():
+                os.chmod(fp, stat.S_IRUSR | stat.S_IRGRP | stat.S_IROTH)
+        for dname in dirs:
+            dp = cur_p / dname
+            if not dp.is_symlink():
+                os.chmod(dp, stat.S_IRUSR | stat.S_IXUSR | stat.S_IRGRP | stat.S_IXGRP | stat.S_IROTH | stat.S_IXOTH)
+    os.chmod(root_dir, stat.S_IRUSR | stat.S_IXUSR | stat.S_IRGRP | stat.S_IXGRP | stat.S_IROTH | stat.S_IXOTH)
+
+
+def _chmod_tree_writable(root_dir):
+    if not Path(root_dir).exists():
+        return
+    os.chmod(root_dir, stat.S_IRWXU)
+    for cur_root, dirs, files in os.walk(root_dir):
+        cur_p = Path(cur_root)
+        for dname in dirs:
+            dp = cur_p / dname
+            if not dp.is_symlink():
+                os.chmod(dp, stat.S_IRWXU)
+        for fname in files:
+            fp = cur_p / fname
+            if not fp.is_symlink():
+                os.chmod(fp, stat.S_IRUSR | stat.S_IWUSR)
+
+
+def _prepare_local_isolated_sandbox(pack, base, abs_data_dir, abs_out_dir, sb_root):
+    """Build an isolated empty-`$HOME`, credential-free, read-only `/pack` + `/data` + `/work` local sandbox for
+    CI/unit testing when `apptainer` is unavailable and `allow_local_fallback=True` (or `sandbox='local-isolated'`)."""
+    _check_disjoint_sandbox_out(abs_out_dir, base, abs_data_dir)
+    ro_pack = sb_root / "pack"
+    ro_data = sb_root / "data"
+    ro_work = sb_root / "work"
+    rw_tmp = sb_root / "tmp"
+    empty_home = rw_tmp / "empty-home"
+    ro_pack.mkdir(parents=True)
+    ro_data.mkdir(parents=True)
+    ro_work.mkdir(parents=True)
+    empty_home.mkdir(parents=True)
+    (rw_tmp / "mpl").mkdir(parents=True)
+
+    for rel in pack.files():
+        src_f = base / rel
+        dst_f = ro_pack / rel
+        dst_f.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src_f, dst_f)
+
+    if abs_data_dir.is_dir():
+        shutil.copytree(abs_data_dir, ro_data, dirs_exist_ok=True, symlinks=False)
+
+    _chmod_tree_readonly(ro_pack)
+    _chmod_tree_readonly(ro_data)
+    _chmod_tree_readonly(ro_work)
+
+    clean_env = {
+        "PATH": sandbox_host_env().get("PATH", os.defpath),
+        "HOME": str(empty_home),
+        "USER": "sandbox",
+        "LOGNAME": "sandbox",
+        "TMPDIR": str(rw_tmp),
+        "PYTHONNOUSERSITE": "1",
+        "PYTHONHASHSEED": "0",
+        "MPLBACKEND": "Agg",
+        "MPLCONFIGDIR": str(rw_tmp / "mpl"),
+        "RP_DATA_DIR": str(ro_data),
+        "RP_OUT_DIR": str(abs_out_dir),
+        "RP_PACK_DIR": str(ro_pack),
+        "RP_SEED": "0",
+    }
+    return ro_pack, ro_work, clean_env
+
+
+def run(
+    pack,
+    rid,
+    data_dir,
+    out_root,
+    ci=False,
+    pack_dir=None,
+    quiet=False,
+    env=None,
+    *,
+    sandbox=None,
+    apptainer_image=None,
+    code_audit_ok=False,
+    audit_passed=False,
+    audit_marker=None,
+    allow_local_fallback=False,
+    disable_network=True,
+):
     """Run recipe `rid`; returns the result dict (also written to <out>/result.json with code/env provenance)."""
     r = pack.recipe(rid)
     base = Path(pack_dir or pack.dir).expanduser().resolve()
@@ -383,35 +673,83 @@ def run(pack, rid, data_dir, out_root, ci=False, pack_dir=None, quiet=False, env
     script_rel = Path(r["script"]).as_posix()
     script_sha = ch.get(script_rel)
 
-    child_env = {
-        **raw_env,
-        "RP_DATA_DIR": str(abs_data_dir),
-        "RP_OUT_DIR": str(out),
-        "RP_PACK_DIR": str(base),
-        "RP_SEED": "0",
-        "PYTHONHASHSEED": "0",
-        "MPLBACKEND": "Agg",
-    }
-    cmd = command_for(script)
     rn = pack.recipe_needs(r)
-    mem = min(float(rn["memory_gb"]), CI_LIMITS["memory_gb"]) if ci else None
-    if ci:
-        cmd = capped(cmd, int(math.ceil(mem)), CI_LIMITS["cpus"])
     timeout = 60 * float(rn["minutes"] or 30)
-    t0 = time.time()
     rss_file = out / ".peak_rss"
-    cmd = [sys.executable, "-c", _PEAK, str(rss_file), *cmd]   # measures this recipe's own peak memory
     log = out / "run.log"
-    status, rc = "ok", None
-    with open(log, "w") as lf:
-        try:
-            p = subprocess.run(cmd, cwd=out, env=child_env, stdout=lf, stderr=subprocess.STDOUT, timeout=timeout)
-            rc = p.returncode
-            if rc != 0:
-                status = "error"
-        except subprocess.TimeoutExpired:
-            status = "timeout"
-    secs = round(time.time() - t0, 1)
+    sb_root = None
+    exec_cwd = out
+    used_sandbox = sandbox
+
+    try:
+        if sandbox in ("apptainer", "local-isolated"):
+            verify_code_audit(
+                pack,
+                code_audit_ok=code_audit_ok,
+                audit_passed=audit_passed,
+                audit_marker=audit_marker,
+            )
+            sb_root = Path(tempfile.mkdtemp(prefix="rp-sandbox-")).resolve()
+            apptainer_bin = shutil.which("apptainer") if sandbox == "apptainer" else None
+            if sandbox == "apptainer" and apptainer_bin:
+                inner_cmd = apptainer_command(
+                    pack,
+                    rid,
+                    data_dir=abs_data_dir,
+                    out_dir=out,
+                    scratch_dir=sb_root,
+                    apptainer_image=apptainer_image or (env or os.environ).get("RP_APPTAINER_IMAGE"),
+                    pack_dir=base,
+                    apptainer_bin=apptainer_bin,
+                    disable_network=disable_network,
+                    code_audit_ok=True,
+                    env=env,
+                )
+                child_env = sandbox_host_env(raw_env)
+                exec_cwd = sb_root
+                used_sandbox = "apptainer"
+            elif sandbox == "local-isolated" or (sandbox == "apptainer" and allow_local_fallback):
+                ro_pack, ro_work, child_env = _prepare_local_isolated_sandbox(pack, base, abs_data_dir, out, sb_root)
+                inner_cmd = command_for(ro_pack / r["script"])
+                exec_cwd = ro_work
+                used_sandbox = "local-isolated"
+            else:
+                raise SystemExit(
+                    "apptainer binary not found on PATH; refusing to run external sandboxed recipe unsandboxed"
+                )
+        elif sandbox is not None:
+            raise SystemExit(f"unknown sandbox mode {sandbox!r} (expected 'apptainer' or 'local-isolated')")
+        else:
+            child_env = {
+                **raw_env,
+                "RP_DATA_DIR": str(abs_data_dir),
+                "RP_OUT_DIR": str(out),
+                "RP_PACK_DIR": str(base),
+                "RP_SEED": "0",
+                "PYTHONHASHSEED": "0",
+                "MPLBACKEND": "Agg",
+            }
+            inner_cmd = command_for(script)
+            if ci:
+                mem = min(float(rn["memory_gb"]), CI_LIMITS["memory_gb"])
+                inner_cmd = capped(inner_cmd, int(math.ceil(mem)), CI_LIMITS["cpus"])
+
+        t0 = time.time()
+        cmd = [sys.executable, "-c", _PEAK, str(rss_file), *inner_cmd]   # measures this recipe's own peak memory
+        status, rc = "ok", None
+        with open(log, "w") as lf:
+            try:
+                p = subprocess.run(cmd, cwd=exec_cwd, env=child_env, stdout=lf, stderr=subprocess.STDOUT, timeout=timeout)
+                rc = p.returncode
+                if rc != 0:
+                    status = "error"
+            except subprocess.TimeoutExpired:
+                status = "timeout"
+        secs = round(time.time() - t0, 1)
+    finally:
+        if sb_root is not None:
+            _chmod_tree_writable(sb_root)
+            shutil.rmtree(sb_root, ignore_errors=True)
     try:
         peak_mb = round(int(rss_file.read_text()) / 1024)
         rss_file.unlink()
@@ -439,6 +777,7 @@ def run(pack, rid, data_dir, out_root, ci=False, pack_dir=None, quiet=False, env
         "seconds": secs,
         "peak_rss_mb": peak_mb,
         "ci": ci,
+        **({"sandbox": used_sandbox} if used_sandbox else {}),
         "checks": checks,
         "pass": (
             status == "ok"
@@ -481,7 +820,9 @@ def write_provenance(pack_or_ident, rid, out_dir, env=None, status=None, returnc
     r = pack.recipe(rid)
     out = Path(out_dir).expanduser().resolve()
     out.mkdir(parents=True, exist_ok=True)
-    raw_existing = read_json(out / "result.json") or {}
+    raw_existing = read_json(out / "result.json")
+    if not isinstance(raw_existing, dict):
+        raw_existing = {}
     existing = {
         k: v
         for k, v in raw_existing.items()
@@ -534,9 +875,26 @@ def write_provenance(pack_or_ident, rid, out_dir, env=None, status=None, returnc
     return res
 
 
-def exec_standalone(pack_or_ident, rid, out_dir, data_dir=None, env=None, python_exe=None, quiet=False):
-    """Run recipe `rid` directly with `python_exe` (default `sys.executable`, no `uv` required) for standalone HPC
-    `sbatch` jobs, capturing runtime, peak RSS, `code_hashes`, `recipe_hash`, and `rp_env_overrides` in `result.json`."""
+def exec_standalone(
+    pack_or_ident,
+    rid,
+    out_dir,
+    data_dir=None,
+    env=None,
+    python_exe=None,
+    quiet=False,
+    *,
+    sandbox=None,
+    apptainer_image=None,
+    code_audit_ok=False,
+    audit_passed=False,
+    audit_marker=None,
+    allow_local_fallback=False,
+    disable_network=True,
+):
+    """Run recipe `rid` directly with `python_exe` (default `sys.executable`, no `uv` required) or inside Apptainer
+    (`sandbox='apptainer'`) for standalone HPC `sbatch` jobs, capturing runtime, peak RSS, `code_hashes`, `recipe_hash`,
+    and `rp_env_overrides` in `result.json`."""
     pack = _load_pack_arg(pack_or_ident)
     r = pack.recipe(rid)
     base = pack.dir.expanduser().resolve()
@@ -547,40 +905,93 @@ def exec_standalone(pack_or_ident, rid, out_dir, data_dir=None, env=None, python
         (out / stale_name).unlink(missing_ok=True)
 
     raw_env = dict(os.environ if env is None else env)
+    raw_img = apptainer_image or raw_env.get("RP_APPTAINER_IMAGE")
     for sec_key in _PLATFORM_SECRET_RP_ENV:
         raw_env.pop(sec_key, None)
     raw_dd = data_dir or raw_env.get("RP_DATA_DIR") or (base / "data")
-    dd = str(Path(raw_dd).expanduser().resolve())
+    abs_dd = Path(raw_dd).expanduser().resolve()
+    dd = str(abs_dd)
     overrides = rp_env_overrides(raw_env)
     ch = code_hashes(pack, r, pack_dir=base)
     rh = recipe_hash(pack, r, pack_dir=base)
     script_sha = ch.get(Path(r["script"]).as_posix())
 
-    child_env = {
-        **raw_env,
-        "RP_DATA_DIR": dd,
-        "RP_OUT_DIR": str(out),
-        "RP_PACK_DIR": str(base),
-        "RP_SEED": raw_env.get("RP_SEED", "0") or "0",
-        "PYTHONHASHSEED": "0",
-        "MPLBACKEND": "Agg",
-    }
     if python_exe:
         py_cand = Path(python_exe).expanduser()
         py = str(py_cand.resolve()) if (os.sep in str(python_exe) or py_cand.exists()) else (shutil.which(python_exe) or python_exe)
     else:
         py = sys.executable
+
     rss_file = out / ".peak_rss"
-    cmd = [sys.executable, "-c", _PEAK, str(rss_file), py, str(script)]
     log = out / "run.log"
-    t0 = time.time()
-    status, rc = "ok", None
-    with open(log, "w") as lf:
-        p = subprocess.run(cmd, cwd=out, env=child_env, stdout=lf, stderr=subprocess.STDOUT)
-        rc = p.returncode
-        if rc != 0:
-            status = "error"
-    secs = round(time.time() - t0, 1)
+    sb_root = None
+    exec_cwd = out
+    used_sandbox = sandbox
+    try:
+        if sandbox in ("apptainer", "local-isolated"):
+            verify_code_audit(
+                pack,
+                code_audit_ok=code_audit_ok,
+                audit_passed=audit_passed,
+                audit_marker=audit_marker,
+            )
+            sb_root = Path(tempfile.mkdtemp(prefix="rp-sandbox-")).resolve()
+            apptainer_bin = shutil.which("apptainer") if sandbox == "apptainer" else None
+            if sandbox == "apptainer" and apptainer_bin:
+                inner_cmd = apptainer_command(
+                    pack,
+                    rid,
+                    data_dir=abs_dd,
+                    out_dir=out,
+                    scratch_dir=sb_root,
+                    apptainer_image=raw_img,
+                    pack_dir=base,
+                    apptainer_bin=apptainer_bin,
+                    python_bin=python_exe or "python3",
+                    disable_network=disable_network,
+                    code_audit_ok=True,
+                    env=raw_env,
+                )
+                child_env = sandbox_host_env(raw_env)
+                exec_cwd = sb_root
+                used_sandbox = "apptainer"
+            elif sandbox == "local-isolated" or (sandbox == "apptainer" and allow_local_fallback):
+                ro_pack, ro_work, child_env = _prepare_local_isolated_sandbox(pack, base, abs_dd, out, sb_root)
+                inner_cmd = [py, str((ro_pack / r["script"]).resolve())]
+                exec_cwd = ro_work
+                used_sandbox = "local-isolated"
+            else:
+                raise SystemExit(
+                    "apptainer binary not found on PATH; refusing to run external sandboxed recipe unsandboxed"
+                )
+        elif sandbox is not None:
+            raise SystemExit(f"unknown sandbox mode {sandbox!r} (expected 'apptainer' or 'local-isolated')")
+        else:
+            child_env = {
+                **raw_env,
+                "RP_DATA_DIR": dd,
+                "RP_OUT_DIR": str(out),
+                "RP_PACK_DIR": str(base),
+                "RP_SEED": raw_env.get("RP_SEED", "0") or "0",
+                "PYTHONHASHSEED": "0",
+                "MPLBACKEND": "Agg",
+            }
+            inner_cmd = [py, str(script)]
+
+        cmd = [sys.executable, "-c", _PEAK, str(rss_file), *inner_cmd]
+        t0 = time.time()
+        status, rc = "ok", None
+        with open(log, "w") as lf:
+            p = subprocess.run(cmd, cwd=exec_cwd, env=child_env, stdout=lf, stderr=subprocess.STDOUT)
+            rc = p.returncode
+            if rc != 0:
+                status = "error"
+        secs = round(time.time() - t0, 1)
+    finally:
+        if sb_root is not None:
+            _chmod_tree_writable(sb_root)
+            shutil.rmtree(sb_root, ignore_errors=True)
+
     try:
         peak_mb = round(int(rss_file.read_text()) / 1024)
         rss_file.unlink()
@@ -601,6 +1012,8 @@ def exec_standalone(pack_or_ident, rid, out_dir, data_dir=None, env=None, python
     res["recipe_hash"] = rh
     res["rp_env"] = list(overrides)
     res["rp_env_overrides"] = list(overrides)
+    if used_sandbox:
+        res["sandbox"] = used_sandbox
     if overrides:
         res["env_overrides"] = list(overrides)
     else:
@@ -632,6 +1045,11 @@ def main(argv=None, env=None, out=None, err=None):
     s_exec.add_argument("out_dir", help="Recipe output directory.")
     s_exec.add_argument("--data-dir", help="Input data directory (defaults to $RP_DATA_DIR or <pack>/data).")
     s_exec.add_argument("--python", dest="python_exe", help="Python interpreter for the recipe script.")
+    s_exec.add_argument("--sandbox", choices=("apptainer", "local-isolated"), help="Isolated credential-free sandbox mode.")
+    s_exec.add_argument("--apptainer-image", help="Path to .sif container image (or set $RP_APPTAINER_IMAGE).")
+    s_exec.add_argument("--code-audit-ok", action="store_true", help="Confirm reviewer code audit passed before sandbox execution.")
+    s_exec.add_argument("--audit-marker", help="Path to verified code-audit JSON marker.")
+    s_exec.add_argument("--allow-local-fallback", action="store_true", help="Allow local isolated sandbox in tests when apptainer is absent.")
     s_exec.add_argument("--json", action="store_true")
 
     args = p.parse_args(argv)
@@ -652,6 +1070,11 @@ def main(argv=None, env=None, out=None, err=None):
                 env=env,
                 python_exe=args.python_exe,
                 quiet=args.json,
+                sandbox=args.sandbox,
+                apptainer_image=args.apptainer_image,
+                code_audit_ok=args.code_audit_ok,
+                audit_marker=args.audit_marker,
+                allow_local_fallback=args.allow_local_fallback,
             )
             if args.json:
                 print(json.dumps(res, indent=1), file=out)

@@ -1,19 +1,27 @@
 """L3 naive-user tests: a fresh agent session, in an empty folder, gets only the paper page's copy-prompt plus
 the held-out questions. It must reproduce the first laptop-runnable panel and answer; we grade its answers.json and
-the recipe's own target check. Runs the user's real CLIs headless (claude -p, agy -p, codex exec)."""
+the recipe's own target check. Runs the user's real CLIs headless (claude -p, agy -p, codex exec).
+
+Supports external private held-out questions (`extra_evals` TOML outside the public repository): the naive agent is
+graded on both public `evals/questions.toml` and private `extra_evals`, while committed `verify/usertest.json` records
+only aggregate counts (`score`, `public_evals_passed`, `private_evals_passed`) and redacts private question IDs,
+prompts, expected answers, and raw agent answers."""
+import argparse
 import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import threading
 import time
+import tomllib
 from pathlib import Path
 
 from . import ids, site
 from .data import cache_root
 from .recipes import compare
-from .registry import read_json, write_json
+from .registry import Registry, find_root, read_json, write_json
 from .verify import family, fits_ci, now, vdir
 
 AGENTS = {
@@ -25,6 +33,57 @@ AGENTS = {
                                     "-o", "last_message.txt"] + (["-m", model] if model else []) + [prompt],
 }
 KEEP_RUNS = 40
+
+
+def _is_within(child, parent):
+    return child == parent or parent in child.parents
+
+
+def load_extra_evals(extra_evals, *, pack=None, reg_root=None, existing_ids=()):
+    """Load and validate extra private held-out `[[question]]` entries from a TOML file path or list of dicts."""
+    if extra_evals is None:
+        return []
+    if isinstance(extra_evals, (str, Path)):
+        epath = Path(extra_evals).expanduser().resolve()
+        if not epath.is_file():
+            raise SystemExit(f"extra evals file not found: {epath}")
+        if pack is not None and _is_within(epath, pack.dir.resolve()):
+            raise SystemExit(f"extra private evals file must live outside the pack directory: {epath}")
+        chk_root = Path(reg_root).resolve() if reg_root is not None else (find_root(pack.dir) if pack is not None else None)
+        if chk_root is not None and _is_within(epath, chk_root.resolve()):
+            raise SystemExit(f"extra private evals file must live outside the public RunPapers repository: {epath}")
+        try:
+            doc = tomllib.loads(epath.read_text(encoding="utf-8"))
+        except (OSError, tomllib.TOMLDecodeError) as exc:
+            raise SystemExit(f"invalid extra evals TOML {epath}: {exc}") from exc
+        raw_list = doc.get("question") or doc.get("questions") or []
+    elif isinstance(extra_evals, (list, tuple)):
+        raw_list = list(extra_evals)
+    else:
+        raise SystemExit(f"unsupported extra_evals type: {type(extra_evals).__name__}")
+
+    if not raw_list:
+        raise SystemExit("extra_evals contains no [[question]] entries")
+
+    seen = set(existing_ids or ())
+    out = []
+    for idx, q in enumerate(raw_list):
+        if not isinstance(q, dict):
+            raise SystemExit(f"extra evals question[{idx}] must be a table/dict")
+        qid = str(q.get("id") or "").strip()
+        ask = str(q.get("ask") or "").strip()
+        kind = str(q.get("kind", "number") or "number").strip()
+        if not qid or not ask or "answer" not in q:
+            raise SystemExit(f"extra evals question[{idx}] requires id, ask, and answer")
+        if kind not in ("number", "text"):
+            raise SystemExit(f"extra evals question[{idx}] unsupported kind {kind!r} (expected 'number' or 'text')")
+        if kind == "number" and (isinstance(q["answer"], bool) or not isinstance(q["answer"], (int, float))):
+            raise SystemExit(f"extra evals question[{idx}] ({qid!r}) requires numeric answer")
+        if qid in seen:
+            raise SystemExit(f"duplicate question id {qid!r} in extra_evals")
+        seen.add(qid)
+        out.append(dict(q, id=qid, ask=ask, kind=kind))
+    return out
 
 
 def harness_prompt(card, base, questions):
@@ -63,15 +122,108 @@ def _find_result(root, rid):
 def agent_env(base_env=None):
     """Sanitized environment for naive-user agent sessions, marked internal so runs never inflate public counts."""
     src = os.environ if base_env is None else base_env
-    env = {k: v for k, v in src.items() if not k.startswith(("LAB_", "RUNPAPERS_HOME"))}
+    env = {
+        k: v
+        for k, v in src.items()
+        if not k.startswith(("LAB_", "RUNPAPERS_HOME")) and k != "RP_INTAKE_SECRET"
+    }
     env["RUNPAPERS_INTERNAL"] = "1"
     return env
 
 
-def run(reg, pack, agents, models=None, timeout_min=45, record=True, quiet=False, keep=True):
+def _private_redaction_tokens(priv_questions, raw_answers=None, *, include_numeric=False):
+    tokens = []
+    for q in priv_questions:
+        for val in (q.get("id"), q.get("ask"), *(q.get("contains_any") or [])):
+            s = str(val or "").strip()
+            if s:
+                tokens.append(s)
+        ans_v = q.get("answer")
+        if isinstance(ans_v, str) and ans_v.strip():
+            tokens.append(ans_v.strip())
+        elif include_numeric and ans_v is not None and len(str(ans_v).strip()) >= 3:
+            tokens.append(str(ans_v).strip())
+        if raw_answers and q["id"] in raw_answers and raw_answers[q["id"]] is not None:
+            ra = raw_answers[q["id"]]
+            if isinstance(ra, str) and ra.strip():
+                tokens.append(ra.strip())
+            elif include_numeric and len(str(ra).strip()) >= 3:
+                tokens.append(str(ra).strip())
+    # Scrub longer strings first so substrings do not fragment longer secret prompts
+    return sorted(set(tokens), key=len, reverse=True)
+
+
+def _redact_public_entries(pub_graded, priv_questions, raw_answers):
+    if not priv_questions:
+        return dict(pub_graded)
+    toks = _private_redaction_tokens(priv_questions, raw_answers, include_numeric=False)
+    cleaned = {}
+    for qid, entry in pub_graded.items():
+        item = dict(entry)
+        for field in ("answer", "detail"):
+            val = item.get(field)
+            if isinstance(val, str):
+                for tok in toks:
+                    val = val.replace(tok, "[REDACTED]")
+                item[field] = val
+        cleaned[qid] = item
+    return cleaned
+
+
+def _scrub_private_traces(box_dir, priv_questions, raw_answers):
+    """Scrub private question IDs, prompts, expected answers, and raw agent answers from local box files."""
+    if not box_dir.exists() or not priv_questions:
+        return
+    secrets_to_scrub = _private_redaction_tokens(priv_questions, raw_answers, include_numeric=True)
+
+    for fp in box_dir.rglob("*"):
+        if not fp.is_file() or fp.suffix.lower() in (".png", ".jpg", ".pdf", ".gz", ".zip"):
+            continue
+        if fp.name == "answers.json":
+            try:
+                ans_obj = json.loads(fp.read_text(encoding="utf-8"))
+                if isinstance(ans_obj, dict):
+                    for q in priv_questions:
+                        ans_obj.pop(q["id"], None)
+                    fp.write_text(json.dumps(ans_obj, indent=1) + "\n", encoding="utf-8")
+            except (OSError, json.JSONDecodeError):
+                pass
+        try:
+            txt = fp.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        updated = txt
+        for tok in secrets_to_scrub:
+            updated = updated.replace(tok, "[REDACTED_PRIVATE_EVAL]")
+        if updated != txt:
+            fp.write_text(updated, encoding="utf-8")
+
+
+def run(
+    reg,
+    pack,
+    agents,
+    models=None,
+    timeout_min=45,
+    record=True,
+    quiet=False,
+    keep=True,
+    *,
+    extra_evals=None,
+    extra_evals_path=None,
+):
     """Run each agent once; returns the list of run records (also appended to verify/usertest.json)."""
     models = models or {}
-    questions = pack.evals
+    pub_questions = list(pack.evals)
+    priv_source = extra_evals if extra_evals is not None else extra_evals_path
+    priv_questions = load_extra_evals(
+        priv_source,
+        pack=pack,
+        reg_root=reg.root,
+        existing_ids={q.get("id") for q in pub_questions if isinstance(q, dict) and q.get("id")},
+    )
+    all_questions = pub_questions + priv_questions
+
     if not pack.recipes:
         raise SystemExit("no recipe to test")
     ci_recs = [r for r in pack.recipes if fits_ci(pack, r)]
@@ -84,8 +236,13 @@ def run(reg, pack, agents, models=None, timeout_min=45, record=True, quiet=False
     site.build(reg, out=tmp, base_url=base, install_cmd=install, include_unreleased=True)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     card = pack.card()
-    prompt = harness_prompt(card, base, questions)
+    prompt = harness_prompt(card, base, all_questions)
+    disk_prompt = (
+        harness_prompt(card, base, pub_questions)
+        + (f"\n# [{len(priv_questions)} private held-out question(s) redacted]\n" if priv_questions else "")
+    )
     results = []
+    croot = cache_root().resolve()
     try:
         for agent in agents:
             if agent not in AGENTS:
@@ -93,9 +250,9 @@ def run(reg, pack, agents, models=None, timeout_min=45, record=True, quiet=False
             if not shutil.which(agent):
                 results.append({"agent": agent, "pass": False, "error": f"{agent} not installed", "at": now()})
                 continue
-            box = cache_root() / "usertest" / ids.doi_relpath(pack.doi).replace("/", "_") / f"{agent}-{time.strftime('%Y%m%d-%H%M%S')}"
-            box.mkdir(parents=True)
-            (box / "PROMPT.txt").write_text(prompt)
+            box = (croot / "usertest" / ids.doi_relpath(pack.doi).replace("/", "_") / f"{agent}-{time.strftime('%Y%m%d-%H%M%S')}").resolve()
+            box.mkdir(parents=True, exist_ok=True)
+            (box / "PROMPT.txt").write_text(disk_prompt)
             if not quiet:
                 print(f"[usertest] {agent}: running in {box} (timeout {timeout_min} min)")
             t0 = time.time()
@@ -115,19 +272,52 @@ def run(reg, pack, agents, models=None, timeout_min=45, record=True, quiet=False
                 answers = json.loads(ans_files[-1].read_text()) if ans_files else {}
             except json.JSONDecodeError:
                 answers, err = {}, (err or "answers.json is not valid JSON")
-            graded = grade(questions, answers)
+            if not isinstance(answers, dict):
+                answers = {}
+
+            pub_graded = grade(pub_questions, answers)
+            priv_graded = grade(priv_questions, answers) if priv_questions else {}
             res = _find_result(box, rid)
-            n_ok = sum(1 for g in graded.values() if g["ok"])
-            need = max(1, int(round(0.8 * len(questions))))
-            rec = {"agent": agent, "family": family(agent), "model": models.get(agent) or "default", "at": now(),
-                   "pack_hash": pack.content_hash(), "version": pack.version, "recipe": rid,
-                   "recipe_pass": bool(res and res.get("pass")), "answers": graded, "score": f"{n_ok}/{len(questions)}",
-                   "pass": bool(res and res.get("pass")) and n_ok >= need, "seconds": secs, "error": err,
-                   "run_id": str(box.relative_to(cache_root()))}   # transcript: $RUNPAPERS_CACHE/<run_id>/ (local only)
+
+            pub_ok = sum(1 for g in pub_graded.values() if g["ok"])
+            pub_need = max(1, int(round(0.8 * len(pub_questions))))
+            pub_pass = pub_ok >= pub_need
+
+            priv_ok = sum(1 for g in priv_graded.values() if g["ok"])
+            priv_pass = (priv_ok == len(priv_questions)) if priv_questions else True
+
+            tot_ok = pub_ok + priv_ok
+            tot_n = len(all_questions)
+            rec_answers = _redact_public_entries(pub_graded, priv_questions, answers)
+            if priv_questions:
+                for idx, (_, pg) in enumerate(priv_graded.items(), start=1):
+                    rec_answers[f"private_{idx}"] = {"ok": bool(pg["ok"]), "private": True}
+
+            rec = {
+                "agent": agent,
+                "family": family(agent),
+                "model": models.get(agent) or "default",
+                "at": now(),
+                "pack_hash": pack.content_hash(),
+                "version": pack.version,
+                "recipe": rid,
+                "recipe_pass": bool(res and res.get("pass")),
+                "answers": rec_answers,
+                "score": f"{tot_ok}/{tot_n}",
+                "public_evals_passed": f"{pub_ok}/{len(pub_questions)}",
+                **({"private_evals_passed": f"{priv_ok}/{len(priv_questions)}", "private": True} if priv_questions else {}),
+                "pass": bool(res and res.get("pass")) and pub_pass and priv_pass,
+                "seconds": secs,
+                "error": err,
+                "run_id": str(box.relative_to(croot)),
+            }   # transcript: $RUNPAPERS_CACHE/<run_id>/ (local only)
             results.append(rec)
             if not quiet:
+                priv_msg = f" (private {rec['private_evals_passed']})" if priv_questions else ""
                 print(f"[usertest] {agent}: {'PASS' if rec['pass'] else 'FAIL'} recipe={'ok' if rec['recipe_pass'] else 'no'} "
-                      f"answers {rec['score']} in {secs}s" + (f" ({err})" if err else ""))
+                      f"answers {rec['score']}{priv_msg} in {secs}s" + (f" ({err})" if err else ""))
+            if priv_questions:
+                _scrub_private_traces(box, priv_questions, answers)
             if not keep and rec["pass"]:
                 shutil.rmtree(box, ignore_errors=True)
     finally:
@@ -140,3 +330,47 @@ def run(reg, pack, agents, models=None, timeout_min=45, record=True, quiet=False
         cur["runs"] = cur["runs"][-KEEP_RUNS:]
         write_json(path, cur)
     return results
+
+
+def main(argv=None, out=None, err=None):
+    out = sys.stdout if out is None else out
+    err = sys.stderr if err is None else err
+    p = argparse.ArgumentParser(
+        prog="python -m runpapers.usertest",
+        description="Run clean-room multi-agent user tests (with optional redacted --extra-evals).",
+    )
+    p.add_argument("id", help="Pack DOI, PMID, or slug.")
+    p.add_argument("--agents", default="claude,codex", help="Comma-separated agent CLIs (claude,agy,codex).")
+    p.add_argument("--extra-evals", help="Path to external private held-out questions TOML (never committed).")
+    p.add_argument("--timeout", type=int, default=45, help="Per-agent timeout in minutes.")
+    p.add_argument("--no-record", action="store_true", help="Do not append results to verify/usertest.json.")
+    p.add_argument("--json", action="store_true", help="Emit JSON output.")
+    args = p.parse_args(argv)
+    try:
+        root = find_root()
+        if root is None:
+            raise SystemExit("no RunPapers registry found (set RUNPAPERS_HOME or run inside registry)")
+        reg = Registry(root)
+        pk = reg.pack(args.id)
+        agent_list = [a.strip() for a in args.agents.split(",") if a.strip()]
+        res = run(
+            reg,
+            pk,
+            agent_list,
+            timeout_min=args.timeout,
+            record=not args.no_record,
+            quiet=args.json,
+            extra_evals=args.extra_evals,
+        )
+        if args.json:
+            print(json.dumps(res, indent=1), file=out)
+        return 0 if all(r.get("pass") for r in res) else 1
+    except SystemExit as exc:
+        if isinstance(exc.code, int):
+            return exc.code
+        print(str(exc), file=err)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -200,9 +200,29 @@ def _carry_forward_hpc_entry(pack, r, old_entry, new_pack_hash, keep_out=None):
     return carried
 
 
-def run_l1(pack, ci=True, quiet=False, keep_out=None):
-    """L1 on the registry copy of a pack. Runs recipes that fit CI limits and reuses valid HPC records whose
-    `recipe_hash` matches the current recipe code, helpers, declared data checksums, and targets."""
+def run_l1(
+    pack,
+    ci=True,
+    quiet=False,
+    keep_out=None,
+    *,
+    sandbox=None,
+    apptainer_image=None,
+    code_audit_ok=False,
+    audit_passed=False,
+    audit_marker=None,
+    allow_local_fallback=False,
+):
+    """L1 on the registry copy of a pack. Runs recipes that fit CI limits (or all recipes when `sandbox` is set on HPC)
+    and reuses valid HPC records whose `recipe_hash` matches the current recipe code, helpers, declared data checksums,
+    and targets."""
+    if sandbox in ("apptainer", "local-isolated"):
+        recipes.verify_code_audit(
+            pack,
+            code_audit_ok=code_audit_ok,
+            audit_passed=audit_passed,
+            audit_marker=audit_marker,
+        )
     h = pack.content_hash()
     findings = list(spec.lint(pack))
     prev = record(pack, "l1") or {}
@@ -221,17 +241,30 @@ def run_l1(pack, ci=True, quiet=False, keep_out=None):
         return rec
     temp_out = Path(tempfile.mkdtemp(prefix="rp-l1-")) if keep_out is None else None
     out_root = Path(keep_out) if keep_out is not None else temp_out
-    where = "ci" if ci else "local"
+    where = "hpc" if sandbox in ("apptainer", "local-isolated") else ("ci" if ci else "local")
     try:
         for r in pack.recipes:
             rid = r["id"]
-            if fits_ci(pack, r):
+            if sandbox in ("apptainer", "local-isolated") or fits_ci(pack, r):
                 only = set(r["data"]) if "data" in r else None
                 _, notes = data.fetch(pack, only=only, quiet=quiet)
                 for n in notes:
                     if n not in rec["notes"]:
                         rec["notes"].append(n)
-                res = recipes.run(pack, rid, data.data_dir(pack.doi), out_root, ci=ci, quiet=quiet)
+                res = recipes.run(
+                    pack,
+                    rid,
+                    data.data_dir(pack.doi),
+                    out_root,
+                    ci=ci and not sandbox,
+                    quiet=quiet,
+                    sandbox=sandbox,
+                    apptainer_image=apptainer_image,
+                    code_audit_ok=code_audit_ok,
+                    audit_passed=audit_passed,
+                    audit_marker=audit_marker,
+                    allow_local_fallback=allow_local_fallback,
+                )
                 ovs = recipes.extract_recorded_overrides(res)
                 entry = {
                     **{k: res[k] for k in ("panel", "status", "seconds", "peak_rss_mb", "pass", "checks", "figures")},
@@ -239,6 +272,7 @@ def run_l1(pack, ci=True, quiet=False, keep_out=None):
                     "recipe_hash": res["recipe_hash"],
                     "rp_env_overrides": ovs,
                     "where": where,
+                    **({"sandbox": res["sandbox"]} if res.get("sandbox") else {}),
                     "pack_hash": h,
                     "at": now(),
                 }
@@ -439,6 +473,7 @@ def record_run(pack, source_path, where="hpc", keep_out=None, allow_env_override
                 "peak_rss_mb": peak_mb,
                 "ci": False,
                 "where": where,
+                **({"sandbox": res["sandbox"]} if res.get("sandbox") in ("apptainer", "local-isolated") else {}),
                 "checks": checks,
                 "pass": passed,
                 "figures": figures,
@@ -460,6 +495,7 @@ def record_run(pack, source_path, where="hpc", keep_out=None, allow_env_override
             "recipe_hash": cur_rh,
             "rp_env_overrides": list(overrides),
             "where": where,
+            **({"sandbox": res["sandbox"]} if res.get("sandbox") in ("apptainer", "local-isolated") else {}),
             "pack_hash": h,
             "at": now(),
         }

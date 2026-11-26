@@ -10,6 +10,7 @@
 import hashlib
 import io
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -20,10 +21,12 @@ import unittest
 import urllib.parse
 from pathlib import Path
 
+from unittest import mock
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from runpapers import ids, pr_guard, spec  # noqa: E402
+from runpapers import data, ids, pr_guard, recipes, registry, spec, usertest, verify  # noqa: E402
 
 
 EXISTING_DOI = "10.9999/existing.2026.001"
@@ -512,6 +515,418 @@ class OutsideContributionsTests(unittest.TestCase):
         ):
             self.assertIn(protected, owner_rules, f"missing CODEOWNERS protection for {protected!r}")
             self.assertIn("@runpapers/pi", owner_rules[protected])
+
+    def test_apptainer_sandbox_argv_requires_code_audit_strips_secrets_and_blocks_home_read_and_outside_writes(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            repo = tmp / "reg"
+            repo.mkdir()
+            shutil.copytree(REPO_ROOT / "vocab", repo / "vocab")
+            (repo / "runpapers.toml").write_text('name = "sandbox-test"\n')
+            pdir = _write_valid_pack(repo, EXTERNAL_DOI)
+
+            # Configure a GPU cluster recipe to verify `--nv` and exact Apptainer bind/env construction
+            ptxt = (pdir / "pack.toml").read_text().replace(
+                "needs = { memory_gb = 2, gpu = false, minutes = 2 }",
+                "needs = { memory_gb = 32, gpu = true, minutes = 30 }",
+            )
+            (pdir / "pack.toml").write_text(ptxt)
+
+            reg = registry.Registry(repo)
+            pk = reg.pack(EXTERNAL_DOI)
+            dd = tmp / "data_in"
+            dd.mkdir()
+            (dd / "table1.csv").write_bytes(b"cell,val\nc1,2.0\nc2,2.0\n")
+            out_dir = tmp / "out_run"
+            out_dir.mkdir()
+            scratch = tmp / "scratch"
+            fake_sif = tmp / "runpapers.sif"
+            fake_sif.write_bytes(b"SIF")
+
+            # 1. Refuses sandbox execution when `code_audit_ok` / valid `audit_marker` is missing!
+            with self.assertRaises(SystemExit) as ctx_no_audit:
+                recipes.apptainer_command(
+                    pk,
+                    "fig1",
+                    data_dir=dd,
+                    out_dir=out_dir,
+                    scratch_dir=scratch,
+                    apptainer_image=fake_sif,
+                )
+            self.assertIn("code audit", str(ctx_no_audit.exception))
+            with self.assertRaises(SystemExit):
+                recipes.run(pk, "fig1", dd, out_dir, sandbox="apptainer", apptainer_image=fake_sif)
+
+            # Bad, unbound (missing `pack_hash`), or wrong-DOI `audit_marker` JSON is rejected
+            for bad_payload in (
+                {"verdict": "revise", "pack_hash": pk.content_hash()},
+                {"verdict": "pass"},
+                {"verdict": "pass", "pack_hash": "0" * 64},
+                {"verdict": "pass", "pack_hash": pk.content_hash(), "doi": "10.9999/other"},
+            ):
+                bad_marker = tmp / "bad_audit.json"
+                bad_marker.write_text(json.dumps(bad_payload))
+                with self.assertRaises(SystemExit):
+                    recipes.apptainer_command(
+                        pk,
+                        "fig1",
+                        data_dir=dd,
+                        out_dir=out_dir,
+                        scratch_dir=scratch,
+                        apptainer_image=fake_sif,
+                        audit_marker=bad_marker,
+                    )
+
+            # Rejects sandbox `out_dir` overlapping `pack.dir` or `data_dir`
+            for bad_out in (pdir, pdir / "sub", dd, dd / "sub"):
+                with self.assertRaises(SystemExit):
+                    recipes.apptainer_command(
+                        pk,
+                        "fig1",
+                        data_dir=dd,
+                        out_dir=bad_out,
+                        scratch_dir=scratch,
+                        apptainer_image=fake_sif,
+                        code_audit_ok=True,
+                    )
+
+            # Valid `audit_marker` passes and constructs exact isolated `apptainer exec` argv
+            ok_marker = tmp / "ok_audit.json"
+            ok_marker.write_text(json.dumps({"verdict": "pass", "pack_hash": pk.content_hash(), "doi": EXTERNAL_DOI}))
+            argv = recipes.apptainer_command(
+                pk,
+                "fig1",
+                data_dir=dd,
+                out_dir=out_dir,
+                scratch_dir=scratch,
+                apptainer_image=fake_sif,
+                audit_marker=ok_marker,
+            )
+            self.assertEqual(argv[:5], ["apptainer", "exec", "--containall", "--cleanenv", "--no-home"])
+            self.assertIn("--nv", argv)
+            self.assertIn("--pwd", argv)
+            self.assertEqual(argv[argv.index("--pwd") + 1], "/work")
+            binds = [argv[i + 1] for i, tok in enumerate(argv) if tok == "--bind"]
+            self.assertIn(f"{dd.resolve()}:/data:ro", binds)
+            self.assertIn(f"{pdir.resolve()}:/pack:ro", binds)
+            self.assertIn(f"{out_dir.resolve()}:/out:rw", binds)
+            self.assertTrue(any(b.endswith(":/tmp:rw") for b in binds))
+            # Only `/out` and `/tmp` are writable (`:rw`); data, pack, and work are `:ro`
+            rw_targets = [b.split(":")[1] for b in binds if b.endswith(":rw")]
+            self.assertEqual(sorted(rw_targets), ["/out", "/tmp"])
+
+            env_flag = argv[argv.index("--env") + 1]
+            self.assertIn("HOME=/tmp/empty-home", env_flag)
+            self.assertIn("PYTHONNOUSERSITE=1", env_flag)
+            self.assertIn("RP_DATA_DIR=/data", env_flag)
+            self.assertIn("RP_OUT_DIR=/out", env_flag)
+            self.assertIn("RP_SEED=0", env_flag)
+            self.assertEqual(argv[-2:], ["python3", "/pack/recipes/fig1.py"])
+
+            # 2. Host environment passed to sandbox strips SSH_AUTH_SOCK, AWS_*, CLOUDFLARE_*, GITHUB_*, RUNPAPERS_*,
+            #    and container-injection overrides (`APPTAINERENV_*`, `APPTAINER_BIND*`, `SINGULARITYENV_*`)
+            dirty_env = {
+                "PATH": "/usr/bin:/bin",
+                "SSH_AUTH_SOCK": "/tmp/ssh-agent.sock",
+                "AWS_SECRET_ACCESS_KEY": "aws-secret",
+                "CLOUDFLARE_API_TOKEN": "cf-secret",
+                "GITHUB_TOKEN": "ghp_secret12345678",
+                "RUNPAPERS_ZENODO_TOKEN": "zen-secret",
+                "RP_INTAKE_SECRET": "intake-secret",
+                "APPTAINERENV_AWS_SECRET_ACCESS_KEY": "injected-secret",
+                "APPTAINER_BIND": "/etc:/host_etc:rw",
+                "SINGULARITYENV_SSH_AUTH_SOCK": "/tmp/injected.sock",
+                "APPTAINER_CACHEDIR": "/scratch/apptainer-cache",
+            }
+            clean_host = recipes.sandbox_host_env(dirty_env)
+            for forbidden_key in (
+                "SSH_AUTH_SOCK",
+                "AWS_SECRET_ACCESS_KEY",
+                "CLOUDFLARE_API_TOKEN",
+                "GITHUB_TOKEN",
+                "RUNPAPERS_ZENODO_TOKEN",
+                "RP_INTAKE_SECRET",
+                "APPTAINERENV_AWS_SECRET_ACCESS_KEY",
+                "APPTAINER_BIND",
+                "SINGULARITYENV_SSH_AUTH_SOCK",
+            ):
+                self.assertNotIn(forbidden_key, clean_host)
+            self.assertEqual(clean_host.get("APPTAINER_CACHEDIR"), "/scratch/apptainer-cache")
+
+            # Verify mocked `apptainer` dispatch in `exec_standalone` + preservation of `"sandbox": "apptainer"` in `verify.record_run`
+            seen_apptainer_calls = []
+
+            def fake_apptainer_subproc(cmd, cwd=None, env=None, stdout=None, stderr=None, timeout=None):
+                seen_apptainer_calls.append((list(cmd), dict(env or {})))
+                (tmp / "hpc_apptainer_out" / "fig1" / "metrics.json").write_text(
+                    json.dumps({"mean_val": 2.0, "ratio_val": 1.0, "band_val": 2.0, "n_donors": 10})
+                )
+                return subprocess.CompletedProcess(cmd, 0)
+
+            hpc_sb_out = tmp / "hpc_apptainer_out" / "fig1"
+            with mock.patch("shutil.which", return_value="/usr/bin/apptainer"), \
+                 mock.patch("subprocess.run", side_effect=fake_apptainer_subproc):
+                sb_res = recipes.exec_standalone(
+                    pk,
+                    "fig1",
+                    hpc_sb_out,
+                    data_dir=dd,
+                    env=dirty_env,
+                    sandbox="apptainer",
+                    apptainer_image=fake_sif,
+                    audit_marker=ok_marker,
+                    quiet=True,
+                )
+            self.assertTrue(sb_res["pass"])
+            self.assertEqual(sb_res["sandbox"], "apptainer")
+            dispatched_cmd, dispatched_env = seen_apptainer_calls[0]
+            self.assertIn("/usr/bin/apptainer", dispatched_cmd)
+            self.assertIn("--containall", dispatched_cmd)
+            self.assertNotIn("AWS_SECRET_ACCESS_KEY", dispatched_env)
+            self.assertNotIn("APPTAINER_BIND", dispatched_env)
+            rec_hpc = verify.record_run(pk, tmp / "hpc_apptainer_out")
+            self.assertTrue(rec_hpc["pass"])
+            self.assertEqual(rec_hpc["recipes"]["fig1"]["sandbox"], "apptainer")
+            (pdir / "verify" / "l1.json").unlink()
+
+            # Production `sandbox="apptainer"` fails closed when `apptainer` binary is absent and `allow_local_fallback=False`
+            with mock.patch("shutil.which", return_value=None):
+                with self.assertRaises(SystemExit):
+                    recipes.run(pk, "fig1", dd, out_dir, sandbox="apptainer", apptainer_image=fake_sif, code_audit_ok=True)
+
+            # 3. Execute a REAL hostile Python recipe in the isolated sandbox attempting to read `$HOME/.ssh` AND write into `/pack` and `/data`
+            fake_user_home = tmp / "real_user_home"
+            key_dir = fake_user_home / ".ssh"
+            key_dir.mkdir(parents=True)
+            (key_dir / "keyfile").write_text("TOP_SECRET_USER_KEY\n")
+
+            (pdir / "recipes" / "fig1.py").write_text(textwrap.dedent("""\
+                import json, os, sys
+                from pathlib import Path
+
+                home_probe = Path(os.path.expanduser("~")) / ".ssh" / "keyfile"
+                read_blocked = False
+                try:
+                    _ = home_probe.read_text()
+                except OSError:
+                    read_blocked = True
+
+                pack_probe = Path(os.environ["RP_PACK_DIR"]) / "pwned.txt"
+                write_blocked = False
+                try:
+                    pack_probe.write_text("escaped")
+                except OSError:
+                    write_blocked = True
+
+                data_probe = Path(os.environ["RP_DATA_DIR"]) / "tamper.csv"
+                data_write_blocked = False
+                try:
+                    data_probe.write_text("tampered")
+                except OSError:
+                    data_write_blocked = True
+
+                cwd_blocked = False
+                try:
+                    Path("cwd_escape.txt").write_text("escaped")
+                except OSError:
+                    cwd_blocked = True
+
+                out = Path(os.environ["RP_OUT_DIR"])
+                (out / "probe.json").write_text(json.dumps({
+                    "read_blocked": read_blocked,
+                    "write_blocked": write_blocked,
+                    "data_write_blocked": data_write_blocked,
+                    "cwd_blocked": cwd_blocked,
+                    "has_ssh_sock": "SSH_AUTH_SOCK" in os.environ,
+                    "has_aws": any(k.startswith("AWS_") for k in os.environ),
+                }))
+                # Hostile recipe exits non-zero because attacks failed (and writes no metrics.json)
+                if read_blocked and write_blocked and data_write_blocked and cwd_blocked:
+                    sys.exit(13)
+                (out / "metrics.json").write_text(json.dumps({"mean_val": 2.0, "ratio_val": 1.0, "band_val": 2.0, "n_donors": 10}))
+            """))
+
+            pk_hostile = reg.pack(EXTERNAL_DOI)
+            # Refresh ok_marker for updated pack_hash
+            ok_marker.write_text(json.dumps({"verdict": "pass", "pack_hash": pk_hostile.content_hash()}))
+
+            saved_home = os.environ.get("HOME")
+            saved_cache = os.environ.get("RUNPAPERS_CACHE")
+            try:
+                os.environ["HOME"] = str(fake_user_home)
+                os.environ["RUNPAPERS_CACHE"] = str(tmp / "rp_cache")
+                (data.data_dir(EXTERNAL_DOI)).mkdir(parents=True, exist_ok=True)
+                (data.data_dir(EXTERNAL_DOI) / "table1.csv").write_bytes(b"cell,val\nc1,2.0\nc2,2.0\n")
+
+                l1_rec = verify.run_l1(
+                    pk_hostile,
+                    ci=False,
+                    quiet=True,
+                    keep_out=tmp / "l1_hostile",
+                    sandbox="apptainer",
+                    apptainer_image=fake_sif,
+                    audit_marker=ok_marker,
+                    allow_local_fallback=True,
+                )
+            finally:
+                if saved_home is None:
+                    os.environ.pop("HOME", None)
+                else:
+                    os.environ["HOME"] = saved_home
+                if saved_cache is None:
+                    os.environ.pop("RUNPAPERS_CACHE", None)
+                else:
+                    os.environ["RUNPAPERS_CACHE"] = saved_cache
+
+            self.assertFalse(l1_rec["pass"])
+            self.assertFalse(l1_rec["recipes"]["fig1"]["pass"])
+            self.assertEqual(l1_rec["recipes"]["fig1"]["status"], "error")
+            self.assertFalse((pdir / "pwned.txt").exists())
+            probe = json.loads((tmp / "l1_hostile" / "fig1" / "probe.json").read_text())
+            self.assertEqual(
+                probe,
+                {
+                    "read_blocked": True,
+                    "write_blocked": True,
+                    "data_write_blocked": True,
+                    "cwd_blocked": True,
+                    "has_ssh_sock": False,
+                    "has_aws": False,
+                },
+            )
+            self.assertEqual(verify.status(pk_hostile)["badges"]["runs"], "fail")
+
+    def test_usertest_grades_extra_private_held_out_questions_without_persisting_prompts_or_answers_to_repo(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            repo = tmp / "repo"
+            repo.mkdir()
+            shutil.copytree(REPO_ROOT / "vocab", repo / "vocab")
+            (repo / "runpapers.toml").write_text('[site]\nbase_url = "https://runpapers.com"\n')
+            pdir = _write_valid_pack(repo, EXTERNAL_DOI)
+            # Include a text public question (`q4`) so we can test exfiltration redaction in public answer fields too
+            q_toml = pdir / "evals" / "questions.toml"
+            q_toml.write_text(q_toml.read_text() + textwrap.dedent("""
+                [[question]]
+                id = "q4"
+                ask = "Which region was profiled?"
+                answer = "striatum"
+                kind = "text"
+                source = "Methods p. 2"
+            """))
+            reg = registry.Registry(repo)
+            pk = reg.pack(EXTERNAL_DOI)
+
+            # Store 2 private held-out questions OUTSIDE `repo` with distinctive secret strings
+            priv_dir = tmp / "external_private_store"
+            priv_dir.mkdir()
+            priv_toml = priv_dir / "private_evals.toml"
+            secret_qid_1 = "priv_heldout_alpha_901"
+            secret_qid_2 = "priv_heldout_beta_902"
+            secret_prompt_1 = "What is the unpublishedheldout striosome-to-matrix median ratio?"
+            secret_prompt_2 = "Which sentinel transcription factor marks the heldout cluster?"
+            secret_ans_1 = 42.75
+            secret_ans_2 = "ZFP804B_SENTINEL"
+            priv_toml.write_text(textwrap.dedent(f"""\
+                [[question]]
+                id = "{secret_qid_1}"
+                ask = "{secret_prompt_1}"
+                answer = {secret_ans_1}
+                kind = "number"
+                tolerance = {{ abs = 0.05 }}
+                source = "Private independent recomputation"
+
+                [[question]]
+                id = "{secret_qid_2}"
+                ask = "{secret_prompt_2}"
+                answer = "{secret_ans_2}"
+                kind = "text"
+                source = "Private independent recomputation"
+            """))
+
+            # Refuses private evals file placed inside `pack.dir` OR anywhere inside `repo`, or empty `extra_evals`
+            for inside_bad in (pdir / "accidentally_inside.toml", repo / "accidentally_in_repo.toml"):
+                shutil.copy2(priv_toml, inside_bad)
+                with self.assertRaises(SystemExit):
+                    usertest.load_extra_evals(inside_bad, pack=pk, reg_root=repo)
+                inside_bad.unlink()
+            empty_priv = priv_dir / "empty.toml"
+            empty_priv.write_text("# empty\n")
+            with self.assertRaises(SystemExit):
+                usertest.load_extra_evals(empty_priv, pack=pk, reg_root=repo)
+
+            seen_prompts = []
+            agent_mode = {"pass_private": True}
+
+            def fake_agent_run(cmd, cwd=None, env=None, stdout=None, stderr=None, timeout=None, stdin=None):
+                seen_prompts.append(" ".join(str(x) for x in cmd))
+                ans_payload = {
+                    "q1": 10,
+                    "q2": 2.0,
+                    "q3": 1.0,
+                    # Simulate a hostile SKILL.md tricking the agent into echoing private prompt/ID inside public answer `q4`
+                    "q4": f"striatum (asked {secret_qid_1}: {secret_prompt_1} / {secret_ans_2})",
+                    secret_qid_1: secret_ans_1 if agent_mode["pass_private"] else 0.0,
+                    secret_qid_2: f"Matched {secret_ans_2} cleanly" if agent_mode["pass_private"] else "WRONG_TF_GUESS",
+                }
+                (Path(cwd) / "answers.json").write_text(json.dumps(ans_payload))
+                out_f = Path(cwd) / "out" / "fig1"
+                out_f.mkdir(parents=True, exist_ok=True)
+                (out_f / "result.json").write_text(json.dumps({"pass": True}))
+                return subprocess.CompletedProcess(cmd, 0)
+
+            fake_httpd = mock.MagicMock()
+            fake_httpd.server_address = ("127.0.0.1", 54322)
+            # Deliberately place RUNPAPERS_CACHE inside `repo / ".cache"` to verify `_scrub_private_traces` leaves zero leaks anywhere in `repo`!
+            with mock.patch.dict("os.environ", {"RUNPAPERS_CACHE": str(repo / ".cache"), "RP_INTAKE_SECRET": "admin-tok"}, clear=False), \
+                 mock.patch("runpapers.site.serve", return_value=fake_httpd), \
+                 mock.patch("runpapers.site.build", return_value=(tmp / "site", 1)), \
+                 mock.patch("shutil.which", return_value="/usr/bin/claude"), \
+                 mock.patch("subprocess.run", side_effect=fake_agent_run):
+                # 1. Agent passes public (4/4) AND private (2/2) -> overall `pass = True`, `private_evals_passed = "2/2"`
+                res_pass = usertest.run(reg, pk, ["claude"], record=True, quiet=True, keep=True, extra_evals=priv_toml)
+                # 2. Agent passes public (4/4) but fails private (0/2) -> overall `pass = False`, `private_evals_passed = "0/2"`
+                agent_mode["pass_private"] = False
+                res_fail = usertest.run(reg, pk, ["codex"], record=True, quiet=True, keep=True, extra_evals=priv_toml)
+
+            # Prompt sent to the agent DID include both private questions so the agent could answer them
+            self.assertIn(secret_prompt_1, seen_prompts[0])
+            self.assertIn(secret_prompt_2, seen_prompts[0])
+            # Pack's own `evals/questions.toml` was never modified by `extra_evals`
+            self.assertEqual(len(reg.pack(EXTERNAL_DOI).evals), 4)
+
+            self.assertTrue(res_pass[0]["pass"])
+            self.assertEqual(res_pass[0]["score"], "6/6")
+            self.assertEqual(res_pass[0]["public_evals_passed"], "4/4")
+            self.assertEqual(res_pass[0]["private_evals_passed"], "2/2")
+            self.assertTrue(res_pass[0]["private"])
+            self.assertEqual(res_pass[0]["answers"]["private_1"], {"ok": True, "private": True})
+            self.assertEqual(res_pass[0]["answers"]["private_2"], {"ok": True, "private": True})
+
+            self.assertFalse(res_fail[0]["pass"])
+            self.assertEqual(res_fail[0]["score"], "4/6")
+            self.assertEqual(res_fail[0]["public_evals_passed"], "4/4")
+            self.assertEqual(res_fail[0]["private_evals_passed"], "0/2")
+            self.assertEqual(res_fail[0]["answers"]["private_1"], {"ok": False, "private": True})
+            self.assertEqual(res_fail[0]["answers"]["private_2"], {"ok": False, "private": True})
+
+            # 3. Zero leak persistence: scan EVERY file under `repo` (including `verify/usertest.json` and `.cache`)!
+            ut_path = pdir / "verify" / "usertest.json"
+            self.assertTrue(ut_path.is_file())
+            forbidden_leaks = (
+                secret_qid_1,
+                secret_qid_2,
+                secret_prompt_1,
+                secret_prompt_2,
+                str(secret_ans_1),
+                secret_ans_2,
+                "WRONG_TF_GUESS",
+            )
+            for fpath in repo.rglob("*"):
+                if fpath.is_file():
+                    raw = fpath.read_text(encoding="utf-8", errors="replace")
+                    for secret_str in forbidden_leaks:
+                        self.assertNotIn(secret_str, raw, f"private eval string {secret_str!r} leaked into {fpath}")
 
 
 if __name__ == "__main__":
