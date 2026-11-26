@@ -95,12 +95,29 @@ def c_run(a):
     todo = [r["id"] for r in pk.recipes] if a.all else [rid]
     if not todo or todo == [None]:
         raise SystemExit("which recipe? `rp recipes` lists them")
+    use_sandbox = "apptainer" if (getattr(a, "apptainer", False) or getattr(a, "apptainer_image", None)) else None
+    disable_net = False if getattr(a, "no_net_isolation", False) else "auto"
     res = []
     for r in todo:
         r_obj = pk.recipe(r)
         only = set(r_obj["data"]) if "data" in r_obj else None
         data.fetch(pk, only=only, quiet=a.json, dest_dir=dd)
-        res.append(recipes.run(pk, r, dd, out_root, ci=a.ci, quiet=a.json))
+        res.append(
+            recipes.run(
+                pk,
+                r,
+                dd,
+                out_root,
+                ci=a.ci and not use_sandbox,
+                quiet=a.json,
+                sandbox=use_sandbox,
+                apptainer_image=getattr(a, "apptainer_image", None),
+                code_audit_ok=bool(getattr(a, "code_audit_ok", False)),
+                audit_marker=getattr(a, "audit_marker", None),
+                allow_local_fallback=bool(getattr(a, "allow_local_fallback", False)),
+                disable_network=disable_net,
+            )
+        )
     out(res if len(res) > 1 else res[0], a.json, None if a.json else "\n".join(f"{r['recipe']}: {'PASS' if r['pass'] else 'FAIL'} -> {Path(r['log']).parent}" for r in res))
     sys.exit(0 if all(r["pass"] for r in res) else 1)
 
@@ -350,6 +367,20 @@ def _targets(a):
 
 
 def c_lint(a):
+    if getattr(a, "pr", None):
+        root = find_root() or Path.cwd()
+        findings = spec.lint_pr(root, a.pr)
+        rows = [{"severity": s, "code": c, "message": m} for s, c, m in findings]
+        bad = len(spec.errors(findings))
+        if a.json:
+            out(rows, True)
+        elif not rows:
+            print("pr diff ok")
+        else:
+            for x in rows:
+                stream = sys.stderr if x["severity"] == "error" else sys.stdout
+                print(f"{x['severity']:5} {x['code']}: {x['message']}", file=stream)
+        sys.exit(1 if bad else 0)
     reg, packs = _targets(a)
     res, bad = {}, 0
     by_slug = {}
@@ -375,7 +406,11 @@ def c_lint(a):
 def c_verify(a):
     from .ops import l1_out
     from .verify import record_run, run_l1
+    use_sandbox = "apptainer" if (getattr(a, "apptainer", False) or getattr(a, "apptainer_image", None)) else None
+    disable_net = False if getattr(a, "no_net_isolation", False) else "auto"
     if a.record:
+        if use_sandbox:
+            raise SystemExit("--apptainer executes recipes directly; omit --record or record completed outputs separately")
         if a.all:
             raise SystemExit("--record applies to a single paper")
         reg = reg_()
@@ -385,6 +420,8 @@ def c_verify(a):
         out({pk.doi: v}, a.json, f"{'PASS' if v['pass'] else 'RECORDED'} L1 {pk.doi} {v['recipes']}"
             + (("\n  " + "\n  ".join(v["notes"])) if v["notes"] else ""))
         sys.exit(0 if all(x["pass"] for x in rec["recipes"].values()) else 1)
+    if a.level == "L0" and use_sandbox:
+        raise SystemExit("--apptainer requires --level L1")
     reg, packs = _targets(a)
     res = {}
     for pk in packs:
@@ -392,7 +429,18 @@ def c_verify(a):
             f = spec.lint(pk, expected_dir=reg.pack_dir(pk.doi))
             res[pk.doi] = {"pass": not spec.errors(f), "errors": len(spec.errors(f))}
         else:
-            rec = run_l1(pk, ci=not a.no_cap, quiet=a.json, keep_out=l1_out(reg, pk))
+            rec = run_l1(
+                pk,
+                ci=not a.no_cap and not use_sandbox,
+                quiet=a.json,
+                keep_out=l1_out(reg, pk),
+                sandbox=use_sandbox,
+                apptainer_image=getattr(a, "apptainer_image", None),
+                code_audit_ok=bool(getattr(a, "code_audit_ok", False)),
+                audit_marker=getattr(a, "audit_marker", None),
+                allow_local_fallback=bool(getattr(a, "allow_local_fallback", False)),
+                disable_network=disable_net,
+            )
             res[pk.doi] = {"pass": rec["pass"], "recipes": {k: v["pass"] for k, v in rec["recipes"].items()}, "notes": rec["notes"],
                            "lint_errors": len(spec.errors([tuple(x) for x in rec["lint"]]))}
     out(res, a.json, "\n".join(f"{'PASS' if v['pass'] else 'FAIL'} {a.level} {d} {v.get('recipes', '')}" for d, v in res.items()))
@@ -442,9 +490,18 @@ def c_usertest(a):
     reg = reg_()
     pk = reg.pack(a.id)
     models = dict(x.split("=", 1) for x in (a.model or []))
-    res = usertest.run(reg, pk, [x.strip() for x in a.agents.split(",") if x.strip()], models=models,
-                       timeout_min=a.timeout, record=not a.no_record, quiet=a.json)
+    res = usertest.run(
+        reg,
+        pk,
+        [x.strip() for x in a.agents.split(",") if x.strip()],
+        models=models,
+        timeout_min=a.timeout,
+        record=not a.no_record,
+        quiet=a.json,
+        extra_evals=getattr(a, "extra_evals", None),
+    )
     out(res, a.json, None if not a.json else None)
+    sys.exit(0 if (res and all(r.get("pass") for r in res)) else 1)
 
 
 # --------------------------------------------------------------------------- releases and publishing
@@ -671,6 +728,22 @@ def c_ops(a):
             lines.append(res["fallback"])
         out(res, a.json, "\n".join(lines))
         sys.exit(0 if res["ok"] else 1)
+    if a.action == "interaction-limits":
+        root = find_root()
+        default_repo = (Registry(root).config.get("publish", {}).get("github_repo") if root else None) or "runpapers/runpapers"
+        res = ops.interaction_limits(
+            repo=a.repo or default_repo,
+            limit=a.limit_group,
+            expiry=a.expiry,
+            clear=bool(a.clear),
+        )
+        msg = (
+            f"{res['repo']}: cleared repository interaction limits"
+            if res["action"] == "cleared"
+            else f"{res['repo']}: interaction limit set to {res['limit']} ({res['expiry']})"
+        )
+        out(res, a.json, msg)
+        return
     reg = reg_()
     if a.action == "board":
         b = ops.board(reg)
@@ -693,7 +766,13 @@ def c_ops(a):
         out({"backup_branch": b}, a.json, f"main is now one commit; the old history is kept locally in branch {b} (never pushed)")
     elif a.action == "github-setup":
         from . import release
-        out(release.github_setup(reg, a.repo or reg.config.get("publish", {}).get("github_repo", "runpapers/runpapers")), True)
+        res = release.github_setup(
+            reg,
+            a.repo or reg.config.get("publish", {}).get("github_repo", "runpapers/runpapers"),
+            maintainer_login=a.maintainer,
+            governance_only=bool(a.governance_only),
+        )
+        out(res, True)
 
 
 def main(argv=None):
@@ -719,6 +798,12 @@ def main(argv=None):
     s = cmd("needs", c_needs, "Show per-recipe and total resource needs (data size, memory, GPU, minutes)."); s.add_argument("id", nargs="?")
     s = cmd("run", c_run, "Fetch a recipe's data and run it against the paper's numbers: `rp run fig2f` or `rp run <id> <recipe>`.")
     s.add_argument("args", nargs="*"); s.add_argument("--all", action="store_true"); s.add_argument("--ci", action="store_true", help="run under CI memory/CPU limits")
+    s.add_argument("--apptainer", action="store_true", help="run audited external recipe inside credential-free Apptainer sandbox")
+    s.add_argument("--apptainer-image", metavar="SIF", help="path to Apptainer .sif image (default: $RP_APPTAINER_IMAGE)")
+    s.add_argument("--code-audit-ok", action="store_true", help="confirm code audit passed before sandbox execution")
+    s.add_argument("--audit-marker", metavar="JSON", help="path to pack_hash-bound code-audit JSON marker")
+    s.add_argument("--no-net-isolation", action="store_true", help="skip Apptainer --net --network none on setuid clusters")
+    s.add_argument("--allow-local-fallback", action="store_true", help=argparse.SUPPRESS)
     s = cmd("fetch", c_fetch, "Download and verify a pack's open data into the cache."); s.add_argument("id", nargs="?"); s.add_argument("--recipe", help="fetch only one recipe's data")
     s = cmd("request", c_request, "Ask for a paper to be packed (or add your vote): prints the GitHub link that does it.")
     s.add_argument("id"); s.add_argument("--note"); s.add_argument("--by"); s.add_argument("--source", help="site URL (default https://runpapers.com)")
@@ -771,12 +856,20 @@ def main(argv=None):
     s.add_argument("--no-data", action="store_true", help=argparse.SUPPRESS)
     s.add_argument("--dir"); s.add_argument("--source"); s.add_argument("--rp-cmd")
     s = cmd("new", c_new, "Scaffold a pack for a paper."); s.add_argument("id"); s.add_argument("--online", action="store_true"); s.add_argument("--collection")
-    for name, fn, h in (("lint", c_lint, "Level-0 checks (format, licenses, completeness, security)."),
-                        ("status", c_status, "Badges, stage and next step.")):
-        s = cmd(name, fn, h); s.add_argument("id", nargs="?"); s.add_argument("--all", action="store_true")
-    s = cmd("verify", c_verify, "Run verification (CI-eligible recipes under CI limits, or --record external/HPC outputs).")
+    s = cmd("lint", c_lint, "Level-0 checks (format, licenses, completeness, security) and pull-request diff guard.")
+    s.add_argument("id", nargs="?"); s.add_argument("--all", action="store_true")
+    s.add_argument("--pr", metavar="BASE..HEAD", help="validate pull-request diff against outside-contribution guardrails")
+    s = cmd("status", c_status, "Badges, stage and next step.")
+    s.add_argument("id", nargs="?"); s.add_argument("--all", action="store_true")
+    s = cmd("verify", c_verify, "Run verification (CI-eligible recipes under CI limits, Apptainer cluster sandbox, or --record external/HPC outputs).")
     s.add_argument("id", nargs="?"); s.add_argument("--all", action="store_true"); s.add_argument("--level", default="L1", choices=["L0", "L1"])
     s.add_argument("--no-cap", action="store_true", help="don't apply CI memory/CPU limits")
+    s.add_argument("--apptainer", action="store_true", help="run audited external recipes inside credential-free Apptainer sandbox")
+    s.add_argument("--apptainer-image", metavar="SIF", help="path to Apptainer .sif image (default: $RP_APPTAINER_IMAGE)")
+    s.add_argument("--code-audit-ok", action="store_true", help="confirm code audit passed before sandbox execution")
+    s.add_argument("--audit-marker", metavar="JSON", help="path to pack_hash-bound code-audit JSON marker")
+    s.add_argument("--no-net-isolation", action="store_true", help="skip Apptainer --net --network none on setuid clusters")
+    s.add_argument("--allow-local-fallback", action="store_true", help=argparse.SUPPRESS)
     s.add_argument("--record", help="record completed recipe outputs from an HPC/external run directory")
     s.add_argument("--where", default="hpc", help="where --record outputs ran (default: hpc)")
     s = cmd("review", c_review, "Record the critic's independent check of every reproduced panel.")
@@ -789,6 +882,7 @@ def main(argv=None):
     s = cmd("gallery", c_gallery, "Build the side-by-side sign-off page (published vs reproduced)."); s.add_argument("id"); s.add_argument("--refs")
     s = cmd("usertest", c_usertest, "L3: fresh agents get only the copy-prompt; grade what they produce.")
     s.add_argument("id"); s.add_argument("--agents", default="claude,agy,codex"); s.add_argument("--model", action="append", help="agent=model")
+    s.add_argument("--extra-evals", metavar="TOML", help="external private held-out questions TOML (outside the repository)")
     s.add_argument("--timeout", type=int, default=45, help="minutes per agent"); s.add_argument("--no-record", action="store_true")
     s = cmd("site", c_site, "Build or serve the static website."); s.add_argument("action", choices=["build", "serve"])
     s.add_argument("--out"); s.add_argument("--base-url"); s.add_argument("--install")
@@ -882,9 +976,18 @@ def main(argv=None):
     sp = ob_sub.add_parser("send", help="Validate, rate-limit, and send approved (or graduated --auto) outbox items.")
     sp.add_argument("--id", dest="draft_id"); sp.add_argument("--auto", action="store_true")
     sp.add_argument("--outbox"); sp.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
-    s = cmd("ops", c_ops, "Maintainer: board, nightly, targets, prepublish, fresh-history, github-setup, cert-check.")
-    s.add_argument("action", choices=["board", "nightly", "targets", "prepublish", "fresh-history", "github-setup", "cert-check"])
+    s = cmd("ops", c_ops, "Maintainer: board, nightly, targets, prepublish, fresh-history, github-setup, interaction-limits, cert-check.")
+    s.add_argument("action", choices=["board", "nightly", "targets", "prepublish", "fresh-history", "github-setup", "interaction-limits", "cert-check"])
     s.add_argument("--repo")
+    s.add_argument("--maintainer", help="GitHub login for @<org>/pi team membership in github-setup (default: authenticated user)")
+    s.add_argument("--governance-only", action="store_true", help="configure GitHub team, fork approval, and PR ruleset without pushing git")
+    s.add_argument("--limit", dest="limit_group", default="collaborators_only",
+                   choices=["existing_users", "contributors_only", "collaborators_only"],
+                   help="interaction limit group for interaction-limits (default: collaborators_only)")
+    s.add_argument("--expiry", default="one_day",
+                   choices=["one_day", "three_days", "one_week", "one_month", "six_months"],
+                   help="duration for interaction-limits (default: one_day)")
+    s.add_argument("--clear", action="store_true", help="remove active repository interaction limits")
     s.add_argument("--domain", default="runpapers.com", help="domain for cert-check (default: runpapers.com)")
     s.add_argument("--warn-days", type=int, default=14, help="warn when <= N days remain on either TLS certificate (default: 14)")
     s.add_argument("--origin-ip", default="185.199.108.153", help="GitHub Pages origin IP for cert-check")

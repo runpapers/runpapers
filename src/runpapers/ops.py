@@ -322,3 +322,56 @@ def pypi_health(package="runpapers", expected_version=None, fetch_fn=None):
         "scope": "tool_only",
         "error": None,
     }
+
+
+INTERACTION_LIMIT_GROUPS = ("existing_users", "contributors_only", "collaborators_only")
+INTERACTION_LIMIT_EXPIRIES = ("one_day", "three_days", "one_week", "one_month", "six_months")
+
+
+def interaction_limits(
+    repo="runpapers/runpapers",
+    *,
+    limit="collaborators_only",
+    expiry="one_day",
+    clear=False,
+    api_fn=None,
+):
+    """Enable or clear GitHub's temporary Repository Interaction Limits emergency flood switch (`PUT` / `DELETE`
+    `/repos/{repo}/interaction-limits`). Never invoked automatically during builds or tests."""
+    from . import release
+
+    clean_repo = str(repo or "").strip()
+    if not release._GH_REPO_RX.fullmatch(clean_repo) or ".." in clean_repo:
+        raise SystemExit(f"invalid GitHub repository {repo!r} (expected 'org/name')")
+    api = api_fn or release.github_rest_api
+    endpoint = f"repos/{clean_repo}/interaction-limits"
+
+    if clear:
+        code, body = api("DELETE", endpoint)
+        if code not in (200, 204):
+            raise SystemExit(f"failed to clear interaction limits on {clean_repo}: HTTP {code} {body!r}")
+        return {
+            "repo": clean_repo,
+            "action": "cleared",
+            "limit": None,
+            "expiry": None,
+            "expires_at": None,
+        }
+
+    if limit not in INTERACTION_LIMIT_GROUPS:
+        raise SystemExit(f"invalid interaction limit {limit!r} (expected one of {', '.join(INTERACTION_LIMIT_GROUPS)})")
+    if expiry not in INTERACTION_LIMIT_EXPIRIES:
+        raise SystemExit(f"invalid interaction expiry {expiry!r} (expected one of {', '.join(INTERACTION_LIMIT_EXPIRIES)})")
+
+    code, body = api("PUT", endpoint, {"limit": limit, "expiry": expiry})
+    if code not in (200, 201):
+        raise SystemExit(f"failed to set interaction limits on {clean_repo}: HTTP {code} {body!r}")
+    data = body if isinstance(body, dict) else {}
+    return {
+        "repo": clean_repo,
+        "action": "enabled",
+        "limit": data.get("limit", limit),
+        "expiry": expiry,
+        "origin": data.get("origin", "repository"),
+        "expires_at": data.get("expires_at"),
+    }

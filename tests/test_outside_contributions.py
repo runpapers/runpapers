@@ -26,7 +26,7 @@ from unittest import mock
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from runpapers import data, ids, pr_guard, recipes, registry, spec, usertest, verify  # noqa: E402
+from runpapers import cli, data, ids, ops, pr_guard, recipes, registry, release, spec, usertest, verify  # noqa: E402
 
 
 EXISTING_DOI = "10.9999/existing.2026.001"
@@ -1051,6 +1051,338 @@ class OutsideContributionsTests(unittest.TestCase):
                     raw_low = fpath.read_text(encoding="utf-8", errors="replace").lower()
                     for secret_str in forbidden_leaks:
                         self.assertNotIn(secret_str.lower(), raw_low, f"private eval string {secret_str!r} leaked into {fpath}")
+
+    def test_cli_rp_lint_pr_and_end_to_end_external_pack_rehearsal(self):
+        def run_cli(argv):
+            out_buf, err_buf = io.StringIO(), io.StringIO()
+            code = 0
+            with mock.patch("sys.stdout", out_buf), mock.patch("sys.stderr", err_buf):
+                try:
+                    cli.main(argv)
+                except SystemExit as exc:
+                    code = exc.code if isinstance(exc.code, int) else 1
+            return code, out_buf.getvalue(), err_buf.getvalue()
+
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            repo = tmp / "rehearsal_repo"
+            repo.mkdir()
+            _git(repo, "init", "-b", "main")
+            _git(repo, "config", "user.name", "External Contributor")
+            _git(repo, "config", "user.email", "12345+ext-contributor@users.noreply.github.com")
+            shutil.copytree(REPO_ROOT / "vocab", repo / "vocab")
+            (repo / ".gitignore").write_text("build/\n.cache/\n")
+            (repo / "runpapers.toml").write_text(
+                '[site]\nbase_url = "https://runpapers.com"\n\n[publish]\ngithub_repo = "runpapers/runpapers"\n'
+            )
+            _write_valid_pack(repo, EXISTING_DOI)
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-m", "Initial baseline main")
+
+            # 1. External contributor opens branch `ext` and includes a hand-written file under the pack's `verify/` folder
+            _git(repo, "checkout", "-b", "ext")
+            pdir = _write_valid_pack(repo, EXTERNAL_DOI)
+            forged_verify_dir = pdir / "verify"
+            forged_verify_dir.mkdir(exist_ok=True)
+            (forged_verify_dir / ("l1" + ".json")).write_text('{"pass": true}\n')
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-m", "Contribute external pack with forged verification file")
+
+            cache_dir = tmp / "rp_cache"
+            fake_sif = tmp / "runpapers.sif"
+            fake_sif.write_bytes(b"SIF")
+
+            with mock.patch.dict("os.environ", {"RUNPAPERS_HOME": str(repo), "RUNPAPERS_CACHE": str(cache_dir)}, clear=False):
+                # `rp lint --pr main..ext --json` blocks the forged `verify/` file
+                rc_bad, out_bad, _ = run_cli(["lint", "--pr", "main..ext", "--json"])
+                self.assertEqual(rc_bad, 1)
+                bad_findings = json.loads(out_bad)
+                self.assertIn("pr.verify_forbidden", {f["code"] for f in bad_findings})
+
+                # 2. Contributor removes `verify/` so PR contains pack source files only -> `rp lint --pr`, `rp lint --all`, and `rp ops prepublish` all pass
+                _git(repo, "rm", "-rf", str(forged_verify_dir.relative_to(repo)))
+                _git(repo, "commit", "-m", "Remove forged verification record")
+
+                rc_pr_ok, out_pr_ok, _ = run_cli(["lint", "--pr", "main..ext", "--json"])
+                self.assertEqual(rc_pr_ok, 0)
+                self.assertEqual(json.loads(out_pr_ok), [])
+
+                rc_all, out_all, _ = run_cli(["lint", "--all", "--json"])
+                self.assertEqual(rc_all, 0, out_all)
+                rc_pre, out_pre, _ = run_cli(["ops", "prepublish", "--json"])
+                self.assertEqual(rc_pre, 0, out_pre)
+
+                # 3. Maintainer Apptainer sandbox gate via `rp verify --apptainer` & `rp run --apptainer`:
+                #    refuses execution until a `pack_hash`-bound code-audit marker is supplied
+                rc_no_audit, _, err_no_audit = run_cli(
+                    ["verify", EXTERNAL_DOI, "--apptainer", "--apptainer-image", str(fake_sif)]
+                )
+                self.assertNotEqual(rc_no_audit, 0)
+
+                reg = registry.Registry(repo)
+                pk = reg.pack(EXTERNAL_DOI)
+                audit_file = tmp / "reviewer_audit.json"
+                audit_file.write_text(json.dumps({
+                    "verdict": "pass",
+                    "doi": EXTERNAL_DOI,
+                    "pack_hash": pk.content_hash(),
+                }))
+                (data.data_dir(EXTERNAL_DOI)).mkdir(parents=True, exist_ok=True)
+                (data.data_dir(EXTERNAL_DOI) / "table1.csv").write_bytes(b"cell,val\nc1,2.0\nc2,2.0\n")
+
+                rc_run_sb, out_run_sb, err_run_sb = run_cli([
+                    "run",
+                    EXTERNAL_DOI,
+                    "fig1",
+                    "--apptainer",
+                    "--apptainer-image",
+                    str(fake_sif),
+                    "--audit-marker",
+                    str(audit_file),
+                    "--allow-local-fallback",
+                    "--json",
+                ])
+                self.assertEqual(rc_run_sb, 0, err_run_sb)
+                self.assertTrue(json.loads(out_run_sb)["pass"])
+
+                rc_ver_sb, out_ver_sb, err_ver_sb = run_cli([
+                    "verify",
+                    EXTERNAL_DOI,
+                    "--apptainer",
+                    "--apptainer-image",
+                    str(fake_sif),
+                    "--audit-marker",
+                    str(audit_file),
+                    "--allow-local-fallback",
+                    "--json",
+                ])
+                self.assertEqual(rc_ver_sb, 0, err_ver_sb)
+                self.assertTrue(json.loads(out_ver_sb)[EXTERNAL_DOI]["pass"])
+
+                # 4. Blind scientific review + human sign-off + `rp usertest --extra-evals` across 2 agent families
+                rc_rev, _, _ = run_cli([
+                    "review", EXTERNAL_DOI, "--verdict", "pass", "--by", "scientific-reviewer", "--note", "Panels match paper."
+                ])
+                self.assertEqual(rc_rev, 0)
+                rc_so, _, _ = run_cli([
+                    "signoff", EXTERNAL_DOI, "--approve", "--by", "lead-maintainer", "--note", "Approved."
+                ])
+                self.assertEqual(rc_so, 0)
+
+                priv_toml = tmp / "rehearsal_private_evals.toml"
+                priv_secret_prompt = "What is the rehearsal heldout dorsolateral ratio?"
+                priv_secret_token = "FOXP2_REHEARSAL_HELD_OUT"
+                priv_toml.write_text(textwrap.dedent(f"""\
+                    [[question]]
+                    id = "rehearsal_priv_1"
+                    ask = "{priv_secret_prompt}"
+                    answer = 7.25
+                    kind = "number"
+                    tolerance = {{ abs = 0.05 }}
+                    source = "Independent check"
+
+                    [[question]]
+                    id = "rehearsal_priv_2"
+                    ask = "Which heldout marker distinguishes the rehearsal subcluster?"
+                    contains_any = ["{priv_secret_token}"]
+                    kind = "text"
+                    source = "Independent check"
+                """))
+
+                def fake_rehearsal_agent(cmd, cwd=None, env=None, stdout=None, stderr=None, timeout=None, stdin=None):
+                    (Path(cwd) / "answers.json").write_text(json.dumps({
+                        "q1": 10,
+                        "q2": 2.0,
+                        "q3": 1.0,
+                        "rehearsal_priv_1": 7.25,
+                        "rehearsal_priv_2": priv_secret_token,
+                    }))
+                    out_f = Path(cwd) / "out" / "fig1"
+                    out_f.mkdir(parents=True, exist_ok=True)
+                    (out_f / "result.json").write_text(json.dumps({"pass": True}))
+                    return subprocess.CompletedProcess(cmd, 0)
+
+                fake_httpd = mock.MagicMock()
+                fake_httpd.server_address = ("127.0.0.1", 54323)
+                with mock.patch("runpapers.site.serve", return_value=fake_httpd), \
+                     mock.patch("runpapers.site.build", return_value=(tmp / "site", 1)), \
+                     mock.patch("shutil.which", return_value="/usr/bin/claude"), \
+                     mock.patch("subprocess.run", side_effect=fake_rehearsal_agent):
+                    rc_ut, out_ut, err_ut = run_cli([
+                        "usertest",
+                        EXTERNAL_DOI,
+                        "--agents",
+                        "claude,codex",
+                        "--extra-evals",
+                        str(priv_toml),
+                        "--json",
+                    ])
+                self.assertEqual(rc_ut, 0, err_ut)
+                ut_runs = json.loads(out_ut)
+                self.assertEqual(len(ut_runs), 2)
+                self.assertTrue(all(r["pass"] and r["private_evals_passed"] == "2/2" for r in ut_runs))
+
+                # Pack is now release-ready (`ready == True`) and `repo` contains zero private eval strings and passes `prepublish`!
+                pk_final = reg.pack(EXTERNAL_DOI)
+                self.assertTrue(release.readiness(reg, pk_final)["ready"])
+                for fp in repo.rglob("*"):
+                    if fp.is_file() and ".git" not in fp.parts:
+                        txt_low = fp.read_text(encoding="utf-8", errors="replace").lower()
+                        self.assertNotIn("rehearsal_priv_1", txt_low)
+                        self.assertNotIn("dorsolateral ratio", txt_low)
+                        self.assertNotIn(priv_secret_token.lower(), txt_low)
+                rc_pre_after, _, _ = run_cli(["ops", "prepublish", "--json"])
+                self.assertEqual(rc_pre_after, 0)
+
+    def test_github_setup_creates_pi_team_fork_approval_and_pr_ruleset_preserving_golive_bypass(self):
+        # 1. Verify maintainer playbook documents external PR governance, Apptainer sandbox, private evals, and flood switch cleanly
+        playbook = (REPO_ROOT / "docs" / "maintainer-playbooks.md").read_text(encoding="utf-8")
+        for expected in (
+            "BICAN",
+            "@runpapers/pi",
+            "all_external_contributors",
+            "Apptainer",
+            "--extra-evals",
+            "interaction-limits",
+            "collaborators_only",
+        ):
+            self.assertIn(expected, playbook)
+        banned = re.compile(r"\b(lite|full[- ]tier|tiers?|laptop[- ]size|badges?|stages?|agent-tested)\b", re.IGNORECASE)
+        self.assertIsNone(banned.search(playbook))
+
+        # 2. Stateful offline mock of GitHub REST API (`2022-11-28`) — zero live network or `gh` subprocess calls
+        state = {
+            "viewer": "lead-maintainer",
+            "team_exists": False,
+            "team_members": {},
+            "team_repo_perm": None,
+            "fork_approval": None,
+            "rulesets": [],
+            "interaction_limit": None,
+            "calls": [],
+        }
+
+        def fake_gh_api(method, endpoint, payload=None):
+            ep = endpoint.lstrip("/")
+            state["calls"].append((method.upper(), ep, payload))
+            if method == "GET" and ep == "user":
+                return 200, {"login": state["viewer"]}
+            if method == "GET" and ep == "orgs/runpapers/teams/pi":
+                if not state["team_exists"]:
+                    return 404, {"message": "Not Found"}
+                return 200, {"id": 77, "slug": "pi", "name": "pi", "privacy": "closed"}
+            if method == "POST" and ep == "orgs/runpapers/teams":
+                state["team_exists"] = True
+                return 201, {"id": 77, "slug": payload["name"], "privacy": payload["privacy"]}
+            if method == "PUT" and ep == "orgs/runpapers/teams/pi/repos/runpapers/runpapers":
+                state["team_repo_perm"] = payload["permission"]
+                return 204, {}
+            if method == "PUT" and ep.startswith("orgs/runpapers/teams/pi/memberships/"):
+                user = urllib.parse.unquote(ep.rsplit("/", 1)[1])
+                state["team_members"][user] = payload["role"]
+                return 200, {"state": "active", "role": payload["role"]}
+            if method == "GET" and ep.startswith("orgs/runpapers/teams/pi/members"):
+                return 200, [{"login": u} for u in sorted(state["team_members"])]
+            if method == "DELETE" and ep.startswith("orgs/runpapers/teams/pi/memberships/"):
+                user = urllib.parse.unquote(ep.rsplit("/", 1)[1])
+                state["team_members"].pop(user, None)
+                return 204, {}
+            if method == "PUT" and ep == "repos/runpapers/runpapers/actions/permissions/fork-pr-contributor-approval":
+                state["fork_approval"] = payload["approval_policy"]
+                return 204, {}
+            if method == "GET" and ep.startswith("repos/runpapers/runpapers/rulesets"):
+                return 200, list(state["rulesets"])
+            if method == "POST" and ep == "repos/runpapers/runpapers/rulesets":
+                created = {"id": 501, **payload}
+                state["rulesets"].append(created)
+                return 201, created
+            if method == "PUT" and ep.startswith("repos/runpapers/runpapers/rulesets/"):
+                rid = int(ep.rsplit("/", 1)[1])
+                for idx, item in enumerate(state["rulesets"]):
+                    if item["id"] == rid:
+                        state["rulesets"][idx] = {"id": rid, **payload}
+                        return 200, state["rulesets"][idx]
+                return 404, {"message": "Not Found"}
+            if method == "PUT" and ep == "repos/runpapers/runpapers/interaction-limits":
+                state["interaction_limit"] = {
+                    "limit": payload["limit"],
+                    "origin": "repository",
+                    "expires_at": "2026-11-26T21:00:00Z",
+                }
+                return 200, dict(state["interaction_limit"])
+            if method == "DELETE" and ep == "repos/runpapers/runpapers/interaction-limits":
+                state["interaction_limit"] = None
+                return 204, {}
+            raise AssertionError(f"unexpected GitHub API call: {method} {ep} {payload!r}")
+
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td) / "clean_reg"
+            repo.mkdir()
+            _git(repo, "init", "-b", "main")
+            _git(repo, "config", "user.name", "Maintainer")
+            _git(repo, "config", "user.email", "1+maintainer@users.noreply.github.com")
+            shutil.copytree(REPO_ROOT / "vocab", repo / "vocab")
+            (repo / "runpapers.toml").write_text('[publish]\ngithub_repo = "runpapers/runpapers"\n')
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-m", "Initial clean repo")
+            reg = registry.Registry(repo)
+
+            # First run: creates `@runpapers/pi` with sole maintainer, sets `all_external_contributors`, creates PR ruleset
+            res1 = release.github_setup(reg, "runpapers/runpapers", api_fn=fake_gh_api)
+            gov1 = res1["governance"]
+            self.assertEqual(gov1["team"], "@runpapers/pi")
+            self.assertTrue(gov1["team_created"])
+            self.assertEqual(gov1["maintainer"], "lead-maintainer")
+            self.assertEqual(state["team_members"], {"lead-maintainer": "maintainer"})
+            self.assertEqual(state["team_repo_perm"], "admin")
+            self.assertEqual(state["fork_approval"], "all_external_contributors")
+            self.assertEqual(gov1["ruleset"]["action"], "created")
+            self.assertEqual(len(state["rulesets"]), 1)
+
+            rs = state["rulesets"][0]
+            self.assertEqual(rs["target"], "branch")
+            self.assertEqual(rs["enforcement"], "active")
+            self.assertEqual(rs["conditions"]["ref_name"]["include"], ["refs/heads/main"])
+            # Explicit RepositoryRole admin (`actor_id = 5`, `bypass_mode = "always"`) keeps `rp-golive` direct pushes unblocked!
+            self.assertEqual(
+                rs["bypass_actors"],
+                [{"actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always"}],
+            )
+            by_rule_type = {r["type"]: r for r in rs["rules"]}
+            self.assertIn("pull_request", by_rule_type)
+            self.assertTrue(by_rule_type["pull_request"]["parameters"]["require_code_owner_review"])
+            self.assertGreaterEqual(by_rule_type["pull_request"]["parameters"]["required_approving_review_count"], 1)
+            self.assertIn("required_status_checks", by_rule_type)
+            check_ctxs = {c["context"] for c in by_rule_type["required_status_checks"]["parameters"]["required_status_checks"]}
+            self.assertEqual(check_ctxs, {"test", "packs"})
+
+            # Second run (with an extra stray account on `@runpapers/pi`): prunes extra member and updates ruleset idempotently!
+            state["team_members"]["stray-collaborator"] = "member"
+            res2 = release.github_setup(reg, "runpapers/runpapers", api_fn=fake_gh_api)
+            self.assertFalse(res2["governance"]["team_created"])
+            self.assertEqual(res2["governance"]["removed_extra_members"], ["stray-collaborator"])
+            self.assertEqual(state["team_members"], {"lead-maintainer": "maintainer"})
+            self.assertEqual(res2["governance"]["ruleset"]["action"], "updated")
+            self.assertEqual(len(state["rulesets"]), 1)
+
+        # 3. Verify `ops.interaction_limits` emergency flood switch (`PUT` enable, `DELETE` `--clear`, and validation)
+        lim_on = ops.interaction_limits("runpapers/runpapers", api_fn=fake_gh_api)
+        self.assertEqual(lim_on["action"], "enabled")
+        self.assertEqual(lim_on["limit"], "collaborators_only")
+        self.assertEqual(lim_on["expiry"], "one_day")
+        self.assertEqual(state["interaction_limit"]["limit"], "collaborators_only")
+
+        lim_off = ops.interaction_limits("runpapers/runpapers", clear=True, api_fn=fake_gh_api)
+        self.assertEqual(lim_off["action"], "cleared")
+        self.assertIsNone(state["interaction_limit"])
+
+        for bad_kwargs in (
+            {"repo": "../escape"},
+            {"repo": "runpapers/runpapers", "limit": "invalid_group"},
+            {"repo": "runpapers/runpapers", "expiry": "forever"},
+        ):
+            with self.assertRaises(SystemExit):
+                ops.interaction_limits(api_fn=fake_gh_api, **bad_kwargs)
 
 
 if __name__ == "__main__":

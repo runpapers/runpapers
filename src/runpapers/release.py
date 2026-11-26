@@ -1017,29 +1017,274 @@ def publish_github(reg, pack):
     return out
 
 
-def github_setup(reg, repo):
-    """Create the public repository (repo = 'org/name'), add it as origin, push main, turn on Pages (Actions)."""
+MAIN_PR_RULESET_NAME = "main-pr-governance"
+ADMIN_REPOSITORY_ROLE_ID = 5   # GitHub RepositoryRole ID 5 = Repository admin (owner / lead maintainer)
+_GH_REPO_RX = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+_GH_LOGIN_RX = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$")
+
+
+def _parse_gh_api_include(stdout_str, stderr_str, returncode):
+    rem = stdout_str or ""
+    status_code = None
+    while rem.lstrip().startswith("HTTP/"):
+        rem = rem.lstrip()
+        sep = "\r\n\r\n" if "\r\n\r\n" in rem else ("\n\n" if "\n\n" in rem else None)
+        if sep is None:
+            hdr, rem = rem, ""
+        else:
+            hdr, rem = rem.split(sep, 1)
+        m = re.match(r"^HTTP/\S+\s+(\d{3})", hdr)
+        if m:
+            status_code = int(m.group(1))
+    if status_code is None:
+        status_code = 200 if returncode == 0 else 500
+    body_txt = rem.strip()
+    try:
+        parsed = json.loads(body_txt) if body_txt else {}
+    except ValueError:
+        parsed = {"message": (stderr_str or body_txt)[:400]}
+    return status_code, parsed
+
+
+def github_rest_api(method, endpoint, payload=None, *, tok=None):
+    """Call the GitHub REST API (`2022-11-28`) via Bearer token or authenticated `gh api`, returning `(status, json_body)`."""
+    path = endpoint.lstrip("/")
+    auth_tok = tok or token("github") or os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if auth_tok:
+        url = f"https://api.github.com/{path}"
+        body = json.dumps(payload).encode("utf-8") if payload is not None else None
+        headers = {
+            "Authorization": f"Bearer {auth_tok.strip()}",
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "User-Agent": f"runpapers/{__version__}",
+        }
+        if body is not None:
+            headers["Content-Type"] = "application/json"
+        req = urllib.request.Request(url, data=body, method=method.upper(), headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                raw = resp.read().decode("utf-8")
+                return resp.status, (json.loads(raw) if raw.strip() else {})
+        except urllib.error.HTTPError as exc:
+            raw_err = exc.read().decode("utf-8", errors="replace")
+            try:
+                err_obj = json.loads(raw_err) if raw_err.strip() else {}
+            except ValueError:
+                err_obj = {"message": raw_err[:400]}
+            return exc.code, err_obj
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            raise SystemExit(f"GitHub API {method.upper()} /{path} failed: {exc}") from exc
+    if shutil.which("gh"):
+        cmd = ["gh", "api", "-i", "-X", method.upper(), path]
+        inp = None
+        if payload is not None:
+            cmd.extend(["--input", "-"])
+            inp = json.dumps(payload)
+        proc = subprocess.run(cmd, input=inp, capture_output=True, text=True, timeout=60)
+        return _parse_gh_api_include(proc.stdout, proc.stderr, proc.returncode)
+    raise SystemExit("GitHub authentication required (set GITHUB_TOKEN / ~/.config/runpapers/github_token or run `gh auth login`)")
+
+
+def build_main_pr_ruleset(name=MAIN_PR_RULESET_NAME):
+    """Construct the pull-request-only `main` ruleset enforcing `@<org>/pi` code-owner review and CI status checks
+    on pull requests while granting `RepositoryRole` admin (`actor_id=5`) an explicit `always` bypass so automated
+    `golive` pushes to `main` are never blocked."""
+    return {
+        "name": name,
+        "target": "branch",
+        "enforcement": "active",
+        "conditions": {
+            "ref_name": {
+                "include": ["refs/heads/main"],
+                "exclude": [],
+            },
+        },
+        "bypass_actors": [
+            {
+                "actor_id": ADMIN_REPOSITORY_ROLE_ID,
+                "actor_type": "RepositoryRole",
+                "bypass_mode": "always",
+            },
+        ],
+        "rules": [
+            {
+                "type": "pull_request",
+                "parameters": {
+                    "required_approving_review_count": 1,
+                    "dismiss_stale_reviews_on_push": True,
+                    "require_code_owner_review": True,
+                    "require_last_push_approval": False,
+                    "required_review_thread_resolution": True,
+                },
+            },
+            {
+                "type": "required_status_checks",
+                "parameters": {
+                    "strict_required_status_checks_policy": False,
+                    "do_not_enforce_on_create": False,
+                    "required_status_checks": [
+                        {"context": "test"},
+                        {"context": "packs"},
+                    ],
+                },
+            },
+            {"type": "non_fast_forward"},
+            {"type": "deletion"},
+        ],
+    }
+
+
+def configure_github_governance(repo, *, maintainer_login=None, team_slug="pi", api_fn=None):
+    """Idempotently configure `@<org>/pi` sole-maintainer team, `all_external_contributors` fork PR workflow approval,
+    and the PR-only `main` ruleset preserving admin direct-push bypass for `golive`."""
+    if not isinstance(repo, str) or not _GH_REPO_RX.fullmatch(repo.strip()) or ".." in repo:
+        raise SystemExit(f"invalid GitHub repository {repo!r} (expected 'org/name')")
+    org, repo_name = repo.strip().split("/", 1)
+    api = api_fn or github_rest_api
+
+    login = (maintainer_login or "").strip()
+    if not login:
+        u_code, u_body = api("GET", "user")
+        if u_code != 200 or not isinstance(u_body, dict) or not str(u_body.get("login") or "").strip():
+            raise SystemExit(f"cannot determine maintainer GitHub login (GET /user returned HTTP {u_code})")
+        login = str(u_body["login"]).strip()
+    if not _GH_LOGIN_RX.fullmatch(login):
+        raise SystemExit(f"invalid GitHub maintainer login: {login!r}")
+
+    # 1. Ensure organization team `@<org>/<team_slug>` exists and has repository access for CODEOWNERS review
+    t_code, t_body = api("GET", f"orgs/{org}/teams/{team_slug}")
+    team_created = False
+    if t_code == 404:
+        t_code, t_body = api(
+            "POST",
+            f"orgs/{org}/teams",
+            {
+                "name": team_slug,
+                "description": "Lead maintainer code-owner team for protected repository paths",
+                "privacy": "closed",
+                "notification_setting": "notifications_enabled",
+            },
+        )
+        team_created = True
+    if t_code not in (200, 201):
+        raise SystemExit(f"failed to ensure team @{org}/{team_slug}: HTTP {t_code} {t_body!r}")
+
+    rp_code, rp_body = api(
+        "PUT",
+        f"orgs/{org}/teams/{team_slug}/repos/{org}/{repo_name}",
+        {"permission": "admin"},
+    )
+    if rp_code not in (200, 201, 204):
+        raise SystemExit(f"failed to grant @{org}/{team_slug} access to {repo}: HTTP {rp_code} {rp_body!r}")
+
+    # Ensure `login` is a team maintainer and prune any other members so `@<org>/pi` holds ONLY `login`
+    m_code, m_body = api(
+        "PUT",
+        f"orgs/{org}/teams/{team_slug}/memberships/{urllib.parse.quote(login, safe='')}",
+        {"role": "maintainer"},
+    )
+    if m_code not in (200, 201):
+        raise SystemExit(f"failed to set {login} on @{org}/{team_slug}: HTTP {m_code} {m_body!r}")
+
+    removed_members = []
+    page = 1
+    while True:
+        lm_code, lm_body = api("GET", f"orgs/{org}/teams/{team_slug}/members?per_page=100&page={page}")
+        if lm_code != 200 or not isinstance(lm_body, list):
+            raise SystemExit(f"failed to list @{org}/{team_slug} members: HTTP {lm_code} {lm_body!r}")
+        for member in lm_body:
+            mlogin = str((member or {}).get("login") or "").strip()
+            if mlogin and mlogin.lower() != login.lower():
+                d_code, d_body = api(
+                    "DELETE",
+                    f"orgs/{org}/teams/{team_slug}/memberships/{urllib.parse.quote(mlogin, safe='')}",
+                )
+                if d_code not in (200, 204):
+                    raise SystemExit(f"failed to remove extra member {mlogin!r} from @{org}/{team_slug}: HTTP {d_code} {d_body!r}")
+                removed_members.append(mlogin)
+        if len(lm_body) < 100:
+            break
+        page += 1
+
+    # 2. Require maintainer approval for fork pull-request workflows from ALL external contributors
+    fa_code, fa_body = api(
+        "PUT",
+        f"repos/{org}/{repo_name}/actions/permissions/fork-pr-contributor-approval",
+        {"approval_policy": "all_external_contributors"},
+    )
+    if fa_code not in (200, 204):
+        raise SystemExit(f"failed to set fork PR contributor approval policy on {repo}: HTTP {fa_code} {fa_body!r}")
+
+    # 3. Idempotently create or update the PR-only `main` ruleset with explicit RepositoryRole admin bypass
+    rs_list_code, rs_list = api("GET", f"repos/{org}/{repo_name}/rulesets?per_page=100")
+    if rs_list_code != 200 or not isinstance(rs_list, list):
+        raise SystemExit(f"failed to list rulesets on {repo}: HTTP {rs_list_code} {rs_list!r}")
+    existing_rs = next(
+        (item for item in rs_list if isinstance(item, dict) and item.get("name") == MAIN_PR_RULESET_NAME),
+        None,
+    )
+    rs_payload = build_main_pr_ruleset(MAIN_PR_RULESET_NAME)
+    if existing_rs and existing_rs.get("id") is not None:
+        rs_code, rs_body = api("PUT", f"repos/{org}/{repo_name}/rulesets/{existing_rs['id']}", rs_payload)
+        rs_action = "updated"
+    else:
+        rs_code, rs_body = api("POST", f"repos/{org}/{repo_name}/rulesets", rs_payload)
+        rs_action = "created"
+    if rs_code not in (200, 201):
+        raise SystemExit(f"failed to configure {MAIN_PR_RULESET_NAME} ruleset on {repo}: HTTP {rs_code} {rs_body!r}")
+
+    return {
+        "team": f"@{org}/{team_slug}",
+        "team_created": team_created,
+        "maintainer": login,
+        "removed_extra_members": removed_members,
+        "fork_pr_approval_policy": "all_external_contributors",
+        "ruleset": {
+            "id": (rs_body or {}).get("id", (existing_rs or {}).get("id")),
+            "name": MAIN_PR_RULESET_NAME,
+            "action": rs_action,
+            "target": "branch",
+            "enforcement": "active",
+            "require_code_owner_review": True,
+            "bypass_actors": rs_payload["bypass_actors"],
+        },
+    }
+
+
+def github_setup(reg, repo, *, maintainer_login=None, api_fn=None, governance_only=False):
+    """Create the public repository (repo = 'org/name'), add it as origin, push main, turn on Pages (Actions),
+    and idempotently configure `@<org>/pi`, fork PR workflow approval, and PR-only `main` rulesets."""
     root = str(reg.root)
     bad = [f for f in prepublish_scan(reg) if f[0] == "error"]
     if bad:
         raise SystemExit("pre-publication scan failed; fix first: " + "; ".join(f"{a}: {c}" for _, a, c in bad[:5]))
-    if subprocess.run(["gh", "repo", "view", repo], capture_output=True).returncode != 0:
-        r = subprocess.run(["gh", "repo", "create", repo, "--public", "--description",
-                            "Verified, agent-ready packs: reproduce published papers' figures and ask new questions with your own AI agent."],
-                           capture_output=True, text=True)
-        if r.returncode != 0:
-            raise SystemExit(f"gh repo create failed: {r.stderr[-400:]}")
     url = f"https://github.com/{repo}.git"
-    if subprocess.run(["git", "-C", root, "remote", "get-url", "origin"], capture_output=True).returncode == 0:
-        subprocess.run(["git", "-C", root, "remote", "set-url", "origin", url], check=True)
-    else:
-        subprocess.run(["git", "-C", root, "remote", "add", "origin", url], check=True)
-    subprocess.run(["gh", "auth", "setup-git"], capture_output=True)
-    p = subprocess.run(["git", "-C", root, "push", "-u", "origin", "main"], capture_output=True, text=True)
-    if p.returncode != 0:
-        raise SystemExit(f"git push failed: {p.stderr[-400:]}")
-    subprocess.run(["gh", "api", "-X", "POST", f"repos/{repo}/pages", "-f", "build_type=workflow"], capture_output=True)
-    return {"repo": repo, "remote": url, "pages": f"https://{repo.split('/')[0]}.github.io/{repo.split('/')[1]}/"}
+    run_git_steps = (api_fn is None) and (not governance_only)
+    if run_git_steps:
+        if subprocess.run(["gh", "repo", "view", repo], capture_output=True).returncode != 0:
+            r = subprocess.run(["gh", "repo", "create", repo, "--public", "--description",
+                                "Verified, agent-ready packs: reproduce published papers' figures and ask new questions with your own AI agent."],
+                               capture_output=True, text=True)
+            if r.returncode != 0:
+                raise SystemExit(f"gh repo create failed: {r.stderr[-400:]}")
+        if subprocess.run(["git", "-C", root, "remote", "get-url", "origin"], capture_output=True).returncode == 0:
+            subprocess.run(["git", "-C", root, "remote", "set-url", "origin", url], check=True)
+        else:
+            subprocess.run(["git", "-C", root, "remote", "add", "origin", url], check=True)
+        subprocess.run(["gh", "auth", "setup-git"], capture_output=True)
+        p = subprocess.run(["git", "-C", root, "push", "-u", "origin", "main"], capture_output=True, text=True)
+        if p.returncode != 0:
+            raise SystemExit(f"git push failed: {p.stderr[-400:]}")
+        subprocess.run(["gh", "api", "-X", "POST", f"repos/{repo}/pages", "-f", "build_type=workflow"], capture_output=True)
+    cfg_login = maintainer_login or (reg.config.get("publish") or {}).get("maintainer_login")
+    gov = configure_github_governance(repo, maintainer_login=cfg_login, api_fn=api_fn)
+    return {
+        "repo": repo,
+        "remote": url,
+        "pages": f"https://{repo.split('/')[0]}.github.io/{repo.split('/')[1]}/",
+        "governance": gov,
+    }
 
 
 # --------------------------------------------------------------------------- tool release (PyPI + MCP Registry sync)
