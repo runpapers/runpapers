@@ -998,9 +998,10 @@ class SiteV1Tests(unittest.TestCase):
             sdir / "papers" / rel_slug / "AGENT.md",
         ):
             content = public_path.read_text()
+            content_no_sha = re.sub(r"\b[0-9a-f]{64}\b", "<sha256>", content)
             self.assertIsNone(re.search(r"crawler", content, re.I), public_path)
-            self.assertNotIn("457", content, public_path)
-            self.assertNotIn("88888", content, public_path)
+            self.assertNotIn("457", content_no_sha, public_path)
+            self.assertNotIn("88888", content_no_sha, public_path)
 
         # Verify /about/#how-we-count explains all Spec 004 rules in both HTML and Markdown.
         about_html_txt = (sdir / "about" / "index.html").read_text()

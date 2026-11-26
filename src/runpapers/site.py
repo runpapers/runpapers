@@ -3023,7 +3023,11 @@ def build(
                 "is_new": bool(c.get("is_new")),
                 "usage": c.get("usage"),
                 "data_terms": _data_terms(c),
-                "release": c.get("release"),
+                "release": (
+                    {k: c["release"].get(k) for k in ("version", "doi", "concept_doi", "zenodo", "huggingface", "github")}
+                    if isinstance(c.get("release"), dict)
+                    else None
+                ),
                 "releases": c.get("releases", []),
                 "url": f"{base}/{ids.page_path(c['doi'])}/",
                 "agent": f"{base}/{ids.page_path(c['doi'])}/AGENT.md",
