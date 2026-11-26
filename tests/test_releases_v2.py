@@ -1456,7 +1456,7 @@ class ReleasesV2SnapshotTests(unittest.TestCase):
             cli.main(["release", "hold", self.DOI_PUB, "--reason", "Re-running agent-tested verification badge at stage 2."])
         for leaked_reason in (
             "Held per " + "T-" + "0443 while checking table.",
-            "Held per " + "DECISIONS" + " 22.",
+            "Held per " + "DECI" + "SIONS 22.",
             "Checked by " + "packer" + "-bican.",
             "Inspecting /" + "home/alice/secret/counts.csv.",
             "Hidden direction \u202e override in notice.",

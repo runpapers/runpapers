@@ -187,7 +187,11 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}
 td,th{border-bottom:1px solid var(--rp-coverslip);padding:9px 11px;text-align:left;vertical-align:top}
 tr:last-child td{border-bottom:0}
 th{font-weight:700;color:var(--rp-hematoxylin);background:var(--rp-slide);font-size:13.5px}
+tr.data-src th{background:var(--rp-eosin-wash);font-size:13px}
+table.t-tbl td:first-child{font:500 .88em/1.4 var(--rp-font-mono);overflow-wrap:anywhere;word-break:break-word}
 .figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px;margin:12px 0}
+.figs figure{margin:0}
+.figs figcaption{font-size:.88rem;line-height:1.5;color:var(--rp-counterstain)}
 .figs img{width:100%;height:auto;border:1px solid var(--rp-coverslip);border-radius:8px;background:#FFFFFF}
 .pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--rp-slide);color:var(--rp-hematoxylin);border:1px solid var(--rp-coverslip);white-space:nowrap}
 .pill.hpc{background:var(--rp-eosin-wash)}
@@ -1825,12 +1829,207 @@ def _redirect(d, url, title):
     _redirect_file(Path(d) / "index.html", url, title)
 
 
+def minify_css(css_text):
+    """Strip CSS comments and redundant structural whitespace while preserving quoted strings and `@font-face` blocks."""
+    s = str(css_text or "")
+    n = len(s)
+    i = 0
+    buf = []
+    quote = None
+    while i < n:
+        ch = s[i]
+        if quote is not None:
+            buf.append(ch)
+            if ch == "\\" and i + 1 < n:
+                i += 1
+                buf.append(s[i])
+            elif ch == quote:
+                quote = None
+            i += 1
+            continue
+        if ch in ('"', "'"):
+            quote = ch
+            buf.append(ch)
+            i += 1
+            continue
+        if ch == "/" and i + 1 < n and s[i + 1] == "*":
+            end = s.find("*/", i + 2)
+            i = n if end < 0 else (end + 2)
+            continue
+        if ch in " \t\r\n":
+            if buf and buf[-1] not in " {}};,:":
+                buf.append(" ")
+            i += 1
+            continue
+        if ch in "{};,":
+            if buf and buf[-1] == " ":
+                buf.pop()
+            if ch == "}" and buf and buf[-1] == ";":
+                buf.pop()
+            buf.append(ch)
+            i += 1
+            continue
+        if ch == ":":
+            buf.append(":")
+            while i + 1 < n and s[i + 1] in " \t\r\n":
+                i += 1
+            i += 1
+            continue
+        buf.append(ch)
+        i += 1
+    return "".join(buf).strip() + "\n"
+
+
+def _compact_js_line(line):
+    """Safely strip optional spaces around JS punctuation/operators outside string literals when no regex `/` is present."""
+    # First check whether `/` appears outside quotes; if so, keep internal spacing untouched to preserve regex literals.
+    q = None
+    i = 0
+    n = len(line)
+    while i < n:
+        ch = line[i]
+        if ch == "\\" and q is not None:
+            i += 2
+            continue
+        if q is not None:
+            if ch == q:
+                q = None
+        elif ch in ("'", '"', "`"):
+            q = ch
+        elif ch == "/":
+            return line
+        i += 1
+
+    punct = set("{}()[];,=?:&|!<>")
+    out = []
+    q = None
+    i = 0
+    while i < n:
+        ch = line[i]
+        if ch == "\\" and q is not None:
+            out.append(ch)
+            if i + 1 < n:
+                i += 1
+                out.append(line[i])
+            i += 1
+            continue
+        if q is not None:
+            out.append(ch)
+            if ch == q:
+                q = None
+            i += 1
+            continue
+        if ch in ("'", '"', "`"):
+            q = ch
+            out.append(ch)
+            i += 1
+            continue
+        if ch in " \t":
+            prev_c = out[-1] if out else ""
+            j = i + 1
+            while j < n and line[j] in " \t":
+                j += 1
+            next_c = line[j] if j < n else ""
+            if prev_c and next_c and not (prev_c in punct or next_c in punct):
+                out.append(" ")
+            i = j
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def _join_safe_js_lines(lines):
+    """Join lines ending in unambiguous statement/block terminators (`;`, `{`, `,`) to trim redundant newlines."""
+    if not lines:
+        return ""
+    parts = [lines[0]]
+    for ln in lines[1:]:
+        prev = parts[-1]
+        if prev and prev[-1] in ";{," and not prev.endswith("`"):
+            parts[-1] = prev + ln
+        else:
+            parts.append(ln)
+    return "\n".join(parts)
+
+
+def minify_js(js_text):
+    """Strip full-line `//` and `/* ... */` comments, blank lines, and redundant spacing without altering literals or ASI."""
+    out_lines = []
+    in_block = False
+    in_template = False
+    for raw_line in str(js_text or "").splitlines():
+        if in_template:
+            line = raw_line.rstrip("\r")
+            out_lines.append(line)
+        else:
+            s = raw_line.strip()
+            if in_block:
+                end = s.find("*/")
+                if end < 0:
+                    continue
+                in_block = False
+                s = s[end + 2 :].strip()
+            while s.startswith("/*"):
+                end = s.find("*/", 2)
+                if end < 0:
+                    in_block = True
+                    s = ""
+                    break
+                s = s[end + 2 :].strip()
+            if not s or s.startswith("//"):
+                continue
+            line = s
+            scan_line = line
+            j = 0
+            q = None
+            has_tpl = False
+            while j < len(scan_line):
+                c = scan_line[j]
+                if c == "\\" and q is not None:
+                    j += 2
+                    continue
+                if q is not None:
+                    if c == q:
+                        q = None
+                elif c in ("'", '"'):
+                    q = c
+                elif c == "`":
+                    q = "`"
+                    has_tpl = True
+                j += 1
+            if q == "`":
+                in_template = True
+            out_lines.append(line if has_tpl else _compact_js_line(line))
+            continue
+
+        j = 0
+        q = "`"
+        while j < len(line):
+            c = line[j]
+            if c == "\\" and q is not None:
+                j += 2
+                continue
+            if q is not None:
+                if c == q:
+                    if q == "`":
+                        in_template = False
+                    q = None
+            elif c in ("'", '"'):
+                q = c
+            elif c == "`":
+                q = "`"
+                in_template = True
+            j += 1
+    return _join_safe_js_lines(out_lines) + "\n"
+
+
 def _compute_pill(rr):
     hpc = rr.get("where") == "hpc" or rr.get("gpu") or float(rr.get("memory_gb", 8)) > 14 or float(rr.get("minutes", 20)) >= 60
     if rr.get("gpu"):
-        return '<span class="pill hpc" title="Requires a GPU (computing cluster or workstation)">GPU · Cluster</span>'
+        return '<span class="pill hpc">GPU · Cluster</span>'
     if hpc:
-        return '<span class="pill hpc" title="Runs on a computing cluster or large-memory workstation">CPU · Cluster</span>'
+        return '<span class="pill hpc">CPU · Cluster</span>'
     return '<span class="pill">Laptop</span>'
 
 
@@ -1887,15 +2086,26 @@ def paper_html(card, base, install, figs, results=None, repo="runpapers/runpaper
     for fname, rid in figs:
         figs_by_rid.setdefault(rid, []).append(fname)
 
+    checked_panels = []
+    total_target_checks = 0
+    for r in card["recipes"]:
+        pr = (results or {}).get(r["id"])
+        if not pr or not pr.get("pass") or not pr.get("checks"):
+            continue
+        total_target_checks += len(pr["checks"])
+        checked_panels.append((r, pr))
+    compact_multi = len(checked_panels) > 8 and bool(figs)
+
     rec_rows_list = []
     for r in card["recipes"]:
         rr = rec_by_id[r["id"]]
         pr = (results or {}).get(r["id"])
         mem_cell = f"{rr.get('memory_gb', 8):g} GB"
         match_words = _plain_match_summary(pr) or "Checked on release"
+        desc_cell = e(r["title"]) if compact_multi else f'{e(r["title"])}<div class="small mut">{e(match_words)}</div>'
         rec_rows_list.append(
-            f"<tr><td><code>{e(r['id'])}</code></td><td>{e(r['panel'])}</td>"
-            f"<td>{e(r['title'])}<div class=\"small mut\">{e(match_words)}</div></td>"
+            f"<tr><td>{e(r['id'])}</td><td>{e(r['panel'])}</td>"
+            f"<td>{desc_cell}</td>"
             f"<td>{e(fmt_bytes(rr.get('data_bytes', 0)))}</td>"
             f"<td>{e(mem_cell)}</td>"
             f"<td>{_compute_pill(rr)}</td>"
@@ -1913,44 +2123,56 @@ def paper_html(card, base, install, figs, results=None, repo="runpapers/runpaper
         if card["recipes"] else ""
     )
 
-    target_blocks = []
-    for r in card["recipes"]:
-        pr = (results or {}).get(r["id"])
-        if not pr or not pr.get("pass") or not pr.get("checks"):
-            continue
-        rr = rec_by_id[r["id"]]
-        match_words = _plain_match_summary(pr)
-        trows = "".join(
-            f"<tr><td><code>{e(c['metric'])}</code></td><td>{e(c.get('paper_display', c.get('expected')))}</td>"
-            f"<td>{e(c.get('observed'))}</td>"
-            f"<td>{'matches paper' if c.get('ok') else ('known paper discrepancy' if not c.get('required', True) else 'mismatch')}</td>"
-            f"<td>{e(c.get('source', ''))}</td></tr>"
-            for c in pr["checks"]
+    if len(checked_panels) > 8:
+        combined_trows = []
+        for r, pr in checked_panels:
+            match_words = _plain_match_summary(pr)
+            combined_trows.append(
+                f'<tr class="data-src"><th colspan="5">{e(r.get("panel") or r["id"])} (<code>{e(r["id"])}</code>) — {e(match_words)}</th></tr>'
+            )
+            for c in pr["checks"]:
+                combined_trows.append(
+                    f"<tr><td>{e(c['metric'])}</td><td>{e(c.get('paper_display', c.get('expected')))}</td>"
+                    f"<td>{e(c.get('observed'))}</td>"
+                    f"<td>{'match' if c.get('ok') else ('paper discrepancy' if not c.get('required', True) else 'mismatch')}</td>"
+                    f"<td>{e(c.get('source', ''))}</td></tr>"
+                )
+        targets_html = (
+            f'<details class="targets"><summary><b>All {total_target_checks} checked numbers across {len(checked_panels)} panels</b> '
+            f'(paper vs. reproduced)</summary>'
+            f'<div class="tscroll"><table class="t-tbl"><tr><th>Measurement</th><th>Paper</th><th>Ours</th><th>Check</th><th>Source</th></tr>'
+            f'{"".join(combined_trows)}</table></div></details>'
         )
-        r_figs = "".join(
-            f'<figure style="margin:8px 0"><img src="figures/{e(fn)}" alt="{e(r.get("panel") or r["id"])}: {e(r.get("title", fn))}" loading="lazy"></figure>'
-            for fn in figs_by_rid.get(r["id"], [])
-        )
-        target_blocks.append(
-            f'<details class="targets"><summary><b>{e(r.get("panel") or r["id"])}: {e(r.get("title", ""))}</b> '
-            f'({_compute_pill(rr)}) — {e(match_words)}</summary>'
-            f'{r_figs}'
-            f'<div class="tscroll"><table><tr><th>Measurement</th><th>Paper</th><th>Ours</th><th>Comparison</th><th>Where in paper</th></tr>'
-            f'{trows}</table></div></details>'
-        )
-    targets_html = "".join(target_blocks)
+    else:
+        target_blocks = []
+        for r, pr in checked_panels:
+            match_words = _plain_match_summary(pr)
+            trows = "".join(
+                f"<tr><td>{e(c['metric'])}</td><td>{e(c.get('paper_display', c.get('expected')))}</td>"
+                f"<td>{e(c.get('observed'))}</td>"
+                f"<td>{'match' if c.get('ok') else ('paper discrepancy' if not c.get('required', True) else 'mismatch')}</td>"
+                f"<td>{e(c.get('source', ''))}</td></tr>"
+                for c in pr["checks"]
+            )
+            target_blocks.append(
+                f'<details class="targets"><summary><b>{e(r.get("panel") or r["id"])}: {e(r.get("title", ""))}</b> '
+                f'— {e(match_words)}</summary>'
+                f'<div class="tscroll"><table class="t-tbl"><tr><th>Measurement</th><th>Paper</th><th>Ours</th><th>Check</th><th>Source</th></tr>'
+                f'{trows}</table></div></details>'
+            )
+        targets_html = "".join(target_blocks)
 
     fig_items = []
     for fname, rid in figs:
         rr = rec_by_id.get(rid, {})
         pr = (results or {}).get(rid)
-        cap = f"{rr.get('panel', rid)}: {rr.get('title', fname)}" if rr else fname
+        panel_lbl = rr.get("panel") or rid
+        cap = f"{panel_lbl}: {rr.get('title', fname)}" if rr else fname
         match_words = _plain_match_summary(pr)
         match_bit = f" — {e(match_words)}" if match_words else ""
-        hpc_tag = f' {_compute_pill(rr)}' if rr and (rr.get("where") == "hpc" or rr.get("gpu") or float(rr.get("memory_gb", 8)) > 14) else ""
         fig_items.append(
-            f'<figure style="margin:0"><img src="figures/{e(fname)}" alt="{e(cap)}" loading="lazy">'
-            f'<figcaption class="small mut">{e(cap)}{hpc_tag}{match_bit}</figcaption></figure>'
+            f'<figure><img src="figures/{e(fname)}" alt="{e(panel_lbl)}" loading="lazy">'
+            f'<figcaption>{e(cap)}{match_bit}</figcaption></figure>'
         )
     fig_html = f'<div class="figs">{"".join(fig_items)}</div>' if fig_items else ""
 
@@ -1970,18 +2192,46 @@ def paper_html(card, base, install, figs, results=None, repo="runpapers/runpaper
     sources_txt = "; ".join(sources[:3]) + (f" (+{len(sources) - 3} more)" if len(sources) > 3 else "") if sources else "the original public repository"
     terms = _data_terms(card)
     terms_inline = "; ".join(linkify(t) for t in terms) if terms else "see the original repository"
-    data_rows = "".join(
-        f"<tr><td>{e(d.get('title') or d['id'])}</td>"
-        f"<td>{e('controlled' if d.get('access') == 'controlled' else fmt_bytes(d.get('size', 0)))}</td>"
-        f"<td>{e(d.get('source', ''))}</td><td>{linkify(d.get('license', 'not recorded'))}</td></tr>"
-        for d in card.get("data", [])
-    )
-    data_table_inner = f'<div class="tscroll"><table><tr><th>File</th><th>Size</th><th>Source</th><th>Terms</th></tr>{data_rows}</table></div>'
-    data_files_block = (
-        f'<details class="targets"><summary><b>All {len(card["data"])} source data files</b> (downloaded on demand by figure)</summary>{data_table_inner}</details>'
-        if len(card.get("data") or []) > 8
-        else data_table_inner
-    )
+    data_items = card.get("data") or []
+    if len(data_items) > 8:
+        lic_index = {}
+        lic_legend = []
+        grouped_data = {}
+        for d in data_items:
+            src_val = (d.get("source") or "original repository").strip()
+            lic_val = (d.get("license") or "not recorded").strip()
+            if lic_val not in lic_index:
+                lic_index[lic_val] = len(lic_index) + 1
+                lic_legend.append(f"<li><b>[T{lic_index[lic_val]}]</b> {linkify(lic_val)}</li>")
+            grouped_data.setdefault((src_val, lic_val), []).append(d)
+        grp_rows = []
+        for (src_val, lic_val), grp in grouped_data.items():
+            t_num = lic_index[lic_val]
+            grp_rows.append(
+                f'<tr class="data-src"><th colspan="2">{e(src_val)} · Terms [T{t_num}]</th></tr>'
+            )
+            for d in grp:
+                sz = "controlled" if d.get("access") == "controlled" else fmt_bytes(d.get("size", 0))
+                grp_rows.append(
+                    f"<tr><td>{e(d.get('title') or d['id'])}</td><td>{e(sz)}</td></tr>"
+                )
+        legend_html = f'<ul class="small" style="list-style:none;padding-left:0;margin:8px 0">{"".join(lic_legend)}</ul>'
+        data_table_inner = (
+            f'{legend_html}<div class="tscroll"><table><tr><th>File</th><th>Size</th></tr>'
+            f'{"".join(grp_rows)}</table></div>'
+        )
+        data_files_block = (
+            f'<details class="targets"><summary><b>All {len(data_items)} source data files</b> '
+            f'(downloaded on demand by figure)</summary>{data_table_inner}</details>'
+        )
+    else:
+        data_rows = "".join(
+            f"<tr><td>{e(d.get('title') or d['id'])}</td>"
+            f"<td>{e('controlled' if d.get('access') == 'controlled' else fmt_bytes(d.get('size', 0)))}</td>"
+            f"<td>{e(d.get('source', ''))}</td><td>{linkify(d.get('license', 'not recorded'))}</td></tr>"
+            for d in data_items
+        )
+        data_files_block = f'<div class="tscroll"><table><tr><th>File</th><th>Size</th><th>Source</th><th>Terms</th></tr>{data_rows}</table></div>'
 
     # 8. Cite (paper first, pack archive DOI second)
     cite_paper_prefix = ", ".join(x for x in (e(authors_plain) if authors_plain else "", e(jn_yr) if jn_yr else "") if x)
@@ -2083,7 +2333,7 @@ def paper_html(card, base, install, figs, results=None, repo="runpapers/runpaper
 <p class="small mut">Run it in an empty folder. {e(cost_text(res))} Your agent asks you once whether to run on your computer or on a computing cluster. Or from a terminal: <code>{e(install)} get {e(doi)}{e(src_arg)}</code></p>
 <h2>Figures it reproduces</h2>
 {fig_html}
-<div class="tscroll"><table><tr><th>Recipe</th><th>Panel</th><th>What it shows and how close our numbers are</th><th>Data</th><th>Memory</th><th>Runs on</th><th>Time</th></tr>{rec_rows}{tot_row}</table></div>
+<div class="tscroll"><table class="t-tbl"><tr><th>Recipe</th><th>Panel</th><th>What it shows and how close our numbers are</th><th>Data</th><th>Memory</th><th>Runs on</th><th>Time</th></tr>{rec_rows}{tot_row}</table></div>
 {targets_html}
 {questions_section}
 <h2>Data and terms</h2>
@@ -2919,10 +3169,10 @@ def build(
     out.mkdir(parents=True)
     (out / "papers").mkdir(parents=True, exist_ok=True)
     tokens_css = _copy_brand_assets(out, reg.root)
-    (out / "style.css").write_text(tokens_css + FONT_FACES_CSS + CSS + FORMS_CSS + papers_page.PAPERS_CSS)
-    (out / "site.js").write_text(SITE_JS)
-    (out / "search.js").write_text(papers_page.SEARCH_JS)
-    (out / "forms.js").write_text(FORMS_JS)
+    (out / "style.css").write_text(minify_css(tokens_css + FONT_FACES_CSS + CSS + FORMS_CSS + papers_page.PAPERS_SHARED_CSS))
+    (out / "site.js").write_text(minify_js(SITE_JS))
+    (out / "search.js").write_text(minify_js(papers_page.SEARCH_JS))
+    (out / "forms.js").write_text(minify_js(FORMS_JS))
     l1_dir = Path(l1_dir or reg.root / "build" / "l1")
 
     planned_all = reg.planned()
@@ -3183,6 +3433,7 @@ def build(
             active="papers",
             base=base,
             repo=repo,
+            extra_head=f"<style>{minify_css(papers_page.PAPERS_FILTER_CSS).strip()}</style>",
             turnstile_sitekey=turnstile_sitekey,
         )
     )

@@ -10,7 +10,7 @@ import re
 
 from . import ids, requests_log, search, vocab
 
-PAPERS_CSS = """
+PAPERS_FILTER_CSS = """
 .papers-head{padding:8px 0 8px}
 .papers-head h1{color:var(--rp-hematoxylin);margin:0 0 6px}
 .papers-sub{color:var(--rp-counterstain);font-size:16px;margin:0 0 16px;max-width:720px}
@@ -43,6 +43,13 @@ line-height:1.35;color:var(--rp-hematoxylin);cursor:pointer;padding:2px 0}
 .papers-main{min-width:0}
 .papers-section-title{font-size:15px;font-weight:700;color:var(--rp-counterstain);margin:24px 0 10px;
 padding-top:14px;border-top:1px solid var(--rp-coverslip)}
+@media(max-width:820px){
+  .papers-layout{grid-template-columns:1fr;gap:14px}
+  .filter-list{max-height:170px}
+}
+"""
+
+PAPERS_SHARED_CSS = """
 .paper-row{border:1px solid var(--rp-coverslip);border-radius:12px;padding:16px 18px;margin:0 0 12px;background:var(--rp-surface);
 overflow-wrap:anywhere}
 .paper-row-requested{background:var(--rp-slide)}
@@ -71,11 +78,9 @@ background:var(--rp-eosin-wash);color:var(--rp-hematoxylin)}
 .btn-request{display:inline-block;background:var(--rp-btn-bg);color:var(--rp-btn-fg);font-weight:700;font-size:14px;
 padding:8px 14px;border-radius:8px;text-decoration:none}
 .btn-request:hover{text-decoration:none;opacity:.92;color:var(--rp-btn-fg)}
-@media(max-width:820px){
-  .papers-layout{grid-template-columns:1fr;gap:14px}
-  .filter-list{max-height:170px}
-}
 """
+
+PAPERS_CSS = PAPERS_FILTER_CSS + PAPERS_SHARED_CSS
 
 SEARCH_JS = r"""/* Self-hosted five-group search, filter, sort, and URL sync for /papers/ (zero external libraries). */
 (function () {

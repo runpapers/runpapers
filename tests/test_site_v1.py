@@ -611,14 +611,101 @@ class SiteV1Tests(unittest.TestCase):
         self.assertLess(paper_bytes + italic_size, 300_000)
 
         # Also verify against the real repository's 31-recipe pack (10.1016/j.cell.2026.10.012) in preview mode.
-        real_site, _ = site.build(Registry(ROOT), out=self.tmp / "real-ac9", base_url="https://runpapers.com", include_unreleased=True)
+        real_reg = Registry(ROOT)
+        real_site, _ = site.build(real_reg, out=self.tmp / "real-ac9", base_url="https://runpapers.com", include_unreleased=True)
         real_home_bytes, _ = self._first_load_bytes(real_site, real_site / "index.html")
         real_paper_bytes, _ = self._first_load_bytes(
             real_site,
             real_site / "papers" / "10-1016-j-cell-2026-10-012" / "index.html",
         )
         self.assertLess(real_home_bytes, 300_000, real_home_bytes)
-        self.assertLess(real_paper_bytes, 300_000, real_paper_bytes)
+        self.assertLess(real_paper_bytes, 285_000, real_paper_bytes)
+
+        # Deterministic clean-worktree check: even when git-ignored `build/` is absent, synthesize all 31 figure PNGs,
+        # a multi-version CHANGELOG.md ("Versions" block), and dual Zenodo DOIs (version + concept) on a copy of the
+        # 31-panel pack and verify first-load weight stays comfortably below 275,000 B (< 285,000 B / < 300,000 B).
+        sim_root = self.tmp / "sim-31panel-reg"
+        (sim_root / "papers" / "10.1016").mkdir(parents=True)
+        (sim_root / "collections").mkdir()
+        (sim_root / "runpapers.toml").write_text((ROOT / "runpapers.toml").read_text())
+        shutil.copytree(ROOT / "vocab", sim_root / "vocab")
+        shutil.copytree(ROOT / "brand", sim_root / "brand")
+        sim_pack_dir = sim_root / "papers" / "10.1016" / "j.cell.2026.10.012"
+        shutil.copytree(ROOT / "papers" / "10.1016" / "j.cell.2026.10.012", sim_pack_dir)
+        (sim_pack_dir / "pack.toml").write_text(
+            (sim_pack_dir / "pack.toml").read_text().replace('version = "0.1.0"', 'version = "0.1.1"', 1)
+        )
+        (sim_pack_dir / "CHANGELOG.md").write_text(
+            "# Changelog\n\n## 0.1.1 (2026-12-05)\n- Clarified donor-level replicate covariate instructions in SKILL.md (#12).\n"
+        )
+        sim_reg = Registry(sim_root)
+        sim_pk = sim_reg.pack("10.1016/j.cell.2026.10.012")
+        sim_hash = sim_pk.content_hash()
+        l1_path = sim_pack_dir / "verify" / "l1.json"
+        l1_obj = json.loads(l1_path.read_text()) if l1_path.is_file() else {"recipes": {}}
+        l1_obj["pack_hash"] = sim_hash
+        l1_obj["pass"] = True
+        sim_l1_dir = sim_root / "build" / "l1"
+        for r in sim_pk.recipes:
+            rid = r["id"]
+            rec_dir = sim_l1_dir / "10.1016" / "j.cell.2026.10.012" / rid
+            rec_dir.mkdir(parents=True, exist_ok=True)
+            fig_names = (l1_obj.get("recipes") or {}).get(rid, {}).get("figures") or [f"{rid}.png"]
+            for fn in fig_names:
+                (rec_dir / fn).write_bytes(b"\x89PNG\r\n\x1a\nfake")
+        write_json(l1_path, l1_obj)
+        write_json(sim_pack_dir / "verify" / "release.json", {
+            "pack_hash": sim_hash,
+            "releases": [
+                {
+                    "version": "0.1.0",
+                    "pack_hash": "0" * 64,
+                    "published": {
+                        "zenodo": {
+                            "at": "2026-11-25T12:00:00Z",
+                            "doi": "10.5281/zenodo.1010101",
+                            "concept_doi": "10.5281/zenodo.1010100",
+                            "url": "https://zenodo.org/records/1010101",
+                        }
+                    },
+                },
+                {
+                    "version": "0.1.1",
+                    "pack_hash": sim_hash,
+                    "published": {
+                        "zenodo": {
+                            "at": "2026-12-05T12:00:00Z",
+                            "doi": "10.5281/zenodo.1010102",
+                            "concept_doi": "10.5281/zenodo.1010100",
+                            "url": "https://zenodo.org/records/1010102",
+                        },
+                        "github": {
+                            "at": "2026-12-05T12:01:00Z",
+                            "tag": f"pack/{sim_pk.slug}/v0.1.1",
+                            "url": f"https://github.com/runpapers/runpapers/releases/tag/pack/{sim_pk.slug}/v0.1.1",
+                        },
+                        "huggingface": {
+                            "at": "2026-12-05T12:02:00Z",
+                            "repo": f"RunPapers/{sim_pk.slug}",
+                            "tag": "v0.1.1",
+                            "url": f"https://huggingface.co/datasets/RunPapers/{sim_pk.slug}",
+                        },
+                    },
+                },
+            ],
+        })
+        sim_site, sim_n = site.build(sim_reg, out=self.tmp / "sim-31-site", base_url="https://runpapers.com", l1_dir=sim_l1_dir)
+        self.assertEqual(sim_n, 1)
+        sim_phtml_path = sim_site / "papers" / "10-1016-j-cell-2026-10-012" / "index.html"
+        sim_phtml = sim_phtml_path.read_text()
+        self.assertGreaterEqual(sim_phtml.count('<img src="figures/'), 31)
+        self.assertGreaterEqual(sim_phtml.count("<tr><td>"), 31 + 165 + 60)
+        self.assertIn("n_nuclei_total", sim_phtml)
+        self.assertIn("<h2>Versions</h2>", sim_phtml)
+        self.assertIn("https://doi.org/10.5281/zenodo.1010100", sim_phtml)
+        sim_31_bytes, _ = self._first_load_bytes(sim_site, sim_phtml_path)
+        self.assertLess(sim_31_bytes, 275_000, sim_31_bytes)
+        self.assertLess(sim_31_bytes, 285_000, sim_31_bytes)
 
     # Copy prompt contains DOI, PMID, and AGENT.md URL, with zero '<' placeholders anywhere;
     # paper page includes top-to-bottom biologist sections, collapsible long authors, hidden usage when stats.json is absent,
