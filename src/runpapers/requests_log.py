@@ -24,6 +24,17 @@ _PMID_IN_TEXT_RE = re.compile(
     re.IGNORECASE,
 )
 _PMCID_IN_TEXT_RE = re.compile(r"\b(PMC\d{4,12})\b", re.IGNORECASE)
+_ISSUE_HEADING_RE = re.compile(r"(?m)^###[ \t]+([^\r\n]*?)[ \t]*(?:\r?\n|$)")
+_IDENTITY_HEADINGS = frozenset({
+    "doi or pmid",
+    "doi / pmid",
+    "doi",
+    "pmid",
+    "pmcid",
+    "paper doi",
+    "paper identifier",
+    "identifier",
+})
 
 
 def issue_url(repo, doi="", note=""):
@@ -47,28 +58,74 @@ def _issue_ident(issue):
     return None
 
 
+def _scan_ids_in_text(text):
+    """Return ordered `(pos, kind, normalized_value)` matches in `text`."""
+    hits = []
+    for m in _DOI_IN_TEXT_RE.finditer(text):
+        raw_doi = m.group(1).rstrip(".")
+        while raw_doi.endswith(")") and raw_doi.count(")") > raw_doi.count("("):
+            raw_doi = raw_doi[:-1].rstrip(".")
+        try:
+            hits.append((m.start(), "doi", ids.normalize_doi(raw_doi)))
+        except ids.IdError:
+            pass
+    for m in _PMID_IN_TEXT_RE.finditer(text):
+        hits.append((m.start(), "pmid", m.group(1)))
+    for m in _PMCID_IN_TEXT_RE.finditer(text):
+        hits.append((m.start(), "pmcid", m.group(1).upper()))
+    hits.sort(key=lambda item: item[0])
+    return hits
+
+
 def _extract_issue_aliases(issue):
-    """Extract all `(kind, normalized_value)` pairs mentioned in a GitHub request issue's title and body."""
+    """Extract `(kind, normalized_value)` pairs from the structured identity portion of a GitHub `request` issue
+    (`title`, `### DOI or PMID`, and `### Paper` metadata lines — never free-text rationale sections)."""
     found = set()
+    title = str(issue.get("title") or "")
+    body = str(issue.get("body") or "")
+
     ident = _issue_ident(issue)
     if ident:
         try:
             found.add(ids.parse_id(ident))
         except ids.IdError:
             pass
-    combined = f"{issue.get('title') or ''}\n{issue.get('body') or ''}"
-    for m in _DOI_IN_TEXT_RE.finditer(combined):
-        raw_doi = m.group(1).rstrip(".")
-        while raw_doi.endswith(")") and raw_doi.count(")") > raw_doi.count("("):
-            raw_doi = raw_doi[:-1].rstrip(".")
+
+    matches = list(_ISSUE_HEADING_RE.finditer(body))
+    if matches:
+        parts = [title]
+        for idx, m in enumerate(matches):
+            heading = m.group(1).strip().lower().rstrip(":")
+            sec = body[m.end() : (matches[idx + 1].start() if idx + 1 < len(matches) else len(body))]
+            if heading in _IDENTITY_HEADINGS:
+                parts.append(sec)
+            elif heading == "paper":
+                for ln in sec.splitlines():
+                    s = ln.strip()
+                    if s.startswith("**") and s.endswith("**") and len(s) >= 4:
+                        continue
+                    parts.append(ln)
+        for _, kind, val in _scan_ids_in_text("\n".join(parts)):
+            found.add((kind, val))
+        return found
+
+    for _, kind, val in _scan_ids_in_text(title):
+        found.add((kind, val))
+    if found:
+        return found
+
+    # Unstructured issue with no ID in `title`: fall back to the first ID in `body` without sweeping comparison text
+    stripped_body = body.strip().strip("`").strip()
+    if stripped_body:
         try:
-            found.add(("doi", ids.normalize_doi(raw_doi)))
+            found.add(ids.parse_id(stripped_body))
+            return found
         except ids.IdError:
             pass
-    for m in _PMID_IN_TEXT_RE.finditer(combined):
-        found.add(("pmid", m.group(1)))
-    for m in _PMCID_IN_TEXT_RE.finditer(combined):
-        found.add(("pmcid", m.group(1).upper()))
+    body_hits = _scan_ids_in_text(body)
+    if body_hits:
+        _, kind, val = body_hits[0]
+        found.add((kind, val))
     return found
 
 
@@ -91,24 +148,35 @@ def append(reg, ev):
 
 
 def _register_entry_aliases(amap, canonical_doi, entry, *, overwrite=False):
+    if not isinstance(entry, dict):
+        return
+
     def put(key):
         if overwrite or key not in amap:
             amap[key] = canonical_doi
 
     put(("doi", canonical_doi))
-    pmid = str(entry.get("pmid") or "").strip()
-    if pmid and pmid.isdigit():
-        put(("pmid", pmid))
-    pmcid = str(entry.get("pmcid") or "").strip().upper()
-    if pmcid.startswith("PMC") and pmcid[3:].isdigit():
-        put(("pmcid", pmcid))
-    for pre in [entry.get("preprint_doi"), *(entry.get("other_dois") or [])]:
-        if pre and isinstance(pre, str) and pre.strip():
+    raw_pmid = entry.get("pmid")
+    if isinstance(raw_pmid, (str, int)) and not isinstance(raw_pmid, bool):
+        pmid = str(raw_pmid).strip()
+        if pmid and pmid.isdigit():
+            put(("pmid", pmid))
+    raw_pmcid = entry.get("pmcid")
+    if isinstance(raw_pmcid, str):
+        pmcid = raw_pmcid.strip().upper()
+        if pmcid.startswith("PMC") and pmcid[3:].isdigit():
+            put(("pmcid", pmcid))
+    raw_other = entry.get("other_dois")
+    other_list = raw_other if isinstance(raw_other, (list, tuple)) else ()
+    for pre in [entry.get("preprint_doi"), *other_list]:
+        if isinstance(pre, str) and pre.strip():
             try:
                 put(("doi", ids.normalize_doi(pre)))
             except ids.IdError:
                 pass
-    for al in entry.get("aliases") or []:
+    raw_aliases = entry.get("aliases")
+    alias_list = raw_aliases if isinstance(raw_aliases, (list, tuple)) else ()
+    for al in alias_list:
         if isinstance(al, str) and al.strip():
             try:
                 put(ids.parse_id(al))
@@ -122,23 +190,27 @@ def alias_index(reg):
     # 1. Existing request events & synced GitHub issues (lowest precedence; overridden by triage/collections/packs)
     gh = read_json(reg.root / "requests" / GITHUB_FILE, {}) or {}
     for row in sorted(gh.get("issues") or [], key=lambda x: x.get("number") or 0):
+        if not isinstance(row, dict):
+            continue
         raw_d = row.get("doi")
-        if not raw_d:
+        if not isinstance(raw_d, str) or not raw_d.strip():
             continue
         try:
             d = ids.normalize_doi(raw_d)
         except ids.IdError:
             continue
         _register_entry_aliases(amap, d, row, overwrite=False)
-        if row.get("ident"):
+        if isinstance(row.get("ident"), str) and row["ident"].strip():
             try:
                 amap.setdefault(ids.parse_id(row["ident"]), d)
             except ids.IdError:
                 pass
 
     for ev in events(reg):
+        if not isinstance(ev, dict):
+            continue
         raw_d = ev.get("doi")
-        if not raw_d:
+        if not isinstance(raw_d, str) or not raw_d.strip():
             continue
         try:
             d = ids.normalize_doi(raw_d)
@@ -198,25 +270,45 @@ def sync_github(reg, repo=None, token=None, fetch=None, resolve_online=True):
             break
 
     amap = alias_index(reg)
-    canonical_open = {}
+    canonical_by_doi = {}
     resolved_by_num = {}
 
-    # Process open issues in ascending issue-number order first so the earliest open issue is canonical.
-    ordered = sorted(
-        issues,
-        key=lambda item: (0 if item.get("state") == "open" else 1, int(item.get("number") or 0)),
-    )
+    def _sync_rank(item):
+        if item.get("state") == "open":
+            return 0
+        if item.get("state_reason") not in ("not_planned", "duplicate"):
+            return 1
+        return 2
+
+    # Process open issues first, then completed/closed non-duplicates, then not_planned/duplicate issues.
+    ordered = sorted(issues, key=lambda item: (_sync_rank(item), int(item.get("number") or 0)))
     for i in ordered:
         ident = _issue_ident(i)
         issue_aliases = _extract_issue_aliases(i)
         doi = resolve_request_id(reg, ident, alias_map=amap) if ident else None
+        ident_kind = None
+        if ident:
+            try:
+                ident_kind, _ = ids.parse_id(ident)
+            except ids.IdError:
+                ident_kind = None
 
-        # If primary ident was an unknown PMID/PMCID or unmapped preprint DOI, check any alias in body/title against amap
-        if doi is None or (ident and ids.parse_id(ident)[0] == "doi" and ("doi", doi) not in amap):
+        # When `ident` already parsed as an unknown DOI, only remap via structured PMID/PMCID identity aliases,
+        # never via another DOI token. When `doi` is still None, check `issue_aliases` against `amap` or single DOI.
+        if doi is not None and ident_kind == "doi" and ("doi", doi) not in amap:
+            for ak in sorted(issue_aliases):
+                if ak[0] in ("pmid", "pmcid") and ak in amap:
+                    doi = amap[ak]
+                    break
+        elif doi is None:
             for ak in sorted(issue_aliases):
                 if ak in amap:
                     doi = amap[ak]
                     break
+            if doi is None:
+                alias_dois = sorted(val for kind, val in issue_aliases if kind == "doi")
+                if len(alias_dois) == 1:
+                    doi = alias_dois[0]
 
         online_info = {}
         if ident and not doi and resolve_online:
@@ -236,25 +328,30 @@ def sync_github(reg, repo=None, token=None, fetch=None, resolve_online=True):
 
         dup_of = None
         dup_num = None
+        verified_pmids = sorted(val for kind, val in issue_aliases if kind == "pmid")
+        verified_pmcids = sorted(val for kind, val in issue_aliases if kind == "pmcid")
         if doi:
-            # Register all IDs mentioned in this issue onto the canonical DOI so later alias issues deduplicate cleanly
+            # Register verified structured identity aliases onto the canonical DOI so later alias issues deduplicate cleanly
             amap.setdefault(("doi", doi), doi)
             for ak in issue_aliases:
-                amap.setdefault(ak, doi)
-            for k_name in ("pmid", "pmcid"):
+                if ak[0] in ("pmid", "pmcid") or ak[1] == doi or ident_kind != "doi":
+                    amap.setdefault(ak, doi)
+            for k_name, bucket in (("pmid", verified_pmids), ("pmcid", verified_pmcids)):
                 if online_info.get(k_name):
                     try:
-                        amap.setdefault(ids.parse_id(str(online_info[k_name])), doi)
+                        parsed_ak = ids.parse_id(str(online_info[k_name]))
+                        amap.setdefault(parsed_ak, doi)
+                        if parsed_ak[0] == k_name and parsed_ak[1] not in bucket:
+                            bucket.append(parsed_ak[1])
                     except ids.IdError:
                         pass
 
-            if i.get("state") == "open":
-                existing = canonical_open.get(doi)
-                if existing and existing["number"] != i["number"]:
-                    dup_of = existing["url"]
-                    dup_num = existing["number"]
-                elif not existing:
-                    canonical_open[doi] = {"number": i["number"], "url": i["html_url"]}
+            existing = canonical_by_doi.get(doi)
+            if existing and existing["number"] != i["number"]:
+                dup_of = existing["url"]
+                dup_num = existing["number"]
+            elif not existing and _sync_rank(i) in (0, 1):
+                canonical_by_doi[doi] = {"number": i["number"], "url": i["html_url"]}
 
         row = {
             "number": i["number"],
@@ -266,6 +363,10 @@ def sync_github(reg, repo=None, token=None, fetch=None, resolve_online=True):
             "opened": i.get("created_at"),
             "votes": 1 + int((i.get("reactions") or {}).get("+1", 0)),
         }
+        if doi and len(verified_pmids) == 1:
+            row["pmid"] = verified_pmids[0]
+        if doi and len(verified_pmcids) == 1:
+            row["pmcid"] = verified_pmcids[0]
         if dup_of:
             row["duplicate_of"] = dup_of
             row["duplicate_of_number"] = dup_num
@@ -283,8 +384,11 @@ def who(by=None):
 def _open_github_issue_for_doi(reg, doi, alias_map=None):
     amap = alias_map if alias_map is not None else alias_index(reg)
     gh = read_json(reg.root / "requests" / GITHUB_FILE, {}) or {}
-    for r in sorted(gh.get("issues") or [], key=lambda x: x.get("number") or 0):
-        if r.get("state") != "open" or r.get("state_reason") == "not_planned":
+    for r in sorted(
+        gh.get("issues") or [],
+        key=lambda x: (1 if x.get("duplicate_of") else 0, int(x.get("number") or 0)),
+    ):
+        if r.get("state") != "open" or r.get("state_reason") in ("not_planned", "duplicate"):
             continue
         r_doi = resolve_request_id(reg, r.get("doi") or r.get("ident"), alias_map=amap)
         if r_doi == doi:
@@ -370,10 +474,11 @@ def normalize_votes_map(raw_votes, reg=None, alias_map=None):
 
 
 def closed_not_planned_issues(reg):
-    """Return `{doi: {url, votes, reason, note, opened}}` for DOIs closed as `not_planned` with no open `request` issue."""
+    """Return `{doi: {url, votes, reason, note, opened}}` for DOIs closed as `not_planned` with no open or completed
+    canonical `request` issue."""
     amap = alias_index(reg)
     gh = read_json(reg.root / "requests" / GITHUB_FILE, {}) or {}
-    open_dois = set()
+    active_or_completed_dois = set()
     closed = {}
     for r in sorted(gh.get("issues") or [], key=lambda x: x.get("number") or 0):
         raw_doi = r.get("doi")
@@ -383,8 +488,10 @@ def closed_not_planned_issues(reg):
         if not d:
             continue
         if r.get("state") == "open":
-            open_dois.add(d)
-        elif r.get("state_reason") == "not_planned":
+            active_or_completed_dois.add(d)
+        elif r.get("state") == "closed" and r.get("state_reason") not in ("not_planned", "duplicate"):
+            active_or_completed_dois.add(d)
+        elif r.get("state_reason") == "not_planned" and not r.get("duplicate_of"):
             cur = closed.setdefault(
                 d,
                 {
@@ -404,7 +511,7 @@ def closed_not_planned_issues(reg):
                 cur["reason"] = r["reason"]
             if r.get("note"):
                 cur["note"] = r["note"]
-    return {d: info for d, info in closed.items() if d not in open_dois}
+    return {d: info for d, info in closed.items() if d not in active_or_completed_dois}
 
 
 def intake_votes(reg, intake_path=None):
@@ -445,11 +552,21 @@ def summary(reg, website_votes=None, intake_path=None):
         if e.get("note"):
             a["notes"].append(e["note"])
     gh = read_json(reg.root / "requests" / GITHUB_FILE, {}) or {}
-    for r in sorted(gh.get("issues", []), key=lambda r: r["number"]):
-        if not r.get("doi") or r.get("state_reason") == "not_planned":
+    sorted_gh = sorted(
+        gh.get("issues", []),
+        key=lambda r: (
+            0 if r.get("state") == "open" else 1,
+            1 if r.get("duplicate_of") else 0,
+            int(r.get("number") or 0),
+        ),
+    )
+    for r in sorted_gh:
+        if not r.get("doi"):
             continue
         d = resolve_request_id(reg, r["doi"], alias_map=amap)
         if not d:
+            continue
+        if r.get("state_reason") in ("not_planned", "duplicate") and (d in closed_np and not r.get("duplicate_of")):
             continue
         a = agg.setdefault(
             d,

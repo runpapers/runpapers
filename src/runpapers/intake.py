@@ -32,6 +32,17 @@ _PMID_FIND_RE = re.compile(
     re.IGNORECASE,
 )
 _PMCID_FIND_RE = re.compile(r"\b(PMC\d{4,12})\b", re.IGNORECASE)
+_ISSUE_HEADING_RE = re.compile(r"(?m)^###[ \t]+([^\r\n]*?)[ \t]*(?:\r?\n|$)")
+_IDENTITY_HEADINGS = frozenset({
+    "doi or pmid",
+    "doi / pmid",
+    "doi",
+    "pmid",
+    "pmcid",
+    "paper doi",
+    "paper identifier",
+    "identifier",
+})
 _DRAFT_ID_RE = re.compile(r"^[A-Za-z0-9_.-]{1,80}$")
 
 
@@ -177,11 +188,39 @@ def _is_selftest_item(item):
     )
 
 
+def _scan_ids_in_text(text):
+    """Return ordered `(pos, kind, normalized_value)` matches in `text`."""
+    hits = []
+    for m in _DOI_FIND_RE.finditer(text):
+        raw_doi = m.group(1).rstrip(".")
+        while raw_doi.endswith(")") and raw_doi.count(")") > raw_doi.count("("):
+            raw_doi = raw_doi[:-1].rstrip(".")
+        try:
+            hits.append((m.start(), "doi", ids.normalize_doi(raw_doi)))
+        except ids.IdError:
+            pass
+    for m in _PMID_FIND_RE.finditer(text):
+        hits.append((m.start(), "pmid", m.group(1)))
+    for m in _PMCID_FIND_RE.finditer(text):
+        hits.append((m.start(), "pmcid", m.group(1).upper()))
+    hits.sort(key=lambda item: item[0])
+    return hits
+
+
 def _extract_issue_ids_with_pmcid(issue):
-    """Extract canonical DOIs, PMIDs, and PMCIDs referenced in a GitHub `request` issue (open or closed)."""
+    """Extract canonical DOIs, PMIDs, and PMCIDs from the structured identity portion of a GitHub `request` issue
+    (`title`, `### DOI or PMID`, and `### Paper` metadata lines — never free-text rationale sections)."""
     dois, pmids, pmcids = set(), set(), set()
     title = str(issue.get("title") or "")
     body = str(issue.get("body") or "")
+
+    def add_id(kind, val):
+        if kind == "doi":
+            dois.add(val)
+        elif kind == "pmid":
+            pmids.add(val)
+        elif kind == "pmcid":
+            pmcids.add(val)
 
     form_match = re.search(r"###[ \t]*DOI or PMID[ \t]*\r?\n+\s*([^\n]+)", body)
     candidates = [
@@ -194,28 +233,45 @@ def _extract_issue_ids_with_pmcid(issue):
             continue
         try:
             kind, val = ids.parse_id(cand)
-            if kind == "doi":
-                dois.add(val)
-            elif kind == "pmid":
-                pmids.add(val)
-            elif kind == "pmcid":
-                pmcids.add(val)
+            add_id(kind, val)
         except ids.IdError:
             pass
 
-    combined = f"{title}\n{body}"
-    for m in _DOI_FIND_RE.finditer(combined):
-        raw_doi = m.group(1).rstrip(".")
-        while raw_doi.endswith(")") and raw_doi.count(")") > raw_doi.count("("):
-            raw_doi = raw_doi[:-1].rstrip(".")
+    matches = list(_ISSUE_HEADING_RE.finditer(body))
+    if matches:
+        parts = [title]
+        for idx, m in enumerate(matches):
+            heading = m.group(1).strip().lower().rstrip(":")
+            sec = body[m.end() : (matches[idx + 1].start() if idx + 1 < len(matches) else len(body))]
+            if heading in _IDENTITY_HEADINGS:
+                parts.append(sec)
+            elif heading == "paper":
+                for ln in sec.splitlines():
+                    s = ln.strip()
+                    if s.startswith("**") and s.endswith("**") and len(s) >= 4:
+                        continue
+                    parts.append(ln)
+        for _, kind, val in _scan_ids_in_text("\n".join(parts)):
+            add_id(kind, val)
+        return dois, pmids, pmcids
+
+    for _, kind, val in _scan_ids_in_text(title):
+        add_id(kind, val)
+    if dois or pmids or pmcids:
+        return dois, pmids, pmcids
+
+    stripped_body = body.strip().strip("`").strip()
+    if stripped_body:
         try:
-            dois.add(ids.normalize_doi(raw_doi))
+            kind, val = ids.parse_id(stripped_body)
+            add_id(kind, val)
+            return dois, pmids, pmcids
         except ids.IdError:
             pass
-    for m in _PMID_FIND_RE.finditer(combined):
-        pmids.add(m.group(1))
-    for m in _PMCID_FIND_RE.finditer(combined):
-        pmcids.add(m.group(1).upper())
+    body_hits = _scan_ids_in_text(body)
+    if body_hits:
+        _, kind, val = body_hits[0]
+        add_id(kind, val)
     return dois, pmids, pmcids
 
 
@@ -241,7 +297,19 @@ def _local_alias_maps(env=None):
     return amap, rev
 
 
-def _list_github_request_issues_all(repo=None, github_token=None, env=None, requester=None, max_pages=20):
+def _issue_priority(issue):
+    state = issue.get("state")
+    reason = issue.get("state_reason")
+    if state == "open":
+        rank = 0
+    elif reason not in ("not_planned", "duplicate"):
+        rank = 1
+    else:
+        rank = 2
+    return (rank, int(issue.get("number") or 0))
+
+
+def _collect_github_request_issue_entries(repo=None, github_token=None, env=None, requester=None, max_pages=20):
     target_repo = _resolve_repo(repo, env=env)
     issues = []
     for page in range(1, max_pages + 1):
@@ -258,20 +326,35 @@ def _list_github_request_issues_all(repo=None, github_token=None, env=None, requ
         if len(batch) < 100:
             break
 
-    issues.sort(key=lambda i: (0 if i.get("state") == "open" else 1, int(i.get("number") or 0)))
-    by_doi, by_pmid, by_pmcid = {}, {}, {}
+    issues.sort(key=_issue_priority)
+    best_doi, best_pmid, best_pmcid = {}, {}, {}
     for issue in issues:
         url = str(issue.get("html_url") or "")
         if not url:
             continue
+        prio = _issue_priority(issue)
         dois, pmids, pmcids = _extract_issue_ids_with_pmcid(issue)
         for d in dois:
-            by_doi.setdefault(d, url)
+            if d not in best_doi or prio < best_doi[d][0]:
+                best_doi[d] = (prio, url)
         for p in pmids:
-            by_pmid.setdefault(p, url)
+            if p not in best_pmid or prio < best_pmid[p][0]:
+                best_pmid[p] = (prio, url)
         for pmc in pmcids:
-            by_pmcid.setdefault(pmc, url)
-    return by_doi, by_pmid, by_pmcid
+            if pmc not in best_pmcid or prio < best_pmcid[pmc][0]:
+                best_pmcid[pmc] = (prio, url)
+    return best_doi, best_pmid, best_pmcid
+
+
+def _list_github_request_issues_all(repo=None, github_token=None, env=None, requester=None, max_pages=20):
+    best_doi, best_pmid, best_pmcid = _collect_github_request_issue_entries(
+        repo=repo, github_token=github_token, env=env, requester=requester, max_pages=max_pages
+    )
+    return (
+        {k: u for k, (_, u) in best_doi.items()},
+        {k: u for k, (_, u) in best_pmid.items()},
+        {k: u for k, (_, u) in best_pmcid.items()},
+    )
 
 
 def list_github_request_issues(repo=None, github_token=None, env=None, requester=None, max_pages=20):
@@ -384,28 +467,38 @@ def pull_intake(repo=None, base_url=None, outbox=None, intake_secret=None, githu
     ob_dir = outbox_dir(outbox, env=env)
     queue = fetch_queue(base_url=base_url, intake_secret=intake_secret, env=env, requester=requester)
     raw_pending = queue.get("pending_requests") or []
-    by_doi, by_pmid, by_pmcid = _list_github_request_issues_all(
+    best_doi, best_pmid, best_pmcid = _collect_github_request_issue_entries(
         repo=target_repo, github_token=github_token, env=env, requester=requester
     )
     amap, rev_aliases = _local_alias_maps(env=env)
-    for k, canon in list(amap.items()):
-        kind, val = k
-        hit_url = None
-        if kind == "doi":
-            hit_url = by_doi.get(val)
-        elif kind == "pmid":
-            hit_url = by_pmid.get(val)
-        elif kind == "pmcid":
-            hit_url = by_pmcid.get(val)
-        if hit_url:
-            by_doi.setdefault(canon, hit_url)
-            for ak_kind, ak_val in rev_aliases.get(canon, ()):
-                if ak_kind == "doi":
-                    by_doi.setdefault(ak_val, hit_url)
-                elif ak_kind == "pmid":
-                    by_pmid.setdefault(ak_val, hit_url)
-                elif ak_kind == "pmcid":
-                    by_pmcid.setdefault(ak_val, hit_url)
+    for canon in sorted(set(amap.values())):
+        equiv_keys = {("doi", canon), *rev_aliases.get(canon, ())}
+        candidates = []
+        for ak_kind, ak_val in equiv_keys:
+            hit = (
+                best_doi.get(ak_val)
+                if ak_kind == "doi"
+                else (best_pmid.get(ak_val) if ak_kind == "pmid" else best_pmcid.get(ak_val))
+            )
+            if hit is not None:
+                candidates.append(hit)
+        if not candidates:
+            continue
+        best_hit = min(candidates, key=lambda item: item[0])
+        for ak_kind, ak_val in equiv_keys:
+            if ak_kind == "doi":
+                if ak_val not in best_doi or best_hit[0] < best_doi[ak_val][0]:
+                    best_doi[ak_val] = best_hit
+            elif ak_kind == "pmid":
+                if ak_val not in best_pmid or best_hit[0] < best_pmid[ak_val][0]:
+                    best_pmid[ak_val] = best_hit
+            elif ak_kind == "pmcid":
+                if ak_val not in best_pmcid or best_hit[0] < best_pmcid[ak_val][0]:
+                    best_pmcid[ak_val] = best_hit
+
+    by_doi = {k: u for k, (_, u) in best_doi.items()}
+    by_pmid = {k: u for k, (_, u) in best_pmid.items()}
+    by_pmcid = {k: u for k, (_, u) in best_pmcid.items()}
 
     staged, already_staged, duplicates, skipped = [], [], [], []
     seen_batch_dois = set()

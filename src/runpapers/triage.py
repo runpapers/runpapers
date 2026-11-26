@@ -234,6 +234,8 @@ def lint_file(path):
                     nod = ids.normalize_doi(od)
                     if od != nod:
                         add("error", "other_dois.canonical", f"{p.name}: 'other_dois' entry {od!r} must be lowercase {nod!r}")
+                    elif norm_doi and nod == norm_doi:
+                        add("error", "other_dois.duplicate", f"{p.name}: 'other_dois' entry {nod!r} must differ from canonical 'doi'")
                 except ids.IdError as e:
                     add("error", "other_dois.invalid", f"{p.name}: invalid DOI in 'other_dois': {e}")
 
@@ -306,6 +308,12 @@ def lint_file(path):
                 open_repro_count += 1
 
     if feasible is True:
+        if "not_possible_reason" in doc and doc["not_possible_reason"] not in (None, ""):
+            add(
+                "error",
+                "reason.contradiction",
+                f"{p.name}: 'not_possible_reason' must be empty when feasible=true, got {doc['not_possible_reason']!r}",
+            )
         if not sources_list:
             add("error", "sources.empty", f"{p.name}: feasible=true requires at least one [[sources]] entry")
         if not panels_list:
@@ -344,12 +352,74 @@ def lint_file(path):
     }
 
 
+def _doc_alias_keys(doc, norm_doi=None):
+    """Extract normalized `(kind, value)` identifier keys claimed by a parsed triage document."""
+    if not isinstance(doc, dict):
+        return []
+    keys = []
+    seen = set()
+
+    def push(k):
+        if k not in seen:
+            seen.add(k)
+            keys.append(k)
+
+    if norm_doi:
+        push(("doi", norm_doi))
+    pmid = doc.get("pmid")
+    if isinstance(pmid, str) and _PMID_RE.fullmatch(pmid):
+        push(("pmid", pmid))
+    pmcid = doc.get("pmcid")
+    if isinstance(pmcid, str) and _PMCID_RE.fullmatch(pmcid):
+        push(("pmcid", pmcid))
+    raw_other = doc.get("other_dois")
+    other_list = raw_other if isinstance(raw_other, (list, tuple)) else ()
+    for raw_d in [doc.get("preprint_doi"), *other_list]:
+        if isinstance(raw_d, str) and raw_d.strip():
+            try:
+                nd = ids.normalize_doi(raw_d)
+                if nd != norm_doi:
+                    push(("doi", nd))
+            except ids.IdError:
+                pass
+    return keys
+
+
 def lint_triage(root, doi=None):
     """Lint one `requests/triage/<slug>.toml` (when `doi` is given) or all `requests/triage/*.toml` files."""
     rpath = _root_path(root)
+    tdir = triage_dir(rpath)
     if doi is not None:
         norm = ids.normalize_doi(doi)
-        res = lint_file(triage_path(rpath, norm))
+        target_path = triage_path(rpath, norm)
+        res = lint_file(target_path)
+        if res["record"] and tdir.is_dir():
+            my_keys = _doc_alias_keys(res["record"], res["doi"])
+            other_claims = {}
+            for tf in sorted(tdir.glob("*.toml")):
+                if tf.resolve() == target_path.resolve():
+                    continue
+                try:
+                    odoc = tomllib.loads(tf.read_text(encoding="utf-8"))
+                except (OSError, tomllib.TOMLDecodeError):
+                    continue
+                if not isinstance(odoc, dict):
+                    continue
+                raw_odoi = odoc.get("doi")
+                odoi = None
+                if isinstance(raw_odoi, str) and raw_odoi.strip():
+                    try:
+                        odoi = ids.normalize_doi(raw_odoi)
+                    except ids.IdError:
+                        odoi = None
+                for ak in _doc_alias_keys(odoc, odoi):
+                    other_claims.setdefault(ak, tf.name)
+            for ak in my_keys:
+                if ak in other_claims:
+                    msg = f"{target_path.name}: duplicate {ak[0]} alias {ak[1]!r} (already claimed by {other_claims[ak]})"
+                    res["errors"].append(msg)
+                    res["findings"].append(("error", "alias.collision", msg))
+                    res["ok"] = False
         return {
             "ok": res["ok"],
             "count": 1,
@@ -357,10 +427,10 @@ def lint_triage(root, doi=None):
             "errors": list(res["errors"]),
         }
 
-    tdir = triage_dir(rpath)
     results = {}
     all_errors = []
     seen_dois = {}
+    seen_aliases = {}
     if tdir.is_dir():
         for tf in sorted(tdir.glob("*.toml")):
             res = lint_file(tf)
@@ -369,9 +439,22 @@ def lint_triage(root, doi=None):
                 if res["doi"] in seen_dois:
                     dup_msg = f"{tf.name}: duplicate triage DOI {res['doi']!r} (already in {seen_dois[res['doi']]})"
                     res["errors"].append(dup_msg)
+                    res["findings"].append(("error", "doi.duplicate", dup_msg))
                     res["ok"] = False
+                    key = f"{res['doi']}#{tf.name}"
                 else:
                     seen_dois[res["doi"]] = tf.name
+            for ak in _doc_alias_keys(res["record"], res["doi"]):
+                owner = seen_aliases.get(ak)
+                if owner and owner != tf.name:
+                    if ak == ("doi", res["doi"]) and seen_dois.get(res["doi"]) == owner:
+                        continue
+                    dup_alias_msg = f"{tf.name}: duplicate {ak[0]} alias {ak[1]!r} (already claimed by {owner})"
+                    res["errors"].append(dup_alias_msg)
+                    res["findings"].append(("error", "alias.collision", dup_alias_msg))
+                    res["ok"] = False
+                else:
+                    seen_aliases.setdefault(ak, tf.name)
             results[key] = res
             all_errors.extend(res["errors"])
     return {
@@ -434,13 +517,24 @@ def load_all_triage(root):
     if not tdir.is_dir():
         return {}
     out = {}
+    canonical_named = set()
     for tf in sorted(tdir.glob("*.toml")):
         try:
             doc = tomllib.loads(tf.read_text(encoding="utf-8"))
-            d = ids.normalize_doi(doc.get("doi") or "")
+            if not isinstance(doc, dict):
+                continue
+            raw_doi = doc.get("doi")
+            if not isinstance(raw_doi, str) or not raw_doi.strip():
+                continue
+            d = ids.normalize_doi(raw_doi)
         except (OSError, tomllib.TOMLDecodeError, ids.IdError):
             continue
+        is_canonical_name = tf.name == f"{ids.doi_slug(d)}.toml"
+        if d in canonical_named and not is_canonical_name:
+            continue
         out[d] = doc
+        if is_canonical_name:
+            canonical_named.add(d)
     return out
 
 
@@ -449,14 +543,20 @@ def alias_map(root):
     amap = {}
     for d, doc in load_all_triage(root).items():
         amap[("doi", d)] = d
-        pmid = str(doc.get("pmid") or "").strip()
-        if pmid and pmid.isdigit():
-            amap[("pmid", pmid)] = d
-        pmcid = str(doc.get("pmcid") or "").strip().upper()
-        if pmcid.startswith("PMC") and pmcid[3:].isdigit():
-            amap[("pmcid", pmcid)] = d
-        for raw_pre in [doc.get("preprint_doi"), *(doc.get("other_dois") or [])]:
-            if raw_pre and isinstance(raw_pre, str) and raw_pre.strip():
+        raw_pmid = doc.get("pmid")
+        if isinstance(raw_pmid, (str, int)) and not isinstance(raw_pmid, bool):
+            pmid = str(raw_pmid).strip()
+            if pmid and _PMID_RE.fullmatch(pmid):
+                amap[("pmid", pmid)] = d
+        raw_pmcid = doc.get("pmcid")
+        if isinstance(raw_pmcid, str):
+            pmcid = raw_pmcid.strip().upper()
+            if _PMCID_RE.fullmatch(pmcid):
+                amap[("pmcid", pmcid)] = d
+        raw_other = doc.get("other_dois")
+        other_list = raw_other if isinstance(raw_other, (list, tuple)) else ()
+        for raw_pre in [doc.get("preprint_doi"), *other_list]:
+            if isinstance(raw_pre, str) and raw_pre.strip():
                 try:
                     amap[("doi", ids.normalize_doi(raw_pre))] = d
                 except ids.IdError:

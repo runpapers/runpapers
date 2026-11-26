@@ -376,6 +376,234 @@ class RequestLoopTests(unittest.TestCase):
         self.assertIn("label: DOI or PMID", raw)
         self.assertIn("https://runpapers.com/requests/", raw)
 
+    def test_free_text_comparison_papers_do_not_poison_request_aliases_or_intake(self):
+        # Issue #1 requests a brand-new external paper while citing both a planned BICAN paper and a mouse atlas in `why`
+        new_req_doi = "10.1038/s41586-026-99999-9"
+        new_req_pmid = "39998888"
+        planned_bican_doi = "10.1016/j.cell.2026.10.026"
+        related_mouse_doi = "10.1038/s41586-023-06812-z"
+        related_mouse_pmid = "38092916"
+        related_mouse_pmcid = "PMC10800000"
+
+        issue_1_body = (
+            "Requested on the website.\n\n"
+            f"### DOI or PMID\n\n{new_req_doi}\n\n"
+            f"### Paper\n\n**Human striatal circuit atlas (see {related_mouse_doi})**\n"
+            "Lin et al., *Nature*, 2026\n"
+            f"DOI: https://doi.org/{new_req_doi} · PubMed: https://pubmed.ncbi.nlm.nih.gov/{new_req_pmid}/ (PMID {new_req_pmid})\n\n"
+            "### What would you like to do with its data?\n\n"
+            f"Compare human cells in {new_req_doi} against {planned_bican_doi} and mouse atlas "
+            f"{related_mouse_doi} (PMID: {related_mouse_pmid}, {related_mouse_pmcid}).\n"
+        )
+        issue_2_body = (
+            f"### DOI or PMID\n\n{related_mouse_doi}\n\n"
+            "### What would you like to do with its data?\n\n"
+            "Cross-species integration.\n"
+        )
+        gh_issues = [
+            {
+                "number": 1,
+                "html_url": "https://github.com/runpapers/runpapers/issues/1",
+                "title": f"Paper request: {new_req_doi}",
+                "body": issue_1_body,
+                "state": "open",
+                "created_at": "2026-11-20T10:00:00Z",
+                "reactions": {"+1": 2},
+            },
+            {
+                "number": 2,
+                "html_url": "https://github.com/runpapers/runpapers/issues/2",
+                "title": f"Paper request: {related_mouse_doi}",
+                "body": issue_2_body,
+                "state": "open",
+                "created_at": "2026-11-21T10:00:00Z",
+                "reactions": {"+1": 1},
+            },
+        ]
+        synced = requests_log.sync_github(self.reg, fetch=lambda u, tok: gh_issues if "page=1" in u else [], resolve_online=False)
+        by_num = {r["number"]: r for r in synced}
+        self.assertEqual(by_num[1]["doi"], new_req_doi)
+        self.assertEqual(by_num[1]["pmid"], new_req_pmid)
+        self.assertIsNone(by_num[1].get("duplicate_of"))
+        self.assertEqual(by_num[2]["doi"], related_mouse_doi)
+        self.assertIsNone(by_num[2].get("duplicate_of"))
+
+        # Structured `PMID` from `### Paper` was persisted to github.json so offline `request` by PMID resolves even before triage/*.toml
+        r_by_pmid = requests_log.request(self.reg, new_req_pmid, by="researcher1")
+        self.assertEqual(r_by_pmid["doi"], new_req_doi)
+        self.assertTrue(r_by_pmid["duplicate"])
+
+        # Website intake for another paper cited only in Issue #1's free-text `why` (say a third comparison paper) is NOT marked duplicate
+        third_cited_doi = "10.1126/science.adz1234"
+        gh_issue_with_third = [{
+            **gh_issues[0],
+            "body": issue_1_body + f"\nAlso compare with {third_cited_doi} (PMID: 37776666).\n",
+        }]
+        ob_dir = self.tmp / "outbox_clean"
+        env = {
+            "RUNPAPERS_HOME": str(self.root),
+            "RUNPAPERS_OUTBOX_DIR": str(ob_dir),
+            "RP_INTAKE_SECRET": "desk-secret",
+        }
+
+        def fake_http(method, url, body_bytes, headers):
+            if "/_rp/api/admin/queue" in url:
+                return 200, json.dumps({
+                    "pending_requests": [{
+                        "doi": third_cited_doi,
+                        "pmid": "37776666",
+                        "title": "Independent cortical comparison study",
+                        "year": 2026,
+                    }],
+                    "pending_comments": [],
+                    "screened_comments": [],
+                })
+            if "api.github.com/repos/" in url:
+                return 200, json.dumps(gh_issue_with_third)
+            raise AssertionError(f"unexpected {method} {url}")
+
+        pulled = intake.pull_intake(repo="runpapers/runpapers", env=env, requester=fake_http)
+        self.assertEqual(pulled["duplicates"], [])
+        self.assertEqual(len(pulled["staged_requests"]), 1)
+        self.assertEqual(pulled["staged_requests"][0]["doi"], third_cited_doi)
+
+    def test_closed_duplicate_issues_keep_merged_votes_and_preserve_open_canonical_url(self):
+        canon_doi = "10.1038/s41586-026-09999-1"
+        alias_pmid = "41999991"
+        alias_preprint = "10.1101/2025.08.15.609999"
+        ext_triage = (
+            VALID_FEASIBLE_TOML
+            .replace('doi = "10.1016/j.cell.2026.10.026"', f'doi = "{canon_doi}"')
+            .replace('pmid = "43020022"', f'pmid = "{alias_pmid}"')
+            .replace('preprint_doi = "10.1101/2025.09.10.612345"', f'preprint_doi = "{alias_preprint}"')
+        )
+        self._write_triage(canon_doi, ext_triage)
+
+        # Issue #9 is an earlier CLOSED duplicate (preprint DOI, 2 votes), Issue #10 is the OPEN canonical issue (4 votes),
+        # and Issue #11 is a later duplicate closed by `outbox` `close_duplicate` with `state_reason="not_planned"` (3 votes).
+        gh_issues = [
+            {
+                "number": 9,
+                "html_url": "https://github.com/runpapers/runpapers/issues/9",
+                "title": f"Paper request: {alias_preprint}",
+                "body": f"### DOI or PMID\n\n{alias_preprint}\n",
+                "state": "closed",
+                "state_reason": "duplicate",
+                "created_at": "2026-11-19T10:00:00Z",
+                "reactions": {"+1": 1},  # 2 votes
+            },
+            {
+                "number": 10,
+                "html_url": "https://github.com/runpapers/runpapers/issues/10",
+                "title": f"Paper request: {canon_doi}",
+                "body": f"### DOI or PMID\n\n{canon_doi}\n",
+                "state": "open",
+                "created_at": "2026-11-20T10:00:00Z",
+                "reactions": {"+1": 3},  # 4 votes
+            },
+            {
+                "number": 11,
+                "html_url": "https://github.com/runpapers/runpapers/issues/11",
+                "title": f"Paper request: {alias_pmid}",
+                "body": f"### DOI or PMID\n\n{alias_pmid}\n",
+                "state": "closed",
+                "state_reason": "not_planned",
+                "created_at": "2026-11-21T10:00:00Z",
+                "reactions": {"+1": 2},  # 3 votes
+            },
+        ]
+        synced = requests_log.sync_github(self.reg, fetch=lambda u, tok: gh_issues if "page=1" in u else [], resolve_online=False)
+        by_num = {r["number"]: r for r in synced}
+        self.assertIsNone(by_num[10].get("duplicate_of"))
+        self.assertEqual(by_num[9]["duplicate_of"], "https://github.com/runpapers/runpapers/issues/10")
+        self.assertEqual(by_num[11]["duplicate_of"], "https://github.com/runpapers/runpapers/issues/10")
+
+        self.assertNotIn(canon_doi, requests_log.closed_not_planned_issues(self.reg))
+        q = requests_log.summary(self.reg)
+        row = next(r for r in q if r["doi"] == canon_doi)
+        self.assertEqual(row["issue"], "https://github.com/runpapers/runpapers/issues/10")
+        self.assertEqual(row["github_votes"], 9)
+        self.assertEqual(row["votes"], 9)
+
+        # Intake deduplication points website submissions (including preprint/PMID) at open #10, never closed #9 or #11
+        moderated = []
+        env = {
+            "RUNPAPERS_HOME": str(self.root),
+            "RUNPAPERS_OUTBOX_DIR": str(self.tmp / "ob_dup"),
+            "RP_INTAKE_SECRET": "desk-secret",
+        }
+
+        def fake_http(method, url, body_bytes, headers):
+            if "/_rp/api/admin/queue" in url:
+                return 200, json.dumps({
+                    "pending_requests": [{"doi": alias_preprint, "pmid": alias_pmid, "title": "Preprint req", "year": 2025}],
+                    "pending_comments": [],
+                    "screened_comments": [],
+                })
+            if "api.github.com/repos/" in url:
+                return 200, json.dumps(gh_issues)
+            if "/_rp/api/admin/moderate" in url:
+                moderated.append(json.loads(body_bytes.decode("utf-8")))
+                return 200, json.dumps({"ok": True})
+            raise AssertionError(f"unexpected {method} {url}")
+
+        intake.pull_intake(repo="runpapers/runpapers", env=env, requester=fake_http)
+        self.assertEqual(moderated[0]["github_issue_url"], "https://github.com/runpapers/runpapers/issues/10")
+
+        # Once #10 is closed as `completed` upon pack release, #11 (`not_planned` duplicate) still does NOT mark canon_doi `Not possible`
+        gh_issues[1] = {**gh_issues[1], "state": "closed", "state_reason": "completed"}
+        requests_log.sync_github(self.reg, fetch=lambda u, tok: gh_issues if "page=1" in u else [], resolve_online=False)
+        self.assertNotIn(canon_doi, requests_log.closed_not_planned_issues(self.reg))
+        q_done = requests_log.summary(self.reg)
+        row_done = next(r for r in q_done if r["doi"] == canon_doi)
+        self.assertEqual(row_done["issue"], "https://github.com/runpapers/runpapers/issues/10")
+        self.assertEqual(row_done["votes"], 9)
+
+    def test_malformed_triage_types_contradictory_reason_and_cross_file_alias_collisions(self):
+        # 1. `feasible = true` with non-empty `not_possible_reason` fails lint
+        contradictory = VALID_FEASIBLE_TOML.replace(
+            'not_possible_reason = ""',
+            'not_possible_reason = "Raw sequencing files are under controlled access."',
+        )
+        p_contra = self._write_triage("10.1016/j.cell.2026.10.026", contradictory)
+        res_contra = triage.lint_file(p_contra)
+        self.assertFalse(res_contra["ok"])
+        self.assertTrue(any("not_possible_reason" in e for e in res_contra["errors"]))
+
+        # 2. Malformed WIP TOML files (`doi = 123`, `other_dois = 99`, `pmid = true`) never crash `load_all_triage`, `alias_map`, `ops.board`, or `summary`
+        self._write_triage("10.1016/j.cell.2026.10.026", VALID_FEASIBLE_TOML)
+        bad_wip = self._write_triage(
+            "10.1016/j.cell.2026.10.099",
+            'doi = 123\npmid = true\nother_dois = 99\n',
+            filename="wip-broken.toml",
+        )
+        bad_types2 = self._write_triage(
+            "10.1016/j.cell.2026.10.098",
+            'doi = "10.1016/j.cell.2026.10.098"\npmid = true\npmcid = 42\nother_dois = "not-a-list"\n',
+        )
+        loaded = triage.load_all_triage(self.root)
+        self.assertIn("10.1016/j.cell.2026.10.026", loaded)
+        amap = triage.alias_map(self.root)
+        self.assertEqual(amap[("pmid", "43020022")], "10.1016/j.cell.2026.10.026")
+        self.assertIsInstance(ops.board(self.reg), dict)
+        self.assertIsInstance(requests_log.summary(self.reg), list)
+        bad_wip.unlink()
+        bad_types2.unlink()
+
+        # 3. Cross-file alias collision (`pmid` or `preprint_doi` claimed by two triage files) fails `lint_triage`
+        colliding_second = (
+            VALID_FEASIBLE_TOML
+            .replace('doi = "10.1016/j.cell.2026.10.026"', 'doi = "10.1038/s41586-026-07777-2"')
+            # Deliberately leaves `pmid = "43020022"` and `preprint_doi = "10.1101/2025.09.10.612345"` colliding!
+        )
+        self._write_triage("10.1038/s41586-026-07777-2", colliding_second)
+        all_lint = triage.lint_triage(self.reg)
+        self.assertFalse(all_lint["ok"])
+        self.assertTrue(any("duplicate pmid alias" in e for e in all_lint["errors"]))
+        self.assertTrue(any("duplicate doi alias" in e for e in all_lint["errors"]))
+        single_lint = triage.lint_triage(self.reg, doi="10.1038/s41586-026-07777-2")
+        self.assertFalse(single_lint["ok"])
+
 
 if __name__ == "__main__":
     unittest.main()
