@@ -18,7 +18,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from runpapers import cli, ids, ops, release, site, stats, usertest, verify, workspace  # noqa: E402
+from runpapers import cli, ids, ops, release, site, spec, stats, usertest, verify, workspace  # noqa: E402
 from runpapers.registry import Registry, write_json  # noqa: E402
 
 CSV_BYTES = b"donor,group,n\nd1,A,10\nd1,B,30\nd2,A,20\nd2,B,20\n"
@@ -625,6 +625,320 @@ class ReleasesV2SnapshotTests(unittest.TestCase):
         write_json(rel_path, rel_data)
         self.assertIsNone(release.latest_published(self.reg.pack(self.DOI_PUB)))
         self.assertEqual(stats.collect_public_statuses(self.reg)[self.DOI_PUB]["status"], "In progress")
+
+    def test_lint_enforces_version_bump_and_changelog_after_0_1_0_and_ignores_tags_toml(self):
+        import zipfile
+
+        d = self.reg.pack_dir(self.DOI_PUB)
+        pk_v010 = self.reg.pack(self.DOI_PUB)
+        h_v010 = pk_v010.content_hash()
+        self.assertEqual(spec.lint(pk_v010, expected_dir=d), [])
+
+        # 1. Editing `tags.toml` stays outside `content_hash()` and never triggers version-collision or CHANGELOG errors.
+        (d / "tags.toml").write_text(
+            'species = ["Human", "Marmoset"]\n'
+            'tissue_cell = ["Putamen", "Caudate nucleus"]\n'
+            'data_type = ["Single-nucleus multiome"]\n'
+        )
+        pk_tags_edited = self.reg.pack(self.DOI_PUB)
+        self.assertEqual(pk_tags_edited.content_hash(), h_v010)
+        self.assertEqual(spec.lint(pk_tags_edited, expected_dir=d), [])
+
+        # 2. Invalid semver strings fail `pack.version`.
+        for bad_ver in ("0.0.0", "01.1.0", "0.1.0-alpha", "v0.1.1", "1.0"):
+            (d / "pack.toml").write_text(self._pack_toml_text(self.DOI_PUB, "12121212", "Published primate striatal atlas", version=bad_ver))
+            codes = [c for _, c, _ in spec.errors(spec.lint(self.reg.pack(self.DOI_PUB), expected_dir=d))]
+            self.assertIn("pack.version", codes, f"invalid semver {bad_ver!r} did not fail pack.version")
+
+        # 3. Editing SKILL.md while leaving `[pack] version = "0.1.0"` fails with `pack.version_collision`.
+        (d / "pack.toml").write_text(self._pack_toml_text(self.DOI_PUB, "12121212", "Published primate striatal atlas", version="0.1.0"))
+        (d / "SKILL.md").write_text(self._skill_text(self.DOI_PUB, "Published primate striatal atlas", extra_guardrail="Updated donor covariate note."))
+        codes_collision = [c for _, c, _ in spec.errors(spec.lint(self.reg.pack(self.DOI_PUB), expected_dir=d))]
+        self.assertIn("pack.version_collision", codes_collision)
+
+        # 4. Bumping `[pack] version = "0.1.1"` without `CHANGELOG.md` fails with `changelog.missing`.
+        (d / "pack.toml").write_text(self._pack_toml_text(self.DOI_PUB, "12121212", "Published primate striatal atlas", version="0.1.1"))
+        codes_missing = [c for _, c, _ in spec.errors(spec.lint(self.reg.pack(self.DOI_PUB), expected_dir=d))]
+        self.assertNotIn("pack.version_collision", codes_missing)
+        self.assertIn("changelog.missing", codes_missing)
+
+        # 5. Prefix-mismatch (`## 0.1.10`) or wrong heading level (`### 0.1.1`) fails `changelog.section`; empty/TODO fails `changelog.empty`.
+        (d / "CHANGELOG.md").write_text("# Changelog\n\n## 0.1.10 (2026-12-05)\n- Fixed donor covariate note.\n")
+        self.assertIn("changelog.section", [c for _, c, _ in spec.errors(spec.lint(self.reg.pack(self.DOI_PUB), expected_dir=d))])
+
+        (d / "CHANGELOG.md").write_text("# Changelog\n\n### 0.1.1 (2026-12-05)\n- Fixed donor covariate note.\n")
+        self.assertIn("changelog.section", [c for _, c, _ in spec.errors(spec.lint(self.reg.pack(self.DOI_PUB), expected_dir=d))])
+
+        (d / "CHANGELOG.md").write_text("# Changelog\n\n## 0.1.1 (2026-12-05)\n\n## 0.1.0 (2026-11-25)\n- Initial release.\n")
+        self.assertIn("changelog.empty", [c for _, c, _ in spec.errors(spec.lint(self.reg.pack(self.DOI_PUB), expected_dir=d))])
+
+        (d / "CHANGELOG.md").write_text("# Changelog\n\n## 0.1.1 (2026-12-05)\n- TODO\n")
+        self.assertIn("changelog.empty", [c for _, c, _ in spec.errors(spec.lint(self.reg.pack(self.DOI_PUB), expected_dir=d))])
+
+        # 6. `spec.scan_text` on `CHANGELOG.md` blocks Lab codes, agent names, local paths, and banned tier/badge/stage jargon.
+        for bad_note in (
+            "- Fixed issue tracked in " + "T-" + "0435.\n",
+            "- Updated by " + "packer" + "-bican.\n",
+            "- Verified at /" + "home/alice/work/out.\n",
+            "- Promoted from lite to full tier with all verification badges.\n",
+            "- Passed agent-tested check at build stage 2.\n",
+        ):
+            (d / "CHANGELOG.md").write_text(f"# Changelog\n\n## 0.1.1 (2026-12-05)\n{bad_note}")
+            errs = spec.errors(spec.lint(self.reg.pack(self.DOI_PUB), expected_dir=d))
+            self.assertTrue(errs, f"bad changelog line was not rejected: {bad_note!r}")
+
+        # 7. Valid `## 0.1.1 (2026-12-05)` and `## v0.1.1 (2026-12-05)` pass `spec.lint`, appear in `Pack.files()`,
+        # and ship in user workspaces and release zip archives!
+        for valid_heading in ("## 0.1.1 (2026-12-05)", "## v0.1.1 (2026-12-05)"):
+            (d / "CHANGELOG.md").write_text(
+                f"# Changelog\n\n{valid_heading}\n- Clarified per-donor covariate guardrail in SKILL.md (#12).\n"
+            )
+            pk_v011 = self.reg.pack(self.DOI_PUB)
+            self.assertEqual(spec.lint(pk_v011, expected_dir=d), [])
+            self.assertIn("CHANGELOG.md", pk_v011.files())
+
+        # Re-verify & build 0.1.1 release archive + workspace to confirm CHANGELOG.md ships in both.
+        pk_v011 = self.reg.pack(self.DOI_PUB)
+        l1_dir = ops.l1_out(self.reg, pk_v011)
+        self.assertTrue(verify.run_l1(pk_v011, ci=False, quiet=True, keep_out=l1_dir)["pass"])
+        verify.record_review(pk_v011, "pass", "reviewer")
+        verify.record_signoff(pk_v011, "approve", "RunPapers")
+        h_v011 = pk_v011.content_hash()
+        write_json(d / "verify" / "usertest.json", {
+            "runs": [
+                {"agent": "claude", "family": "anthropic", "pass": True, "seconds": 120, "version": "0.1.1", "pack_hash": h_v011, "at": "2026-12-05T10:00:00Z"},
+                {"agent": "agy", "family": "google", "pass": True, "seconds": 130, "version": "0.1.1", "pack_hash": h_v011, "at": "2026-12-05T10:05:00Z"},
+            ]
+        })
+        rel_011 = release.build(self.reg, pk_v011)
+        zpath_011 = release.release_dir(self.reg, pk_v011, "0.1.1") / rel_011["zip"]
+        with zipfile.ZipFile(zpath_011) as zf:
+            self.assertTrue(any(n.endswith("/pack/CHANGELOG.md") for n in zf.namelist()))
+
+        ws_011, _ = workspace.get(self.DOI_PUB, dest=self.tmp / "ws-011-changelog", unreleased=True, quiet=True)
+        self.assertTrue((ws_011 / "CHANGELOG.md").is_file())
+        self.assertIn("Clarified per-donor covariate guardrail", (ws_011 / "CHANGELOG.md").read_text())
+
+    def test_preprint_to_journal_doi_upgrade_resolves_both_redirects_and_carries_over_stats(self):
+        preprint_doi = "10.1101/2026.02.14.500111"
+        journal_doi = "10.1038/s41586-026-09999-1"
+        preprint_slug = ids.doi_slug(preprint_doi)
+        journal_slug = ids.doi_slug(journal_doi)
+
+        # Seed a stale collection entry + request issue + website votes/comments + historical stats under `preprint_doi`.
+        (self.root / "collections" / "bican-2026.toml").write_text(
+            f'title = "BICAN 2026"\n[[paper]]\ndoi = "{preprint_doi}"\ntitle = "Preprint striatal patch-seq atlas"\n'
+            f'first_author = "Ada Lovelace"\njournal = "bioRxiv"\nyear = 2026\n'
+        )
+        write_json(self.root / "requests" / "github.json", {
+            "repo": "runpapers/runpapers",
+            "synced": "2026-11-15T00:00:00Z",
+            "issues": [{
+                "number": 7,
+                "url": "https://github.com/runpapers/runpapers/issues/7",
+                "ident": preprint_doi,
+                "doi": preprint_doi,
+                "state": "closed",
+                "state_reason": "completed",
+                "opened": "2026-11-10T00:00:00Z",
+                "votes": 6,
+            }],
+        })
+        intake_file = self.root / "build" / "intake.json"
+        write_json(intake_file, {
+            "votes": {preprint_doi: 4, journal_doi: 2},
+            "approved_comments": {
+                preprint_doi: [{"date": "2026-11-18", "name": "Dr. Lee", "body": "Reproduced Figure 1B on bioRxiv v0.1.0."}],
+            },
+        })
+
+        stats_dir = self.tmp / "promo-stats"
+        (stats_dir / "daily").mkdir(parents=True)
+        (stats_dir / "events.jsonl").write_text(
+            "\n".join([
+                json.dumps({"date": "2026-11-10", "doi": preprint_doi, "from": None, "to": "Requested", "reason": "open paper request", "issue": "https://github.com/runpapers/runpapers/issues/7"}),
+                json.dumps({"date": "2026-11-12", "doi": preprint_doi, "from": "Requested", "to": "In progress", "reason": "pack in registry", "issue": "https://github.com/runpapers/runpapers/issues/7"}),
+                json.dumps({"date": "2026-11-15", "doi": preprint_doi, "from": "In progress", "to": "Available", "reason": "released v0.1.0", "issue": "https://github.com/runpapers/runpapers/issues/7"}),
+            ]) + "\n",
+            encoding="utf-8",
+        )
+        write_json(stats_dir / "daily" / "2026-11-20.json", {
+            "date": "2026-11-20",
+            "summary": {"available": 1, "in_progress": 0, "requested": 0, "not_possible": 0},
+            "papers": {
+                preprint_doi: {
+                    "status": "Available",
+                    "website_votes": 4,
+                    "github_votes": 6,
+                    "votes": 10,
+                    "people_views": 25,
+                    "agent_views": 9,
+                    "crawlers": 3,
+                    "downloads": {
+                        "rp_get": 4,
+                        "zenodo_total": 11,
+                        "huggingface_total": 3,
+                        "github_total": 5,
+                    },
+                    "held": False,
+                    "hold_reason": None,
+                }
+            },
+        })
+
+        # Promote the pack to `journal_doi` (`version = "1.0.0"`) with `preprint_doi` recorded and `CHANGELOG.md`.
+        d = self.reg.pack_dir(journal_doi)
+        (d / "recipes").mkdir(parents=True, exist_ok=True)
+        (d / "evals").mkdir(exist_ok=True)
+        (d / "pack.toml").write_text(
+            self._pack_toml_text(journal_doi, "87654321", "Journal striatal patch-seq atlas", version="1.0.0").replace(
+                f'doi = "{journal_doi}"\n',
+                f'doi = "{journal_doi}"\npreprint_doi = "{preprint_doi}"\n',
+            )
+        )
+        (d / "CHANGELOG.md").write_text(
+            "# Changelog\n\n## 1.0.0 (2026-11-25)\n"
+            "- Promoted pack to published Nature article DOI and preserved preprint alias.\n"
+        )
+        (d / "targets.toml").write_text(TARGETS_TOML)
+        (d / "SKILL.md").write_text(self._skill_text(journal_doi, "Journal striatal patch-seq atlas"))
+        (d / "evals" / "questions.toml").write_text(self._questions_text("Journal question"))
+        (d / "recipes" / "fig1.py").write_text(RECIPE_V010)
+        (d / "tags.toml").write_text('species = ["Human"]\ntissue_cell = ["Putamen"]\ndata_type = ["Patch-seq"]\n')
+
+        cache_data = Path(os.environ["RUNPAPERS_CACHE"]) / "data" / ids.doi_relpath(journal_doi)
+        cache_data.mkdir(parents=True, exist_ok=True)
+        (cache_data / "counts.csv").write_bytes(CSV_BYTES)
+
+        pk_j = self.reg.pack(journal_doi)
+        self.assertEqual(spec.lint(pk_j, expected_dir=d), [])
+
+        l1_out_dir = ops.l1_out(self.reg, pk_j)
+        self.assertTrue(verify.run_l1(pk_j, ci=False, quiet=True, keep_out=l1_out_dir)["pass"])
+        verify.record_review(pk_j, "pass", "reviewer")
+        verify.record_signoff(pk_j, "approve", "RunPapers")
+        h_j = pk_j.content_hash()
+        write_json(d / "verify" / "usertest.json", {
+            "runs": [
+                {"agent": "claude", "family": "anthropic", "pass": True, "seconds": 110, "version": "1.0.0", "pack_hash": h_j, "at": "2026-11-25T10:00:00Z"},
+                {"agent": "codex", "family": "openai", "pass": True, "seconds": 120, "version": "1.0.0", "pack_hash": h_j, "at": "2026-11-25T10:05:00Z"},
+            ]
+        })
+        release.build(self.reg, pk_j)
+        rel_rec = json.loads((d / "verify" / "release.json").read_text())
+        rel_rec["releases"][-1]["published"] = {
+            "zenodo": {
+                "at": "2026-11-25T12:00:00Z",
+                "deposition_id": 3030303,
+                "doi": "10.5281/zenodo.3030303",
+                "concept_doi": "10.5281/zenodo.3030300",
+                "url": "https://zenodo.org/records/3030303",
+            },
+            "github": {
+                "at": "2026-11-25T12:01:00Z",
+                "tag": f"pack/{journal_slug}/v1.0.0",
+                "url": f"https://github.com/runpapers/runpapers/releases/tag/pack/{journal_slug}/v1.0.0",
+            },
+            "huggingface": {
+                "at": "2026-11-25T12:02:00Z",
+                "repo": f"RunPapers/{journal_slug}",
+                "url": f"https://huggingface.co/datasets/RunPapers/{journal_slug}",
+            },
+        }
+        write_json(d / "verify" / "release.json", rel_rec)
+
+        # 1. Both `journal_doi` and `preprint_doi` resolve to `journal_doi` in `Registry`, `rp resolve`, and `rp search`!
+        self.assertEqual(self.reg.resolve(journal_doi), journal_doi)
+        self.assertEqual(self.reg.resolve(preprint_doi), journal_doi)
+        self.assertEqual(self.reg.pack(preprint_doi).doi, journal_doi)
+
+        res_buf = io.StringIO()
+        with contextlib.redirect_stdout(res_buf):
+            cli.main(["resolve", preprint_doi, "--json"])
+        self.assertEqual(json.loads(res_buf.getvalue())["doi"], journal_doi)
+
+        srch_buf = io.StringIO()
+        with contextlib.redirect_stdout(srch_buf):
+            cli.main(["search", preprint_doi, "--json"])
+        srch_hits = json.loads(srch_buf.getvalue())
+        self.assertEqual([r["doi"] for r in srch_hits], [journal_doi])
+
+        # 2. `stats.pull` carries over prior views, `rp_get`, votes, and `first_released` without double-counting or orphaning `preprint_doi`!
+        def fake_stats_http(url, *, method="GET", headers=None, body=None, timeout=60):
+            if "analytics_engine/sql" in url:
+                return 200, json.dumps({
+                    "data": [
+                        {"kind": "person", "type": "html", "paper": journal_slug, "action": "", "n": 10},
+                        {"kind": "agent", "type": "agent", "paper": preprint_slug, "action": "", "n": 3},
+                        {"kind": "script", "type": "pack", "paper": journal_slug, "action": "get", "n": 2},
+                    ]
+                })
+            if "api.github.com/repos/runpapers/runpapers/releases" in url:
+                return 200, json.dumps([
+                    {"draft": False, "tag_name": f"pack/{preprint_slug}/v0.1.0", "assets": [{"name": "a.zip", "download_count": 5}]},
+                    {"draft": False, "tag_name": f"pack/{journal_slug}/v1.0.0", "assets": [{"name": "b.zip", "download_count": 4}]},
+                ])
+            if "zenodo.org/api/records/3030303" in url:
+                return 200, json.dumps({"stats": {"unique_downloads": 16}})
+            if f"huggingface.co/api/datasets/RunPapers/{journal_slug}" in url:
+                return 200, json.dumps({"downloadsAllTime": 7})
+            return 200, "{}"
+
+        stats_out = self.root / "build" / "stats.json"
+        stats.pull(
+            self.reg,
+            date_str="2026-11-25",
+            stats_dir=stats_dir,
+            out_path=stats_out,
+            intake_path=intake_file,
+            env={"CLOUDFLARE_API_TOKEN": "cf-tok", "CLOUDFLARE_ACCOUNT_ID": "cf-acct"},
+            http_fn=fake_stats_http,
+        )
+        compiled = json.loads(stats_out.read_text(encoding="utf-8"))
+        self.assertNotIn(preprint_doi, compiled["papers"])
+        jp = compiled["papers"][journal_doi]
+        self.assertEqual(jp["status"], "Available")
+        self.assertEqual(jp["first_released"], "2026-11-15")
+        self.assertFalse(jp["is_new"])  # 10 days after original preprint 0.1.0 release -> not falsely marked New again!
+        self.assertEqual(jp["people_views"], 25 + 10)
+        self.assertEqual(jp["agent_views"], 9 + 3)
+        self.assertEqual(jp["website_votes"], 4 + 2)
+        self.assertEqual(jp["downloads_breakdown"], {"rp_get": 4 + 2, "zenodo": 16, "huggingface": 7, "github": 5 + 4})
+        self.assertEqual(jp["downloads"], 6 + 16 + 7 + 9)
+
+        # 3. `site.build` writes static HTML redirect stub at `/papers/<preprint-slug>/index.html`, carries over comments & usage,
+        # and emits zero orphaned `preprint_doi` entries in `index.json` or `papers/search.json`!
+        sdir, _ = site.build(
+            self.reg,
+            out=self.tmp / "site-promoted",
+            base_url="https://runpapers.com",
+            stats_path=stats_out,
+            intake_path=intake_file,
+            as_of="2026-11-25",
+        )
+        redir_path = sdir / "papers" / preprint_slug / "index.html"
+        self.assertTrue(redir_path.is_file())
+        self.assertFalse((sdir / "papers" / preprint_slug / "pack.json").exists())
+        redir_html = redir_path.read_text(encoding="utf-8")
+        want_canon_url = f"https://runpapers.com/papers/{journal_slug}/"
+        self.assertIn(f'<link rel="canonical" href="{want_canon_url}">', redir_html)
+        self.assertIn(f'<meta http-equiv="refresh" content="0; url={want_canon_url}">', redir_html)
+        self.assertIn('<meta name="robots" content="noindex">', redir_html)
+
+        doi_redir = (sdir / "doi" / ids.doi_relpath(preprint_doi) / "index.html").read_text(encoding="utf-8")
+        self.assertIn(want_canon_url, doi_redir)
+
+        j_html = (sdir / "papers" / journal_slug / "index.html").read_text(encoding="utf-8")
+        self.assertIn("Reproduced Figure 1B on bioRxiv v0.1.0.", j_html)
+        self.assertIn("35 views by people", j_html)
+
+        idx_doc = json.loads((sdir / "index.json").read_text(encoding="utf-8"))
+        self.assertNotIn(preprint_doi, [p["doi"] for p in idx_doc["planned"]])
+        self.assertNotIn(preprint_doi, [r["doi"] for r in idx_doc["requests"]])
+        srch_doc = json.loads((sdir / "papers" / "search.json").read_text(encoding="utf-8"))
+        self.assertNotIn(preprint_doi, [e["doi"] for e in srch_doc["entries"]])
+        j_entry = [e for e in srch_doc["entries"] if e["doi"] == journal_doi][0]
+        self.assertEqual(j_entry["preprint_doi"], preprint_doi)
 
 
 if __name__ == "__main__":

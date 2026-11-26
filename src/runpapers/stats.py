@@ -216,12 +216,38 @@ def fetch_archive_downloads(reg, available_packs, *, env=None, http_fn=None):
             except (OSError, ValueError) as exc:
                 notes.append(f"Hugging Face {hf_repo} error: {exc}")
 
+        gh_total = sum(
+            gh_by_slug.get(s, 0)
+            for s in dict.fromkeys([pk.slug, *(ids.doi_slug(ad) for ad in pk.alias_dois())])
+        )
         totals[pk.doi] = {
             "zenodo_total": max(0, z_total),
             "huggingface_total": max(0, hf_total),
-            "github_total": max(0, gh_by_slug.get(pk.slug, 0)),
+            "github_total": max(0, gh_total),
         }
     return totals, notes
+
+
+def doi_alias_map(reg):
+    """Return `(alias_to_canonical, canonical_to_aliases)` across packs and planned entries (packs win)."""
+    packs = reg.packs()
+    canonical_pack_dois = {pk.doi for pk in packs}
+    alias_to_canonical = {}
+    canonical_to_aliases = {}
+    for pk in packs:
+        for ad in pk.alias_dois():
+            if ad != pk.doi and ad not in canonical_pack_dois and ad not in alias_to_canonical:
+                alias_to_canonical[ad] = pk.doi
+                canonical_to_aliases.setdefault(pk.doi, []).append(ad)
+    for d, p in reg.planned().items():
+        if d in alias_to_canonical or d in canonical_pack_dois:
+            continue
+        _, _, p_aliases = ids.extract_doi_aliases(p, canonical_doi=d)
+        for ad in p_aliases:
+            if ad != d and ad not in canonical_pack_dois and ad not in alias_to_canonical:
+                alias_to_canonical[ad] = d
+                canonical_to_aliases.setdefault(d, []).append(ad)
+    return alias_to_canonical, canonical_to_aliases
 
 
 def collect_public_statuses(reg, website_votes=None, intake_path=None):
@@ -230,19 +256,39 @@ def collect_public_statuses(reg, website_votes=None, intake_path=None):
     Returns `{doi: {"status": str, "reason": str, "issue": str|None, "website_votes": int, "github_votes": int, "votes": int}}`.
     Internal stages (`runs`, `checked`, `reproduces`, `agent-tested`, etc.) are never exposed.
     """
+    alias_to_canonical, _ = doi_alias_map(reg)
     amap = requests_log.alias_index(reg)
+    for ad, canon_d in alias_to_canonical.items():
+        amap.setdefault(("doi", ad), canon_d)
+
     web_votes = (
         requests_log.normalize_votes_map(website_votes, reg=reg, alias_map=amap)
         if website_votes is not None
         else requests_log.intake_votes(reg, intake_path=intake_path)
     )
     packs = {pk.doi: pk for pk in reg.packs()}
-    planned = reg.planned()
-    req_rows = {r["doi"]: r for r in requests_log.summary(reg, website_votes=web_votes)}
+    planned = {d: p for d, p in reg.planned().items() if d not in alias_to_canonical}
+    req_rows = {}
+    for r in requests_log.summary(reg, website_votes=web_votes):
+        canon_d = alias_to_canonical.get(r["doi"], r["doi"])
+        if canon_d not in req_rows:
+            req_rows[canon_d] = {**r, "doi": canon_d}
+        else:
+            prev_r = req_rows[canon_d]
+            prev_r["github_votes"] = int(prev_r.get("github_votes", 0)) + int(r.get("github_votes", 0))
+            prev_r["votes"] = int(prev_r.get("website_votes", 0)) + prev_r["github_votes"]
+            if not prev_r.get("issue") and r.get("issue"):
+                prev_r["issue"] = r["issue"]
 
     gh_raw = read_json(reg.root / "requests" / requests_log.GITHUB_FILE, {}) or {}
-    closed_not_planned = requests_log.closed_not_planned_issues(reg)
-    gh_in_progress = requests_log.in_progress_github_issues(reg)
+    closed_not_planned = {
+        alias_to_canonical.get(d, d): info
+        for d, info in requests_log.closed_not_planned_issues(reg).items()
+    }
+    gh_in_progress = {
+        alias_to_canonical.get(d, d): info
+        for d, info in requests_log.in_progress_github_issues(reg).items()
+    }
     open_gh_issues = {}
     for issue in sorted(gh_raw.get("issues") or [], key=lambda x: x.get("number") or 0):
         if issue.get("duplicate_of"):
@@ -253,11 +299,13 @@ def collect_public_statuses(reg, website_votes=None, intake_path=None):
         d = requests_log.resolve_request_id(reg, raw_doi, alias_map=amap)
         if not d:
             continue
+        d = alias_to_canonical.get(d, d)
         if issue.get("state") == "open":
             open_gh_issues.setdefault(d, issue)
 
     all_dois = sorted(
-        set(packs) | set(planned) | set(req_rows) | set(closed_not_planned) | set(gh_in_progress) | set(web_votes)
+        (set(packs) | set(planned) | set(req_rows) | set(closed_not_planned) | set(gh_in_progress) | set(web_votes))
+        - set(alias_to_canonical)
     )
     out = {}
     for doi in all_dois:
@@ -322,14 +370,16 @@ def read_events(events_path):
     return [json.loads(line) for line in p.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
-def append_status_events(events_path, date_str, status_map):
+def append_status_events(events_path, date_str, status_map, alias_to_canonical=None):
     """Append one transition line to `events.jsonl` whenever a paper's public status differs from its last recorded `to`."""
     p = Path(events_path)
     existing = read_events(p)
+    amap = alias_to_canonical or {}
     last_to = {}
     for ev in existing:
         if isinstance(ev, dict) and ev.get("doi"):
-            last_to[ev["doi"]] = ev.get("to")
+            canon_d = amap.get(ev["doi"], ev["doi"])
+            last_to[canon_d] = ev.get("to")
 
     appended = []
     for doi in sorted(status_map):
@@ -375,16 +425,18 @@ def load_daily_snapshots(daily_dir, *, before_date=None, up_to_date=None):
     return snaps
 
 
-def evaluate_spike_holdout(doi, today_counts, prior_snapshots):
+def evaluate_spike_holdout(doi, today_counts, prior_snapshots, alias_dois=()):
     """Check whether today's WAE counts exceed 10x the trailing 28-day baseline (when >= 3 prior non-zero days exist)."""
+    keys = list(dict.fromkeys([doi, *(alias_dois or ())]))
     non_held_days = []
     for _, snap in prior_snapshots:
-        p = (snap.get("papers") or {}).get(doi)
-        if not isinstance(p, dict) or p.get("held"):
+        papers_map = snap.get("papers") or {}
+        day_entries = [papers_map.get(k) for k in keys if isinstance(papers_map.get(k), dict)]
+        if not day_entries or any(p.get("held") for p in day_entries):
             continue
-        pv = int(p.get("people_views") or 0)
-        av = int(p.get("agent_views") or 0)
-        rg = int((p.get("downloads") or {}).get("rp_get") or 0)
+        pv = sum(int(p.get("people_views") or 0) for p in day_entries)
+        av = sum(int(p.get("agent_views") or 0) for p in day_entries)
+        rg = sum(int((p.get("downloads") or {}).get("rp_get") or 0) for p in day_entries)
         non_held_days.append({"people_views": pv, "agent_views": av, "rp_get": rg})
 
     window = non_held_days[-28:]
@@ -408,11 +460,12 @@ def evaluate_spike_holdout(doi, today_counts, prior_snapshots):
 
 
 def first_released_date(doi, pk, all_events):
-    """Earliest `YYYY-MM-DD` date on which `doi` became `Available` (`events.jsonl`, else `verify/release.json`)."""
+    """Earliest `YYYY-MM-DD` date on which `doi` (or its `preprint_doi` alias) became `Available`."""
+    match_dois = {doi, *(pk.alias_dois() if pk is not None else ())}
     dates = [
         ev["date"]
         for ev in all_events
-        if isinstance(ev, dict) and ev.get("doi") == doi and ev.get("to") == "Available" and DATE_RE.fullmatch(str(ev.get("date") or ""))
+        if isinstance(ev, dict) and ev.get("doi") in match_dois and ev.get("to") == "Available" and DATE_RE.fullmatch(str(ev.get("date") or ""))
     ]
     if dates:
         return min(dates)
@@ -441,6 +494,7 @@ def is_new_on(first_released, as_of_date):
 def compile_public_stats(reg, stats_dir, as_of_date, status_map=None, all_events=None):
     """Compile public `stats.json` up to `as_of_date`, excluding held-out spike days and hiding crawler counts."""
     sdir = Path(stats_dir)
+    alias_to_canonical, canonical_to_aliases = doi_alias_map(reg)
     if status_map is None:
         status_map = collect_public_statuses(reg)
     if all_events is None:
@@ -454,10 +508,16 @@ def compile_public_stats(reg, stats_dir, as_of_date, status_map=None, all_events
     papers_out = {}
     held_spikes = []
 
-    all_dois = sorted(set(status_map) | {d for _, s in snaps for d in (s.get("papers") or {})})
+    snap_canonical_dois = {
+        alias_to_canonical.get(d, d)
+        for _, s in snaps
+        for d in (s.get("papers") or {})
+    }
+    all_dois = sorted((set(status_map) | snap_canonical_dois) - set(alias_to_canonical))
     for doi in all_dois:
         st_info = status_map.get(doi)
         pub_status = st_info["status"] if st_info else None
+        group_keys = list(dict.fromkeys([doi, *canonical_to_aliases.get(doi, ())]))
         people_sum = 0
         agent_sum = 0
         rp_get_sum = 0
@@ -468,46 +528,50 @@ def compile_public_stats(reg, stats_dir, as_of_date, status_map=None, all_events
         baseline_archive_before_30d = None
 
         for snap_date, snap in snaps:
-            p = (snap.get("papers") or {}).get(doi)
-            if not isinstance(p, dict):
+            papers_map = snap.get("papers") or {}
+            day_rows = [papers_map.get(k) for k in group_keys if isinstance(papers_map.get(k), dict)]
+            if not day_rows:
                 continue
-            if pub_status is None:
-                snap_key = requests_log.normalize_public_status_key(p.get("status"))
-                pub_status = {
-                    "available": "Available",
-                    "in_progress": "In progress",
-                    "not_possible": "Not possible",
-                    "requested": "Requested",
-                }[snap_key]
-            dl_obj = p.get("downloads") or {}
-            z_tot = int(dl_obj.get("zenodo_total") or 0)
-            h_tot = int(dl_obj.get("huggingface_total") or 0)
-            g_tot = int(dl_obj.get("github_total") or 0)
-            latest_zenodo = max(latest_zenodo, z_tot)
-            latest_hf = max(latest_hf, h_tot)
-            latest_gh = max(latest_gh, g_tot)
+            for p in day_rows:
+                if pub_status is None:
+                    snap_key = requests_log.normalize_public_status_key(p.get("status"))
+                    pub_status = {
+                        "available": "Available",
+                        "in_progress": "In progress",
+                        "not_possible": "Not possible",
+                        "requested": "Requested",
+                    }[snap_key]
+                dl_obj = p.get("downloads") or {}
+                z_tot = int(dl_obj.get("zenodo_total") or 0)
+                h_tot = int(dl_obj.get("huggingface_total") or 0)
+                g_tot = int(dl_obj.get("github_total") or 0)
+                latest_zenodo = max(latest_zenodo, z_tot)
+                latest_hf = max(latest_hf, h_tot)
+                latest_gh = max(latest_gh, g_tot)
             if snap_date < cutoff_30d:
                 baseline_archive_before_30d = latest_zenodo + latest_hf + latest_gh
 
-            if p.get("held"):
-                held_spikes.append({
-                    "date": snap_date,
-                    "doi": doi,
-                    "people_views": int(p.get("people_views") or 0),
-                    "agent_views": int(p.get("agent_views") or 0),
-                    "rp_get": int(dl_obj.get("rp_get") or 0),
-                    "reason": p.get("hold_reason") or "exceeded 10x baseline",
-                })
-                continue
+            for p in day_rows:
+                dl_obj = p.get("downloads") or {}
+                if p.get("held"):
+                    held_spikes.append({
+                        "date": snap_date,
+                        "doi": doi,
+                        "people_views": int(p.get("people_views") or 0),
+                        "agent_views": int(p.get("agent_views") or 0),
+                        "rp_get": int(dl_obj.get("rp_get") or 0),
+                        "reason": p.get("hold_reason") or "exceeded 10x baseline",
+                    })
+                    continue
 
-            pv = int(p.get("people_views") or 0)
-            av = int(p.get("agent_views") or 0)
-            rg = int(dl_obj.get("rp_get") or 0)
-            people_sum += pv
-            agent_sum += av
-            rp_get_sum += rg
-            if snap_date >= cutoff_30d:
-                wae_30d += pv + av + rg
+                pv = int(p.get("people_views") or 0)
+                av = int(p.get("agent_views") or 0)
+                rg = int(dl_obj.get("rp_get") or 0)
+                people_sum += pv
+                agent_sum += av
+                rp_get_sum += rg
+                if snap_date >= cutoff_30d:
+                    wae_30d += pv + av + rg
 
         archive_now = latest_zenodo + latest_hf + latest_gh
         archive_30d = max(0, archive_now - baseline_archive_before_30d) if baseline_archive_before_30d is not None else archive_now
@@ -579,8 +643,9 @@ def pull(
     if sync_requests:
         requests_log.sync_github(reg)
 
+    alias_to_canonical, canonical_to_aliases = doi_alias_map(reg)
     status_map = collect_public_statuses(reg, website_votes=website_votes, intake_path=intake_path)
-    all_events, appended_events = append_status_events(events_file, use_date, status_map)
+    all_events, appended_events = append_status_events(events_file, use_date, status_map, alias_to_canonical=alias_to_canonical)
 
     notes = []
     if daily_file.is_file() and not force_backfill:
@@ -589,6 +654,9 @@ def pull(
     else:
         packs = reg.packs()
         slug_to_doi = {pk.slug: pk.doi for pk in packs}
+        for pk in packs:
+            for ad in pk.alias_dois():
+                slug_to_doi.setdefault(ids.doi_slug(ad), pk.doi)
         for d in status_map:
             slug_to_doi.setdefault(ids.doi_slug(d), d)
 
@@ -618,7 +686,12 @@ def pull(
             summary_counts[status_key_map[st_label]] += 1
             w = wae_by_doi.get(doi) or {"people_views": 0, "agent_views": 0, "crawlers": 0, "rp_get": 0}
             a = arch_by_doi.get(doi) or {"zenodo_total": 0, "huggingface_total": 0, "github_total": 0}
-            held, hold_reason = evaluate_spike_holdout(doi, w, prior_snaps)
+            held, hold_reason = evaluate_spike_holdout(
+                doi,
+                w,
+                prior_snaps,
+                alias_dois=canonical_to_aliases.get(doi, ()),
+            )
             daily_papers[doi] = {
                 "status": st_label,
                 "website_votes": int(st_info["website_votes"]),

@@ -2655,17 +2655,19 @@ def build(
     turnstile_sitekey = ""
     if isinstance(intake_data, dict):
         turnstile_sitekey = str(intake_data.get("turnstile_sitekey") or "").strip()
-        web_votes_map = normalize_votes_map(intake_data.get("votes"))
+        web_votes_map = normalize_votes_map(intake_data.get("votes"), reg=reg)
         for raw_d, items in (intake_data.get("approved_comments") or {}).items():
             if str(raw_d).startswith("st-") or not isinstance(items, list):
                 continue
             try:
-                nd = ids.normalize_doi(raw_d)
+                nd = reg.resolve(raw_d) or ids.normalize_doi(raw_d)
             except ids.IdError:
                 continue
             cleaned = _sanitize_approved_comments(items)
             if cleaned:
-                approved_comments_map[nd] = cleaned
+                merged_cm = [*approved_comments_map.get(nd, ()), *cleaned]
+                merged_cm.sort(key=lambda c: str(c.get("date") or ""))
+                approved_comments_map[nd] = merged_cm
 
     if stats_path is not None:
         sp = Path(stats_path)
@@ -2673,13 +2675,47 @@ def build(
         env_sp = os.environ.get("RUNPAPERS_STATS", "").strip()
         sp = Path(env_sp) if env_sp else (reg.root / "build" / "stats.json")
     stats_data = read_json(sp) if sp.is_file() else None
-    stats_papers = (stats_data.get("papers") or {}) if isinstance(stats_data, dict) else {}
+    raw_stats_papers = (stats_data.get("papers") or {}) if isinstance(stats_data, dict) else {}
+    alias_to_canon, _ = stats.doi_alias_map(reg)
+    stats_papers = {}
+    for raw_k, s_obj in raw_stats_papers.items():
+        if not isinstance(s_obj, dict):
+            continue
+        ck = alias_to_canon.get(raw_k, raw_k)
+        if ck not in stats_papers:
+            stats_papers[ck] = json.loads(json.dumps(s_obj))
+        else:
+            prev_s = stats_papers[ck]
+            prev_bd = prev_s.get("downloads_breakdown") or {}
+            cur_bd = s_obj.get("downloads_breakdown") or {}
+            pv = int(prev_s.get("people_views", prev_s.get("human_views", 0)) or 0) + int(s_obj.get("people_views", s_obj.get("human_views", 0)) or 0)
+            av = int(prev_s.get("agent_views", 0) or 0) + int(s_obj.get("agent_views", 0) or 0)
+            rg = int(prev_bd.get("rp_get", 0) or 0) + int(cur_bd.get("rp_get", 0) or 0)
+            zen = max(int(prev_bd.get("zenodo", 0) or 0), int(cur_bd.get("zenodo", 0) or 0))
+            hf = max(int(prev_bd.get("huggingface", 0) or 0), int(cur_bd.get("huggingface", 0) or 0))
+            gh = max(int(prev_bd.get("github", 0) or 0), int(cur_bd.get("github", 0) or 0))
+            frs = [str(x)[:10] for x in (prev_s.get("first_released"), s_obj.get("first_released")) if x and stats.DATE_RE.fullmatch(str(x)[:10])]
+            prev_s.update({
+                "people_views": pv,
+                "human_views": pv,
+                "agent_views": av,
+                "downloads": rg + zen + hf + gh,
+                "downloads_breakdown": {"rp_get": rg, "zenodo": zen, "huggingface": hf, "github": gh},
+                "used_30d": int(prev_s.get("used_30d", 0) or 0) + int(s_obj.get("used_30d", 0) or 0),
+                "website_votes": int(prev_s.get("website_votes", 0) or 0) + int(s_obj.get("website_votes", 0) or 0),
+                "github_votes": int(prev_s.get("github_votes", 0) or 0) + int(s_obj.get("github_votes", 0) or 0),
+                "first_released": min(frs) if frs else prev_s.get("first_released"),
+            })
+            prev_s["votes"] = prev_s["website_votes"] + prev_s["github_votes"]
     if intake_data is None:
-        web_votes_map = normalize_votes_map({
-            raw_d: s_obj.get("website_votes")
-            for raw_d, s_obj in stats_papers.items()
-            if isinstance(s_obj, dict) and int(s_obj.get("website_votes") or 0) > 0
-        })
+        web_votes_map = normalize_votes_map(
+            {
+                raw_d: s_obj.get("website_votes")
+                for raw_d, s_obj in stats_papers.items()
+                if isinstance(s_obj, dict) and int(s_obj.get("website_votes") or 0) > 0
+            },
+            reg=reg,
+        )
     use_as_of = str(as_of)[:10] if as_of else _today_utc()
 
     closed_np = closed_not_planned_issues(reg)
@@ -2839,13 +2875,21 @@ def build(
         )
         (pdir / "index.md").write_text(paper_md(card, base, install, panel_results, repo=repo))
         (pdir / "AGENT.md").write_text(agent_md(card, base, install))
-        _redirect(out / "doi" / ids.doi_relpath(src_pk.doi), f"{base}/{ids.page_path(src_pk.doi)}/", card["title"])
+        canon_page_url = f"{base}/{ids.page_path(src_pk.doi)}/"
+        _redirect(out / "doi" / ids.doi_relpath(src_pk.doi), canon_page_url, card["title"])
+        for alias_doi in dict.fromkeys([*src_pk.alias_dois(), *pk.alias_dois()]):
+            if alias_doi == src_pk.doi:
+                continue
+            alias_page_rel = ids.page_path(alias_doi)
+            if alias_page_rel != ids.page_path(src_pk.doi) and not (out / alias_page_rel / "pack.json").exists():
+                _redirect(out / alias_page_rel, canon_page_url, card["title"])
+            _redirect(out / "doi" / ids.doi_relpath(alias_doi), canon_page_url, card["title"])
 
     card_dois = {c["doi"] for c in cards}
     in_progress_dois = set(unreleased_packs) | set(gh_in_progress)
     planned = {}
     for d, p in planned_all.items():
-        if d in card_dois:
+        if d in card_dois or d in alias_to_canon:
             continue
         if d in unreleased_packs:
             upk = unreleased_packs[d]
@@ -3038,7 +3082,7 @@ def build(
         "vocab": voc.to_dict(),
         "papers": [
             {k: c[k] for k in (
-                "doi", "pmid", "pmcid", "preprint_doi", "title", "first_author", "senior_author", "journal",
+                "doi", "pmid", "pmcid", "preprint_doi", "other_dois", "title", "first_author", "senior_author", "journal",
                 "year", "slug", "collections", "version", "summary", "tags", "profile", "recipes", "data_bytes",
                 "resources", "questions", "status", "website_votes", "github_votes", "votes", "published_at",
             )}

@@ -94,3 +94,45 @@ def doi_url(doi):
 
 def pubmed_url(pmid):
     return f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/"
+
+
+def extract_doi_aliases(paper_meta, pack_meta=None, canonical_doi=None):
+    """Extract normalized `(preprint_doi, other_dois, all_alias_dois)` from `[paper]` (with `[pack]` fallback)."""
+    p = paper_meta if isinstance(paper_meta, dict) else {}
+    pk = pack_meta if isinstance(pack_meta, dict) else {}
+    canon = None
+    if canonical_doi:
+        try:
+            canon = normalize_doi(canonical_doi)
+        except IdError:
+            canon = None
+
+    raw_pre = p.get("preprint_doi") if p.get("preprint_doi") else pk.get("preprint_doi")
+    preprint = None
+    if isinstance(raw_pre, str) and raw_pre.strip():
+        try:
+            cand = normalize_doi(raw_pre)
+            if cand != canon:
+                preprint = cand
+        except IdError:
+            pass
+
+    other = []
+    for raw_list in (p.get("other_dois"), pk.get("other_dois")):
+        if not isinstance(raw_list, (list, tuple)):
+            continue
+        for item in raw_list:
+            if not isinstance(item, str) or not item.strip():
+                continue
+            try:
+                cand = normalize_doi(item)
+            except IdError:
+                continue
+            if cand != canon and cand not in other:
+                other.append(cand)
+
+    all_aliases = []
+    for d in ([preprint] if preprint else []) + other:
+        if d and d != canon and d not in all_aliases:
+            all_aliases.append(d)
+    return preprint, other, all_aliases

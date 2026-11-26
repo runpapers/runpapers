@@ -8,7 +8,9 @@ contains published figure images.
 ## Identity
 - A paper's id is its **DOI**, lowercase (`10.1016/j.cell.2026.10.012`). PMID, PMCID and preprint DOIs are aliases.
   If only a preprint exists, its DOI is the id; when the journal version appears, the journal DOI becomes the id and
-  the preprint DOI moves to `preprint_doi`.
+  the preprint DOI moves to `preprint_doi` (or `other_dois = [...]`): `rp resolve` resolves both IDs to the promoted
+  pack, `/papers/<preprint-slug>/` writes a static HTML redirect to `/papers/<journal-slug>/`, and historical usage and
+  status records carry over without double-counting or leaving an orphaned preprint request row.
 - Folder: `papers/<doi prefix>/<doi suffix>/`; characters outside `[a-z0-9._-]` in the suffix are percent-encoded
   (`rp resolve <id>` prints the path). On the website a paper lives at `/papers/<DOI as a name>/`
   (below); the old address `/doi/<prefix>/<encoded suffix>/` redirects there.
@@ -23,6 +25,7 @@ named `runpapers-<that name>`. `rp lint` refuses two papers with the same name.
 pack.toml              metadata, data, recipes (required)
 targets.toml           the paper's numbers each recipe must reproduce (required)
 SKILL.md               instructions for agents, Agent Skills format (required)
+CHANGELOG.md           plain-language version notes (required whenever [pack] version != "0.1.0"; shipped to users)
 evals/questions.toml   held-out test questions with verified answers (required, >= 3; never shipped to users)
 tags.toml              five-group tags from vocab/*.toml (outside the content hash, like verify/)
 recipes/*.py           one script per panel (+ shared helpers)
@@ -122,6 +125,15 @@ Agent Skills frontmatter (`name: runpapers-<DOI as a name>`, `description`) and 
 `## What this paper did and found`, `## Data` (every file: what a row is, key columns, joins, quirks),
 `## Recipes`, `## Guardrails` (replicate unit, confounders, renamed labels, known discrepancies, what the data can't
 answer), `## Answering new questions` (supported vs unsupported, a worked example that runs).
+
+## Semantic Versioning and `CHANGELOG.md`
+`[pack] version` must be a clean `MAJOR.MINOR.PATCH` semantic version string:
+- `0.1.0`: inaugural release of a pack (no `CHANGELOG.md` required).
+- **Patch (`0.1.0 -> 0.1.1`)**: recipe bug fix, clearer `SKILL.md` guardrails, or an updated upstream URL with unchanged scientific targets and figure outputs.
+- **Minor (`0.1.x -> 0.2.0`)**: newly added main-figure panels/recipes or target updates following a published paper correction or upstream dataset revision.
+- **Major (`1.0.0+`)**: pack-format breaking change, or promoting an earlier preprint pack to its published journal DOI (`preprint_doi = "10.1101/..."`).
+- `rp lint` fails if `[pack] version` matches an already-published version in `verify/release.json` with a different `content_hash()` (editing `tags.toml` stays outside `content_hash()` and never requires a version bump).
+- Whenever `[pack] version != "0.1.0"`, `CHANGELOG.md` must exist in the pack directory, contain a `## <version> (YYYY-MM-DD)` (or `## v<version>`) section with non-empty plain-language change notes, and pass security/privacy/jargon checks (`rp lint`). `CHANGELOG.md` is part of `Pack.files()` and ships in user workspaces and release archives.
 
 ## tags.toml and `vocab/*.toml` (outside the content hash)
 Every pack carries `tags.toml` with the five controlled tag groups only:

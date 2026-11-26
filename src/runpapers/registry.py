@@ -109,6 +109,20 @@ class Pack:
         """The DOI as a name (workspace folder, Hugging Face dataset, git tag, skill name): ids.doi_slug."""
         return ids.doi_slug(self.doi)
 
+    @property
+    def preprint_doi(self):
+        pre, _, _ = ids.extract_doi_aliases(self.paper, self.meta.get("pack"), canonical_doi=self.paper.get("doi"))
+        return pre
+
+    @property
+    def other_dois(self):
+        _, other, _ = ids.extract_doi_aliases(self.paper, self.meta.get("pack"), canonical_doi=self.paper.get("doi"))
+        return other
+
+    def alias_dois(self):
+        _, _, all_aliases = ids.extract_doi_aliases(self.paper, self.meta.get("pack"), canonical_doi=self.paper.get("doi"))
+        return all_aliases
+
     def aliases(self):
         p = self.paper
         out = {("doi", self.doi)}
@@ -116,9 +130,8 @@ class Pack:
             out.add(("pmid", str(p["pmid"])))
         if p.get("pmcid"):
             out.add(("pmcid", str(p["pmcid"]).upper()))
-        for d in [p.get("preprint_doi")] + list(p.get("other_dois", [])):
-            if d:
-                out.add(("doi", ids.normalize_doi(d)))
+        for d in self.alias_dois():
+            out.add(("doi", d))
         return out
 
     # -- content
@@ -183,7 +196,8 @@ class Pack:
         """Compact machine-readable profile (index.json, MCP search, meeting organizers)."""
         p = self.paper
         return {
-            "doi": self.doi, "pmid": p.get("pmid"), "pmcid": p.get("pmcid"), "preprint_doi": p.get("preprint_doi"),
+            "doi": self.doi, "pmid": p.get("pmid"), "pmcid": p.get("pmcid"),
+            "preprint_doi": self.preprint_doi, "other_dois": self.other_dois,
             "title": self.title, "first_author": p.get("first_author"), "senior_author": p.get("senior_author"),
             "journal": p.get("journal"), "year": p.get("year"), "slug": self.slug,
             "collections": p.get("collections", []), "version": self.version,
@@ -229,12 +243,15 @@ class Registry:
     def planned(self):
         """Papers listed in a collection, keyed by DOI, with their collection slug and normalized five-group tags."""
         voc = vocab.load(root=self.root)
+        promoted_aliases = {ad for pk in self.packs() for ad in pk.alias_dois()}
         out = {}
         for slug, c in self.collections().items():
             col_term = voc.by_slug.get("collection", {}).get(slug)
             col_defaults = vocab.normalize_tags(c.get("tags"))
             for p in c.get("paper", []):
                 d = ids.normalize_doi(p["doi"])
+                if d in promoted_aliases:
+                    continue
                 tags = vocab.normalize_tags(p.get("tags"))
                 for g in vocab.GROUPS:
                     if not tags[g] and col_defaults[g]:
@@ -247,17 +264,23 @@ class Registry:
     def resolve(self, ident):
         """Any id (DOI, PMID, PMCID, URL, preprint DOI) -> canonical DOI, using packs then collections. None if unknown."""
         kind, val = ids.parse_id(ident)
+        pack_alias_owners = {}
         for pk in self.packs():
             if (kind, val) in pk.aliases():
                 return pk.doi
+            for ad in pk.alias_dois():
+                pack_alias_owners.setdefault(ad, pk.doi)
         for d, p in self.planned().items():
+            if d in pack_alias_owners:
+                continue
             al = {("doi", d)}
             if p.get("pmid"):
                 al.add(("pmid", str(p["pmid"])))
             if p.get("pmcid"):
                 al.add(("pmcid", str(p["pmcid"]).upper()))
-            if p.get("preprint_doi"):
-                al.add(("doi", ids.normalize_doi(p["preprint_doi"])))
+            _, _, p_aliases = ids.extract_doi_aliases(p, canonical_doi=d)
+            for ad in p_aliases:
+                al.add(("doi", ad))
             if (kind, val) in al:
                 return d
         return val if kind == "doi" else None

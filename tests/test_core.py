@@ -479,7 +479,7 @@ journal = "J Tests"
 year = 2026
 license = "CC-BY-4.0"
 [pack]
-version = "0.2.0"
+version = "0.1.0"
 summary = "One pack per paper."
 license = "CC-BY-4.0"
 maintainers = [{{ name = "t" }}]

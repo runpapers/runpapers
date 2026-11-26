@@ -95,6 +95,40 @@ DANGER = [
 ]
 HIDDEN_CHARS = re.compile("[​-‏‪-‮⁠-⁤⁦-⁩﻿\U000e0000-\U000e007f]")
 HTML_COMMENT = re.compile(r"<!--.*?-->", re.S)
+SEMVER_RE = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
+PUBLIC_RELEASE_TARGETS = ("github", "zenodo", "huggingface")
+
+_INTERNAL_LEAKS = [
+    (
+        re.compile(r"\b(?:T-\d{4}|P-\d{4}|D-\d{4}|" + "B" + r"G-\d{2,3})\b|\bDEC" + r"ISIONS\s+\d+\b"),
+        "internal task/decision/paper code is forbidden",
+    ),
+    (
+        re.compile(r"\b(?:chief|pm|engineer|reviewer|operator|packer|critic|librarian)" + r"-[A-Za-z0-9_-]+\b", re.I),
+        "internal agent identifier is forbidden",
+    ),
+    (
+        re.compile(r"(?:@" + r"lab\.local\b|\bLAB_" + r"(?:AGENT|ROLE|PROJECT)\b|\bthe " + r"PI\b)", re.I),
+        "internal Lab marker is forbidden",
+    ),
+    (
+        re.compile(
+            r"(?:(?<![A-Za-z0-9._-])/(?:" + "home|gpfs|Users|root)/"
+            r"|~/\." + r"config\b|\." + r"config/runpapers\b"
+            r"|\." + r"local/share/runpapers\b|\bprojects/" + r"runpapers/)"
+        ),
+        "local or cluster filesystem path is forbidden",
+    ),
+    (
+        re.compile(r"(?:\b(?:ghp_|github_pat_|gho_|ghs_|ghu_|hf_|cfut_)[A-Za-z0-9_]{8,}\b|-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----)"),
+        "secret token or private key marker is forbidden",
+    ),
+]
+_CHANGELOG_JARGON_RE = re.compile(
+    r"(?:\bagent-tested\b|\breproduces\s*:|\bbadges?\b|\blite\b|\bfull[- ]tier\b|\btiers?\b|\blaptop[- ]size\b"
+    r"|\b(?:verification|internal|pipeline|pack|build)\s+stages?\b)",
+    re.I,
+)
 
 
 def _tol_ok(t):
@@ -111,12 +145,33 @@ def scan_text(text, where):
     for rx, why in DANGER:
         if re.search(rx, text):
             out.append(("error", "security", f"{where}: {why} (pattern {rx!r})"))
+    for rx, why in _INTERNAL_LEAKS:
+        m = rx.search(text)
+        if m:
+            out.append(("error", "privacy", f"{where}: {why} ({m.group(0)!r})"))
+    if PurePosixPath(str(where).replace("\\", "/")).name == "CHANGELOG.md":
+        m = _CHANGELOG_JARGON_RE.search(text)
+        if m:
+            out.append(("error", "changelog.jargon", f"{where}: internal tier/badge/stage term {m.group(0)!r} is forbidden"))
     if HIDDEN_CHARS.search(text):
         out.append(("error", "security", f"{where}: contains invisible/bidirectional Unicode characters (could hide instructions)"))
     for c in HTML_COMMENT.findall(text):
         if len(c) > 40:
             out.append(("warn", "security", f"{where}: HTML comment with text an agent reads but a person doesn't see: {c[:60]!r}"))
     return out
+
+
+def _extract_changelog_section(text, version):
+    """Return `(found_heading, body_text)` for `## [v]<version>` inside `CHANGELOG.md`."""
+    heading_rx = re.compile(rf"^##\s+\[?v?{re.escape(version)}\]?(?=$|\s|[-—–(])[^\n]*$", re.M)
+    m = heading_rx.search(text or "")
+    if not m:
+        return False, ""
+    rest = text[m.end():]
+    next_h = re.search(r"^#{1,2}\s+\S", rest, re.M)
+    raw_body = rest[:next_h.start()] if next_h else rest
+    cleaned = HTML_COMMENT.sub(" ", raw_body).strip()
+    return True, cleaned
 
 
 def _num(x):
@@ -182,6 +237,7 @@ def lint(pack, expected_dir=None, vocab_dir=None):
         add("error", "spec", f"spec must be {SPEC!r} (got {sp_ver!r})")
     is_legacy = sp_ver in LEGACY_SPECS
     p = m.get("paper", {})
+    doi = None
     try:
         doi = ids.normalize_doi(p.get("doi", ""))
         if p.get("doi") != doi:
@@ -198,11 +254,104 @@ def lint(pack, expected_dir=None, vocab_dir=None):
     if not p.get("license"):
         add("warn", "paper.license", "paper.license unknown: published figure images can't be shown or redistributed until it is verified")
     pk = m.get("pack", {})
-    if not re.fullmatch(r"\d+\.\d+\.\d+", str(pk.get("version", ""))):
-        add("error", "pack.version", "pack.version must be MAJOR.MINOR.PATCH")
+    for sec_name, sec_tbl in (("paper", p), ("pack", pk)):
+        if "preprint_doi" in sec_tbl and sec_tbl["preprint_doi"] is not None:
+            raw_pre = sec_tbl["preprint_doi"]
+            if not isinstance(raw_pre, str) or not raw_pre.strip():
+                add("error", f"{sec_name}.preprint_doi", f"{sec_name}.preprint_doi must be a non-empty DOI string")
+            else:
+                try:
+                    norm_pre = ids.normalize_doi(raw_pre)
+                    if raw_pre != norm_pre:
+                        add("error", f"{sec_name}.preprint_doi", f"write {sec_name}.preprint_doi in canonical lowercase form: {norm_pre}")
+                    elif doi and norm_pre == doi:
+                        add("error", f"{sec_name}.preprint_doi", f"{sec_name}.preprint_doi must differ from canonical paper.doi")
+                except ids.IdError as e:
+                    add("error", f"{sec_name}.preprint_doi", str(e))
+        if "other_dois" in sec_tbl and sec_tbl["other_dois"] is not None:
+            raw_other = sec_tbl["other_dois"]
+            if not isinstance(raw_other, list) or any(not isinstance(x, str) or not x.strip() for x in raw_other):
+                add("error", f"{sec_name}.other_dois", f"{sec_name}.other_dois must be a list of DOI strings")
+            else:
+                for item in raw_other:
+                    try:
+                        norm_o = ids.normalize_doi(item)
+                        if item != norm_o:
+                            add("error", f"{sec_name}.other_dois", f"write DOI in canonical lowercase form: {norm_o}")
+                        elif doi and norm_o == doi:
+                            add("error", f"{sec_name}.other_dois", f"{sec_name}.other_dois must not repeat canonical paper.doi")
+                    except ids.IdError as e:
+                        add("error", f"{sec_name}.other_dois", str(e))
+
+    raw_ver = pk.get("version")
+    ver_match = SEMVER_RE.fullmatch(raw_ver) if isinstance(raw_ver, str) else None
+    ver_ok = bool(ver_match) and raw_ver != "0.0.0"
+    if not ver_ok:
+        add("error", "pack.version", "pack.version must be MAJOR.MINOR.PATCH (e.g. '0.1.0')")
     for k in ("summary", "license", "maintainers"):
         if not pk.get(k):
             add("error", f"pack.{k}", f"pack.{k} is required")
+
+    if ver_ok:
+        ver_tuple = tuple(int(g) for g in ver_match.groups())
+        rel_ledger = pack.dir / "verify" / "release.json"
+        if not rel_ledger.is_file() and (pack.dir / "release.json").is_file():
+            rel_ledger = pack.dir / "release.json"
+        if rel_ledger.is_file():
+            try:
+                rel_doc = json.loads(rel_ledger.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as e:
+                rel_doc = None
+                add("error", "release.json", f"{rel_ledger.name}: invalid JSON ({e})")
+            if isinstance(rel_doc, dict):
+                cur_hash = None
+                highest_pub = None
+                matched_same_ver_pub = False
+                for rel_entry in rel_doc.get("releases") or []:
+                    if not isinstance(rel_entry, dict):
+                        continue
+                    pub_map = rel_entry.get("published") or {}
+                    if not isinstance(pub_map, dict) or not any(bool(pub_map.get(t)) for t in PUBLIC_RELEASE_TARGETS):
+                        continue
+                    rv = str(rel_entry.get("version") or "")
+                    rm = SEMVER_RE.fullmatch(rv)
+                    if rm:
+                        rtup = tuple(int(g) for g in rm.groups())
+                        if highest_pub is None or rtup > highest_pub[0]:
+                            highest_pub = (rtup, rv)
+                    if rv == raw_ver:
+                        matched_same_ver_pub = True
+                        pub_hash = str(rel_entry.get("pack_hash") or "")
+                        if cur_hash is None:
+                            cur_hash = pack.content_hash()
+                        if pub_hash and pub_hash != cur_hash:
+                            add(
+                                "error",
+                                "pack.version_collision",
+                                f"pack.version {raw_ver!r} is already published in verify/release.json with a different pack_hash "
+                                f"({pub_hash[:12]} != {cur_hash[:12]}); bump [pack] version and add '## <new-version>' to CHANGELOG.md",
+                            )
+                if highest_pub is not None and ver_tuple < highest_pub[0] and not matched_same_ver_pub:
+                    add(
+                        "error",
+                        "pack.version",
+                        f"pack.version {raw_ver!r} is lower than already-published version {highest_pub[1]!r}",
+                    )
+
+        cl_path = pack.dir / "CHANGELOG.md"
+        if raw_ver != "0.1.0":
+            if not cl_path.is_file():
+                add("error", "changelog.missing", f"CHANGELOG.md is required when pack.version is {raw_ver!r} (after 0.1.0)")
+            else:
+                cl_text = cl_path.read_text(encoding="utf-8", errors="replace")
+                found_h, body_txt = _extract_changelog_section(cl_text, raw_ver)
+                if not found_h:
+                    add("error", "changelog.section", f"CHANGELOG.md lacks a '## {raw_ver}' heading for pack.version {raw_ver!r}")
+                elif not re.search(r"[A-Za-z0-9]", body_txt) or re.search(r"\bTODO\b", body_txt):
+                    add("error", "changelog.empty", f"CHANGELOG.md section '## {raw_ver}' must include non-empty plain-language change notes")
+                f.extend(scan_text(cl_text, "CHANGELOG.md"))
+        elif cl_path.is_file():
+            f.extend(scan_text(cl_path.read_text(encoding="utf-8", errors="replace"), "CHANGELOG.md"))
 
     # data
     seen = set()
@@ -287,7 +436,7 @@ def lint(pack, expected_dir=None, vocab_dir=None):
         add("error", "recipes", "no [[recipes]]")
     # every file an agent might run or read (recipes and their helpers, references) gets the security scan
     for rel in pack.files():
-        if rel.endswith((".py", ".R", ".r", ".sh", ".md", ".ipynb", ".jl")) and rel != "SKILL.md":
+        if rel.endswith((".py", ".R", ".r", ".sh", ".md", ".ipynb", ".jl")) and rel not in ("SKILL.md", "CHANGELOG.md"):
             f.extend(scan_text((pack.dir / rel).read_text(errors="replace"), rel))
 
     # targets

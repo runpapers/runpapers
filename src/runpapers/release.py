@@ -196,15 +196,15 @@ Cite the paper (https://doi.org/{pack.doi}) and this pack.
 def build(reg, pack, version=None, force=False):
     """Freeze the current pack as a release: zip + metadata + verify/release.json. Returns the release record."""
     version = version or pack.version
-    r = readiness(reg, pack)
-    if not r["ready"] and not force:
-        missing = [k for k, ok in r["checks"].items() if not ok]
-        raise SystemExit("not ready to release: " + "; ".join(missing))
     h = pack.content_hash()
     rel = record(pack, "release") or {"releases": []}
     for x in rel.get("releases", []):
         if x["version"] == version and x["pack_hash"] != h and set(x.get("published") or {}) & PUBLIC_TARGETS:
             raise SystemExit(f"version {version} was already released with other content; bump [pack] version")
+    r = readiness(reg, pack)
+    if not r["ready"] and not force:
+        missing = [k for k, ok in r["checks"].items() if not ok]
+        raise SystemExit("not ready to release: " + "; ".join(missing))
     d = release_dir(reg, pack, version)
     if d.exists():
         shutil.rmtree(d)

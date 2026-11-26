@@ -281,7 +281,13 @@ def score_entry(entry, query="", voc=None, match_all_tokens=True):
     summary = [entry.get("summary") or "", *(entry.get("collections") or []), entry.get("journal") or ""]
     rec_texts = [f"{r.get('id', '')} {r.get('panel', '')} {r.get('title', '')}" for r in (entry.get("recipes") or []) if isinstance(r, dict)]
     rec_texts.extend(str(p) for p in (entry.get("panels") or []))
-    id_texts = [entry.get("doi") or "", str(entry.get("pmid") or ""), str(entry.get("pmcid") or "")]
+    id_texts = [
+        entry.get("doi") or "",
+        str(entry.get("pmid") or ""),
+        str(entry.get("pmcid") or ""),
+        str(entry.get("preprint_doi") or ""),
+        *[str(d) for d in (entry.get("other_dois") or []) if d],
+    ]
 
     tokens = tokenize(q) if not match_all_tokens else (tokenize(q) or query_tokens(q))
     if not tokens:
@@ -449,6 +455,7 @@ def build_search_entry(entry, voc=None, repo="runpapers/runpapers"):
         "doi": doi,
         "pmid": str(entry["pmid"]) if entry.get("pmid") else None,
         "preprint_doi": str(entry["preprint_doi"]) if entry.get("preprint_doi") else None,
+        "other_dois": list(entry.get("other_dois") or []),
         "slug": slug,
         "url": f"/{ids.page_path(doi)}/" if st == "available" else None,
         "title": entry.get("title") or doi,
