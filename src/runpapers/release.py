@@ -422,7 +422,24 @@ def _extract_from_git_tag(reg, pack, tag, expected_hash, staging):
         shutil.rmtree(tmp_arc, ignore_errors=True)
 
 
-def materialize_published(reg, pack, version=None, *, cache_dir=None, http_get=None):
+def _local_l1_complete(pack, want_hash, l1_root):
+    l1 = record(pack, "l1") or {}
+    if l1.get("pack_hash") != want_hash or not l1.get("pass"):
+        return False
+    recs = l1.get("recipes") or {}
+    doi_out = Path(l1_root) / ids.doi_relpath(pack.doi)
+    for r in pack.recipes:
+        rid = r["id"]
+        lr = recs.get(rid)
+        if not isinstance(lr, dict) or not lr.get("pass"):
+            return False
+        for fig_name in lr.get("figures") or ():
+            if not (doi_out / rid / fig_name).is_file():
+                return False
+    return True
+
+
+def materialize_published(reg, pack, version=None, *, cache_dir=None, l1_dir=None, http_get=None):
     """Materialize a verified published snapshot (`pack`, `l1_root`, `l1_record`, `usertest_record`, `pack_hash`).
 
     Checks local `build/release/<doi>/<ver>/<zip>`, shared `~/.cache/runpapers/releases`, GitHub Releases asset
@@ -457,12 +474,12 @@ def materialize_published(reg, pack, version=None, *, cache_dir=None, http_get=N
     rel_cache = Path(cache_dir) if cache_dir is not None else (data.cache_root() / "releases")
     doi_rel = ids.doi_relpath(pack.doi)
 
-    # Fast path when the working tree itself matches the exact published content hash and no archive extraction is needed.
+    # Zero-extraction fast path only when the working tree matches want_hash AND local verify/l1.json + all figures are intact on disk.
     cur_hash = pack.content_hash()
-    local_l1_root = reg.root / "build" / "l1"
+    local_l1_root = Path(l1_dir) if l1_dir is not None else (reg.root / "build" / "l1")
     local_zip = release_dir(reg, pack, ver) / zip_name
     cache_zip = rel_cache / pack.slug / ver / zip_name
-    if want_hash and cur_hash == want_hash and not local_zip.is_file() and not cache_zip.is_file():
+    if want_hash and cur_hash == want_hash and _local_l1_complete(pack, want_hash, local_l1_root):
         return {
             "pack": pack,
             "version": ver,

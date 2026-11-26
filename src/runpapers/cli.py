@@ -40,14 +40,12 @@ def pack_or_workspace(ident):
 # --------------------------------------------------------------------------- user-facing
 def c_get(a):
     from .workspace import get
-    import shutil
-    rp_cmd = os.environ.get("RUNPAPERS_RP_CMD") or ("rp" if shutil.which("rp") else "uvx runpapers")
     target, notes = get(
         a.id,
         dest=a.dir,
         source=a.source,
         fetch_data=bool(getattr(a, "fetch_data", False)),
-        rp_cmd=a.rp_cmd or rp_cmd,
+        rp_cmd=a.rp_cmd,
         version=getattr(a, "pack_version", None),
         unreleased=bool(getattr(a, "unreleased", False)),
     )

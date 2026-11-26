@@ -19,7 +19,7 @@ from .requests_log import closed_not_planned_issues
 from .requests_log import issue_url as requests_issue_url
 from .requests_log import normalize_votes_map
 from .requests_log import summary as requests_summary
-from .verify import _measured_mem_gb, _measured_minutes, fits_ci, now, record, resources, status
+from .verify import PUBLIC_TARGETS, _measured_mem_gb, _measured_minutes, fits_ci, now, record, resources, status
 from .workspace import shipped
 
 _REPO_BRAND_DIR = Path(__file__).resolve().parents[2] / "brand"
@@ -2120,6 +2120,23 @@ def _release_html(card):
     return rel_line
 
 
+def _published_releases_manifest(pk):
+    rel_rec = record(pk, "release") or {}
+    if isinstance(rel_rec.get("hold"), dict) and rel_rec["hold"].get("active"):
+        return []
+    out = []
+    for x in rel_rec.get("releases") or []:
+        if not isinstance(x, dict) or not (set(x.get("published") or {}) & PUBLIC_TARGETS):
+            continue
+        out.append({
+            "version": x["version"],
+            "pack_hash": x.get("pack_hash"),
+            "zip": x.get("zip"),
+            "zip_sha256": x.get("zip_sha256"),
+        })
+    return out
+
+
 def _snapshot_resources(src_pk, pub_hash, l1_root, l1_rec, ut_rec):
     """Compute resource estimates + measured L1/usertest values for a materialized published snapshot."""
     out_dir = Path(l1_root) / ids.doi_relpath(src_pk.doi) if l1_root else None
@@ -2689,8 +2706,8 @@ def build(
             unreleased_packs[pk.doi] = pk
             continue
 
-        if not include_unreleased and latest_rel is not None and latest_rel.get("update_in_progress"):
-            mat = materialize_published(reg, pk, version=latest_rel["version"])
+        if not include_unreleased and latest_rel is not None:
+            mat = materialize_published(reg, pk, version=latest_rel["version"], l1_dir=l1_dir)
             src_pk = mat["pack"]
             pub_hash = mat["pack_hash"]
             use_l1_dir = mat["l1_root"]
@@ -2703,7 +2720,11 @@ def build(
                 else [q.get("ask") for q in pk.evals if q.get("public", True)][:8]
             )
             card_rel = latest_rel
-            pack_res = _snapshot_resources(src_pk, pub_hash, use_l1_dir, l1_rec, ut_rec)
+            pack_res = (
+                resources(pk, l1_dir)
+                if (src_pk is pk and use_l1_dir == l1_dir)
+                else _snapshot_resources(src_pk, pub_hash, use_l1_dir, l1_rec, ut_rec)
+            )
         else:
             src_pk = pk
             pub_hash = pk.content_hash()
@@ -2712,7 +2733,7 @@ def build(
             l1_rec = record(pk, "l1") or {}
             runs_ok = st["badges"]["runs"] == "pass"
             pub_questions = pk.card()["questions"]
-            card_rel = latest_rel if (latest_rel and (latest_rel.get("is_current") or not include_unreleased)) else None
+            card_rel = latest_rel if (latest_rel and latest_rel.get("is_current")) else None
             pack_res = resources(pk, l1_dir)
 
         pub_at = (card_rel or {}).get("published_at") or _published_at(src_pk)
@@ -2744,6 +2765,7 @@ def build(
             "comments": approved_comments_map.get(pk.doi, []),
             "data": src_pk.data,
             "release": card_rel,
+            "releases": _published_releases_manifest(pk),
             "resources": pack_res,
         }
         cards.append(card)
@@ -3002,6 +3024,7 @@ def build(
                 "usage": c.get("usage"),
                 "data_terms": _data_terms(c),
                 "release": c.get("release"),
+                "releases": c.get("releases", []),
                 "url": f"{base}/{ids.page_path(c['doi'])}/",
                 "agent": f"{base}/{ids.page_path(c['doi'])}/AGENT.md",
             }
