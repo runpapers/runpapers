@@ -1,16 +1,43 @@
 """Level-0 checks (lint): the pack is well formed, licensed, complete, and has no instructions or code that a
 user's agent should not run. Every finding is (severity, code, message); any 'error' fails L0. Community packs
 are untrusted until they pass this and a human review."""
+import argparse
+import json
 import re
-from pathlib import Path
+import subprocess
+import sys
+import tomllib
+from pathlib import Path, PurePosixPath
 
 from . import ids, vocab
-from .registry import LEGACY_SPECS, SPEC
+from .registry import LEGACY_SPECS, SPEC, find_root
 
 ACCESS = ("open", "controlled")
 TOL_KEYS = {"exact", "abs", "rel", "range", "set"}
 NEEDS_KEYS = {"memory_gb", "gpu", "minutes"}
 MIN_QUESTIONS = 3
+MAX_PR_PACK_FILE_BYTES = 2_000_000
+FORBIDDEN_PACK_EXTS = (
+    ".h5ad",
+    ".loom",
+    ".parquet",
+    ".rds",
+    ".bam",
+    ".cram",
+    ".fastq",
+    ".fq",
+    ".gz",
+    ".bz2",
+    ".xz",
+    ".zst",
+    ".zip",
+    ".tar",
+    ".7z",
+    ".pdf",
+    ".png",
+    ".jpg",
+    ".jpeg",
+)
 SKILL_SECTIONS = ("## What this paper", "## Data", "## Recipes", "## Guardrails", "## Answering new questions")
 
 # Things a pack must never ask an agent to do. Hits in SKILL.md or recipes are errors; review can't wave them through.
@@ -283,3 +310,475 @@ def lint(pack, expected_dir=None, vocab_dir=None):
 
 def errors(findings):
     return [x for x in findings if x[0] == "error"]
+
+
+# --------------------------------------------------------------------------- pull request diff guard (`lint_pr`)
+def _resolve_root_path(root=None):
+    if root is not None:
+        return Path(root).resolve() if isinstance(root, (str, Path)) else Path(root.root).resolve()
+    found = find_root()
+    if found is None:
+        raise SystemExit("no RunPapers registry found (pass --root or set RUNPAPERS_HOME)")
+    return Path(found).resolve()
+
+
+def _same_scalar(a, b):
+    if isinstance(a, bool) != isinstance(b, bool):
+        return False
+    return a == b
+
+
+def _valid_pr_tol(tol):
+    if tol is None:
+        return True
+    if not isinstance(tol, dict) or len(tol) != 1 or not set(tol) <= TOL_KEYS:
+        return False
+    if "exact" in tol:
+        return tol["exact"] is True
+    if "set" in tol:
+        return tol["set"] is True
+    if "abs" in tol:
+        return _num(tol["abs"]) and float(tol["abs"]) >= 0.0
+    if "rel" in tol:
+        return _num(tol["rel"]) and float(tol["rel"]) >= 0.0
+    if "range" in tol:
+        rng = tol["range"]
+        return (
+            isinstance(rng, list)
+            and len(rng) == 2
+            and _num(rng[0])
+            and _num(rng[1])
+            and float(rng[0]) <= float(rng[1])
+        )
+    return False
+
+
+def _is_tolerance_widened(old_tol, new_tol, expected):
+    """Return True when `new_tol` is looser than `old_tol` (tightening or exact equality returns False)."""
+    if not _valid_pr_tol(new_tol):
+        return True
+    otol = old_tol or {"exact": True}
+    ntol = new_tol or {"exact": True}
+    if otol == ntol:
+        return False
+
+    if "exact" in otol:
+        if "abs" in ntol and _num(ntol["abs"]) and float(ntol["abs"]) == 0.0:
+            return False
+        if "rel" in ntol and _num(ntol["rel"]) and float(ntol["rel"]) == 0.0:
+            return False
+        if (
+            "range" in ntol
+            and isinstance(ntol["range"], list)
+            and len(ntol["range"]) == 2
+            and _num(expected)
+            and _num(ntol["range"][0])
+            and _num(ntol["range"][1])
+            and float(ntol["range"][0]) == float(expected) == float(ntol["range"][1])
+        ):
+            return False
+        return True
+
+    if "set" in otol:
+        return True
+
+    if "abs" in otol and _num(otol["abs"]):
+        old_abs = float(otol["abs"])
+        if "exact" in ntol:
+            return False
+        if "abs" in ntol and _num(ntol["abs"]):
+            return float(ntol["abs"]) > old_abs + 1e-12
+        if "rel" in ntol and _num(ntol["rel"]) and _num(expected):
+            new_abs = float(ntol["rel"]) * (abs(float(expected)) or 1.0)
+            return new_abs > old_abs + 1e-12
+        if "range" in ntol and isinstance(ntol["range"], list) and len(ntol["range"]) == 2 and _num(expected):
+            lo, hi = float(ntol["range"][0]), float(ntol["range"][1])
+            exp_f = float(expected)
+            return lo < exp_f - old_abs - 1e-12 or hi > exp_f + old_abs + 1e-12
+        return True
+
+    if "rel" in otol and _num(otol["rel"]):
+        old_rel = float(otol["rel"])
+        if "exact" in ntol:
+            return False
+        if "rel" in ntol and _num(ntol["rel"]):
+            return float(ntol["rel"]) > old_rel + 1e-12
+        if _num(expected):
+            old_abs = old_rel * (abs(float(expected)) or 1.0)
+            if "abs" in ntol and _num(ntol["abs"]):
+                return float(ntol["abs"]) > old_abs + 1e-12
+            if "range" in ntol and isinstance(ntol["range"], list) and len(ntol["range"]) == 2:
+                lo, hi = float(ntol["range"][0]), float(ntol["range"][1])
+                exp_f = float(expected)
+                return lo < exp_f - old_abs - 1e-12 or hi > exp_f + old_abs + 1e-12
+        return True
+
+    if "range" in otol and isinstance(otol["range"], list) and len(otol["range"]) == 2:
+        old_lo, old_hi = float(otol["range"][0]), float(otol["range"][1])
+        if "exact" in ntol and _num(expected) and old_lo <= float(expected) <= old_hi:
+            return False
+        if "range" in ntol and isinstance(ntol["range"], list) and len(ntol["range"]) == 2:
+            new_lo, new_hi = float(ntol["range"][0]), float(ntol["range"][1])
+            return new_lo < old_lo - 1e-12 or new_hi > old_hi + 1e-12
+        if "abs" in ntol and _num(ntol["abs"]) and _num(expected):
+            exp_f = float(expected)
+            new_lo, new_hi = exp_f - float(ntol["abs"]), exp_f + float(ntol["abs"])
+            return new_lo < old_lo - 1e-12 or new_hi > old_hi + 1e-12
+        return True
+
+    return True
+
+
+def _git_run(rpath, args):
+    return subprocess.run(
+        ["git", "-C", str(rpath), *args],
+        capture_output=True,
+        check=False,
+    )
+
+
+def _parse_diff_commits(rpath, diff_range):
+    raw = str(diff_range or "").strip()
+    if not raw or raw.startswith("-"):
+        return None, None, f"invalid diff range {diff_range!r}"
+    triple = False
+    if "..." in raw:
+        base_ref, head_ref = raw.split("...", 1)
+        triple = True
+    elif ".." in raw:
+        base_ref, head_ref = raw.split("..", 1)
+    else:
+        base_ref, head_ref = raw, "HEAD"
+        triple = True
+
+    base_ref = base_ref.strip()
+    head_ref = (head_ref.strip() or "HEAD")
+    if not base_ref or base_ref.startswith("-") or head_ref.startswith("-"):
+        return None, None, f"invalid diff range {diff_range!r}"
+
+    p_head = _git_run(rpath, ["rev-parse", "--verify", "--end-of-options", f"{head_ref}^{{commit}}"])
+    if p_head.returncode != 0:
+        return None, None, f"cannot resolve head commit {head_ref!r}: {p_head.stderr.decode(errors='replace').strip()}"
+    head_sha = p_head.stdout.decode().strip()
+
+    p_base = _git_run(rpath, ["rev-parse", "--verify", "--end-of-options", f"{base_ref}^{{commit}}"])
+    if p_base.returncode != 0:
+        return None, None, f"cannot resolve base commit {base_ref!r}: {p_base.stderr.decode(errors='replace').strip()}"
+    raw_base_sha = p_base.stdout.decode().strip()
+
+    if triple:
+        p_mb = _git_run(rpath, ["merge-base", raw_base_sha, head_sha])
+        if p_mb.returncode != 0:
+            return None, None, f"cannot find merge-base for {diff_range!r}: {p_mb.stderr.decode(errors='replace').strip()}"
+        base_sha = p_mb.stdout.decode().strip()
+    else:
+        base_sha = raw_base_sha
+    return base_sha, head_sha, None
+
+
+def _git_blob_bytes(rpath, commit_sha, rel_path):
+    p = _git_run(rpath, ["cat-file", "blob", f"{commit_sha}:{rel_path}"])
+    if p.returncode != 0:
+        return None
+    return p.stdout
+
+
+def _git_blob_size(rpath, commit_sha, rel_path):
+    p = _git_run(rpath, ["cat-file", "-s", f"{commit_sha}:{rel_path}"])
+    if p.returncode != 0:
+        return None
+    try:
+        return int(p.stdout.decode().strip())
+    except ValueError:
+        return None
+
+
+def _check_pack_targets_pr(rpath, base_sha, head_sha, pack_prefix, add):
+    """Enforce `targets-locked` on new packs and the tolerance-widening guard on existing packs."""
+    tpath = f"{pack_prefix}/targets.toml"
+    ppath = f"{pack_prefix}/pack.toml"
+
+    base_pack_bytes = _git_blob_bytes(rpath, base_sha, ppath)
+    base_targets_bytes = _git_blob_bytes(rpath, base_sha, tpath)
+    head_pack_bytes = _git_blob_bytes(rpath, head_sha, ppath)
+    head_targets_bytes = _git_blob_bytes(rpath, head_sha, tpath)
+
+    existed_in_base = (base_pack_bytes is not None) or (base_targets_bytes is not None)
+
+    # Entire pack removed in HEAD (nothing left of pack.toml/targets.toml)
+    if head_pack_bytes is None and head_targets_bytes is None:
+        return
+
+    head_meta = None
+    if head_pack_bytes is not None:
+        try:
+            head_meta = tomllib.loads(head_pack_bytes.decode("utf-8"))
+        except (UnicodeDecodeError, tomllib.TOMLDecodeError) as e:
+            add("error", "pr.pack_toml", f"{ppath}: invalid TOML ({e})")
+            return
+
+    if not existed_in_base:
+        # New pack PR: enforce format 0.2 and `targets-locked` (targets.toml present with cited sources for every recipe)
+        if head_meta is not None and head_meta.get("spec") != SPEC:
+            add("error", "pr.spec_version", f"{ppath}: new pack PR must use spec = {SPEC!r} (got {head_meta.get('spec')!r})")
+        recipes_decl = (head_meta or {}).get("recipes") or (head_meta or {}).get("recipe") or []
+        if head_targets_bytes is None:
+            add("error", "pr.targets_locked", f"{tpath}: missing targets.toml on new pack PR (lock paper targets with recipes)")
+            return
+        try:
+            head_tdoc = tomllib.loads(head_targets_bytes.decode("utf-8"))
+        except (UnicodeDecodeError, tomllib.TOMLDecodeError) as e:
+            add("error", "pr.targets_locked", f"{tpath}: invalid TOML ({e})")
+            return
+        t_list = head_tdoc.get("target") or []
+        if not isinstance(t_list, list) or not t_list:
+            add("error", "pr.targets_locked", f"{tpath}: new pack PR must declare [[target]] entries from the paper")
+            return
+        covered_rids = set()
+        for t in t_list:
+            rid = t.get("recipe")
+            metric = t.get("metric")
+            tag = f"{tpath}:{rid}:{metric}"
+            if rid:
+                covered_rids.add(rid)
+            if "expected" not in t:
+                add("error", "pr.targets_locked", f"{tag}: expected value is required")
+            if not isinstance(t.get("source"), str) or not t["source"].strip():
+                add("error", "pr.targets_locked", f"{tag}: non-empty paper source citation is required")
+            if not _tol_ok(t) or not _valid_pr_tol(t.get("tolerance")):
+                add("error", "pr.targets_locked", f"{tag}: invalid tolerance {t.get('tolerance')!r}")
+        for r in recipes_decl:
+            rid = r.get("id")
+            if rid and rid not in covered_rids:
+                add("error", "pr.targets_locked", f"{tpath}: recipe {rid!r} has no locked [[target]] entry")
+        return
+
+    # Existing pack in `<base>`: check edits to `targets.toml` and newly added recipes
+    if base_targets_bytes is None:
+        return
+    if head_targets_bytes is None:
+        add("error", "pr.tolerance_widened", f"{tpath}: deleting an existing pack's targets.toml is forbidden")
+        return
+
+    try:
+        base_tdoc = tomllib.loads(base_targets_bytes.decode("utf-8"))
+        head_tdoc = tomllib.loads(head_targets_bytes.decode("utf-8"))
+    except (UnicodeDecodeError, tomllib.TOMLDecodeError) as e:
+        add("error", "pr.tolerance_widened", f"{tpath}: invalid TOML ({e})")
+        return
+
+    base_list = [t for t in (base_tdoc.get("target") or []) if isinstance(t, dict)]
+    head_list = [t for t in (head_tdoc.get("target") or []) if isinstance(t, dict)]
+
+    if head_meta is not None:
+        covered_head_rids = {t.get("recipe") for t in head_list if t.get("recipe")}
+        for r in (head_meta.get("recipes") or head_meta.get("recipe") or []):
+            if isinstance(r, dict) and r.get("id") and r["id"] not in covered_head_rids:
+                add("error", "pr.targets_locked", f"{tpath}: recipe {r['id']!r} has no locked [[target]] entry")
+
+    if head_targets_bytes == base_targets_bytes:
+        return
+
+    for nt in head_list:
+        tag = f"{tpath}:{nt.get('recipe')}:{nt.get('metric')}"
+        if "expected" not in nt:
+            add("error", "pr.tolerance_widened", f"{tag}: expected value missing")
+        if not isinstance(nt.get("source"), str) or not nt["source"].strip():
+            add("error", "pr.tolerance_widened", f"{tag}: non-empty paper source citation is required")
+        if not _tol_ok(nt) or not _valid_pr_tol(nt.get("tolerance")):
+            add("error", "pr.tolerance_widened", f"{tag}: invalid tolerance {nt.get('tolerance')!r}")
+
+    base_by_key = {}
+    for bt in base_list:
+        base_by_key.setdefault((bt.get("recipe"), bt.get("metric")), []).append(bt)
+    head_by_key = {}
+    for ht in head_list:
+        head_by_key.setdefault((ht.get("recipe"), ht.get("metric")), []).append(ht)
+
+    head_rids = None
+    if head_meta is not None:
+        head_rids = {r.get("id") for r in (head_meta.get("recipes") or head_meta.get("recipe") or []) if isinstance(r, dict)}
+
+    for key, old_group in base_by_key.items():
+        rid, metric = key
+        tag = f"{tpath}:{rid}:{metric}"
+        new_group = list(head_by_key.get(key) or [])
+        if len(new_group) < len(old_group):
+            if head_rids is not None and rid not in head_rids:
+                add(
+                    "error",
+                    "pr.tolerance_widened",
+                    f"{tag}: removing locked target (and recipe {rid!r}) requires maintainer review; keep target with kind='discrepancy' and note if documenting a paper discrepancy",
+                )
+            else:
+                add(
+                    "error",
+                    "pr.tolerance_widened",
+                    f"{tag}: locked target cannot be removed; use kind='discrepancy', required=false, and a non-empty note if documenting a paper discrepancy",
+                )
+            continue
+
+        # Match by `source` first when multiple targets share `(recipe, metric)`, else positional
+        remaining = list(new_group)
+        for ot in old_group:
+            src_match_idx = next(
+                (i for i, cand in enumerate(remaining) if cand.get("source") == ot.get("source")),
+                0,
+            )
+            nt = remaining.pop(src_match_idx)
+            has_discrepancy = (
+                nt.get("kind") == "discrepancy"
+                and isinstance(nt.get("note"), str)
+                and bool(nt["note"].strip())
+            )
+            if has_discrepancy:
+                continue
+
+            if not _same_scalar(ot.get("expected"), nt.get("expected")):
+                add(
+                    "error",
+                    "pr.tolerance_widened",
+                    f"{tag}: changing expected from {ot.get('expected')!r} to {nt.get('expected')!r} without kind='discrepancy' and a non-empty note is forbidden",
+                )
+            old_req = bool(ot.get("required", True))
+            new_req = bool(nt.get("required", True))
+            if old_req and not new_req:
+                add(
+                    "error",
+                    "pr.tolerance_widened",
+                    f"{tag}: flipping required=true to false without kind='discrepancy' and a non-empty note is forbidden",
+                )
+            if _is_tolerance_widened(ot.get("tolerance"), nt.get("tolerance"), nt.get("expected")):
+                add(
+                    "error",
+                    "pr.tolerance_widened",
+                    f"{tag}: widening tolerance from {ot.get('tolerance', {'exact': True})!r} to {nt.get('tolerance', {'exact': True})!r} without kind='discrepancy' and a non-empty note is forbidden",
+                )
+
+
+def lint_pr(root, diff_range):
+    """Inspect a pull-request git diff (`<base>..<head>` or `<base>...<head>`) and return `(severity, code, message)` findings."""
+    rpath = _resolve_root_path(root)
+    findings = []
+    add = lambda sev, code, msg: findings.append((sev, code, msg))
+
+    base_sha, head_sha, range_err = _parse_diff_commits(rpath, diff_range)
+    if range_err:
+        add("error", "pr.git_range", range_err)
+        return findings
+
+    p_diff = _git_run(rpath, ["-c", "diff.renames=false", "diff", "--raw", "-z", "--no-renames", f"{base_sha}..{head_sha}"])
+    if p_diff.returncode != 0:
+        add("error", "pr.git_diff", p_diff.stderr.decode(errors="replace").strip() or "git diff failed")
+        return findings
+
+    tokens = p_diff.stdout.decode("utf-8", errors="replace").split("\0")
+    entries = []
+    idx = 0
+    while idx + 1 < len(tokens):
+        meta = tokens[idx]
+        if not meta or not meta.startswith(":"):
+            break
+        fields = meta[1:].split()
+        if len(fields) < 5:
+            break
+        new_mode = fields[1]
+        st = fields[4]
+        if st.startswith(("R", "C")) and idx + 2 < len(tokens):
+            entries.append(("000000", "D", tokens[idx + 1]))
+            entries.append((new_mode, "A", tokens[idx + 2]))
+            idx += 3
+        else:
+            entries.append((new_mode, st, tokens[idx + 1]))
+            idx += 2
+
+    touched_packs = set()
+    for new_mode, st, rel_path in entries:
+        parts = PurePosixPath(rel_path).parts
+        if not parts:
+            continue
+
+        if not st.startswith("D") and new_mode in ("120000", "160000"):
+            add("error", "pr.symlink_or_submodule", f"{rel_path}: symlinks and git submodules (mode {new_mode}) are forbidden")
+            continue
+
+        # 1a. Any change touching `refs/` (top-level or inside a pack)
+        if parts[0] == "refs" or (parts[0] == "papers" and len(parts) >= 4 and "refs" in parts[3:]):
+            add("error", "pr.refs_forbidden", f"{rel_path}: pull requests must not add or modify files under refs/")
+            continue
+
+        # 1b. Any change touching a pack's `verify/` subdirectory (or top-level `verify/`)
+        if parts[0] == "verify" or (parts[0] == "papers" and len(parts) >= 4 and "verify" in parts[3:]):
+            add(
+                "error",
+                "pr.verify_forbidden",
+                f"{rel_path}: pull requests must not touch verify/ records (generated only by maintainers and CI)",
+            )
+            continue
+
+        if parts[0] == "papers":
+            if len(parts) >= 3:
+                touched_packs.add(f"papers/{parts[1]}/{parts[2]}")
+
+            if not st.startswith("D"):
+                low_name = rel_path.lower()
+                matched_ext = next((ext for ext in FORBIDDEN_PACK_EXTS if low_name.endswith(ext)), None)
+                if matched_ext is not None:
+                    add(
+                        "error",
+                        "pr.data_or_image_in_pack",
+                        f"{rel_path}: raw data, archive, or image file ({matched_ext}) is forbidden under papers/",
+                    )
+                size = _git_blob_size(rpath, head_sha, rel_path)
+                if size is not None and size > MAX_PR_PACK_FILE_BYTES:
+                    add(
+                        "error",
+                        "pr.file_too_large",
+                        f"{rel_path}: file is {size:,} bytes (exceeds {MAX_PR_PACK_FILE_BYTES:,}-byte limit under papers/)",
+                    )
+                elif size is not None and low_name.endswith((".py", ".r", ".sh", ".md", ".ipynb", ".jl", ".toml")):
+                    blob = _git_blob_bytes(rpath, head_sha, rel_path)
+                    if blob is not None:
+                        findings.extend(scan_text(blob.decode("utf-8", errors="replace"), rel_path))
+
+    for pack_prefix in sorted(touched_packs):
+        _check_pack_targets_pr(rpath, base_sha, head_sha, pack_prefix, add)
+
+    return findings
+
+
+def main(argv=None, out=None, err=None):
+    out = sys.stdout if out is None else out
+    err = sys.stderr if err is None else err
+    p = argparse.ArgumentParser(
+        prog="python -m runpapers.spec",
+        description="RunPapers pack specification and pull-request diff linter.",
+    )
+    p.add_argument("--pr", required=True, metavar="BASE..HEAD", help="Git diff range (`<base>..<head>` or `<base>...<head>`).")
+    p.add_argument("--root", help="Optional registry root directory.")
+    p.add_argument("--json", action="store_true", help="Emit JSON findings.")
+    args = p.parse_args(argv)
+    try:
+        findings = lint_pr(args.root, args.pr)
+    except SystemExit as e:
+        if isinstance(e.code, int):
+            return e.code
+        print(str(e), file=err)
+        return 1
+    bad = errors(findings)
+    if args.json:
+        print(
+            json.dumps([{"severity": s, "code": c, "message": m} for s, c, m in findings], indent=1),
+            file=out,
+        )
+    elif not findings:
+        print("pr diff ok", file=out)
+    else:
+        for sev, code, msg in findings:
+            stream = err if sev == "error" else out
+            print(f"{sev:5} {code}: {msg}", file=stream)
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

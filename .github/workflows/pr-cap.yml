@@ -1,0 +1,29 @@
+# Enforces at most 2 simultaneous open pull requests per external contributor.
+# Security invariant: NEVER check out untrusted pull request head commits or branches here.
+name: pr-cap
+on:
+  pull_request_target:
+    types: [opened, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  enforce-pr-cap:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    steps:
+      - name: checkout trusted default branch only
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - name: enforce two-open-pull-request cap
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+        run: PYTHONPATH=src python3 -m runpapers.pr_guard --from-event

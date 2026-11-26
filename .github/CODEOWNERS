@@ -1,0 +1,11 @@
+# Code-owner review applies to pull requests touching governance, verification, release, or deployment paths.
+/.github/                  @runpapers/pi
+/spec/                     @runpapers/pi
+/deploy/                   @runpapers/pi
+/src/runpapers/spec.py     @runpapers/pi
+/src/runpapers/pr_guard.py @runpapers/pi
+/src/runpapers/verify.py   @runpapers/pi
+/src/runpapers/release.py  @runpapers/pi
+/LICENSE                   @runpapers/pi
+/SECURITY.md               @runpapers/pi
+/CONTRIBUTING.md           @runpapers/pi

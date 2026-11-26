@@ -1,30 +1,87 @@
-# Runs on every pull request once the repository is public (inactive while it is local-only).
+# Strictly blocking, secret-free validation on pull requests and pushes to main.
 name: validate
 on:
   pull_request:
   push:
     branches: [main]
+
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: astral-sh/setup-uv@v6
-      - run: uv run --no-project python -m unittest discover -s tests
-      - run: node --test tests/search_ui.test.mjs
+      - name: python unit tests
+        run: uv run --no-project python -m unittest discover -s tests
+      - name: node unit tests
+        run: |
+          node --test deploy/cloudflare/worker.test.mjs
+          node --test tests/search_ui.test.mjs
+          node --test tests/forms_ui.test.mjs
+
   packs:
-    runs-on: ubuntu-latest          # 4 CPUs, 16 GB RAM: CI-eligible recipes run here; heavier/GPU panels are recorded from HPC
+    runs-on: ubuntu-latest          # 4 CPUs, 16 GB RAM: CI-eligible recipes run here; heavier/GPU panels run in maintainer cluster sandbox
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: astral-sh/setup-uv@v6
       - name: lint all packs
         run: uvx --from . rp lint --all
+      - name: pull request diff guard
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: PYTHONPATH=src python3 -m runpapers.spec --pr "${BASE_SHA}...HEAD"
       - name: privacy scan (nothing private in tracked files)
         run: uvx --from . rp ops prepublish
-      - name: L1 on packs changed in this pull request
+      - name: clean-room runs of CI-eligible recipes on changed packs
         if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          for d in $(git diff --name-only origin/${{ github.base_ref }}... -- papers | cut -d/ -f2,3 | sort -u); do
-            uvx --from . rp verify "$(python3 -c "import urllib.parse,sys;p,s=sys.argv[1].split('/',1);print(p+'/'+urllib.parse.unquote(s))" "$d")" --no-cap
-          done
+          PYTHONPATH=src uv run --no-project python - <<'PY'
+          import os
+          import subprocess
+          import sys
+          from pathlib import Path
+          from runpapers import registry, spec, verify
+
+          base_sha = os.environ["BASE_SHA"]
+          root = Path.cwd()
+          reg = registry.Registry(root)
+          diff = subprocess.run(
+              ["git", "diff", "--name-only", "-z", f"{base_sha}...HEAD", "--", "papers"],
+              capture_output=True,
+              check=True,
+          )
+          changed_dirs = sorted({
+              "/".join(p.split("/")[:3])
+              for p in diff.stdout.decode("utf-8", errors="replace").split("\0")
+              if len(p.split("/")) >= 3 and (root / "/".join(p.split("/")[:3]) / "pack.toml").is_file()
+          })
+          failed = False
+          for rel_dir in changed_dirs:
+              pk = registry.Pack(root / rel_dir)
+              l1_out = root / "build" / "l1-pr" / pk.slug
+              rec = verify.run_l1(pk, ci=False, quiet=False, keep_out=l1_out)
+              lint_errs = spec.errors([tuple(x) for x in rec.get("lint", [])])
+              if lint_errs:
+                  print(f"FAIL {pk.doi}: lint errors: {lint_errs}", file=sys.stderr)
+                  failed = True
+              for r in pk.recipes:
+                  if verify.fits_ci(pk, r):
+                      rid = r["id"]
+                      r_entry = (rec.get("recipes") or {}).get(rid) or {}
+                      if not r_entry.get("pass"):
+                          print(f"FAIL {pk.doi}:{rid}: CI-eligible recipe did not pass", file=sys.stderr)
+                          failed = True
+          if failed:
+              sys.exit(1)
+          PY
