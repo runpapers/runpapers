@@ -16,7 +16,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from runpapers import ids, intake, newpack, ops, registry, release, requests_log, triage  # noqa: E402
+from runpapers import cli, ids, intake, newpack, ops, registry, release, requests_log, stats, triage  # noqa: E402
 
 
 VALID_FEASIBLE_TOML = textwrap.dedent("""\
@@ -603,6 +603,332 @@ class RequestLoopTests(unittest.TestCase):
         self.assertTrue(any("duplicate doi alias" in e for e in all_lint["errors"]))
         single_lint = triage.lint_triage(self.reg, doi="10.1038/s41586-026-07777-2")
         self.assertFalse(single_lint["ok"])
+
+    def _make_feasible_triage(
+        self,
+        doi,
+        *,
+        title,
+        collection="",
+        needs_cluster=False,
+        needs_gpu=False,
+        panels=(("Figure 1B", True, "open", "laptop"),),
+    ):
+        panel_blocks = []
+        for fig, repro, acc, nd in panels:
+            panel_blocks.append(
+                f'[[panels]]\nfigure = "{fig}"\nreproducible = {"true" if repro else "false"}\n'
+                f'access = "{acc}"\nneeds = "{nd}"\nnote = "Checked primary dataset"\n'
+            )
+        content = (
+            f'doi = "{doi}"\n'
+            f'pmid = ""\n'
+            f'preprint_doi = ""\n'
+            f'title = "{title}"\n'
+            f'checked_at = "2026-11-26"\n'
+            f'feasible = true\n'
+            f'not_possible_reason = ""\n'
+            f'collection = "{collection}"\n'
+            f'needs_cluster = {"true" if needs_cluster else "false"}\n'
+            f'needs_gpu = {"true" if needs_gpu else "false"}\n'
+            f'estimated_open_bytes = 50000000\n\n'
+            f'[[sources]]\n'
+            f'name = "NCBI GEO"\n'
+            f'url = "https://www.ncbi.nlm.nih.gov/geo/"\n'
+            f'access = "open"\n'
+            f'terms = "Open GEO series; cite authors"\n'
+            f'terms_url = "https://www.ncbi.nlm.nih.gov/home/about/policies/"\n'
+            f'retrieved_at = "2026-11-26"\n\n'
+            + "\n".join(panel_blocks)
+        )
+        return self._write_triage(doi, content)
+
+    def _create_stub_pack(self, doi, *, published=False):
+        d = self.reg.pack_dir(doi)
+        (d / "recipes").mkdir(parents=True, exist_ok=True)
+        (d / "evals").mkdir(exist_ok=True)
+        (d / "pack.toml").write_text(
+            f'spec = "runpapers/0.2"\n'
+            f'[paper]\ndoi = "{doi}"\ntitle = "Stub pack {doi}"\nyear = 2026\n'
+            f'[pack]\nversion = "0.1.0"\nsummary = "Stub summary."\n'
+            f'[[data]]\nid = "d1"\npath = "d1.csv"\nurl = "https://example.org/d1.csv"\n'
+            f'access = "open"\nsize = 10\nlicense = "CC-BY-4.0"\n'
+            f'[[recipes]]\nid = "fig1"\ntitle = "Fig 1"\npanel = "Figure 1A"\n'
+            f'script = "recipes/fig1.py"\ndata = ["d1"]\nneeds = {{ memory_gb = 2, gpu = false, minutes = 1 }}\n'
+        )
+        (d / "targets.toml").write_text('[[target]]\nrecipe = "fig1"\nmetric = "m"\nexpected = 1\ntolerance = { exact = true }\n')
+        (d / "SKILL.md").write_text(f"---\nname: {ids.skill_name(doi)}\ndescription: Stub skill\n---\n# Stub\n")
+        (d / "evals" / "questions.toml").write_text('[[question]]\nid = "q1"\nask = "Q?"\n')
+        (d / "recipes" / "fig1.py").write_text("print('ok')\n")
+        if published:
+            registry.write_json(d / "verify" / "release.json", {
+                "releases": [{
+                    "version": "0.1.0",
+                    "pack_hash": self.reg.pack(doi).content_hash(),
+                    "published": {
+                        "github": {"at": "2026-11-25T12:00:00Z", "url": "https://github.com/runpapers/runpapers/releases/tag/v0.1.0"},
+                        "zenodo": {"at": "2026-11-25T12:01:00Z", "doi": "10.5281/zenodo.111111"},
+                        "huggingface": {"at": "2026-11-25T12:02:00Z", "url": "https://huggingface.co/datasets/RunPapers/stub"},
+                    },
+                }]
+            })
+
+    def test_requests_rank_deterministic_order_and_exclusions(self):
+        import contextlib
+
+        # 1. Excluded items: Available pack, In-progress unreleased pack, In-progress GitHub label, and Not possible closed issue
+        doi_avail = "10.1016/j.cell.2026.10.001"
+        doi_inprog_pack = "10.1016/j.cell.2026.10.002"
+        doi_inprog_gh = "10.1016/j.cell.2026.10.003"
+        doi_closed_np = "10.1016/j.cell.2026.10.034"
+        self._create_stub_pack(doi_avail, published=True)
+        self._create_stub_pack(doi_inprog_pack, published=False)
+        self._make_feasible_triage(doi_inprog_gh, title="Already assigned in-progress request", collection="bican-2026")
+        self._write_triage(doi_closed_np, VALID_NOT_POSSIBLE_TOML)
+
+        # 2. Needs-triage items: missing triage, invalid triage, and feasible=false awaiting Not possible confirmation
+        doi_untriaged = "10.1038/s41586-026-00090-1"
+        doi_invalid_triage = "10.1038/s41586-026-00091-2"
+        doi_awaiting_np = "10.1038/s41586-026-00092-3"
+        self._write_triage(
+            doi_invalid_triage,
+            VALID_FEASIBLE_TOML
+            .replace('doi = "10.1016/j.cell.2026.10.026"', f'doi = "{doi_invalid_triage}"')
+            .replace('pmid = "43020022"', 'pmid = ""')
+            .replace('pmcid = "PMC12345678"', 'pmcid = ""')
+            .replace('preprint_doi = "10.1101/2025.09.10.612345"', 'preprint_doi = ""')
+            .replace('terms_url = "https://www.ncbi.nlm.nih.gov/home/about/policies/"', 'terms_url = ""'),
+        )
+        self._write_triage(
+            doi_awaiting_np,
+            VALID_NOT_POSSIBLE_TOML
+            .replace('doi = "10.1016/j.cell.2026.10.034"', f'doi = "{doi_awaiting_np}"')
+            .replace('pmid = "43020015"', 'pmid = ""')
+            .replace(
+                "This perspective article presents conceptual synthesis and contains no primary sequencing datasets or quantitative figure panels.",
+                "All donor sequencing matrices are restricted under controlled clinical access.",
+            ),
+        )
+
+        # 3. Seven ready candidates exercising every tie-breaker in exact order:
+        # #1: Highest combined votes (8 web + 7 gh = 15), non-BICAN
+        doi_top_votes = "10.1038/s41586-026-00010-1"
+        self._make_feasible_triage(doi_top_votes, title="High-vote external cortical atlas", collection="")
+
+        # #2..#6: All tied at 10 combined votes, all in bican-2026 (collection_priority = 1):
+        #   #2: open_panel_ratio 1.0 (2/2 data-backed; 1 schematic not_reproducible ignored), laptop (2), older (2026-11-18)
+        doi_bican_lap_old = "10.1016/j.cell.2026.10.021"
+        self._make_feasible_triage(
+            doi_bican_lap_old,
+            title="BICAN laptop older request",
+            collection="bican-2026",
+            panels=(
+                ("Figure 1A", True, "open", "laptop"),
+                ("Figure 1B", True, "open", "laptop"),
+                ("Figure 1C", False, "missing", "not_reproducible"),
+            ),
+        )
+        #   #3: open_panel_ratio 1.0, laptop (2), newer (2026-11-22)
+        doi_bican_lap_new = "10.1016/j.cell.2026.10.022"
+        self._make_feasible_triage(
+            doi_bican_lap_new,
+            title="BICAN laptop newer request",
+            collection="bican-2026",
+            panels=(("Figure 2A", True, "open", "laptop"),),
+        )
+        #   #4: open_panel_ratio 1.0, CPU cluster only (1)
+        doi_bican_cluster = "10.1016/j.cell.2026.10.023"
+        self._make_feasible_triage(
+            doi_bican_cluster,
+            title="BICAN CPU cluster request",
+            collection="bican-2026",
+            needs_cluster=True,
+            needs_gpu=False,
+            panels=(("Figure 3A", True, "open", "cluster"),),
+        )
+        #   #5: open_panel_ratio 1.0, GPU required (0)
+        doi_bican_gpu = "10.1016/j.cell.2026.10.024"
+        self._make_feasible_triage(
+            doi_bican_gpu,
+            title="BICAN GPU request",
+            collection="bican-2026",
+            needs_cluster=True,
+            needs_gpu=True,
+            panels=(("Figure 4A", True, "open", "gpu"),),
+        )
+        #   #6: open_panel_ratio 0.5 (1 open reproducible out of 2 data-backed panels), laptop (2)
+        doi_bican_half_open = "10.1016/j.cell.2026.10.025"
+        self._make_feasible_triage(
+            doi_bican_half_open,
+            title="BICAN partial controlled panels",
+            collection="bican-2026",
+            panels=(
+                ("Figure 5A", True, "open", "laptop"),
+                ("Figure 5B", False, "controlled", "cluster"),
+            ),
+        )
+        # #7: Tied at 10 combined votes, non-BICAN (collection_priority = 0), open_panel_ratio 1.0, laptop (2)
+        doi_nonbican_10 = "10.1126/science.nonbican10"
+        self._make_feasible_triage(
+            doi_nonbican_10,
+            title="Non-BICAN 10-vote laptop study",
+            collection="",
+            panels=(("Figure 1B", True, "open", "laptop"),),
+        )
+
+        gh_issues = [
+            {"number": 1, "html_url": "https://github.com/runpapers/runpapers/issues/1", "title": f"Paper request: {doi_avail}", "body": "", "state": "open", "created_at": "2026-11-10T00:00:00Z", "reactions": {"+1": 49}},
+            {"number": 2, "html_url": "https://github.com/runpapers/runpapers/issues/2", "title": f"Paper request: {doi_inprog_pack}", "body": "", "state": "open", "created_at": "2026-11-11T00:00:00Z", "reactions": {"+1": 39}},
+            {"number": 3, "html_url": "https://github.com/runpapers/runpapers/issues/3", "title": f"Paper request: {doi_inprog_gh}", "body": "", "state": "open", "labels": [{"name": "request"}, {"name": "in-progress"}], "created_at": "2026-11-12T00:00:00Z", "reactions": {"+1": 34}},
+            {"number": 4, "html_url": "https://github.com/runpapers/runpapers/issues/4", "title": f"Paper request: {doi_closed_np}", "body": "", "state": "closed", "state_reason": "not_planned", "created_at": "2026-11-13T00:00:00Z", "reactions": {"+1": 29}},
+            {"number": 5, "html_url": "https://github.com/runpapers/runpapers/issues/5", "title": f"Paper request: {doi_untriaged}", "body": "", "state": "open", "created_at": "2026-11-20T00:00:00Z", "reactions": {"+1": 8}},
+            {"number": 6, "html_url": "https://github.com/runpapers/runpapers/issues/6", "title": f"Paper request: {doi_invalid_triage}", "body": "", "state": "open", "created_at": "2026-11-20T01:00:00Z", "reactions": {"+1": 3}},
+            {"number": 7, "html_url": "https://github.com/runpapers/runpapers/issues/7", "title": f"Paper request: {doi_awaiting_np}", "body": "", "state": "open", "created_at": "2026-11-20T02:00:00Z", "reactions": {"+1": 5}},
+            {"number": 10, "html_url": "https://github.com/runpapers/runpapers/issues/10", "title": f"Paper request: {doi_top_votes}", "body": "", "state": "open", "created_at": "2026-11-23T00:00:00Z", "reactions": {"+1": 6}},  # 7 gh + 8 web = 15
+            {"number": 11, "html_url": "https://github.com/runpapers/runpapers/issues/11", "title": f"Paper request: {doi_bican_lap_old}", "body": "", "state": "open", "created_at": "2026-11-18T10:00:00Z", "reactions": {"+1": 5}},  # 6 gh + 4 web = 10
+            {"number": 12, "html_url": "https://github.com/runpapers/runpapers/issues/12", "title": f"Paper request: {doi_bican_lap_new}", "body": "", "state": "open", "created_at": "2026-11-22T10:00:00Z", "reactions": {"+1": 5}},  # 6 gh + 4 web = 10
+            {"number": 13, "html_url": "https://github.com/runpapers/runpapers/issues/13", "title": f"Paper request: {doi_bican_cluster}", "body": "", "state": "open", "created_at": "2026-11-17T10:00:00Z", "reactions": {"+1": 6}},  # 7 gh + 3 web = 10
+            {"number": 14, "html_url": "https://github.com/runpapers/runpapers/issues/14", "title": f"Paper request: {doi_bican_gpu}", "body": "", "state": "open", "created_at": "2026-11-16T10:00:00Z", "reactions": {"+1": 6}},  # 7 gh + 3 web = 10
+            {"number": 15, "html_url": "https://github.com/runpapers/runpapers/issues/15", "title": f"Paper request: {doi_bican_half_open}", "body": "", "state": "open", "created_at": "2026-11-15T10:00:00Z", "reactions": {"+1": 7}},  # 8 gh + 2 web = 10
+            {"number": 16, "html_url": "https://github.com/runpapers/runpapers/issues/16", "title": f"Paper request: {doi_nonbican_10}", "body": "", "state": "open", "created_at": "2026-11-14T10:00:00Z", "reactions": {"+1": 4}},  # 5 gh + 5 web = 10
+        ]
+        requests_log.sync_github(self.reg, fetch=lambda u, tok: gh_issues if "page=1" in u else [], resolve_online=False)
+
+        intake_path = self.root / "build" / "intake.json"
+        registry.write_json(intake_path, {
+            "votes": {
+                doi_top_votes: 8,
+                doi_bican_lap_old: 4,
+                doi_bican_lap_new: 4,
+                doi_bican_cluster: 3,
+                doi_bican_gpu: 3,
+                doi_bican_half_open: 2,
+                doi_nonbican_10: 5,
+            },
+            "approved_comments": {},
+        })
+
+        # Verify `rp triage lint <doi> --json` and `rp triage lint --all` CLI wiring
+        buf_tr_ok = io.StringIO()
+        with contextlib.redirect_stdout(buf_tr_ok):
+            cli.main(["triage", "lint", doi_bican_lap_old, "--json"])
+        self.assertTrue(json.loads(buf_tr_ok.getvalue())["ok"])
+
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as cm_bad:
+                cli.main(["triage", "lint", doi_invalid_triage, "--json"])
+        self.assertEqual(cm_bad.exception.code, 1)
+
+        # Verify `rp requests rank --json` default limit = 2
+        buf_rank = io.StringIO()
+        with contextlib.redirect_stdout(buf_rank):
+            cli.main(["requests", "rank", "--intake", str(intake_path), "--json"])
+        ranked = json.loads(buf_rank.getvalue())
+
+        self.assertEqual(ranked["limit"], 2)
+        self.assertEqual(ranked["excluded_counts"], {"available": 1, "in_progress": 2, "not_possible": 1})
+
+        excluded_dois = {doi_avail, doi_inprog_pack, doi_inprog_gh, doi_closed_np}
+        all_surfaced = {x["doi"] for x in ranked["needs_triage"]} | {x["doi"] for x in ranked["ready"]}
+        self.assertTrue(excluded_dois.isdisjoint(all_surfaced))
+
+        nt_by_doi = {x["doi"]: x for x in ranked["needs_triage"]}
+        self.assertEqual(set(nt_by_doi), {doi_untriaged, doi_invalid_triage, doi_awaiting_np})
+        self.assertEqual(nt_by_doi[doi_untriaged]["triage_state"], "missing")
+        self.assertFalse(nt_by_doi[doi_untriaged]["needs_not_possible_confirmation"])
+        self.assertEqual(nt_by_doi[doi_invalid_triage]["triage_state"], "invalid")
+        self.assertFalse(nt_by_doi[doi_invalid_triage]["needs_not_possible_confirmation"])
+        self.assertEqual(nt_by_doi[doi_awaiting_np]["triage_state"], "awaiting_not_possible_confirmation")
+        self.assertTrue(nt_by_doi[doi_awaiting_np]["needs_not_possible_confirmation"])
+        self.assertIn("controlled clinical access", nt_by_doi[doi_awaiting_np]["not_possible_reason"])
+        self.assertEqual([x["doi"] for x in ranked["needs_not_possible_confirmation"]], [doi_awaiting_np])
+
+        expected_ready_order = [
+            doi_top_votes,
+            doi_bican_lap_old,
+            doi_bican_lap_new,
+            doi_bican_cluster,
+            doi_bican_gpu,
+            doi_bican_half_open,
+            doi_nonbican_10,
+        ]
+        self.assertEqual([r["doi"] for r in ranked["ready"]], expected_ready_order)
+        self.assertEqual([r["rank"] for r in ranked["ready"]], [1, 2, 3, 4, 5, 6, 7])
+        self.assertEqual([r["doi"] for r in ranked["recommended"]], [doi_top_votes, doi_bican_lap_old])
+
+        ready_by_doi = {r["doi"]: r for r in ranked["ready"]}
+        self.assertEqual(ready_by_doi[doi_top_votes]["votes"], 15)
+        self.assertEqual(ready_by_doi[doi_top_votes]["website_votes"], 8)
+        self.assertEqual(ready_by_doi[doi_top_votes]["github_votes"], 7)
+        self.assertEqual(ready_by_doi[doi_top_votes]["collection_priority"], 0)
+        self.assertEqual(ready_by_doi[doi_bican_lap_old]["collection_priority"], 1)
+        self.assertEqual(ready_by_doi[doi_bican_lap_old]["open_panel_ratio"], 1.0)
+        self.assertEqual(ready_by_doi[doi_bican_lap_old]["open_reproducible_panels"], 2)
+        self.assertEqual(ready_by_doi[doi_bican_lap_old]["data_backed_panels"], 2)
+        self.assertEqual(ready_by_doi[doi_bican_lap_old]["compute_simplicity"], 2)
+        self.assertEqual(ready_by_doi[doi_bican_cluster]["compute_simplicity"], 1)
+        self.assertEqual(ready_by_doi[doi_bican_gpu]["compute_simplicity"], 0)
+        self.assertEqual(ready_by_doi[doi_bican_half_open]["open_panel_ratio"], 0.5)
+        self.assertEqual(ready_by_doi[doi_nonbican_10]["collection_priority"], 0)
+
+        # Custom --limit 3 recommends top 3
+        buf_rank3 = io.StringIO()
+        with contextlib.redirect_stdout(buf_rank3):
+            cli.main(["requests", "rank", "--limit", "3", "--intake", str(intake_path), "--json"])
+        ranked3 = json.loads(buf_rank3.getvalue())
+        self.assertEqual([r["doi"] for r in ranked3["recommended"]], expected_ready_order[:3])
+
+    def test_status_transitions_append_dated_events_with_only_four_public_statuses(self):
+        doi_build = "10.1016/j.cell.2026.10.026"
+        doi_np = "10.1016/j.cell.2026.10.034"
+        self._write_triage(doi_build, VALID_FEASIBLE_TOML)
+        self._write_triage(doi_np, VALID_NOT_POSSIBLE_TOML)
+
+        gh_day1 = [
+            {"number": 10, "html_url": "https://github.com/runpapers/runpapers/issues/10", "title": f"Paper request: {doi_build}", "body": "", "state": "open", "created_at": "2026-11-25T00:00:00Z", "reactions": {"+1": 4}},
+            {"number": 11, "html_url": "https://github.com/runpapers/runpapers/issues/11", "title": f"Paper request: {doi_np}", "body": "", "state": "open", "created_at": "2026-11-25T01:00:00Z", "reactions": {"+1": 2}},
+        ]
+        requests_log.sync_github(self.reg, fetch=lambda u, tok: gh_day1 if "page=1" in u else [], resolve_online=False)
+
+        stats_dir = self.tmp / "stats-loop"
+        stats_out = self.root / "build" / "stats.json"
+        noop_http = lambda url, **kw: (200, "[]" if "releases" in url else "{}")
+
+        # Day 1: both open requests start as `Requested` (even though doi_np has feasible=false triage awaiting confirmation)
+        stats.pull(self.reg, date_str="2026-11-26", stats_dir=stats_dir, out_path=stats_out, env={}, http_fn=noop_http)
+        ev1 = stats.read_events(stats_dir / "events.jsonl")
+        by_doi_1 = {e["doi"]: e for e in ev1}
+        self.assertEqual(by_doi_1[doi_build]["to"], "Requested")
+        self.assertEqual(by_doi_1[doi_np]["to"], "Requested")
+
+        # Day 2: doi_build issue gets label `in-progress`; doi_np issue is closed `not_planned`
+        gh_day2 = [
+            {**gh_day1[0], "labels": [{"name": "request"}, {"name": "in-progress"}]},
+            {**gh_day1[1], "state": "closed", "state_reason": "not_planned"},
+        ]
+        requests_log.sync_github(self.reg, fetch=lambda u, tok: gh_day2 if "page=1" in u else [], resolve_online=False)
+        stats.pull(self.reg, date_str="2026-11-27", stats_dir=stats_dir, out_path=stats_out, env={}, http_fn=noop_http)
+        ev2 = [e for e in stats.read_events(stats_dir / "events.jsonl") if e["date"] == "2026-11-27"]
+        tr2 = {e["doi"]: (e["from"], e["to"], e["reason"]) for e in ev2}
+        self.assertEqual(tr2[doi_build][:2], ("Requested", "In progress"))
+        self.assertEqual(tr2[doi_np][:2], ("Requested", "Not possible"))
+        self.assertIn("conceptual synthesis", tr2[doi_np][2])
+
+        # Day 3: doi_build pack is published -> `In progress -> Available`
+        self._create_stub_pack(doi_build, published=True)
+        stats.pull(self.reg, date_str="2026-11-28", stats_dir=stats_dir, out_path=stats_out, env={}, http_fn=noop_http)
+        ev3 = [e for e in stats.read_events(stats_dir / "events.jsonl") if e["date"] == "2026-11-28"]
+        self.assertEqual(len(ev3), 1)
+        self.assertEqual((ev3[0]["doi"], ev3[0]["from"], ev3[0]["to"]), (doi_build, "In progress", "Available"))
+
+        # Every recorded status in events.jsonl and stats.json belongs strictly to the 4 public statuses
+        for ev in stats.read_events(stats_dir / "events.jsonl"):
+            self.assertIn(ev["to"], stats.PUBLIC_STATUSES)
+            if ev["from"] is not None:
+                self.assertIn(ev["from"], stats.PUBLIC_STATUSES)
+        pub_stats = json.loads(stats_out.read_text(encoding="utf-8"))
+        for p_info in pub_stats["papers"].values():
+            self.assertIn(p_info["status"], stats.PUBLIC_STATUSES)
 
 
 if __name__ == "__main__":

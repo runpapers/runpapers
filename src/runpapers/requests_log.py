@@ -17,6 +17,30 @@ from .verify import now
 
 GITHUB_FILE = "github.json"
 ISSUE_FORM = "request-paper.yml"
+PUBLIC_STATUS_KEYS = ("requested", "in_progress", "available", "not_possible")
+
+
+def normalize_public_status_key(raw):
+    """Collapse any internal stage or status token into one of the four public status keys."""
+    s = str(raw or "").strip().lower()
+    if s in ("available", "live", "released"):
+        return "available"
+    if s == "not_possible":
+        return "not_possible"
+    if s in (
+        "in_progress",
+        "in-progress",
+        "building",
+        "ready",
+        "runs",
+        "checked",
+        "reproduces",
+        "agent-tested",
+        "checking",
+        "checking_data",
+    ) or s.startswith("building"):
+        return "in_progress"
+    return "requested"
 
 _DOI_IN_TEXT_RE = re.compile(r"\b(10\.\d{4,9}/[^\s\]>\"'`,;]+)", re.IGNORECASE)
 _PMID_IN_TEXT_RE = re.compile(
@@ -353,6 +377,14 @@ def sync_github(reg, repo=None, token=None, fetch=None, resolve_online=True):
             elif not existing and _sync_rank(i) in (0, 1):
                 canonical_by_doi[doi] = {"number": i["number"], "url": i["html_url"]}
 
+        raw_labels = i.get("labels") or []
+        label_names = []
+        for lb in raw_labels:
+            lname = lb.get("name") if isinstance(lb, dict) else (lb if isinstance(lb, str) else "")
+            lname = str(lname or "").strip().lower()
+            if lname and lname not in label_names:
+                label_names.append(lname)
+
         row = {
             "number": i["number"],
             "url": i["html_url"],
@@ -363,6 +395,10 @@ def sync_github(reg, repo=None, token=None, fetch=None, resolve_online=True):
             "opened": i.get("created_at"),
             "votes": 1 + int((i.get("reactions") or {}).get("+1", 0)),
         }
+        if label_names:
+            row["labels"] = label_names
+        if "in-progress" in label_names or "in_progress" in label_names:
+            row["in_progress"] = True
         if doi and len(verified_pmids) == 1:
             row["pmid"] = verified_pmids[0]
         if doi and len(verified_pmcids) == 1:
@@ -473,10 +509,34 @@ def normalize_votes_map(raw_votes, reg=None, alias_map=None):
     return votes
 
 
+def in_progress_github_issues(reg):
+    """Return `{doi: row}` for canonical DOIs that have an open GitHub `request` issue labelled `in-progress`."""
+    amap = alias_index(reg)
+    gh = read_json(reg.root / "requests" / GITHUB_FILE, {}) or {}
+    out = {}
+    for r in sorted(gh.get("issues") or [], key=lambda x: int(x.get("number") or 0)):
+        if not isinstance(r, dict) or r.get("state") != "open" or r.get("state_reason") in ("not_planned", "duplicate"):
+            continue
+        if r.get("duplicate_of"):
+            continue
+        labels = {
+            (lb.get("name") if isinstance(lb, dict) else str(lb)).strip().lower()
+            for lb in (r.get("labels") or [])
+            if (isinstance(lb, dict) and lb.get("name")) or (isinstance(lb, str) and lb.strip())
+        }
+        if not (r.get("in_progress") or "in-progress" in labels or "in_progress" in labels):
+            continue
+        d = resolve_request_id(reg, r.get("doi") or r.get("ident"), alias_map=amap)
+        if d:
+            out.setdefault(d, r)
+    return out
+
+
 def closed_not_planned_issues(reg):
     """Return `{doi: {url, votes, reason, note, opened}}` for DOIs closed as `not_planned` with no open or completed
     canonical `request` issue."""
     amap = alias_index(reg)
+    triage_docs = triage.load_all_triage(reg.root)
     gh = read_json(reg.root / "requests" / GITHUB_FILE, {}) or {}
     active_or_completed_dois = set()
     closed = {}
@@ -492,15 +552,21 @@ def closed_not_planned_issues(reg):
         elif r.get("state") == "closed" and r.get("state_reason") not in ("not_planned", "duplicate"):
             active_or_completed_dois.add(d)
         elif r.get("state_reason") == "not_planned" and not r.get("duplicate_of"):
+            tdoc = triage_docs.get(d) or {}
+            t_reason = (
+                str(tdoc.get("not_possible_reason") or "").strip()
+                if tdoc.get("feasible") is False and isinstance(tdoc.get("not_possible_reason"), str)
+                else ""
+            )
             cur = closed.setdefault(
                 d,
                 {
                     "doi": d,
                     "url": r.get("url"),
                     "votes": 0,
-                    "reason": r.get("reason"),
+                    "reason": r.get("reason") or (t_reason or None),
                     "note": r.get("note"),
-                    "title": r.get("title"),
+                    "title": r.get("title") or tdoc.get("title"),
                     "opened": r.get("opened"),
                 },
             )
@@ -509,6 +575,8 @@ def closed_not_planned_issues(reg):
                 cur["url"] = r["url"]
             if r.get("reason"):
                 cur["reason"] = r["reason"]
+            elif not cur.get("reason") and t_reason:
+                cur["reason"] = t_reason
             if r.get("note"):
                 cur["note"] = r["note"]
     return {d: info for d, info in closed.items() if d not in active_or_completed_dois}
@@ -613,3 +681,180 @@ def summary(reg, website_votes=None, intake_path=None):
             row_out["duplicate_issues"] = list(a["duplicate_issues"])
         out.append(row_out)
     return sorted(out, key=lambda r: (-r["votes"], r["first"]))
+
+
+def rank(
+    reg,
+    *,
+    limit=2,
+    website_votes=None,
+    intake_path=None,
+    active_collections=("bican-2026",),
+):
+    """Deterministically rank open paper requests (`rp requests rank`).
+
+    Excludes any paper whose public status is `Available`, `In progress`, or `Not possible`.
+    Splits remaining `Requested` papers into:
+      - `needs_triage`: missing/invalid `requests/triage/<slug>.toml`, or `feasible == False` awaiting
+        `Not possible` confirmation (`needs_not_possible_confirmation == True`).
+      - `ready`: lint-clean `feasible == True` triage records ordered by:
+          1. `votes` (`website_votes + github_votes`, descending),
+          2. `collection_priority` (`1` if in `active_collections`, else `0`, descending),
+          3. `open_panel_ratio` (open reproducible panels / data-backed panels, descending),
+          4. `compute_simplicity` (`2` laptop, `1` CPU cluster only, `0` GPU required, descending),
+          5. `first_requested_at`, then canonical `doi` (ascending).
+    """
+    from . import release
+
+    limit_n = max(0, int(limit))
+    active_set = {str(c).strip().lower() for c in (active_collections or ()) if str(c).strip()}
+    packs = {p.doi: p for p in reg.packs()}
+    planned = reg.planned()
+    closed_np = closed_not_planned_issues(reg)
+    gh_in_progress = in_progress_github_issues(reg)
+    rows = summary(reg, website_votes=website_votes, intake_path=intake_path)
+    lint_all = triage.lint_triage(reg.root)
+    lint_by_doi = lint_all.get("results") or {}
+
+    def _public_key_for(d):
+        if d in packs:
+            return "available" if release.latest_published(packs[d]) is not None else "in_progress"
+        p_st = normalize_public_status_key((planned.get(d) or {}).get("status"))
+        if p_st == "not_possible" or (d in closed_np and d not in gh_in_progress):
+            return "not_possible"
+        if d in gh_in_progress or p_st == "in_progress":
+            return "in_progress"
+        return "requested"
+
+    excluded_counts = {"available": 0, "in_progress": 0, "not_possible": 0}
+    seen_universe = (
+        set(packs)
+        | {r["doi"] for r in rows}
+        | set(closed_np)
+        | set(gh_in_progress)
+        | {d for d, p in planned.items() if normalize_public_status_key(p.get("status")) in ("in_progress", "not_possible")}
+    )
+    for d in seen_universe:
+        pk_st = _public_key_for(d)
+        if pk_st in excluded_counts:
+            excluded_counts[pk_st] += 1
+
+    needs_triage = []
+    ready_raw = []
+    for r in rows:
+        d = r["doi"]
+        if _public_key_for(d) != "requested":
+            continue
+        tp = triage.triage_path(reg.root, d)
+        lres = lint_by_doi.get(d) if tp.is_file() else None
+        if tp.is_file() and lres is None:
+            lres = triage.lint_triage(reg.root, doi=d)["results"].get(d)
+
+        base_item = {
+            "doi": d,
+            "title": r.get("title") or d,
+            "status": "Requested",
+            "issue": r.get("issue"),
+            "website_votes": int(r.get("website_votes") or 0),
+            "github_votes": int(r.get("github_votes") or 0),
+            "votes": int(r.get("votes") or 0),
+            "first_requested_at": r.get("first"),
+        }
+
+        if not tp.is_file():
+            needs_triage.append({
+                **base_item,
+                "triage_state": "missing",
+                "feasible": None,
+                "needs_not_possible_confirmation": False,
+                "not_possible_reason": None,
+                "triage_errors": [f"missing {tp.name}"],
+            })
+            continue
+
+        if not lres or not lres.get("ok"):
+            needs_triage.append({
+                **base_item,
+                "triage_state": "invalid",
+                "feasible": (lres or {}).get("feasible"),
+                "needs_not_possible_confirmation": False,
+                "not_possible_reason": None,
+                "triage_errors": list((lres or {}).get("errors") or [f"invalid {tp.name}"]),
+            })
+            continue
+
+        rec = lres.get("record") or {}
+        if lres.get("feasible") is False:
+            needs_triage.append({
+                **base_item,
+                "title": rec.get("title") or base_item["title"],
+                "triage_state": "awaiting_not_possible_confirmation",
+                "feasible": False,
+                "needs_not_possible_confirmation": True,
+                "not_possible_reason": str(rec.get("not_possible_reason") or "").strip(),
+                "triage_errors": [],
+            })
+            continue
+
+        p_info = planned.get(d) or {}
+        cand_cols = [rec.get("collection"), p_info.get("collection"), *(p_info.get("collections") or [])]
+        clean_cols = [str(c).strip() for c in cand_cols if isinstance(c, str) and c.strip()]
+        col_slug = next((c for c in clean_cols if c.lower() in active_set), clean_cols[0] if clean_cols else None)
+        col_prio = 1 if any(c.lower() in active_set for c in clean_cols) else 0
+
+        panels = [p for p in (rec.get("panels") or []) if isinstance(p, dict)]
+        data_backed = [p for p in panels if p.get("needs") != "not_reproducible"]
+        open_repro = [p for p in data_backed if p.get("access") == "open" and p.get("reproducible") is True]
+        exact_ratio = (len(open_repro) / len(data_backed)) if data_backed else 0.0
+        open_ratio = round(exact_ratio, 6)
+
+        req_gpu = bool(rec.get("needs_gpu")) or any(p.get("needs") == "gpu" for p in open_repro)
+        req_cluster = bool(rec.get("needs_cluster")) or req_gpu or any(p.get("needs") in ("cluster", "gpu") for p in open_repro)
+        comp_simplicity = 0 if req_gpu else (1 if req_cluster else 2)
+        comp_profile = "gpu" if req_gpu else ("cluster" if req_cluster else "laptop")
+
+        sources = [s for s in (rec.get("sources") or []) if isinstance(s, dict)]
+        src_terms = [str(s["terms"]).strip() for s in sources if isinstance(s.get("terms"), str) and s["terms"].strip()]
+
+        ready_raw.append({
+            **base_item,
+            "title": rec.get("title") or base_item["title"],
+            "collection": col_slug,
+            "collection_priority": col_prio,
+            "open_panel_ratio": open_ratio,
+            "open_reproducible_panels": len(open_repro),
+            "data_backed_panels": len(data_backed),
+            "compute_simplicity": comp_simplicity,
+            "compute_profile": comp_profile,
+            "needs_cluster": req_cluster,
+            "needs_gpu": req_gpu,
+            "estimated_open_bytes": int(rec.get("estimated_open_bytes") or 0),
+            "source_terms": src_terms,
+            "_exact_ratio": exact_ratio,
+        })
+
+    needs_triage.sort(key=lambda x: (-x["votes"], str(x.get("first_requested_at") or ""), x["doi"]))
+    ready_raw.sort(
+        key=lambda r: (
+            -r["votes"],
+            -r["collection_priority"],
+            -r["_exact_ratio"],
+            -r["compute_simplicity"],
+            str(r.get("first_requested_at") or ""),
+            r["doi"],
+        )
+    )
+    ready = []
+    for idx, item in enumerate(ready_raw, start=1):
+        clean_item = {k: v for k, v in item.items() if k != "_exact_ratio"}
+        ready.append({"rank": idx, **clean_item})
+
+    return {
+        "generated": now(),
+        "limit": limit_n,
+        "needs_triage": needs_triage,
+        "needs_not_possible_confirmation": [x for x in needs_triage if x["needs_not_possible_confirmation"]],
+        "ready": ready,
+        "recommended": ready[:limit_n],
+        "excluded_counts": excluded_counts,
+    }

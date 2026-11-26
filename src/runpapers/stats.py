@@ -230,8 +230,9 @@ def collect_public_statuses(reg, website_votes=None, intake_path=None):
     Returns `{doi: {"status": str, "reason": str, "issue": str|None, "website_votes": int, "github_votes": int, "votes": int}}`.
     Internal stages (`runs`, `checked`, `reproduces`, `agent-tested`, etc.) are never exposed.
     """
+    amap = requests_log.alias_index(reg)
     web_votes = (
-        requests_log.normalize_votes_map(website_votes)
+        requests_log.normalize_votes_map(website_votes, reg=reg, alias_map=amap)
         if website_votes is not None
         else requests_log.intake_votes(reg, intake_path=intake_path)
     )
@@ -241,29 +242,39 @@ def collect_public_statuses(reg, website_votes=None, intake_path=None):
 
     gh_raw = read_json(reg.root / "requests" / requests_log.GITHUB_FILE, {}) or {}
     closed_not_planned = requests_log.closed_not_planned_issues(reg)
+    gh_in_progress = requests_log.in_progress_github_issues(reg)
     open_gh_issues = {}
     for issue in sorted(gh_raw.get("issues") or [], key=lambda x: x.get("number") or 0):
-        raw_doi = issue.get("doi")
+        if issue.get("duplicate_of"):
+            continue
+        raw_doi = issue.get("doi") or issue.get("ident")
         if not raw_doi:
             continue
-        try:
-            d = ids.normalize_doi(raw_doi)
-        except ids.IdError:
+        d = requests_log.resolve_request_id(reg, raw_doi, alias_map=amap)
+        if not d:
             continue
         if issue.get("state") == "open":
-            open_gh_issues[d] = issue
+            open_gh_issues.setdefault(d, issue)
 
-    all_dois = sorted(set(packs) | set(planned) | set(req_rows) | set(closed_not_planned) | set(web_votes))
+    all_dois = sorted(
+        set(packs) | set(planned) | set(req_rows) | set(closed_not_planned) | set(gh_in_progress) | set(web_votes)
+    )
     out = {}
     for doi in all_dois:
         req = req_rows.get(doi)
         closed = closed_not_planned.get(doi)
+        ip_issue = gh_in_progress.get(doi)
         req_gv = int(req.get("github_votes", req.get("votes", 0))) if req else 0
         closed_gv = int(closed.get("votes") or 0) if (closed and doi not in open_gh_issues) else 0
         gh_v = req_gv + closed_gv
         web_v = max(0, int(web_votes.get(doi, 0) or 0))
         votes = web_v + gh_v
-        issue_url = (req or {}).get("issue") or (open_gh_issues.get(doi) or {}).get("url") or (closed or {}).get("url")
+        issue_url = (
+            (req or {}).get("issue")
+            or (ip_issue or {}).get("url")
+            or (open_gh_issues.get(doi) or {}).get("url")
+            or (closed or {}).get("url")
+        )
 
         if doi in packs:
             pk = packs[doi]
@@ -276,14 +287,17 @@ def collect_public_statuses(reg, website_votes=None, intake_path=None):
                 reason = "pack in registry"
         else:
             p_entry = planned.get(doi) or {}
-            p_st = str(p_entry.get("status") or "").strip().lower()
+            p_st = requests_log.normalize_public_status_key(p_entry.get("status"))
             if p_st == "not_possible":
                 st = "Not possible"
                 reason = str(p_entry.get("status_reason") or "data or terms prevent building a pack").strip()
             elif closed and doi not in open_gh_issues:
                 st = "Not possible"
                 reason = str(closed.get("reason") or closed.get("note") or "request closed as not planned").strip()
-            elif p_st in ("in_progress", "building", "checking", "checking_data"):
+            elif ip_issue is not None:
+                st = "In progress"
+                reason = "issue labelled in-progress"
+            elif p_st == "in_progress":
                 st = "In progress"
                 reason = "pack queued for building"
             else:
@@ -458,7 +472,13 @@ def compile_public_stats(reg, stats_dir, as_of_date, status_map=None, all_events
             if not isinstance(p, dict):
                 continue
             if pub_status is None:
-                pub_status = p.get("status") or "Requested"
+                snap_key = requests_log.normalize_public_status_key(p.get("status"))
+                pub_status = {
+                    "available": "Available",
+                    "in_progress": "In progress",
+                    "not_possible": "Not possible",
+                    "requested": "Requested",
+                }[snap_key]
             dl_obj = p.get("downloads") or {}
             z_tot = int(dl_obj.get("zenodo_total") or 0)
             h_tot = int(dl_obj.get("huggingface_total") or 0)

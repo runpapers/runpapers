@@ -759,7 +759,10 @@ SEARCH_JS = r"""/* Self-hosted five-group search, filter, sort, and URL sync for
   }
 
   function buildRequestedRow(doc, entry, repo) {
-    const st = entry.status || "requested";
+    const rawSt = String(entry.status || "requested");
+    const st = (rawSt === "in_progress" || rawSt === "checking_data" || rawSt === "checking" || rawSt === "building")
+      ? "in_progress"
+      : (rawSt === "not_possible" ? "not_possible" : "requested");
     const row = el(doc, "article", "paper-row paper-row-requested");
     row.setAttribute("data-doi", entry.doi);
     row.setAttribute("data-status", st);
@@ -779,14 +782,6 @@ SEARCH_JS = r"""/* Self-hosted five-group search, filter, sort, and URL sync for
     if (st === "in_progress") {
       statusLabel = "In progress";
       statusTxt = votes > 0 ? "In progress, " + voteWord : "In progress";
-      actionTxt = "Follow or vote on GitHub";
-    } else if (st === "checking_data") {
-      statusLabel = "Checking the data";
-      statusTxt = votes > 0 ? "Checking the data, " + voteWord : "Checking the data";
-      actionTxt = "Follow or vote on GitHub";
-    } else if (st === "checking") {
-      statusLabel = "Being checked";
-      statusTxt = votes > 0 ? "Being checked, " + voteWord : "Being checked";
       actionTxt = "Follow or vote on GitHub";
     } else if (st === "not_possible") {
       statusLabel = entry.status_reason ? "Not possible: " + entry.status_reason : "Not possible";
@@ -1278,18 +1273,10 @@ def _requested_row_html(entry, repo):
     wv, gv, votes = _entry_vote_counts(entry)
     vote_hover = _votes_hover_text(wv, gv)
     vote_word = "1 vote" if votes == 1 else f"{votes:,} votes"
-    st = entry.get("status") or "requested"
+    st = requests_log.normalize_public_status_key(entry.get("status"))
     if st == "in_progress":
         status_lbl = "In progress"
         status_txt = f"In progress, {vote_word}" if votes > 0 else "In progress"
-        action_txt = "Follow or vote on GitHub"
-    elif st == "checking_data":
-        status_lbl = "Checking the data"
-        status_txt = f"Checking the data, {vote_word}" if votes > 0 else "Checking the data"
-        action_txt = "Follow or vote on GitHub"
-    elif st == "checking":
-        status_lbl = "Being checked"
-        status_txt = f"Being checked, {vote_word}" if votes > 0 else "Being checked"
         action_txt = "Follow or vote on GitHub"
     elif st == "not_possible":
         reason = entry.get("status_reason")
@@ -1297,6 +1284,7 @@ def _requested_row_html(entry, repo):
         status_txt = status_lbl
         action_txt = "Details on GitHub"
     else:
+        st = "requested"
         status_lbl = "Requested"
         status_txt = f"Requested, {vote_word}"
         action_txt = "Vote on GitHub"
@@ -1479,7 +1467,7 @@ def papers_md(search_index, base, install="uvx runpapers", repo="runpapers/runpa
             pmid_txt = f" · PMID {e['pmid']}" if e.get("pmid") else ""
             _, _, votes = _entry_vote_counts(e)
             vote_word = "1 vote" if votes == 1 else f"{votes:,} votes"
-            st = e.get("status") or "requested"
+            st = requests_log.normalize_public_status_key(e.get("status"))
             if st == "in_progress":
                 st_txt = f"In progress, {vote_word}" if votes > 0 else "In progress"
             elif st == "not_possible":

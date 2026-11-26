@@ -145,8 +145,47 @@ def c_requests(a):
         n = len(requests_log.sync_github(reg_()))
         if not a.json:
             print(f"synced {n} request issue(s) from GitHub")
-    rows = requests_log.summary(reg_())
+    if getattr(a, "action", "list") == "rank":
+        if a.limit < 0:
+            raise SystemExit("--limit must be >= 0")
+        ranked = requests_log.rank(reg_(), limit=a.limit, intake_path=getattr(a, "intake", None))
+        lines = []
+        if ranked["needs_triage"]:
+            lines.append(f"Needs triage / confirmation ({len(ranked['needs_triage'])}):")
+            for item in ranked["needs_triage"]:
+                flag = "awaiting Not possible confirmation" if item["needs_not_possible_confirmation"] else item["triage_state"]
+                lines.append(f"  {item['votes']:3}  [{flag}]  {item['doi']}  {item['title']}")
+        lines.append(f"Ready to pack ({len(ranked['ready'])}, recommending top {ranked['limit']}):")
+        for item in ranked["ready"]:
+            star = "*" if item["rank"] <= ranked["limit"] else " "
+            col = item["collection"] or "-"
+            lines.append(
+                f" {star}{item['rank']:2}. {item['votes']:3} votes  col={col}  "
+                f"panels={item['open_reproducible_panels']}/{item['data_backed_panels']}  "
+                f"{item['compute_profile']:7}  {item['doi']}  {item['title']}"
+            )
+        if not ranked["ready"] and not ranked["needs_triage"]:
+            lines = ["no open requests"]
+        out(ranked, a.json, "\n".join(lines))
+        return
+    rows = requests_log.summary(reg_(), intake_path=getattr(a, "intake", None))
     out(rows, a.json, "\n".join(f"{r['votes']:3}  {r['status']:22} {r['doi']}  {r['title'] or ''}" for r in rows) or "no requests")
+
+
+def c_triage(a):
+    from . import triage
+    argv = [a.triage_cmd]
+    if getattr(a, "doi", None):
+        argv.append(a.doi)
+    if getattr(a, "all", False):
+        argv.append("--all")
+    if getattr(a, "root", None):
+        argv.extend(["--root", a.root])
+    if getattr(a, "json", False):
+        argv.append("--json")
+    rc = triage.main(argv)
+    if rc:
+        sys.exit(rc)
 
 
 # --------------------------------------------------------------------------- identity
@@ -576,7 +615,18 @@ def main(argv=None):
     s = cmd("request", c_request, "Ask for a paper to be packed (or add your vote): prints the GitHub link that does it.")
     s.add_argument("id"); s.add_argument("--note"); s.add_argument("--by"); s.add_argument("--source", help="site URL (default https://runpapers.com)")
     s = cmd("vote", c_vote, "Vote for a requested paper."); s.add_argument("id"); s.add_argument("--by"); s.add_argument("--source")
-    s = cmd("requests", c_requests, "Requested papers by votes."); s.add_argument("--sync", action="store_true", help="first take a fresh snapshot of the request issues on GitHub")
+    s = cmd("requests", c_requests, "Requested papers by votes, or deterministically rank feasible requests (`rp requests rank`).")
+    s.add_argument("action", nargs="?", choices=["list", "rank"], default="list", help="optional action: `list` (default) or `rank`")
+    s.add_argument("--sync", action="store_true", help="first take a fresh snapshot of the request issues on GitHub")
+    s.add_argument("--limit", type=int, default=2, help="for `rank`: number of top ready candidates to recommend (default: 2)")
+    s.add_argument("--intake", help="path to exported public intake JSON (default: <root>/build/intake.json)")
+    s_tr = cmd("triage", c_triage, "Validate librarian request-triage files (`requests/triage/<DOI as a name>.toml`).")
+    tr_sub = s_tr.add_subparsers(dest="triage_cmd", required=True)
+    sp = tr_sub.add_parser("lint", help="Validate one triage file by DOI or all triage files (--all).")
+    sp.add_argument("doi", nargs="?", help="canonical DOI (omit with --all)")
+    sp.add_argument("--all", action="store_true", help="validate every requests/triage/*.toml file")
+    sp.add_argument("--root", help="optional registry root directory")
+    sp.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
     s = cmd("resolve", c_resolve, "Turn a PMID/PMCID/URL/DOI into the canonical DOI."); s.add_argument("id"); s.add_argument("--online", action="store_true")
     cmd("list", c_list, "Every paper in the registry and collections with its pipeline stage.")
     s = cmd("show", c_show, "A pack's card and status."); s.add_argument("id")

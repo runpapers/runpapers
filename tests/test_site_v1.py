@@ -536,8 +536,10 @@ class SiteV1Tests(unittest.TestCase):
         self.assertIn("Request a paper", home_txt)
         self.assertIn('id="how-we-count"', (sdir / "about" / "index.html").read_text())
         req_txt = (sdir / "requests" / "index.html").read_text()
-        for st_word in ("Requested", "Checking the data", "Being built", "Being checked", "Available", "Not possible"):
+        for st_word in ("Requested", "In progress", "Available", "Not possible"):
             self.assertIn(st_word, req_txt)
+        for legacy_st in ("Checking the data", "Being built", "Being checked"):
+            self.assertNotIn(legacy_st, req_txt)
 
     @staticmethod
     def _first_load_bytes(sdir, html_path):
@@ -1661,6 +1663,180 @@ class SiteV1Tests(unittest.TestCase):
             doc_txt = primary_doc.read_text(encoding="utf-8")
             self.assertNotIn("agent-skills", doc_txt, primary_doc)
             self.assertNotIn(".well-known", doc_txt, primary_doc)
+
+    # Strict four-status public enforcement across requests/index.html, requests/index.md, requests.json,
+    # papers/search.json, papers/index.html, papers/index.md, index.json, and stats.py:
+    # only Requested, In progress, Available, and Not possible appear publicly.
+    def test_only_four_public_statuses_across_site_and_json(self):
+        doi_gh_inprog = "10.1038/s41586-026-04444-1"
+        doi_legacy_checking = "10.1038/s41586-026-04445-2"
+        doi_open_req = "10.1038/s41586-026-04446-3"
+        doi_closed_np = "10.1126/science.closed007"
+
+        # Add a collection entry with legacy `status = "checking_data"` to prove it collapses to `in_progress` / `In progress`.
+        col_file = self.root / "collections" / "bican-2026.toml"
+        col_file.write_text(
+            col_file.read_text(encoding="utf-8")
+            + textwrap.dedent(f"""
+                [[paper]]
+                doi = "{doi_legacy_checking}"
+                title = "Legacy checking-data striatal atlas"
+                year = 2026
+                status = "checking_data"
+            """),
+            encoding="utf-8",
+        )
+
+        # Write a feasible=false triage record for doi_closed_np so GitHub `not_planned` sync picks up its plain reason.
+        triage_dir = self.root / "requests" / "triage"
+        triage_dir.mkdir(parents=True, exist_ok=True)
+        (triage_dir / f"{ids.doi_slug(doi_closed_np)}.toml").write_text(
+            textwrap.dedent(f"""\
+                doi = "{doi_closed_np}"
+                pmid = ""
+                preprint_doi = ""
+                title = "Closed-access clinical pain study"
+                checked_at = "2026-11-26"
+                feasible = false
+                not_possible_reason = "The raw sequencing files are controlled-access in dbGaP."
+                collection = ""
+                needs_cluster = false
+                needs_gpu = false
+                estimated_open_bytes = 0
+            """),
+            encoding="utf-8",
+        )
+
+        gh_issues = [
+            {
+                "number": 21,
+                "html_url": "https://github.com/runpapers/runpapers/issues/21",
+                "title": f"Paper request: {self.DOI_UNRELEASED}",
+                "body": "",
+                "state": "open",
+                "created_at": "2026-11-20T00:00:00Z",
+                "reactions": {"+1": 2},
+            },
+            {
+                "number": 22,
+                "html_url": "https://github.com/runpapers/runpapers/issues/22",
+                "title": f"Paper request: {doi_gh_inprog}",
+                "body": "",
+                "state": "open",
+                "labels": [{"name": "request"}, {"name": "in-progress"}],
+                "created_at": "2026-11-21T00:00:00Z",
+                "reactions": {"+1": 4},
+            },
+            {
+                "number": 23,
+                "html_url": "https://github.com/runpapers/runpapers/issues/23",
+                "title": f"Paper request: {doi_open_req}",
+                "body": "",
+                "state": "open",
+                "created_at": "2026-11-22T00:00:00Z",
+                "reactions": {"+1": 1},
+            },
+            {
+                "number": 24,
+                "html_url": "https://github.com/runpapers/runpapers/issues/24",
+                "title": f"Paper request: {doi_closed_np}",
+                "body": "",
+                "state": "closed",
+                "state_reason": "not_planned",
+                "created_at": "2026-11-23T00:00:00Z",
+                "reactions": {"+1": 3},
+            },
+        ]
+        self.reg = Registry(self.root)
+        requests_log.sync_github(self.reg, fetch=lambda u, tok: gh_issues if "page=1" in u else [], resolve_online=False)
+
+        stats_dir = self.tmp / "stats-4st"
+        stats_out = self.root / "build" / "stats.json"
+        stats.pull(
+            self.reg,
+            date_str="2026-11-26",
+            stats_dir=stats_dir,
+            out_path=stats_out,
+            env={},
+            http_fn=lambda url, **kw: (200, "[]" if "releases" in url else "{}"),
+        )
+
+        sdir, _ = site.build(
+            self.reg,
+            out=self.tmp / "site-4st",
+            base_url="https://runpapers.com",
+            stats_path=stats_out,
+        )
+
+        allowed_keys = {"available", "in_progress", "requested", "not_possible"}
+        allowed_labels = ("Requested", "In progress", "Available", "Not possible")
+
+        idx = json.loads((sdir / "index.json").read_text(encoding="utf-8"))
+        for p in idx["papers"]:
+            self.assertEqual(p["status"], "available")
+        planned_by_doi = {p["doi"]: p for p in idx["planned"]}
+        for p in idx["planned"]:
+            self.assertIn(p["status"], allowed_keys, p)
+        self.assertEqual(planned_by_doi[self.DOI_PLANNED]["status"], "requested")
+        self.assertEqual(planned_by_doi[self.DOI_UNRELEASED]["status"], "in_progress")
+        self.assertEqual(planned_by_doi[doi_legacy_checking]["status"], "in_progress")
+
+        reqs_json = json.loads((sdir / "requests.json").read_text(encoding="utf-8"))
+        for r in reqs_json:
+            self.assertIn(r["status"], allowed_keys, r)
+        for r in idx["requests"]:
+            self.assertIn(r["status"], allowed_keys, r)
+        reqs_by_doi = {r["doi"]: r for r in reqs_json}
+        self.assertEqual(reqs_by_doi[doi_gh_inprog]["status"], "in_progress")
+        self.assertEqual(reqs_by_doi[doi_open_req]["status"], "requested")
+        self.assertEqual(reqs_by_doi[doi_closed_np]["status"], "not_possible")
+        self.assertIn("dbGaP", reqs_by_doi[doi_closed_np]["status_reason"])
+
+        sjson = json.loads((sdir / "papers" / "search.json").read_text(encoding="utf-8"))
+        for e in sjson["entries"]:
+            self.assertIn(e["status"], allowed_keys, e)
+        srch_by_doi = {e["doi"]: e for e in sjson["entries"]}
+        self.assertEqual(srch_by_doi[self.DOI_RELEASED]["status"], "available")
+        self.assertEqual(srch_by_doi[self.DOI_UNRELEASED]["status"], "in_progress")
+        self.assertEqual(srch_by_doi[doi_gh_inprog]["status"], "in_progress")
+        self.assertEqual(srch_by_doi[doi_legacy_checking]["status"], "in_progress")
+        self.assertEqual(srch_by_doi[doi_open_req]["status"], "requested")
+        self.assertEqual(srch_by_doi[doi_closed_np]["status"], "not_possible")
+
+        req_html = (sdir / "requests" / "index.html").read_text(encoding="utf-8")
+        req_md = (sdir / "requests" / "index.md").read_text(encoding="utf-8")
+        papers_html = (sdir / "papers" / "index.html").read_text(encoding="utf-8")
+        papers_md = (sdir / "papers" / "index.md").read_text(encoding="utf-8")
+
+        for html_doc in (req_html, papers_html):
+            for ds in re.findall(r'data-status="([^"]+)"', html_doc):
+                self.assertIn(ds, allowed_keys)
+            for dk in re.findall(r'data-status-kind="([^"]+)"', html_doc):
+                self.assertIn(dk, allowed_keys)
+            for dl in re.findall(r'data-status-label="([^"]+)"', html_doc):
+                self.assertTrue(dl.startswith(allowed_labels), dl)
+
+        self.assertIn("In progress, 5 votes", req_html)
+        self.assertIn("In progress, 5 votes", papers_html)
+        self.assertIn("In progress (5 votes)", req_md)
+        self.assertIn("Not possible: The raw sequencing files are controlled-access in dbGaP.", req_html)
+        self.assertIn("Not possible: The raw sequencing files are controlled-access in dbGaP.", papers_html)
+
+        forbidden_status_rx = re.compile(
+            r"Checking the data|Being built|Being checked|building\s*\(|agent-tested|reproduces:|\bbadges?\b|\bstages?\b",
+            re.IGNORECASE,
+        )
+        for doc_txt in (
+            req_html,
+            req_md,
+            papers_html,
+            papers_md,
+            (sdir / "requests.json").read_text(encoding="utf-8"),
+            (sdir / "papers" / "search.json").read_text(encoding="utf-8"),
+            (sdir / "index.json").read_text(encoding="utf-8"),
+        ):
+            m = forbidden_status_rx.search(doc_txt)
+            self.assertIsNone(m, f"forbidden status/stage token {m.group(0) if m else None!r}")
 
 
 if __name__ == "__main__":

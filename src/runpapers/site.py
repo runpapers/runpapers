@@ -16,7 +16,9 @@ from . import DEFAULT_BASE, __version__, ids, papers_page, search, stats, vocab
 from .recipes import check_tolerance, format_expected
 from .registry import read_json, sha256_file
 from .requests_log import closed_not_planned_issues
+from .requests_log import in_progress_github_issues
 from .requests_log import issue_url as requests_issue_url
+from .requests_log import normalize_public_status_key
 from .requests_log import normalize_votes_map
 from .requests_log import summary as requests_summary
 from .verify import PUBLIC_TARGETS, _measured_mem_gb, _measured_minutes, fits_ci, now, record, resources, status
@@ -981,11 +983,7 @@ HOW = {
 
 REQUEST_STATUS_LABELS = {
     "requested": "Requested",
-    "planned": "Requested",
-    "checking_data": "Checking the data",
-    "in_progress": "Being built",
-    "building": "Being built",
-    "checking": "Being checked",
+    "in_progress": "In progress",
     "available": "Available",
     "not_possible": "Not possible",
 }
@@ -2441,8 +2439,9 @@ def about_md(install, repo="runpapers/runpapers"):
 
 
 def _human_request_status(status_key, reason=None):
-    label = REQUEST_STATUS_LABELS.get(status_key or "requested", "Requested")
-    if status_key == "not_possible" and reason:
+    norm_key = normalize_public_status_key(status_key)
+    label = REQUEST_STATUS_LABELS[norm_key]
+    if norm_key == "not_possible" and reason:
         return f"{label}: {reason}"
     return label
 
@@ -2495,7 +2494,7 @@ def requests_html(reqs, planned, install, repo="runpapers/runpapers"):
     if items:
         cards_out = []
         for item in items:
-            st = item["status"]
+            st = normalize_public_status_key(item["status"])
             wv = item["website_votes"]
             gv = item["github_votes"]
             votes = item["votes"]
@@ -2574,7 +2573,7 @@ Website votes and GitHub thumbs-up count together, and papers with the most vote
 for open data and data terms before building.</p>
 {request_box}
 <ul class="status-legend" aria-label="Request statuses">
-<li>Requested</li><li>Checking the data</li><li>Being built</li><li>Being checked</li><li>Available</li><li>Not possible</li>
+<li>Requested</li><li>In progress</li><li>Available</li><li>Not possible</li>
 </ul>
 <p class="small mut">You can also filter requested papers by species, tissue or cell, data type and disease on <a href="../papers/">Papers</a>, or print a request link from your agent with <code>{e(install)} request &lt;DOI or PMID&gt;</code>.</p>
 {list_html}"""
@@ -2614,13 +2613,15 @@ def _public_request_rows(raw_reqs, avail_dois, in_progress_dois, planned_map):
     out = []
     for r in raw_reqs:
         d = r["doi"]
+        p_st = normalize_public_status_key((planned_map.get(d) or {}).get("status"))
         if d in avail_dois:
             pub_st = "available"
-        elif d in in_progress_dois:
+        elif p_st == "not_possible":
+            pub_st = "not_possible"
+        elif d in in_progress_dois or p_st == "in_progress":
             pub_st = "in_progress"
         else:
-            p_st = (planned_map.get(d) or {}).get("status")
-            pub_st = p_st if p_st in ("checking_data", "in_progress", "checking", "not_possible", "requested") else "requested"
+            pub_st = "requested"
         out.append({**r, "status": pub_st})
     return out
 
@@ -2682,10 +2683,14 @@ def build(
     use_as_of = str(as_of)[:10] if as_of else _today_utc()
 
     closed_np = closed_not_planned_issues(reg)
+    gh_in_progress = in_progress_github_issues(reg)
     raw_reqs = requests_summary(reg, website_votes=web_votes_map)
     req_web_votes = {r["doi"]: int(r.get("website_votes") or 0) for r in raw_reqs}
     req_gh_votes = {r["doi"]: int(r.get("github_votes") or 0) for r in raw_reqs}
     req_issues = {r["doi"]: r.get("issue") for r in raw_reqs if r.get("issue")}
+    for d, r_ip in gh_in_progress.items():
+        if r_ip.get("url"):
+            req_issues.setdefault(d, r_ip["url"])
     for d, cinfo in closed_np.items():
         if cinfo.get("url"):
             req_issues.setdefault(d, cinfo["url"])
@@ -2837,6 +2842,7 @@ def build(
         _redirect(out / "doi" / ids.doi_relpath(src_pk.doi), f"{base}/{ids.page_path(src_pk.doi)}/", card["title"])
 
     card_dois = {c["doi"] for c in cards}
+    in_progress_dois = set(unreleased_packs) | set(gh_in_progress)
     planned = {}
     for d, p in planned_all.items():
         if d in card_dois:
@@ -2845,8 +2851,10 @@ def build(
             upk = unreleased_packs[d]
             merged_tags = upk.tags if any(upk.tags.values()) else p.get("tags")
             planned[d] = {**p, "tags": vocab.normalize_tags(merged_tags), "status": "in_progress"}
+        elif d in gh_in_progress:
+            planned[d] = {**p, "status": "in_progress"}
         else:
-            planned[d] = dict(p)
+            planned[d] = {**p, "status": normalize_public_status_key(p.get("status"))}
     for d, upk in unreleased_packs.items():
         if d not in card_dois and d not in planned:
             planned[d] = {
@@ -2865,17 +2873,17 @@ def build(
             }
 
     for d, cinfo in closed_np.items():
-        if d in card_dois or d in unreleased_packs:
+        if d in card_dois or d in in_progress_dois:
             continue
         reason = str(cinfo.get("reason") or cinfo.get("note") or "request closed as not planned").strip()
         if d in planned:
             planned[d]["status"] = "not_possible"
             planned[d].setdefault("status_reason", reason)
 
-    reqs = _public_request_rows(raw_reqs, card_dois, set(unreleased_packs), planned)
+    reqs = _public_request_rows(raw_reqs, card_dois, in_progress_dois, planned)
     seen_req_dois = {r["doi"] for r in reqs}
     for d, cinfo in closed_np.items():
-        if d in card_dois or d in unreleased_packs or d in seen_req_dois or d in planned:
+        if d in card_dois or d in in_progress_dois or d in seen_req_dois or d in planned:
             continue
         if d in web_votes_map or cinfo.get("reason"):
             wv, gv, tot_v = _split_votes_for(d)
