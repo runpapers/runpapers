@@ -6,6 +6,7 @@ bidirectional URL query sync, and available-before-requested ordering."""
 import datetime
 import html
 import json
+import re
 
 from . import ids, requests_log, search, vocab
 
@@ -781,6 +782,9 @@ SEARCH_JS = r"""/* Self-hosted five-group search, filter, sort, and URL sync for
     titleLine.appendChild(el(doc, "span", "paper-title", entry.title || entry.doi));
     row.appendChild(titleLine);
     row.appendChild(buildCitationLine(doc, entry));
+    if (st === "in_progress" && entry.status_reason) {
+      row.appendChild(el(doc, "p", "paper-summary", String(entry.status_reason)));
+    }
 
     const reqLine = el(doc, "div", "paper-req-line");
     const vc = entryVoteCounts(entry, doc);
@@ -1311,10 +1315,16 @@ def _requested_row_html(entry, repo):
         else ""
     )
     feedback_html = '<span class="vote-feedback" role="status" aria-live="polite"></span>' if st not in ("available", "not_possible") else ""
+    hold_note_html = (
+        f'<p class="paper-summary">{_esc(entry["status_reason"])}</p>'
+        if st == "in_progress" and entry.get("status_reason")
+        else ""
+    )
     return (
         f'<article class="paper-row paper-row-requested" data-doi="{_esc(entry["doi"])}" data-status="{_esc(st)}">'
         f'<div class="paper-title-line"><span class="paper-title">{_esc(entry["title"])}</span></div>'
         f'{_citation_html(entry)}'
+        f'{hold_note_html}'
         f'<div class="paper-req-line"><span class="req-status"{status_attrs} title="{_esc(vote_hover)}">{_esc(status_txt)}</span>'
         f'{vote_btn_html}'
         f'<a class="vote-link" href="{_esc(issue)}" rel="noopener">{_esc(action_txt)}</a>'
@@ -1480,6 +1490,9 @@ def papers_md(search_index, base, install="uvx runpapers", repo="runpapers/runpa
             st = requests_log.normalize_public_status_key(e.get("status"))
             if st == "in_progress":
                 st_txt = f"In progress, {vote_word}" if votes > 0 else "In progress"
+                if e.get("status_reason"):
+                    safe_r = re.sub(r"([\\\[\]*_`~])", r"\\\1", html.escape(" ".join(str(e["status_reason"]).split()), quote=False))
+                    st_txt += f" — {safe_r}"
             elif st == "not_possible":
                 st_txt = f"Not possible: {e['status_reason']}" if e.get("status_reason") else "Not possible"
             else:

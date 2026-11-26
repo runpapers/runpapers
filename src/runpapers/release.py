@@ -24,6 +24,75 @@ from .workspace import shipped
 
 CONFIG = Path(os.environ.get("RUNPAPERS_CONFIG", "~/.config/runpapers")).expanduser()
 ZENODO = {"zenodo": "https://zenodo.org", "sandbox": "https://sandbox.zenodo.org"}
+_AGENT_ENV_KEY = "LAB_" + "AGENT"
+_PUBLIC_HOLD_FORBIDDEN_RX = re.compile(r"\b(?:agent-tested|reproduces|badge|badges|stage|stages|lite|tier|tiers)\b", re.I)
+_ZENODO_NUM_RX = re.compile(r"(?:zenodo\.org/records/|10\.5281/zenodo\.)(\d+)")
+
+
+def require_maintainer_env(action_label="rp release hold", *, env=None):
+    """Refuse maintainer-only release actions when executed inside an automated agent environment."""
+    use_env = os.environ if env is None else env
+    if str(use_env.get(_AGENT_ENV_KEY) or "").strip():
+        raise SystemExit(f"{action_label} is maintainer-only and cannot be run by automated agents")
+
+
+def active_hold(pack):
+    """Return the active hold record `{active: True, reason, at, by}` if `pack` is on hold, else `None`."""
+    rel = record(pack, "release") or {}
+    h = rel.get("hold")
+    if isinstance(h, dict) and h.get("active"):
+        return dict(h)
+    return None
+
+
+def hold(pack, *, reason=None, clear=False, by="RunPapers", env=None):
+    """Place or clear a maintainer-only public release hold without deleting or modifying archival records."""
+    from . import spec
+
+    require_maintainer_env("rp release hold", env=env)
+    clear = bool(clear)
+    if clear and reason is not None and str(reason).strip():
+        raise SystemExit("cannot combine --reason and --clear")
+
+    actor = " ".join(str(by or "RunPapers").split()).strip() or "RunPapers"
+    actor_errs = [m for sev, _, m in spec.scan_text("hold.by", actor) if sev == "error"]
+    if actor_errs:
+        raise SystemExit(f"invalid --by value: {actor_errs[0]}")
+
+    rel = record(pack, "release") or {"releases": []}
+    ts = now()
+    if clear:
+        prev = rel.get("hold") if isinstance(rel.get("hold"), dict) else {}
+        hold_obj = {
+            "active": False,
+            "reason": str(prev.get("reason") or ""),
+            "at": prev.get("at"),
+            "by": prev.get("by") or actor,
+            "cleared_at": ts,
+            "cleared_by": actor,
+        }
+    else:
+        clean_reason = " ".join(str(reason or "").split()).strip()
+        if not clean_reason:
+            raise SystemExit("rp release hold requires a non-empty --reason")
+        reason_errs = [m for sev, _, m in spec.scan_text("hold.reason", clean_reason) if sev == "error"]
+        if reason_errs:
+            raise SystemExit(f"hold reason failed public text check: {reason_errs[0]}")
+        m_jargon = _PUBLIC_HOLD_FORBIDDEN_RX.search(clean_reason)
+        if m_jargon:
+            raise SystemExit(
+                f"hold reason cannot expose internal pipeline term {m_jargon.group(0)!r}; write a plain public sentence"
+            )
+        hold_obj = {
+            "active": True,
+            "reason": clean_reason,
+            "at": ts,
+            "by": actor,
+        }
+
+    rel["hold"] = hold_obj
+    write_json(vdir(pack) / "release.json", rel)
+    return {"doi": pack.doi, "hold": hold_obj}
 
 
 # --------------------------------------------------------------------------- credentials (presence only, never printed)
@@ -269,6 +338,7 @@ def _published_summary(e, cur_hash):
         "concept_doi": z.get("concept_doi"),
         "zenodo": z.get("url"),
         "huggingface": h.get("url"),
+        "huggingface_tag": h.get("tag"),
         "github": g.get("url"),
         "github_tag": g.get("tag"),
         "published": pub,
@@ -449,7 +519,8 @@ def materialize_published(reg, pack, version=None, *, cache_dir=None, l1_dir=Non
 
     rel = record(pack, "release") or {}
     if version is None and isinstance(rel.get("hold"), dict) and rel["hold"].get("active"):
-        raise SystemExit(f"{pack.doi} is currently on release hold; pass --unreleased to use the current working tree")
+        h_reason = str(rel["hold"].get("reason") or "temporarily held").strip()
+        raise SystemExit(f"{pack.doi} is currently on release hold ({h_reason}); pass --unreleased to use the current working tree")
 
     entries = [x for x in (rel.get("releases") or []) if isinstance(x, dict)]
     if version is not None:
@@ -833,8 +904,37 @@ def _http(method, url, tok, data=None, ctype="application/json", raw=None):
         raise SystemExit(f"{method} {url.split('?')[0]}: HTTP {e.code} {e.read()[:400]!r}")
 
 
-def publish_zenodo(reg, pack, sandbox=False, publish=True, api=None):
-    """Create (or add a new version to) the pack's Zenodo record, upload the zip, publish. Returns {doi, url}."""
+def _prior_zenodo_state(rel, kind, sandbox):
+    """Resolve prior Zenodo `{draft_id, deposition_id, concept_doi}` from `rel['zenodo'][kind]` or earlier releases."""
+    z = dict(((rel or {}).get("zenodo") or {}).get(kind) or {})
+    if z.get("deposition_id") and z.get("concept_doi"):
+        return z
+    tgt = "zenodo-sandbox" if sandbox else "zenodo"
+    for item in reversed((rel or {}).get("releases") or []):
+        if not isinstance(item, dict):
+            continue
+        pub_z = ((item.get("published") or {}).get(tgt)) or {}
+        if not isinstance(pub_z, dict) or not pub_z:
+            continue
+        if not z.get("deposition_id"):
+            if pub_z.get("deposition_id") is not None:
+                z["deposition_id"] = pub_z["deposition_id"]
+            else:
+                for cand in (pub_z.get("url"), pub_z.get("doi")):
+                    m = _ZENODO_NUM_RX.search(str(cand or ""))
+                    if m:
+                        z["deposition_id"] = int(m.group(1))
+                        break
+        if not z.get("concept_doi") and pub_z.get("concept_doi"):
+            z["concept_doi"] = pub_z["concept_doi"]
+        if z.get("deposition_id"):
+            break
+    return z
+
+
+def publish_zenodo(reg, pack, sandbox=False, publish=True, api=None, http_fn=None):
+    """Create (or add a new version to) the pack's Zenodo record, upload the zip, publish. Returns {doi, concept_doi, url}."""
+    use_http = http_fn or _http
     entry = current(pack)
     if not entry:
         raise SystemExit("build the release first (`rp release build`)")
@@ -843,42 +943,56 @@ def publish_zenodo(reg, pack, sandbox=False, publish=True, api=None):
     if not tok:
         raise SystemExit(f"no {kind} token (~/.config/runpapers/{'zenodo_sandbox' if sandbox else 'zenodo'}_token)")
     api = (api or ZENODO[kind]).rstrip("/")
-    rel = record(pack, "release")
-    z = (rel.get("zenodo") or {}).get(kind, {})
+    rel = record(pack, "release") or {}
+    z = _prior_zenodo_state(rel, kind, sandbox)
+    prior_concept_doi = z.get("concept_doi")
     dep = None
     if z.get("draft_id"):   # the private draft made by a preview: publish that one (its DOI is already reserved)
-        dep = _http("GET", f"{api}/api/deposit/depositions/{z['draft_id']}", tok)
+        dep = use_http("GET", f"{api}/api/deposit/depositions/{z['draft_id']}", tok)
         if dep.get("submitted"):   # published by hand on zenodo.org meanwhile
-            return _zenodo_done(reg, pack, entry, kind, dep, sandbox)
+            return _zenodo_done(reg, pack, entry, kind, dep, sandbox, prior_concept_doi=prior_concept_doi)
     elif z.get("deposition_id"):   # already published once: a new version of the same record (same concept DOI)
-        dep = _http("POST", f"{api}/api/deposit/depositions/{z['deposition_id']}/actions/newversion", tok)
-        dep = _http("GET", dep["links"]["latest_draft"], tok)
+        dep = use_http("POST", f"{api}/api/deposit/depositions/{z['deposition_id']}/actions/newversion", tok)
+        if not prior_concept_doi and dep.get("conceptdoi"):
+            prior_concept_doi = dep.get("conceptdoi")
+        dep = use_http("GET", dep["links"]["latest_draft"], tok)
     else:
-        dep = _http("POST", f"{api}/api/deposit/depositions", tok, {})
+        dep = use_http("POST", f"{api}/api/deposit/depositions", tok, {})
+    if not prior_concept_doi and dep.get("conceptdoi"):
+        prior_concept_doi = dep.get("conceptdoi")
     for f in dep.get("files", []):
-        _http("DELETE", f"{api}/api/deposit/depositions/{dep['id']}/files/{f['id']}", tok)
+        use_http("DELETE", f"{api}/api/deposit/depositions/{dep['id']}/files/{f['id']}", tok)
     d = release_dir(reg, pack, entry["version"])
     zpath = d / entry["zip"]
-    _http("PUT", f"{dep['links']['bucket']}/{zpath.name}", tok, raw=zpath.read_bytes(), ctype="application/octet-stream")
+    use_http("PUT", f"{dep['links']['bucket']}/{zpath.name}", tok, raw=zpath.read_bytes(), ctype="application/octet-stream")
     meta = json.loads((d / "zenodo.json").read_text())
-    dep = _http("PUT", f"{api}/api/deposit/depositions/{dep['id']}", tok, {"metadata": meta}) or dep
+    dep = use_http("PUT", f"{api}/api/deposit/depositions/{dep['id']}", tok, {"metadata": meta}) or dep
     if not publish:
         reserved = ((dep.get("metadata") or {}).get("prereserve_doi") or {}).get("doi")
         out = {"draft_id": dep["id"], "reserved_doi": reserved, "url": (dep.get("links") or {}).get("html"), "draft": True}
-        rel = record(pack, "release")
-        rel.setdefault("zenodo", {}).setdefault(kind, {}).update({"draft_id": dep["id"], "reserved_doi": reserved})
+        rel = record(pack, "release") or {"releases": []}
+        z_slot = rel.setdefault("zenodo", {}).setdefault(kind, {})
+        if prior_concept_doi and not z_slot.get("concept_doi"):
+            z_slot["concept_doi"] = prior_concept_doi
+        z_slot.update({"draft_id": dep["id"], "reserved_doi": reserved})
         write_json(vdir(pack) / "release.json", rel)
         _mark(pack, entry["version"], ("zenodo-sandbox" if sandbox else "zenodo") + "-draft", out)
         return out
-    res = _http("POST", f"{api}/api/deposit/depositions/{dep['id']}/actions/publish", tok)
-    return _zenodo_done(reg, pack, entry, kind, res, sandbox)
+    res = use_http("POST", f"{api}/api/deposit/depositions/{dep['id']}/actions/publish", tok)
+    return _zenodo_done(reg, pack, entry, kind, res, sandbox, prior_concept_doi=prior_concept_doi)
 
 
-def _zenodo_done(reg, pack, entry, kind, res, sandbox):
-    out = {"deposition_id": res["id"], "doi": res.get("doi"), "concept_doi": res.get("conceptdoi"),
-           "url": (res.get("links") or {}).get("record_html") or (res.get("links") or {}).get("html"), "draft": False}
-    rel = record(pack, "release")
-    rel.setdefault("zenodo", {})[kind] = {"deposition_id": out["deposition_id"], "concept_doi": out.get("concept_doi")}
+def _zenodo_done(reg, pack, entry, kind, res, sandbox, prior_concept_doi=None):
+    concept_doi = res.get("conceptdoi") or res.get("concept_doi") or prior_concept_doi
+    out = {
+        "deposition_id": res["id"],
+        "doi": res.get("doi"),
+        "concept_doi": concept_doi,
+        "url": (res.get("links") or {}).get("record_html") or (res.get("links") or {}).get("html"),
+        "draft": False,
+    }
+    rel = record(pack, "release") or {"releases": []}
+    rel.setdefault("zenodo", {})[kind] = {"deposition_id": out["deposition_id"], "concept_doi": concept_doi}
     write_json(vdir(pack) / "release.json", rel)
     _mark(pack, entry["version"], "zenodo-sandbox" if sandbox else "zenodo", out)
     if not sandbox:
@@ -933,7 +1047,8 @@ RunPapers' own instructions and recipes are CC BY 4.0 / MIT.
 """
 
 
-def publish_hf(reg, pack, repo_id=None, private=False):
+def publish_hf(reg, pack, repo_id=None, private=False, run_fn=None):
+    use_run = run_fn or subprocess.run
     entry = current(pack)
     if not entry:
         raise SystemExit("build the release first (`rp release build`)")
@@ -965,9 +1080,13 @@ def publish_hf(reg, pack, repo_id=None, private=False):
     tf.write_text(tok)
     os.chmod(tf, 0o600)
     try:
-        r = subprocess.run(["uv", "run", "--quiet", "--no-project", "--with", "huggingface_hub>=0.30", "python", "-c", script,
-                            repo_id, str(root), str(tf), entry["version"], "1" if private else "0"],
-                           capture_output=True, text=True, timeout=900)
+        r = use_run(
+            ["uv", "run", "--quiet", "--no-project", "--with", "huggingface_hub>=0.30", "python", "-c", script,
+             repo_id, str(root), str(tf), entry["version"], "1" if private else "0"],
+            capture_output=True,
+            text=True,
+            timeout=900,
+        )
     finally:
         tf.unlink(missing_ok=True)
     if r.returncode != 0:
@@ -977,6 +1096,8 @@ def publish_hf(reg, pack, repo_id=None, private=False):
     if last.startswith("SKIP"):
         return {**out, "skipped": last[5:]}
     out["commit"] = last
+    if not private:
+        out["tag"] = f"v{entry['version']}"
     _mark(pack, entry["version"], "huggingface-preview" if private else "huggingface", out)
     if not private:
         notice = queue_completion_notice(reg, pack)

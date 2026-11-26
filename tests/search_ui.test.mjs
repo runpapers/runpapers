@@ -602,6 +602,26 @@ test("exact zero counts, download hover breakdown, 7-day New window, and 0-usage
   assert.ok(reqPill);
   assert.equal(reqPill.textContent, "Requested, 12 votes");
   assert.equal(reqPill.getAttribute("title"), "7 on runpapers.com, 5 on GitHub");
+
+  // In-progress held rows render plain-sentence status_reason safely via textContent while keeping data-status-label="In progress".
+  const heldData = {
+    vocab: searchData.vocab,
+    entries: [
+      {
+        ...reqVoteData.entries[0],
+        doi: "10.1234/held.pack",
+        status: "in_progress",
+        status_reason: "Temporarily held while checking Table 1 & <donor> metadata.",
+      },
+    ],
+  };
+  SearchUI.renderResults(doc, results, summaryEl, clearBtn, heldData, { query: "", sort: "most_used" }, vocIdx, "runpapers/runpapers");
+  const heldSummary = results.walk().find((n) => n.className === "paper-summary");
+  const heldPill = results.walk().find((n) => n.className === "req-status");
+  assert.ok(heldSummary);
+  assert.equal(heldSummary.textContent, "Temporarily held while checking Table 1 & <donor> metadata.");
+  assert.equal(heldPill.getAttribute("data-status-label"), "In progress");
+  assert.equal(heldPill.textContent, "In progress, 12 votes");
 });
 
 import "./forms_ui.test.mjs";

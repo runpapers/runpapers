@@ -22,6 +22,7 @@ PUBLIC_STATUSES = ("Requested", "In progress", "Available", "Not possible")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 ZENODO_ID_RE = re.compile(r"(?:zenodo\.org/records/|10\.5281/zenodo\.)(\d+)")
 HF_DATASET_RE = re.compile(r"huggingface\.co/datasets/([^/?#]+/[^/?#]+)")
+_RELEASE_REASON_VER_RE = re.compile(r"\breleased v(\d+\.\d+\.\d+)\b")
 
 
 def _clean_secret(val):
@@ -161,12 +162,19 @@ def fetch_archive_downloads(reg, available_packs, *, prior_snapshots=(), env=Non
     gh_by_slug = {}
     notes = []
     if available_packs and repo:
-        gh_url = f"https://api.github.com/repos/{repo}/releases?per_page=100"
         try:
-            code, text = use_http(gh_url, headers=gh_headers)
-            if code == 200 and text.strip():
-                releases_data = json.loads(text)
-                if isinstance(releases_data, list):
+            page = 1
+            while page <= 10:
+                gh_url = (
+                    f"https://api.github.com/repos/{repo}/releases?per_page=100"
+                    if page == 1
+                    else f"https://api.github.com/repos/{repo}/releases?per_page=100&page={page}"
+                )
+                code, text = use_http(gh_url, headers=gh_headers)
+                if code == 200 and text.strip():
+                    releases_data = json.loads(text)
+                    if not isinstance(releases_data, list):
+                        break
                     for rel_obj in releases_data:
                         if not isinstance(rel_obj, dict) or rel_obj.get("draft"):
                             continue
@@ -180,8 +188,13 @@ def fetch_archive_downloads(reg, available_packs, *, prior_snapshots=(), env=Non
                             if isinstance(a, dict) and str(a.get("name") or "").endswith(".zip")
                         )
                         gh_by_slug[slug] = gh_by_slug.get(slug, 0) + dl
-            elif code not in (200, 404):
-                notes.append(f"GitHub releases HTTP {code}")
+                    if len(releases_data) < 100:
+                        break
+                    page += 1
+                else:
+                    if code not in (200, 404):
+                        notes.append(f"GitHub releases HTTP {code}")
+                    break
         except (OSError, ValueError) as exc:
             notes.append(f"GitHub releases error: {exc}")
 
@@ -364,15 +377,18 @@ def collect_public_statuses(reg, website_votes=None, intake_path=None):
             or (closed or {}).get("url")
         )
 
+        ver_str = None
         if doi in packs:
             pk = packs[doi]
             rel = release.latest_published(pk)
             if rel is not None:
                 st = "Available"
-                reason = f"released v{rel['version']}"
+                ver_str = str(rel["version"])
+                reason = f"released v{ver_str}"
             else:
+                h_info = release.active_hold(pk)
                 st = "In progress"
-                reason = "pack in registry"
+                reason = f"temporarily held: {h_info['reason']}" if (h_info and h_info.get("reason")) else "pack in registry"
         else:
             p_entry = planned.get(doi) or {}
             p_st = requests_log.normalize_public_status_key(p_entry.get("status"))
@@ -387,12 +403,12 @@ def collect_public_statuses(reg, website_votes=None, intake_path=None):
                 reason = "issue labelled in-progress"
             elif p_st == "in_progress":
                 st = "In progress"
-                reason = "pack queued for building"
+                reason = str(p_entry.get("status_reason") or "pack queued for building").strip()
             else:
                 st = "Requested"
                 reason = "open paper request" if (req or doi in open_gh_issues or web_v > 0) else "listed in collection"
 
-        out[doi] = {
+        row_out = {
             "status": st,
             "reason": reason,
             "issue": issue_url,
@@ -400,6 +416,9 @@ def collect_public_statuses(reg, website_votes=None, intake_path=None):
             "github_votes": gh_v,
             "votes": votes,
         }
+        if ver_str is not None:
+            row_out["version"] = ver_str
+        out[doi] = row_out
     return out
 
 
@@ -410,22 +429,40 @@ def read_events(events_path):
     return [json.loads(line) for line in p.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
+def _extract_event_version(ev):
+    v = ev.get("version")
+    if v:
+        return str(v)
+    m = _RELEASE_REASON_VER_RE.search(str(ev.get("reason") or ""))
+    return m.group(1) if m else None
+
+
 def append_status_events(events_path, date_str, status_map, alias_to_canonical=None):
-    """Append one transition line to `events.jsonl` whenever a paper's public status differs from its last recorded `to`."""
+    """Append one transition line to `events.jsonl` whenever a paper's public status (or released version) changes."""
     p = Path(events_path)
     existing = read_events(p)
     amap = alias_to_canonical or {}
     last_to = {}
+    last_avail_ver = {}
     for ev in existing:
         if isinstance(ev, dict) and ev.get("doi"):
             canon_d = amap.get(ev["doi"], ev["doi"])
             last_to[canon_d] = ev.get("to")
+            if ev.get("to") == "Available":
+                ev_ver = _extract_event_version(ev)
+                if ev_ver:
+                    last_avail_ver[canon_d] = ev_ver
 
     appended = []
     for doi in sorted(status_map):
         info = status_map[doi]
         cur = info["status"]
         prev = last_to.get(doi)
+        cur_ver = info.get("version")
+        if not cur_ver and cur == "Available":
+            m_ver = _RELEASE_REASON_VER_RE.search(str(info.get("reason") or ""))
+            if m_ver:
+                cur_ver = m_ver.group(1)
         if prev != cur:
             ev = {
                 "date": date_str,
@@ -435,7 +472,23 @@ def append_status_events(events_path, date_str, status_map, alias_to_canonical=N
                 "reason": info["reason"],
                 "issue": info.get("issue"),
             }
+            if cur == "Available" and cur_ver:
+                ev["version"] = str(cur_ver)
             appended.append(ev)
+        elif cur == "Available" and cur_ver:
+            prev_ver = last_avail_ver.get(doi)
+            if (prev_ver is not None and str(cur_ver) != prev_ver) or (prev_ver is None and str(cur_ver) != "0.1.0"):
+                ev = {
+                    "date": date_str,
+                    "doi": doi,
+                    "from": "Available",
+                    "to": "Available",
+                    "version": str(cur_ver),
+                    "previous_version": prev_ver,
+                    "reason": info["reason"],
+                    "issue": info.get("issue"),
+                }
+                appended.append(ev)
 
     if appended:
         p.parent.mkdir(parents=True, exist_ok=True)

@@ -131,7 +131,7 @@ def _planned_entry(doi, p, votes=0, repo="runpapers/runpapers", issue_url=None):
         "questions": [],
         "stage": "planned",
         "status": pub_status,
-        "status_reason": p.get("status_reason") if pub_status == "not_possible" else None,
+        "status_reason": p.get("status_reason") if pub_status in ("not_possible", "in_progress") else None,
         "badges": {},
         "data_terms": [],
         "packed": False,
@@ -251,6 +251,7 @@ class LocalCatalog(_BaseCatalog):
         return vocab.load(root=self.reg.root)
 
     def entries(self, include_planned=True):
+        from .release import active_hold
         req_rows = requests_log.summary(self.reg)
         reqs = {r["doi"]: r["votes"] for r in req_rows}
         req_issues = {r["doi"]: r.get("issue") for r in req_rows if r.get("issue")}
@@ -258,20 +259,21 @@ class LocalCatalog(_BaseCatalog):
         seen_dois = set()
         for pk in self.reg.packs():
             st = verify.status(pk)
+            h_info = active_hold(pk)
             terms = sorted({d.get("license", "").strip() for d in pk.data if d.get("license", "").strip()})
             seen_dois.add(pk.doi)
             out.append({
                 **pk.card(),
                 "pack_hash": pk.content_hash()[:12],
                 "stage": st["stage"],
-                "status": "available",
-                "status_reason": None,
+                "status": "in_progress" if h_info else "available",
+                "status_reason": h_info.get("reason") if h_info else None,
                 "badges": st["badges"],
                 "data_terms": terms,
                 "packed": True,
                 "votes": reqs.get(pk.doi, 0),
                 "issue_url": req_issues.get(pk.doi),
-                "published_at": _published_at(pk),
+                "published_at": None if h_info else _published_at(pk),
                 "usage": None,
             })
         if include_planned:
@@ -302,16 +304,18 @@ class LocalCatalog(_BaseCatalog):
             e = _planned_entry(doi, p, votes=reqs.get(doi, 0), repo=self.github_repo, issue_url=req_row.get("issue"))
             return {**e, "verification_warning": "Not packed yet (planned).",
                     "request_hint": f"Use request_paper(id={doi!r}) or `rp request {doi}` to vote for this paper."}
+        from .release import active_hold
         pk = self.reg.pack(doi)
         st = verify.status(pk)
+        h_info = active_hold(pk)
         terms = sorted({d.get("license", "").strip() for d in pk.data if d.get("license", "").strip()})
         refs = [f for f in pk.files() if f.startswith("references/") and workspace.shipped(f)]
         return {
             **pk.card(),
             "pack_hash": pk.content_hash()[:12],
             "stage": st["stage"],
-            "status": "available",
-            "status_reason": None,
+            "status": "in_progress" if h_info else "available",
+            "status_reason": h_info.get("reason") if h_info else None,
             "next": st["next"],
             "badges": st["badges"],
             "verification_warning": _verification_warning(st["stage"], st["badges"]),

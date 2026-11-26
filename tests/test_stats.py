@@ -10,14 +10,16 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
-from runpapers import cli, data, ids, ops, registry, release, requests_log, stats, usertest, verify, workspace
-
 REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT / "src"))
+
+from runpapers import cli, data, ids, ops, registry, release, requests_log, stats, usertest, verify, workspace  # noqa: E402
 
 REAL_USER_AGENTS = [
     # User-triggered AI agents & RunPapers CLI (8)
@@ -658,6 +660,95 @@ class StatsPipelineAndCertTests(unittest.TestCase):
             day_str = (dt.date(2026, 11, 10) + dt.timedelta(days=offset)).isoformat()
             compiled = stats.compile_public_stats(self.reg, self.root / "stats", day_str)
             self.assertFalse(compiled["papers"][self.DOI_AVAIL]["is_new"], f"expected is_new=False on day {offset} ({day_str})")
+
+    def test_multi_version_stats_sums_github_tags_reads_latest_zenodo_once_and_logs_version_event(self):
+        pk = self._scaffold_pack(self.DOI_AVAIL, publish_at="2026-11-10T09:00:00Z", zenodo_id="10101")
+        noop_http = lambda url, **kw: (200, "[]" if "releases" in url else "{}")
+        stats.pull(self.reg, date_str="2026-11-10", env={}, http_fn=noop_http)
+
+        # Publish v0.1.1 ten days later (2026-11-20) under a new Zenodo version record (10102) sharing concept_doi 10100.
+        d = self.reg.pack_dir(self.DOI_AVAIL)
+        (d / "pack.toml").write_text((d / "pack.toml").read_text().replace('version = "0.1.0"', 'version = "0.1.1"'))
+        (d / "CHANGELOG.md").write_text("# Changelog\n\n## 0.1.1 (2026-11-20)\n- Clarified donor count note.\n")
+        pk_v011 = self.reg.pack(self.DOI_AVAIL)
+        h_v011 = pk_v011.content_hash()
+        rel_rec = json.loads((d / "verify" / "release.json").read_text())
+        rel_rec["pack_hash"] = h_v011
+        rel_rec["releases"].append({
+            "version": "0.1.1",
+            "pack_hash": h_v011,
+            "built": "2026-11-20T10:00:00Z",
+            "zip": f"runpapers-{pk_v011.slug}-v0.1.1.zip",
+            "published": {
+                "zenodo": {
+                    "at": "2026-11-20T10:00:00Z",
+                    "deposition_id": 10102,
+                    "doi": "10.5281/zenodo.10102",
+                    "concept_doi": "10.5281/zenodo.10100",
+                    "url": "https://zenodo.org/records/10102",
+                },
+                "huggingface": {
+                    "at": "2026-11-20T10:01:00Z",
+                    "repo": f"RunPapers/{pk_v011.slug}",
+                    "tag": "v0.1.1",
+                    "url": f"https://huggingface.co/datasets/RunPapers/{pk_v011.slug}",
+                },
+                "github": {
+                    "at": "2026-11-20T10:02:00Z",
+                    "tag": f"pack/{pk_v011.slug}/v0.1.1",
+                    "url": f"https://github.com/runpapers/runpapers/releases/tag/pack/{pk_v011.slug}/v0.1.1",
+                },
+            },
+        })
+        registry.write_json(d / "verify" / "release.json", rel_rec)
+
+        queried_zenodo = []
+
+        def fake_multi_http(url, *, method="GET", headers=None, body=None, timeout=60):
+            if "zenodo.org/api/records/" in url:
+                queried_zenodo.append(url)
+                if url.endswith("/10102"):
+                    return 200, json.dumps({"stats": {"unique_downloads": 29}})
+                raise AssertionError(f"should never query older Zenodo version record: {url}")
+            if "api.github.com/repos/runpapers/runpapers/releases" in url:
+                return 200, json.dumps([
+                    {
+                        "tag_name": f"pack/{pk_v011.slug}/v0.1.0",
+                        "draft": False,
+                        "assets": [{"name": f"runpapers-{pk_v011.slug}-v0.1.0.zip", "download_count": 11}],
+                    },
+                    {
+                        "tag_name": f"pack/{pk_v011.slug}/v0.1.1",
+                        "draft": False,
+                        "assets": [{"name": f"runpapers-{pk_v011.slug}-v0.1.1.zip", "download_count": 6}],
+                    },
+                ])
+            if f"datasets/RunPapers/{pk_v011.slug}" in url:
+                return 200, json.dumps({"downloadsAllTime": 8})
+            return 200, "{}"
+
+        res_v011 = stats.pull(self.reg, date_str="2026-11-20", env={}, http_fn=fake_multi_http)
+        self.assertEqual(queried_zenodo, ["https://zenodo.org/api/records/10102"])
+        self.assertEqual(res_v011["events_appended"], 1)
+
+        # Idempotent re-run appends zero duplicate version events.
+        res_v011_again = stats.pull(self.reg, date_str="2026-11-20", env={}, http_fn=fake_multi_http)
+        self.assertEqual(res_v011_again["events_appended"], 0)
+
+        evs = stats.read_events(self.root / "stats" / "events.jsonl")
+        self.assertEqual(len(evs), 2)
+        self.assertEqual(evs[1]["from"], "Available")
+        self.assertEqual(evs[1]["to"], "Available")
+        self.assertEqual(evs[1]["version"], "0.1.1")
+        self.assertEqual(evs[1]["previous_version"], "0.1.0")
+        self.assertEqual(evs[1]["reason"], "released v0.1.1")
+
+        pub = json.loads((self.root / "build" / "stats.json").read_text())["papers"][self.DOI_AVAIL]
+        self.assertEqual(pub["first_released"], "2026-11-10")
+        self.assertFalse(pub["is_new"])
+        self.assertEqual(pub["downloads_breakdown"]["zenodo"], 29)
+        self.assertEqual(pub["downloads_breakdown"]["github"], 17)
+        self.assertEqual(pub["downloads_breakdown"]["huggingface"], 8)
 
     # AC 7: rp ops cert-check validates both Cloudflare edge and GitHub Pages origin TLS and warns at <= 14 days.
     def test_ops_cert_check_warns_at_14_days(self):

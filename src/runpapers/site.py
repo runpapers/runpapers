@@ -1550,6 +1550,9 @@ def paper_jsonld(card, base):
         ds_ids.append({"@type": "PropertyValue", "propertyID": "PMID", "value": str(card["pmid"])})
     if archive_doi:
         ds_ids.append({"@type": "PropertyValue", "propertyID": "archive_doi", "value": archive_doi, "url": f"https://doi.org/{archive_doi}"})
+    concept_doi = rel.get("concept_doi")
+    if concept_doi and concept_doi != archive_doi:
+        ds_ids.append({"@type": "PropertyValue", "propertyID": "concept_doi", "value": concept_doi, "url": f"https://doi.org/{concept_doi}"})
 
     ds = {
         "@context": "https://schema.org",
@@ -1796,7 +1799,11 @@ def paper_md(card, base, install="uvx runpapers", results=None, repo="runpapers/
     lines += [
         "", "## Cite", "",
         f"1. Paper: {meta_prefix}https://doi.org/{doi}" + (f" (PMID {card['pmid']})" if card.get("pmid") else ""),
-        f"2. Pack: {_pack_cite(card, base)}", "",
+        f"2. Pack: {_pack_cite(card, base)}",
+    ]
+    lines += _versions_md(card)
+    lines += [
+        "",
         f"Report a problem: {problem_url}",
     ]
     return "\n".join(lines) + "\n"
@@ -2087,6 +2094,7 @@ def paper_html(card, base, install, figs, results=None, repo="runpapers/runpaper
 <li><b>Paper:</b> {cite_paper_line}</li>
 <li><b>Pack:</b> {_pack_cite_html(card, base)}</li>
 </ol>
+{_versions_html(card)}
 {tags_and_counts}
 {comments_section}
 {feedback_section}
@@ -2107,10 +2115,136 @@ def paper_html(card, base, install, figs, results=None, repo="runpapers/runpaper
     )
 
 
+_CHANGELOG_H2_RX = re.compile(r"^##\s+v?(\d+\.\d+\.\d+)(?:\s*(?:\(([^)]+)\)|[—–-]\s*(.+)))?\s*$")
+
+
+def _semver_key(ver):
+    m = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", str(ver or "").strip().lstrip("v"))
+    return (int(m.group(1)), int(m.group(2)), int(m.group(3))) if m else None
+
+
+def parse_changelog_sections(text):
+    """Parse `## <version> (YYYY-MM-DD)` sections from a pack's `CHANGELOG.md`."""
+    sections = []
+    cur = None
+    in_fence = False
+    for raw_line in str(text or "").splitlines():
+        s = raw_line.strip()
+        if s.startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        m = _CHANGELOG_H2_RX.match(s)
+        if m:
+            ver = m.group(1)
+            raw_date = (m.group(2) or m.group(3) or "").strip() or None
+            cur = {"version": ver, "date": raw_date, "notes": []}
+            sections.append(cur)
+            continue
+        if cur is None or not s or s.startswith("#"):
+            continue
+        note = re.sub(r"^[-*+]\s+", "", s).strip()
+        if note:
+            cur["notes"].append(note)
+    return [sec for sec in sections if sec.get("notes") or sec.get("date")]
+
+
+def _versions_entries(card):
+    cl_list = [c for c in (card.get("changelog") or []) if isinstance(c, dict) and c.get("version")]
+    rel_list = [r for r in (card.get("releases") or []) if isinstance(r, dict) and r.get("version")]
+    if not cl_list and len(rel_list) <= 1:
+        return []
+    pub_rel = card.get("release") if isinstance(card.get("release"), dict) else None
+    max_key = _semver_key(pub_rel.get("version")) if (pub_rel and pub_rel.get("version")) else None
+
+    rel_by_ver = {str(r["version"]): r for r in rel_list}
+    cl_by_ver = {}
+    for c in cl_list:
+        v = str(c["version"])
+        vk = _semver_key(v)
+        if max_key is not None and vk is not None and vk > max_key:
+            continue
+        cl_by_ver.setdefault(v, c)
+
+    ordered_vers = []
+    seen = set()
+    for c in cl_list:
+        v = str(c["version"])
+        if v in cl_by_ver and v not in seen:
+            seen.add(v)
+            ordered_vers.append(v)
+    for r in reversed(rel_list):
+        v = str(r["version"])
+        vk = _semver_key(v)
+        if max_key is not None and vk is not None and vk > max_key:
+            continue
+        if v not in seen:
+            seen.add(v)
+            ordered_vers.append(v)
+    ordered_vers.sort(key=lambda v: (_semver_key(v) or (0, 0, 0)), reverse=True)
+
+    out = []
+    for ver in ordered_vers:
+        r_info = rel_by_ver.get(ver) or (pub_rel if pub_rel and str(pub_rel.get("version")) == ver else {}) or {}
+        c_info = cl_by_ver.get(ver) or {}
+        pub_at = str(r_info.get("published_at") or "").strip()
+        date_val = c_info.get("date") or (pub_at[:10] if re.match(r"^\d{4}-\d{2}-\d{2}", pub_at) else None)
+        v_doi = str(r_info.get("doi") or "").strip() or None
+        notes = list(c_info.get("notes") or [])
+        if not notes and ver == "0.1.0":
+            notes = ["Initial release."]
+        out.append({
+            "version": ver,
+            "date": date_val,
+            "doi": v_doi,
+            "notes": notes,
+        })
+    return out
+
+
+def _versions_html(card):
+    entries = _versions_entries(card)
+    if not entries:
+        return ""
+    rows = []
+    for it in entries:
+        date_bit = f" ({e(it['date'])})" if it.get("date") else ""
+        doi_bit = (
+            f' · <a href="https://doi.org/{e(it["doi"])}" rel="noopener">doi:{e(it["doi"])}</a>'
+            if it.get("doi")
+            else ""
+        )
+        notes_txt = "; ".join(it.get("notes") or [])
+        note_bit = f" — {e(notes_txt)}" if notes_txt else ""
+        rows.append(f"<li><b>v{e(it['version'])}</b>{date_bit}{doi_bit}{note_bit}</li>")
+    return f'<section id="versions"><h2>Versions</h2><ul class="small">{"".join(rows)}</ul></section>'
+
+
+def _versions_md(card):
+    entries = _versions_entries(card)
+    if not entries:
+        return []
+    lines = ["", "## Versions", ""]
+    for it in entries:
+        date_bit = f" ({_escape_md_comment(it['date'])})" if it.get("date") else ""
+        doi_bit = f" · https://doi.org/{it['doi']}" if it.get("doi") else ""
+        notes_txt = "; ".join(_escape_md_comment(n) for n in (it.get("notes") or []))
+        note_bit = f" — {notes_txt}" if notes_txt else ""
+        lines.append(f"- **v{_escape_md_comment(it['version'])}**{date_bit}{doi_bit}{note_bit}")
+    return lines
+
+
 def _pack_cite(card, base):
     r = card.get("release") or {}
-    where = f"https://doi.org/{r['doi']}" if r.get("doi") else f"{base}/{ids.page_path(card['doi'])}/"
-    return f"RunPapers pack for {card['doi']}, version {r.get('version') or card['version']}, {where}"
+    ver = r.get("version") or card["version"]
+    v_doi = str(r.get("doi") or "").strip()
+    c_doi = str(r.get("concept_doi") or "").strip()
+    where = f"https://doi.org/{v_doi}" if v_doi else f"{base}/{ids.page_path(card['doi'])}/"
+    cite = f"RunPapers pack for {card['doi']}, version {ver}, {where}"
+    if c_doi and c_doi != v_doi:
+        cite += f" (concept DOI for all versions, resolves to latest: https://doi.org/{c_doi})"
+    return cite
 
 
 def _pack_cite_html(card, base):
@@ -2139,13 +2273,29 @@ def _published_releases_manifest(pk):
         return []
     out = []
     for x in rel_rec.get("releases") or []:
-        if not isinstance(x, dict) or not (set(x.get("published") or {}) & PUBLIC_TARGETS):
+        pub = (x.get("published") or {}) if isinstance(x, dict) else {}
+        if not (set(pub) & PUBLIC_TARGETS):
             continue
+        z, h, g = pub.get("zenodo") or {}, pub.get("huggingface") or {}, pub.get("github") or {}
+        pub_times = sorted(
+            info["at"]
+            for tgt, info in pub.items()
+            if tgt in PUBLIC_TARGETS and isinstance(info, dict) and info.get("at")
+        )
+        pub_at = pub_times[0] if pub_times else x.get("built")
         out.append({
             "version": x["version"],
             "pack_hash": x.get("pack_hash"),
             "zip": x.get("zip"),
             "zip_sha256": x.get("zip_sha256"),
+            "doi": z.get("doi"),
+            "concept_doi": z.get("concept_doi"),
+            "zenodo": z.get("url"),
+            "github": g.get("url"),
+            "github_tag": g.get("tag"),
+            "huggingface": h.get("url"),
+            "huggingface_tag": h.get("tag"),
+            "published_at": pub_at,
         })
     return out
 
@@ -2521,10 +2671,16 @@ def requests_html(reqs, planned, install, repo="runpapers/runpapers"):
                 f' data-vote-status-doi="{e(item["doi"])}" data-status-kind="{e(st)}" '
                 f'data-status-label="{e(status_lbl)}" data-website-votes="{wv}" data-github-votes="{gv}"'
             )
+            hold_note_html = (
+                f'<p class="paper-summary">{e(item["status_reason"])}</p>'
+                if st == "in_progress" and item.get("status_reason")
+                else ""
+            )
             cards_out.append(
                 f'<article class="paper-row paper-row-requested" data-doi="{e(item["doi"])}" data-status="{e(st)}">'
                 f'<div class="paper-title-line"><span class="paper-title">{e(item["title"])}</span></div>'
                 f'{papers_page._citation_html(item)}'
+                f'{hold_note_html}'
                 f'<div class="paper-req-line"><span class="req-status"{status_data_attrs} title="{e(vote_hover)}">{e(pill_txt)}</span>'
                 f'{vote_btn_html}'
                 f'<a class="vote-link" href="{e(action_href)}"{action_rel}>{e(action_txt)}</a>'
@@ -2592,20 +2748,25 @@ def requests_md(reqs, planned, install, repo="runpapers/runpapers"):
         seen.add(r["doi"])
         p = planned.get(r["doi"]) or {}
         _, _, tot_v = _vote_pair(r)
-        rows.append((tot_v, _human_request_status(r.get("status"), r.get("status_reason") or p.get("status_reason")),
+        st_key = normalize_public_status_key(r.get("status"))
+        reason_val = r.get("status_reason") or p.get("status_reason")
+        rows.append((tot_v, _human_request_status(st_key, reason_val), st_key, reason_val,
                      r["doi"], r.get("title") or p.get("title") or r["doi"], r.get("issue") or requests_issue_url(repo, r["doi"])))
     for d, p in planned.items():
         if d not in seen:
             _, _, tot_v = _vote_pair(p)
-            rows.append((tot_v, _human_request_status(p.get("status"), p.get("status_reason")),
+            st_key = normalize_public_status_key(p.get("status"))
+            reason_val = p.get("status_reason")
+            rows.append((tot_v, _human_request_status(st_key, reason_val), st_key, reason_val,
                          d, p.get("title") or d, requests_issue_url(repo, d)))
-    rows.sort(key=lambda x: (-x[0], x[3].lower(), x[2]))
+    rows.sort(key=lambda x: (-x[0], x[5].lower(), x[4]))
     if not rows:
         lines.append("No paper requests yet.")
     else:
-        for votes, st_lbl, doi, title, issue in rows:
+        for votes, st_lbl, st_key, reason_val, doi, title, issue in rows:
             vote_word = "1 vote" if votes == 1 else f"{votes:,} votes"
-            lines.append(f"- **{title}** — DOI {doi} · {st_lbl} ({vote_word}) · Vote: {issue}")
+            note_bit = f" — {_escape_md_comment(reason_val)}" if (st_key == "in_progress" and reason_val) else ""
+            lines.append(f"- **{title}** — DOI {doi} · {st_lbl} ({vote_word}){note_bit} · Vote: {issue}")
     return "\n".join(lines) + "\n"
 
 
@@ -2613,7 +2774,8 @@ def _public_request_rows(raw_reqs, avail_dois, in_progress_dois, planned_map):
     out = []
     for r in raw_reqs:
         d = r["doi"]
-        p_st = normalize_public_status_key((planned_map.get(d) or {}).get("status"))
+        p_entry = planned_map.get(d) or {}
+        p_st = normalize_public_status_key(p_entry.get("status"))
         if d in avail_dois:
             pub_st = "available"
         elif p_st == "not_possible":
@@ -2622,7 +2784,10 @@ def _public_request_rows(raw_reqs, avail_dois, in_progress_dois, planned_map):
             pub_st = "in_progress"
         else:
             pub_st = "requested"
-        out.append({**r, "status": pub_st})
+        row = {**r, "status": pub_st}
+        if pub_st in ("not_possible", "in_progress") and not row.get("status_reason") and p_entry.get("status_reason"):
+            row["status_reason"] = p_entry["status_reason"]
+        out.append(row)
     return out
 
 
@@ -2642,7 +2807,7 @@ def build(
     install = install_cmd or cfg.get("install_cmd") or "uvx runpapers"
     repo = reg.config.get("publish", {}).get("github_repo", "runpapers/runpapers")
     from .catalog import _planned_entry, _published_at, parse_skill_frontmatter
-    from .release import latest_published, materialize_published
+    from .release import active_hold, latest_published, materialize_published
     voc = vocab.load(root=reg.root)
     if intake_path is not None:
         inp = Path(intake_path)
@@ -2802,6 +2967,12 @@ def build(
         pack_is_new = stats.is_new_on(first_rel, use_as_of) if first_rel else False
         card_usage = _public_usage(raw_u, is_new=pack_is_new, first_released=first_rel, as_of=use_as_of)
         pack_wv, pack_gv, pack_votes = _split_votes_for(pk.doi)
+        cl_path = src_pk.dir / "CHANGELOG.md"
+        cl_sections = (
+            parse_changelog_sections(cl_path.read_text(encoding="utf-8", errors="replace"))
+            if cl_path.is_file()
+            else []
+        )
         card = {
             **src_pk.card(),
             "tags": pk.tags,
@@ -2819,6 +2990,7 @@ def build(
             "is_new": pack_is_new,
             "usage": card_usage,
             "comments": approved_comments_map.get(pk.doi, []),
+            "changelog": cl_sections,
             "data": src_pk.data,
             "release": card_rel,
             "releases": _published_releases_manifest(pk),
@@ -2893,14 +3065,23 @@ def build(
             continue
         if d in unreleased_packs:
             upk = unreleased_packs[d]
+            h_info = active_hold(upk)
+            h_reason = str(h_info.get("reason") or "").strip() if h_info else None
             merged_tags = upk.tags if any(upk.tags.values()) else p.get("tags")
-            planned[d] = {**p, "tags": vocab.normalize_tags(merged_tags), "status": "in_progress"}
+            planned[d] = {
+                **p,
+                "tags": vocab.normalize_tags(merged_tags),
+                "status": "in_progress",
+                **({"status_reason": h_reason} if h_reason else {}),
+            }
         elif d in gh_in_progress:
             planned[d] = {**p, "status": "in_progress"}
         else:
             planned[d] = {**p, "status": normalize_public_status_key(p.get("status"))}
     for d, upk in unreleased_packs.items():
         if d not in card_dois and d not in planned:
+            h_info = active_hold(upk)
+            h_reason = str(h_info.get("reason") or "").strip() if h_info else None
             planned[d] = {
                 "doi": d,
                 "pmid": upk.paper.get("pmid"),
@@ -2915,6 +3096,7 @@ def build(
                 "collections": upk.paper.get("collections", []),
                 "tags": upk.tags,
                 "status": "in_progress",
+                **({"status_reason": h_reason} if h_reason else {}),
             }
 
     for d, cinfo in closed_np.items():

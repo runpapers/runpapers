@@ -466,7 +466,7 @@ def build_search_entry(entry, voc=None, repo="runpapers/runpapers"):
         "summary": entry.get("summary") or "",
         "panels": panels,
         "status": st,
-        "status_reason": entry.get("status_reason") if st == "not_possible" else None,
+        "status_reason": entry.get("status_reason") if st in ("not_possible", "in_progress") else None,
         "votes": int(entry.get("votes") or 0),
         "issue_url": issue,
         "tags": tags,

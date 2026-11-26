@@ -571,6 +571,24 @@ def c_usertest(a):
 # --------------------------------------------------------------------------- releases and publishing
 def c_release(a):
     from . import release
+    if a.action == "hold":
+        release.require_maintainer_env("rp release hold")
+        reg = reg_()
+        pk = reg.pack(a.id)
+        res = release.hold(
+            pk,
+            reason=getattr(a, "reason", None),
+            clear=bool(getattr(a, "clear", False)),
+            by=getattr(a, "by", None) or "RunPapers",
+        )
+        h = res["hold"]
+        txt = (
+            f"{res['doi']}: release hold cleared"
+            if not h["active"]
+            else f"{res['doi']}: placed on release hold ({h['reason']})"
+        )
+        out(res, a.json, txt)
+        return
     reg = reg_()
     pk = reg.pack(a.id)
     if a.action == "check":
@@ -953,8 +971,11 @@ def main(argv=None):
     s.add_argument("--intake", help="path to exported public intake JSON (default: <root>/build/intake.json)")
     s.add_argument("--include-unreleased", action="store_true", help="include unreleased packs for local preview")
     s.add_argument("--host", default="127.0.0.1"); s.add_argument("--port", type=int, default=8765)
-    s = cmd("release", c_release, "Freeze a verified pack version (zip + archive metadata), or check readiness.")
-    s.add_argument("action", choices=["check", "build"]); s.add_argument("id"); s.add_argument("--version"); s.add_argument("--force", action="store_true")
+    s = cmd("release", c_release, "Freeze a verified pack version (zip + archive metadata), check readiness, or place/clear a release hold.")
+    s.add_argument("action", choices=["check", "build", "hold"]); s.add_argument("id"); s.add_argument("--version"); s.add_argument("--force", action="store_true")
+    s.add_argument("--reason", help="plain-language public notice for `rp release hold`")
+    s.add_argument("--clear", action="store_true", help="clear an active release hold on `id`")
+    s.add_argument("--by", default="RunPapers", help="maintainer recording `rp release hold` (default: RunPapers)")
     s = cmd("publish", c_publish, "Publish the built release: github (tag + release), zenodo (DOI), huggingface (dataset).")
     s.add_argument("target", choices=["github", "zenodo", "huggingface"]); s.add_argument("id")
     s.add_argument("--sandbox", action="store_true", help="Zenodo sandbox (test DOI)"); s.add_argument("--draft", action="store_true", help="Zenodo: a private draft (DOI reserved), not published")

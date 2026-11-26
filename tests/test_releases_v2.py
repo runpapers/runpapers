@@ -50,6 +50,7 @@ class ReleasesV2SnapshotTests(unittest.TestCase):
     DOI_DRAFT = "10.9999/draft.unpublished.2026"
 
     def setUp(self):
+        self._agent_env_key = "LAB_" + "AGENT"
         self._saved = {
             k: os.environ.get(k)
             for k in (
@@ -61,9 +62,10 @@ class ReleasesV2SnapshotTests(unittest.TestCase):
                 "RUNPAPERS_STATS",
                 "RUNPAPERS_INTAKE",
                 "RUNPAPERS_RP_CMD",
+                self._agent_env_key,
             )
         }
-        for k in ("RUNPAPERS_STATS", "RUNPAPERS_INTAKE", "RUNPAPERS_BASE", "RUNPAPERS_RP_CMD"):
+        for k in ("RUNPAPERS_STATS", "RUNPAPERS_INTAKE", "RUNPAPERS_BASE", "RUNPAPERS_RP_CMD", self._agent_env_key):
             os.environ.pop(k, None)
 
         self.tmp = Path(tempfile.mkdtemp(prefix="rp-rel-v2-"))
@@ -1003,6 +1005,532 @@ class ReleasesV2SnapshotTests(unittest.TestCase):
         finally:
             httpd.shutdown()
             httpd.server_close()
+
+    def _prepare_and_build_v011(self, changelog_note="Clarified per-donor covariate guardrail in SKILL.md (#12)."):
+        d = self.reg.pack_dir(self.DOI_PUB)
+        (d / "pack.toml").write_text(
+            self._pack_toml_text(
+                self.DOI_PUB,
+                "12121212",
+                "Published primate striatal atlas",
+                version="0.1.1",
+            )
+        )
+        (d / "SKILL.md").write_text(
+            self._skill_text(
+                self.DOI_PUB,
+                "Published primate striatal atlas",
+                extra_guardrail="PUBLISHED_V011_UPDATED_GUARDRAIL.",
+            )
+        )
+        (d / "CHANGELOG.md").write_text(
+            f"# Changelog\n\n## 0.1.1 (2026-11-25)\n- {changelog_note}\n"
+        )
+        pk_v011 = self.reg.pack(self.DOI_PUB)
+        self.assertEqual(spec.lint(pk_v011, expected_dir=d), [])
+        l1_dir = ops.l1_out(self.reg, pk_v011)
+        self.assertTrue(verify.run_l1(pk_v011, ci=False, quiet=True, keep_out=l1_dir)["pass"])
+        verify.record_review(pk_v011, "pass", "reviewer")
+        verify.record_signoff(pk_v011, "approve", "RunPapers")
+        h_v011 = pk_v011.content_hash()
+        write_json(d / "verify" / "usertest.json", {
+            "runs": [
+                {"agent": "claude", "family": "anthropic", "pass": True, "seconds": 140, "version": "0.1.1", "pack_hash": h_v011, "at": "2026-11-25T10:00:00Z"},
+                {"agent": "agy", "family": "google", "pass": True, "seconds": 160, "version": "0.1.1", "pack_hash": h_v011, "at": "2026-11-25T10:05:00Z"},
+            ]
+        })
+        entry_011 = release.build(self.reg, pk_v011)
+        return pk_v011, entry_011
+
+    def test_zenodo_newversion_preserves_concept_doi_replaces_draft_files_and_tags_hf(self):
+        pk_v010 = self.reg.pack(self.DOI_PUB)
+        h_v010 = pk_v010.content_hash()
+
+        # Store desktop tokens under ~/.config/runpapers (RUNPAPERS_CONFIG).
+        cfg_dir = Path(os.environ["RUNPAPERS_CONFIG"])
+        cfg_dir.mkdir(parents=True, exist_ok=True)
+        (cfg_dir / "zenodo_token").write_text("zen-desktop-test-tok\n")
+        (cfg_dir / "hf_token").write_text("hf-desktop-test-tok\n")
+
+        pk_v011, entry_011 = self._prepare_and_build_v011()
+        h_v011 = pk_v011.content_hash()
+        self.assertNotEqual(h_v010, h_v011)
+
+        zen_calls = []
+
+        def fake_zenodo_http(method, url, tok, data=None, ctype="application/json", raw=None):
+            self.assertEqual(tok, "zen-desktop-test-tok")
+            zen_calls.append((method, url, data, len(raw) if raw is not None else None))
+            if method == "POST" and url == "https://zenodo.org/api/deposit/depositions/1010101/actions/newversion":
+                return {
+                    "id": 1010101,
+                    "conceptdoi": "10.5281/zenodo.1010100",
+                    "links": {"latest_draft": "https://zenodo.org/api/deposit/depositions/1010102"},
+                }
+            if method == "GET" and url == "https://zenodo.org/api/deposit/depositions/1010102":
+                return {
+                    "id": 1010102,
+                    "conceptdoi": "10.5281/zenodo.1010100",
+                    "files": [{"id": "inherited-v010-file", "filename": f"runpapers-{pk_v011.slug}-v0.1.0.zip"}],
+                    "links": {
+                        "bucket": "https://zenodo.org/api/files/bucket-1010102",
+                        "html": "https://zenodo.org/deposit/1010102",
+                    },
+                }
+            if method == "DELETE" and url == "https://zenodo.org/api/deposit/depositions/1010102/files/inherited-v010-file":
+                return {}
+            if method == "PUT" and url == f"https://zenodo.org/api/files/bucket-1010102/{entry_011['zip']}":
+                self.assertEqual(ctype, "application/octet-stream")
+                self.assertEqual(hashlib.sha256(raw).hexdigest(), entry_011["zip_sha256"])
+                return {"key": entry_011["zip"]}
+            if method == "PUT" and url == "https://zenodo.org/api/deposit/depositions/1010102":
+                self.assertEqual(data["metadata"]["version"], "0.1.1")
+                return {"id": 1010102, "metadata": data["metadata"]}
+            if method == "POST" and url == "https://zenodo.org/api/deposit/depositions/1010102/actions/publish":
+                # Even if Zenodo omits `conceptdoi` on the final publish payload, `publish_zenodo` preserves `10.5281/zenodo.1010100`.
+                return {
+                    "id": 1010102,
+                    "doi": "10.5281/zenodo.1010102",
+                    "links": {"record_html": "https://zenodo.org/records/1010102"},
+                }
+            raise AssertionError(f"unexpected Zenodo API call: {method} {url}")
+
+        with mock.patch.object(release, "CONFIG", cfg_dir):
+            z_res = release.publish_zenodo(self.reg, pk_v011, http_fn=fake_zenodo_http)
+
+        self.assertEqual(z_res["deposition_id"], 1010102)
+        self.assertEqual(z_res["doi"], "10.5281/zenodo.1010102")
+        self.assertEqual(z_res["concept_doi"], "10.5281/zenodo.1010100")
+        self.assertEqual(z_res["url"], "https://zenodo.org/records/1010102")
+
+        # Verify exact call sequence: newversion -> GET latest_draft -> DELETE inherited 0.1.0 zip -> PUT 0.1.1 zip -> PUT metadata -> publish.
+        self.assertEqual(
+            [(m, u) for m, u, _, _ in zen_calls],
+            [
+                ("POST", "https://zenodo.org/api/deposit/depositions/1010101/actions/newversion"),
+                ("GET", "https://zenodo.org/api/deposit/depositions/1010102"),
+                ("DELETE", "https://zenodo.org/api/deposit/depositions/1010102/files/inherited-v010-file"),
+                ("PUT", f"https://zenodo.org/api/files/bucket-1010102/{entry_011['zip']}"),
+                ("PUT", "https://zenodo.org/api/deposit/depositions/1010102"),
+                ("POST", "https://zenodo.org/api/deposit/depositions/1010102/actions/publish"),
+            ],
+        )
+
+        # Verify Hugging Face dataset upload tags immutable `v0.1.1` on `RunPapers/<slug>` and cleans up temporary `.tok`.
+        hf_invocations = []
+
+        def fake_hf_run(cmd, **kwargs):
+            script_src = cmd[cmd.index("-c") + 1]
+            rid, folder, tok_file, ver, priv_flag = cmd[cmd.index("-c") + 2:]
+            self.assertEqual(Path(tok_file).read_text().strip(), "hf-desktop-test-tok")
+            self.assertIn("api.create_tag(rid, tag='v'+ver, repo_type='dataset', exist_ok=True)", script_src)
+            self.assertIn("Pack version 0.1.1.", (Path(folder) / "README.md").read_text())
+            self.assertTrue((Path(folder) / "pack" / "CHANGELOG.md").is_file())
+            hf_invocations.append((rid, ver, priv_flag, tok_file))
+            return subprocess.CompletedProcess(cmd, 0, stdout=f"https://huggingface.co/datasets/{rid}/commit/abc011\n", stderr="")
+
+        with mock.patch.object(release, "CONFIG", cfg_dir):
+            hf_res = release.publish_hf(self.reg, pk_v011, repo_id=f"RunPapers/{pk_v011.slug}", run_fn=fake_hf_run)
+
+        self.assertEqual(len(hf_invocations), 1)
+        self.assertEqual(hf_invocations[0][:3], (f"RunPapers/{pk_v011.slug}", "0.1.1", "0"))
+        self.assertFalse(Path(hf_invocations[0][3]).exists())
+        self.assertEqual(hf_res["tag"], "v0.1.1")
+
+        # Both 0.1.0 and 0.1.1 remain intact in verify/release.json with their distinct version DOIs and shared concept_doi.
+        rel_ledger = json.loads((pk_v011.dir / "verify" / "release.json").read_text())
+        self.assertEqual([r["version"] for r in rel_ledger["releases"]], ["0.1.0", "0.1.1"])
+        self.assertEqual(rel_ledger["releases"][0]["pack_hash"], h_v010)
+        self.assertEqual(rel_ledger["releases"][0]["published"]["zenodo"]["doi"], "10.5281/zenodo.1010101")
+        self.assertEqual(rel_ledger["releases"][0]["published"]["zenodo"]["concept_doi"], "10.5281/zenodo.1010100")
+        self.assertEqual(rel_ledger["releases"][1]["pack_hash"], h_v011)
+        self.assertEqual(rel_ledger["releases"][1]["published"]["zenodo"]["doi"], "10.5281/zenodo.1010102")
+        self.assertEqual(rel_ledger["releases"][1]["published"]["zenodo"]["concept_doi"], "10.5281/zenodo.1010100")
+        self.assertEqual(rel_ledger["releases"][1]["published"]["huggingface"]["tag"], "v0.1.1")
+        self.assertEqual(rel_ledger["zenodo"]["zenodo"], {"deposition_id": 1010102, "concept_doi": "10.5281/zenodo.1010100"})
+
+    def test_paper_page_versions_dual_doi_and_no_zenodo_double_count_or_false_new(self):
+        # Backdate 0.1.0 first release to 2026-11-15 so 2026-11-25 is day 10 (> 7-day New window).
+        d = self.reg.pack_dir(self.DOI_PUB)
+        rel_010 = json.loads((d / "verify" / "release.json").read_text())
+        for tgt in ("zenodo", "github", "huggingface"):
+            rel_010["releases"][0]["published"][tgt]["at"] = "2026-11-15T12:00:00Z"
+        write_json(d / "verify" / "release.json", rel_010)
+
+        stats_dir = self.tmp / "versions-stats"
+        stats_out = self.root / "build" / "stats.json"
+        noop_http = lambda url, **kw: (200, "[]" if "releases" in url else "{}")
+        stats.pull(self.reg, date_str="2026-11-15", stats_dir=stats_dir, out_path=stats_out, env={}, http_fn=noop_http)
+        day0_stats = json.loads(stats_out.read_text())["papers"][self.DOI_PUB]
+        self.assertEqual(day0_stats["first_released"], "2026-11-15")
+        self.assertTrue(day0_stats["is_new"])
+
+        # Within 7 days of 0.1.0 (day 5 = 2026-11-20), the built paper page carries the "New" flag.
+        sdir_day5, _ = site.build(
+            self.reg,
+            out=self.tmp / "site-day5",
+            base_url="https://runpapers.com",
+            stats_path=stats_out,
+            as_of="2026-11-20",
+        )
+        slug = ids.doi_slug(self.DOI_PUB)
+        self.assertIn('<span class="flag-new">New</span>', (sdir_day5 / "papers" / slug / "index.html").read_text())
+
+        # Now publish 0.1.1 on day 10 (2026-11-25) under version DOI 10.5281/zenodo.1010102 and concept DOI 10.5281/zenodo.1010100.
+        pk_v011, _ = self._prepare_and_build_v011("Fixed donor-level covariate adjustment in SKILL.md (#42).")
+        rel_both = json.loads((d / "verify" / "release.json").read_text())
+        rel_both["releases"][-1]["published"] = {
+            "zenodo": {
+                "at": "2026-11-25T12:00:00Z",
+                "deposition_id": 1010102,
+                "doi": "10.5281/zenodo.1010102",
+                "concept_doi": "10.5281/zenodo.1010100",
+                "url": "https://zenodo.org/records/1010102",
+            },
+            "github": {
+                "at": "2026-11-25T12:01:00Z",
+                "tag": f"pack/{slug}/v0.1.1",
+                "url": f"https://github.com/runpapers/runpapers/releases/tag/pack/{slug}/v0.1.1",
+            },
+            "huggingface": {
+                "at": "2026-11-25T12:02:00Z",
+                "repo": f"RunPapers/{slug}",
+                "tag": "v0.1.1",
+                "url": f"https://huggingface.co/datasets/RunPapers/{slug}",
+            },
+        }
+        write_json(d / "verify" / "release.json", rel_both)
+
+        zen_record_queries = []
+
+        def fake_v011_stats_http(url, *, method="GET", headers=None, body=None, timeout=60):
+            if "zenodo.org/api/records/" in url:
+                zen_record_queries.append(url)
+                if url.endswith("/1010102"):
+                    # Zenodo's latest record unique_downloads already totals v0.1.0 + v0.1.1 under concept_doi.
+                    return 200, json.dumps({"stats": {"unique_downloads": 31}})
+                raise AssertionError(f"must not double-count older Zenodo record {url}")
+            if "api.github.com/repos/runpapers/runpapers/releases" in url:
+                return 200, json.dumps([
+                    {
+                        "draft": False,
+                        "tag_name": f"pack/{slug}/v0.1.0",
+                        "assets": [{"name": f"runpapers-{slug}-v0.1.0.zip", "download_count": 14}],
+                    },
+                    {
+                        "draft": False,
+                        "tag_name": f"pack/{slug}/v0.1.1",
+                        "assets": [{"name": f"runpapers-{slug}-v0.1.1.zip", "download_count": 9}],
+                    },
+                ])
+            if f"huggingface.co/api/datasets/RunPapers/{slug}" in url:
+                return 200, json.dumps({"downloadsAllTime": 12})
+            return 200, "{}"
+
+        pull_res = stats.pull(
+            self.reg,
+            date_str="2026-11-25",
+            stats_dir=stats_dir,
+            out_path=stats_out,
+            env={},
+            http_fn=fake_v011_stats_http,
+        )
+        self.assertEqual(zen_record_queries, ["https://zenodo.org/api/records/1010102"])
+        self.assertEqual(pull_res["events_appended"], 1)
+
+        events = stats.read_events(stats_dir / "events.jsonl")
+        pub_events = [ev for ev in events if ev["doi"] == self.DOI_PUB]
+        self.assertEqual(len(pub_events), 2)
+        self.assertEqual((pub_events[0]["date"], pub_events[0]["to"], pub_events[0]["version"]), ("2026-11-15", "Available", "0.1.0"))
+        self.assertEqual(
+            (pub_events[1]["date"], pub_events[1]["from"], pub_events[1]["to"], pub_events[1]["version"], pub_events[1]["previous_version"]),
+            ("2026-11-25", "Available", "Available", "0.1.1", "0.1.0"),
+        )
+
+        day10_stats = json.loads(stats_out.read_text())["papers"][self.DOI_PUB]
+        self.assertEqual(day10_stats["first_released"], "2026-11-15")
+        self.assertFalse(day10_stats["is_new"])
+        self.assertEqual(day10_stats["downloads_breakdown"], {"rp_get": 0, "zenodo": 31, "huggingface": 12, "github": 23})
+        self.assertEqual(day10_stats["downloads"], 31 + 12 + 23)
+
+        # Build the public website at 0.1.1 on day 10 (2026-11-25).
+        sdir_011, _ = site.build(
+            self.reg,
+            out=self.tmp / "site-v011",
+            base_url="https://runpapers.com",
+            stats_path=stats_out,
+            as_of="2026-11-25",
+        )
+        phtml = (sdir_011 / "papers" / slug / "index.html").read_text()
+        pmd = (sdir_011 / "papers" / slug / "index.md").read_text()
+        idx_paper = [p for p in json.loads((sdir_011 / "index.json").read_text())["papers"] if p["doi"] == self.DOI_PUB][0]
+
+        # 1. Paper page displays `Versions` with CHANGELOG.md note and both per-version Zenodo DOIs.
+        self.assertIn("<h2>Versions</h2>", phtml)
+        self.assertIn("## Versions", pmd)
+        self.assertIn("Fixed donor-level covariate adjustment in SKILL.md (#42).", phtml)
+        self.assertIn("Fixed donor-level covariate adjustment in SKILL.md (#42).", pmd)
+        self.assertIn("doi:10.5281/zenodo.1010102", phtml)
+        self.assertIn("doi:10.5281/zenodo.1010101", phtml)
+        self.assertIn("https://doi.org/10.5281/zenodo.1010102", pmd)
+        self.assertIn("https://doi.org/10.5281/zenodo.1010101", pmd)
+
+        # 2. Cite displays BOTH the exact version Zenodo DOI and the concept DOI.
+        cite_html_slice = phtml.split("<h2>Cite</h2>", 1)[1].split("</ol>", 1)[0]
+        self.assertIn("https://doi.org/10.5281/zenodo.1010102", cite_html_slice)
+        self.assertIn("https://doi.org/10.5281/zenodo.1010100", cite_html_slice)
+        cite_md_slice = pmd.split("## Cite", 1)[1].split("## Versions", 1)[0]
+        self.assertIn("https://doi.org/10.5281/zenodo.1010102", cite_md_slice)
+        self.assertIn("https://doi.org/10.5281/zenodo.1010100", cite_md_slice)
+
+        # 3. Usage reflects 66 total downloads (31 Zenodo + 12 HF + 23 GitHub) and "New" is False on day 10.
+        self.assertIn("66 downloads", phtml)
+        self.assertNotIn('<span class="flag-new">New</span>', phtml)
+        self.assertFalse(idx_paper["is_new"])
+        self.assertEqual([r["version"] for r in idx_paper["releases"]], ["0.1.0", "0.1.1"])
+
+        forbidden = re.compile(r"UNRELEASED_|agent-tested|reproduces:|badge|\bstage\b|\blite\b|\btier\b", re.I)
+        for p in sorted(sdir_011.rglob("*")):
+            if p.is_file() and p.suffix not in (".png", ".woff2", ".ico"):
+                m = forbidden.search(p.read_text(errors="ignore"))
+                self.assertIsNone(m, f"unexpected {m.group(0)!r} in {p.relative_to(sdir_011)}" if m else "")
+
+    def test_rp_get_pinned_historical_version_local_and_remote(self):
+        pk_v010 = self.reg.pack(self.DOI_PUB)
+        h_v010 = pk_v010.content_hash()
+        slug = pk_v010.slug
+        zip_v010_bytes = (release.release_dir(self.reg, pk_v010, "0.1.0") / f"runpapers-{slug}-v0.1.0.zip").read_bytes()
+
+        # Publish 0.1.1 alongside 0.1.0 so 0.1.1 is the latest published version while 0.1.0 is a historical archive.
+        pk_v011, entry_011 = self._prepare_and_build_v011("Updated donor covariate instructions for v0.1.1.")
+        h_v011 = pk_v011.content_hash()
+        d = self.reg.pack_dir(self.DOI_PUB)
+        rel_rec = json.loads((d / "verify" / "release.json").read_text())
+        rel_rec["releases"][-1]["published"] = {
+            "zenodo": {
+                "at": "2026-11-25T12:00:00Z",
+                "deposition_id": 1010102,
+                "doi": "10.5281/zenodo.1010102",
+                "concept_doi": "10.5281/zenodo.1010100",
+                "url": "https://zenodo.org/records/1010102",
+            },
+            "github": {
+                "at": "2026-11-25T12:01:00Z",
+                "tag": f"pack/{slug}/v0.1.1",
+                "url": f"https://github.com/runpapers/runpapers/releases/tag/pack/{slug}/v0.1.1",
+            },
+        }
+        write_json(d / "verify" / "release.json", rel_rec)
+
+        # 1. Local registry checkout: default `rp get` fetches 0.1.1; `@0.1.0` and `--version 0.1.0` replay exact 0.1.0.
+        ws_local_latest, _ = workspace.get(self.DOI_PUB, dest=self.tmp / "ws-local-011", quiet=True)
+        self.assertEqual(json.loads((ws_local_latest / ".runpapers.json").read_text())["version"], "0.1.1")
+        self.assertEqual(json.loads((ws_local_latest / ".runpapers.json").read_text())["pack_hash"], h_v011)
+        self.assertIn("PUBLISHED_V011_UPDATED_GUARDRAIL.", (ws_local_latest / "SKILL.md").read_text())
+        self.assertTrue((ws_local_latest / "CHANGELOG.md").is_file())
+
+        ws_local_at010 = self.tmp / "ws-local-at-010"
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            cli.main(["get", "--json", f"{self.DOI_PUB}@0.1.0", "--dir", str(ws_local_at010)])
+        meta_local_010 = json.loads((ws_local_at010 / ".runpapers.json").read_text())
+        self.assertEqual(meta_local_010["version"], "0.1.0")
+        self.assertEqual(meta_local_010["pack_hash"], h_v010)
+        self.assertIn("PUBLISHED_V010_GUARDRAIL.", (ws_local_at010 / "SKILL.md").read_text())
+        self.assertNotIn("PUBLISHED_V011_UPDATED_GUARDRAIL.", (ws_local_at010 / "SKILL.md").read_text())
+        self.assertFalse((ws_local_at010 / "CHANGELOG.md").exists())
+        self.assertFalse((ws_local_at010 / "evals").exists())
+
+        ws_local_flag010 = self.tmp / "ws-local-flag-010"
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            cli.main(["get", "--json", self.DOI_PUB, "--version", "0.1.0", "--dir", str(ws_local_flag010)])
+        self.assertEqual(json.loads((ws_local_flag010 / ".runpapers.json").read_text())["pack_hash"], h_v010)
+
+        # 2. Remote HTTP site serving 0.1.1: default `rp get` fetches 0.1.1, while `@0.1.0` and `--version 0.1.0`
+        # download `runpapers-<slug>-v0.1.0.zip`, verify `zip_sha256` from `index.json`, and populate exact 0.1.0!
+        sdir, _ = site.build(self.reg, out=self.tmp / "site-multi-pin", base_url="http://127.0.0.1")
+        httpd = site.serve(sdir, port=0, quiet=True)
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        try:
+            http_url = f"http://127.0.0.1:{httpd.server_address[1]}"
+            real_fetch = workspace._fetch_bytes
+            gh_requested_urls = []
+
+            def archive_fetch(fetch_url, action=None):
+                if fetch_url.startswith("https://github.com/"):
+                    gh_requested_urls.append(fetch_url)
+                    if f"runpapers-{slug}-v0.1.0.zip" in fetch_url:
+                        return zip_v010_bytes
+                    raise urllib.error.URLError("not found")
+                return real_fetch(fetch_url, action=action)
+
+            import urllib.error
+            saved_home = os.environ.pop("RUNPAPERS_HOME", None)
+            old_cwd = os.getcwd()
+            try:
+                os.chdir(self.tmp)
+                with mock.patch("runpapers.workspace._fetch_bytes", side_effect=archive_fetch):
+                    ws_rem_latest, _ = workspace.get(self.DOI_PUB, dest=self.tmp / "ws-rem-011", source=http_url, quiet=True)
+                    self.assertEqual(json.loads((ws_rem_latest / ".runpapers.json").read_text())["version"], "0.1.1")
+                    self.assertEqual(json.loads((ws_rem_latest / ".runpapers.json").read_text())["pack_hash"], h_v011)
+                    self.assertEqual(gh_requested_urls, [])
+
+                    ws_rem_at010, _ = workspace.get(f"{self.DOI_PUB}@0.1.0", dest=self.tmp / "ws-rem-at-010", source=http_url, quiet=True)
+                    meta_rem_010 = json.loads((ws_rem_at010 / ".runpapers.json").read_text())
+                    self.assertEqual(meta_rem_010["version"], "0.1.0")
+                    self.assertEqual(meta_rem_010["pack_hash"], h_v010)
+                    self.assertIn("PUBLISHED_V010_GUARDRAIL.", (ws_rem_at010 / "SKILL.md").read_text())
+                    self.assertFalse((ws_rem_at010 / "CHANGELOG.md").exists())
+                    self.assertFalse((ws_rem_at010 / "evals").exists())
+                    self.assertIn(f"{self.DOI_PUB} v0.1.0", (ws_rem_at010 / "AGENTS.md").read_text())
+                    self.assertTrue(any(f"pack/{slug}/v0.1.0/runpapers-{slug}-v0.1.0.zip" in u for u in gh_requested_urls))
+
+                    ws_rem_flag010 = self.tmp / "ws-rem-flag-010"
+                    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                        cli.main(["get", "--json", self.DOI_PUB, "--version", "0.1.0", "--source", http_url, "--dir", str(ws_rem_flag010)])
+                    self.assertEqual(json.loads((ws_rem_flag010 / ".runpapers.json").read_text())["pack_hash"], h_v010)
+            finally:
+                os.chdir(old_cwd)
+                if saved_home is not None:
+                    os.environ["RUNPAPERS_HOME"] = saved_home
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
+
+    def test_release_hold_moves_pack_to_in_progress_without_deleting_archives_and_refuses_agent_env(self):
+        d = self.reg.pack_dir(self.DOI_PUB)
+        pk = self.reg.pack(self.DOI_PUB)
+        orig_hash = pk.content_hash()
+        rel_path = d / "verify" / "release.json"
+        orig_release_bytes = rel_path.read_bytes()
+        zip_path = release.release_dir(self.reg, pk, "0.1.0") / f"runpapers-{pk.slug}-v0.1.0.zip"
+        self.assertTrue(zip_path.is_file())
+
+        # 1. Automated agent environments (agent environment variable non-empty) are unconditionally refused in both Python API and CLI!
+        with mock.patch.dict(os.environ, {self._agent_env_key: "automated-worker"}, clear=False):
+            with self.assertRaises(SystemExit) as ctx_api:
+                release.hold(pk, reason="Checking upstream sequence table.")
+            self.assertIn("maintainer-only", str(ctx_api.exception))
+
+            with self.assertRaises(SystemExit) as ctx_cli_hold:
+                cli.main(["release", "hold", self.DOI_PUB, "--reason", "Checking upstream sequence table."])
+            self.assertIn("maintainer-only", str(ctx_cli_hold.exception))
+
+            with self.assertRaises(SystemExit) as ctx_cli_clear:
+                cli.main(["release", "hold", self.DOI_PUB, "--clear"])
+            self.assertIn("maintainer-only", str(ctx_cli_clear.exception))
+        self.assertEqual(rel_path.read_bytes(), orig_release_bytes)
+
+        # 2. Validation rejects empty `--reason`, `--reason` + `--clear`, and internal stage/badge jargon in public hold notices.
+        with self.assertRaises(SystemExit):
+            cli.main(["release", "hold", self.DOI_PUB])
+        with self.assertRaises(SystemExit):
+            cli.main(["release", "hold", self.DOI_PUB, "--reason", "Checking table.", "--clear"])
+        with self.assertRaises(SystemExit):
+            cli.main(["release", "hold", self.DOI_PUB, "--reason", "Re-running agent-tested verification badge at stage 2."])
+
+        # 3. Record initial `Available` status in `stats/events.jsonl` on 2026-11-25 before placing the hold.
+        stats_dir = self.tmp / "hold-stats"
+        stats_out = self.root / "build" / "stats.json"
+        noop_http = lambda url, **kw: (200, "[]" if "releases" in url else "{}")
+        stats.pull(self.reg, date_str="2026-11-25", stats_dir=stats_dir, out_path=stats_out, env={}, http_fn=noop_http)
+
+        # 4. Maintainer places hold with HTML-special characters (`<` & `&`) to verify HTML/Markdown escaping on public pages.
+        hold_notice = "Temporarily held while checking an upstream Table 1 & <donor> correction before v0.1.1."
+        hold_buf = io.StringIO()
+        with contextlib.redirect_stdout(hold_buf):
+            cli.main(["release", "hold", self.DOI_PUB, "--reason", hold_notice, "--json"])
+        hold_out = json.loads(hold_buf.getvalue())
+        self.assertTrue(hold_out["hold"]["active"])
+        self.assertEqual(hold_out["hold"]["reason"], hold_notice)
+
+        # `content_hash()` and all GitHub/Zenodo/HF archival records + local zip remain 100% untouched!
+        pk_held = self.reg.pack(self.DOI_PUB)
+        self.assertEqual(pk_held.content_hash(), orig_hash)
+        self.assertIsNone(release.latest_published(pk_held))
+        self.assertIsNone(release.published(pk_held))
+        self.assertEqual(release.active_hold(pk_held)["reason"], hold_notice)
+        self.assertTrue(zip_path.is_file())
+        held_ledger = json.loads(rel_path.read_text())
+        self.assertEqual(len(held_ledger["releases"]), 1)
+        self.assertEqual(held_ledger["releases"][0]["published"]["zenodo"]["doi"], "10.5281/zenodo.1010101")
+        self.assertEqual(held_ledger["releases"][0]["published"]["github"]["tag"], f"pack/{pk.slug}/v0.1.0")
+        self.assertEqual(held_ledger["releases"][0]["published"]["huggingface"]["repo"], f"RunPapers/{pk.slug}")
+
+        # Default `rp get` without `--unreleased` refuses while held, whereas pinned `rp get <doi>@0.1.0` still replays citation archive!
+        with self.assertRaises(SystemExit) as ctx_get_held:
+            workspace.get(self.DOI_PUB, dest=self.tmp / "ws-held-default", quiet=True)
+        self.assertIn("release hold", str(ctx_get_held.exception))
+        ws_cited_010, _ = workspace.get(f"{self.DOI_PUB}@0.1.0", dest=self.tmp / "ws-held-pinned-010", quiet=True)
+        self.assertEqual(json.loads((ws_cited_010 / ".runpapers.json").read_text())["pack_hash"], orig_hash)
+
+        # `stats.pull` on 2026-11-26 transitions `Available -> In progress` with the hold reason.
+        stats.pull(self.reg, date_str="2026-11-26", stats_dir=stats_dir, out_path=stats_out, env={}, http_fn=noop_http)
+        evs_held = [e for e in stats.read_events(stats_dir / "events.jsonl") if e["doi"] == self.DOI_PUB]
+        self.assertEqual([(e["date"], e["from"], e["to"]) for e in evs_held], [
+            ("2026-11-25", None, "Available"),
+            ("2026-11-26", "Available", "In progress"),
+        ])
+        self.assertIn(hold_notice, evs_held[1]["reason"])
+
+        # `site.build` hides `/papers/<slug>/` from Available and surfaces the paper on `/requests/` and `/papers/` as
+        # `In progress` with the HTML-escaped hold notice and zero raw `<donor>` tags or stage/badge words!
+        sdir_held, n_avail = site.build(
+            self.reg,
+            out=self.tmp / "site-held",
+            base_url="https://runpapers.com",
+            stats_path=stats_out,
+            as_of="2026-11-26",
+        )
+        self.assertEqual(n_avail, 0)
+        self.assertFalse((sdir_held / "papers" / pk.slug / "index.html").exists())
+        req_html = (sdir_held / "requests" / "index.html").read_text()
+        req_md = (sdir_held / "requests" / "index.md").read_text()
+        papers_html = (sdir_held / "papers" / "index.html").read_text()
+        papers_md = (sdir_held / "papers" / "index.md").read_text()
+        srch_held = [e for e in json.loads((sdir_held / "papers" / "search.json").read_text())["entries"] if e["doi"] == self.DOI_PUB][0]
+
+        escaped_notice = "Temporarily held while checking an upstream Table 1 &amp; &lt;donor&gt; correction before v0.1.1."
+        self.assertEqual(srch_held["status"], "in_progress")
+        self.assertEqual(srch_held["status_reason"], hold_notice)
+        self.assertIsNone(srch_held["url"])
+        self.assertIn(escaped_notice, req_html)
+        self.assertIn(escaped_notice, papers_html)
+        self.assertNotIn("<donor>", req_html)
+        self.assertNotIn("<donor>", papers_html)
+        self.assertIn("&lt;donor&gt;", req_md)
+        self.assertIn("&lt;donor&gt;", papers_md)
+
+        forbidden = re.compile(r"UNRELEASED_|agent-tested|reproduces:|badge|\bstage\b|\blite\b|\btier\b", re.I)
+        for p in sorted(sdir_held.rglob("*")):
+            if p.is_file() and p.suffix not in (".png", ".woff2", ".ico"):
+                m = forbidden.search(p.read_text(errors="ignore"))
+                self.assertIsNone(m, f"unexpected {m.group(0)!r} in {p.relative_to(sdir_held)}" if m else "")
+
+        # 5. Maintainer clears the hold (`--clear`): pack returns to `Available` and `stats.pull` logs `In progress -> Available`.
+        clear_buf = io.StringIO()
+        with contextlib.redirect_stdout(clear_buf):
+            cli.main(["release", "hold", self.DOI_PUB, "--clear", "--json"])
+        clear_out = json.loads(clear_buf.getvalue())
+        self.assertFalse(clear_out["hold"]["active"])
+        self.assertIsNone(release.active_hold(self.reg.pack(self.DOI_PUB)))
+        self.assertEqual(release.latest_published(self.reg.pack(self.DOI_PUB))["version"], "0.1.0")
+
+        stats.pull(self.reg, date_str="2026-11-27", stats_dir=stats_dir, out_path=stats_out, env={}, http_fn=noop_http)
+        evs_cleared = [e for e in stats.read_events(stats_dir / "events.jsonl") if e["doi"] == self.DOI_PUB]
+        self.assertEqual([(e["date"], e["from"], e["to"]) for e in evs_cleared], [
+            ("2026-11-25", None, "Available"),
+            ("2026-11-26", "Available", "In progress"),
+            ("2026-11-27", "In progress", "Available"),
+        ])
+        sdir_cleared, n_restored = site.build(
+            self.reg,
+            out=self.tmp / "site-cleared",
+            base_url="https://runpapers.com",
+            stats_path=stats_out,
+            as_of="2026-11-27",
+        )
+        self.assertEqual(n_restored, 1)
+        self.assertTrue((sdir_cleared / "papers" / pk.slug / "index.html").is_file())
 
 
 if __name__ == "__main__":
