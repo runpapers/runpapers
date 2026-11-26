@@ -1145,6 +1145,64 @@ class OutsideContributionsTests(unittest.TestCase):
                 self.assertEqual(rc_run_sb, 0, err_run_sb)
                 self.assertTrue(json.loads(out_run_sb)["pass"])
 
+                # Also verify workspace-mode `rp run fig1 --apptainer` inside an `rp get` folder (where `ws/data` is a symlink and `out` is `ws/out`)
+                ws_dir = tmp / "downloaded_ws"
+                rc_get_ws, _, err_get_ws = run_cli(["get", EXTERNAL_DOI, "--unreleased", "--dir", str(ws_dir), "--json"])
+                self.assertEqual(rc_get_ws, 0, err_get_ws)
+                self.assertTrue((ws_dir / "data").is_symlink())
+                orig_cwd = Path.cwd()
+                saved_rp_home = os.environ.pop("RUNPAPERS_HOME", None)
+                try:
+                    os.chdir(ws_dir)
+                    rc_ws_ok, out_ws_ok, err_ws_ok = run_cli([
+                        "run",
+                        "fig1",
+                        "--apptainer",
+                        "--apptainer-image",
+                        str(fake_sif),
+                        "--code-audit-ok",
+                        "--allow-local-fallback",
+                        "--json",
+                    ])
+                    self.assertEqual(rc_ws_ok, 0, err_ws_ok)
+                    self.assertTrue(json.loads(out_ws_ok)["pass"])
+                    self.assertTrue((ws_dir / "out" / "fig1" / "result.json").is_file())
+
+                    rc_ws_marker, out_ws_marker, err_ws_marker = run_cli([
+                        "run",
+                        "fig1",
+                        "--apptainer",
+                        "--apptainer-image",
+                        str(fake_sif),
+                        "--audit-marker",
+                        str(audit_file),
+                        "--allow-local-fallback",
+                        "--json",
+                    ])
+                    self.assertEqual(rc_ws_marker, 0, err_ws_marker)
+                    self.assertTrue(json.loads(out_ws_marker)["pass"])
+
+                    # A symlink inside `ws/recipes/` is still rejected in workspace sandbox mode
+                    bad_ws_link = ws_dir / "recipes" / "evil.txt"
+                    bad_ws_link.symlink_to(audit_file)
+                    try:
+                        rc_ws_sym, _, _ = run_cli([
+                            "run",
+                            "fig1",
+                            "--apptainer",
+                            "--apptainer-image",
+                            str(fake_sif),
+                            "--code-audit-ok",
+                            "--allow-local-fallback",
+                        ])
+                        self.assertNotEqual(rc_ws_sym, 0)
+                    finally:
+                        bad_ws_link.unlink()
+                finally:
+                    os.chdir(orig_cwd)
+                    if saved_rp_home is not None:
+                        os.environ["RUNPAPERS_HOME"] = saved_rp_home
+
                 rc_ver_sb, out_ver_sb, err_ver_sb = run_cli([
                     "verify",
                     EXTERNAL_DOI,
@@ -1282,7 +1340,11 @@ class OutsideContributionsTests(unittest.TestCase):
                 state["team_members"][user] = payload["role"]
                 return 200, {"state": "active", "role": payload["role"]}
             if method == "GET" and ep.startswith("orgs/runpapers/teams/pi/members"):
-                return 200, [{"login": u} for u in sorted(state["team_members"])]
+                q = urllib.parse.parse_qs(ep.split("?", 1)[1] if "?" in ep else "")
+                per_page = int((q.get("per_page") or ["30"])[0])
+                page = int((q.get("page") or ["1"])[0])
+                ordered = [{"login": u} for u in sorted(state["team_members"])]
+                return 200, ordered[(page - 1) * per_page : page * per_page]
             if method == "DELETE" and ep.startswith("orgs/runpapers/teams/pi/memberships/"):
                 user = urllib.parse.unquote(ep.rsplit("/", 1)[1])
                 state["team_members"].pop(user, None)
@@ -1356,14 +1418,24 @@ class OutsideContributionsTests(unittest.TestCase):
             check_ctxs = {c["context"] for c in by_rule_type["required_status_checks"]["parameters"]["required_status_checks"]}
             self.assertEqual(check_ctxs, {"test", "packs"})
 
-            # Second run (with an extra stray account on `@runpapers/pi`): prunes extra member and updates ruleset idempotently!
-            state["team_members"]["stray-collaborator"] = "member"
+            # Second run (with 104 extra stray accounts across >1 page on `@runpapers/pi`): collects all pages first and prunes every extra member!
+            for idx in range(104):
+                state["team_members"][f"stray-{idx:03d}"] = "member"
             res2 = release.github_setup(reg, "runpapers/runpapers", api_fn=fake_gh_api)
             self.assertFalse(res2["governance"]["team_created"])
-            self.assertEqual(res2["governance"]["removed_extra_members"], ["stray-collaborator"])
+            self.assertEqual(len(res2["governance"]["removed_extra_members"]), 104)
             self.assertEqual(state["team_members"], {"lead-maintainer": "maintainer"})
             self.assertEqual(res2["governance"]["ruleset"]["action"], "updated")
             self.assertEqual(len(state["rulesets"]), 1)
+
+        # Verify `_parse_gh_api_include` handles Unix `\n\n` header separators even when JSON body contains `\r\n\r\n`
+        p_code, p_body = release._parse_gh_api_include(
+            'HTTP/2 200\nContent-Type: application/json\n\n{"note": "line1\\r\\n\\r\\nline2"}\r\n\r\n',
+            "",
+            0,
+        )
+        self.assertEqual(p_code, 200)
+        self.assertEqual(p_body, {"note": "line1\r\n\r\nline2"})
 
         # 3. Verify `ops.interaction_limits` emergency flood switch (`PUT` enable, `DELETE` `--clear`, and validation)
         lim_on = ops.interaction_limits("runpapers/runpapers", api_fn=fake_gh_api)

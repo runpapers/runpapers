@@ -1018,7 +1018,7 @@ def publish_github(reg, pack):
 
 
 MAIN_PR_RULESET_NAME = "main-pr-governance"
-ADMIN_REPOSITORY_ROLE_ID = 5   # GitHub RepositoryRole ID 5 = Repository admin (owner / lead maintainer)
+ADMIN_REPOSITORY_ROLE_ID = 5
 _GH_REPO_RX = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 _GH_LOGIN_RX = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$")
 
@@ -1028,11 +1028,11 @@ def _parse_gh_api_include(stdout_str, stderr_str, returncode):
     status_code = None
     while rem.lstrip().startswith("HTTP/"):
         rem = rem.lstrip()
-        sep = "\r\n\r\n" if "\r\n\r\n" in rem else ("\n\n" if "\n\n" in rem else None)
-        if sep is None:
+        m_sep = re.search(r"\r?\n\r?\n", rem)
+        if m_sep is None:
             hdr, rem = rem, ""
         else:
-            hdr, rem = rem.split(sep, 1)
+            hdr, rem = rem[:m_sep.start()], rem[m_sep.end():]
         m = re.match(r"^HTTP/\S+\s+(\d{3})", hdr)
         if m:
             status_code = int(m.group(1))
@@ -1047,7 +1047,7 @@ def _parse_gh_api_include(stdout_str, stderr_str, returncode):
 
 
 def github_rest_api(method, endpoint, payload=None, *, tok=None):
-    """Call the GitHub REST API (`2022-11-28`) via Bearer token or authenticated `gh api`, returning `(status, json_body)`."""
+    """GitHub REST API (`2022-11-28`) via Bearer token or `gh api`, returning `(status, json_body)`."""
     path = endpoint.lstrip("/")
     auth_tok = tok or token("github") or os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     if auth_tok:
@@ -1077,36 +1077,22 @@ def github_rest_api(method, endpoint, payload=None, *, tok=None):
             raise SystemExit(f"GitHub API {method.upper()} /{path} failed: {exc}") from exc
     if shutil.which("gh"):
         cmd = ["gh", "api", "-i", "-X", method.upper(), path]
-        inp = None
-        if payload is not None:
+        inp = json.dumps(payload) if payload is not None else None
+        if inp is not None:
             cmd.extend(["--input", "-"])
-            inp = json.dumps(payload)
         proc = subprocess.run(cmd, input=inp, capture_output=True, text=True, timeout=60)
         return _parse_gh_api_include(proc.stdout, proc.stderr, proc.returncode)
-    raise SystemExit("GitHub authentication required (set GITHUB_TOKEN / ~/.config/runpapers/github_token or run `gh auth login`)")
+    raise SystemExit("GitHub authentication required (set GITHUB_TOKEN or run `gh auth login`)")
 
 
 def build_main_pr_ruleset(name=MAIN_PR_RULESET_NAME):
-    """Construct the pull-request-only `main` ruleset enforcing `@<org>/pi` code-owner review and CI status checks
-    on pull requests while granting `RepositoryRole` admin (`actor_id=5`) an explicit `always` bypass so automated
-    `golive` pushes to `main` are never blocked."""
+    """PR-only `main` ruleset with `RepositoryRole` admin (`actor_id=5`) `always` bypass."""
     return {
         "name": name,
         "target": "branch",
         "enforcement": "active",
-        "conditions": {
-            "ref_name": {
-                "include": ["refs/heads/main"],
-                "exclude": [],
-            },
-        },
-        "bypass_actors": [
-            {
-                "actor_id": ADMIN_REPOSITORY_ROLE_ID,
-                "actor_type": "RepositoryRole",
-                "bypass_mode": "always",
-            },
-        ],
+        "conditions": {"ref_name": {"include": ["refs/heads/main"], "exclude": []}},
+        "bypass_actors": [{"actor_id": ADMIN_REPOSITORY_ROLE_ID, "actor_type": "RepositoryRole", "bypass_mode": "always"}],
         "rules": [
             {
                 "type": "pull_request",
@@ -1123,10 +1109,7 @@ def build_main_pr_ruleset(name=MAIN_PR_RULESET_NAME):
                 "parameters": {
                     "strict_required_status_checks_policy": False,
                     "do_not_enforce_on_create": False,
-                    "required_status_checks": [
-                        {"context": "test"},
-                        {"context": "packs"},
-                    ],
+                    "required_status_checks": [{"context": "test"}, {"context": "packs"}],
                 },
             },
             {"type": "non_fast_forward"},
@@ -1136,8 +1119,7 @@ def build_main_pr_ruleset(name=MAIN_PR_RULESET_NAME):
 
 
 def configure_github_governance(repo, *, maintainer_login=None, team_slug="pi", api_fn=None):
-    """Idempotently configure `@<org>/pi` sole-maintainer team, `all_external_contributors` fork PR workflow approval,
-    and the PR-only `main` ruleset preserving admin direct-push bypass for `golive`."""
+    """Idempotently configure `@<org>/pi`, `all_external_contributors` fork approval, and `main` PR ruleset."""
     if not isinstance(repo, str) or not _GH_REPO_RX.fullmatch(repo.strip()) or ".." in repo:
         raise SystemExit(f"invalid GitHub repository {repo!r} (expected 'org/name')")
     org, repo_name = repo.strip().split("/", 1)
@@ -1152,78 +1134,57 @@ def configure_github_governance(repo, *, maintainer_login=None, team_slug="pi", 
     if not _GH_LOGIN_RX.fullmatch(login):
         raise SystemExit(f"invalid GitHub maintainer login: {login!r}")
 
-    # 1. Ensure organization team `@<org>/<team_slug>` exists and has repository access for CODEOWNERS review
     t_code, t_body = api("GET", f"orgs/{org}/teams/{team_slug}")
     team_created = False
     if t_code == 404:
         t_code, t_body = api(
             "POST",
             f"orgs/{org}/teams",
-            {
-                "name": team_slug,
-                "description": "Lead maintainer code-owner team for protected repository paths",
-                "privacy": "closed",
-                "notification_setting": "notifications_enabled",
-            },
+            {"name": team_slug, "description": "Lead maintainer code-owner team", "privacy": "closed", "notification_setting": "notifications_enabled"},
         )
         team_created = True
     if t_code not in (200, 201):
         raise SystemExit(f"failed to ensure team @{org}/{team_slug}: HTTP {t_code} {t_body!r}")
 
-    rp_code, rp_body = api(
-        "PUT",
-        f"orgs/{org}/teams/{team_slug}/repos/{org}/{repo_name}",
-        {"permission": "admin"},
-    )
+    rp_code, rp_body = api("PUT", f"orgs/{org}/teams/{team_slug}/repos/{org}/{repo_name}", {"permission": "admin"})
     if rp_code not in (200, 201, 204):
         raise SystemExit(f"failed to grant @{org}/{team_slug} access to {repo}: HTTP {rp_code} {rp_body!r}")
 
-    # Ensure `login` is a team maintainer and prune any other members so `@<org>/pi` holds ONLY `login`
-    m_code, m_body = api(
-        "PUT",
-        f"orgs/{org}/teams/{team_slug}/memberships/{urllib.parse.quote(login, safe='')}",
-        {"role": "maintainer"},
-    )
+    m_code, m_body = api(f"PUT", f"orgs/{org}/teams/{team_slug}/memberships/{urllib.parse.quote(login, safe='')}", {"role": "maintainer"})
     if m_code not in (200, 201):
         raise SystemExit(f"failed to set {login} on @{org}/{team_slug}: HTTP {m_code} {m_body!r}")
 
-    removed_members = []
-    page = 1
+    all_members, page = [], 1
     while True:
         lm_code, lm_body = api("GET", f"orgs/{org}/teams/{team_slug}/members?per_page=100&page={page}")
         if lm_code != 200 or not isinstance(lm_body, list):
             raise SystemExit(f"failed to list @{org}/{team_slug} members: HTTP {lm_code} {lm_body!r}")
-        for member in lm_body:
-            mlogin = str((member or {}).get("login") or "").strip()
-            if mlogin and mlogin.lower() != login.lower():
-                d_code, d_body = api(
-                    "DELETE",
-                    f"orgs/{org}/teams/{team_slug}/memberships/{urllib.parse.quote(mlogin, safe='')}",
-                )
-                if d_code not in (200, 204):
-                    raise SystemExit(f"failed to remove extra member {mlogin!r} from @{org}/{team_slug}: HTTP {d_code} {d_body!r}")
-                removed_members.append(mlogin)
+        all_members.extend(lm_body)
         if len(lm_body) < 100:
             break
         page += 1
 
-    # 2. Require maintainer approval for fork pull-request workflows from ALL external contributors
+    removed_members = []
+    for member in all_members:
+        mlogin = str((member or {}).get("login") or "").strip()
+        if mlogin and mlogin.lower() != login.lower():
+            d_code, d_body = api("DELETE", f"orgs/{org}/teams/{team_slug}/memberships/{urllib.parse.quote(mlogin, safe='')}")
+            if d_code not in (200, 204):
+                raise SystemExit(f"failed to remove extra member {mlogin!r} from @{org}/{team_slug}: HTTP {d_code} {d_body!r}")
+            removed_members.append(mlogin)
+
     fa_code, fa_body = api(
         "PUT",
         f"repos/{org}/{repo_name}/actions/permissions/fork-pr-contributor-approval",
         {"approval_policy": "all_external_contributors"},
     )
     if fa_code not in (200, 204):
-        raise SystemExit(f"failed to set fork PR contributor approval policy on {repo}: HTTP {fa_code} {fa_body!r}")
+        raise SystemExit(f"failed to set fork PR approval policy on {repo}: HTTP {fa_code} {fa_body!r}")
 
-    # 3. Idempotently create or update the PR-only `main` ruleset with explicit RepositoryRole admin bypass
     rs_list_code, rs_list = api("GET", f"repos/{org}/{repo_name}/rulesets?per_page=100")
     if rs_list_code != 200 or not isinstance(rs_list, list):
         raise SystemExit(f"failed to list rulesets on {repo}: HTTP {rs_list_code} {rs_list!r}")
-    existing_rs = next(
-        (item for item in rs_list if isinstance(item, dict) and item.get("name") == MAIN_PR_RULESET_NAME),
-        None,
-    )
+    existing_rs = next((item for item in rs_list if isinstance(item, dict) and item.get("name") == MAIN_PR_RULESET_NAME), None)
     rs_payload = build_main_pr_ruleset(MAIN_PR_RULESET_NAME)
     if existing_rs and existing_rs.get("id") is not None:
         rs_code, rs_body = api("PUT", f"repos/{org}/{repo_name}/rulesets/{existing_rs['id']}", rs_payload)

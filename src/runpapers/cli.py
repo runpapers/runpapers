@@ -83,7 +83,54 @@ def c_needs(a):
     out(nd, a.json, "\n".join(lines))
 
 
+_WS_WRAP = frozenset({".runpapers.json", "out", "analyses", "data", ".rp-incoming", "AGENTS.md", "CLAUDE.md", "GEMINI.md"})
+
+
+def _stage_ws_sandbox(ws, pk, audit_marker):
+    import shutil
+    import tempfile
+    from . import recipes
+    from .registry import Pack, read_json, sha256_file
+
+    ws_abs = ws.resolve()
+    tmp = Path(tempfile.mkdtemp(prefix="rp-ws-sb-")).resolve()
+    sp, so = tmp / "pack", tmp / "out"
+    sp.mkdir(); so.mkdir()
+    try:
+        for root_s, dirs, files in os.walk(ws_abs, followlinks=False):
+            cur = Path(root_s)
+            if cur == ws_abs:
+                dirs[:] = [d for d in dirs if d not in _WS_WRAP and not d.startswith(".")]
+            for name in (*dirs, *files):
+                if cur == ws_abs and (name in _WS_WRAP or name.startswith(".")):
+                    continue
+                ep = cur / name
+                if ep.is_symlink() or not recipes._is_within(ep.resolve(), ws_abs):
+                    raise SystemExit(f"symlink forbidden in sandbox pack_dir: {ep}")
+                if ep.is_file():
+                    dst = sp / ep.relative_to(ws_abs)
+                    dst.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(ep, dst, follow_symlinks=False)
+        run_pk = Pack(sp)
+        marker_ok = False
+        if audit_marker:
+            src_root = (read_json(ws_abs / ".runpapers.json") or {}).get("source")
+            src_dir = Path(str(src_root)) if src_root else None
+            if not (src_dir and (src_dir / "runpapers.toml").is_file()):
+                raise SystemExit("--audit-marker in a standalone workspace requires a local source registry; pass --code-audit-ok")
+            reg_pk = Registry(src_dir).pack(pk.doi)
+            recipes.verify_code_audit(reg_pk, audit_marker=audit_marker)
+            if not all((reg_pk.dir / rel).is_file() and sha256_file(sp / rel) == sha256_file(reg_pk.dir / rel) for rel in run_pk.files()):
+                raise SystemExit("workspace pack files differ from audited registry pack; re-audit or pass --code-audit-ok")
+            marker_ok = True
+        return tmp, sp, so, run_pk, marker_ok
+    except BaseException:
+        shutil.rmtree(tmp, ignore_errors=True)
+        raise
+
+
 def c_run(a):
+    import shutil
     from . import recipes
     if len(a.args) >= 2:
         ident, rid = a.args[0], a.args[1]
@@ -97,27 +144,44 @@ def c_run(a):
         raise SystemExit("which recipe? `rp recipes` lists them")
     use_sandbox = "apptainer" if (getattr(a, "apptainer", False) or getattr(a, "apptainer_image", None)) else None
     disable_net = False if getattr(a, "no_net_isolation", False) else "auto"
+    raw_marker = getattr(a, "audit_marker", None)
+    audit_ok = bool(getattr(a, "code_audit_ok", False))
+    ws_tmp, sp, run_out, run_pk = None, None, out_root, pk
+    if ws is not None and use_sandbox:
+        ws_tmp, sp, run_out, run_pk, marker_verified = _stage_ws_sandbox(ws, pk, raw_marker)
+        if marker_verified:
+            audit_ok, raw_marker = True, None
     res = []
-    for r in todo:
-        r_obj = pk.recipe(r)
-        only = set(r_obj["data"]) if "data" in r_obj else None
-        data.fetch(pk, only=only, quiet=a.json, dest_dir=dd)
-        res.append(
-            recipes.run(
-                pk,
+    try:
+        for r in todo:
+            r_obj = run_pk.recipe(r)
+            only = set(r_obj["data"]) if "data" in r_obj else None
+            data.fetch(run_pk, only=only, quiet=a.json, dest_dir=dd)
+            rr = recipes.run(
+                run_pk,
                 r,
                 dd,
-                out_root,
+                run_out,
                 ci=a.ci and not use_sandbox,
+                pack_dir=sp,
                 quiet=a.json,
                 sandbox=use_sandbox,
                 apptainer_image=getattr(a, "apptainer_image", None),
-                code_audit_ok=bool(getattr(a, "code_audit_ok", False)),
-                audit_marker=getattr(a, "audit_marker", None),
+                code_audit_ok=audit_ok,
+                audit_marker=raw_marker,
                 allow_local_fallback=bool(getattr(a, "allow_local_fallback", False)),
                 disable_network=disable_net,
             )
-        )
+            if ws_tmp is not None and (run_out / r).is_dir():
+                dst = out_root / r
+                shutil.rmtree(dst, ignore_errors=True)
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copytree(run_out / r, dst)
+                rr["log"] = str(dst / "run.log")
+            res.append(rr)
+    finally:
+        if ws_tmp is not None:
+            shutil.rmtree(ws_tmp, ignore_errors=True)
     out(res if len(res) > 1 else res[0], a.json, None if a.json else "\n".join(f"{r['recipe']}: {'PASS' if r['pass'] else 'FAIL'} -> {Path(r['log']).parent}" for r in res))
     sys.exit(0 if all(r["pass"] for r in res) else 1)
 
