@@ -212,6 +212,7 @@ def run_l1(
     audit_passed=False,
     audit_marker=None,
     allow_local_fallback=False,
+    disable_network="auto",
 ):
     """L1 on the registry copy of a pack. Runs recipes that fit CI limits (or all recipes when `sandbox` is set on HPC)
     and reuses valid HPC records whose `recipe_hash` matches the current recipe code, helpers, declared data checksums,
@@ -264,6 +265,7 @@ def run_l1(
                     audit_passed=audit_passed,
                     audit_marker=audit_marker,
                     allow_local_fallback=allow_local_fallback,
+                    disable_network=disable_network,
                 )
                 ovs = recipes.extract_recorded_overrides(res)
                 entry = {

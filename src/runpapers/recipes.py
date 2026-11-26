@@ -457,6 +457,38 @@ def _check_disjoint_sandbox_out(abs_out, base, abs_data):
         raise SystemExit(f"sandbox out_dir ({abs_out}) must not overlap data directory ({abs_data})")
 
 
+def _reject_symlinks(root_dir, label):
+    raw_root = Path(root_dir).expanduser()
+    if raw_root.is_symlink():
+        raise SystemExit(f"sandbox {label} root must not be a symlink: {raw_root}")
+    resolved_root = raw_root.resolve()
+    if not resolved_root.exists():
+        return
+    for cur_root, dirs, files in os.walk(resolved_root, followlinks=False):
+        cur_p = Path(cur_root)
+        for name in (*dirs, *files):
+            entry = cur_p / name
+            if entry.is_symlink():
+                raise SystemExit(f"symlink forbidden in sandbox {label}: {entry}")
+            resolved_entry = entry.resolve()
+            if not _is_within(resolved_entry, resolved_root):
+                raise SystemExit(f"path escapes sandbox {label} ({resolved_root}): {entry}")
+
+
+def _apptainer_supports_net_none(apptainer_bin, s_img, host_env):
+    try:
+        probe = subprocess.run(
+            [apptainer_bin, "exec", "--containall", "--cleanenv", "--no-home", "--net", "--network", "none", s_img, "true"],
+            env=host_env,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=15,
+        )
+        return probe.returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
 def apptainer_command(
     pack,
     rid,
@@ -487,7 +519,9 @@ def apptainer_command(
         raise SystemExit("Apptainer sandbox requires apptainer_image or $RP_APPTAINER_IMAGE (.sif container path)")
 
     r = pack.recipe(rid)
-    base = Path(pack_dir or pack.dir).expanduser().resolve()
+    raw_base = pack_dir or pack.dir
+    _reject_symlinks(raw_base, "pack_dir")
+    base = Path(raw_base).expanduser().resolve()
     abs_data = Path(data_dir).expanduser().resolve()
     abs_out = Path(out_dir).expanduser().resolve()
     _check_disjoint_sandbox_out(abs_out, base, abs_data)
@@ -515,6 +549,10 @@ def apptainer_command(
     s_tmp = _validate_bind_path(tmp_dir, "tmp_dir")
     s_img = _validate_bind_path(img_path, "apptainer_image")
     needs_gpu = bool(pack.recipe_needs(r).get("gpu", False))
+    if disable_network == "auto":
+        use_net_none = _apptainer_supports_net_none(apptainer_bin, s_img, sandbox_host_env(e))
+    else:
+        use_net_none = bool(disable_network)
 
     container_env = ",".join([
         "RP_DATA_DIR=/data",
@@ -537,7 +575,7 @@ def apptainer_command(
     ]
     if needs_gpu:
         argv.append("--nv")
-    if disable_network:
+    if use_net_none:
         argv.extend(["--net", "--network", "none"])
     argv.extend([
         "--pwd",
@@ -591,9 +629,17 @@ def _chmod_tree_writable(root_dir):
                 os.chmod(fp, stat.S_IRUSR | stat.S_IWUSR)
 
 
-def _prepare_local_isolated_sandbox(pack, base, abs_data_dir, abs_out_dir, sb_root):
+def _copy_no_follow(src, dst):
+    return shutil.copy2(src, dst, follow_symlinks=False)
+
+
+def _prepare_local_isolated_sandbox(pack, raw_base, raw_data_dir, abs_out_dir, sb_root):
     """Build an isolated empty-`$HOME`, credential-free, read-only `/pack` + `/data` + `/work` local sandbox for
     CI/unit testing when `apptainer` is unavailable and `allow_local_fallback=True` (or `sandbox='local-isolated'`)."""
+    _reject_symlinks(raw_base, "pack_dir")
+    _reject_symlinks(raw_data_dir, "data_dir")
+    base = Path(raw_base).expanduser().resolve()
+    abs_data_dir = Path(raw_data_dir).expanduser().resolve()
     _check_disjoint_sandbox_out(abs_out_dir, base, abs_data_dir)
     ro_pack = sb_root / "pack"
     ro_data = sb_root / "data"
@@ -608,12 +654,14 @@ def _prepare_local_isolated_sandbox(pack, base, abs_data_dir, abs_out_dir, sb_ro
 
     for rel in pack.files():
         src_f = base / rel
+        if src_f.is_symlink() or not _is_within(src_f.resolve(), base):
+            raise SystemExit(f"symlink forbidden in sandbox pack_dir: {src_f}")
         dst_f = ro_pack / rel
         dst_f.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(src_f, dst_f)
+        shutil.copy2(src_f, dst_f, follow_symlinks=False)
 
     if abs_data_dir.is_dir():
-        shutil.copytree(abs_data_dir, ro_data, dirs_exist_ok=True, symlinks=False)
+        shutil.copytree(abs_data_dir, ro_data, dirs_exist_ok=True, symlinks=False, copy_function=_copy_no_follow)
 
     _chmod_tree_readonly(ro_pack)
     _chmod_tree_readonly(ro_data)
@@ -653,18 +701,21 @@ def run(
     audit_passed=False,
     audit_marker=None,
     allow_local_fallback=False,
-    disable_network=True,
+    disable_network="auto",
 ):
     """Run recipe `rid`; returns the result dict (also written to <out>/result.json with code/env provenance)."""
     r = pack.recipe(rid)
-    base = Path(pack_dir or pack.dir).expanduser().resolve()
+    raw_base = pack_dir or pack.dir
+    base = Path(raw_base).expanduser().resolve()
     script = (base / r["script"]).resolve()
     abs_data_dir = Path(data_dir).expanduser().resolve()
     out = (Path(out_root).expanduser() / rid).resolve()
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
-    raw_env = dict(os.environ if env is None else env)
+    src_env = os.environ if env is None else env
+    raw_env = dict(src_env)
+    raw_img = apptainer_image or raw_env.get("RP_APPTAINER_IMAGE")
     for sec_key in _PLATFORM_SECRET_RP_ENV:
         raw_env.pop(sec_key, None)
     overrides = rp_env_overrides(raw_env)
@@ -698,18 +749,18 @@ def run(
                     data_dir=abs_data_dir,
                     out_dir=out,
                     scratch_dir=sb_root,
-                    apptainer_image=apptainer_image or (env or os.environ).get("RP_APPTAINER_IMAGE"),
-                    pack_dir=base,
+                    apptainer_image=raw_img,
+                    pack_dir=raw_base,
                     apptainer_bin=apptainer_bin,
                     disable_network=disable_network,
                     code_audit_ok=True,
-                    env=env,
+                    env=raw_env,
                 )
                 child_env = sandbox_host_env(raw_env)
                 exec_cwd = sb_root
                 used_sandbox = "apptainer"
             elif sandbox == "local-isolated" or (sandbox == "apptainer" and allow_local_fallback):
-                ro_pack, ro_work, child_env = _prepare_local_isolated_sandbox(pack, base, abs_data_dir, out, sb_root)
+                ro_pack, ro_work, child_env = _prepare_local_isolated_sandbox(pack, raw_base, data_dir, out, sb_root)
                 inner_cmd = command_for(ro_pack / r["script"])
                 exec_cwd = ro_work
                 used_sandbox = "local-isolated"
@@ -860,7 +911,11 @@ def write_provenance(pack_or_ident, rid, out_dir, env=None, status=None, returnc
         "rp_env": list(overrides),
         "rp_env_overrides": list(overrides),
         "status": use_status,
-        "returncode": existing.get("returncode", 0 if use_status == "ok" else 1) if returncode is None else returncode,
+        "returncode": (
+            None
+            if (use_status == "timeout" and returncode is None)
+            else (existing.get("returncode", 0 if use_status == "ok" else 1) if returncode is None else returncode)
+        ),
         "seconds": existing.get("seconds") if seconds is None else seconds,
         "peak_rss_mb": existing.get("peak_rss_mb") if peak_rss_mb is None else peak_rss_mb,
         "ci": bool(existing.get("ci", False)),
@@ -890,14 +945,16 @@ def exec_standalone(
     audit_passed=False,
     audit_marker=None,
     allow_local_fallback=False,
-    disable_network=True,
+    disable_network="auto",
+    timeout=None,
 ):
     """Run recipe `rid` directly with `python_exe` (default `sys.executable`, no `uv` required) or inside Apptainer
     (`sandbox='apptainer'`) for standalone HPC `sbatch` jobs, capturing runtime, peak RSS, `code_hashes`, `recipe_hash`,
     and `rp_env_overrides` in `result.json`."""
     pack = _load_pack_arg(pack_or_ident)
     r = pack.recipe(rid)
-    base = pack.dir.expanduser().resolve()
+    raw_base = pack.dir
+    base = raw_base.expanduser().resolve()
     script = (base / r["script"]).resolve()
     out = Path(out_dir).expanduser().resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -915,6 +972,8 @@ def exec_standalone(
     ch = code_hashes(pack, r, pack_dir=base)
     rh = recipe_hash(pack, r, pack_dir=base)
     script_sha = ch.get(Path(r["script"]).as_posix())
+    rn = pack.recipe_needs(r)
+    use_timeout = float(timeout) if timeout is not None else (60.0 * float(rn["minutes"] or 30))
 
     if python_exe:
         py_cand = Path(python_exe).expanduser()
@@ -945,7 +1004,7 @@ def exec_standalone(
                     out_dir=out,
                     scratch_dir=sb_root,
                     apptainer_image=raw_img,
-                    pack_dir=base,
+                    pack_dir=raw_base,
                     apptainer_bin=apptainer_bin,
                     python_bin=python_exe or "python3",
                     disable_network=disable_network,
@@ -956,7 +1015,7 @@ def exec_standalone(
                 exec_cwd = sb_root
                 used_sandbox = "apptainer"
             elif sandbox == "local-isolated" or (sandbox == "apptainer" and allow_local_fallback):
-                ro_pack, ro_work, child_env = _prepare_local_isolated_sandbox(pack, base, abs_dd, out, sb_root)
+                ro_pack, ro_work, child_env = _prepare_local_isolated_sandbox(pack, raw_base, raw_dd, out, sb_root)
                 inner_cmd = [py, str((ro_pack / r["script"]).resolve())]
                 exec_cwd = ro_work
                 used_sandbox = "local-isolated"
@@ -982,10 +1041,13 @@ def exec_standalone(
         t0 = time.time()
         status, rc = "ok", None
         with open(log, "w") as lf:
-            p = subprocess.run(cmd, cwd=exec_cwd, env=child_env, stdout=lf, stderr=subprocess.STDOUT)
-            rc = p.returncode
-            if rc != 0:
-                status = "error"
+            try:
+                p = subprocess.run(cmd, cwd=exec_cwd, env=child_env, stdout=lf, stderr=subprocess.STDOUT, timeout=use_timeout)
+                rc = p.returncode
+                if rc != 0:
+                    status = "error"
+            except subprocess.TimeoutExpired:
+                status = "timeout"
         secs = round(time.time() - t0, 1)
     finally:
         if sb_root is not None:
@@ -1050,6 +1112,7 @@ def main(argv=None, env=None, out=None, err=None):
     s_exec.add_argument("--code-audit-ok", action="store_true", help="Confirm reviewer code audit passed before sandbox execution.")
     s_exec.add_argument("--audit-marker", help="Path to verified code-audit JSON marker.")
     s_exec.add_argument("--allow-local-fallback", action="store_true", help="Allow local isolated sandbox in tests when apptainer is absent.")
+    s_exec.add_argument("--no-net-isolation", action="store_true", help="Skip Apptainer --net --network none on setuid clusters without unprivileged CNI.")
     s_exec.add_argument("--json", action="store_true")
 
     args = p.parse_args(argv)
@@ -1075,6 +1138,7 @@ def main(argv=None, env=None, out=None, err=None):
                 code_audit_ok=args.code_audit_ok,
                 audit_marker=args.audit_marker,
                 allow_local_fallback=args.allow_local_fallback,
+                disable_network=False if args.no_net_isolation else "auto",
             )
             if args.json:
                 print(json.dumps(res, indent=1), file=out)

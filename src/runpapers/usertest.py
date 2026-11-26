@@ -9,6 +9,7 @@ prompts, expected answers, and raw agent answers."""
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -73,12 +74,25 @@ def load_extra_evals(extra_evals, *, pack=None, reg_root=None, existing_ids=()):
         qid = str(q.get("id") or "").strip()
         ask = str(q.get("ask") or "").strip()
         kind = str(q.get("kind", "number") or "number").strip()
-        if not qid or not ask or "answer" not in q:
-            raise SystemExit(f"extra evals question[{idx}] requires id, ask, and answer")
+        if not qid or not ask:
+            raise SystemExit(f"extra evals question[{idx}] requires id and ask")
         if kind not in ("number", "text"):
             raise SystemExit(f"extra evals question[{idx}] unsupported kind {kind!r} (expected 'number' or 'text')")
-        if kind == "number" and (isinstance(q["answer"], bool) or not isinstance(q["answer"], (int, float))):
-            raise SystemExit(f"extra evals question[{idx}] ({qid!r}) requires numeric answer")
+        if kind == "number":
+            if "answer" not in q or isinstance(q["answer"], bool) or not isinstance(q["answer"], (int, float)):
+                raise SystemExit(f"extra evals question[{idx}] ({qid!r}) requires numeric answer")
+        else:
+            has_ans = "answer" in q and q["answer"] is not None and str(q["answer"]).strip() != ""
+            raw_any = q.get("contains_any")
+            if raw_any is not None and (
+                not isinstance(raw_any, (list, tuple))
+                or not raw_any
+                or not all(isinstance(x, str) and x.strip() for x in raw_any)
+            ):
+                raise SystemExit(f"extra evals question[{idx}] ({qid!r}) contains_any must be a non-empty list of strings")
+            has_any = bool(raw_any)
+            if not (has_ans or has_any):
+                raise SystemExit(f"extra evals question[{idx}] ({qid!r}) requires non-empty answer or contains_any")
         if qid in seen:
             raise SystemExit(f"duplicate question id {qid!r} in extra_evals")
         seen.add(qid)
@@ -153,40 +167,39 @@ def _private_redaction_tokens(priv_questions, raw_answers=None, *, include_numer
     return sorted(set(tokens), key=len, reverse=True)
 
 
-def _redact_public_entries(pub_graded, priv_questions, raw_answers):
+def _redact_public_entries(pub_graded, priv_questions):
+    """When private held-out questions are active, persist only boolean `ok` flags per public question so raw agent
+    free-text answers or failure details can never exfiltrate private prompt phrases or numbers into `usertest.json`."""
     if not priv_questions:
         return dict(pub_graded)
-    toks = _private_redaction_tokens(priv_questions, raw_answers, include_numeric=False)
-    cleaned = {}
-    for qid, entry in pub_graded.items():
-        item = dict(entry)
-        for field in ("answer", "detail"):
-            val = item.get(field)
-            if isinstance(val, str):
-                for tok in toks:
-                    val = val.replace(tok, "[REDACTED]")
-                item[field] = val
-        cleaned[qid] = item
-    return cleaned
+    return {qid: {"ok": bool(entry["ok"])} for qid, entry in pub_graded.items()}
 
 
-def _scrub_private_traces(box_dir, priv_questions, raw_answers):
-    """Scrub private question IDs, prompts, expected answers, and raw agent answers from local box files."""
+def _scrub_private_traces(box_dir, priv_questions, raw_answers, pub_graded):
+    """Scrub private question IDs, prompts, expected answers, and raw agent answers (case-insensitively and including
+    JSON-escaped variants) from local `$RUNPAPERS_CACHE` box files."""
     if not box_dir.exists() or not priv_questions:
         return
-    secrets_to_scrub = _private_redaction_tokens(priv_questions, raw_answers, include_numeric=True)
+    base_tokens = _private_redaction_tokens(priv_questions, raw_answers, include_numeric=True)
+    expanded = set()
+    for tok in base_tokens:
+        expanded.add(tok)
+        expanded.add(json.dumps(tok, ensure_ascii=False)[1:-1])
+        expanded.add(json.dumps(tok, ensure_ascii=True)[1:-1])
+    secrets_to_scrub = sorted((t for t in expanded if t), key=len, reverse=True)
+    redacted_answers_doc = json.dumps(
+        {qid: {"ok": bool(entry["ok"])} for qid, entry in pub_graded.items()},
+        indent=1,
+    ) + "\n"
 
     for fp in box_dir.rglob("*"):
         if not fp.is_file() or fp.suffix.lower() in (".png", ".jpg", ".pdf", ".gz", ".zip"):
             continue
         if fp.name == "answers.json":
             try:
-                ans_obj = json.loads(fp.read_text(encoding="utf-8"))
-                if isinstance(ans_obj, dict):
-                    for q in priv_questions:
-                        ans_obj.pop(q["id"], None)
-                    fp.write_text(json.dumps(ans_obj, indent=1) + "\n", encoding="utf-8")
-            except (OSError, json.JSONDecodeError):
+                fp.write_text(redacted_answers_doc, encoding="utf-8")
+                continue
+            except OSError:
                 pass
         try:
             txt = fp.read_text(encoding="utf-8")
@@ -194,7 +207,7 @@ def _scrub_private_traces(box_dir, priv_questions, raw_answers):
             continue
         updated = txt
         for tok in secrets_to_scrub:
-            updated = updated.replace(tok, "[REDACTED_PRIVATE_EVAL]")
+            updated = re.sub(re.escape(tok), "[REDACTED_PRIVATE_EVAL]", updated, flags=re.IGNORECASE)
         if updated != txt:
             fp.write_text(updated, encoding="utf-8")
 
@@ -288,7 +301,7 @@ def run(
 
             tot_ok = pub_ok + priv_ok
             tot_n = len(all_questions)
-            rec_answers = _redact_public_entries(pub_graded, priv_questions, answers)
+            rec_answers = _redact_public_entries(pub_graded, priv_questions)
             if priv_questions:
                 for idx, (_, pg) in enumerate(priv_graded.items(), start=1):
                     rec_answers[f"private_{idx}"] = {"ok": bool(pg["ok"]), "private": True}
@@ -317,7 +330,7 @@ def run(
                 print(f"[usertest] {agent}: {'PASS' if rec['pass'] else 'FAIL'} recipe={'ok' if rec['recipe_pass'] else 'no'} "
                       f"answers {rec['score']}{priv_msg} in {secs}s" + (f" ({err})" if err else ""))
             if priv_questions:
-                _scrub_private_traces(box, priv_questions, answers)
+                _scrub_private_traces(box, priv_questions, answers, pub_graded)
             if not keep and rec["pass"]:
                 shutil.rmtree(box, ignore_errors=True)
     finally:

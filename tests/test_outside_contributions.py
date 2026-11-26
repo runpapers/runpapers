@@ -653,11 +653,16 @@ class OutsideContributionsTests(unittest.TestCase):
                 self.assertNotIn(forbidden_key, clean_host)
             self.assertEqual(clean_host.get("APPTAINER_CACHEDIR"), "/scratch/apptainer-cache")
 
-            # Verify mocked `apptainer` dispatch in `exec_standalone` + preservation of `"sandbox": "apptainer"` in `verify.record_run`
+            # Verify mocked `apptainer` dispatch in `exec_standalone` (including `--net --network none` capability probe,
+            # automatic fallback on setuid HPC clusters where `--network none` is disallowed, `--no-net-isolation`,
+            # and preservation of `"sandbox": "apptainer"` in `verify.record_run`)
             seen_apptainer_calls = []
+            net_probe_rc = {"rc": 0}
 
             def fake_apptainer_subproc(cmd, cwd=None, env=None, stdout=None, stderr=None, timeout=None):
-                seen_apptainer_calls.append((list(cmd), dict(env or {})))
+                if cmd and cmd[0] == "/usr/bin/apptainer" and cmd[-1] == "true":
+                    return subprocess.CompletedProcess(cmd, net_probe_rc["rc"])
+                seen_apptainer_calls.append((list(cmd), dict(env or {}), timeout))
                 (tmp / "hpc_apptainer_out" / "fig1" / "metrics.json").write_text(
                     json.dumps({"mean_val": 2.0, "ratio_val": 1.0, "band_val": 2.0, "n_donors": 10})
                 )
@@ -666,6 +671,7 @@ class OutsideContributionsTests(unittest.TestCase):
             hpc_sb_out = tmp / "hpc_apptainer_out" / "fig1"
             with mock.patch("shutil.which", return_value="/usr/bin/apptainer"), \
                  mock.patch("subprocess.run", side_effect=fake_apptainer_subproc):
+                # Case A: cluster supports unprivileged `--net --network none` -> included in argv
                 sb_res = recipes.exec_standalone(
                     pk,
                     "fig1",
@@ -677,13 +683,62 @@ class OutsideContributionsTests(unittest.TestCase):
                     audit_marker=ok_marker,
                     quiet=True,
                 )
+                # Case B: setuid cluster rejects `--net --network none` (probe rc=255) -> automatically falls back without failing
+                net_probe_rc["rc"] = 255
+                sb_res_fallback = recipes.exec_standalone(
+                    pk,
+                    "fig1",
+                    hpc_sb_out,
+                    data_dir=dd,
+                    env=dirty_env,
+                    sandbox="apptainer",
+                    apptainer_image=fake_sif,
+                    audit_marker=ok_marker,
+                    quiet=True,
+                )
+                # Case C: explicit `--no-net-isolation` CLI flag skips `--net --network none`
+                cli_rc = recipes.main(
+                    [
+                        "exec",
+                        str(pdir),
+                        "fig1",
+                        str(hpc_sb_out),
+                        "--data-dir",
+                        str(dd),
+                        "--sandbox",
+                        "apptainer",
+                        "--apptainer-image",
+                        str(fake_sif),
+                        "--audit-marker",
+                        str(ok_marker),
+                        "--no-net-isolation",
+                        "--json",
+                    ],
+                    env=dirty_env,
+                    out=io.StringIO(),
+                    err=io.StringIO(),
+                )
+                # Explicit empty `env={}` in `recipes.run` does NOT fall back to `os.environ["RP_APPTAINER_IMAGE"]`
+                with mock.patch.dict("os.environ", {"RP_APPTAINER_IMAGE": str(fake_sif)}, clear=False):
+                    with self.assertRaises(SystemExit):
+                        recipes.run(pk, "fig1", dd, out_dir, env={}, sandbox="apptainer", code_audit_ok=True)
+
             self.assertTrue(sb_res["pass"])
+            self.assertTrue(sb_res_fallback["pass"])
+            self.assertEqual(cli_rc, 0)
             self.assertEqual(sb_res["sandbox"], "apptainer")
-            dispatched_cmd, dispatched_env = seen_apptainer_calls[0]
+            dispatched_cmd, dispatched_env, dispatched_timeout = seen_apptainer_calls[0]
             self.assertIn("/usr/bin/apptainer", dispatched_cmd)
             self.assertIn("--containall", dispatched_cmd)
+            self.assertIn("--net", dispatched_cmd)
+            self.assertEqual(dispatched_timeout, 1800.0)
             self.assertNotIn("AWS_SECRET_ACCESS_KEY", dispatched_env)
             self.assertNotIn("APPTAINER_BIND", dispatched_env)
+            fallback_cmd, _, _ = seen_apptainer_calls[1]
+            self.assertIn("--containall", fallback_cmd)
+            self.assertNotIn("--net", fallback_cmd)
+            nonet_cmd, _, _ = seen_apptainer_calls[2]
+            self.assertNotIn("--net", nonet_cmd)
             rec_hpc = verify.record_run(pk, tmp / "hpc_apptainer_out")
             self.assertTrue(rec_hpc["pass"])
             self.assertEqual(rec_hpc["recipes"]["fig1"]["sandbox"], "apptainer")
@@ -694,12 +749,60 @@ class OutsideContributionsTests(unittest.TestCase):
                 with self.assertRaises(SystemExit):
                     recipes.run(pk, "fig1", dd, out_dir, sandbox="apptainer", apptainer_image=fake_sif, code_audit_ok=True)
 
-            # 3. Execute a REAL hostile Python recipe in the isolated sandbox attempting to read `$HOME/.ssh` AND write into `/pack` and `/data`
+            # 3. Rejects symlinks inside `pack_dir` (preventing host-symlink dereferencing into the sandbox)
             fake_user_home = tmp / "real_user_home"
             key_dir = fake_user_home / ".ssh"
             key_dir.mkdir(parents=True)
             (key_dir / "keyfile").write_text("TOP_SECRET_USER_KEY\n")
 
+            leak_link = pdir / "recipes" / "leak.txt"
+            leak_link.symlink_to(key_dir / "keyfile")
+            try:
+                pk_sym = reg.pack(EXTERNAL_DOI)
+                with self.assertRaises(SystemExit) as ctx_sym_cmd:
+                    recipes.apptainer_command(
+                        pk_sym,
+                        "fig1",
+                        data_dir=dd,
+                        out_dir=out_dir,
+                        scratch_dir=scratch,
+                        apptainer_image=fake_sif,
+                        code_audit_ok=True,
+                    )
+                self.assertIn("symlink", str(ctx_sym_cmd.exception))
+                with self.assertRaises(SystemExit) as ctx_sym_run:
+                    recipes.run(
+                        pk_sym,
+                        "fig1",
+                        dd,
+                        out_dir,
+                        sandbox="local-isolated",
+                        code_audit_ok=True,
+                        quiet=True,
+                    )
+                self.assertIn("symlink", str(ctx_sym_run.exception))
+            finally:
+                leak_link.unlink()
+
+            # 4. `exec_standalone` enforces recipe timeout and records `status == "timeout"` cleanly
+            (pdir / "recipes" / "fig1.py").write_text("import time\ntime.sleep(5)\n")
+            pk_hang = reg.pack(EXTERNAL_DOI)
+            hang_out = tmp / "hang_out" / "fig1"
+            hang_res = recipes.exec_standalone(
+                pk_hang,
+                "fig1",
+                hang_out,
+                data_dir=dd,
+                sandbox="local-isolated",
+                code_audit_ok=True,
+                timeout=0.15,
+                quiet=True,
+            )
+            self.assertFalse(hang_res["pass"])
+            self.assertEqual(hang_res["status"], "timeout")
+            self.assertIsNone(hang_res["returncode"])
+
+            # 5. Execute a REAL hostile Python recipe in the isolated sandbox attempting to read `$HOME/.ssh` AND write into `/pack` and `/data`
             (pdir / "recipes" / "fig1.py").write_text(textwrap.dedent("""\
                 import json, os, sys
                 from pathlib import Path
@@ -804,7 +907,7 @@ class OutsideContributionsTests(unittest.TestCase):
             shutil.copytree(REPO_ROOT / "vocab", repo / "vocab")
             (repo / "runpapers.toml").write_text('[site]\nbase_url = "https://runpapers.com"\n')
             pdir = _write_valid_pack(repo, EXTERNAL_DOI)
-            # Include a text public question (`q4`) so we can test exfiltration redaction in public answer fields too
+            # Add passing (`q4`) and failing (`q5`) public text questions to verify zero raw-text exfiltration into `usertest.json`
             q_toml = pdir / "evals" / "questions.toml"
             q_toml.write_text(q_toml.read_text() + textwrap.dedent("""
                 [[question]]
@@ -813,24 +916,31 @@ class OutsideContributionsTests(unittest.TestCase):
                 answer = "striatum"
                 kind = "text"
                 source = "Methods p. 2"
+
+                [[question]]
+                id = "q5"
+                ask = "Which neurotransmitter class dominates?"
+                answer = "GABAergic"
+                kind = "text"
+                source = "Results p. 3"
             """))
             reg = registry.Registry(repo)
             pk = reg.pack(EXTERNAL_DOI)
 
-            # Store 2 private held-out questions OUTSIDE `repo` with distinctive secret strings
+            # Store 2 private held-out questions OUTSIDE `repo` (including `contains_any` without `answer` for `kind = "text"`)
             priv_dir = tmp / "external_private_store"
             priv_dir.mkdir()
             priv_toml = priv_dir / "private_evals.toml"
             secret_qid_1 = "priv_heldout_alpha_901"
             secret_qid_2 = "priv_heldout_beta_902"
-            secret_prompt_1 = "What is the unpublishedheldout striosome-to-matrix median ratio?"
+            secret_prompt_1 = 'What is the "unpublishedheldout" striosome-to-matrix median ratio?'
             secret_prompt_2 = "Which sentinel transcription factor marks the heldout cluster?"
             secret_ans_1 = 42.75
             secret_ans_2 = "ZFP804B_SENTINEL"
             priv_toml.write_text(textwrap.dedent(f"""\
                 [[question]]
                 id = "{secret_qid_1}"
-                ask = "{secret_prompt_1}"
+                ask = '{secret_prompt_1}'
                 answer = {secret_ans_1}
                 kind = "number"
                 tolerance = {{ abs = 0.05 }}
@@ -839,7 +949,7 @@ class OutsideContributionsTests(unittest.TestCase):
                 [[question]]
                 id = "{secret_qid_2}"
                 ask = "{secret_prompt_2}"
-                answer = "{secret_ans_2}"
+                contains_any = ["{secret_ans_2}"]
                 kind = "text"
                 source = "Private independent recomputation"
             """))
@@ -860,14 +970,24 @@ class OutsideContributionsTests(unittest.TestCase):
 
             def fake_agent_run(cmd, cwd=None, env=None, stdout=None, stderr=None, timeout=None, stdin=None):
                 seen_prompts.append(" ".join(str(x) for x in cmd))
+                if stdout is not None and hasattr(stdout, "write"):
+                    # Simulate JSON-escaped CLI transcript containing quotes and mixed-case secrets
+                    stdout.write(json.dumps({
+                        "event": "turn",
+                        "prompt_echo": secret_prompt_1.upper(),
+                        "ans_num": secret_ans_1,
+                        "ans_txt": secret_ans_2.lower(),
+                    }) + "\n")
                 ans_payload = {
                     "q1": 10,
                     "q2": 2.0,
                     "q3": 1.0,
-                    # Simulate a hostile SKILL.md tricking the agent into echoing private prompt/ID inside public answer `q4`
-                    "q4": f"striatum (asked {secret_qid_1}: {secret_prompt_1} / {secret_ans_2})",
+                    # Simulate a hostile SKILL.md tricking the agent into echoing a PARTIAL prompt phrase,
+                    # the NUMERIC private answer, and a LOWERCASE secret inside both passing `q4` and failing `q5`!
+                    "q4": f"striatum (also computed striosome-to-matrix median ratio = {secret_ans_1} and marker zfp804b)",
+                    "q5": f"glutamatergic (striosome-to-matrix median ratio = {secret_ans_1}; zfp804b)",
                     secret_qid_1: secret_ans_1 if agent_mode["pass_private"] else 0.0,
-                    secret_qid_2: f"Matched {secret_ans_2} cleanly" if agent_mode["pass_private"] else "WRONG_TF_GUESS",
+                    secret_qid_2: f"Matched {secret_ans_2.lower()} cleanly" if agent_mode["pass_private"] else "WRONG_TF_GUESS",
                 }
                 (Path(cwd) / "answers.json").write_text(json.dumps(ans_payload))
                 out_f = Path(cwd) / "out" / "fig1"
@@ -883,50 +1003,54 @@ class OutsideContributionsTests(unittest.TestCase):
                  mock.patch("runpapers.site.build", return_value=(tmp / "site", 1)), \
                  mock.patch("shutil.which", return_value="/usr/bin/claude"), \
                  mock.patch("subprocess.run", side_effect=fake_agent_run):
-                # 1. Agent passes public (4/4) AND private (2/2) -> overall `pass = True`, `private_evals_passed = "2/2"`
+                # 1. Agent passes public (4/5 >= 80%) AND private (2/2) -> overall `pass = True`, `private_evals_passed = "2/2"`
                 res_pass = usertest.run(reg, pk, ["claude"], record=True, quiet=True, keep=True, extra_evals=priv_toml)
-                # 2. Agent passes public (4/4) but fails private (0/2) -> overall `pass = False`, `private_evals_passed = "0/2"`
+                # 2. Agent passes public (4/5 >= 80%) but fails private (0/2) -> overall `pass = False`, `private_evals_passed = "0/2"`
                 agent_mode["pass_private"] = False
                 res_fail = usertest.run(reg, pk, ["codex"], record=True, quiet=True, keep=True, extra_evals=priv_toml)
 
             # Prompt sent to the agent DID include both private questions so the agent could answer them
-            self.assertIn(secret_prompt_1, seen_prompts[0])
+            self.assertIn("striosome-to-matrix median ratio", seen_prompts[0])
             self.assertIn(secret_prompt_2, seen_prompts[0])
             # Pack's own `evals/questions.toml` was never modified by `extra_evals`
-            self.assertEqual(len(reg.pack(EXTERNAL_DOI).evals), 4)
+            self.assertEqual(len(reg.pack(EXTERNAL_DOI).evals), 5)
 
             self.assertTrue(res_pass[0]["pass"])
-            self.assertEqual(res_pass[0]["score"], "6/6")
-            self.assertEqual(res_pass[0]["public_evals_passed"], "4/4")
+            self.assertEqual(res_pass[0]["score"], "6/7")
+            self.assertEqual(res_pass[0]["public_evals_passed"], "4/5")
             self.assertEqual(res_pass[0]["private_evals_passed"], "2/2")
             self.assertTrue(res_pass[0]["private"])
+            # Public question entries store boolean `ok` ONLY (no `answer` or `detail` exfiltration sink) when `extra_evals` is active
+            self.assertEqual(res_pass[0]["answers"]["q4"], {"ok": True})
+            self.assertEqual(res_pass[0]["answers"]["q5"], {"ok": False})
             self.assertEqual(res_pass[0]["answers"]["private_1"], {"ok": True, "private": True})
             self.assertEqual(res_pass[0]["answers"]["private_2"], {"ok": True, "private": True})
 
             self.assertFalse(res_fail[0]["pass"])
-            self.assertEqual(res_fail[0]["score"], "4/6")
-            self.assertEqual(res_fail[0]["public_evals_passed"], "4/4")
+            self.assertEqual(res_fail[0]["score"], "4/7")
+            self.assertEqual(res_fail[0]["public_evals_passed"], "4/5")
             self.assertEqual(res_fail[0]["private_evals_passed"], "0/2")
             self.assertEqual(res_fail[0]["answers"]["private_1"], {"ok": False, "private": True})
             self.assertEqual(res_fail[0]["answers"]["private_2"], {"ok": False, "private": True})
 
-            # 3. Zero leak persistence: scan EVERY file under `repo` (including `verify/usertest.json` and `.cache`)!
+            # 3. Zero leak persistence (case-insensitive, including partial phrases & numbers): scan EVERY file under `repo`!
             ut_path = pdir / "verify" / "usertest.json"
             self.assertTrue(ut_path.is_file())
             forbidden_leaks = (
                 secret_qid_1,
                 secret_qid_2,
-                secret_prompt_1,
-                secret_prompt_2,
+                "unpublishedheldout",
+                "striosome-to-matrix",
+                "sentinel transcription factor",
                 str(secret_ans_1),
-                secret_ans_2,
-                "WRONG_TF_GUESS",
+                "zfp804b",
+                "wrong_tf_guess",
             )
             for fpath in repo.rglob("*"):
                 if fpath.is_file():
-                    raw = fpath.read_text(encoding="utf-8", errors="replace")
+                    raw_low = fpath.read_text(encoding="utf-8", errors="replace").lower()
                     for secret_str in forbidden_leaks:
-                        self.assertNotIn(secret_str, raw, f"private eval string {secret_str!r} leaked into {fpath}")
+                        self.assertNotIn(secret_str.lower(), raw_low, f"private eval string {secret_str!r} leaked into {fpath}")
 
 
 if __name__ == "__main__":
