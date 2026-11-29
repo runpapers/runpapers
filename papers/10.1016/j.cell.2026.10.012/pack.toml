@@ -402,6 +402,17 @@ license = "Allen Institute Terms of Use: noncommercial research use, cite per th
 access = "open"
 
 [[data]]
+id = "marmoset-xenium-rotated-coords"
+title = "Marmoset basal ganglia Xenium midline-aligned rotated spatial coordinates"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-BG-Xenium-Marmoset/20261101/rotated_coordinates.csv"
+filename = "marmoset_xenium_rotated_coordinates.csv"
+size = 94588351
+md5 = "1523b4add5a07fa1203ae82f871f8718"
+source = "Allen Brain Cell (ABC) Atlas, HMBA-BG-Xenium-Marmoset, release 20261101"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
 id = "marmoset-xenium-anatomy"
 title = "Marmoset basal ganglia Xenium anatomical region annotations"
 url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-BG-Xenium-Marmoset/20261101/cell_anatomical_annotations.csv"
@@ -709,6 +720,1898 @@ source = "Allen Brain Cell (ABC) Atlas, public AWS bucket, release 20261130 (HMB
 license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
 access = "open"
 
+[[data]]
+id = "ucsc-cactus447way-summary"
+title = "UCSC hg38 447-mammal Zoonomia Cactus MAF alignment summary (bigBed)"
+url = "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/cactus447way/cactus447waySummary.bb"
+filename = "cactus447waySummary.bb"
+size = 1034472693
+md5 = "95bf697810a6be1fff8f400ca2487f5f"
+source = "UCSC Genome Browser GoldenPath / GenArk (hg38, rheMac10, mCalJa1.2.pat.X)"
+license = "Public domain / freely usable for all purposes (UCSC Genome Browser)"
+access = "open"
+
+[[data]]
+id = "ucsc-cactus447way-tree"
+title = "UCSC hg38 447-mammal Cactus phylogenetic tree with branch lengths (Newick)"
+url = "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/cactus447way/hg38.447way.nh.txt"
+filename = "hg38.447way.nh.txt"
+size = 22745
+md5 = "2707005fe4c96a3fefb5cf44b1d3c1b8"
+source = "UCSC Genome Browser GoldenPath / GenArk (hg38, rheMac10, mCalJa1.2.pat.X)"
+license = "Public domain / freely usable for all purposes (UCSC Genome Browser)"
+access = "open"
+
+[[data]]
+id = "lambert-tfs-db"
+title = "Lambert et al. (Cell 2018) Human Transcription Factors database extract v1.01 (HGNC symbols and DBD families)"
+url = "https://humantfs.ccbr.utoronto.ca/download/v_1.01/DatabaseExtract_v_1.01.csv"
+filename = "DatabaseExtract_v_1.01.csv"
+size = 2107299
+md5 = "5fa3ea81fe1cd8fa5deb36b5bb5b43ff"
+source = "The Human Transcription Factors database v1.01 (University of Toronto CCBR; Lambert et al., Cell 2018, DOI: 10.1016/j.cell.2018.01.029)"
+license = "Open academic access with citation (Lambert et al., Cell 2018, PMID: 29425488)"
+access = "open"
+
+[[data]]
+id = "gencode-v46-gtf"
+title = "GENCODE release 46 (GRCh38) comprehensive gene annotation GTF (protein-coding TSSs and promoters)"
+url = "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_46/gencode.v46.annotation.gtf.gz"
+filename = "gencode.v46.annotation.gtf.gz"
+size = 51006804
+md5 = "68070e3c87f6a0e70af6e4ff4d55f61c"
+source = "GENCODE Project / EMBL-EBI (Human Release 46, GRCh38.p14)"
+license = "Open access / freely usable with attribution (GENCODE / EMBL-EBI)"
+access = "open"
+
+[[data]]
+id = "ucsc-rhemac10-to-hg38-chain"
+title = "UCSC liftOver chain from rhesus macaque (rheMac10) to human (hg38)"
+url = "https://hgdownload.soe.ucsc.edu/goldenPath/rheMac10/liftOver/rheMac10ToHg38.over.chain.gz"
+filename = "rheMac10ToHg38.over.chain.gz"
+size = 36912007
+md5 = "2ea2ea67e48a01958ba96e6722334654"
+source = "UCSC Genome Browser GoldenPath / GenArk (hg38, rheMac10, mCalJa1.2.pat.X)"
+license = "Public domain / freely usable for all purposes (UCSC Genome Browser)"
+access = "open"
+
+[[data]]
+id = "ucsc-rhemac10-chrom-alias"
+title = "UCSC rheMac10 chromosome name alias table (UCSC / RefSeq / GenBank)"
+url = "https://hgdownload.soe.ucsc.edu/goldenPath/rheMac10/bigZips/rheMac10.chromAlias.txt"
+filename = "rheMac10.chromAlias.txt"
+size = 151276
+md5 = "d12276163b41b0c08817de4cc00e99e0"
+source = "UCSC Genome Browser GoldenPath / GenArk (hg38, rheMac10, mCalJa1.2.pat.X)"
+license = "Public domain / freely usable for all purposes (UCSC Genome Browser)"
+access = "open"
+
+[[data]]
+id = "ucsc-mcalja12-to-hg38-chain"
+title = "UCSC GenArk liftOver chain from common marmoset (mCalJa1.2.pat.X / GCF_011100555.1) to human (hg38)"
+url = "https://hgdownload.soe.ucsc.edu/hubs/GCF/011/100/555/GCF_011100555.1/liftOver/GCF_011100555.1ToHg38.over.chain.gz"
+filename = "GCF_011100555.1ToHg38.over.chain.gz"
+size = 53304713
+md5 = "fc727dc7b6ef7354d3199644e6fa3a02"
+source = "UCSC Genome Browser GoldenPath / GenArk (hg38, rheMac10, mCalJa1.2.pat.X)"
+license = "Public domain / freely usable for all purposes (UCSC Genome Browser)"
+access = "open"
+
+[[data]]
+id = "ucsc-mcalja12-chrom-alias"
+title = "UCSC GenArk mCalJa1.2.pat.X (GCF_011100555.1) chromosome name alias table"
+url = "https://hgdownload.soe.ucsc.edu/hubs/GCF/011/100/555/GCF_011100555.1/GCF_011100555.1.chromAlias.txt"
+filename = "GCF_011100555.1.chromAlias.txt"
+size = 118063
+md5 = "a1250b28223ae89f97d24584a0d8e3cd"
+source = "UCSC Genome Browser GoldenPath / GenArk (hg38, rheMac10, mCalJa1.2.pat.X)"
+license = "Public domain / freely usable for all purposes (UCSC Genome Browser)"
+access = "open"
+
+[[data]]
+id = "bw-human-amy-slea-bnst-d1-gaba"
+title = "Human ATAC: AMY-SLEA-BNST D1 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/AMY-SLEA-BNST_D1_GABA.bw"
+filename = "atac_human_AMY-SLEA-BNST_D1_GABA.bw"
+size = 152449076
+md5 = "4a66b54223a70e30ee2789fe6a947f5e"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-amy-slea-bnst-gaba"
+title = "Human ATAC: AMY-SLEA-BNST GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/AMY-SLEA-BNST_GABA.bw"
+filename = "atac_human_AMY-SLEA-BNST_GABA.bw"
+size = 666009220
+md5 = "ecc6c7b7b192c75e5c9bd84fb6f290ea"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-astrocyte"
+title = "Human ATAC: Astrocyte"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/Astrocyte.bw"
+filename = "atac_human_Astrocyte.bw"
+size = 1545873795
+md5 = "f3f3fcf7350616c64a723c7a69d2ef5a"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-bam"
+title = "Human ATAC: BAM"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/BAM.bw"
+filename = "atac_human_BAM.bw"
+size = 272669768
+md5 = "39dc7a691ffa972c60b90b1f8a39cf6b"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-bf-skor1-glut"
+title = "Human ATAC: BF SKOR1 Glut"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/BF_SKOR1_Glut.bw"
+filename = "atac_human_BF_SKOR1_Glut.bw"
+size = 595008401
+md5 = "8011305863baecb258f4b08326326568"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-b-cell"
+title = "Human ATAC: B cell"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/B_cell.bw"
+filename = "atac_human_B_cell.bw"
+size = 16305463
+md5 = "8b52daf453de6295e0bb37dc67c3c92a"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-cop"
+title = "Human ATAC: COP"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/COP.bw"
+filename = "atac_human_COP.bw"
+size = 203713661
+md5 = "5a883644c15b661f5b7ba441b7ff4318"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-endo"
+title = "Human ATAC: Endo"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/Endo.bw"
+filename = "atac_human_Endo.bw"
+size = 551122900
+md5 = "a449dfe96a2da3020adeac26802c94c4"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-ependymal"
+title = "Human ATAC: Ependymal"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/Ependymal.bw"
+filename = "atac_human_Ependymal.bw"
+size = 784979281
+md5 = "a6470e65fb88c601493cba8e84b27ed5"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-gpe-ndb-si-lhx6-lhx8-gbx1-gaba"
+title = "Human ATAC: GPe-NDB-SI LHX6-LHX8-GBX1 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/GPe-NDB-SI_LHX6-LHX8-GBX1_GABA.bw"
+filename = "atac_human_GPe-NDB-SI_LHX6-LHX8-GBX1_GABA.bw"
+size = 705568548
+md5 = "bd7b9d3b95770d2d49b9120fb81b3c11"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-gpe-sox6-ctxnd1-gaba"
+title = "Human ATAC: GPe SOX6-CTXND1 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/GPe_SOX6-CTXND1_GABA.bw"
+filename = "atac_human_GPe_SOX6-CTXND1_GABA.bw"
+size = 774412829
+md5 = "954adab3160249d62477d0caeda33c26"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-gpi-core-gaba"
+title = "Human ATAC: GPi Core GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/GPi_Core_GABA.bw"
+filename = "atac_human_GPi_Core_GABA.bw"
+size = 365715467
+md5 = "f8b8d8212362c11105f33f64ff5294ad"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-gpi-shell-gaba-glut"
+title = "Human ATAC: GPi Shell GABA-Glut"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/GPi_Shell_GABA-Glut.bw"
+filename = "atac_human_GPi_Shell_GABA-Glut.bw"
+size = 161714595
+md5 = "55e576daa3f59b4f0a618fec311a0f53"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-gpin-bf-cholinergic-gaba"
+title = "Human ATAC: GPin-BF Cholinergic GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/GPin-BF_Cholinergic_GABA.bw"
+filename = "atac_human_GPin-BF_Cholinergic_GABA.bw"
+size = 203880755
+md5 = "fc8c97c3b2958be1d64a3c6ea4f4e7b2"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-ip-ebf2-gaba"
+title = "Human ATAC: IP EBF2 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/IP_EBF2_GABA.bw"
+filename = "atac_human_IP_EBF2_GABA.bw"
+size = 184654347
+md5 = "08a93a3ee3269039b4d7e58c500dccf1"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-ip-sema5a-gaba"
+title = "Human ATAC: IP SEMA5A GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/IP_SEMA5A_GABA.bw"
+filename = "atac_human_IP_SEMA5A_GABA.bw"
+size = 151181985
+md5 = "1f401095204c1d2720199c145df00a2b"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-imastro"
+title = "Human ATAC: ImAstro"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/ImAstro.bw"
+filename = "atac_human_ImAstro.bw"
+size = 858438181
+md5 = "ef79308d958c674702c2ea9993b7bfce"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-imoligo"
+title = "Human ATAC: ImOligo"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/ImOligo.bw"
+filename = "atac_human_ImOligo.bw"
+size = 737002830
+md5 = "5f6059cd80658a8c644f2777fbd468b6"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-lamp5-cxcl14-gaba"
+title = "Human ATAC: LAMP5-CXCL14 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/LAMP5-CXCL14_GABA.bw"
+filename = "atac_human_LAMP5-CXCL14_GABA.bw"
+size = 688875765
+md5 = "e675f6ab34c30e0450dd764084ff4453"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-lamp5-lhx6-gaba"
+title = "Human ATAC: LAMP5-LHX6 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/LAMP5-LHX6_GABA.bw"
+filename = "atac_human_LAMP5-LHX6_GABA.bw"
+size = 324749806
+md5 = "f6555ee07bce5c5783b6f01a7affbd77"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-microglia"
+title = "Human ATAC: Microglia"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/Microglia.bw"
+filename = "atac_human_Microglia.bw"
+size = 1284392139
+md5 = "ce11c13186b7913298c403ae76c6ae84"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-monocyte"
+title = "Human ATAC: Monocyte"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/Monocyte.bw"
+filename = "atac_human_Monocyte.bw"
+size = 44285897
+md5 = "8214144d8221cff2d9f74774e4169ab7"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-ob-dopa-gaba"
+title = "Human ATAC: OB Dopa-GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/OB_Dopa-GABA.bw"
+filename = "atac_human_OB_Dopa-GABA.bw"
+size = 26599638
+md5 = "3bcf11631ce969dff349b9d4b238ae79"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-ob-frmd7-gaba"
+title = "Human ATAC: OB FRMD7 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/OB_FRMD7_GABA.bw"
+filename = "atac_human_OB_FRMD7_GABA.bw"
+size = 208956666
+md5 = "9c5344cf19c8089fead834218acc9df2"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-opc"
+title = "Human ATAC: OPC"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/OPC.bw"
+filename = "atac_human_OPC.bw"
+size = 1048843817
+md5 = "f1913195058ef89a911f23f5b1dab698"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-ot-icj-granule"
+title = "Human ATAC: OT ICj Granule"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/OT_ICj_Granule.bw"
+filename = "atac_human_OT_ICj_Granule.bw"
+size = 597133416
+md5 = "4b7fa50345754abf35c6c1fa8e97dc70"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-oligo-opalin"
+title = "Human ATAC: Oligo OPALIN"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/Oligo_OPALIN.bw"
+filename = "atac_human_Oligo_OPALIN.bw"
+size = 1432959262
+md5 = "76942b2e3ecab9cff4fcce412299f101"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-oligo-plekhg1"
+title = "Human ATAC: Oligo PLEKHG1"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/Oligo_PLEKHG1.bw"
+filename = "atac_human_Oligo_PLEKHG1.bw"
+size = 1264749732
+md5 = "e66215d469ee1b2f577ba68e0186c82e"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-pericyte"
+title = "Human ATAC: Pericyte"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/Pericyte.bw"
+filename = "atac_human_Pericyte.bw"
+size = 284861441
+md5 = "1286924a92d69e0c1fc6d9193f82c49f"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-smc"
+title = "Human ATAC: SMC"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/SMC.bw"
+filename = "atac_human_SMC.bw"
+size = 146573648
+md5 = "074a0ca416ee26113e2123d17bd71c63"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-sn-vtr-hth-gata3-tcf7l2-gaba"
+title = "Human ATAC: SN-VTR-HTH GATA3-TCF7L2 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/SN-VTR-HTH_GATA3-TCF7L2_GABA.bw"
+filename = "atac_human_SN-VTR-HTH_GATA3-TCF7L2_GABA.bw"
+size = 327771281
+md5 = "3ca5bac7460f1094f8b5971edf09149c"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-sn-vtr-calb1-dopa"
+title = "Human ATAC: SN-VTR CALB1 Dopa"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/SN-VTR_CALB1_Dopa.bw"
+filename = "atac_human_SN-VTR_CALB1_Dopa.bw"
+size = 15483702
+md5 = "9cabb1d39bce9fa7b7b6486b68b84fd7"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-sn-vtr-gad2-dopa"
+title = "Human ATAC: SN-VTR GAD2 Dopa"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/SN-VTR_GAD2_Dopa.bw"
+filename = "atac_human_SN-VTR_GAD2_Dopa.bw"
+size = 22112666
+md5 = "260afe6d5e69f01b6143511d2912a034"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-sn-gata3-pvalb-gaba"
+title = "Human ATAC: SN GATA3-PVALB GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/SN_GATA3-PVALB_GABA.bw"
+filename = "atac_human_SN_GATA3-PVALB_GABA.bw"
+size = 476681
+md5 = "35df4ff6987228c47de435884648c625"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-sn-sox6-dopa"
+title = "Human ATAC: SN SOX6 Dopa"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/SN_SOX6_Dopa.bw"
+filename = "atac_human_SN_SOX6_Dopa.bw"
+size = 164342263
+md5 = "a9a30af63de1dfde79ea672c38106e36"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-sth-pvalb-pitx2-glut"
+title = "Human ATAC: STH PVALB-PITX2 Glut"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/STH_PVALB-PITX2_Glut.bw"
+filename = "atac_human_STH_PVALB-PITX2_Glut.bw"
+size = 215678421
+md5 = "0a228a84a8c4b4474f43f33fad030b6e"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-str-bf-tac3-plpp4-lhx8-gaba"
+title = "Human ATAC: STR-BF TAC3-PLPP4-LHX8 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/STR-BF_TAC3-PLPP4-LHX8_GABA.bw"
+filename = "atac_human_STR-BF_TAC3-PLPP4-LHX8_GABA.bw"
+size = 677793559
+md5 = "5a5ef48886dffde659b0f2fc8f8ab800"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-str-cholinergic-gaba"
+title = "Human ATAC: STR Cholinergic GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/STR_Cholinergic_GABA.bw"
+filename = "atac_human_STR_Cholinergic_GABA.bw"
+size = 138788197
+md5 = "d2d9ee9c2b4f106f1f7c24d4dd55cfe8"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-str-fs-pthlh-pvalb-gaba"
+title = "Human ATAC: STR FS PTHLH-PVALB GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/STR_FS_PTHLH-PVALB_GABA.bw"
+filename = "atac_human_STR_FS_PTHLH-PVALB_GABA.bw"
+size = 1192616813
+md5 = "8c765e9c7ec2e8e1e544048e5c20ff91"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-str-lypd6-rspo2-gaba"
+title = "Human ATAC: STR LYPD6-RSPO2 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/STR_LYPD6-RSPO2_GABA.bw"
+filename = "atac_human_STR_LYPD6-RSPO2_GABA.bw"
+size = 587913166
+md5 = "891c7e106531a0c72ecc28d4c4bd57d3"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-str-sst-adarb2-gaba"
+title = "Human ATAC: STR SST-ADARB2 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/STR_SST-ADARB2_GABA.bw"
+filename = "atac_human_STR_SST-ADARB2_GABA.bw"
+size = 176004487
+md5 = "ac400279085f18ad46f9af6800940c1b"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-str-sst-chodl-gaba"
+title = "Human ATAC: STR SST-CHODL GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/STR_SST-CHODL_GABA.bw"
+filename = "atac_human_STR_SST-CHODL_GABA.bw"
+size = 874465113
+md5 = "be0ba72475d10da3c213b34fc3163b49"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-str-sst-rspo2-gaba"
+title = "Human ATAC: STR SST-RSPO2 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/STR_SST-RSPO2_GABA.bw"
+filename = "atac_human_STR_SST-RSPO2_GABA.bw"
+size = 595849681
+md5 = "80960c10e31aac3a2f90e31bf36ccce7"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-str-tac3-plpp4-gaba"
+title = "Human ATAC: STR TAC3-PLPP4 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/STR_TAC3-PLPP4_GABA.bw"
+filename = "atac_human_STR_TAC3-PLPP4_GABA.bw"
+size = 1102291958
+md5 = "9f1fa4a0d5f8f310b456fb1c402fc899"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-strd-cholinergic-gaba"
+title = "Human ATAC: STRd Cholinergic GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/STRd_Cholinergic_GABA.bw"
+filename = "atac_human_STRd_Cholinergic_GABA.bw"
+size = 139619476
+md5 = "5e90d2b3fae49834124bba578854021a"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-strd-d1-matrix-spn"
+title = "Human ATAC: STRd D1 Matrix SPN"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/STRd_D1_Matrix_SPN.bw"
+filename = "atac_human_STRd_D1_Matrix_SPN.bw"
+size = 1662708537
+md5 = "c63d248d3061fb4581797c16fec2e174"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-strd-d1-striosome-spn"
+title = "Human ATAC: STRd D1 Striosome SPN"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/STRd_D1_Striosome_SPN.bw"
+filename = "atac_human_STRd_D1_Striosome_SPN.bw"
+size = 1391530191
+md5 = "8351ba91ba2e19571b9192542bab6b10"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-strv-d1-nudap-espn"
+title = "Human ATAC: STRv D1 NUDAP eSPN"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/STRv_D1_NUDAP_eSPN.bw"
+filename = "atac_human_STRv_D1_NUDAP_eSPN.bw"
+size = 1131247962
+md5 = "ae55764df5e2a0aab76b7183e22c7271"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-strv-d1-spn"
+title = "Human ATAC: STRv D1 SPN"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/STRv_D1_SPN.bw"
+filename = "atac_human_STRv_D1_SPN.bw"
+size = 1399559128
+md5 = "5b41ae530348f68163301facf57537f6"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-strv-d2-spn"
+title = "Human ATAC: STRv D2 SPN"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/STRv_D2_SPN.bw"
+filename = "atac_human_STRv_D2_SPN.bw"
+size = 1400819431
+md5 = "f5a1820e82c126a0f299de4162c821c9"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-t-cell"
+title = "Human ATAC: T cell"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/T_cell.bw"
+filename = "atac_human_T_cell.bw"
+size = 198671856
+md5 = "222338c465333885262ae85c8e4b5e33"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-vip-gaba"
+title = "Human ATAC: VIP GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/VIP_GABA.bw"
+filename = "atac_human_VIP_GABA.bw"
+size = 842757583
+md5 = "3b92eef8a6b3446be18dfdac5258eb83"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-vlmc"
+title = "Human ATAC: VLMC"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/VLMC.bw"
+filename = "atac_human_VLMC.bw"
+size = 545278237
+md5 = "2266b7f8def059b36f832d3f9878a5c7"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-vtr-hth-glut"
+title = "Human ATAC: VTR-HTH Glut"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/VTR-HTH_Glut.bw"
+filename = "atac_human_VTR-HTH_Glut.bw"
+size = 306698518
+md5 = "c0b8c29a8dadc2dd26e5deef1c2e737f"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-human-zi-hth-gaba"
+title = "Human ATAC: ZI-HTH GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/human/bigwigs/ZI-HTH_GABA.bw"
+filename = "atac_human_ZI-HTH_GABA.bw"
+size = 335485004
+md5 = "b92e5d97a6aa35cadfa993fdc40ed262"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-amy-slea-bnst-d1-gaba"
+title = "Macaque ATAC: AMY-SLEA-BNST D1 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/AMY-SLEA-BNST_D1_GABA.bw"
+filename = "atac_macaque_AMY-SLEA-BNST_D1_GABA.bw"
+size = 193434782
+md5 = "e4a94ab4873acf0c669ef77418901dd8"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-amy-slea-bnst-gaba"
+title = "Macaque ATAC: AMY-SLEA-BNST GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/AMY-SLEA-BNST_GABA.bw"
+filename = "atac_macaque_AMY-SLEA-BNST_GABA.bw"
+size = 714655657
+md5 = "9d4ca9375ed536db3988cd0b8a135982"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-astrocyte"
+title = "Macaque ATAC: Astrocyte"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/Astrocyte.bw"
+filename = "atac_macaque_Astrocyte.bw"
+size = 1128674775
+md5 = "e8e9d8c3fd7b87f44537756e78d8a827"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-bam"
+title = "Macaque ATAC: BAM"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/BAM.bw"
+filename = "atac_macaque_BAM.bw"
+size = 72922566
+md5 = "88c6dc2918b4c1d3e8b7f142e14d934b"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-bf-skor1-glut"
+title = "Macaque ATAC: BF SKOR1 Glut"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/BF_SKOR1_Glut.bw"
+filename = "atac_macaque_BF_SKOR1_Glut.bw"
+size = 682962199
+md5 = "c97897abad8e0ba437c9cb72dd21db71"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-cop"
+title = "Macaque ATAC: COP"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/COP.bw"
+filename = "atac_macaque_COP.bw"
+size = 66916225
+md5 = "1dd732e2510b26ea85c2491351fa5059"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-endo"
+title = "Macaque ATAC: Endo"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/Endo.bw"
+filename = "atac_macaque_Endo.bw"
+size = 255934439
+md5 = "2c8a040f0e9cc0cb0b2961bb2ae7e0c4"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-ependymal"
+title = "Macaque ATAC: Ependymal"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/Ependymal.bw"
+filename = "atac_macaque_Ependymal.bw"
+size = 242438954
+md5 = "5b621b7cdedab55a3f56763657a46c1a"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-gpe-ndb-si-lhx6-lhx8-gbx1-gaba"
+title = "Macaque ATAC: GPe-NDB-SI LHX6-LHX8-GBX1 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/GPe-NDB-SI_LHX6-LHX8-GBX1_GABA.bw"
+filename = "atac_macaque_GPe-NDB-SI_LHX6-LHX8-GBX1_GABA.bw"
+size = 955617341
+md5 = "c2d290f9be8b87c8087486c05484a50f"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-gpe-meis2-sox6-gaba"
+title = "Macaque ATAC: GPe MEIS2-SOX6 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/GPe_MEIS2-SOX6_GABA.bw"
+filename = "atac_macaque_GPe_MEIS2-SOX6_GABA.bw"
+size = 676842485
+md5 = "00f85c69f550c1f74bcb24005e09cf7d"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-gpe-sox6-ctxnd1-gaba"
+title = "Macaque ATAC: GPe SOX6-CTXND1 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/GPe_SOX6-CTXND1_GABA.bw"
+filename = "atac_macaque_GPe_SOX6-CTXND1_GABA.bw"
+size = 821980133
+md5 = "3a120d5ba6044b6ca06aeb2ace9a77a5"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-gpi-core-gaba"
+title = "Macaque ATAC: GPi Core GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/GPi_Core_GABA.bw"
+filename = "atac_macaque_GPi_Core_GABA.bw"
+size = 808466322
+md5 = "6b0f4cb7682198fd371b539b50a2f1db"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-gpi-shell-gaba-glut"
+title = "Macaque ATAC: GPi Shell GABA-Glut"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/GPi_Shell_GABA-Glut.bw"
+filename = "atac_macaque_GPi_Shell_GABA-Glut.bw"
+size = 317147849
+md5 = "2a01fa5de43d133353ec491e6140e8fb"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-gpin-bf-cholinergic-gaba"
+title = "Macaque ATAC: GPin-BF Cholinergic GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/GPin-BF_Cholinergic_GABA.bw"
+filename = "atac_macaque_GPin-BF_Cholinergic_GABA.bw"
+size = 592451693
+md5 = "b0c782c00d2365ef812474eb29480350"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-imastro"
+title = "Macaque ATAC: ImAstro"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/ImAstro.bw"
+filename = "atac_macaque_ImAstro.bw"
+size = 289291809
+md5 = "cf2263c58bc5d7610c6d5ac445e854fa"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-imoligo"
+title = "Macaque ATAC: ImOligo"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/ImOligo.bw"
+filename = "atac_macaque_ImOligo.bw"
+size = 582001370
+md5 = "31457daf479a8a181b60caa5afe3bf70"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-lamp5-cxcl14-gaba"
+title = "Macaque ATAC: LAMP5-CXCL14 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/LAMP5-CXCL14_GABA.bw"
+filename = "atac_macaque_LAMP5-CXCL14_GABA.bw"
+size = 572559113
+md5 = "4d04e6925b3c80d4d1db4df166db33f7"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-lamp5-lhx6-gaba"
+title = "Macaque ATAC: LAMP5-LHX6 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/LAMP5-LHX6_GABA.bw"
+filename = "atac_macaque_LAMP5-LHX6_GABA.bw"
+size = 512480675
+md5 = "73b95b0b6a3b1e5cd13c895508fa7c67"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-microglia"
+title = "Macaque ATAC: Microglia"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/Microglia.bw"
+filename = "atac_macaque_Microglia.bw"
+size = 952921682
+md5 = "409f587448f636fa767d1dabd1463f21"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-monocyte"
+title = "Macaque ATAC: Monocyte"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/Monocyte.bw"
+filename = "atac_macaque_Monocyte.bw"
+size = 39890373
+md5 = "52261c889cf33f8b55656cd36b1b2fdd"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-ob-dopa-gaba"
+title = "Macaque ATAC: OB Dopa-GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/OB_Dopa-GABA.bw"
+filename = "atac_macaque_OB_Dopa-GABA.bw"
+size = 89356631
+md5 = "2ffec9d0bdb26816e998ca3a4796de3a"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-ob-frmd7-gaba"
+title = "Macaque ATAC: OB FRMD7 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/OB_FRMD7_GABA.bw"
+filename = "atac_macaque_OB_FRMD7_GABA.bw"
+size = 131342804
+md5 = "199a2a8e13f2432a89a065175a94ab11"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-opc"
+title = "Macaque ATAC: OPC"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/OPC.bw"
+filename = "atac_macaque_OPC.bw"
+size = 609489628
+md5 = "eedd29cc46afa7cddd0ca088fb21d4ff"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-ot-icj-granule"
+title = "Macaque ATAC: OT ICj Granule"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/OT_ICj_Granule.bw"
+filename = "atac_macaque_OT_ICj_Granule.bw"
+size = 548471356
+md5 = "6a93699a2d6c4de958b819a43532ed8f"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-oligo-opalin"
+title = "Macaque ATAC: Oligo OPALIN"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/Oligo_OPALIN.bw"
+filename = "atac_macaque_Oligo_OPALIN.bw"
+size = 962668743
+md5 = "8b27e288118f7b0109fe03e353be7cc5"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-oligo-plekhg1"
+title = "Macaque ATAC: Oligo PLEKHG1"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/Oligo_PLEKHG1.bw"
+filename = "atac_macaque_Oligo_PLEKHG1.bw"
+size = 994638508
+md5 = "f787a20ca61c1bbbacc8a4f602a894e4"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-pericyte"
+title = "Macaque ATAC: Pericyte"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/Pericyte.bw"
+filename = "atac_macaque_Pericyte.bw"
+size = 91092614
+md5 = "89130775a67f0e8b04acec2f5f9b0de9"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-smc"
+title = "Macaque ATAC: SMC"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/SMC.bw"
+filename = "atac_macaque_SMC.bw"
+size = 41571061
+md5 = "f4d2a844ca000c8480a17ff9749682a2"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-sn-vtr-hth-gata3-tcf7l2-gaba"
+title = "Macaque ATAC: SN-VTR-HTH GATA3-TCF7L2 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/SN-VTR-HTH_GATA3-TCF7L2_GABA.bw"
+filename = "atac_macaque_SN-VTR-HTH_GATA3-TCF7L2_GABA.bw"
+size = 541688075
+md5 = "0a2b78e3fce9fa082ba38c5b89328f50"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-sn-vtr-calb1-dopa"
+title = "Macaque ATAC: SN-VTR CALB1 Dopa"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/SN-VTR_CALB1_Dopa.bw"
+filename = "atac_macaque_SN-VTR_CALB1_Dopa.bw"
+size = 70790116
+md5 = "ce9f6604026411c32231ada07676e9c3"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-sn-vtr-gad2-dopa"
+title = "Macaque ATAC: SN-VTR GAD2 Dopa"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/SN-VTR_GAD2_Dopa.bw"
+filename = "atac_macaque_SN-VTR_GAD2_Dopa.bw"
+size = 81921673
+md5 = "c75b23f28a018527673f10375b04811f"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-sn-gata3-pax8-gaba"
+title = "Macaque ATAC: SN GATA3-PAX8 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/SN_GATA3-PAX8_GABA.bw"
+filename = "atac_macaque_SN_GATA3-PAX8_GABA.bw"
+size = 539908696
+md5 = "391a270c028c98185f1ad4d0a87732f2"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-sn-gata3-pvalb-gaba"
+title = "Macaque ATAC: SN GATA3-PVALB GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/SN_GATA3-PVALB_GABA.bw"
+filename = "atac_macaque_SN_GATA3-PVALB_GABA.bw"
+size = 521287040
+md5 = "228e97cd20f476413a4386a7b95abdee"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-sn-sox6-dopa"
+title = "Macaque ATAC: SN SOX6 Dopa"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/SN_SOX6_Dopa.bw"
+filename = "atac_macaque_SN_SOX6_Dopa.bw"
+size = 826100463
+md5 = "a19891cbb5d9daaf586010a10923037d"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-sth-pvalb-pitx2-glut"
+title = "Macaque ATAC: STH PVALB-PITX2 Glut"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/STH_PVALB-PITX2_Glut.bw"
+filename = "atac_macaque_STH_PVALB-PITX2_Glut.bw"
+size = 932401856
+md5 = "85afcc6efbacb977f9916a7b854a7d65"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-str-bf-tac3-plpp4-lhx8-gaba"
+title = "Macaque ATAC: STR-BF TAC3-PLPP4-LHX8 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/STR-BF_TAC3-PLPP4-LHX8_GABA.bw"
+filename = "atac_macaque_STR-BF_TAC3-PLPP4-LHX8_GABA.bw"
+size = 308061514
+md5 = "56aba1d3469e1923869ddc02d207294d"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-str-cholinergic-gaba"
+title = "Macaque ATAC: STR Cholinergic GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/STR_Cholinergic_GABA.bw"
+filename = "atac_macaque_STR_Cholinergic_GABA.bw"
+size = 221011925
+md5 = "8be71e40513a9a6e4ba2bc651961c675"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-str-d1d2-espn"
+title = "Macaque ATAC: STR D1D2 eSPN"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/STR_D1D2_eSPN.bw"
+filename = "atac_macaque_STR_D1D2_eSPN.bw"
+size = 1102189737
+md5 = "2607ad227ab5dde0615040314fb83a88"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-str-d2-smyd2-htr7-spn"
+title = "Macaque ATAC: STR D2 SMYD2-HTR7 SPN"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/STR_D2_SMYD2-HTR7_SPN.bw"
+filename = "atac_macaque_STR_D2_SMYD2-HTR7_SPN.bw"
+size = 744288854
+md5 = "95955014171b905804dcd327da905052"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-str-fs-pthlh-pvalb-gaba"
+title = "Macaque ATAC: STR FS PTHLH-PVALB GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/STR_FS_PTHLH-PVALB_GABA.bw"
+filename = "atac_macaque_STR_FS_PTHLH-PVALB_GABA.bw"
+size = 1068269686
+md5 = "7b6fcd87dae4e430979df1b984323e74"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-str-lypd6-rspo2-gaba"
+title = "Macaque ATAC: STR LYPD6-RSPO2 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/STR_LYPD6-RSPO2_GABA.bw"
+filename = "atac_macaque_STR_LYPD6-RSPO2_GABA.bw"
+size = 512763366
+md5 = "7d528167090b950817e600c9e55c30be"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-str-sst-adarb2-gaba"
+title = "Macaque ATAC: STR SST-ADARB2 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/STR_SST-ADARB2_GABA.bw"
+filename = "atac_macaque_STR_SST-ADARB2_GABA.bw"
+size = 149349619
+md5 = "8f29004ed3fd0ef5711a90737985d0b4"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-str-sst-chodl-gaba"
+title = "Macaque ATAC: STR SST-CHODL GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/STR_SST-CHODL_GABA.bw"
+filename = "atac_macaque_STR_SST-CHODL_GABA.bw"
+size = 764186050
+md5 = "f4eddff9283371d04dafb4cfb33e5a2e"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-str-sst-rspo2-gaba"
+title = "Macaque ATAC: STR SST-RSPO2 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/STR_SST-RSPO2_GABA.bw"
+filename = "atac_macaque_STR_SST-RSPO2_GABA.bw"
+size = 588477913
+md5 = "3fc78f99f981560f28364471c8d6b57c"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-str-tac3-plpp4-gaba"
+title = "Macaque ATAC: STR TAC3-PLPP4 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/STR_TAC3-PLPP4_GABA.bw"
+filename = "atac_macaque_STR_TAC3-PLPP4_GABA.bw"
+size = 882480080
+md5 = "6a4345339da5b9d2ea929b1deddef8b0"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-strd-cholinergic-gaba"
+title = "Macaque ATAC: STRd Cholinergic GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/STRd_Cholinergic_GABA.bw"
+filename = "atac_macaque_STRd_Cholinergic_GABA.bw"
+size = 508571660
+md5 = "d60d20ef2985ada748165f34dd25f5be"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-strd-d1-matrix-spn"
+title = "Macaque ATAC: STRd D1 Matrix SPN"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/STRd_D1_Matrix_SPN.bw"
+filename = "atac_macaque_STRd_D1_Matrix_SPN.bw"
+size = 1473975733
+md5 = "ff243a0a8697bb8d37b35497eaff6791"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-strd-d1-striosome-spn"
+title = "Macaque ATAC: STRd D1 Striosome SPN"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/STRd_D1_Striosome_SPN.bw"
+filename = "atac_macaque_STRd_D1_Striosome_SPN.bw"
+size = 1163168849
+md5 = "8692a4fc7475d74e46f3306057929026"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-strd-d2-matrix-spn"
+title = "Macaque ATAC: STRd D2 Matrix SPN"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/STRd_D2_Matrix_SPN.bw"
+filename = "atac_macaque_STRd_D2_Matrix_SPN.bw"
+size = 1500925831
+md5 = "f8fc548e6dd0cdf52c925bad35b4daed"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-strd-d2-striosome-spn"
+title = "Macaque ATAC: STRd D2 Striosome SPN"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/STRd_D2_Striosome_SPN.bw"
+filename = "atac_macaque_STRd_D2_Striosome_SPN.bw"
+size = 1146619580
+md5 = "de1f57c1dceb18696e0cd06c1bb62329"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-strv-d1-nudap-espn"
+title = "Macaque ATAC: STRv D1 NUDAP eSPN"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/STRv_D1_NUDAP_eSPN.bw"
+filename = "atac_macaque_STRv_D1_NUDAP_eSPN.bw"
+size = 961393343
+md5 = "ff1c3de7719b1025c2a4eee397c22fea"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-strv-d1-spn"
+title = "Macaque ATAC: STRv D1 SPN"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/STRv_D1_SPN.bw"
+filename = "atac_macaque_STRv_D1_SPN.bw"
+size = 1234791717
+md5 = "bd28bb4740222a3025a8887eff50d33f"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-strv-d2-spn"
+title = "Macaque ATAC: STRv D2 SPN"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/STRv_D2_SPN.bw"
+filename = "atac_macaque_STRv_D2_SPN.bw"
+size = 1136683872
+md5 = "b5884313b4161cda61357d1df0944f3d"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-t-cell"
+title = "Macaque ATAC: T cell"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/T_cell.bw"
+filename = "atac_macaque_T_cell.bw"
+size = 24001227
+md5 = "124d2f5eef519905664c3bf7c3fab7ac"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-vip-gaba"
+title = "Macaque ATAC: VIP GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/VIP_GABA.bw"
+filename = "atac_macaque_VIP_GABA.bw"
+size = 661695491
+md5 = "113e3db8ea0b4aafe72d38bd767798c6"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-vlmc"
+title = "Macaque ATAC: VLMC"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/VLMC.bw"
+filename = "atac_macaque_VLMC.bw"
+size = 189905288
+md5 = "27ff53e5c2142c38073edafcf555f656"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-vtr-hth-glut"
+title = "Macaque ATAC: VTR-HTH Glut"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/VTR-HTH_Glut.bw"
+filename = "atac_macaque_VTR-HTH_Glut.bw"
+size = 803187657
+md5 = "9fc380015d8c084770d6b57665ed8619"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-macaque-zi-hth-gaba"
+title = "Macaque ATAC: ZI-HTH GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/macaque/bigwigs/ZI-HTH_GABA.bw"
+filename = "atac_macaque_ZI-HTH_GABA.bw"
+size = 895733817
+md5 = "26ade5863e1b53d6adbedae0683cc067"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-amy-slea-bnst-gaba"
+title = "Marmoset ATAC: AMY-SLEA-BNST GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/AMY-SLEA-BNST_GABA.bw"
+filename = "atac_marmoset_AMY-SLEA-BNST_GABA.bw"
+size = 528452412
+md5 = "d71dcb06374f4ddf19f7890c82c92111"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-astrocyte"
+title = "Marmoset ATAC: Astrocyte"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/Astrocyte.bw"
+filename = "atac_marmoset_Astrocyte.bw"
+size = 890630176
+md5 = "d9a1b02078e5a2a7d47f38cfa435e524"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-bam"
+title = "Marmoset ATAC: BAM"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/BAM.bw"
+filename = "atac_marmoset_BAM.bw"
+size = 62498109
+md5 = "37d239444beaa898e22ceb551e6faa80"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-bf-skor1-glut"
+title = "Marmoset ATAC: BF SKOR1 Glut"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/BF_SKOR1_Glut.bw"
+filename = "atac_marmoset_BF_SKOR1_Glut.bw"
+size = 218083463
+md5 = "229fe4b776e0c767519d147c2e389189"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-cop"
+title = "Marmoset ATAC: COP"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/COP.bw"
+filename = "atac_marmoset_COP.bw"
+size = 128687239
+md5 = "af38d6b5996f2731ce7a7e5d504e20b9"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-endo"
+title = "Marmoset ATAC: Endo"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/Endo.bw"
+filename = "atac_marmoset_Endo.bw"
+size = 160282968
+md5 = "3ffc90280b15c21ababd122d919b41db"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-ependymal"
+title = "Marmoset ATAC: Ependymal"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/Ependymal.bw"
+filename = "atac_marmoset_Ependymal.bw"
+size = 242421202
+md5 = "9f596327ef83143ed1723408e3ef19f8"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-gpe-ndb-si-lhx6-lhx8-gbx1-gaba"
+title = "Marmoset ATAC: GPe-NDB-SI LHX6-LHX8-GBX1 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/GPe-NDB-SI_LHX6-LHX8-GBX1_GABA.bw"
+filename = "atac_marmoset_GPe-NDB-SI_LHX6-LHX8-GBX1_GABA.bw"
+size = 527771860
+md5 = "4b93663179da2518d47ada45a295fda6"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-gpe-meis2-sox6-gaba"
+title = "Marmoset ATAC: GPe MEIS2-SOX6 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/GPe_MEIS2-SOX6_GABA.bw"
+filename = "atac_marmoset_GPe_MEIS2-SOX6_GABA.bw"
+size = 168280523
+md5 = "f14260932879dec53383a3fbb9b90e5f"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-gpe-sox6-ctxnd1-gaba"
+title = "Marmoset ATAC: GPe SOX6-CTXND1 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/GPe_SOX6-CTXND1_GABA.bw"
+filename = "atac_marmoset_GPe_SOX6-CTXND1_GABA.bw"
+size = 235319221
+md5 = "9a2d1c44de4082cd0a34e6aa4f5caa43"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-gpi-core-gaba"
+title = "Marmoset ATAC: GPi Core GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/GPi_Core_GABA.bw"
+filename = "atac_marmoset_GPi_Core_GABA.bw"
+size = 155475304
+md5 = "0adb6b73a7d53e1d71392197a2be946e"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-gpi-shell-gaba-glut"
+title = "Marmoset ATAC: GPi Shell GABA-Glut"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/GPi_Shell_GABA-Glut.bw"
+filename = "atac_marmoset_GPi_Shell_GABA-Glut.bw"
+size = 70010653
+md5 = "c79f417a30234c9e1b998336c150a29c"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-gpin-bf-cholinergic-gaba"
+title = "Marmoset ATAC: GPin-BF Cholinergic GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/GPin-BF_Cholinergic_GABA.bw"
+filename = "atac_marmoset_GPin-BF_Cholinergic_GABA.bw"
+size = 202716211
+md5 = "bd510461ff9526a698bc3e7e05033bc8"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-ip-ebf2-gaba"
+title = "Marmoset ATAC: IP EBF2 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/IP_EBF2_GABA.bw"
+filename = "atac_marmoset_IP_EBF2_GABA.bw"
+size = 175436400
+md5 = "102f7da3f41043e744ac6f316e9e2f64"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-ip-sema5a-gaba"
+title = "Marmoset ATAC: IP SEMA5A GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/IP_SEMA5A_GABA.bw"
+filename = "atac_marmoset_IP_SEMA5A_GABA.bw"
+size = 83890015
+md5 = "959d24429dea97cb952cb424b91a4750"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-lamp5-cxcl14-gaba"
+title = "Marmoset ATAC: LAMP5-CXCL14 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/LAMP5-CXCL14_GABA.bw"
+filename = "atac_marmoset_LAMP5-CXCL14_GABA.bw"
+size = 631595839
+md5 = "fdefb884219692cecc3b0033425932da"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-lamp5-lhx6-gaba"
+title = "Marmoset ATAC: LAMP5-LHX6 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/LAMP5-LHX6_GABA.bw"
+filename = "atac_marmoset_LAMP5-LHX6_GABA.bw"
+size = 670146183
+md5 = "0b6cfdc962512896372708601c2bcace"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-microglia"
+title = "Marmoset ATAC: Microglia"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/Microglia.bw"
+filename = "atac_marmoset_Microglia.bw"
+size = 692552177
+md5 = "2d99ca70f1a7692df4083029ee9cf721"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-ob-dopa-gaba"
+title = "Marmoset ATAC: OB Dopa-GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/OB_Dopa-GABA.bw"
+filename = "atac_marmoset_OB_Dopa-GABA.bw"
+size = 41811190
+md5 = "adfa0279189a10196d8c60d61cc3a9f1"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-ob-frmd7-gaba"
+title = "Marmoset ATAC: OB FRMD7 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/OB_FRMD7_GABA.bw"
+filename = "atac_marmoset_OB_FRMD7_GABA.bw"
+size = 85000203
+md5 = "4f979b19ca20ebc876a5e0b00306f78f"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-opc"
+title = "Marmoset ATAC: OPC"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/OPC.bw"
+filename = "atac_marmoset_OPC.bw"
+size = 718377337
+md5 = "eca2a863238d3c093c1310e2ac981b15"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-ot-icj-granule"
+title = "Marmoset ATAC: OT ICj Granule"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/OT_ICj_Granule.bw"
+filename = "atac_marmoset_OT_ICj_Granule.bw"
+size = 254760208
+md5 = "13dc3b301d970c9d52e4e4038592ea41"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-oligo-plekhg1"
+title = "Marmoset ATAC: Oligo PLEKHG1"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/Oligo_PLEKHG1.bw"
+filename = "atac_marmoset_Oligo_PLEKHG1.bw"
+size = 629243866
+md5 = "4ce3c7c2d12b041cc8d63fdbdbea885c"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-pericyte"
+title = "Marmoset ATAC: Pericyte"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/Pericyte.bw"
+filename = "atac_marmoset_Pericyte.bw"
+size = 64706333
+md5 = "300d0ae50b8c127d56c5ef8aae344fad"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-smc"
+title = "Marmoset ATAC: SMC"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/SMC.bw"
+filename = "atac_marmoset_SMC.bw"
+size = 22916978
+md5 = "bab6eebd19e7c1c07a847492350b7ae5"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-sn-vtr-hth-gata3-tcf7l2-gaba"
+title = "Marmoset ATAC: SN-VTR-HTH GATA3-TCF7L2 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/SN-VTR-HTH_GATA3-TCF7L2_GABA.bw"
+filename = "atac_marmoset_SN-VTR-HTH_GATA3-TCF7L2_GABA.bw"
+size = 669059184
+md5 = "7e48f2e5fadb56873eb825c3b3a879a3"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-sn-vtr-calb1-dopa"
+title = "Marmoset ATAC: SN-VTR CALB1 Dopa"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/SN-VTR_CALB1_Dopa.bw"
+filename = "atac_marmoset_SN-VTR_CALB1_Dopa.bw"
+size = 285204973
+md5 = "c490846161489e47d80d8ddd59a458f2"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-sn-vtr-gad2-dopa"
+title = "Marmoset ATAC: SN-VTR GAD2 Dopa"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/SN-VTR_GAD2_Dopa.bw"
+filename = "atac_marmoset_SN-VTR_GAD2_Dopa.bw"
+size = 192217618
+md5 = "0f707900e817076789866874e3fd00d9"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-sn-gata3-pax8-gaba"
+title = "Marmoset ATAC: SN GATA3-PAX8 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/SN_GATA3-PAX8_GABA.bw"
+filename = "atac_marmoset_SN_GATA3-PAX8_GABA.bw"
+size = 310131289
+md5 = "f22053f4b658f8f2e9167d014799852b"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-sn-gata3-pvalb-gaba"
+title = "Marmoset ATAC: SN GATA3-PVALB GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/SN_GATA3-PVALB_GABA.bw"
+filename = "atac_marmoset_SN_GATA3-PVALB_GABA.bw"
+size = 153627588
+md5 = "6d893caf25606a53d2a55506bd97d716"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-sn-sox6-dopa"
+title = "Marmoset ATAC: SN SOX6 Dopa"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/SN_SOX6_Dopa.bw"
+filename = "atac_marmoset_SN_SOX6_Dopa.bw"
+size = 286938447
+md5 = "71db4ab45e7045c1246f54733fd3d588"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-sth-pvalb-pitx2-glut"
+title = "Marmoset ATAC: STH PVALB-PITX2 Glut"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/STH_PVALB-PITX2_Glut.bw"
+filename = "atac_marmoset_STH_PVALB-PITX2_Glut.bw"
+size = 339939084
+md5 = "46483ab6c66e177cfe7eca6c864dfa56"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-str-bf-tac3-plpp4-lhx8-gaba"
+title = "Marmoset ATAC: STR-BF TAC3-PLPP4-LHX8 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/STR-BF_TAC3-PLPP4-LHX8_GABA.bw"
+filename = "atac_marmoset_STR-BF_TAC3-PLPP4-LHX8_GABA.bw"
+size = 220349290
+md5 = "26356d3ee01db5c715b7b06a834e2278"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-str-cholinergic-gaba"
+title = "Marmoset ATAC: STR Cholinergic GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/STR_Cholinergic_GABA.bw"
+filename = "atac_marmoset_STR_Cholinergic_GABA.bw"
+size = 151897784
+md5 = "fbaaee63be5e040e8a94ea93d31b0716"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-str-d1d2-espn"
+title = "Marmoset ATAC: STR D1D2 eSPN"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/STR_D1D2_eSPN.bw"
+filename = "atac_marmoset_STR_D1D2_eSPN.bw"
+size = 797644023
+md5 = "cc4aa4e2b59a4ecf96b49c48af40915b"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-str-d2-smyd2-htr7-spn"
+title = "Marmoset ATAC: STR D2 SMYD2-HTR7 SPN"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/STR_D2_SMYD2-HTR7_SPN.bw"
+filename = "atac_marmoset_STR_D2_SMYD2-HTR7_SPN.bw"
+size = 300490021
+md5 = "c94d00022e99fa2e6715d95a6e03dd1a"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-str-lypd6-rspo2-gaba"
+title = "Marmoset ATAC: STR LYPD6-RSPO2 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/STR_LYPD6-RSPO2_GABA.bw"
+filename = "atac_marmoset_STR_LYPD6-RSPO2_GABA.bw"
+size = 723672590
+md5 = "26721a8529b0510cfa18ba6c2167ae7d"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-str-sst-adarb2-gaba"
+title = "Marmoset ATAC: STR SST-ADARB2 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/STR_SST-ADARB2_GABA.bw"
+filename = "atac_marmoset_STR_SST-ADARB2_GABA.bw"
+size = 147975315
+md5 = "2e7b6e6ccc9ce19c199a246f8dbe74ca"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-str-sst-chodl-gaba"
+title = "Marmoset ATAC: STR SST-CHODL GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/STR_SST-CHODL_GABA.bw"
+filename = "atac_marmoset_STR_SST-CHODL_GABA.bw"
+size = 520461043
+md5 = "8365d10b0b5a37fa534061ef359f63c0"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-str-sst-rspo2-gaba"
+title = "Marmoset ATAC: STR SST-RSPO2 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/STR_SST-RSPO2_GABA.bw"
+filename = "atac_marmoset_STR_SST-RSPO2_GABA.bw"
+size = 805933943
+md5 = "0acfc9aee89c3c16b6cd41f91381c866"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-str-tac3-plpp4-gaba"
+title = "Marmoset ATAC: STR TAC3-PLPP4 GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/STR_TAC3-PLPP4_GABA.bw"
+filename = "atac_marmoset_STR_TAC3-PLPP4_GABA.bw"
+size = 558678952
+md5 = "28c1f91f7a955eed552457a4f856f0d2"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-strd-cholinergic-gaba"
+title = "Marmoset ATAC: STRd Cholinergic GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/STRd_Cholinergic_GABA.bw"
+filename = "atac_marmoset_STRd_Cholinergic_GABA.bw"
+size = 246500191
+md5 = "ac485284fd3f9e06c98d71e1397e2a0f"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-strd-d1-striosome-spn"
+title = "Marmoset ATAC: STRd D1 Striosome SPN"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/STRd_D1_Striosome_SPN.bw"
+filename = "atac_marmoset_STRd_D1_Striosome_SPN.bw"
+size = 803827272
+md5 = "8549c542fd8ef9415448b078e10135f4"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-strd-d2-matrix-spn"
+title = "Marmoset ATAC: STRd D2 Matrix SPN"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/STRd_D2_Matrix_SPN.bw"
+filename = "atac_marmoset_STRd_D2_Matrix_SPN.bw"
+size = 1249229885
+md5 = "9907f4408b29d3e00ff9ba3ea1eebdde"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-strv-d1-nudap-espn"
+title = "Marmoset ATAC: STRv D1 NUDAP eSPN"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/STRv_D1_NUDAP_eSPN.bw"
+filename = "atac_marmoset_STRv_D1_NUDAP_eSPN.bw"
+size = 816378332
+md5 = "d0675fd1409e01407979bbf59ae54a56"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-strv-d1-spn"
+title = "Marmoset ATAC: STRv D1 SPN"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/STRv_D1_SPN.bw"
+filename = "atac_marmoset_STRv_D1_SPN.bw"
+size = 993687009
+md5 = "e4146606f3ebdb8621afa76dbcd2c592"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-strv-d2-spn"
+title = "Marmoset ATAC: STRv D2 SPN"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/STRv_D2_SPN.bw"
+filename = "atac_marmoset_STRv_D2_SPN.bw"
+size = 967016968
+md5 = "6eb7139346a23015fbcf7fad600165bf"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-vip-gaba"
+title = "Marmoset ATAC: VIP GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/VIP_GABA.bw"
+filename = "atac_marmoset_VIP_GABA.bw"
+size = 863810860
+md5 = "f8116ec6b1d3f66c75d62aeaaf77c6a7"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-vlmc"
+title = "Marmoset ATAC: VLMC"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/VLMC.bw"
+filename = "atac_marmoset_VLMC.bw"
+size = 278692006
+md5 = "989bdfc18d7362b253edee4c75542536"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-vtr-hth-glut"
+title = "Marmoset ATAC: VTR-HTH Glut"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/VTR-HTH_Glut.bw"
+filename = "atac_marmoset_VTR-HTH_Glut.bw"
+size = 796412553
+md5 = "78c8f25269fcfa8a6a33ba887d64936d"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
+[[data]]
+id = "bw-marmoset-zi-hth-gaba"
+title = "Marmoset ATAC: ZI-HTH GABA"
+url = "https://released-taxonomies-802451596237-us-west-2.s3.us-west-2.amazonaws.com/HMBA/BasalGanglia/final-release/ATAC/marmoset/bigwigs/ZI-HTH_GABA.bw"
+filename = "atac_marmoset_ZI-HTH_GABA.bw"
+size = 913664019
+md5 = "247bd01a6f62899719b31abac36c1555"
+source = "Allen Institute HMBA Basal Ganglia final-release public AWS S3 bucket (released-taxonomies)"
+license = "Allen Institute Terms of Use: noncommercial research use, cite per the Allen Citation Policy (https://alleninstitute.org/terms-of-use/)"
+access = "open"
+
 [[recipes]]
 id = "fig1a"
 title = "Dissection coverage dot plot across anatomical regions and three primates (anterior-to-posterior order; 3D/FACS schematic omitted)"
@@ -759,19 +2662,19 @@ needs = { memory_gb = 24, gpu = false, minutes = 5 }
 
 [[recipes]]
 id = "fig2c"
-title = "Mirrored horizontal SPN dendrogram tanglegram showing Dorsal/Ventral (all orthologs) to D1/D2 (TFs only) topological switch"
+title = "Mirrored horizontal SPN dendrogram tanglegram showing Dorsal/Ventral (all orthologs) to D1/D2 (all TFs) topological switch"
 panel = "Figure 2C"
 script = "recipes/fig2c.py"
 data = ["cells", "donors", "libraries", "cell-clusters", "clusters", "terms", "cluster-terms", "rna-cross-species-log2", "lambert-tfs"]
-needs = { memory_gb = 24, gpu = false, minutes = 5 }
+needs = { memory_gb = 24, gpu = false, minutes = 10 }
 
 [[recipes]]
 id = "fig2de"
-title = "Cross-species integrated SPN UMAP (9 Groups, 841k nuclei) and 30-gene conserved SPN marker stacked violin plot"
+title = "Cross-species integrated SPN scVI 2D projection (9 Groups, 841k nuclei) and 30-gene conserved SPN marker stacked violin plot"
 panel = "Figure 2D-E"
 script = "recipes/fig2de.py"
-data = ["cells", "donors", "libraries", "cell-clusters", "clusters", "terms", "cluster-terms", "rna-cross-species-log2"]
-needs = { memory_gb = 48, gpu = true, minutes = 10 }
+data = ["cells", "donors", "libraries", "cell-clusters", "clusters", "terms", "cluster-terms", "rna-cross-species-log2", "rna-cross-species-raw"]
+needs = { memory_gb = 32, gpu = true, minutes = 25 }
 
 [[recipes]]
 id = "fig2f"
@@ -826,40 +2729,40 @@ id = "fig3e"
 title = "Four-species (human, macaque, marmoset, mouse + mouse OB inset) peri-striatal spatial localization of OB Dopa-GABA and OB FRMD7 GABA Groups"
 panel = "Figure 3E"
 script = "recipes/fig3e.py"
-data = ["human-merscope-cells", "human-merscope-mmc", "human-merscope-coords", "human-merscope-anatomy", "macaque-merscope-cells", "macaque-merscope-mmc", "macaque-merscope-coords", "macaque-merscope-anatomy", "marmoset-xenium-cells", "marmoset-xenium-mmc", "marmoset-xenium-coords", "marmoset-xenium-anatomy", "mouse-merfish-cells"]
-needs = { memory_gb = 24, gpu = false, minutes = 5 }
+data = ["terms", "human-merscope-cells", "human-merscope-mmc", "human-merscope-coords", "human-merscope-anatomy", "macaque-merscope-cells", "macaque-merscope-mmc", "macaque-merscope-coords", "macaque-merscope-anatomy", "marmoset-xenium-cells", "marmoset-xenium-mmc", "marmoset-xenium-coords", "marmoset-xenium-rotated-coords", "marmoset-xenium-anatomy", "mouse-merfish-cells"]
+needs = { memory_gb = 16, gpu = false, minutes = 5 }
 
 [[recipes]]
 id = "fig4d"
-title = "Figure 4D (partial: TF-motif cell-type specificity axis only; 447-mammal Cactus conservation axis unbundled) \u2014 continuous DeepHumanBG Gini and RefSeq promoter count across JASPAR2024 motifs"
+title = "TF-motif 447-mammal Cactus conservation vs human bigWig Gini specificity"
 panel = "Figure 4D"
 script = "recipes/fig4d.py"
-data = ["crested-human-model", "atac-human-group-by-peaks", "jaspar2024-core-meme", "ref-hg38-fa-gz", "ucsc-refseq-hg38"]
-needs = { memory_gb = 16, gpu = true, minutes = 5 }
+data = ["atac-human-consensus-peaks", "ref-hg38-fa-gz", "jaspar2024-core-meme", "lambert-tfs-db", "gencode-v46-gtf", "ucsc-cactus447way-summary", "ucsc-cactus447way-tree", "bw-human-amy-slea-bnst-d1-gaba", "bw-human-amy-slea-bnst-gaba", "bw-human-astrocyte", "bw-human-bam", "bw-human-bf-skor1-glut", "bw-human-b-cell", "bw-human-cop", "bw-human-endo", "bw-human-ependymal", "bw-human-gpe-ndb-si-lhx6-lhx8-gbx1-gaba", "bw-human-gpe-meis2-sox6", "bw-human-gpe-sox6-ctxnd1-gaba", "bw-human-gpi-core-gaba", "bw-human-gpi-shell-gaba-glut", "bw-human-gpin-bf-cholinergic-gaba", "bw-human-ip-ebf2-gaba", "bw-human-ip-sema5a-gaba", "bw-human-imastro", "bw-human-imoligo", "bw-human-lamp5-cxcl14-gaba", "bw-human-lamp5-lhx6-gaba", "bw-human-microglia", "bw-human-monocyte", "bw-human-ob-dopa-gaba", "bw-human-ob-frmd7-gaba", "bw-human-opc", "bw-human-ot-icj-granule", "bw-human-oligo-opalin", "bw-human-oligo-plekhg1", "bw-human-pericyte", "bw-human-smc", "bw-human-sn-vtr-hth-gata3-tcf7l2-gaba", "bw-human-sn-vtr-calb1-dopa", "bw-human-sn-vtr-gad2-dopa", "bw-human-sn-gata3-pvalb-gaba", "bw-human-sn-sox6-dopa", "bw-human-sth-pvalb-pitx2-glut", "bw-human-str-bf-tac3-plpp4-lhx8-gaba", "bw-human-str-cholinergic-gaba", "bw-human-str-d1d2-espn", "bw-human-str-d2-smyd2", "bw-human-str-fs-pthlh-pvalb-gaba", "bw-human-str-lypd6-rspo2-gaba", "bw-human-str-sst-adarb2-gaba", "bw-human-str-sst-chodl-gaba", "bw-human-str-sst-rspo2-gaba", "bw-human-str-tac3-plpp4-gaba", "bw-human-strd-cholinergic-gaba", "bw-human-strd-d1-matrix-spn", "bw-human-strd-d1-striosome-spn", "bw-human-strd-d2-matrix", "bw-human-strd-d2-striosome", "bw-human-strv-d1-nudap-espn", "bw-human-strv-d1-spn", "bw-human-strv-d2-spn", "bw-human-t-cell", "bw-human-vip-gaba", "bw-human-vlmc", "bw-human-vtr-hth-glut", "bw-human-zi-hth-gaba"]
+needs = { memory_gb = 16, gpu = false, minutes = 18 }
 
 [[recipes]]
 id = "fig4e"
-title = "Figure 4E (partial: left 3-species heatmaps show per-species Group-specific cCREs without unbundled Cactus epi-conserved selection; right consensus cCRE counts and human Jaccard heatmaps reproduced)"
+title = "Three-species epi-conserved cCRE Accessolog heatmaps and Human 61-Group / 9-SPN Jaccard"
 panel = "Figure 4E"
 script = "recipes/fig4e.py"
-data = ["terms", "cluster-terms", "atac-human-group-by-peaks", "atac-human-consensus-peaks", "atac-macaque-group-by-peaks", "atac-macaque-consensus-peaks", "atac-marmoset-group-by-peaks", "atac-marmoset-consensus-peaks"]
-needs = { memory_gb = 6, gpu = false, minutes = 5 }
+data = ["terms", "cluster-terms", "atac-human-group-by-peaks", "atac-human-consensus-peaks", "atac-macaque-consensus-peaks", "atac-marmoset-consensus-peaks", "ucsc-rhemac10-to-hg38-chain", "ucsc-rhemac10-chrom-alias", "ucsc-mcalja12-to-hg38-chain", "ucsc-mcalja12-chrom-alias", "bw-human-amy-slea-bnst-d1-gaba", "bw-human-amy-slea-bnst-gaba", "bw-human-astrocyte", "bw-human-bam", "bw-human-bf-skor1-glut", "bw-human-b-cell", "bw-human-cop", "bw-human-endo", "bw-human-ependymal", "bw-human-gpe-ndb-si-lhx6-lhx8-gbx1-gaba", "bw-human-gpe-meis2-sox6", "bw-human-gpe-sox6-ctxnd1-gaba", "bw-human-gpi-core-gaba", "bw-human-gpi-shell-gaba-glut", "bw-human-gpin-bf-cholinergic-gaba", "bw-human-ip-ebf2-gaba", "bw-human-ip-sema5a-gaba", "bw-human-imastro", "bw-human-imoligo", "bw-human-lamp5-cxcl14-gaba", "bw-human-lamp5-lhx6-gaba", "bw-human-microglia", "bw-human-monocyte", "bw-human-ob-dopa-gaba", "bw-human-ob-frmd7-gaba", "bw-human-opc", "bw-human-ot-icj-granule", "bw-human-oligo-opalin", "bw-human-oligo-plekhg1", "bw-human-pericyte", "bw-human-smc", "bw-human-sn-vtr-hth-gata3-tcf7l2-gaba", "bw-human-sn-vtr-calb1-dopa", "bw-human-sn-vtr-gad2-dopa", "bw-human-sn-gata3-pvalb-gaba", "bw-human-sn-sox6-dopa", "bw-human-sth-pvalb-pitx2-glut", "bw-human-str-bf-tac3-plpp4-lhx8-gaba", "bw-human-str-cholinergic-gaba", "bw-human-str-d1d2-espn", "bw-human-str-d2-smyd2", "bw-human-str-fs-pthlh-pvalb-gaba", "bw-human-str-lypd6-rspo2-gaba", "bw-human-str-sst-adarb2-gaba", "bw-human-str-sst-chodl-gaba", "bw-human-str-sst-rspo2-gaba", "bw-human-str-tac3-plpp4-gaba", "bw-human-strd-cholinergic-gaba", "bw-human-strd-d1-matrix-spn", "bw-human-strd-d1-striosome-spn", "bw-human-strd-d2-matrix", "bw-human-strd-d2-striosome", "bw-human-strv-d1-nudap-espn", "bw-human-strv-d1-spn", "bw-human-strv-d2-spn", "bw-human-t-cell", "bw-human-vip-gaba", "bw-human-vlmc", "bw-human-vtr-hth-glut", "bw-human-zi-hth-gaba", "bw-macaque-amy-slea-bnst-d1-gaba", "bw-macaque-amy-slea-bnst-gaba", "bw-macaque-astrocyte", "bw-macaque-bam", "bw-macaque-bf-skor1-glut", "bw-macaque-cop", "bw-macaque-endo", "bw-macaque-ependymal", "bw-macaque-gpe-ndb-si-lhx6-lhx8-gbx1-gaba", "bw-macaque-gpe-meis2-sox6-gaba", "bw-macaque-gpe-sox6-ctxnd1-gaba", "bw-macaque-gpi-core-gaba", "bw-macaque-gpi-shell-gaba-glut", "bw-macaque-gpin-bf-cholinergic-gaba", "bw-macaque-imastro", "bw-macaque-imoligo", "bw-macaque-lamp5-cxcl14-gaba", "bw-macaque-lamp5-lhx6-gaba", "bw-macaque-microglia", "bw-macaque-monocyte", "bw-macaque-ob-dopa-gaba", "bw-macaque-ob-frmd7-gaba", "bw-macaque-opc", "bw-macaque-ot-icj-granule", "bw-macaque-oligo-opalin", "bw-macaque-oligo-plekhg1", "bw-macaque-pericyte", "bw-macaque-smc", "bw-macaque-sn-vtr-hth-gata3-tcf7l2-gaba", "bw-macaque-sn-vtr-calb1-dopa", "bw-macaque-sn-vtr-gad2-dopa", "bw-macaque-sn-gata3-pax8-gaba", "bw-macaque-sn-gata3-pvalb-gaba", "bw-macaque-sn-sox6-dopa", "bw-macaque-sth-pvalb-pitx2-glut", "bw-macaque-str-bf-tac3-plpp4-lhx8-gaba", "bw-macaque-str-cholinergic-gaba", "bw-macaque-str-d1d2-espn", "bw-macaque-str-d2-smyd2-htr7-spn", "bw-macaque-str-fs-pthlh-pvalb-gaba", "bw-macaque-str-lypd6-rspo2-gaba", "bw-macaque-str-sst-adarb2-gaba", "bw-macaque-str-sst-chodl-gaba", "bw-macaque-str-sst-rspo2-gaba", "bw-macaque-str-tac3-plpp4-gaba", "bw-macaque-strd-cholinergic-gaba", "bw-macaque-strd-d1-matrix-spn", "bw-macaque-strd-d1-striosome-spn", "bw-macaque-strd-d2-matrix-spn", "bw-macaque-strd-d2-striosome-spn", "bw-macaque-strv-d1-nudap-espn", "bw-macaque-strv-d1-spn", "bw-macaque-strv-d2-spn", "bw-macaque-t-cell", "bw-macaque-vip-gaba", "bw-macaque-vlmc", "bw-macaque-vtr-hth-glut", "bw-macaque-zi-hth-gaba", "bw-marmoset-amy-slea-bnst-gaba", "bw-marmoset-astrocyte", "bw-marmoset-bam", "bw-marmoset-bf-skor1-glut", "bw-marmoset-cop", "bw-marmoset-endo", "bw-marmoset-ependymal", "bw-marmoset-gpe-ndb-si-lhx6-lhx8-gbx1-gaba", "bw-marmoset-gpe-meis2-sox6-gaba", "bw-marmoset-gpe-sox6-ctxnd1-gaba", "bw-marmoset-gpi-core-gaba", "bw-marmoset-gpi-shell-gaba-glut", "bw-marmoset-gpin-bf-cholinergic-gaba", "bw-marmoset-ip-ebf2-gaba", "bw-marmoset-ip-sema5a-gaba", "bw-marmoset-lamp5-cxcl14-gaba", "bw-marmoset-lamp5-lhx6-gaba", "bw-marmoset-microglia", "bw-marmoset-ob-dopa-gaba", "bw-marmoset-ob-frmd7-gaba", "bw-marmoset-opc", "bw-marmoset-ot-icj-granule", "bw-marmoset-oligo-plekhg1", "bw-marmoset-pericyte", "bw-marmoset-smc", "bw-marmoset-sn-vtr-hth-gata3-tcf7l2-gaba", "bw-marmoset-sn-vtr-calb1-dopa", "bw-marmoset-sn-vtr-gad2-dopa", "bw-marmoset-sn-gata3-pax8-gaba", "bw-marmoset-sn-gata3-pvalb-gaba", "bw-marmoset-sn-sox6-dopa", "bw-marmoset-sth-pvalb-pitx2-glut", "bw-marmoset-str-bf-tac3-plpp4-lhx8-gaba", "bw-marmoset-str-cholinergic-gaba", "bw-marmoset-str-d1d2-espn", "bw-marmoset-str-d2-smyd2-htr7-spn", "bw-marmoset-str-lypd6-rspo2-gaba", "bw-marmoset-str-sst-adarb2-gaba", "bw-marmoset-str-sst-chodl-gaba", "bw-marmoset-str-sst-rspo2-gaba", "bw-marmoset-str-tac3-plpp4-gaba", "bw-marmoset-strd-cholinergic-gaba", "bw-marmoset-strd-d1-striosome-spn", "bw-marmoset-strd-d2-matrix-spn", "bw-marmoset-strv-d1-nudap-espn", "bw-marmoset-strv-d1-spn", "bw-marmoset-strv-d2-spn", "bw-marmoset-vip-gaba", "bw-marmoset-vlmc", "bw-marmoset-vtr-hth-glut", "bw-marmoset-zi-hth-gaba"]
+needs = { memory_gb = 34, gpu = false, minutes = 23 }
 
 [[recipes]]
 id = "fig4f"
-title = "Human snATAC-seq spiny projection neuron Harmony UMAP and cCRE Jaccard dendrogram"
+title = "Human snATAC-seq SPN Harmony UMAP and cCRE Jaccard UPGMA dendrogram"
 panel = "Figure 4F"
 script = "recipes/fig4f.py"
 data = ["terms", "cluster-terms", "atac-human-group-by-peaks", "atac-human-umap-harmony"]
-needs = { memory_gb = 4, gpu = false, minutes = 3 }
+needs = { memory_gb = 4, gpu = false, minutes = 1 }
 
 [[recipes]]
 id = "fig4g"
-title = "Figure 4G (partial: HAQER-cCRE overlap, 60-Group accessibility heatmap, % Coverage and Specificity; Alignment and Near-hDEG sidebars omitted)"
+title = "HAQER-cCRE overlaps (504/1,581), continuous Gini, 447-mammal Alignment, and ABC + PyDESeq2 Near hDEG"
 panel = "Figure 4G"
 script = "recipes/fig4g.py"
-data = ["terms", "cluster-terms", "atac-human-group-by-peaks", "haqer-hg38-bed"]
-needs = { memory_gb = 4, gpu = false, minutes = 3 }
+data = ["cells", "donors", "cell-clusters", "cluster-terms", "rna-cross-species-raw", "atac-human-group-by-peaks", "haqer-hg38-bed", "gencode-v46-gtf", "ucsc-cactus447way-summary", "ucsc-cactus447way-tree", "bw-human-amy-slea-bnst-d1-gaba", "bw-human-amy-slea-bnst-gaba", "bw-human-astrocyte", "bw-human-bam", "bw-human-bf-skor1-glut", "bw-human-b-cell", "bw-human-cop", "bw-human-endo", "bw-human-ependymal", "bw-human-gpe-ndb-si-lhx6-lhx8-gbx1-gaba", "bw-human-gpe-meis2-sox6", "bw-human-gpe-sox6-ctxnd1-gaba", "bw-human-gpi-core-gaba", "bw-human-gpi-shell-gaba-glut", "bw-human-gpin-bf-cholinergic-gaba", "bw-human-ip-ebf2-gaba", "bw-human-ip-sema5a-gaba", "bw-human-imastro", "bw-human-imoligo", "bw-human-lamp5-cxcl14-gaba", "bw-human-lamp5-lhx6-gaba", "bw-human-microglia", "bw-human-monocyte", "bw-human-ob-dopa-gaba", "bw-human-ob-frmd7-gaba", "bw-human-opc", "bw-human-ot-icj-granule", "bw-human-oligo-opalin", "bw-human-oligo-plekhg1", "bw-human-pericyte", "bw-human-smc", "bw-human-sn-vtr-hth-gata3-tcf7l2-gaba", "bw-human-sn-vtr-calb1-dopa", "bw-human-sn-vtr-gad2-dopa", "bw-human-sn-gata3-pvalb-gaba", "bw-human-sn-sox6-dopa", "bw-human-sth-pvalb-pitx2-glut", "bw-human-str-bf-tac3-plpp4-lhx8-gaba", "bw-human-str-cholinergic-gaba", "bw-human-str-d1d2-espn", "bw-human-str-d2-smyd2", "bw-human-str-fs-pthlh-pvalb-gaba", "bw-human-str-lypd6-rspo2-gaba", "bw-human-str-sst-adarb2-gaba", "bw-human-str-sst-chodl-gaba", "bw-human-str-sst-rspo2-gaba", "bw-human-str-tac3-plpp4-gaba", "bw-human-strd-cholinergic-gaba", "bw-human-strd-d1-matrix-spn", "bw-human-strd-d1-striosome-spn", "bw-human-strd-d2-matrix", "bw-human-strd-d2-striosome", "bw-human-strv-d1-nudap-espn", "bw-human-strv-d1-spn", "bw-human-strv-d2-spn", "bw-human-t-cell", "bw-human-vip-gaba", "bw-human-vlmc", "bw-human-vtr-hth-glut", "bw-human-zi-hth-gaba"]
+needs = { memory_gb = 30, gpu = false, minutes = 29 }
 
 [[recipes]]
 id = "fig5b"
