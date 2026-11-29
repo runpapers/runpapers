@@ -7,11 +7,13 @@
 Reproduces the macaque Rheobase (pA) and 3 dB cutoff frequency (Hz) boxplots from published Figure 6F
 using the open Allen Brain Cell Atlas HMBA-Macaque-PatchSeq (20260228) feature tables. Preprint Group
 labels in mmc_results.csv are joined by stable CS20250428_GROUP_* accession IDs to the Cell 2026
-nomenclature in cluster_annotation_term.csv. Mouse Patch-seq recordings shown alongside macaque in
-published Figure 6F are hosted in companion study Budzillo et al. and are not in this release."""
+nomenclature in cluster_annotation_term.csv. Mouse BG Patch-seq recordings shown alongside macaque in
+published Figure 6F (Budzillo et al. 2026, DANDI:001971) currently have 0 publicly released files."""
 import matplotlib
 
 matplotlib.use("Agg")
+from matplotlib.patches import Polygon
+from matplotlib.ticker import LogLocator, NullFormatter
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -42,6 +44,33 @@ CANONICAL = [
     "STRd D1 Matrix SPN",
 ]
 
+# Stylized walking macaque silhouette polygon in normalized [0, 1] x [0, 1] icon coordinates
+MACAQUE_SILHOUETTE = np.array([
+    [0.14, 0.85], [0.18, 0.92], [0.25, 0.93], [0.33, 0.88], [0.43, 0.83],
+    [0.54, 0.78], [0.65, 0.73], [0.76, 0.67], [0.85, 0.61], [0.91, 0.52],
+    [0.95, 0.40], [0.96, 0.28], [0.94, 0.16], [0.90, 0.08], [0.87, 0.09],
+    [0.90, 0.19], [0.91, 0.31], [0.89, 0.43], [0.84, 0.51], [0.76, 0.56],
+    [0.72, 0.53], [0.73, 0.41], [0.76, 0.27], [0.81, 0.14], [0.83, 0.06],
+    [0.78, 0.05], [0.74, 0.13], [0.68, 0.26], [0.64, 0.39], [0.60, 0.46],
+    [0.57, 0.36], [0.58, 0.22], [0.61, 0.12], [0.57, 0.11], [0.52, 0.21],
+    [0.51, 0.36], [0.52, 0.48], [0.44, 0.51], [0.36, 0.54], [0.32, 0.47],
+    [0.34, 0.34], [0.35, 0.20], [0.31, 0.14], [0.27, 0.16], [0.29, 0.27],
+    [0.26, 0.42], [0.23, 0.53], [0.18, 0.44], [0.12, 0.32], [0.06, 0.22],
+    [0.03, 0.24], [0.08, 0.35], [0.15, 0.49], [0.20, 0.60], [0.18, 0.68],
+    [0.14, 0.72], [0.11, 0.76], [0.13, 0.80],
+], dtype=float)
+
+
+def draw_macaque_icon(ax, bounds=(0.74, 0.78, 0.24, 0.20)):
+    """Draw a clean vector macaque silhouette in the top-right corner of a panel."""
+    iax = ax.inset_axes(bounds, transform=ax.transAxes)
+    iax.add_patch(Polygon(MACAQUE_SILHOUETTE, closed=True, facecolor="#111111", edgecolor="none"))
+    iax.set_xlim(0.0, 1.0)
+    iax.set_ylim(0.0, 1.0)
+    iax.set_aspect("equal")
+    iax.axis("off")
+
+
 d = data_dir()
 pm = pd.read_csv(d / "macaque_patchseq_cell_metadata.csv")
 mmc = pd.read_csv(d / "macaque_patchseq_mmc_results.csv")
@@ -50,7 +79,6 @@ chp = pd.read_csv(d / "macaque_patchseq_chrip_features.csv")
 
 id2name = group_id_to_name()
 _, grp_colors = group_order()
-# Use a darker violet for STR D2 SMYD2-HTR7 SPN to distinguish it cleanly from STR D1D2 eSPN as in published Fig 6F
 grp_colors = dict(grp_colors)
 grp_colors["STR D2 SMYD2-HTR7 SPN"] = "#54278f"
 
@@ -110,52 +138,63 @@ m = {
     "cutoff_3db_sig_lt_005": bool(p_3db < 0.05),
 }
 
-# Plot matching published Figure 6F macaque columns
+# Plot matching published Figure 6F layout (Macaque Rheobase and 3dB Cutoff columns)
 rng = np.random.default_rng(0)
-fig, axes = plt.subplots(1, 2, figsize=(8.8, 4.3), sharey=True)
+fig, axes = plt.subplots(1, 2, figsize=(7.6, 3.9), sharey=True)
 y_pos = np.arange(len(SPN6))
 
-for ax_idx, (col, xlabel, is_log, p_val) in enumerate([
-    ("rheobase_i", "Rheobase (pA)", False, p_rheo),
-    ("3db_freq_chirp", "3 dB Cutoff (Hz)", True, p_3db),
+for ax_idx, (col, title, is_log) in enumerate([
+    ("rheobase_i", "Rheobase (pA)", False),
+    ("3db_freq_chirp", "3dB Cutoff (Hz)", True),
 ]):
     ax = axes[ax_idx]
     ax.set_facecolor("#f7f7f7")
     for i, g in enumerate(SPN6):
         vals = sub.loc[sub["Group"] == g, col].dropna().values
         color = grp_colors[g]
-        bp = ax.boxplot(
+        bp_kwargs = (
+            {"orientation": "horizontal"}
+            if tuple(int(x) for x in matplotlib.__version__.split(".")[:2]) >= (3, 10)
+            else {"vert": False}
+        )
+        ax.boxplot(
             vals,
             positions=[i],
-            vert=False,
-            widths=0.58,
+            widths=0.62,
             showfliers=False,
             patch_artist=True,
-            boxprops=dict(facecolor="white", edgecolor=color, linewidth=1.3),
-            medianprops=dict(color=color, linewidth=1.6),
-            whiskerprops=dict(color=color, linewidth=1.1),
-            capprops=dict(color=color, linewidth=1.1),
+            boxprops=dict(facecolor="none", edgecolor=color, linewidth=1.35),
+            medianprops=dict(color=color, linewidth=1.5),
+            whiskerprops=dict(color=color, linewidth=1.15),
+            capprops=dict(color=color, linewidth=1.15),
+            zorder=4,
+            **bp_kwargs,
         )
         jitter = rng.uniform(-0.18, 0.18, size=len(vals))
-        ax.scatter(vals, np.full(len(vals), i) + jitter, s=11, color="#333333", alpha=0.55, edgecolors="none", zorder=3)
+        ax.scatter(
+            vals, np.full(len(vals), i) + jitter,
+            s=12, color="#4a4a4a", alpha=0.52, edgecolors="none", zorder=3,
+        )
     if is_log:
-        from matplotlib.ticker import NullFormatter
         ax.set_xscale("log")
         ax.set_xlim(3.5, 45.0)
-        ax.set_xticks([5, 10, 20, 40])
-        ax.set_xticklabels(["5", "10", "20", "40"])
+        ax.xaxis.set_major_locator(LogLocator(base=10.0, subs=(1.0,)))
+        ax.xaxis.set_minor_locator(LogLocator(base=10.0, subs=np.arange(2, 10) * 0.1))
         ax.xaxis.set_minor_formatter(NullFormatter())
     else:
-        ax.set_xlim(-20, 640)
-    ax.set_title(f"{xlabel}\nMacaque (SMYD2 vs canonical MW p = {p_val:.2e})", fontsize=9.2, fontweight="bold")
+        ax.set_xlim(-25, 650)
+        ax.set_xticks([0, 200, 400, 600])
+    ax.set_ylim(len(SPN6) - 0.35, -0.65)
+    ax.set_title(title, fontsize=11.0, pad=10)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.tick_params(labelsize=8.5)
+    ax.spines["left"].set_linewidth(0.9)
+    ax.spines["bottom"].set_linewidth(0.9)
+    ax.tick_params(axis="both", labelsize=10.0, length=3.5, width=0.9)
+    draw_macaque_icon(ax, bounds=(0.73, 0.77, 0.25, 0.21))
 
 axes[0].set_yticks(y_pos)
-axes[0].set_yticklabels([SHORT_LABELS[g] for g in SPN6], fontsize=8.8)
-axes[0].invert_yaxis()
-# Highlight STR D2 SMYD2 and STRd D2 Matrix y-tick labels as in published Fig 6F
+axes[0].set_yticklabels([SHORT_LABELS[g] for g in SPN6], fontsize=10.2)
 for tick, g in zip(axes[0].get_yticklabels(), SPN6):
     if g == "STR D2 SMYD2-HTR7 SPN":
         tick.set_color("#54278f")
@@ -164,15 +203,14 @@ for tick, g in zip(axes[0].get_yticklabels(), SPN6):
         tick.set_color("#5b8fc9")
         tick.set_fontweight("bold")
 
-n_gt640 = int((sub["rheobase_i"] > 640).sum())
-clip_note = f"\nNote: {n_gt640} STRd D1 Matrix outlier at 1020 pA lies above the 640 pA display limit." if n_gt640 > 0 else ""
-fig.suptitle("Figure 6F (Macaque Patch-seq): STR D2 SMYD2-HTR7 SPN intrinsic excitability", fontsize=10.2, fontweight="bold", y=0.98)
+fig.subplots_adjust(left=0.27, right=0.97, top=0.87, bottom=0.18, wspace=0.20)
 fig.text(
-    0.5, 0.008,
-    f"Macaque recordings from ABC Atlas HMBA-Macaque-PatchSeq (20260228); mouse Patch-seq is in companion Budzillo et al.{clip_note}",
-    ha="center", va="bottom", fontsize=7.0, color="#444444",
+    0.50, 0.020,
+    "Macaque Patch-seq: ABC Atlas HMBA-Macaque-PatchSeq (20260228; 1 STRd D1 Matrix outlier at 1020 pA above 650 pA axis).\n"
+    "Mouse BG Patch-seq (Budzillo et al. 2026, DANDI:001971) has 0 publicly released files and is omitted.",
+    ha="center", va="bottom", fontsize=7.0, color="#555555",
 )
-fig.tight_layout(rect=[0, 0.055, 1, 0.94])
-fig.savefig(out_dir() / "fig6f.png", dpi=180)
+fig.savefig(out_dir() / "fig6f.png", dpi=200)
+plt.close(fig)
 write_metrics(m)
 print(m)

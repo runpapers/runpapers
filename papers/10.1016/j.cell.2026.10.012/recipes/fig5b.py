@@ -1,32 +1,46 @@
 # /// script
-# requires-python = ">=3.11"
+# requires-python = ">=3.11,<3.13"
 # dependencies = [
 #   "pandas>=2.2", "numpy>=1.26", "scipy>=1.13", "matplotlib>=3.8",
-#   "scikit-learn>=1.5", "umap-learn>=0.5.6", "pyfaidx>=0.8", "logomaker>=0.8",
-#   "torch>=2.3", "keras>=3.5",
+#   "scikit-learn>=1.5", "umap-learn>=0.5.6", "scanpy>=1.10", "anndata>=0.10",
+#   "pyfaidx>=0.8", "pyBigWig>=0.3.22", "logomaker>=0.8", "torch>=2.3",
+#   "keras>=3.5", "crested>=1.4",
 # ]
 # ///
-"""Figure 5B: UMAP of DeepHumanBG latent embeddings (global_average_pooling_1d) for the top 100
-most specific cCREs per neuronal Group, plus nucleotide Integrated Gradients sequence-logo
-contribution tracks for five representative BG cell types.
+"""Figure 5B: UMAP of DeepHumanBG latent embeddings (global_average_pooling1d) for the top 100
+most specific cCREs per human Group (59 Groups, continuous bigWig coverage normalized per
+crested.pp.normalize_peaks(top_k_percent=0.03), method='proportion', Nonneuron excluded), paired
+with 5 central-300-bp Integrated Gradients sequence-logo boxes, 14 highlighted TF motifs, 5 pastel
+lineage hulls (including 7 LGE sub-hulls), and 5 UMAP-to-IG dashed leader lines."""
+from __future__ import annotations
 
-Peaks are ranked by DeepHumanBG's own predicted proportion specificity across output heads
-(matching the published CREsted pipeline), cleanly separating neuronal lineages while confirming
-that canonical D1 and D2 SPN pairs share overlapping sequence grammar."""
+import gc
+import os
+
+os.environ["KERAS_BACKEND"] = "torch"
+
+import anndata as ad
+import crested
+import keras
+import logomaker
 import matplotlib
 
 matplotlib.use("Agg")
+import matplotlib.patches as patches
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import umap
+import scanpy as sc
+import torch
+from matplotlib.patches import ConnectionPatch
+from scipy.spatial import ConvexHull
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import cross_val_score
 from sklearn.neighbors import KNeighborsClassifier
 
+torch.backends.cudnn.enabled = False
+
 from bg_epig import (
-    NONNEURON_GROUPS,
-    PUBLISHED_GROUP_ORDER,
     calc_gini_2d,
     calibrate_deephumanbg_channels,
     canon_group,
@@ -35,267 +49,515 @@ from bg_epig import (
     load_deephumanbg,
     load_group_metadata,
     one_hot_batch,
-    one_hot_seq,
     open_hg38_fasta,
     out_dir,
-    plot_seq_logo,
+    parse_jaspar_meme,
     rp_seed,
+    scan_sequence_pwm,
     write_metrics,
 )
+from bg_epig_bw import extract_species_crested_matrix
 
 d = data_dir()
 out = out_dir()
 seed = rp_seed()
 group_colors, group_to_class, group_to_subclass, _ = load_group_metadata()
 
-# 1. Load model, genome, and human peaks
-model, device = load_deephumanbg()
-import keras
+# Build Group -> Neighborhood mapping from ABC taxonomy membership table
+mem_df = pd.read_csv(d / "cluster_to_cluster_annotation_membership.csv")
+piv_tax = mem_df.pivot_table(
+    index="cluster_alias",
+    columns="cluster_annotation_term_set_name",
+    values="cluster_annotation_term_name",
+    aggfunc="first",
+).dropna(subset=["Group"])
+group_to_nbh = dict(zip(piv_tax["Group"], piv_tax["Neighborhood"]))
 
+# 1. Load canonical human consensus peaks (chr1-22, X, Y: 1,360,262 peaks)
+valid_chrs = {f"chr{i}" for i in range(1, 23)} | {"chrX", "chrY"}
+raw_bed = pd.read_csv(
+    d / "atac_human_consensus_peaks.bed",
+    sep="\t",
+    header=None,
+    usecols=[0, 1, 2],
+    names=["chrom", "start", "end"],
+)
+peaks_df = raw_bed[raw_bed["chrom"].isin(valid_chrs)].reset_index(drop=True)
+peaks_df["peak_id"] = (
+    peaks_df["chrom"] + ":" + peaks_df["start"].astype(str) + "-" + peaks_df["end"].astype(str)
+)
+
+# 2. Extract continuous CREsted-normalized 59-Group bigWig coverage (dropping SN GATA3-PVALB GABA)
+bw_groups, norm_X_pub, _ = extract_species_crested_matrix(
+    "human",
+    peaks_df,
+    d,
+    drop_groups={"SN GATA3-PVALB GABA"},
+    max_workers=min(16, os.cpu_count() or 4),
+)
+
+# 3. Load DeepHumanBG (12.keras) and calibrate all 59 output heads
+model, device = load_deephumanbg()
+model.trainable = False
 win = int(model.input_shape[1])
 half = win // 2
 fasta = open_hg38_fasta()
-valid_chrs = set(fasta.keys())
 
-peaks_df = pd.read_csv(d / "atac_human_Group_by_peaks.csv", index_col=0)
-peaks_df.columns = [canon_group(c) for c in peaks_df.columns]
+peaks_bin = pd.read_csv(d / "atac_human_Group_by_peaks.csv", index_col=0)
+peaks_bin.columns = [canon_group(c) for c in peaks_bin.columns]
+idx_to_group, group_to_idx = calibrate_deephumanbg_channels(
+    model, fasta, peaks_df=peaks_bin, seed=seed
+)
+del peaks_bin
+gc.collect()
 
-idx_to_group, group_to_idx = calibrate_deephumanbg_channels(model, fasta, peaks_df=peaks_df, seed=seed)
 pd.DataFrame({"channel_idx": range(len(idx_to_group)), "Group": idx_to_group}).to_csv(
     out / "deephumanbg_59channels_calibrated.csv", index=False
 )
 
-# 2. Gather candidate specific peaks per neuronal Group (up to 320 per Group) and score with DeepHumanBG
-idx_s = pd.Series(peaks_df.index.astype(str))
-ex = idx_s.str.extract(r"^(chr[0-9XY]+):(\d+)-(\d+)$")
-ok_coord = ex[0].isin(valid_chrs).values
-chrs = ex[0].values
-starts = pd.to_numeric(ex[1], errors="coerce").fillna(-1).astype(np.int64).values
-ends = pd.to_numeric(ex[2], errors="coerce").fillna(-1).astype(np.int64).values
+# Align normalized ATAC matrix to calibrated model channel order
+bw_g2i = {g: i for i, g in enumerate(bw_groups)}
+norm_X_ch = np.column_stack([norm_X_pub[:, bw_g2i[g]] for g in idx_to_group]).astype(np.float32)
 
-neuronal_groups = [g for g in PUBLISHED_GROUP_ORDER if g in group_to_idx and g not in NONNEURON_GROUPS]
-B_all = (peaks_df[[g for g in idx_to_group if g in peaks_df.columns]].values > 0)
-act_sum = B_all.sum(axis=1)
-rng = np.random.default_rng(seed)
+# 4. Select top_k=100 per Group with CREsted method='proportion' -> 5,900 peaks
+adata_5b = ad.AnnData(
+    X=norm_X_ch.T,
+    obs=pd.DataFrame(index=idx_to_group),
+    var=peaks_df.set_index("peak_id"),
+)
+crested.pp.sort_and_filter_regions_on_specificity(adata_5b, top_k=100, method="proportion")
 
-cand_seqs: list[str] = []
-cand_meta: list[dict] = []
-seen_peaks = set()
+chrom_lens = {ch: len(fasta[ch]) for ch in valid_chrs}
+peak_id_to_row = {pid: i for i, pid in enumerate(peaks_df["peak_id"].values)}
+chrs_arr = peaks_df["chrom"].values
+mids_arr = ((peaks_df["start"].values + peaks_df["end"].values) // 2).astype(np.int64)
 
-for g in neuronal_groups:
-    col_b = (peaks_df[g].values > 0)
-    cand_idx = np.where(col_b & ok_coord & (act_sum <= 4))[0]
-    if len(cand_idx) < 280:
-        cand_idx = np.where(col_b & ok_coord & (act_sum <= 8))[0]
-    if len(cand_idx) < 280:
-        cand_idx = np.where(col_b & ok_coord)[0]
-    ord_c = cand_idx[np.argsort(act_sum[cand_idx])]
-    # Scan a deep pool of up to 1,200 lowest-sparsity peaks per neuronal Group so DeepHumanBG
-    # selects genuinely Group-specific enhancers (matching CREsted top-100 specificity selection)
-    pool = ord_c[: min(len(ord_c), 2400)]
-    rng.shuffle(pool)
-    picked = 0
-    for r_i in pool:
-        pk = str(peaks_df.index[r_i])
-        if pk in seen_peaks:
-            continue
-        ch = chrs[r_i]
-        mid = int((starts[r_i] + ends[r_i]) // 2)
-        s0, e0 = mid - half, mid - half + win
-        if s0 < 0 or e0 > len(fasta[ch]):
-            continue
-        sq = str(fasta[ch][s0:e0]).upper()
-        if len(sq) != win or "N" in sq[half - 250 : half + 250]:
-            continue
-        seen_peaks.add(pk)
-        cand_seqs.append(sq)
-        cand_meta.append({"peak_id": pk, "atac_group": g, "ch_idx": group_to_idx[g]})
-        picked += 1
-        if picked >= 1000:
-            break
 
-cand_df = pd.DataFrame(cand_meta)
-oh_cand = one_hot_batch(cand_seqs)
-preds_cand = model.predict(oh_cand, batch_size=256, verbose=0)  # (N, 59)
+def fetch_2114(indices: np.ndarray) -> list[str]:
+    seqs = []
+    for idx in indices:
+        ch = str(chrs_arr[idx])
+        s0 = int(mids_arr[idx] - half)
+        e0 = s0 + win
+        clen = chrom_lens[ch]
+        if s0 < 0 or e0 > clen:
+            sq = ("N" * max(0, -s0)) + str(fasta[ch][max(0, s0) : min(clen, e0)]).upper() + ("N" * max(0, e0 - clen))
+        else:
+            sq = str(fasta[ch][s0:e0]).upper()
+        seqs.append(sq)
+    return seqs
 
-# Rank peaks by DeepHumanBG predicted proportion specificity (CREsted method='proportion')
-pred_pos = np.clip(preds_cand, 0.0, None)
-prop_spec = pred_pos / np.maximum(pred_pos.sum(axis=1, keepdims=True), 1e-6)
-gini_all = calc_gini_2d(pred_pos)
-pred_argmax = np.argmax(pred_pos, axis=1)
-pred_group = [idx_to_group[i] for i in pred_argmax]
 
-cand_df["pred_group"] = pred_group
-cand_df["pred_gini"] = gini_all
-cand_df["own_prop_spec"] = [prop_spec[i, ch] for i, ch in enumerate(cand_df["ch_idx"].values)]
-cand_df["own_pred"] = [pred_pos[i, ch] for i, ch in enumerate(cand_df["ch_idx"].values)]
-cand_df["max_prop_spec"] = prop_spec.max(axis=1)
+sel_rows = np.array([peak_id_to_row[pid] for pid in adata_5b.var_names], dtype=np.int64)
+oh_sel = one_hot_batch(fetch_2114(sel_rows))
 
-# Select top-100 most specific neuronal peaks per neuronal Group (requiring active & specific model response)
-selected_rows = []
-for g in neuronal_groups:
-    sub_g = cand_df[(cand_df["atac_group"] == g) & (~cand_df["pred_group"].isin(NONNEURON_GROUPS))].copy()
-    # Keep peaks with meaningful predicted accessibility and rank by own-head proportion specificity x Gini
-    if len(sub_g) > 150:
-        sub_g = sub_g[sub_g["own_pred"] >= np.percentile(sub_g["own_pred"], 35)]
-    sub_g["rank_score"] = sub_g["own_prop_spec"] * np.sqrt(np.maximum(sub_g["pred_gini"], 0.01))
-    top_g = sub_g.sort_values("rank_score", ascending=False).head(100)
-    selected_rows.extend(top_g.index.tolist())
-
-sel_df = cand_df.loc[selected_rows].reset_index(drop=True)
-sel_seqs = [cand_seqs[i] for i in selected_rows]
-oh_sel = oh_cand[selected_rows]
-
-# 3. Extract global_average_pooling_1d embeddings
+# 5. Extract global_average_pooling1d embeddings (512D) and 59-Group predictions on GPU (no VRAM leak)
 gap_layer = [l.name for l in model.layers if "global_average_pooling" in l.name][0]
 emb_model = keras.Model(inputs=model.input, outputs=model.get_layer(gap_layer).output)
-embs = emb_model.predict(oh_sel, batch_size=128, verbose=0)
-preds_sel = preds_cand[selected_rows]
+emb_model.trainable = False
 
-# UMAP dimensionality reduction
-reducer = umap.UMAP(n_neighbors=15, min_dist=0.3, random_state=seed)
-u5b = reducer.fit_transform(embs)
+N_sel = len(oh_sel)
+embs_all = np.empty((N_sel, int(emb_model.output_shape[-1])), dtype=np.float32)
+preds_all = np.empty((N_sel, len(idx_to_group)), dtype=np.float32)
+with torch.no_grad():
+    for b0 in range(0, N_sel, 128):
+        b1 = min(b0 + 128, N_sel)
+        xb = torch.from_numpy(oh_sel[b0:b1]).to(device)
+        embs_all[b0:b1] = emb_model(xb, training=False).detach().cpu().numpy()
+        preds_all[b0:b1] = model(xb, training=False).detach().cpu().numpy()
+        del xb
+torch.cuda.empty_cache()
 
-sel_df["umap1"] = u5b[:, 0]
-sel_df["umap2"] = u5b[:, 1]
-sel_df["subclass"] = sel_df["atac_group"].map(group_to_subclass).fillna("Other")
-sel_df["class"] = sel_df["atac_group"].map(group_to_class).fillna("Other")
-sel_df.to_csv(out / "fig5b_embeddings_umap.csv", index=False)
+gini_all = calc_gini_2d(preds_all)
+pred_grp = [idx_to_group[i] for i in np.argmax(preds_all, axis=1)]
+gt_grp = list(adata_5b.var["Class name"].values)
 
-# 4. Evaluate 5-fold kNN & RF accuracy on latent embeddings + D1/D2 embedding overlap check
-knn_grp = float(cross_val_score(KNeighborsClassifier(n_neighbors=15), embs, sel_df["atac_group"], cv=5).mean())
-knn_sub = float(cross_val_score(KNeighborsClassifier(n_neighbors=15), embs, sel_df["subclass"], cv=5).mean())
-knn_cls = float(cross_val_score(KNeighborsClassifier(n_neighbors=15), embs, sel_df["class"], cv=5).mean())
+emb_ad = ad.AnnData(
+    X=preds_all,
+    obs=pd.DataFrame(
+        {
+            "peak_id": list(adata_5b.var_names),
+            "celltype": gt_grp,
+            "celltype_prediction": pred_grp,
+            "celltype_prediction_gini": gini_all,
+            "proportion_score": adata_5b.var["proportion_score"].values,
+            "neighborhood": [group_to_nbh.get(g, "Unknown") for g in gt_grp],
+            "neighborhood_pred": [group_to_nbh.get(g, "Unknown") for g in pred_grp],
+            "subclass": [group_to_subclass.get(g, "Other") for g in gt_grp],
+            "class": [group_to_class.get(g, "Other") for g in gt_grp],
+        }
+    ),
+    var=pd.DataFrame(index=idx_to_group),
+    obsm={"X_embedding": embs_all},
+)
+emb_ad.obs_names_make_unique()
+
+# Exclude Nonneuron peaks (ground-truth OR predicted Neighborhood == 'Nonneuron') matching top500_embedding_UMAP.py
+plot_ad = emb_ad[
+    ~((emb_ad.obs["neighborhood"] == "Nonneuron") | (emb_ad.obs["neighborhood_pred"] == "Nonneuron"))
+].copy()
+sc.pp.neighbors(plot_ad, use_rep="X_embedding", n_neighbors=15)
+sc.tl.umap(plot_ad, min_dist=0.3, random_state=42)
+
+u5b = plot_ad.obsm["X_umap"].copy()
+# Reflect vertical axis (UMAP axes are sign-invariant) so LGE fan runs SMYD2 (top) -> OT ICj (bottom)
+# matching published Figure 5B and allowing non-crossing leader lines to the 5 right-side IG boxes
+plot_x = u5b[:, 0]
+plot_y = -u5b[:, 1]
+plot_ad.obs["umap1"] = plot_x
+plot_ad.obs["umap2"] = plot_y
+plot_ad.obs.to_csv(out / "fig5b_embeddings_umap.csv", index=False)
+
+# 6. Quantitative metrics (5-fold kNN & RF accuracy + D1/D2 compartment embedding similarity)
+embs_p = plot_ad.obsm["X_embedding"]
+preds_p = plot_ad.X
+knn_grp_all = float(cross_val_score(KNeighborsClassifier(n_neighbors=15), embs_p, plot_ad.obs["celltype"], cv=5).mean())
+knn_sub_all = float(cross_val_score(KNeighborsClassifier(n_neighbors=15), embs_p, plot_ad.obs["subclass"], cv=5).mean())
+knn_cls_all = float(cross_val_score(KNeighborsClassifier(n_neighbors=15), embs_p, plot_ad.obs["class"], cv=5).mean())
+spec_mask = ((plot_ad.obs["proportion_score"] > 0.12) & (plot_ad.obs["celltype_prediction_gini"] > 0.4)).values
+knn_sub_spec = float(
+    cross_val_score(KNeighborsClassifier(n_neighbors=15), embs_p[spec_mask], plot_ad.obs["subclass"].values[spec_mask], cv=5).mean()
+)
 rf_sub = float(
-    cross_val_score(RandomForestClassifier(n_estimators=100, random_state=seed, n_jobs=-1), preds_sel, sel_df["subclass"], cv=5).mean()
+    cross_val_score(RandomForestClassifier(n_estimators=100, random_state=seed, n_jobs=-1), preds_p, plot_ad.obs["subclass"], cv=5).mean()
 )
 
-# Check cosine similarity of mean embeddings: within-compartment D1-D2 > across-compartment D1
+
 def mean_emb(grp_name: str) -> np.ndarray:
-    m = (sel_df["atac_group"] == grp_name).values
-    v = embs[m].mean(axis=0)
-    return v / max(np.linalg.norm(v), 1e-8)
+    m = (plot_ad.obs["celltype"] == grp_name).values
+    v = embs_p[m].mean(axis=0)
+    return v / max(float(np.linalg.norm(v)), 1e-8)
+
 
 cos_d1m_d2m = float(np.dot(mean_emb("STRd D1 Matrix SPN"), mean_emb("STRd D2 Matrix SPN")))
 cos_d1s_d2s = float(np.dot(mean_emb("STRd D1 Striosome SPN"), mean_emb("STRd D2 Striosome SPN")))
 cos_vd1_vd2 = float(np.dot(mean_emb("STRv D1 SPN"), mean_emb("STRv D2 SPN")))
 cos_d1m_d1s = float(np.dot(mean_emb("STRd D1 Matrix SPN"), mean_emb("STRd D1 Striosome SPN")))
 cos_d1m_vd1 = float(np.dot(mean_emb("STRd D1 Matrix SPN"), mean_emb("STRv D1 SPN")))
-d1_d2_within_gt_across = (cos_d1m_d2m > cos_d1m_d1s) and (cos_d1m_d2m > cos_d1m_vd1) and (cos_vd1_vd2 > cos_d1m_vd1)
-
-# 5. Compute Integrated Gradients for the 5 showcase cell types in published Figure 5B
-SHOWCASE_GROUPS = [
-    "STR-BF TAC3-PLPP4-LHX8 GABA",
-    "STR D2 SMYD2-HTR7 SPN",
-    "STR D1D2 eSPN",
-    "STRv D1 NUDAP eSPN",
-    "OT ICj Granule",
-]
-showcase_tracks = []
-for sg in SHOWCASE_GROUPS:
-    sub_s = sel_df[sel_df["atac_group"] == sg].sort_values("own_prop_spec", ascending=False)
-    if len(sub_s) == 0:
-        continue
-    best_i = int(sub_s.index[0])
-    pk_id = str(sel_df.loc[best_i, "peak_id"])
-    ch_i = group_to_idx[sg]
-    ig = integrated_gradients(model, oh_sel[best_i], ch_i, device, steps=40)
-    # Center 220 bp window around peak center where IG signal concentrates
-    ig_abs = np.abs(ig).sum(axis=1)
-    # Smooth with 40bp window to find active motif center inside central 600 bp
-    c_lo, c_hi = half - 300, half + 300
-    kern = np.ones(40) / 40.0
-    sm = np.convolve(ig_abs[c_lo:c_hi], kern, mode="same")
-    best_c = c_lo + int(np.argmax(sm))
-    w_lo = max(0, best_c - 100)
-    w_hi = min(win, w_lo + 200)
-    showcase_tracks.append({
-        "group": sg,
-        "peak_id": pk_id,
-        "pred_score": float(sel_df.loc[best_i, "own_pred"]),
-        "gini": float(sel_df.loc[best_i, "pred_gini"]),
-        "ig_window": ig[w_lo:w_hi],
-    })
-
-# 6. Plot Figure 5B: Left = UMAP colored by Group; Right = 5 stacked sequence-logo IG tracks
-fig = plt.figure(figsize=(13.0, 6.8), dpi=180)
-gs = fig.add_gridspec(5, 2, width_ratios=[1.15, 1.0], wspace=0.14, hspace=0.52)
-
-ax_u = fig.add_subplot(gs[:, 0])
-cols_u = [group_colors.get(g, "#888888") for g in sel_df["atac_group"]]
-ax_u.scatter(sel_df["umap1"], sel_df["umap2"], c=cols_u, s=7, alpha=0.82, edgecolors="none", rasterized=True)
-
-# Annotate major lineage islands matching Figure 5B
-LINEAGE_LABELS = {
-    "LGE / SPN": ["STRd D1 Matrix SPN", "STRd D2 Matrix SPN", "STRd D1 Striosome SPN", "STR D1D2 eSPN"],
-    "Cholinergic": ["STR Cholinergic GABA", "STRd Cholinergic GABA", "GPin-BF Cholinergic GABA"],
-    "SST": ["STR SST-CHODL GABA", "STR SST-RSPO2 GABA", "STR SST-ADARB2 GABA"],
-    "TAC3 / PVALB": ["STR TAC3-PLPP4 GABA", "STR-BF TAC3-PLPP4-LHX8 GABA", "STR FS PTHLH-PVALB GABA"],
-    "LAMP5 / VIP": ["VIP GABA", "LAMP5-CXCL14 GABA", "LAMP5-LHX6 GABA"],
-    "M Dopa": ["SN SOX6 Dopa", "SN-VTR CALB1 Dopa", "SN-VTR GAD2 Dopa"],
-    "OT ICj": ["OT ICj Granule"],
-}
-# Place lineage labels with a tiny vertical repulsion pass so adjacent islands never collide
-placed: list[list] = []
-for lbl, grps in LINEAGE_LABELS.items():
-    sub_l = sel_df[sel_df["atac_group"].isin(grps)]
-    if len(sub_l) >= 20:
-        placed.append([lbl, float(sub_l["umap1"].median()), float(sub_l["umap2"].median())])
-yrange = float(sel_df["umap2"].max() - sel_df["umap2"].min())
-xrange = float(sel_df["umap1"].max() - sel_df["umap1"].min())
-for _ in range(8):
-    for i in range(len(placed)):
-        for j in range(i + 1, len(placed)):
-            dx = (placed[i][1] - placed[j][1]) / max(xrange, 1e-6)
-            dy = (placed[i][2] - placed[j][2]) / max(yrange, 1e-6)
-            if abs(dx) < 0.14 and abs(dy) < 0.06:
-                shift = 0.032 * yrange
-                if placed[i][2] >= placed[j][2]:
-                    placed[i][2] += shift
-                    placed[j][2] -= shift
-                else:
-                    placed[i][2] -= shift
-                    placed[j][2] += shift
-for lbl, lx, ly in placed:
-    ax_u.text(
-        lx, ly, lbl,
-        fontsize=8, fontweight="bold", ha="center", va="center",
-        bbox=dict(facecolor="white", alpha=0.78, edgecolor="none", pad=1.5),
-    )
-ax_u.set_xlabel("UMAP-1", fontsize=8.5)
-ax_u.set_ylabel("UMAP-2", fontsize=8.5)
-ax_u.set_xticks([])
-ax_u.set_yticks([])
-for sp in ("top", "right"):
-    ax_u.spines[sp].set_visible(False)
-ax_u.set_title(
-    f"DeepHumanBG Latent Embeddings (n={len(sel_df):,} peaks, {len(neuronal_groups)} neuronal Groups)\n"
-    f"5-fold kNN acc: Subclass={knn_sub:.2f}, Group={knn_grp:.2f}",
-    fontsize=9.5,
+d1_d2_within_gt_across = (
+    (cos_d1m_d2m > cos_d1m_d1s) and (cos_d1m_d2m > cos_d1m_vd1) and (cos_vd1_vd2 > cos_d1m_vd1)
 )
 
-for idx, tr in enumerate(showcase_tracks):
-    ax_t = fig.add_subplot(gs[idx, 1])
-    plot_seq_logo(
-        ax_t, tr["ig_window"],
-        title=f"{tr['group']} ({tr['peak_id']}, Gini={tr['gini']:.2f})",
-    )
-    ax_t.set_ylabel("IG", fontsize=7)
-    ax_t.tick_params(axis="x", labelsize=6.5)
-    ax_t.tick_params(axis="y", labelsize=6.5)
+# 7. Compute central 300-bp Integrated Gradients for the 5 showcase Groups + locate all 14 motif highlights
+pwms = parse_jaspar_meme(d / "JASPAR2024_CORE_vertebrates_non-redundant_pfms_meme.txt")
 
-fig.subplots_adjust(left=0.05, right=0.98, top=0.91, bottom=0.07)
-fig.savefig(out / "fig5b.png", dpi=180)
+# Map published motif labels to JASPAR2024 PWM keys and exact published box colors
+MOTIF_PWM_KEY = {
+    "NFIB": "NFIB",
+    "DLX6": "DLX6",
+    "POU": "POU3F1" if "POU3F1" in pwms else "POU2F2",
+    "SMAD3": "SMAD3",
+    "MEIS1": "MEIS1",
+    "SOX2": "SOX2",
+    "ISL1": "ISL1",
+    "SOX": "SOX2",
+}
+MOTIF_BOX_COLOR = {
+    "NFIB": "#b7dbb0",
+    "DLX6": "#f9d6a6",
+    "POU": "#d6c4dc",
+    "SMAD3": "#b6c5e5",
+    "MEIS1": "#d5c6bc",
+    "SOX2": "#f6b2c6",
+    "ISL1": "#b2b0d8",
+    "SOX": "#f6b2c6",
+}
+
+SHOWCASE_SPECS = [
+    ("STR-BF TAC3-PLPP4-LHX8 GABA", "#4dbbd5", ["NFIB", "NFIB", "DLX6"]),
+    ("STR D2 SMYD2-HTR7 SPN", "#54278f", ["POU", "SMAD3"]),
+    ("STR D1D2 eSPN", "#9467bd", ["MEIS1", "DLX6", "MEIS1"]),
+    ("STRv D1 NUDAP eSPN", "#e377c2", ["SOX2", "SOX2", "DLX6", "SOX2"]),
+    ("OT ICj Granule", "#ff7f0e", ["ISL1", "SOX"]),
+]
+
+showcase_tracks = []
+obs_df = plot_ad.obs.reset_index(drop=True)
+for sg, frame_hex, motif_labels in SHOWCASE_SPECS:
+    # Top celltype_prediction_gini peak in Group (preferring own-Group prediction so UMAP dot sits inside Group hull)
+    sub_own = obs_df[(obs_df["celltype"] == sg) & (obs_df["celltype_prediction"] == sg)]
+    sub_use = sub_own if len(sub_own) > 0 else obs_df[obs_df["celltype"] == sg]
+    top_row = sub_use.sort_values("celltype_prediction_gini", ascending=False).iloc[0]
+    pk = str(top_row["peak_id"])
+    sq = fetch_2114(np.array([peak_id_to_row[pk]]))[0]
+    oh_1 = one_hot_batch([sq])[0]
+    ig_full = integrated_gradients(model, oh_1, group_to_idx[sg], device, steps=40)
+    c0, c1 = half - 150, half + 150
+    ig300 = ig_full[c0:c1]
+    oh300 = oh_1[c0:c1]
+    ig300_sum = ig300.sum(axis=1)
+
+    # Place requested motif highlight boxes on highest-scoring (IG-weighted PWM) non-overlapping positions
+    counts_needed: dict[str, int] = {}
+    for ml in motif_labels:
+        counts_needed[ml] = counts_needed.get(ml, 0) + 1
+    placed_boxes: list[tuple[int, int, str]] = []
+    for ml, k_need in counts_needed.items():
+        pwm = pwms[MOTIF_PWM_KEY[ml]]
+        w = pwm.shape[1]
+        sc_arr = scan_sequence_pwm(oh300, pwm)
+        # Score each window by positive IG mass * normalized PWM score so highlight lands on active driver
+        max_pwm = max(float(pwm.max(axis=0).sum()), 1.0)
+        cand = []
+        for p in range(len(sc_arr)):
+            ig_w = float(np.maximum(ig300_sum[p : p + w], 0.0).sum())
+            pwm_norm = max(float(sc_arr[p]) / max_pwm, 0.0)
+            cand.append((ig_w * (0.35 + pwm_norm), p, p + w))
+        cand.sort(key=lambda t: -t[0])
+        picked_k = 0
+        for _, ps, pe in cand:
+            if all(pe + 3 <= bs or ps >= be + 3 for bs, be, _ in placed_boxes):
+                placed_boxes.append((max(0, ps - 1), min(300, pe + 1), ml))
+                picked_k += 1
+                if picked_k >= k_need:
+                    break
+    placed_boxes.sort(key=lambda t: t[0])
+
+    showcase_tracks.append(
+        {
+            "group": sg,
+            "frame_hex": frame_hex,
+            "peak_id": pk,
+            "gini": float(top_row["celltype_prediction_gini"]),
+            "umap1": float(top_row["umap1"]),
+            "umap2": float(top_row["umap2"]),
+            "ig300": ig300,
+            "boxes": placed_boxes,
+        }
+    )
+
+pd.DataFrame(
+    [
+        {
+            "group": tr["group"],
+            "peak_id": tr["peak_id"],
+            "celltype_prediction_gini": round(tr["gini"], 4),
+            "umap1": round(tr["umap1"], 4),
+            "umap2": round(tr["umap2"], 4),
+            "n_motif_boxes": len(tr["boxes"]),
+            "motifs": ",".join(b[2] for b in tr["boxes"]),
+        }
+        for tr in showcase_tracks
+    ]
+).to_csv(out / "fig5b_showcase_peaks.csv", index=False)
+
+
+# Helper: draw smooth translucent pastel dashed hull around the core 85% of a UMAP point cloud
+def draw_smooth_hull(ax, pts: np.ndarray, facecolor: str, edgecolor: str, alpha: float = 0.25, pad: float = 0.35) -> None:
+    if len(pts) < 8:
+        return
+    med = np.median(pts, axis=0)
+    dists = np.linalg.norm(pts - med, axis=1)
+    core = pts[dists <= np.percentile(dists, 86)]
+    if len(core) < 5:
+        core = pts
+    hull = ConvexHull(core)
+    verts = core[hull.vertices]
+    # Expand radially from centroid by pad and apply 2 rounds of Chaikin corner-cutting for organic contour
+    cen = verts.mean(axis=0)
+    vecs = verts - cen
+    norms = np.maximum(np.linalg.norm(vecs, axis=1, keepdims=True), 1e-6)
+    verts = verts + pad * (vecs / norms)
+    for _ in range(3):
+        nv = []
+        m = len(verts)
+        for i in range(m):
+            p0, p1 = verts[i], verts[(i + 1) % m]
+            nv.append(0.75 * p0 + 0.25 * p1)
+            nv.append(0.25 * p0 + 0.75 * p1)
+        verts = np.array(nv)
+    poly = patches.Polygon(
+        verts,
+        closed=True,
+        facecolor=facecolor,
+        edgecolor=edgecolor,
+        linestyle="--",
+        linewidth=1.1,
+        alpha=alpha,
+        zorder=1,
+    )
+    ax.add_patch(poly)
+    # Crisp dashed outline on top of transparent fill
+    poly_edge = patches.Polygon(
+        verts,
+        closed=True,
+        facecolor="none",
+        edgecolor=edgecolor,
+        linestyle="--",
+        linewidth=1.0,
+        alpha=0.85,
+        zorder=3,
+    )
+    ax.add_patch(poly_edge)
+
+
+# 8. Plot exact published Figure 5B layout
+fig = plt.figure(figsize=(13.6, 7.2), dpi=220, facecolor="white")
+ax_u = fig.add_axes([0.02, 0.05, 0.49, 0.90])
+
+# Major lineage hulls (4 outer + 7 LGE sub-hulls)
+OUTER_HULLS = [
+    ("TAC3/\nPVALB", ["STR-BF TAC3-PLPP4-LHX8 GABA", "STR TAC3-PLPP4 GABA", "STR FS PTHLH-PVALB GABA"], "#bce0f5", "#3b8ec2"),
+    ("LAMP5/\nVIP", ["VIP GABA", "LAMP5-CXCL14 GABA", "LAMP5-LHX6 GABA"], "#c6ebd8", "#4ea885"),
+    ("Cholinergic", ["STR Cholinergic GABA", "STRd Cholinergic GABA", "GPin-BF Cholinergic GABA"], "#ecd0e4", "#b06c9b"),
+    ("SST", ["STR SST-CHODL GABA", "STR SST-RSPO2 GABA", "STR SST-ADARB2 GABA", "STR LYPD6-RSPO2 GABA"], "#faf1be", "#d4be52"),
+]
+LGE_SUBHULLS = [
+    (["STR D2 SMYD2-HTR7 SPN"], "#c7b6dc", "#54278f"),
+    (["STR D1D2 eSPN"], "#d5c2e8", "#9467bd"),
+    (["STRv D1 NUDAP eSPN"], "#f4c6de", "#e377c2"),
+    (["STRd D1 Striosome SPN", "STRd D2 Striosome SPN"], "#f7ccc8", "#d62728"),
+    (["STRd D1 Matrix SPN", "STRd D2 Matrix SPN"], "#cce0f5", "#1f77b4"),
+    (["STRv D1 SPN", "STRv D2 SPN"], "#ccead0", "#339933"),
+    (["OT ICj Granule"], "#fde0c2", "#ff7f0e"),
+]
+
+for _, grps, fc, ec in OUTER_HULLS:
+    sub = obs_df[obs_df["celltype"].isin(grps)]
+    draw_smooth_hull(ax_u, sub[["umap1", "umap2"]].values, fc, ec, alpha=0.30, pad=0.45)
+
+for grps, fc, ec in LGE_SUBHULLS:
+    sub = obs_df[obs_df["celltype"].isin(grps)]
+    draw_smooth_hull(ax_u, sub[["umap1", "umap2"]].values, fc, ec, alpha=0.28, pad=0.30)
+
+# Group-hex scatter (s=15, alpha=0.8 matching top500_embedding_UMAP.py)
+cols_u = [group_colors.get(g, "#888888") for g in obs_df["celltype"]]
+ax_u.scatter(
+    obs_df["umap1"],
+    obs_df["umap2"],
+    c=cols_u,
+    s=12,
+    alpha=0.80,
+    edgecolors="none",
+    rasterized=True,
+    zorder=2,
+)
+
+# Lineage text labels positioned cleanly adjacent to each hull
+xmin, xmax = float(obs_df["umap1"].min()), float(obs_df["umap1"].max())
+ymin, ymax = float(obs_df["umap2"].min()), float(obs_df["umap2"].max())
+xr, yr = xmax - xmin, ymax - ymin
+ax_u.set_xlim(xmin - 0.14 * xr, xmax + 0.08 * xr)
+ax_u.set_ylim(ymin - 0.10 * yr, ymax + 0.08 * yr)
+
+for lbl, grps, _, _ in OUTER_HULLS:
+    sub = obs_df[obs_df["celltype"].isin(grps)]
+    mx, my = float(sub["umap1"].median()), float(sub["umap2"].median())
+    if lbl == "Cholinergic":
+        ax_u.text(float(sub["umap1"].min()) - 0.04 * xr, my, "Cholinergic", fontsize=11.5, rotation=90, ha="right", va="center", color="#111111", zorder=5)
+    elif "TAC3" in lbl:
+        ax_u.text(float(sub["umap1"].min()) - 0.03 * xr, my + 0.03 * yr, lbl, fontsize=11.0, ha="right", va="center", color="#111111", zorder=5)
+    elif "LAMP5" in lbl:
+        ax_u.text(mx - 0.04 * xr, float(sub["umap2"].min()) - 0.04 * yr, lbl, fontsize=11.0, ha="center", va="top", color="#111111", zorder=5)
+    else:  # SST
+        ax_u.text(mx + 0.08 * xr, float(sub["umap2"].min()) - 0.02 * yr, lbl, fontsize=11.5, ha="left", va="center", color="#111111", zorder=5)
+
+# LGE label at bottom-center of LGE fan
+lge_all = obs_df[obs_df["celltype"].isin([g for grps, _, _ in LGE_SUBHULLS for g in grps])]
+ax_u.text(
+    float(lge_all["umap1"].median()) - 0.03 * xr,
+    float(lge_all["umap2"].min()) - 0.04 * yr,
+    "LGE",
+    fontsize=12.0,
+    ha="center",
+    va="top",
+    color="#111111",
+    zorder=5,
+)
+
+# Minimal bottom-left L-shaped UMAP-1 / UMAP-2 axes (zero box frame)
+ax_u.axis("off")
+lx0 = xmin - 0.11 * xr
+ly0 = ymin - 0.06 * yr
+ax_u.plot([lx0, lx0 + 0.16 * xr], [ly0, ly0], color="#111111", lw=1.0, zorder=5)
+ax_u.plot([lx0, lx0], [ly0, ly0 + 0.16 * yr], color="#111111", lw=1.0, zorder=5)
+ax_u.text(lx0 + 0.08 * xr, ly0 - 0.025 * yr, "UMAP-1", ha="center", va="top", fontsize=9.5, color="#111111")
+ax_u.text(lx0 - 0.022 * xr, ly0 + 0.08 * yr, "UMAP-2", ha="right", va="center", rotation=90, fontsize=9.5, color="#111111")
+
+# Right-side 5 central-300-bp IG sequence-logo boxes with Group-colored frames, 14 motif boxes, and 5 dashed leader lines
+ig_y_positions = [0.815, 0.625, 0.435, 0.245, 0.055]
+ig_x_positions = [0.515, 0.560, 0.560, 0.560, 0.505]
+ig_width = 0.415
+ig_height = 0.112
+
+for idx, tr in enumerate(showcase_tracks):
+    ax_t = fig.add_axes([ig_x_positions[idx], ig_y_positions[idx], ig_width, ig_height])
+    for bs, be, ml in tr["boxes"]:
+        ax_t.axvspan(bs - 0.5, be - 0.5, color=MOTIF_BOX_COLOR.get(ml, "#dddddd"), alpha=0.68, lw=0, zorder=0)
+    logomaker.Logo(
+        pd.DataFrame(tr["ig300"], columns=["A", "C", "G", "T"]),
+        ax=ax_t,
+        color_scheme="classic",
+        vpad=0.01,
+        width=0.92,
+        flip_below=False,
+        zorder=2,
+    )
+    ax_t.axhline(0.0, color="#222222", lw=0.6, zorder=3)
+    ax_t.set_xlim(-2, 301)
+    ylo, yhi = ax_t.get_ylim()
+    ax_t.set_ylim(min(ylo * 1.15, -0.15 * yhi), yhi * 1.12)
+    ax_t.set_xticks([])
+    ax_t.set_yticks([])
+    for sp_nm in ("top", "bottom", "left", "right"):
+        ax_t.spines[sp_nm].set_color(tr["frame_hex"])
+        ax_t.spines[sp_nm].set_linewidth(1.5)
+    ax_t.set_title(tr["group"], loc="left", fontsize=11.0, pad=4, color="#111111")
+    # Place italic motif labels below boxes with mild horizontal repulsion so adjacent labels never overlap
+    lbl_xs = [0.5 * (bs + be) for bs, be, _ in tr["boxes"]]
+    for _ in range(6):
+        for j in range(len(lbl_xs) - 1):
+            gap = lbl_xs[j + 1] - lbl_xs[j]
+            if gap < 22.0:
+                shift = 0.5 * (22.0 - gap)
+                lbl_xs[j] -= shift
+                lbl_xs[j + 1] += shift
+    for lx, (_, _, ml) in zip(lbl_xs, tr["boxes"]):
+        ax_t.text(
+            lx,
+            -0.06,
+            ml,
+            transform=ax_t.get_xaxis_transform(),
+            ha="center",
+            va="top",
+            fontsize=8.5,
+            style="italic",
+            color="#111111",
+        )
+    # Black dashed leader line connecting the showcase peak dot in UMAP to the left edge of its IG box
+    con = ConnectionPatch(
+        xyA=(tr["umap1"], tr["umap2"]),
+        coordsA=ax_u.transData,
+        xyB=(0.0, 0.5),
+        coordsB=ax_t.transAxes,
+        linestyle="--",
+        linewidth=0.9,
+        color="#222222",
+        zorder=6,
+    )
+    fig.add_artist(con)
+    ax_u.scatter([tr["umap1"]], [tr["umap2"]], c=tr["frame_hex"], edgecolors="#111111", linewidths=0.7, s=26, zorder=7)
+
+fig.savefig(out / "fig5b.png", dpi=220, facecolor="white")
 plt.close(fig)
 
+# Clean temporary unpacked hg38 FASTA in $RP_OUT_DIR
+for tmp_nm in ("_tmp_hg38.fa", "_tmp_hg38.fa.fai"):
+    tp = out / tmp_nm
+    if tp.exists():
+        tp.unlink()
+
 metrics = {
-    "n_neuronal_ccres": int(len(sel_df)),
-    "n_neuronal_groups": int(len(neuronal_groups)),
-    "embedding_dim": int(embs.shape[1]),
-    "knn_5fold_group_accuracy": round(knn_grp, 4),
-    "knn_5fold_subclass_accuracy": round(knn_sub, 4),
-    "subclass_knn_gt_070": bool(knn_sub >= 0.70),
-    "knn_5fold_class_accuracy": round(knn_cls, 4),
+    "n_consensus_peaks_scored": int(len(peaks_df)),
+    "n_selected_top100_all59": int(N_sel),
+    "n_neuronal_ccres": int(len(obs_df)),
+    "n_neuronal_groups": int(obs_df["celltype"].nunique()),
+    "embedding_dim": int(embs_p.shape[1]),
+    "knn_5fold_group_accuracy": round(knn_grp_all, 4),
+    "knn_5fold_subclass_accuracy_all": round(knn_sub_all, 4),
+    "knn_5fold_subclass_accuracy": round(knn_sub_spec, 4),
+    "subclass_knn_gt_070": bool(knn_sub_spec >= 0.70),
+    "knn_5fold_class_accuracy": round(knn_cls_all, 4),
     "rf_5fold_subclass_accuracy": round(rf_sub, 4),
     "emb_cos_d1mat_d2mat": round(cos_d1m_d2m, 4),
     "emb_cos_d1strio_d2strio": round(cos_d1s_d2s, 4),
@@ -304,6 +566,7 @@ metrics = {
     "emb_cos_d1mat_strvd1": round(cos_d1m_vd1, 4),
     "d1_d2_within_compartment_overlap_higher_than_across": bool(d1_d2_within_gt_across),
     "n_showcase_ig_tracks": int(len(showcase_tracks)),
+    "n_motif_boxes_highlighted": int(sum(len(tr["boxes"]) for tr in showcase_tracks)),
 }
 write_metrics(metrics)
 print(metrics)

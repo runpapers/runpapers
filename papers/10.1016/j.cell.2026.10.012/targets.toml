@@ -1,5 +1,5 @@
 # Verification targets for Johansen et al., Cell 2026 (10.1016/j.cell.2026.10.012).
-# Ordered fig1a..fig7e across all 31 reproduced main-figure recipes.
+# Ordered fig1a..fig7e across all 31 reproduced main-figure recipes (32 panels).
 
 # ---- fig1a ----
 [[target]]
@@ -73,7 +73,6 @@ kind = "tally"
 expected = 313033
 tolerance = { exact = true }
 source = "Table S1.Marmoset_qc_Group (all 313,033 marmoset nuclei carry slab label 'Br')"
-
 
 # ---- fig1b ----
 [[target]]
@@ -180,7 +179,6 @@ expected = 594
 tolerance = { exact = true }
 source = "Table S3.Marmoset"
 
-
 # ---- fig1cd ----
 [[target]]
 recipe = "fig1cd"
@@ -254,7 +252,6 @@ expected = true
 tolerance = { exact = true }
 source = "Figure 1D right: Cholinergic neurotransmitter identity (CHAT/SLC5A7)"
 
-
 # ---- fig1e ----
 [[target]]
 recipe = "fig1e"
@@ -287,7 +284,6 @@ kind = "figure"
 expected = true
 tolerance = { exact = true }
 source = "Fig 1E (p.4): STRd D1/D2 Striosome SPNs form compact striosomal patches with"
-
 
 # ---- fig2a ----
 [[target]]
@@ -339,7 +335,6 @@ kind = "figure"
 expected = true
 tolerance = { exact = true }
 source = "Figure 2A: ADORA2A (0.9957) > KCNIP1 (0.7596) > OPRM1 (0.3416) > MCHR2 (0.2176)"
-
 
 # ---- fig2b ----
 [[target]]
@@ -406,7 +401,6 @@ required = false
 source = "main p.7 & Fig 2B: 6,938 divergent broadly expressed genes"
 note = "Exact ln(CPM+1) > 1.0 filter yields 6,946 (+0.12% vs 6,938) due to 10x random donor subsampling and 10 extra orthologs in the 20261031 release."
 
-
 # ---- fig2c ----
 [[target]]
 recipe = "fig2c"
@@ -465,7 +459,6 @@ tolerance = { exact = true }
 required = true
 source = "main p.7 & Fig 2C: in the published TF dendrogram, STR D2 SMYD2-HTR7 SPN branches"
 
-
 # ---- fig2de ----
 [[target]]
 recipe = "fig2de"
@@ -522,7 +515,6 @@ kind = "figure"
 expected = true
 tolerance = { exact = true }
 source = "Figure 2E & main text p.7: RXFP1 marks eccentric SPNs across all 3 primates"
-
 
 # ---- fig2f ----
 [[target]]
@@ -706,7 +698,6 @@ tolerance = { range = [1.6, 2.3] }
 source = "Fig 2F, STR D2 SMYD2-HTR7 SPN, marmoset box: at 1200-2400 dpi the lower-quartile"
 note = "Merged lower-quartile and median box strokes at high dpi constrain the published median to [1.6, 2.3]%."
 
-
 # ---- fig2g ----
 [[target]]
 recipe = "fig2g"
@@ -762,7 +753,6 @@ required = false
 source = "main p.7, Fig 2G & Table S10: 738 genes with |r| > 0.3 to CNR1 via memento"
 note = "Per-dorsal-Group method-of-moments binomial/Poisson shot-noise correction (q = 0.07, raw mean >= 0.07, |r| > 0.3) identifies 1,082 genes (vs 738 in Table S10, which also applies memento's internal resampling filter); both sets yield DV significantly below 5,000 HVG (ours -0.0922 vs +0.0517, Bonferroni Dunn p = 1.01e-19; raw unadjusted Pearson reverses to +0.2457 > +0.0517)."
 
-
 # ---- fig3a ----
 [[target]]
 recipe = "fig3a"
@@ -803,7 +793,6 @@ kind = "figure"
 expected = true
 tolerance = { exact = true }
 source = "Fig 3A right (p.8): conserved Group marker genes exhibit strong positive"
-
 
 # ---- fig3b ----
 [[target]]
@@ -856,7 +845,6 @@ required = false
 source = "main p.9 & Fig 3B (p.8): STR D2 SMYD2-HTR7 SPN maps to 0279 STR D2 Gaba_6 and"
 note = "Published Figure 3B computes similarity in the scVI integrated cross-species latent space, where 0279 STR D2 Gaba_6 and 0276 STR D2 Gaba_3 are the top two matches for STR D2 SMYD2-HTR7 SPN; in z-scored ortholog expression correlation without scVI, 0279 is #1 while canonical D2 supertypes (0277/0275) can score slightly above 0276."
 
-
 # ---- fig3c ----
 [[target]]
 recipe = "fig3c"
@@ -881,7 +869,6 @@ kind = "figure"
 expected = true
 tolerance = { exact = true }
 source = "main p.9 & Fig 3C (p.8): dorsal-ventral positional separation between 0276 STR D2"
-
 
 # ---- fig3d ----
 [[target]]
@@ -924,7 +911,6 @@ expected = true
 tolerance = { exact = true }
 source = "Fig 3D: GAD2 and MEIS2 broadly expressed in both OB Dopa-GABA and OB FRMD7 GABA"
 
-
 # ---- fig3e ----
 [[target]]
 recipe = "fig3e"
@@ -932,7 +918,7 @@ metric = "n_species_plotted"
 kind = "tally"
 expected = 4
 tolerance = { exact = true }
-source = "Fig 3E (p.8): four species shown \u2014 human, macaque, marmoset, and mouse"
+source = "Fig 3E (p.8): four species shown — human, macaque, marmoset, and mouse"
 
 [[target]]
 recipe = "fig3e"
@@ -957,7 +943,6 @@ kind = "figure"
 expected = true
 tolerance = { exact = true }
 source = "main p.9 & Fig 3E (p.8): homologous mouse OB groups are extremely rare in mouse"
-
 
 # ---- fig4d ----
 [[target]]
@@ -1093,7 +1078,6 @@ required = false
 source = "Table S15 row OTX2 (mean_evo_distance = 0.217280); Figure 4D"
 note = "Open UCSC cactus447waySummary.bb + hg38.447way.nh.txt measures extant-genome syntenic branch coverage (0.647-0.717 across landmark motifs, correlating at r = 0.91 with Table S15 unbundled 1.1 TB HAL ancestral HALPER evo_distance 0.217-0.417)."
 
-
 # ---- fig4e ----
 [[target]]
 recipe = "fig4e"
@@ -1135,7 +1119,6 @@ expected = true
 tolerance = { exact = true }
 source = "main p.9 and Fig 4E: D1 and D2 SPNs within the same compartment"
 
-
 # ---- fig4f ----
 [[target]]
 recipe = "fig4f"
@@ -1160,7 +1143,6 @@ kind = "figure"
 expected = true
 tolerance = { exact = true }
 source = "main p.9 and Fig 4F: STR D2 SMYD2-HTR7 SPN shows an intermediate cCRE"
-
 
 # ---- fig4g ----
 [[target]]
@@ -1207,7 +1189,6 @@ tolerance = { exact = true }
 required = true
 source = "Fig 4G right callout & Table S16: DPP10-linked HAQER0710 annotated as Near hDEG"
 
-
 # ---- fig5b ----
 [[target]]
 recipe = "fig5b"
@@ -1215,7 +1196,15 @@ metric = "embedding_dim"
 kind = "tally"
 expected = 512
 tolerance = { exact = true }
-source = "STAR Methods p.31-32: CREsted dilated CNN global_average_pooling_1d latent"
+source = "STAR Methods p.31-32: CREsted dilated CNN global_average_po..."
+
+[[target]]
+recipe = "fig5b"
+metric = "n_showcase_ig_tracks"
+kind = "tally"
+expected = 5
+tolerance = { exact = true }
+source = "Figure 5B callout panels (5 representative cell-type-specif..."
 
 [[target]]
 recipe = "fig5b"
@@ -1223,7 +1212,7 @@ metric = "subclass_knn_gt_070"
 kind = "figure"
 expected = true
 tolerance = { exact = true }
-source = "Sanity threshold (5-fold kNN Subclass accuracy >= 0.70) verifying discrete"
+source = "Builder threshold (5-fold kNN Subclass accuracy >= 0.70 on..."
 
 [[target]]
 recipe = "fig5b"
@@ -1231,17 +1220,32 @@ metric = "d1_d2_within_compartment_overlap_higher_than_across"
 kind = "figure"
 expected = true
 tolerance = { exact = true }
-source = "main p.11: DeepHumanBG resolves matrix, striosome, ventral, and eccentric SPNs"
-
+source = "main text p.11 and Figure 5B: DeepHumanBG latent space sepa..."
 
 # ---- fig5c ----
+[[target]]
+recipe = "fig5c"
+metric = "n_groups_scored"
+kind = "tally"
+expected = 59
+tolerance = { exact = true }
+source = "Figure 5C y-axis and STAR Methods p.31: 59 human basal gang..."
+
+[[target]]
+recipe = "fig5c"
+metric = "n_peaks_ig_total"
+kind = "tally"
+expected = 29500
+tolerance = { exact = true }
+source = "STAR Methods p.32: top 500 most specific regions per Group..."
+
 [[target]]
 recipe = "fig5c"
 metric = "spn_core_motif_block_positive"
 kind = "figure"
 expected = true
 tolerance = { exact = true }
-source = "Fig 5C top-left SPN block: SMAD3, KLF5, EGR1, and MEF2 motifs show strongly"
+source = "Figure 5C top-left SPN block: SMAD3, EGR1, and MEF2D de-nov..."
 
 [[target]]
 recipe = "fig5c"
@@ -1249,7 +1253,7 @@ metric = "cholinergic_lhx8_zic3_enriched"
 kind = "figure"
 expected = true
 tolerance = { exact = true }
-source = "main p.11 and Fig 5C: Cholinergic neurons exhibit a coherent motif signature"
+source = "main text p.11 and Figure 5C: Cholinergic neurons exhibit a..."
 
 [[target]]
 recipe = "fig5c"
@@ -1257,7 +1261,7 @@ metric = "gbx2_higher_in_striatal_than_gpin_cholinergic"
 kind = "figure"
 expected = true
 tolerance = { exact = true }
-source = "main p.11"
+source = "main text p.11 and Figure 5C: GBX2 expression and motif-exp..."
 
 [[target]]
 recipe = "fig5c"
@@ -1265,8 +1269,7 @@ metric = "dlx56_higher_in_espn_than_ventral_spn"
 kind = "figure"
 expected = true
 tolerance = { exact = true }
-source = "main p.11"
-
+source = "main text p.11 and Figure 5C: DLX5/DLX6 motif contribution..."
 
 # ---- fig5d ----
 [[target]]
@@ -1317,7 +1320,6 @@ expected = true
 tolerance = { exact = true }
 source = "Fig 5D orange block: the 7 cholinergic AAV enhancers peak selectively in GPin-BF"
 
-
 # ---- fig5e ----
 [[target]]
 recipe = "fig5e"
@@ -1325,7 +1327,7 @@ metric = "aie0779m_ref_length_bp"
 kind = "tally"
 expected = 480
 tolerance = { exact = true }
-source = "Allen GTA 2.0 / Hunker et al. (2025) & Fig 5E: mouse AiE0779m cloned cCRE mm10"
+source = "Allen GTA 2.0 / Hunker et al. (2025) and Figure 5E: mouse A..."
 
 [[target]]
 recipe = "fig5e"
@@ -1333,7 +1335,7 @@ metric = "aie0779m_positive_d1_spn_pred"
 kind = "figure"
 expected = true
 tolerance = { exact = true }
-source = "main p.13 and Fig 5E: mouse AiE0779m drives positive DeepHumanBG predicted"
+source = "main text p.13 and Figure 5E: mouse AiE0779m drives positiv..."
 
 [[target]]
 recipe = "fig5e"
@@ -1341,7 +1343,7 @@ metric = "aie0779m_meis2_egr1_rarb_positive_ig"
 kind = "figure"
 expected = true
 tolerance = { exact = true }
-source = "main p.13 and Fig 5E"
+source = "main text p.13 and Figure 5E: MEIS2, EGR1, and RARB motifs..."
 
 [[target]]
 recipe = "fig5e"
@@ -1349,9 +1351,8 @@ metric = "n_mammalian_species_scored"
 kind = "tally"
 expected = 447
 tolerance = { exact = true }
-required = false
-source = "main p.11-13 and Table S14/S17: 447 mammalian genomes in the Zoonomia Cactus"
-note = "447-species Cactus alignment requires the unbundled >1 TB Zoonomia HAL or Cell VoR Tables S14/S17 (PMC /bin/ returns interstitial HTML). Verified automatically when Tables S14/S17 are supplied."
+required = true
+source = "main text p.11-13 and Table S14/S17: all 447 mammalian geno..."
 
 [[target]]
 recipe = "fig5e"
@@ -1359,9 +1360,8 @@ metric = "n_clades_plotted"
 kind = "tally"
 expected = 19
 tolerance = { exact = true }
-required = false
-source = "Fig 5E y-axis and Table S14.clade_order"
-note = "Checked automatically when Tables S14/S17 are supplied."
+required = true
+source = "Figure 5E y-axis and Table S14: 19 monophyletic mammalian c..."
 
 [[target]]
 recipe = "fig5e"
@@ -1369,10 +1369,8 @@ metric = "lagomorpha_gt_primates_gt_cingulata_gt_pholidota"
 kind = "figure"
 expected = true
 tolerance = { exact = true }
-required = false
-source = "main p.13 and Fig 5E: Lagomorpha exhibits increased predicted AiE0779m activity"
-note = "Checked automatically when Tables S14/S17 are supplied."
-
+required = true
+source = "main text p.13 and Figure 5E: Lagomorpha exhibits higher pr..."
 
 # ---- fig6a ----
 [[target]]
@@ -1423,8 +1421,31 @@ expected = 10
 tolerance = { exact = true }
 source = "Fig 6A & main p.13: all 10 named enriched markers"
 
-
 # ---- fig6b ----
+[[target]]
+recipe = "fig6b"
+metric = "n_modalities_plotted"
+kind = "tally"
+expected = 7
+tolerance = { exact = true }
+source = "Figure 6B legend (p.14): 7 epigenomic modalities (ATAC-seq..."
+
+[[target]]
+recipe = "fig6b"
+metric = "n_spn_groups_plotted"
+kind = "tally"
+expected = 4
+tolerance = { exact = true }
+source = "Figure 6B (p.14): 4 human SPN subtypes (STR D2 SMYD2, STRd..."
+
+[[target]]
+recipe = "fig6b"
+metric = "n_genes_rendered"
+kind = "tally"
+expected = 3
+tolerance = { exact = true }
+source = "Figure 6B top gene track (p.14): LINC02775, SMYD2, and PTPN..."
+
 [[target]]
 recipe = "fig6b"
 metric = "smyd2_highest_max_and_mean_atac"
@@ -1439,8 +1460,128 @@ metric = "smyd2_peak_gt_2x_classical_d2"
 kind = "figure"
 expected = true
 tolerance = { exact = true }
-source = "Sanity check"
+source = "builder threshold (>2x peak ATAC in STR D2 SMYD2 vs classic..."
 
+[[target]]
+recipe = "fig6b"
+metric = "smyd2_lowest_mcg_in_gene_body"
+kind = "figure"
+expected = true
+tolerance = { exact = true }
+source = "main p.13, Fig 6B mCG track, and companion Ding et al. (Cel..."
+
+[[target]]
+recipe = "fig6b"
+metric = "smyd2_mcg_hypomethylated_gt_10pct_vs_classical_d2"
+kind = "figure"
+expected = true
+tolerance = { exact = true }
+source = "builder threshold (>10 percentage-point lower mean mCG acro..."
+
+[[target]]
+recipe = "fig6b"
+metric = "smyd2_lowest_mch_in_gene_body"
+kind = "figure"
+expected = true
+tolerance = { exact = true }
+source = "Fig 6B mCH track and companion Ding et al. (Cell 2026): SMY..."
+
+[[target]]
+recipe = "fig6b"
+metric = "smyd2_highest_h3k27ac_in_gene_body"
+kind = "figure"
+expected = true
+tolerance = { exact = true }
+source = "main p.13 and Fig 6B H3K27ac track: STR D2 SMYD2 SPNs displ..."
+
+[[target]]
+recipe = "fig6b"
+metric = "smyd2_h3k27ac_gt_5x_classical_d2"
+kind = "figure"
+expected = true
+tolerance = { exact = true }
+source = "builder threshold (>5x mean H3K27ac across SMYD2 gene body..."
+
+[[target]]
+recipe = "fig6b"
+metric = "smyd2_lowest_h3k27me3_in_gene_body"
+kind = "figure"
+expected = true
+tolerance = { exact = true }
+source = "main p.13 and Fig 6B H3K27me3 track: other SPN subtypes car..."
+
+[[target]]
+recipe = "fig6b"
+metric = "smyd2_h3k27me3_lt_half_classical_d2"
+kind = "figure"
+expected = true
+tolerance = { exact = true }
+source = "builder threshold (<0.5x mean H3K27me3 across SMYD2 gene bo..."
+
+[[target]]
+recipe = "fig6b"
+metric = "smyd2_most_abc_links"
+kind = "figure"
+expected = true
+tolerance = { exact = true }
+source = "Fig 6B Enhancer-Promoter track (p.14): STR D2 SMYD2-HTR7 SP..."
+
+[[target]]
+recipe = "fig6b"
+metric = "smyd2_highest_hic_domain_contact"
+kind = "figure"
+expected = true
+tolerance = { exact = true }
+source = "Fig 6B HiC contact maps (p.14) and companion Ding et al. (C..."
+
+[[target]]
+recipe = "fig6b"
+metric = "smyd2_most_hic_loops"
+kind = "figure"
+expected = true
+tolerance = { exact = true }
+source = "Fig 6B HiC contact maps (p.14): STR D2 SMYD2-HTR7 SPN exhib..."
+
+# ---- fig6c ----
+[[target]]
+recipe = "fig6c"
+metric = "aie3022q_length_bp"
+kind = "tally"
+expected = 500
+tolerance = { exact = true }
+source = "STAR Methods / Table S18 and Figure 6C: macaque enhancer Ai..."
+
+[[target]]
+recipe = "fig6c"
+metric = "aie3022q_top_group"
+kind = "figure"
+expected = "STR D2 SMYD2-HTR7 SPN"
+tolerance = { exact = true }
+source = "main text p.13 and Figure 6C: DeepHumanBG predicts peak acc..."
+
+[[target]]
+recipe = "fig6c"
+metric = "smyd2_top_across_all_59_groups"
+kind = "figure"
+expected = true
+tolerance = { exact = true }
+source = "main text p.13 and Figure 6C: STR D2 SMYD2-HTR7 SPN ranks #..."
+
+[[target]]
+recipe = "fig6c"
+metric = "smyd2_gt_5x_classical_d2"
+kind = "figure"
+expected = true
+tolerance = { exact = true }
+source = "Builder threshold (>=5x predicted accessibility vs classica..."
+
+[[target]]
+recipe = "fig6c"
+metric = "tgaat_and_ctgtcaatc_positive_ig_in_smyd2"
+kind = "figure"
+expected = true
+tolerance = { exact = true }
+source = "Figure 6C shaded motif callouts: both highlighted regulator..."
 
 # ---- fig6d ----
 [[target]]
@@ -1483,7 +1624,6 @@ expected = true
 tolerance = { exact = true }
 source = "Fig 6D right (p.14): median striosome enrichment z-score satisfies min"
 
-
 # ---- fig6f ----
 [[target]]
 recipe = "fig6f"
@@ -1491,7 +1631,7 @@ metric = "n_smyd2_mapped"
 kind = "tally"
 expected = 20
 tolerance = { exact = true }
-source = "main text p.13: 'macaques (electrophysiology n = 20; morphology n = 6)'"
+source = "main text p.13: 'macaques (electrophysiology n = 20; morpho..."
 
 [[target]]
 recipe = "fig6f"
@@ -1499,7 +1639,7 @@ metric = "smyd2_lowest_rheobase"
 kind = "figure"
 expected = true
 tolerance = { exact = true }
-source = "main p.13 & Fig 6F: STR D2 SMYD2-HTR7 SPN has the lowest median Rheobase (pA)"
+source = "main p.13 & Fig 6F: STR D2 SMYD2-HTR7 SPN has the lowest me..."
 
 [[target]]
 recipe = "fig6f"
@@ -1507,7 +1647,7 @@ metric = "smyd2_lowest_3db"
 kind = "figure"
 expected = true
 tolerance = { exact = true }
-source = "main p.13 & Fig 6F: STR D2 SMYD2-HTR7 SPN has the lowest median 3 dB cutoff"
+source = "main p.13 & Fig 6F: STR D2 SMYD2-HTR7 SPN has the lowest me..."
 
 [[target]]
 recipe = "fig6f"
@@ -1515,7 +1655,7 @@ metric = "rheobase_sig_lt_005"
 kind = "figure"
 expected = true
 tolerance = { exact = true }
-source = "main p.13 & Fig 6F: STR D2 SMYD2-HTR7 SPN Rheobase significantly lower than"
+source = "main p.13 & Fig 6F: STR D2 SMYD2-HTR7 SPN Rheobase signific..."
 
 [[target]]
 recipe = "fig6f"
@@ -1523,12 +1663,11 @@ metric = "cutoff_3db_sig_lt_005"
 kind = "figure"
 expected = true
 tolerance = { exact = true }
-source = "main p.13 & Fig 6F: STR D2 SMYD2-HTR7 SPN 3 dB cutoff frequency significantly"
+source = "main p.13 & Fig 6F: STR D2 SMYD2-HTR7 SPN 3 dB cutoff frequ..."
 
-
-# ---- fig7b ----
+# ---- fig7bc ----
 [[target]]
-recipe = "fig7b"
+recipe = "fig7bc"
 metric = "n_human_clusters_tested"
 kind = "tally"
 expected = 453
@@ -1536,45 +1675,257 @@ tolerance = { exact = true }
 source = "STAR Methods p.33: '453 clusters tested'; Table S19"
 
 [[target]]
-recipe = "fig7b"
-metric = "ad_magma_microglia_sig_clusters"
-kind = "discrepancy"
-expected = 13
-tolerance = { abs = 1 }
-required = false
-source = "main p.15 and Fig 7B / Table S19"
-note = "From-scratch MAGMA v1.10 on the public 20250630 HMBA-10xMultiome-BG-Human-log2.h5ad specificity matrix recovers 15 Microglia clusters at P < 1e-4 (13 clusters at P <= 4.45e-5 plus 2 borderline Microglia clusters Human-448 at P = 7.16e-5 and Human-6 at P = 7.34e-5) and 3 BAM clusters with 0 neuronal false positives; linear CPM specificity yields 16 Microglia + 3 BAM. Minor threshold boundary shift reflects preprint vs 20250630 matrix preprocessing."
+recipe = "fig7bc"
+metric = "n_traits_tested"
+kind = "tally"
+expected = 6
+tolerance = { exact = true }
+source = "Figure 7B y-axis: 6 GWAS/selection traits (SCZ, Depression..."
 
 [[target]]
-recipe = "fig7b"
+recipe = "fig7bc"
 metric = "ad_magma_zero_neuronal_false_positives"
 kind = "figure"
 expected = true
 tolerance = { exact = true }
-source = "main p.15: 'AD GWAS signals localized exclusively to non-neuronal cell types'"
+source = "main p.15: 'AD GWAS signals localized exclusively to non-ne..."
 
 [[target]]
-recipe = "fig7b"
+recipe = "fig7bc"
+metric = "ad_magma_microglia_sig_clusters"
+kind = "figure"
+expected = 13
+tolerance = { abs = 1 }
+source = "main p.15 ('13 microglial clusters'), Fig 7B, and Table S19..."
+
+[[target]]
+recipe = "fig7bc"
+metric = "ad_magma_bam_sig_clusters"
+kind = "figure"
+expected = 5
+tolerance = { exact = true }
+source = "Table S19.Alzheimer_european and Fig S31A: 5 BAM clusters a..."
+
+[[target]]
+recipe = "fig7bc"
+metric = "ad_magma_imastro_sig_clusters"
+kind = "figure"
+expected = 2
+tolerance = { exact = true }
+source = "Table S19.Alzheimer_european and Fig S31A: 2 ImAstro cluste..."
+
+[[target]]
+recipe = "fig7bc"
+metric = "ad_magma_imoligo_sig_clusters"
+kind = "figure"
+expected = 1
+tolerance = { exact = true }
+source = "Table S19.Alzheimer_european and Fig S31A: 1 ImOligo cluste..."
+
+[[target]]
+recipe = "fig7bc"
+metric = "ad_magma_tcell_sig_clusters"
+kind = "figure"
+expected = 1
+tolerance = { exact = true }
+source = "main p.15 ('one T cell cluster'), Fig 7B, and Table S19.Alz..."
+
+[[target]]
+recipe = "fig7bc"
+metric = "ancient_dna_magma_zero_neuronal_false_positives"
+kind = "figure"
+expected = true
+tolerance = { exact = true }
+source = "Fig 7B and Table S19.ancient_DNA_european: all significant..."
+
+[[target]]
+recipe = "fig7bc"
+metric = "ancient_dna_magma_bam_sig_clusters"
+kind = "figure"
+expected = 5
+tolerance = { exact = true }
+source = "Table S19.ancient_DNA_european and Fig S31A: 5 BAM clusters..."
+
+[[target]]
+recipe = "fig7bc"
+metric = "ancient_dna_magma_imoligo_sig_clusters"
+kind = "figure"
+expected = 2
+tolerance = { exact = true }
+source = "Table S19.ancient_DNA_european and Fig S31A: 2 ImOligo clus..."
+
+[[target]]
+recipe = "fig7bc"
+metric = "ancient_dna_magma_microglia_sig_clusters"
+kind = "figure"
+expected = 15
+tolerance = { abs = 1 }
+source = "Table S19.ancient_DNA_european and Fig S31A: 15 Microglia c..."
+
+[[target]]
+recipe = "fig7bc"
+metric = "ancient_dna_magma_endo_sig_clusters"
+kind = "figure"
+expected = 1
+tolerance = { exact = true }
+source = "Table S19.ancient_DNA_european and Fig 7B: 1 Endo cluster a..."
+
+[[target]]
+recipe = "fig7bc"
 metric = "scz_magma_ventral_spn_and_vip_enriched"
 kind = "figure"
 expected = true
 tolerance = { exact = true }
-source = "main p.15 and Fig 7B: SCZ enriches strongly in ventral SPNs"
+source = "main p.15 and Fig 7B (builder threshold: STRv D1 NUDAP >= 1..."
 
 [[target]]
-recipe = "fig7b"
-metric = "ad_magma_tcell_sig_clusters"
+recipe = "fig7bc"
+metric = "scz_magma_strv_d1_nudap_sig"
+kind = "figure"
+expected = 14
+tolerance = { abs = 1 }
+source = "Table S19.SCZ_2022_european and Fig S31A: 14 STRv D1 NUDAP..."
+
+[[target]]
+recipe = "fig7bc"
+metric = "scz_magma_lamp5_cxcl14_sig"
+kind = "figure"
+expected = 5
+tolerance = { exact = true }
+source = "Table S19.SCZ_2022_european and Fig S31A: 5 LAMP5-CXCL14 GA..."
+
+[[target]]
+recipe = "fig7bc"
+metric = "scz_magma_ob_frmd7_sig"
+kind = "figure"
+expected = 3
+tolerance = { exact = true }
+source = "Table S19.SCZ_2022_european and Fig S31A: 3 OB FRMD7 GABA c..."
+
+[[target]]
+recipe = "fig7bc"
+metric = "scz_magma_strv_d1_sig"
+kind = "figure"
+expected = 3
+tolerance = { exact = true }
+source = "Table S19.SCZ_2022_european and Fig S31A: 3 STRv D1 SPN clu..."
+
+[[target]]
+recipe = "fig7bc"
+metric = "scz_both_fig7b_neuronal_groups"
 kind = "discrepancy"
-expected = 1
+expected = 15
 tolerance = { exact = true }
 required = false
-source = "main p.15: '13 microglial clusters and one T cell cluster'; Table S19 reports 22"
-note = "Published text mentions 13 Microglia + 1 T cell while Table S19 also includes 5 BAM, 2 ImAstro, and 1 ImOligo at P < 1e-4. From-scratch MAGMA v1.10 on the public 20250630 HMBA-10xMultiome-BG-Human-log2.h5ad specificity matrix recovers 15 Microglia + 3 BAM at P < 1e-4 (0 neuronal false positives; Human-82 T cell sits at P = 1.11e-3)."
+source = "Figure 7B SCZ row: 15 neuronal BG Groups survive cluster-le..."
+note = "With exact org.Hs.eg.db v3.12.0 mapping and 453-cluster TDEP-LDSC (baseline v1.2, max_CPM >= 10, top 10% = 1,488 autosomal genes +-100 kb, 200-block jackknife BH FDR < 0.05 acro..."
 
-
-# ---- fig7c ----
 [[target]]
-recipe = "fig7c"
+recipe = "fig7bc"
+metric = "mdd_magma_strv_d2_sig"
+kind = "figure"
+expected = 11
+tolerance = { abs = 1 }
+source = "Table S19.depression_european (public no23andMe cohort, N=2..."
+
+[[target]]
+recipe = "fig7bc"
+metric = "mdd_magma_strv_d1_nudap_sig"
+kind = "figure"
+expected = 8
+tolerance = { abs = 1 }
+source = "Table S19.depression_european and Fig S31A: 8 STRv D1 NUDAP..."
+
+[[target]]
+recipe = "fig7bc"
+metric = "mdd_magma_strd_d2_striosome_sig"
+kind = "figure"
+expected = 3
+tolerance = { exact = true }
+source = "Table S19.depression_european and Fig S31A: 3 STRd D2 Strio..."
+
+[[target]]
+recipe = "fig7bc"
+metric = "mdd_magma_gpe_meis2_sox6_sig"
+kind = "figure"
+expected = 2
+tolerance = { exact = true }
+source = "Table S19.depression_european and Fig S31A: 2 GPe MEIS2-SOX..."
+
+[[target]]
+recipe = "fig7bc"
+metric = "mdd_magma_ventral_spn_enriched"
+kind = "figure"
+expected = true
+tolerance = { exact = true }
+source = "Fig 7B and Table S19.depression_european (builder threshold..."
+
+[[target]]
+recipe = "fig7bc"
+metric = "mdd_both_pub7_groups_matched"
+kind = "figure"
+expected = 7
+tolerance = { exact = true }
+source = "Figure 7B Depression row: all 7 published neuronal BG Group..."
+
+[[target]]
+recipe = "fig7bc"
+metric = "bd_magma_strv_d2_sig"
+kind = "figure"
+expected = 6
+tolerance = { exact = true }
+source = "Table S19.bipolar_disorder_european and Fig S31A: 6 STRv D2..."
+
+[[target]]
+recipe = "fig7bc"
+metric = "bd_magma_strv_d1_nudap_sig"
+kind = "figure"
+expected = 2
+tolerance = { exact = true }
+source = "Table S19.bipolar_disorder_european and Fig S31A: 2 STRv D1..."
+
+[[target]]
+recipe = "fig7bc"
+metric = "bd_magma_ventral_spn_enriched"
+kind = "figure"
+expected = true
+tolerance = { exact = true }
+source = "Fig 7B and Table S19.bipolar_disorder_european (builder thr..."
+
+[[target]]
+recipe = "fig7bc"
+metric = "bd_both_pub8_groups_matched"
+kind = "figure"
+expected = 8
+tolerance = { exact = true }
+source = "Figure 7B Bipolar Disorder row: all 8 published neuronal BG..."
+
+[[target]]
+recipe = "fig7bc"
+metric = "bd_both_strv_d2_sig"
+kind = "figure"
+expected = 6
+tolerance = { exact = true }
+source = "Fig 7B and Fig S31A/C: 6 STRv D2 SPN clusters pass both MAG..."
+
+[[target]]
+recipe = "fig7bc"
+metric = "ptsd_magma_gpe_meis2_sox6_sig"
+kind = "figure"
+expected = 2
+tolerance = { abs = 1 }
+source = "Table S19.PTSD_european and Fig S31A: 2 GPe MEIS2-SOX6 GABA..."
+
+[[target]]
+recipe = "fig7bc"
+metric = "ptsd_gpe_meis2_sox6_both_magma_and_ldsc"
+kind = "figure"
+expected = true
+tolerance = { exact = true }
+source = "main p.15 and Fig 7B: PTSD shows significant enrichment in..."
+
+[[target]]
+recipe = "fig7bc"
 metric = "n_scz_snps_scored"
 kind = "tally"
 expected = 8
@@ -1582,39 +1933,46 @@ tolerance = { exact = true }
 source = "Fig 7C y-axis: 8 genome-wide significant SCZ SNPs"
 
 [[target]]
-recipe = "fig7c"
+recipe = "fig7bc"
 metric = "n_bg_groups_plotted"
+kind = "tally"
+expected = 15
+tolerance = { exact = true }
+source = "Figure 7B-C shared neuronal x-axis: 15 labeled neuronal BG..."
+
+[[target]]
+recipe = "fig7bc"
+metric = "n_bg_groups_table_s20"
 kind = "tally"
 expected = 18
 tolerance = { exact = true }
-source = "Figure 7C x-axis and Table S20.SCZ_SNPs (18 MAGMA-enriched neuronal BG Groups)"
+source = "Table S20.SCZ_SNPs: 18 MAGMA-enriched neuronal BG Groups"
 
 [[target]]
-recipe = "fig7c"
+recipe = "fig7bc"
 metric = "rs1883123_top_group_is_gpe_meis2_sox6"
 kind = "figure"
 expected = true
 tolerance = { exact = true }
-source = "main p.15 and Fig 7C: rs1883123 in CACNA1I shows its strongest predicted"
+source = "main p.15 and Fig 7C: rs1883123 in CACNA1I shows its strong..."
 
 [[target]]
-recipe = "fig7c"
+recipe = "fig7bc"
 metric = "rs1883123_alt_decreases_gpe_accessibility"
 kind = "figure"
 expected = true
 tolerance = { exact = true }
-source = "main p.15 and Fig 7E: SCZ alternate allele T at rs1883123 decreases predicted"
+source = "main p.15 and Fig 7E: SCZ alternate allele T at rs1883123 d..."
 
 [[target]]
-recipe = "fig7c"
+recipe = "fig7bc"
 metric = "rs1883123_gpe_delta_ref_minus_alt_table_s20"
 kind = "discrepancy"
 expected = 45.31
 tolerance = { abs = 5.0 }
 required = false
-source = "Table S20.SCZ_SNPs row rs1883123 column GPe_MEIS2-SOX6_GABA = +45.3058"
-note = "Published Table S20 used pretraining checkpoint 99.keras (not distributed on S3) and inverted sign (Ref - Alt labeled Alt - Ref). The publicly released finetune_epoch_12.keras checkpoint reproduces the exact direction (Alt < Ref) and top-Group selectivity in empirically calibrated channel 10 (GPe MEIS2-SOX6 GABA) with observed Ref - Alt magnitude 29.54 (vs 45.31 in Table S20)."
-
+source = "Table S20.SCZ_SNPs row rs1883123 column GPe_MEIS2-SOX6_GABA..."
+note = "Published Table S20 used pretraining checkpoint 99.keras (not distributed on S3) and inverted sign (Ref - Alt labeled Alt - Ref). The publicly released finetune_epoch_12.keras c..."
 
 # ---- fig7d ----
 [[target]]
@@ -1632,7 +1990,6 @@ kind = "figure"
 expected = true
 tolerance = { exact = true }
 source = "Figure 7D legend: 'rs1883123 (also shown in C) is located in an intronic cCRE'"
-
 
 # ---- fig7e ----
 [[target]]
