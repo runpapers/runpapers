@@ -1153,7 +1153,12 @@ class FakeZenodo:
                 calls.append(("GET", self.path, None))
                 if self.path.startswith("/api/records/") and self.path.endswith("/draft"):
                     i = int(self.path.split("/")[3])
-                    return self._send({"id": str(i), "metadata": state.get("metadata", {})})
+                    # InvenioRDM JSON (rp asks for it): RDM field names, never the legacy deposit's
+                    legacy = state.get("metadata", {})
+                    return self._send({"id": str(i), "is_draft": True, "metadata": {
+                        "title": legacy.get("title"), "creators": [{"person_or_org": {"name": c.get("name")}}
+                                                                   for c in legacy.get("creators", [])],
+                        "resource_type": {"id": legacy.get("upload_type")}}})
                 i = int(self.path.rstrip("/").split("/")[-1])
                 base = f"http://127.0.0.1:{self.server.server_address[1]}"
                 self._send({"id": i, "links": {"bucket": f"{base}/bucket/{i}"}, "files": [{"id": "old"}],

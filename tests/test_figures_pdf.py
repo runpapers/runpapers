@@ -682,7 +682,7 @@ class FiguresPdfTests(unittest.TestCase):
             release.build(reg, pk, force=True)
         png_file.write_bytes(saved_png)
 
-        # Clean `rp release build` writes `...-v0.1.0-figures.pdf` next to `.zip` (NOT inside `.zip`) and records SHA-256
+        # Clean `rp release build` writes `...-v0.1.0-figures.pdf` next to `.zip` (and inside it, next to README.md) and records SHA-256
         entry = release.build(reg, pk)
         rdir = release.release_dir(reg, pk, "0.1.0")
         expected_pdf_name = f"runpapers-{pk.slug}-v0.1.0-figures.pdf"
@@ -696,7 +696,10 @@ class FiguresPdfTests(unittest.TestCase):
         self.assertEqual(entry["figures_pdf_bytes"], pdf_on_disk.stat().st_size)
 
         with zipfile.ZipFile(zip_on_disk, "r") as zf:
-            self.assertFalse(any(n.endswith(".pdf") for n in zf.namelist()), zf.namelist())
+            # The PI (2026-11-30): the same PDF also sits in the zip's folder, next to README.md
+            pdfs = [n for n in zf.namelist() if n.endswith(".pdf")]
+            self.assertEqual(pdfs, [f"{Path(entry['zip']).stem}/{entry['figures_pdf']}"], zf.namelist())
+            self.assertEqual(hashlib.sha256(zf.read(pdfs[0])).hexdigest(), entry["figures_pdf_sha256"])
 
         rel_ledger = verify.record(pk, "release")
         self.assertEqual(rel_ledger["releases"][-1]["figures_pdf"], expected_pdf_name)
@@ -760,10 +763,8 @@ class FiguresPdfTests(unittest.TestCase):
         for b_key in ("runs", "checked", "reproduces", "agent-tested"):
             self.assertEqual(live_st["badges"][b_key], "pass")
         live_rel = verify.record(live_pk, "release") or {}
-        self.assertNotIn("zenodo", live_rel)
+        # the old account's draft is gone; a new draft from the PI's own account may be recorded (DECISIONS 27)
         self.assertNotIn("24521555", json.dumps(live_rel))
-        for item in live_rel.get("releases") or []:
-            self.assertNotIn("zenodo-draft", item.get("published") or {})
 
         # 2. Build a verified pack release and test stale recorded draft (HTTP 404 & HTTP 403), preview upload, and hand-publish
         reg, pk = self._create_mini_pack(self.tmp / "zen-reg", "10.9999/zen.2026.01", paper_license="CC-BY-NC-ND-4.0")
@@ -868,6 +869,52 @@ class FiguresPdfTests(unittest.TestCase):
         self.assertEqual(draft_put_body["files"]["default_preview"], pdf_name)
         self.assertEqual(draft_put_body["files"]["order"], [pdf_name, zip_name])
         self.assertIn("pids", draft_put_body)
+
+        # 2b'. Zenodo answering the draft GET in its legacy deposit format (2026-11-30, the real BG-03 draft): writing
+        # that back wiped creators, license, resource type and community. Stop before the PUT instead.
+        legacy_calls = []
+
+        def legacy_draft_http(method, url, tok, data=None, ctype="application/json", raw=None):
+            legacy_calls.append((method, url))
+            if method == "GET" and url == "https://zenodo.org/api/deposit/depositions/330011":
+                return {"id": 330011, "submitted": False, "files": [{"id": "f1"}],
+                        "links": {"bucket": "https://zenodo.org/api/files/bucket-330011", "html": "https://zenodo.org/deposit/330011"},
+                        "metadata": {"prereserve_doi": {"doi": "10.5281/zenodo.330011"}}}
+            if method in ("DELETE", "PUT") and "/api/records/" not in url:
+                return {"id": 330011, "links": {"bucket": "https://zenodo.org/api/files/bucket-330011"},
+                        "metadata": {"prereserve_doi": {"doi": "10.5281/zenodo.330011"}}}
+            if method == "GET" and url == "https://zenodo.org/api/records/330011/draft":
+                return {"id": 330011, "conceptrecid": "330010", "owners": [1], "submitted": False, "state": "unsubmitted",
+                        "metadata": {"title": "Draft", "upload_type": "software", "access_right": "open"}}
+            raise AssertionError(f"unexpected call {method} {url}")
+
+        with mock.patch.object(release, "CONFIG", cfg_dir):
+            with self.assertRaises(SystemExit) as cm:
+                release.publish_zenodo(reg, pk, publish=False, http_fn=legacy_draft_http)
+        self.assertIn("legacy format", str(cm.exception))
+        self.assertNotIn(("PUT", "https://zenodo.org/api/records/330011/draft"), legacy_calls)
+
+        # The real HTTP client asks Zenodo's records API for InvenioRDM JSON, and only that API.
+        seen = {}
+
+        class _Resp:
+            def __init__(self, req):
+                seen[req.full_url] = req.get_header("Accept")
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self):
+                return b"{}"
+
+        with mock.patch.object(release.urllib.request, "urlopen", lambda req, timeout=None: _Resp(req)):
+            release._http("GET", "https://zenodo.org/api/records/330011/draft", "t")
+            release._http("PUT", "https://zenodo.org/api/deposit/depositions/330011", "t", {"metadata": {}})
+        self.assertEqual(seen["https://zenodo.org/api/records/330011/draft"], release.RDM_JSON)
+        self.assertIsNone(seen["https://zenodo.org/api/deposit/depositions/330011"])
 
         # 2c. Hand-published draft on zenodo.org (`submitted: True`): `rp publish zenodo <doi>` records result without re-publishing
         hand_calls = []

@@ -424,6 +424,10 @@ def _terms_link(pack):
     return None
 
 
+def _pdf_name(pack, version):
+    return f"runpapers-{pack.slug}-v{version}-figures.pdf"
+
+
 def readme(pack, version, st, install="uvx runpapers"):
     p = pack.paper
     terms = sorted({d.get("license", "") for d in pack.data})
@@ -441,6 +445,7 @@ Ask your agent (Claude Code, Codex, Antigravity, ...): "Use RunPapers to work wi
 reproduce a figure, then answer my question." Or run `{install} get {pack.doi}` yourself.
 
 ## Contents
+- `{_pdf_name(pack, version)}`: every reproduced panel, laid out figure by figure as in the paper. Open this first.
 - `pack/`: the pack (instructions for agents in SKILL.md, recipes, the paper's numbers in targets.toml)
 - `reproduced/`: the figures and tables our recipes produced from the original data, with `result.json`
   (the paper's numbers next to ours)
@@ -474,8 +479,12 @@ def build(reg, pack, version=None, force=False):
     zpath = d / f"{name}.zip"
     pdf_path = d / f"{name}-figures.pdf"
     l1 = reg.root / "build" / "l1" / pack.slug
+    pdf_info = figures.build_pdf(reg, pack, out=pdf_path, review=False, version=version, l1_root=l1)
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr(f"{name}/README.md", readme(pack, version, r["status"], _install(reg)))
+        # The PI (2026-11-30): the figures PDF also sits inside the folder, next to README.md, so whoever opens the
+        # zip (or Zenodo's preview of it, which lists every file) finds it first. Stored as is: a PDF barely deflates.
+        z.write(pdf_path, f"{name}/{pdf_path.name}", compress_type=zipfile.ZIP_STORED)
         for f in pack.files():
             if shipped(f):
                 z.write(pack.dir / f, f"{name}/pack/{f}")
@@ -486,7 +495,6 @@ def build(reg, pack, version=None, force=False):
         for f in sorted(l1.glob("*/*")):
             if f.parent.name in known_rids and f.suffix in (".png", ".csv", ".json") and not f.name.startswith("."):
                 z.write(f, f"{name}/reproduced/{f.parent.name}/{f.name}")
-    pdf_info = figures.build_pdf(reg, pack, out=pdf_path, review=False, version=version, l1_root=l1)
     pub_qs = [q.get("ask") for q in pack.evals if q.get("public", True)][:8]
     entry = {
         "version": version,
@@ -1082,7 +1090,14 @@ def zenodo_metadata(reg, pack, version):
                         f"included: recipes download them from the original repositories. The reproduced tables and "
                         f"figures in <code>reproduced/</code> are derived from those data and stay under the source's "
                         f"terms: {html_escape('; '.join(terms))}. RunPapers' own instructions and recipes are also "
-                        f"available under the MIT license at <a href='https://github.com/{gh}'>github.com/{gh}</a>.</p>"),
+                        f"available under the MIT license at <a href='https://github.com/{gh}'>github.com/{gh}</a>.</p>"
+                        f"<p><b>Files.</b> <code>{_pdf_name(pack, version)}</code> shows every reproduced panel figure "
+                        f"by figure, as in the paper. <code>runpapers-{pack.slug}-v{version}.zip</code> is the whole "
+                        f"pack in one folder: the same PDF, <code>pack/</code> (instructions for agents, recipes, the "
+                        f"paper's numbers), <code>reproduced/</code> (every figure and table we produced) and "
+                        f"<code>verification/</code> (the records behind each badge). Press Preview next to the zip "
+                        f"to see every file in it without downloading. Zenodo does not keep folders, so the pack "
+                        f"stays one zip.</p>"),
         "version": version,
         "license": license_for(pack),
         "keywords": ["RunPapers", pack.doi, *([f"PMID {p['pmid']}"] if p.get("pmid") else []), "reproducibility", "AI agents", "agent skills", *pack.meta.get("profile", {}).get("assays", [])[:3],
@@ -1095,10 +1110,17 @@ def zenodo_metadata(reg, pack, version):
     return meta
 
 
+RDM_JSON = "application/vnd.inveniordm.v1+json"
+
+
 def _http(method, url, tok, data=None, ctype="application/json", raw=None):
     body = raw if raw is not None else (json.dumps(data).encode() if data is not None else None)
-    req = urllib.request.Request(url, data=body, method=method,
-                                 headers={"Authorization": f"Bearer {tok}", "Content-Type": ctype, "User-Agent": f"runpapers/{__version__}"})
+    headers = {"Authorization": f"Bearer {tok}", "Content-Type": ctype, "User-Agent": f"runpapers/{__version__}"}
+    if "/api/records/" in url:
+        # Zenodo answers `/api/records/...` in its legacy deposit format unless asked for InvenioRDM's own: reading
+        # that and writing it back replaced the draft's metadata (creators, license, resource type, community gone).
+        headers["Accept"] = RDM_JSON
+    req = urllib.request.Request(url, data=body, method=method, headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=300) as r:
             txt = r.read()
@@ -1207,13 +1229,20 @@ def publish_zenodo(reg, pack, sandbox=False, publish=True, api=None, http_fn=Non
     meta = json.loads((d / "zenodo.json").read_text())
     dep = use_http("PUT", f"{api}/api/deposit/depositions/{dep['id']}", tok, {"metadata": meta}) or dep
     draft = use_http("GET", f"{api}/api/records/{dep['id']}/draft", tok) or {}
+    legacy = {"conceptrecid", "owners", "submitted", "state"} & set(draft) or \
+        {"upload_type", "access_right"} & set(draft.get("metadata") or {})
+    if legacy:   # a PUT of this would replace the InvenioRDM metadata with the legacy subset
+        raise SystemExit(f"Zenodo returned draft {dep['id']} in its legacy format, so the preview file was not set "
+                         "(the draft's metadata is intact); report this to the engineer")
     draft_payload = {k: draft[k] for k in ("pids", "metadata", "custom_fields", "access") if k in draft}
     draft_payload["files"] = {
         "enabled": True,
         "default_preview": pdf_path.name,
         "order": [pdf_path.name, zpath.name],
     }
-    use_http("PUT", f"{api}/api/records/{dep['id']}/draft", tok, draft_payload)
+    put = use_http("PUT", f"{api}/api/records/{dep['id']}/draft", tok, draft_payload) or {}
+    if isinstance(put.get("metadata"), dict) and not put["metadata"].get("creators"):
+        raise SystemExit(f"Zenodo draft {dep['id']} lost its creators while setting the preview file; run again")
     if not publish:
         reserved = ((dep.get("metadata") or {}).get("prereserve_doi") or {}).get("doi")
         out = {
