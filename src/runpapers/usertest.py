@@ -25,14 +25,105 @@ from .recipes import compare
 from .registry import Registry, find_root, read_json, write_json
 from .verify import family, fits_ci, now, vdir
 
+VALID_EFFORTS = ("low", "medium", "high", "xhigh", "max")
+
+
+def validate_effort(effort):
+    """Validate and return a normalized effort level string from `VALID_EFFORTS`."""
+    if effort is None:
+        return None
+    if not isinstance(effort, str):
+        raise SystemExit(f"invalid effort level {effort!r} (expected one of: {', '.join(VALID_EFFORTS)})")
+    val = effort.strip()
+    if val not in VALID_EFFORTS:
+        raise SystemExit(f"invalid effort level {effort!r} (expected one of: {', '.join(VALID_EFFORTS)})")
+    return val
+
+
+def resolve_model_effort(agent, model=None, effort=None):
+    """Return `(clean_model, clean_effort)` for `agent`, validating effort levels.
+
+    For `claude`, `model` may carry a `:effort` or `@effort` suffix (e.g. `claude-sonnet-5-5:high` or
+    `claude-sonnet-5-5@high`); an explicit `effort` takes precedence when both are provided.
+    """
+    raw_model = None if model is None else str(model).strip()
+    if raw_model == "":
+        raw_model = None
+    explicit_effort = validate_effort(effort) if effort is not None else None
+    if agent != "claude":
+        if explicit_effort is not None:
+            raise SystemExit(f"effort level is only supported for agent 'claude' (got {agent!r})")
+        return raw_model, None
+    parsed_effort = None
+    clean_model = raw_model
+    if raw_model is not None and (":" in raw_model or "@" in raw_model):
+        sep_idx = max(raw_model.rfind(":"), raw_model.rfind("@"))
+        base = raw_model[:sep_idx].strip()
+        suffix = raw_model[sep_idx + 1 :].strip()
+        if not base:
+            raise SystemExit(f"invalid model spec {model!r}: missing model name before effort suffix")
+        parsed_effort = validate_effort(suffix)
+        clean_model = base
+    return clean_model, (explicit_effort if explicit_effort is not None else parsed_effort)
+
+
+def parse_kv_flags(items, flag_name):
+    """Parse repeatable `agent=value` CLI flags into `{agent: value}`."""
+    out = {}
+    for raw in items or ():
+        if not isinstance(raw, str) or "=" not in raw:
+            raise SystemExit(f"{flag_name} expects <agent>=<value>, got {raw!r}")
+        k, v = raw.split("=", 1)
+        k, v = k.strip(), v.strip()
+        if not k or not v:
+            raise SystemExit(f"{flag_name} expects non-empty <agent>=<value>, got {raw!r}")
+        out[k] = v
+    return out
+
+
+def _claude_cmd(prompt, model=None, effort=None):
+    clean_model, clean_effort = resolve_model_effort("claude", model, effort)
+    return (
+        ["claude", "-p", prompt, "--dangerously-skip-permissions", "--output-format", "json"]
+        + (["--model", clean_model] if clean_model else [])
+        + (["--effort", clean_effort] if clean_effort else [])
+    )
+
+
+def _agy_cmd(prompt, model=None, effort=None):
+    clean_model, _ = resolve_model_effort("agy", model, effort)
+    return (
+        ["agy", "-p", prompt, "--dangerously-skip-permissions", "--output-format", "json"]
+        + (["--model", clean_model] if clean_model else [])
+    )
+
+
+def _codex_cmd(prompt, model=None, effort=None):
+    clean_model, _ = resolve_model_effort("codex", model, effort)
+    return (
+        ["codex", "exec", "--dangerously-bypass-approvals-and-sandbox", "--skip-git-repo-check", "-o", "last_message.txt"]
+        + (["-m", clean_model] if clean_model else [])
+        + [prompt]
+    )
+
+
 AGENTS = {
-    "claude": lambda prompt, model: ["claude", "-p", prompt, "--dangerously-skip-permissions", "--output-format", "json"]
-    + (["--model", model] if model else []),
-    "agy": lambda prompt, model: ["agy", "-p", prompt, "--dangerously-skip-permissions", "--output-format", "json"]
-    + (["--model", model] if model else []),
-    "codex": lambda prompt, model: ["codex", "exec", "--dangerously-bypass-approvals-and-sandbox", "--skip-git-repo-check",
-                                    "-o", "last_message.txt"] + (["-m", model] if model else []) + [prompt],
+    "claude": _claude_cmd,
+    "agy": _agy_cmd,
+    "codex": _codex_cmd,
 }
+
+
+def build_agent_cmd(agent, prompt, models=None, efforts=None):
+    """Build the subprocess command list for `agent` given `models` and `efforts` dicts."""
+    if agent not in AGENTS:
+        raise SystemExit(f"unknown agent {agent} (have {', '.join(AGENTS)})")
+    clean_model, clean_effort = resolve_model_effort(agent, (models or {}).get(agent), (efforts or {}).get(agent))
+    if clean_effort is not None:
+        return AGENTS[agent](prompt, clean_model, clean_effort)
+    return AGENTS[agent](prompt, clean_model)
+
+
 KEEP_RUNS = 40
 
 
@@ -222,11 +313,21 @@ def run(
     quiet=False,
     keep=True,
     *,
+    efforts=None,
     extra_evals=None,
     extra_evals_path=None,
 ):
     """Run each agent once; returns the list of run records (also appended to verify/usertest.json)."""
-    models = models or {}
+    models = dict(models or {})
+    efforts = dict(efforts or {})
+    for agent in agents:
+        if agent not in AGENTS:
+            raise SystemExit(f"unknown agent {agent} (have {', '.join(AGENTS)})")
+    resolved_specs = {}
+    for agent in set(agents) | set(models) | set(efforts):
+        if agent not in AGENTS:
+            raise SystemExit(f"unknown agent {agent} (have {', '.join(AGENTS)})")
+        resolved_specs[agent] = resolve_model_effort(agent, models.get(agent), efforts.get(agent))
     pub_questions = list(pack.evals)
     priv_source = extra_evals if extra_evals is not None else extra_evals_path
     priv_questions = load_extra_evals(
@@ -258,8 +359,7 @@ def run(
     croot = cache_root().resolve()
     try:
         for agent in agents:
-            if agent not in AGENTS:
-                raise SystemExit(f"unknown agent {agent} (have {', '.join(AGENTS)})")
+            clean_model, clean_effort = resolved_specs[agent]
             if not shutil.which(agent):
                 results.append({"agent": agent, "pass": False, "error": f"{agent} not installed", "at": now()})
                 continue
@@ -271,9 +371,10 @@ def run(
             t0 = time.time()
             env = agent_env()
             err = None
+            cmd_argv = build_agent_cmd(agent, prompt, models, efforts)
             with open(box / "transcript.txt", "w") as tf:
                 try:
-                    p = subprocess.run(AGENTS[agent](prompt, models.get(agent)), cwd=box, env=env, stdout=tf,
+                    p = subprocess.run(cmd_argv, cwd=box, env=env, stdout=tf,
                                        stderr=subprocess.STDOUT, timeout=60 * timeout_min, stdin=subprocess.DEVNULL)
                     if p.returncode != 0:
                         err = f"exit {p.returncode}"
@@ -309,7 +410,8 @@ def run(
             rec = {
                 "agent": agent,
                 "family": family(agent),
-                "model": models.get(agent) or "default",
+                "model": clean_model or "default",
+                **({"effort": clean_effort} if clean_effort else {}),
                 "at": now(),
                 "pack_hash": pack.content_hash(),
                 "version": pack.version,
@@ -354,12 +456,20 @@ def main(argv=None, out=None, err=None):
     )
     p.add_argument("id", help="Pack DOI, PMID, or slug.")
     p.add_argument("--agents", default="claude,codex", help="Comma-separated agent CLIs (claude,agy,codex).")
+    p.add_argument("--model", action="append", help="Per-agent model as agent=model (or claude=model:effort).")
+    p.add_argument("--effort", action="append", help="Per-agent effort level as agent=effort (low, medium, high, xhigh, max).")
     p.add_argument("--extra-evals", help="Path to external private held-out questions TOML (never committed).")
     p.add_argument("--timeout", type=int, default=45, help="Per-agent timeout in minutes.")
     p.add_argument("--no-record", action="store_true", help="Do not append results to verify/usertest.json.")
     p.add_argument("--json", action="store_true", help="Emit JSON output.")
     args = p.parse_args(argv)
     try:
+        models = parse_kv_flags(args.model, "--model")
+        efforts = parse_kv_flags(args.effort, "--effort")
+        for ag in set(models) | set(efforts):
+            if ag not in AGENTS:
+                raise SystemExit(f"unknown agent {ag} (have {', '.join(AGENTS)})")
+            resolve_model_effort(ag, models.get(ag), efforts.get(ag))
         root = find_root()
         if root is None:
             raise SystemExit("no RunPapers registry found (set RUNPAPERS_HOME or run inside registry)")
@@ -370,6 +480,8 @@ def main(argv=None, out=None, err=None):
             reg,
             pk,
             agent_list,
+            models=models,
+            efforts=efforts,
             timeout_min=args.timeout,
             record=not args.no_record,
             quiet=args.json,
@@ -377,7 +489,7 @@ def main(argv=None, out=None, err=None):
         )
         if args.json:
             print(json.dumps(res, indent=1), file=out)
-        return 0 if all(r.get("pass") for r in res) else 1
+        return 0 if (res and all(r.get("pass") for r in res)) else 1
     except SystemExit as exc:
         if isinstance(exc.code, int):
             return exc.code

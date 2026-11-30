@@ -268,6 +268,128 @@ class Pipeline(Base):
             {"agent": "claude", "pass": True, "pack_hash": h}, {"agent": "agy", "pass": True, "pack_hash": h}]}))
         self.assertEqual(verify.status(pk)["badges"]["agent-tested"], "pass")
 
+    def test_usertest_effort_commands_validation_and_recording(self):
+        import io
+        from unittest import mock
+        from runpapers import cli, release, usertest
+
+        # (a) Claude command construction via model suffix (:effort and @effort) and explicit --effort / efforts dict
+        want_claude = [
+            "claude", "-p", "run this", "--dangerously-skip-permissions", "--output-format", "json",
+            "--model", "claude-sonnet-5-5", "--effort", "high",
+        ]
+        self.assertEqual(usertest.AGENTS["claude"]("run this", "claude-sonnet-5-5:high"), want_claude)
+        self.assertEqual(usertest.AGENTS["claude"]("run this", "claude-sonnet-5-5@high"), want_claude)
+        self.assertEqual(
+            usertest.build_agent_cmd("claude", "run this", models={"claude": "claude-sonnet-5-5"}, efforts={"claude": "high"}),
+            want_claude,
+        )
+        # Explicit efforts dict overrides suffix in model string
+        self.assertEqual(
+            usertest.build_agent_cmd("claude", "run this", models={"claude": "claude-sonnet-5-5:low"}, efforts={"claude": "high"}),
+            want_claude,
+        )
+        # Plain model string without suffix omits --effort; effort without model omits --model
+        self.assertEqual(
+            usertest.AGENTS["claude"]("run this", "claude-sonnet-5-5"),
+            ["claude", "-p", "run this", "--dangerously-skip-permissions", "--output-format", "json", "--model", "claude-sonnet-5-5"],
+        )
+        self.assertEqual(
+            usertest.build_agent_cmd("claude", "run this", models={}, efforts={"claude": "max"}),
+            ["claude", "-p", "run this", "--dangerously-skip-permissions", "--output-format", "json", "--effort", "max"],
+        )
+        for lvl in ("low", "medium", "high", "xhigh", "max"):
+            self.assertEqual(usertest.AGENTS["claude"]("p", f"claude-sonnet-5-5:{lvl}")[-2:], ["--effort", lvl])
+
+        # (b) Antigravity command construction with gemini-4-neon-high
+        self.assertEqual(
+            usertest.AGENTS["agy"]("run this", "gemini-4-neon-high"),
+            ["agy", "-p", "run this", "--dangerously-skip-permissions", "--output-format", "json", "--model", "gemini-4-neon-high"],
+        )
+        self.assertEqual(
+            usertest.build_agent_cmd("agy", "run this", models={"agy": "gemini-4-neon-high"}),
+            ["agy", "-p", "run this", "--dangerously-skip-permissions", "--output-format", "json", "--model", "gemini-4-neon-high"],
+        )
+
+        # (c) Invalid effort levels and malformed specs are rejected cleanly
+        for bad_spec in ("claude-sonnet-5-5:invalid", "claude-sonnet-5-5@ultra", "claude-sonnet-5-5:", ":high"):
+            with self.assertRaises(SystemExit):
+                usertest.AGENTS["claude"]("run this", bad_spec)
+        with self.assertRaises(SystemExit):
+            usertest.AGENTS["claude"]("run this", "claude-sonnet-5-5", effort="bogus")
+        with self.assertRaises(SystemExit):
+            usertest.build_agent_cmd("agy", "run this", models={"agy": "gemini-4-neon-high"}, efforts={"agy": "high"})
+        with self.assertRaises(SystemExit):
+            cli.main(["usertest", DOI, "--agents", "claude", "--effort", "claude=bogus"])
+        with self.assertRaises(SystemExit):
+            cli.main(["usertest", DOI, "--agents", "claude", "--model", "claude=claude-sonnet-5-5:bogus"])
+        err_buf = io.StringIO()
+        self.assertEqual(usertest.main([DOI, "--agents", "claude", "--effort", "claude=bogus"], out=io.StringIO(), err=err_buf), 1)
+        self.assertIn("invalid effort level", err_buf.getvalue())
+
+        # End-to-end CLI (`rp usertest` and `python -m runpapers.usertest`) + record compatibility with verify/release/site
+        pk = self.pack()
+        verify.run_l1(pk, ci=False, quiet=True, keep_out=self.root / "build" / "l1" / ids.doi_relpath(DOI))
+        verify.record_review(pk, "pass", "critic")
+        verify.record_signoff(pk, "approve", "RunPapers")
+
+        seen_cmds = []
+
+        def fake_run(cmd, cwd=None, env=None, stdout=None, stderr=None, timeout=None, stdin=None):
+            seen_cmds.append(list(cmd))
+            (Path(cwd) / "answers.json").write_text(json.dumps({"q1": 1, "q2": 2, "q3": 3}))
+            out_dir = Path(cwd) / "out" / "fig1"
+            out_dir.mkdir(parents=True, exist_ok=True)
+            (out_dir / "result.json").write_text(json.dumps({"pass": True}))
+            return subprocess.CompletedProcess(cmd, 0)
+
+        fake_httpd = mock.MagicMock()
+        fake_httpd.server_address = ("127.0.0.1", 54329)
+        cli_out = io.StringIO()
+        with mock.patch("runpapers.site.serve", return_value=fake_httpd), \
+             mock.patch("runpapers.site.build", return_value=(self.tmp / "site", 1)), \
+             mock.patch("shutil.which", side_effect=lambda name: f"/usr/bin/{name}"), \
+             mock.patch("subprocess.run", side_effect=fake_run), \
+             mock.patch("sys.stdout", cli_out):
+            with self.assertRaises(SystemExit) as cm:
+                cli.main([
+                    "usertest", DOI,
+                    "--agents", "claude,agy",
+                    "--model", "claude=claude-sonnet-5-5",
+                    "--effort", "claude=high",
+                    "--model", "agy=gemini-4-neon-high",
+                    "--json",
+                ])
+            self.assertEqual(cm.exception.code, 0)
+            mod_out = io.StringIO()
+            rc_mod = usertest.main(
+                [DOI, "--agents", "claude", "--model", "claude=claude-sonnet-5-5:high", "--no-record", "--json"],
+                out=mod_out,
+                err=io.StringIO(),
+            )
+            self.assertEqual(rc_mod, 0)
+
+        self.assertEqual(len(seen_cmds), 3)
+        self.assertEqual(seen_cmds[0][:2] + seen_cmds[0][3:], ["claude", "-p", "--dangerously-skip-permissions", "--output-format", "json", "--model", "claude-sonnet-5-5", "--effort", "high"])
+        self.assertEqual(seen_cmds[1][:2] + seen_cmds[1][3:], ["agy", "-p", "--dangerously-skip-permissions", "--output-format", "json", "--model", "gemini-4-neon-high"])
+        self.assertEqual(seen_cmds[2][:2] + seen_cmds[2][3:], ["claude", "-p", "--dangerously-skip-permissions", "--output-format", "json", "--model", "claude-sonnet-5-5", "--effort", "high"])
+
+        ut_doc = verify.record(pk, "usertest")
+        self.assertEqual(len(ut_doc["runs"]), 2)
+        self.assertEqual(ut_doc["runs"][0]["model"], "claude-sonnet-5-5")
+        self.assertEqual(ut_doc["runs"][0]["effort"], "high")
+        self.assertEqual(ut_doc["runs"][1]["model"], "gemini-4-neon-high")
+        self.assertNotIn("effort", ut_doc["runs"][1])
+
+        st = verify.status(pk)
+        self.assertEqual(st["badges"]["agent-tested"], "pass")
+        self.assertEqual(st["usertest"]["runs"][0]["model"], "claude-sonnet-5-5")
+        self.assertEqual(st["usertest"]["runs"][0]["effort"], "high")
+        self.assertNotIn("effort", st["usertest"]["runs"][1])
+        self.assertTrue(release.readiness(self.reg, pk)["ready"])
+        release.build(self.reg, pk)
+        site.build(self.reg, out=self.tmp / "site-out", include_unreleased=True)
+
 
 class Requests(Base):
     def test_request_and_vote(self):

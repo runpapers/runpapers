@@ -638,8 +638,11 @@ def status(pack):
                    }} if l1 else None,
             "review": {k: rv.get(k) for k in ("at", "by", "verdict", "note")} if rv else None,
             "signoff": {k: so.get(k) for k in ("at", "by", "decision", "note")} if so else None,
-            "usertest": {"families": fams, "runs": [{k: r.get(k) for k in ("agent", "model", "at", "pass", "score", "seconds")}
-                                                    for r in runs]},
+            "usertest": {"families": fams, "runs": [
+                {k: r.get(k) for k in ("agent", "model", "at", "pass", "score", "seconds")}
+                | ({"effort": r["effort"]} if r.get("effort") else {})
+                for r in runs
+            ]},
             "endorsed": {k: en.get(k) for k in ("by", "orcid", "at")} if en else None,
             "releases": [{k: x.get(k) for k in ("version", "built", "published")} | {"current": x.get("pack_hash") == h}
                          for x in (rel or {}).get("releases", [])]}

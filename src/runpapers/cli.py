@@ -551,14 +551,20 @@ def c_gallery(a):
 
 def c_usertest(a):
     from . import usertest
+    models = usertest.parse_kv_flags(a.model, "--model")
+    efforts = usertest.parse_kv_flags(getattr(a, "effort", None), "--effort")
+    for ag in set(models) | set(efforts):
+        if ag not in usertest.AGENTS:
+            raise SystemExit(f"unknown agent {ag} (have {', '.join(usertest.AGENTS)})")
+        usertest.resolve_model_effort(ag, models.get(ag), efforts.get(ag))
     reg = reg_()
     pk = reg.pack(a.id)
-    models = dict(x.split("=", 1) for x in (a.model or []))
     res = usertest.run(
         reg,
         pk,
         [x.strip() for x in a.agents.split(",") if x.strip()],
         models=models,
+        efforts=efforts,
         timeout_min=a.timeout,
         record=not a.no_record,
         quiet=a.json,
@@ -963,7 +969,9 @@ def main(argv=None):
     s = cmd("endorse", c_endorse, "Record an author's endorsement."); s.add_argument("id"); s.add_argument("--by", required=True); s.add_argument("--orcid", required=True); s.add_argument("--note")
     s = cmd("gallery", c_gallery, "Build the side-by-side sign-off page (published vs reproduced)."); s.add_argument("id"); s.add_argument("--refs")
     s = cmd("usertest", c_usertest, "L3: fresh agents get only the copy-prompt; grade what they produce.")
-    s.add_argument("id"); s.add_argument("--agents", default="claude,agy,codex"); s.add_argument("--model", action="append", help="agent=model")
+    s.add_argument("id"); s.add_argument("--agents", default="claude,agy,codex")
+    s.add_argument("--model", action="append", help="agent=model (or claude=model:effort)")
+    s.add_argument("--effort", action="append", help="agent=effort (low, medium, high, xhigh, max)")
     s.add_argument("--extra-evals", metavar="TOML", help="external private held-out questions TOML (outside the repository)")
     s.add_argument("--timeout", type=int, default=45, help="minutes per agent"); s.add_argument("--no-record", action="store_true")
     s = cmd("site", c_site, "Build or serve the static website."); s.add_argument("action", choices=["build", "serve"])
