@@ -6,22 +6,30 @@
 # ]
 # ///
 """Figure 7B-C: Stacked composite of (B) 6-trait human basal ganglia cell-type genetic risk
-enrichment via MAGMA v1.10 across all 453 human clusters (HMBA-10xMultiome-BG-Human-raw.h5ad,
-log1p(raw UMI), exact Bioconductor org.Hs.eg.db v3.12.0 SQLite 1-to-1 Ensembl-to-Entrez map,
---annotate window=35,10, per-SNP ncol=NEFF) intersected cluster-by-cluster with GPU-vectorized
-453-cluster TDEP-LDSC (1000G Phase 3 EUR baseline_v1.2 + Schur-complement 200-block jackknife,
-BH FDR < 0.05 across 453 clusters) on the four psychiatric disorders (SCZ, MDD, BD, PTSD) and
-MAGMA-only on the two non-neuronal benchmarks (AD and Ancient DNA), aligned directly above
-(C) DeepHumanBG (finetune_epoch_12.keras) allele-specific chromatin accessibility predictions
-for the 8 genome-wide significant SCZ SNPs.
+enrichment via MAGMA v1.10 (run as a subprocess) across all 453 human clusters
+(HMBA-10xMultiome-BG-Human-raw.h5ad, log1p(raw UMI), Bioconductor org.Hs.eg.db v3.12.0 SQLite
+strict 1-to-1 NCBI protein-coding non-ambiguous Ensembl-to-Entrez map, --annotate window=35,10,
+per-SNP ncol=NEFF) intersected cluster-by-cluster with GPU-vectorized 453-cluster TDEP-LDSC
+following Yao et al. (2025) / Bryois et al. (2020) (linear CPM top 10% specific autosomal
+protein-coding genes +-100 kb, 1000G Phase 3 EUR baseline_v1.2 + All_expressed_genes control
+annotation + well-conditioned O(1) intercept, Schur-complement 200-block jackknife, one-sided
+Coefficient Z-score, per-trait BH FDR < 0.05 across 453 clusters) on the four psychiatric
+disorders (SCZ, MDD, BD, PTSD) and MAGMA-only on the two non-neuronal benchmarks (AD and
+Ancient DNA), aligned directly above (C) DeepHumanBG (finetune_epoch_12.keras) allele-specific
+chromatin accessibility predictions for the 8 genome-wide significant SCZ SNPs.
 
 Methodological notes:
-1. Public European summary statistics for MDD (PGC 2025 no23andMe, N=2.00M) and BD (PGC 2025
-   no23andMe, N=0.84M) match Table S19 exactly; the restricted 23andMe meta-analyses in Table S18
-   (MDD N=3.89M, BD N=2.45M) cannot be redistributed.
+1. Public European summary statistics for MDD (PGC 2025 no23andMe, N<=2.00M) and BD (PGC 2025
+   no23andMe, N<=0.84M) match Table S19 sample counts; STAR Methods notes additional METAL
+   meta-analysis with restricted 23andMe Research Institute summary statistics that cannot be
+   redistributed. Public PGC3 SCZ Wave 3 (53,386 cases / 77,258 controls, N=130,644) has fewer
+   controls than Table S19 (55,365 cases / 219,884 controls, N=275,249).
 2. DeepHumanBG Panel 7C plots the published author sign convention (Ref - Alt, where positive red
    indicates that the alternate allele decreases predicted accessibility, e.g. rs1883123 C>T in
    GPe MEIS2-SOX6 GABA); both true biological Alt - Ref and author Ref - Alt tables are saved.
+   On the S3-released finetune_epoch_12.keras checkpoint, 7 of 8 SNPs match Table S20 top-Group
+   sign; rs700670 (chr2:197822560 T>C, PLCL1) flips relative to the unreleased pre-finetuned
+   99.keras checkpoint used to generate Table S20.
 """
 from __future__ import annotations
 
@@ -250,8 +258,10 @@ def ensure_ldsc_refs(d: Path, work: Path) -> tuple[Path, Path, Path]:
 
 
 def load_org_hs_eg_db_1to1(d: Path, work: Path) -> dict[str, str]:
-    """Pure-Python replica of get_continuous_matrix_input.R lines 50-56 using Bioconductor
-    org.Hs.eg.db_3.12.0.tar.gz SQLite (strict 1-to-1 Ensembl gene_id <-> Entrez gene_id)."""
+    """Pure-Python replica of STAR Methods p.e11 gene filtering using Bioconductor
+    org.Hs.eg.db_3.12.0.tar.gz SQLite: strict 1-to-1 Ensembl gene_id <-> Entrez gene_id
+    restricted to NCBI protein-coding genes (RefSeq NP_* protein accession) with
+    non-empty, non-ambiguous symbols (excluding LOC* uncharacterized loci)."""
     sqlite_p = work / "org.Hs.eg.sqlite"
     if not sqlite_p.exists():
         with tarfile.open(d / "org.Hs.eg.db_3.12.0.tar.gz", "r:gz") as tf:
@@ -264,18 +274,35 @@ def load_org_hs_eg_db_1to1(d: Path, work: Path) -> dict[str, str]:
                     break
     con = sqlite3.connect(str(sqlite_p))
     rows = con.execute("SELECT g.gene_id, e.ensembl_id FROM genes g JOIN ensembl e ON g._id = e._id").fetchall()
+    has_np = {
+        str(r[0])
+        for r in con.execute(
+            "SELECT DISTINCT g.gene_id FROM genes g JOIN refseq r ON g._id = r._id WHERE r.accession LIKE 'NP_%'"
+        ).fetchall()
+    }
+    ok_sym = {
+        str(r[0])
+        for r in con.execute(
+            "SELECT g.gene_id FROM genes g JOIN gene_info i ON g._id = i._id "
+            "WHERE i.symbol IS NOT NULL AND i.symbol != '' AND i.symbol NOT LIKE 'LOC%'"
+        ).fetchall()
+    }
     con.close()
     entrez_cnt: dict[str, int] = defaultdict(int)
     ens_cnt: dict[str, int] = defaultdict(int)
     for gid, eid in rows:
         entrez_cnt[str(gid)] += 1
         ens_cnt[str(eid)] += 1
+    pc_ok = has_np & ok_sym
     ensg2entrez = {
         str(eid): str(gid)
         for gid, eid in rows
-        if entrez_cnt[str(gid)] == 1 and ens_cnt[str(eid)] == 1
+        if entrez_cnt[str(gid)] == 1 and ens_cnt[str(eid)] == 1 and str(gid) in pc_ok
     }
-    print(f"[org.Hs.eg.db v3.12.0] total pairs={len(rows):,}, strict 1-to-1={len(ensg2entrez):,}", flush=True)
+    print(
+        f"[org.Hs.eg.db v3.12.0] total pairs={len(rows):,}, strict 1-to-1 NCBI protein-coding non-LOC={len(ensg2entrez):,}",
+        flush=True,
+    )
     return ensg2entrez
 
 
@@ -298,10 +325,10 @@ def _read_h5_str_array(obj) -> list[str]:
     return [x.decode("utf-8") if isinstance(x, bytes) else str(x) for x in raw]
 
 
-def compute_human_453_log1p_means(d: Path) -> tuple[np.ndarray, list[str], list[str], dict[str, str]]:
+def compute_human_453_expression(d: Path) -> tuple[np.ndarray, np.ndarray, list[str], list[str], dict[str, str]]:
     """Stream HMBA-10xMultiome-BG-Human-raw.h5ad contiguously in 60k-row HDF5 chunks,
-    apply np.log1p(raw_UMI) in place (exact create_L2-log_dataset.py), and aggregate
-    means across all 453 human clusters."""
+    accumulating both per-cluster mean log1p(raw_UMI) (for Duncan et al. 2025 MAGMA)
+    and per-cluster raw UMI sums (for Yao et al. 2025 / Bryois et al. 2020 linear-CPM TDEP-LDSC)."""
     t0 = time.time()
     mem = pd.read_csv(d / "cell_to_cluster_membership.csv", usecols=["cell_label", "cluster_alias"])
     ann = pd.read_csv(d / "cluster_to_cluster_annotation_membership.csv")
@@ -335,6 +362,7 @@ def compute_human_453_log1p_means(d: Path) -> tuple[np.ndarray, list[str], list[
         x_data = f["X/data"]
 
         cl_sum = np.zeros((len(uniq_cl), n_vars), dtype=np.float64)
+        cl_umi = np.zeros((len(uniq_cl), n_vars), dtype=np.float64)
         cl_cnt = np.zeros(len(uniq_cl), dtype=np.int64)
 
         chunk = 60000
@@ -347,25 +375,26 @@ def compute_human_453_log1p_means(d: Path) -> tuple[np.ndarray, list[str], list[
             p0, p1 = int(indptr[s0]), int(indptr[s1])
             local_indptr = indptr[s0 : s1 + 1] - p0
             local_idx = x_indices[p0:p1]
-            local_dat = np.log1p(x_data[p0:p1].astype(np.float64))
-            X = sp.csr_matrix((local_dat, local_idx, local_indptr), shape=(s1 - s0, n_vars))
-            X_ok = X[ok]
+            raw_dat = x_data[p0:p1].astype(np.float64)
+            X_raw = sp.csr_matrix((raw_dat, local_idx, local_indptr), shape=(s1 - s0, n_vars))[ok]
+            X_log = sp.csr_matrix((np.log1p(raw_dat), local_idx, local_indptr), shape=(s1 - s0, n_vars))[ok]
             ca = c_arr[ok]
             n_ok = len(ca)
             M_cl = sp.csr_matrix(
                 (np.ones(n_ok, dtype=np.float64), (ca, np.arange(n_ok))),
                 shape=(len(uniq_cl), n_ok),
             )
-            cl_sum += (M_cl @ X_ok).toarray()
+            cl_umi += (M_cl @ X_raw).toarray()
+            cl_sum += (M_cl @ X_log).toarray()
             cl_cnt += np.bincount(ca, minlength=len(uniq_cl))
 
     cl_mean = cl_sum / np.maximum(cl_cnt[:, None], 1)
     print(
         f"[RNA] Streamed {h5_path.name}: {int(cl_cnt.sum()):,} nuclei -> "
-        f"{len(uniq_cl)} human clusters in {time.time() - t0:.1f}s",
+        f"{len(uniq_cl)} human clusters (log1p mean + raw UMI sum) in {time.time() - t0:.1f}s",
         flush=True,
     )
-    return cl_mean, uniq_cl, h_ensg, clust2grp
+    return cl_mean, cl_umi, uniq_cl, h_ensg, clust2grp
 
 
 def build_magma_specificity(
@@ -522,7 +551,7 @@ def run_magma_trait(
 
 
 def run_tdep_ldsc_453clusters(
-    cl_mean: np.ndarray,
+    cl_umi: np.ndarray,
     uniq_cl: list[str],
     keep_gi_37: list[int],
     eids_37: list[str],
@@ -531,10 +560,13 @@ def run_tdep_ldsc_453clusters(
     weights_dir: Path,
     plink_dir: Path,
     trait_pval_paths: dict[str, Path],
-) -> dict[str, pd.DataFrame]:
-    """GPU-vectorized pure-Python 453-cluster TDEP-LDSC (top 10% expressed autosomal org.Hs.eg.db
-    genes +-100 kb, 1000G Phase 3 EUR 1 cM unbiased LD scores, 53-category baseline_v1.2 IRWLS +
-    exact Schur-complement 200-block jackknife, one-sided P, BH FDR < 0.05 across 453 clusters)."""
+) -> tuple[dict[str, pd.DataFrame], dict[str, float]]:
+    """GPU-vectorized pure-Python 453-cluster TDEP-LDSC following Yao et al. (2025) /
+    Bryois et al. (2020): linear CPM across autosomal NCBI protein-coding non-ambiguous
+    genes (max_cpm >= 10), top 10% specificity +-100 kb, 1000G Phase 3 EUR 1 cM unbiased
+    LD scores, 53-category baseline_v1.2 + 54th All_expressed_genes control annotation +
+    well-conditioned O(1) intercept, exact Schur-complement 200-block jackknife,
+    one-sided Coefficient Z-score, per-trait BH FDR < 0.05 across 453 clusters."""
     import torch
 
     t0 = time.time()
@@ -546,21 +578,26 @@ def run_tdep_ldsc_453clusters(
             aut_gi.append(gi)
             aut_coords.append((int(ch), s, e))
 
-    cm = cl_mean[:, np.array(aut_gi)]  # (453, n_aut)
-    cpm = cm * (1e6 / np.maximum(cm.sum(axis=1, keepdims=True), 1e-12))
-    spec = cpm / np.maximum(cpm.sum(axis=0, keepdims=True), 1e-12)
+    # Linear CPM per cluster across all genes (Yao et al. 2025 / Bryois et al. 2020)
+    cl_cpm_full = cl_umi * (1e6 / np.maximum(cl_umi.sum(axis=1, keepdims=True), 1.0))
+    cpm = cl_cpm_full[:, np.array(aut_gi)]  # (453, n_aut)
     elig_mask = cpm.max(axis=0) >= 10.0
-    n_top = max(1, int(round(0.10 * int(elig_mask.sum()))))
+    sub = cpm[:, elig_mask]
+    elig_coords = [c for c, ok in zip(aut_coords, elig_mask) if ok]
+    spec = sub / np.maximum(sub.sum(axis=0, keepdims=True), 1e-12)
+    n_elig = len(elig_coords)
+    n_top = max(1, int(round(0.10 * n_elig)))
 
-    gene_in_cl = np.zeros((len(aut_gi), K), dtype=np.uint8)
+    # Columns 0..K-1 = 453 cell-type top-decile annotations; column K = All_expressed_genes control
+    gene_in_ann = np.zeros((n_elig, K + 1), dtype=np.uint8)
+    gene_in_ann[:, K] = 1
     for k in range(K):
-        s_k = np.where(elig_mask, spec[k], -1.0)
-        top_idx = np.argpartition(-s_k, n_top - 1)[:n_top]
-        gene_in_cl[top_idx, k] = 1
+        top_idx = np.argpartition(-spec[k], n_top - 1)[:n_top]
+        gene_in_ann[top_idx, k] = 1
 
     pad_bp = 100_000
     chr_genes: dict[int, list[tuple[int, int, int]]] = defaultdict(list)
-    for idx_g, (ch, s, e) in enumerate(aut_coords):
+    for idx_g, (ch, s, e) in enumerate(elig_coords):
         chr_genes[ch].append((max(0, s - pad_bp), e + pad_bp, idx_g))
 
     code_map = np.array([0.0, np.nan, 1.0, 2.0], dtype=np.float32)
@@ -574,11 +611,8 @@ def run_tdep_ldsc_453clusters(
     use_cuda = torch.cuda.is_available()
     dev = torch.device("cuda" if use_cuda else "cpu")
 
-    snps_list, base_list, w_list, cts_list = [], [], [], []
-    m_tot_550 = 0.0
+    snps_list, base_list, w_list, cts_list, ctrl_expr_list = [], [], [], [], []
     for ch in range(1, 23):
-        m_vals = [float(x) for x in (base_dir / f"baseline.{ch}.l2.M_5_50").read_text().strip().split()]
-        m_tot_550 += m_vals[0]
         w_df = pd.read_csv(weights_dir / f"weights.hm3_noMHC.{ch}.l2.ldscore.gz", sep="\t")
         b_df = pd.read_csv(base_dir / f"baseline.{ch}.l2.ldscore.gz", sep="\t")
         wb = w_df.merge(b_df, on=["CHR", "SNP", "BP"], how="inner")
@@ -593,12 +627,12 @@ def run_tdep_ldsc_453clusters(
         bp = bim["BP"].values
         cm_v = bim["CM"].values.astype(np.float64)
 
-        A_ref = np.zeros((n_snp, K), dtype=np.float32)
+        A_ref = np.zeros((n_snp, K + 1), dtype=np.float32)
         for s_bp, e_bp, idx_g in chr_genes[ch]:
             i0 = int(np.searchsorted(bp, s_bp, side="left"))
             i1 = int(np.searchsorted(bp, e_bp, side="right"))
             if i1 > i0:
-                A_ref[i0:i1] = np.maximum(A_ref[i0:i1], gene_in_cl[idx_g])
+                A_ref[i0:i1] = np.maximum(A_ref[i0:i1], gene_in_ann[idx_g])
 
         snp2idx = dict(zip(bim["SNP"].values, np.arange(n_snp)))
         wb = wb.loc[wb["SNP"].isin(snp2idx).values].reset_index(drop=True)
@@ -620,7 +654,7 @@ def run_tdep_ldsc_453clusters(
         G[ok_s] /= stds[ok_s]
         G[~ok_s] = 0.0
 
-        cts_ch = np.zeros((len(reg_idx), K), dtype=np.float32)
+        ann_ch = np.zeros((len(reg_idx), K + 1), dtype=np.float32)
         cm_max_prefix = np.maximum.accumulate(cm_v)
         cm_min_suffix = np.minimum.accumulate(cm_v[::-1])[::-1]
         blk = 2000
@@ -641,7 +675,7 @@ def run_tdep_ldsc_453clusters(
                 R2 = R * R
                 R2_adj = R2 - (1.0 - R2) * inv_nm2
                 mask = (torch.abs(cm_t[q_idx_t, None] - cm_t[None, j_lo:j_hi]) <= 1.0).to(torch.float32)
-                cts_ch[b0:b1] = torch.mm(R2_adj * mask, A_t[j_lo:j_hi]).cpu().numpy()
+                ann_ch[b0:b1] = torch.mm(R2_adj * mask, A_t[j_lo:j_hi]).cpu().numpy()
             del G_t, A_t, cm_t
             torch.cuda.empty_cache()
         else:
@@ -655,25 +689,28 @@ def run_tdep_ldsc_453clusters(
                 R2 = R * R
                 R2_adj = R2 - (1.0 - R2) * inv_nm2
                 mask = (np.abs(q_cm[:, None] - cm_v[None, j_lo:j_hi]) <= 1.0).astype(np.float32)
-                cts_ch[b0:b1] = (R2_adj * mask) @ A_ref[j_lo:j_hi]
+                ann_ch[b0:b1] = (R2_adj * mask) @ A_ref[j_lo:j_hi]
 
         snps_list.append(wb["SNP"].values)
         w_list.append(wb["L2"].values.astype(np.float64))
         base_list.append(wb[base_cols].values.astype(np.float64))
-        cts_list.append(cts_ch)
+        cts_list.append(ann_ch[:, :K])
+        ctrl_expr_list.append(ann_ch[:, K].astype(np.float64))
 
     all_snps = np.concatenate(snps_list)
     all_w = np.concatenate(w_list)
     all_base = np.vstack(base_list)
     all_cts = np.vstack(cts_list)  # float32 (1.18M, 453)
+    all_ctrl_expr = np.concatenate(ctrl_expr_list)  # float64 (1.18M,)
     snp_index = dict(zip(all_snps, np.arange(len(all_snps))))
     print(
-        f"[LDSC-453] Computed 1 cM LD scores ({len(all_snps):,} HM3 SNPs x {K} clusters, "
-        f"top {n_top} genes +-100kb, device={dev}) in {time.time() - t0:.1f}s",
+        f"[LDSC-453] Computed 1 cM LD scores ({len(all_snps):,} HM3 SNPs x {K} clusters + All_expressed_genes, "
+        f"top {n_top}/{n_elig} genes +-100kb, linear CPM, device={dev}) in {time.time() - t0:.1f}s",
         flush=True,
     )
 
     ldsc_results: dict[str, pd.DataFrame] = {}
+    ldsc_intercepts: dict[str, float] = {}
     for slug, pval_p in trait_pval_paths.items():
         t1 = time.time()
         df_p = pd.read_csv(pval_p, sep="\t")
@@ -688,14 +725,20 @@ def run_tdep_ldsc_453clusters(
         ok = np.isfinite(chi2) & (chi2 <= chisq_max) & (n_arr > 0)
         chi2, n_arr, li = chi2[ok], n_arr[ok], df_p["ld_idx"].values[ok]
 
-        X_base = all_base[li]
+        # 53-category baseline_v1.2 + 54th All_expressed_genes control annotation
+        B_use = np.column_stack([all_base[li], all_ctrl_expr[li]])
         w_ld = np.fmax(all_w[li], 1.0)
-        tot_ld = np.fmax(X_base[:, 0], 1.0)
-        n_m = len(chi2)
+        n_m, p_b = B_use.shape
 
-        hsq_init = float(np.clip(m_tot_550 * (np.mean(chi2) - 1.0) / np.mean(n_arr * tot_ld), 0.0, 1.0))
-        w0 = (1.0 / (2.0 * (1.0 + hsq_init * n_arr * tot_ld / m_tot_550) ** 2)) / w_ld
-        X_ctrl = np.hstack([np.ones((n_m, 1)), n_arr[:, None] * X_base])
+        # O(1) column scaling matching bulik/ldsc so intercept is strictly well-conditioned
+        n_mean = float(np.mean(n_arr))
+        n_sc = n_arr / n_mean
+        ld_sc = 0.01
+        X_ctrl = np.empty((n_m, p_b + 1), dtype=np.float64)
+        X_ctrl[:, :p_b] = (B_use * ld_sc) * n_sc[:, None]
+        X_ctrl[:, p_b] = 1.0
+
+        w0 = 1.0 / w_ld
         Xw0 = X_ctrl * w0[:, None]
         theta0 = np.linalg.lstsq(Xw0.T @ X_ctrl, Xw0.T @ chi2, rcond=None)[0]
         c_hat = np.clip(X_ctrl @ theta0, 1.0, None)
@@ -703,7 +746,7 @@ def run_tdep_ldsc_453clusters(
 
         n_blocks = 200
         edges = np.linspace(0, n_m, n_blocks + 1, dtype=np.int64)
-        p_ctrl = X_ctrl.shape[1]
+        p_ctrl = p_b + 1
         A_blk = np.zeros((n_blocks, p_ctrl, p_ctrl), dtype=np.float64)
         v_blk = np.zeros((n_blocks, p_ctrl), dtype=np.float64)
         a_blk = np.zeros((n_blocks, K), dtype=np.float64)
@@ -717,7 +760,7 @@ def run_tdep_ldsc_453clusters(
             Xc_b = X_ctrl[s0:s1]
             A_blk[b] = wXc[s0:s1].T @ Xc_b
             v_blk[b] = Xc_b.T @ wy[s0:s1]
-            Xg_b = n_arr[s0:s1, None] * all_cts[li[s0:s1]].astype(np.float64)
+            Xg_b = (all_cts[li[s0:s1]].astype(np.float64) * ld_sc) * n_sc[s0:s1, None]
             wXg_b = w[s0:s1, None] * Xg_b
             a_blk[b] = np.einsum("ik,ik->k", wXg_b, Xg_b)
             c_blk[b] = wXg_b.T @ Xc_b
@@ -729,8 +772,14 @@ def run_tdep_ldsc_453clusters(
         c_tot = c_blk.sum(axis=0)
         u_tot = u_blk.sum(axis=0)
 
-        A_inv = np.linalg.pinv(A_tot)
-        num_full = u_tot - c_tot @ (A_inv @ v_tot)
+        try:
+            A_inv = np.linalg.inv(A_tot)
+        except np.linalg.LinAlgError:
+            A_inv = np.linalg.pinv(A_tot)
+        th_wls = A_inv @ v_tot
+        ic_wls = float(th_wls[-1])
+        ldsc_intercepts[slug] = ic_wls
+        num_full = u_tot - c_tot @ th_wls
         den_full = a_tot - np.einsum("kp,pq,kq->k", c_tot, A_inv, c_tot)
         tau_full = num_full / np.where(np.abs(den_full) > 1e-30, den_full, 1e-30)
 
@@ -754,18 +803,24 @@ def run_tdep_ldsc_453clusters(
         q_vals = np.empty_like(p_vals)
         q_vals[ord_i] = np.clip(q_sorted, 0.0, 1.0)
 
+        # Convert scaled regression coefficients back to natural per-SNP heritability units
+        nat_scale = ld_sc / n_mean
         rdf = pd.DataFrame({
             "VARIABLE": uniq_cl,
-            "Coefficient": tau_full,
-            "SE": jk_se,
+            "Coefficient": tau_full * nat_scale,
+            "SE": jk_se * nat_scale,
             "Z": z_vals,
             "P": p_vals,
             "FDR": q_vals,
         }).sort_values("P").reset_index(drop=True)
         ldsc_results[slug] = rdf
-        print(f"[LDSC-453 {slug}] {n_m:,} HM3 SNPs -> {int((rdf['FDR']<0.05).sum())}/453 clusters FDR<0.05 in {time.time()-t1:.1f}s", flush=True)
+        print(
+            f"[LDSC-453 {slug}] {n_m:,} HM3 SNPs, intercept={ic_wls:.4f} -> "
+            f"{int((rdf['FDR']<0.05).sum())}/453 clusters FDR<0.05 in {time.time()-t1:.1f}s",
+            flush=True,
+        )
 
-    return ldsc_results
+    return ldsc_results, ldsc_intercepts
 
 
 def score_fig7c_deephumanbg(d: Path, seed: int) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, list[dict]]:
@@ -1057,10 +1112,10 @@ def main() -> None:
     work = out / "_fig7bc_work"
     work.mkdir(parents=True, exist_ok=True)
 
-    # 1. Stream raw human snRNA-seq UMI matrix once -> 453-cluster log1p(raw_UMI) means
-    cl_mean, uniq_cl, h_ensg, clust2grp = compute_human_453_log1p_means(d)
+    # 1. Stream raw human snRNA-seq UMI matrix once -> 453-cluster log1p(raw_UMI) means + raw UMI sums
+    cl_mean, cl_umi, uniq_cl, h_ensg, clust2grp = compute_human_453_expression(d)
 
-    # 2. Exact Bioconductor org.Hs.eg.db v3.12.0 SQLite 1-to-1 Ensembl -> Entrez mapping
+    # 2. Bioconductor org.Hs.eg.db v3.12.0 SQLite strict 1-to-1 NCBI protein-coding non-LOC mapping
     ensg2e = load_org_hs_eg_db_1to1(d, work)
     loc37_p = d / "NCBI37.3.gene.loc.extendedMHCexcluded"
     loc38_p = d / "NCBI38.3.gene.loc.extendedMHCexcluded"
@@ -1072,7 +1127,7 @@ def main() -> None:
     _, keep_gi_37, eids_37 = build_magma_specificity(cl_mean, uniq_cl, h_ensg, ensg2e, loc37, cov37)
     build_magma_specificity(cl_mean, uniq_cl, h_ensg, ensg2e, loc38, cov38)
 
-    # 3. Run MAGMA v1.10 across all 6 open GWAS traits (window=35,10; ncol=NEFF where available)
+    # 3. Run MAGMA v1.10 subprocesses across all 6 open GWAS traits (window=35,10; ncol=NEFF where available)
     magma_bin = ensure_magma_binary(d, work)
     ref_bed = ensure_g1000_eur(d, work)
 
@@ -1103,10 +1158,10 @@ def main() -> None:
         trait_pvals[slug] = pval_p
         n_snps_map[slug] = n_kept
 
-    # 4. Run GPU-vectorized 453-cluster TDEP-LDSC for SCZ, MDD, BD, PTSD and intersect cluster-by-cluster with MAGMA P < 1e-4
+    # 4. Run GPU-vectorized 453-cluster Yao et al. (2025) TDEP-LDSC (linear CPM + All_expressed_genes + O(1) intercept)
     base_dir, weights_dir, plink_dir = ensure_ldsc_refs(d, work)
-    ldsc_dfs = run_tdep_ldsc_453clusters(
-        cl_mean, uniq_cl, keep_gi_37, eids_37, loc37,
+    ldsc_dfs, ldsc_intercepts = run_tdep_ldsc_453clusters(
+        cl_umi, uniq_cl, keep_gi_37, eids_37, loc37,
         base_dir, weights_dir, plink_dir,
         {k: trait_pvals[k] for k in ("SCZ", "MDD", "BD", "PTSD")},
     )
@@ -1162,19 +1217,63 @@ def main() -> None:
         and scz_vc.get("VIP GABA", 0) >= 10
     )
 
+    neuronal_15 = [g for _, g in NEURONAL_SLOTS if g is not None]
+    nonneur_6 = [g for _, g, _ in NONNEURON_SLOTS]
+    scz_pub_15 = set(neuronal_15)
     mdd_pub_7 = {"STRd D2 Striosome SPN", "STRv D2 SPN", "STRv D1 NUDAP eSPN", "GPe MEIS2-SOX6 GABA", "OB FRMD7 GABA", "VIP GABA", "STR SST-RSPO2 GABA"}
     bd_pub_8 = {"STRd D1 Striosome SPN", "STRd D2 Matrix SPN", "STRv D1 SPN", "STRv D2 SPN", "STRv D1 NUDAP eSPN", "GPe MEIS2-SOX6 GABA", "LAMP5-CXCL14 GABA", "STR SST-RSPO2 GABA"}
-    neuronal_15 = [g for _, g in NEURONAL_SLOTS if g is not None]
+    ptsd_pub_1 = {"GPe MEIS2-SOX6 GABA"}
+    ad_pub_5 = {"ImOligo", "ImAstro", "Microglia", "BAM", "T cell"}
+    anc_pub_4 = {"ImOligo", "Microglia", "BAM", "Endo"}
+
+    scz_obs_15 = {g for g in neuronal_15 if both_counts["SCZ"].get(g, 0) > 0}
+    mdd_obs_15 = {g for g in neuronal_15 if both_counts["MDD"].get(g, 0) > 0}
+    bd_obs_15 = {g for g in neuronal_15 if both_counts["BD"].get(g, 0) > 0}
+    ptsd_obs_15 = {g for g in neuronal_15 if both_counts["PTSD"].get(g, 0) > 0}
+    ad_obs_6 = {g for g in nonneur_6 if ad_vc.get(g, 0) > 0}
+    anc_obs_6 = {g for g in nonneur_6 if anc_vc.get(g, 0) > 0}
+
+    ptsd_ldsc_gpe = ldsc_dfs["PTSD"][ldsc_dfs["PTSD"]["Group"] == "GPe MEIS2-SOX6 GABA"]
+    ptsd_gpe_max_z = float(ptsd_ldsc_gpe["Z"].max()) if len(ptsd_ldsc_gpe) else 0.0
+    ptsd_gpe_min_p = float(ptsd_ldsc_gpe["P"].min()) if len(ptsd_ldsc_gpe) else 1.0
+    ptsd_gpe_min_fdr = float(ptsd_ldsc_gpe["FDR"].min()) if len(ptsd_ldsc_gpe) else 1.0
 
     rs188_gpe_ra = float(mat_ra_59.loc["rs1883123", "GPe MEIS2-SOX6 GABA"])
     rs188_gpe_ar = float(mat_ar_59.loc["rs1883123", "GPe MEIS2-SOX6 GABA"])
     rs188_top_g = max(GROUPS_18_TABLE_S20, key=lambda g: abs(float(mat_ra_59.loc["rs1883123", g])))
+
+    # Table S20 largest-|effect| Group and sign (author Ref - Alt convention) for all 8 Figure 7C SNPs
+    table_s20_top_signs = [
+        ("rs700670", "STR D2 SMYD2-HTR7 SPN", -1),
+        ("rs118134308", "GPe MEIS2-SOX6 GABA", -1),
+        ("rs13262595", "LAMP5-LHX6 GABA", 1),
+        ("rs7587598", "OB FRMD7 GABA", -1),
+        ("rs1113736", "OB FRMD7 GABA", -1),
+        ("rs2711117", "STRd D2 Matrix SPN", 1),
+        ("rs1610602", "STRd D1 Striosome SPN", -1),
+        ("rs1883123", "GPe MEIS2-SOX6 GABA", 1),
+    ]
+    snp_sign_metrics: dict[str, object] = {}
+    n_snps_sign_match = 0
+    for rs, s20_top_g, s20_sgn in table_s20_top_signs:
+        val = float(mat_ra_59.loc[rs, s20_top_g])
+        matched = bool((val > 0.0 and s20_sgn > 0) or (val < 0.0 and s20_sgn < 0))
+        if matched:
+            n_snps_sign_match += 1
+        snp_sign_metrics[f"fig7c_{rs}_s20_top_val"] = round(val, 4)
+        snp_sign_metrics[f"fig7c_{rs}_sign_matches_s20"] = matched
+    snp_sign_metrics["fig7c_n_snps_matching_s20_sign"] = int(n_snps_sign_match)
 
     metrics = {
         "n_human_clusters_tested": int(len(magma_dfs["AD"])),
         "n_traits_tested": 6,
         "orgdb_1to1_genes_ncbi37_tested_scz": int(magma_dfs["SCZ"]["NGENES"].iloc[0]),
         "orgdb_1to1_genes_ncbi38_tested_ad": int(magma_dfs["AD"]["NGENES"].iloc[0]),
+        # LDSC intercepts (well-conditioned O(1) design matrix verification)
+        "scz_ldsc_intercept": round(ldsc_intercepts["SCZ"], 4),
+        "mdd_ldsc_intercept": round(ldsc_intercepts["MDD"], 4),
+        "bd_ldsc_intercept": round(ldsc_intercepts["BD"], 4),
+        "ptsd_ldsc_intercept": round(ldsc_intercepts["PTSD"], 4),
         # Alzheimer Disease (MAGMA)
         "ad_magma_n_snps": int(n_snps_map["AD"]),
         "ad_magma_total_sig_clusters": int(len(ad_sig)),
@@ -1185,6 +1284,9 @@ def main() -> None:
         "ad_magma_tcell_sig_clusters": int(ad_vc.get("T cell", 0)),
         "ad_magma_neuronal_false_positives": ad_neuronal_fp,
         "ad_magma_zero_neuronal_false_positives": bool(ad_neuronal_fp == 0),
+        "ad_magma_pub5_groups_matched": int(len(ad_obs_6 & ad_pub_5)),
+        "ad_magma_nonneur6_false_positives": int(len(ad_obs_6 - ad_pub_5)),
+        "ad_magma_pub5_exact_match": bool(ad_obs_6 == ad_pub_5),
         # Ancient DNA (MAGMA)
         "ancient_dna_magma_n_snps": int(n_snps_map["AncientDNA"]),
         "ancient_dna_magma_total_sig_clusters": int(len(anc_sig)),
@@ -1193,6 +1295,10 @@ def main() -> None:
         "ancient_dna_magma_imoligo_sig_clusters": int(anc_vc.get("ImOligo", 0)),
         "ancient_dna_magma_endo_sig_clusters": int(anc_vc.get("Endo", 0)),
         "ancient_dna_magma_zero_neuronal_false_positives": bool(anc_neuronal_fp == 0),
+        "ancient_dna_magma_pub4_groups_matched": int(len(anc_obs_6 & anc_pub_4)),
+        "ancient_dna_magma_nonneur6_total_groups": int(len(anc_obs_6)),
+        "ancient_dna_magma_nonneur6_false_positives": int(len(anc_obs_6 - anc_pub_4)),
+        "ancient_dna_magma_pub4_exact_match": bool(anc_obs_6 == anc_pub_4),
         # Schizophrenia (MAGMA + 453-cluster TDEP-LDSC)
         "scz_magma_n_snps": int(n_snps_map["SCZ"]),
         "scz_magma_total_sig_clusters": int(sum(scz_vc.values())),
@@ -1203,9 +1309,15 @@ def main() -> None:
         "scz_magma_lamp5_cxcl14_sig": int(scz_vc.get("LAMP5-CXCL14 GABA", 0)),
         "scz_magma_ob_frmd7_sig": int(scz_vc.get("OB FRMD7 GABA", 0)),
         "scz_magma_strv_d1_sig": int(scz_vc.get("STRv D1 SPN", 0)),
+        "scz_magma_str_d2_smyd2_sig": int(scz_vc.get("STR D2 SMYD2-HTR7 SPN", 0)),
         "scz_magma_ventral_spn_and_vip_enriched": bool(scz_ok),
         "scz_ldsc_n_clusters_fdr_lt_005": ldsc_sig_cl_counts["SCZ"],
-        "scz_both_fig7b_neuronal_groups": int(sum(both_counts["SCZ"].get(g, 0) > 0 for g in neuronal_15)),
+        "scz_both_fig7b_neuronal_groups": int(len(scz_obs_15)),
+        "scz_both_pub15_groups_matched": int(len(scz_obs_15 & scz_pub_15)),
+        "scz_both_pub15_false_positives": int(len(scz_obs_15 - scz_pub_15)),
+        "scz_both_str_d2_smyd2_sig": int(both_counts["SCZ"].get("STR D2 SMYD2-HTR7 SPN", 0)),
+        "scz_both_strv_d1_sig": int(both_counts["SCZ"].get("STRv D1 SPN", 0)),
+        "scz_both_str_lypd6_rspo2_sig": int(both_counts["SCZ"].get("STR LYPD6-RSPO2 GABA", 0)),
         "scz_both_total_sig_clusters": int(sum(both_counts["SCZ"].values())),
         # Depression / MDD (MAGMA + 453-cluster TDEP-LDSC)
         "mdd_magma_n_snps": int(n_snps_map["MDD"]),
@@ -1216,7 +1328,10 @@ def main() -> None:
         "mdd_magma_gpe_meis2_sox6_sig": int(mdd_vc.get("GPe MEIS2-SOX6 GABA", 0)),
         "mdd_magma_ventral_spn_enriched": bool(mdd_vc.get("STRv D2 SPN", 0) >= 8 and mdd_vc.get("STRv D1 NUDAP eSPN", 0) >= 6),
         "mdd_ldsc_n_clusters_fdr_lt_005": ldsc_sig_cl_counts["MDD"],
-        "mdd_both_pub7_groups_matched": int(sum(both_counts["MDD"].get(g, 0) > 0 for g in mdd_pub_7)),
+        "mdd_both_pub7_groups_matched": int(len(mdd_obs_15 & mdd_pub_7)),
+        "mdd_both_neuronal15_total_groups": int(len(mdd_obs_15)),
+        "mdd_both_pub7_false_positives": int(len(mdd_obs_15 - mdd_pub_7)),
+        "mdd_both_pub7_exact_match": bool(mdd_obs_15 == mdd_pub_7),
         "mdd_both_strv_d2_sig": int(both_counts["MDD"].get("STRv D2 SPN", 0)),
         # Bipolar Disorder / BD (MAGMA + 453-cluster TDEP-LDSC)
         "bd_magma_n_snps": int(n_snps_map["BD"]),
@@ -1225,14 +1340,24 @@ def main() -> None:
         "bd_magma_strv_d1_nudap_sig": int(bd_vc.get("STRv D1 NUDAP eSPN", 0)),
         "bd_magma_ventral_spn_enriched": bool(bd_vc.get("STRv D2 SPN", 0) >= 4 and bd_vc.get("STRv D1 NUDAP eSPN", 0) >= 2),
         "bd_ldsc_n_clusters_fdr_lt_005": ldsc_sig_cl_counts["BD"],
-        "bd_both_pub8_groups_matched": int(sum(both_counts["BD"].get(g, 0) > 0 for g in bd_pub_8)),
+        "bd_both_pub8_groups_matched": int(len(bd_obs_15 & bd_pub_8)),
+        "bd_both_neuronal15_total_groups": int(len(bd_obs_15)),
+        "bd_both_pub8_false_positives": int(len(bd_obs_15 - bd_pub_8)),
+        "bd_both_pub8_exact_match": bool(bd_obs_15 == bd_pub_8),
         "bd_both_strv_d2_sig": int(both_counts["BD"].get("STRv D2 SPN", 0)),
         # PTSD (MAGMA + 453-cluster TDEP-LDSC)
         "ptsd_magma_n_snps": int(n_snps_map["PTSD"]),
         "ptsd_magma_total_sig_clusters": int(sum(ptsd_vc.values())),
         "ptsd_magma_gpe_meis2_sox6_sig": int(ptsd_vc.get("GPe MEIS2-SOX6 GABA", 0)),
         "ptsd_ldsc_n_clusters_fdr_lt_005": ldsc_sig_cl_counts["PTSD"],
+        "ptsd_ldsc_gpe_meis2_sox6_max_z": round(ptsd_gpe_max_z, 4),
+        "ptsd_ldsc_gpe_meis2_sox6_min_p": round(ptsd_gpe_min_p, 6),
+        "ptsd_ldsc_gpe_meis2_sox6_min_fdr": round(ptsd_gpe_min_fdr, 6),
         "ptsd_both_gpe_meis2_sox6_sig": int(both_counts["PTSD"].get("GPe MEIS2-SOX6 GABA", 0)),
+        "ptsd_both_pub1_groups_matched": int(len(ptsd_obs_15 & ptsd_pub_1)),
+        "ptsd_both_neuronal15_total_groups": int(len(ptsd_obs_15)),
+        "ptsd_both_pub1_false_positives": int(len(ptsd_obs_15 - ptsd_pub_1)),
+        "ptsd_both_pub1_exact_match": bool(ptsd_obs_15 == ptsd_pub_1),
         "ptsd_gpe_meis2_sox6_both_magma_and_ldsc": bool(both_counts["PTSD"].get("GPe MEIS2-SOX6 GABA", 0) >= 1),
         # Panel 7C DeepHumanBG 8-SNP metrics
         "n_scz_snps_scored": len(FIG7C_SNPS),
@@ -1245,6 +1370,7 @@ def main() -> None:
         "rs1883123_alt_decreases_gpe_accessibility": bool(rs188_gpe_ar < 0.0),
         "rs1610602_ob_frmd7_delta_ref_minus_alt": round(float(mat_ra_59.loc["rs1610602", "OB FRMD7 GABA"]), 4),
         "rs13262595_lamp5_cxcl14_delta_ref_minus_alt": round(float(mat_ra_59.loc["rs13262595", "LAMP5-CXCL14 GABA"]), 4),
+        **snp_sign_metrics,
     }
     write_metrics(metrics)
     print("FINAL METRICS:", metrics, flush=True)

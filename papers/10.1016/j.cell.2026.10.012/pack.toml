@@ -3334,7 +3334,7 @@ needs = { memory_gb = 2, gpu = false, minutes = 1 }
 [[recipes]]
 id = "fig7bc"
 title = "Stacked 6-trait MAGMA v1.10 + 453-cluster TDEP-LDSC enrichment and 8-SN..."
-summary = "Requires Linux x86_64 alongside a CUDA GPU because gene-level MAGMA v1.10 executes the official open-access static Linux x86_64 binary (magma_v1.10_static.zip) in-process with zero host gzip or external CLI tools."
+summary = "Requires Linux x86_64 alongside a CUDA GPU because gene-level MAGMA v1.10 runs the bundled open-access static Linux x86_64 executable (magma_v1.10_static.zip) as a subprocess with zero host gzip or external CLI tools."
 panel = "Figure 7B-C"
 script = "recipes/fig7bc.py"
 data = ["cell-clusters", "cluster-terms", "rna-human-raw", "org-hs-eg-db-3-12-0", "magma-v1-10-linux-static", "magma-g1000-eur", "magma-gene-loc-hg37", "magma-gene-loc-hg38", "gwas-scz-pgc3-eur", "gwas-mdd-pgc2025-no23andme-eur", "gwas-bd-pgc2025-no23andme-eur", "gwas-ptsd-pgc3-eur", "gwas-ad-bellenguez-grch38", "gwas-ancient-dna-akbari2026", "ldsc-1000g-eur-baseline-v1-2", "ldsc-1000g-eur-weights-hm3-nomhc", "ldsc-1000g-eur-plinkfiles", "crested-human-model", "atac-human-group-by-peaks", "atac-human-consensus-peaks", "ref-hg38-fa-gz"]

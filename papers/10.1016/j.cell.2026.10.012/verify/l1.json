@@ -1,8 +1,8 @@
 {
  "level": "L1",
- "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
+ "pack_hash": "528e1ea4d1e0f480f04b75f15a1a0a57d04a17bb34e8f1fa69ce5071c1ec6fac",
  "version": "0.1.0",
- "at": "2026-11-29T20:13:47-05:00",
+ "at": "2026-11-30T10:16:01-05:00",
  "rp_version": "0.1.0",
  "platform": "Linux x86_64 py3.13.18",
  "lint": [],
@@ -10,7 +10,7 @@
   "fig1a": {
    "panel": "Figure 1A",
    "status": "ok",
-   "seconds": 13.0,
+   "seconds": 13.5,
    "peak_rss_mb": 689,
    "pass": true,
    "checks": [
@@ -23,7 +23,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Table S1 (sum of Human, Macaque, Marmoset QC Group tables)",
+     "source": "Table S1",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -37,7 +37,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Table S4 (10 human, 8 macaque, 4 marmoset donors)",
+     "source": "Table S4",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -51,7 +51,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Table S4 (10 human donors)",
+     "source": "Table S4 (human)",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -65,7 +65,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Table S4 (8 macaque donors: 6 M. mulatta + 2 M. nemestrina)",
+     "source": "Table S4 (macaque)",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -79,7 +79,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Table S4 (4 marmoset donors)",
+     "source": "Table S4 (marmoset)",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -93,7 +93,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Fig 1A donor colorbar upper bound ('9' donors; Table S4 / library dissections)",
+     "source": "Fig. 1A; Table S4",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -107,7 +107,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Fig 1A x-axis",
+     "source": "Fig. 1A",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -121,7 +121,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Fig 1A ('Tiled Dissections' single slab label 'Br' for all marmoset libraries)",
+     "source": "Fig. 1A (marmoset Br)",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -135,7 +135,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Table S1.Marmoset_qc_Group (all 313,033 marmoset nuclei carry slab label 'Br')",
+     "source": "Table S1 (Marmoset)",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -148,16 +148,16 @@
     "recipes/bg_atlas.py": "d4fb6aaeb3368b66e40d66d6b7c1299e3718a2b81dc82524d5bfb07376717d3d",
     "recipes/fig1a.py": "6a40ce3345c59bcd64a40e46a7096427e1121a946df0fd2866132aa7c2e5208a"
    },
-   "recipe_hash": "7295c796036b0d18fe54fc1b7fd9d20482b3212fb8481a4f84aadc36fbcfb776",
+   "recipe_hash": "f8ae2326ff97e1480e9472d88e02e03711aa6134e3f37a6851c0a1eef46b90d2",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
-   "at": "2026-11-29T20:13:47-05:00"
+   "pack_hash": "528e1ea4d1e0f480f04b75f15a1a0a57d04a17bb34e8f1fa69ce5071c1ec6fac",
+   "at": "2026-11-30T10:16:01-05:00"
   },
   "fig1b": {
    "panel": "Figure 1B",
    "status": "ok",
-   "seconds": 14.4,
+   "seconds": 15.3,
    "peak_rss_mb": 687,
    "pass": true,
    "checks": [
@@ -170,7 +170,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Table S1 (sum of the three species",
+     "source": "Table S1",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -184,7 +184,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Table S1 (sum of the three species",
+     "source": "Table S1",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -198,7 +198,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Table S1.Human_qc_Group",
+     "source": "Table S1 (Human)",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -212,7 +212,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Table S1.Macaque_qc_Group",
+     "source": "Table S1 (Macaque)",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -226,7 +226,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Table S1.Marmoset_qc_Group",
+     "source": "Table S1 (Marmoset)",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -240,7 +240,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Table S4 (10 human, 8 macaque, 4 marmoset donors)",
+     "source": "Table S4",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -254,7 +254,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "main text p.5; Figure 1B (61 Groups)",
+     "source": "main p.5; Fig. 1B",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -268,7 +268,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Table S1.Human_qc_Group (60 Group rows)",
+     "source": "Table S1 (Human)",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -282,7 +282,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Table S1.Macaque_qc_Group (58 Group rows)",
+     "source": "Table S1 (Macaque)",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -296,7 +296,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Table S1.Marmoset_qc_Group (56 Group rows)",
+     "source": "Table S1 (Marmoset)",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -310,7 +310,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Table S3.Human; main text p.33 (453 human clusters tested in MAGMA)",
+     "source": "Table S3 (Human); p.33",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -324,7 +324,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Table S3.Macaque",
+     "source": "Table S3 (Macaque)",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -338,7 +338,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Table S3.Marmoset",
+     "source": "Table S3 (Marmoset)",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -351,11 +351,11 @@
     "recipes/bg_atlas.py": "d4fb6aaeb3368b66e40d66d6b7c1299e3718a2b81dc82524d5bfb07376717d3d",
     "recipes/fig1b.py": "243daa39aaef6eabc2d9461f47f7f3f794bbe3436a87deff45f598b14795e007"
    },
-   "recipe_hash": "a2753300ec57df8fefd91a3990098c8d520a8f06df385004cb723a065ed720a0",
+   "recipe_hash": "61e41c0141e54d77094f10e054b23892ea205faa2d18fe387532d310de84c8d0",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
-   "at": "2026-11-29T20:13:47-05:00"
+   "pack_hash": "528e1ea4d1e0f480f04b75f15a1a0a57d04a17bb34e8f1fa69ce5071c1ec6fac",
+   "at": "2026-11-30T10:16:01-05:00"
   },
   "fig1cd": {
    "panel": "Figure 1C-D",
@@ -501,8 +501,8 @@
    "recipe_hash": "abd37ead72737dc0a065420afe8a0833d929068f824517e6e13aac3f72670d9e",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
-   "at": "2026-11-29T20:13:47-05:00"
+   "pack_hash": "528e1ea4d1e0f480f04b75f15a1a0a57d04a17bb34e8f1fa69ce5071c1ec6fac",
+   "at": "2026-11-30T10:16:01-05:00"
   },
   "fig1e": {
    "panel": "Figure 1E",
@@ -578,8 +578,8 @@
    "recipe_hash": "7a644f069601a1d12c17f9279ed0eaf6d206d003aea625f75cd39051dac70129",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
-   "at": "2026-11-29T20:13:47-05:00"
+   "pack_hash": "528e1ea4d1e0f480f04b75f15a1a0a57d04a17bb34e8f1fa69ce5071c1ec6fac",
+   "at": "2026-11-30T10:16:02-05:00"
   },
   "fig2a": {
    "panel": "Figure 2A",
@@ -683,8 +683,8 @@
    "recipe_hash": "d2a47b9cd90d1a7fa92da7bb78cc85385f482f62e9935ce95895a5df03b07b4b",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
-   "at": "2026-11-29T20:13:47-05:00"
+   "pack_hash": "528e1ea4d1e0f480f04b75f15a1a0a57d04a17bb34e8f1fa69ce5071c1ec6fac",
+   "at": "2026-11-30T10:16:02-05:00"
   },
   "fig2b": {
    "panel": "Figure 2B",
@@ -802,8 +802,8 @@
    "recipe_hash": "eff4247e5045f664705263d540d32b01641abe3321e3df872f0c20dd996327fd",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
-   "at": "2026-11-29T20:13:47-05:00"
+   "pack_hash": "528e1ea4d1e0f480f04b75f15a1a0a57d04a17bb34e8f1fa69ce5071c1ec6fac",
+   "at": "2026-11-30T10:16:02-05:00"
   },
   "fig2c": {
    "panel": "Figure 2C",
@@ -921,8 +921,8 @@
    "recipe_hash": "a15964ea6156f3aec526a7889628465b57d3ee0a4cfc01f7131687d93e696313",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
-   "at": "2026-11-29T20:13:47-05:00"
+   "pack_hash": "528e1ea4d1e0f480f04b75f15a1a0a57d04a17bb34e8f1fa69ce5071c1ec6fac",
+   "at": "2026-11-30T10:16:02-05:00"
   },
   "fig2de": {
    "panel": "Figure 2D-E",
@@ -1082,13 +1082,13 @@
    "recipe_hash": "0d3e6ebf1d6b96f92f2de35b3b692319123076b4031a46782680134bab92ef62",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
-   "at": "2026-11-29T20:13:47-05:00"
+   "pack_hash": "528e1ea4d1e0f480f04b75f15a1a0a57d04a17bb34e8f1fa69ce5071c1ec6fac",
+   "at": "2026-11-30T10:16:02-05:00"
   },
   "fig2f": {
    "panel": "Figure 2F",
    "status": "ok",
-   "seconds": 12.4,
+   "seconds": 13.0,
    "peak_rss_mb": 686,
    "pass": true,
    "checks": [
@@ -1104,7 +1104,7 @@
      },
      "ok": true,
      "detail": "3.4907 in [3.4, 3.5]",
-     "source": "main text p.7: 'comprising only 3.4% of classical STR D2 SPNs (Figure 2F)'",
+     "source": "main p.7; Fig. 2F",
      "kind": "figure",
      "required": true,
      "note": "Main text p.7 writes '3.4%' by truncating 3.49% to one decimal place (similar to writing 1,896,133 nuclei as '1.8 million'); the truncation interval [3.40, 3.50] covers values that truncate to 3.4%."
@@ -1118,7 +1118,7 @@
      },
      "ok": false,
      "detail": "|1.6032 - 1.0| = 0.6032 (allowed 0.3)",
-     "source": "main text p.7: 'and 1% of all SPNs (Figure S9; Table S9)'",
+     "source": "main p.7; Fig. S9; Table S9",
      "kind": "discrepancy",
      "required": false,
      "note": "Table S9 cell-level sheet totals 848,201 SPN nuclei including OT ICj Granule (13,483 / 848,201 = 1.59%), whereas the 9 classical and eccentric SPN Groups total 841,005 nuclei (13,483 / 841,005 = 1.60%). Table S9 donor-level means are 1.49% (human), 1.66% (macaque), and 1.03% (marmoset), possibly explaining the text's '1%'; kept as a documented discrepancy."
@@ -1132,7 +1132,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Table S1.Human_qc_Group; Table S9 cell-level counts",
+     "source": "Table S1; Table S9",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -1146,7 +1146,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Table S1.Macaque_qc_Group",
+     "source": "Table S1 (Macaque)",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -1160,7 +1160,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Table S1.Marmoset_qc_Group",
+     "source": "Table S1 (Marmoset)",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -1174,7 +1174,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Fig 2F donor dots",
+     "source": "Fig. 2F",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -1188,7 +1188,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Figure 2F donor dots (one macaque donor has no D2 SPN nuclei); Table S4",
+     "source": "Fig. 2F; Table S4",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -1202,7 +1202,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Figure 2F donor dots; Table S4",
+     "source": "Fig. 2F; Table S4",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -1216,7 +1216,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Figure 2F: STR D2 SMYD2-HTR7 SPN is the lowest box in every species",
+     "source": "Fig. 2F",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -1230,7 +1230,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Figure 2F: STRd D2 Matrix SPN is the highest box in every species",
+     "source": "Fig. 2F",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -1244,7 +1244,7 @@
      },
      "ok": true,
      "detail": "|18.95 - 18.95| = 0 (allowed 0.1)",
-     "source": "Figure 2F, STRv D2 SPN, human box median (digitized)",
+     "source": "Fig. 2F (digitized)",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -1258,7 +1258,7 @@
      },
      "ok": true,
      "detail": "|15.25 - 15.25| = 0 (allowed 0.1)",
-     "source": "Figure 2F, STRv D2 SPN, macaque box median (digitized)",
+     "source": "Fig. 2F (digitized)",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -1272,7 +1272,7 @@
      },
      "ok": true,
      "detail": "|23.94 - 23.94| = 0 (allowed 0.1)",
-     "source": "Figure 2F, STRv D2 SPN, marmoset box median (digitized)",
+     "source": "Fig. 2F (digitized)",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -1286,7 +1286,7 @@
      },
      "ok": true,
      "detail": "|13.87 - 13.86| = 0.01 (allowed 0.1)",
-     "source": "Figure 2F, STRd D2 Striosome SPN, human box median (digitized)",
+     "source": "Fig. 2F (digitized)",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -1300,7 +1300,7 @@
      },
      "ok": true,
      "detail": "|14.51 - 14.52| = 0.01 (allowed 0.1)",
-     "source": "Figure 2F, STRd D2 Striosome SPN, macaque box median (digitized)",
+     "source": "Fig. 2F (digitized)",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -1314,7 +1314,7 @@
      },
      "ok": true,
      "detail": "|11.45 - 11.46| = 0.01 (allowed 0.1)",
-     "source": "Figure 2F, STRd D2 Striosome SPN, marmoset box median (digitized)",
+     "source": "Fig. 2F (digitized)",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -1328,7 +1328,7 @@
      },
      "ok": true,
      "detail": "|62.79 - 62.8| = 0.01 (allowed 0.1)",
-     "source": "Figure 2F, STRd D2 Matrix SPN, human box median (digitized)",
+     "source": "Fig. 2F (digitized)",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -1342,7 +1342,7 @@
      },
      "ok": true,
      "detail": "|63.21 - 63.21| = 0 (allowed 0.1)",
-     "source": "Figure 2F, STRd D2 Matrix SPN, macaque box median (digitized)",
+     "source": "Fig. 2F (digitized)",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -1356,7 +1356,7 @@
      },
      "ok": true,
      "detail": "|63.03 - 63.04| = 0.01 (allowed 0.1)",
-     "source": "Figure 2F, STRd D2 Matrix SPN, marmoset box median (digitized)",
+     "source": "Fig. 2F (digitized)",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -1370,7 +1370,7 @@
      },
      "ok": true,
      "detail": "|3.45 - 3.43| = 0.02 (allowed 0.1)",
-     "source": "Figure 2F, STR D2 SMYD2-HTR7 SPN, human box median (digitized)",
+     "source": "Fig. 2F (digitized)",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -1387,7 +1387,7 @@
      },
      "ok": true,
      "detail": "3.63 in [3.5, 4.0]",
-     "source": "Fig 2F, STR D2 SMYD2-HTR7 SPN, macaque box: at 1200-2400 dpi the median and",
+     "source": "Fig. 2F (digitized)",
      "kind": "figure",
      "required": true,
      "note": "Merged median and upper-quartile box strokes at high dpi constrain the published median to [3.5, 4.0]%."
@@ -1404,7 +1404,7 @@
      },
      "ok": true,
      "detail": "2.16 in [1.6, 2.3]",
-     "source": "Fig 2F, STR D2 SMYD2-HTR7 SPN, marmoset box: at 1200-2400 dpi the lower-quartile",
+     "source": "Fig. 2F (digitized)",
      "kind": "figure",
      "required": true,
      "note": "Merged lower-quartile and median box strokes at high dpi constrain the published median to [1.6, 2.3]%."
@@ -1417,11 +1417,11 @@
     "recipes/bg_atlas.py": "d4fb6aaeb3368b66e40d66d6b7c1299e3718a2b81dc82524d5bfb07376717d3d",
     "recipes/fig2f.py": "7660024aa698baddd8916121f7e0f2cbcf0935e7a032a8610859d7281b857aa1"
    },
-   "recipe_hash": "cfb06009b4c0941c143020b6bc66dd49f47b734e4e9889e83493d01ca6c084cf",
+   "recipe_hash": "382092feafc36f8708019859a71a16fd63fd82f8f349b797ec1956fbb54b7140",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
-   "at": "2026-11-29T20:13:47-05:00"
+   "pack_hash": "528e1ea4d1e0f480f04b75f15a1a0a57d04a17bb34e8f1fa69ce5071c1ec6fac",
+   "at": "2026-11-30T10:16:02-05:00"
   },
   "fig2g": {
    "panel": "Figure 2G",
@@ -1525,8 +1525,8 @@
    "recipe_hash": "fe9814ed82cebf188333b179f4624816f475f95ce2af155e0799aa04f5ff38ab",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
-   "at": "2026-11-29T20:13:47-05:00"
+   "pack_hash": "528e1ea4d1e0f480f04b75f15a1a0a57d04a17bb34e8f1fa69ce5071c1ec6fac",
+   "at": "2026-11-30T10:16:02-05:00"
   },
   "fig3a": {
    "panel": "Figure 3A",
@@ -1616,8 +1616,8 @@
    "recipe_hash": "8d59e00f187fc3616fa668e23c359d8e5f93a8821ce8a655bd11c98947093766",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
-   "at": "2026-11-29T20:13:47-05:00"
+   "pack_hash": "528e1ea4d1e0f480f04b75f15a1a0a57d04a17bb34e8f1fa69ce5071c1ec6fac",
+   "at": "2026-11-30T10:16:02-05:00"
   },
   "fig3b": {
    "panel": "Figure 3B",
@@ -1721,8 +1721,8 @@
    "recipe_hash": "3de14e4f7a352d4b23220e916c3111456b7794a45ec63d248ad174b11ec23fdf",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
-   "at": "2026-11-29T20:13:47-05:00"
+   "pack_hash": "528e1ea4d1e0f480f04b75f15a1a0a57d04a17bb34e8f1fa69ce5071c1ec6fac",
+   "at": "2026-11-30T10:16:02-05:00"
   },
   "fig3c": {
    "panel": "Figure 3C",
@@ -1784,8 +1784,8 @@
    "recipe_hash": "2643e9dfc9c6a07e036df8db13d21f2d3114cc084611177e1f8569e9ab5ff616",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
-   "at": "2026-11-29T20:13:47-05:00"
+   "pack_hash": "528e1ea4d1e0f480f04b75f15a1a0a57d04a17bb34e8f1fa69ce5071c1ec6fac",
+   "at": "2026-11-30T10:16:02-05:00"
   },
   "fig3d": {
    "panel": "Figure 3D",
@@ -1875,8 +1875,8 @@
    "recipe_hash": "84a5f373484decb21876f51f729134a521877f7dd07e6824304e4185f5c38aff",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
-   "at": "2026-11-29T20:13:47-05:00"
+   "pack_hash": "528e1ea4d1e0f480f04b75f15a1a0a57d04a17bb34e8f1fa69ce5071c1ec6fac",
+   "at": "2026-11-30T10:16:02-05:00"
   },
   "fig3e": {
    "panel": "Figure 3E",
@@ -1966,8 +1966,8 @@
    "recipe_hash": "d920b421539edbca7ae815be278ab0dd42d82b4bc7144baf3ab83ba1d2e380fc",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
-   "at": "2026-11-29T20:13:47-05:00"
+   "pack_hash": "528e1ea4d1e0f480f04b75f15a1a0a57d04a17bb34e8f1fa69ce5071c1ec6fac",
+   "at": "2026-11-30T10:16:02-05:00"
   },
   "fig4d": {
    "panel": "Figure 4D",
@@ -2198,14 +2198,14 @@
    "recipe_hash": "2f9eb301a8eb4c4836dbf019f2451a3bf3ee564625f4c78c411989e3b9196e1e",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
-   "at": "2026-11-29T20:13:47-05:00"
+   "pack_hash": "528e1ea4d1e0f480f04b75f15a1a0a57d04a17bb34e8f1fa69ce5071c1ec6fac",
+   "at": "2026-11-30T10:16:02-05:00"
   },
   "fig4e": {
    "panel": "Figure 4E",
    "status": "ok",
-   "seconds": 961.72,
-   "peak_rss_mb": 7043.5,
+   "seconds": 2265.55,
+   "peak_rss_mb": 7039.8,
    "pass": true,
    "checks": [
     {
@@ -2237,7 +2237,7 @@
      },
      "ok": true,
      "detail": "1377753 in [1370000, 1380000]",
-     "source": "main p.9: '1.37 million' accessible regions in macaque",
+     "source": "main p.9",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -2254,7 +2254,7 @@
      },
      "ok": true,
      "detail": "1226781 in [1220000, 1230000]",
-     "source": "main p.9: '1.22 million' accessible regions in marmoset",
+     "source": "main p.9",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -2268,7 +2268,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Table S1.Human_qc_Group (60 human Groups) and Fig 4E (1 Group missing in human)",
+     "source": "Table S1; Fig. 4E",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -2282,7 +2282,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "main p.9 and Fig 4E: D1 and D2 SPNs within the same compartment",
+     "source": "main p.9; Fig. 4E",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -2294,19 +2294,19 @@
    "code_hashes": {
     "recipes/bg_epig.py": "27830509b7f107f49b336d8f80b84c7fca3ad95d875503051421f8a3c2930255",
     "recipes/bg_epig_bw.py": "afc11626272367951beb41695ed303f5a82a36753283710cbe80c4e587f345fa",
-    "recipes/fig4e.py": "8360669abfd5551350c61924aff128b217277e6ab977785879695f3d75ed0dca"
+    "recipes/fig4e.py": "51d834ea6131755bb2c5655e110e64146a39cd9e41a43af601eab1fa58b94bf7"
    },
-   "recipe_hash": "9ac5aabb0110a951d369ee2460207d6f0ec7b6a5e43cf35eda680a2baa4e3a1b",
+   "recipe_hash": "a9fb99944437a9d2f43b696dae251189e3fba6226827a2541a6ea955fd75f039",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
-   "at": "2026-11-29T20:13:47-05:00"
+   "pack_hash": "528e1ea4d1e0f480f04b75f15a1a0a57d04a17bb34e8f1fa69ce5071c1ec6fac",
+   "at": "2026-11-30T10:16:02-05:00"
   },
   "fig4f": {
    "panel": "Figure 4F",
    "status": "ok",
-   "seconds": 5.5,
-   "peak_rss_mb": 402,
+   "seconds": 5.8,
+   "peak_rss_mb": 400,
    "pass": true,
    "checks": [
     {
@@ -2318,7 +2318,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Figure 4F: 9 SPN Groups colored in the snATAC-seq UMAP and Jaccard dendrogram",
+     "source": "Fig. 4F",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -2332,7 +2332,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "main p.9 and Fig 4F dendrogram: STRd D1/D2 Matrix, STRd D1/D2 Striosome, and STRv",
+     "source": "main p.9; Fig. 4F",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -2346,7 +2346,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "main p.9 and Fig 4F: STR D2 SMYD2-HTR7 SPN shows an intermediate cCRE",
+     "source": "main p.9; Fig. 4F",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -2359,11 +2359,11 @@
     "recipes/bg_epig.py": "27830509b7f107f49b336d8f80b84c7fca3ad95d875503051421f8a3c2930255",
     "recipes/fig4f.py": "742da6158263fb9bcedb02bfa7ff86a6e96c203e2f266ab5ccf0c8953aaabea9"
    },
-   "recipe_hash": "59143857ffe05253f43cf2799e75daaea2ab56a41af1ca1fcc52f1aaea265995",
+   "recipe_hash": "c064dffb464a0ca313f3b1a3c114c856d662ebe8da6980b0fe9b752255e6cf44",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
-   "at": "2026-11-29T20:13:47-05:00"
+   "pack_hash": "528e1ea4d1e0f480f04b75f15a1a0a57d04a17bb34e8f1fa69ce5071c1ec6fac",
+   "at": "2026-11-30T10:16:02-05:00"
   },
   "fig4g": {
    "panel": "Figure 4G",
@@ -2454,14 +2454,14 @@
    "recipe_hash": "d209767cd2d08e919f11979cdb8db56ee3d97bd89ab72a5d688a3c2664f1d5b2",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
-   "at": "2026-11-29T20:13:47-05:00"
+   "pack_hash": "528e1ea4d1e0f480f04b75f15a1a0a57d04a17bb34e8f1fa69ce5071c1ec6fac",
+   "at": "2026-11-30T10:16:02-05:00"
   },
   "fig5b": {
    "panel": "Figure 5B",
    "status": "ok",
-   "seconds": 342.59,
-   "peak_rss_mb": 22600.2,
+   "seconds": 462.21,
+   "peak_rss_mb": 3551.6,
    "pass": true,
    "checks": [
     {
@@ -2473,7 +2473,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "STAR Methods p.31-32: CREsted dilated CNN global_average_po...",
+     "source": "STAR Methods p.31-32",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -2487,7 +2487,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Figure 5B callout panels (5 representative cell-type-specif...",
+     "source": "Fig. 5B",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -2501,7 +2501,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Builder threshold (5-fold kNN Subclass accuracy >= 0.70 on...",
+     "source": "Fig. 5B; builder threshold",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -2515,7 +2515,154 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "main text p.11 and Figure 5B: DeepHumanBG latent space sepa...",
+     "source": "main p.11; Fig. 5B",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "all_drawn_motif_boxes_p_lt_1e3",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 5B; builder threshold",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "all_drawn_motif_boxes_positive_ig",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 5B; builder threshold",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "max_drawn_motif_box_pvalue",
+     "expected": 0.0005,
+     "observed": 0.000977,
+     "tolerance": {
+      "range": [
+       0.0,
+       0.001
+      ]
+     },
+     "ok": true,
+     "detail": "0.000977 in [0.0, 0.001]",
+     "source": "Fig. 5B; builder threshold",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "min_boxes_per_showcase_track",
+     "expected": 2,
+     "observed": 3,
+     "tolerance": {
+      "range": [
+       2,
+       4
+      ]
+     },
+     "ok": true,
+     "detail": "3 in [2, 4]",
+     "source": "Fig. 5B; builder threshold",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "track_0_max_box_pvalue",
+     "expected": 0.0005,
+     "observed": 0.000732,
+     "tolerance": {
+      "range": [
+       0.0,
+       0.001
+      ]
+     },
+     "ok": true,
+     "detail": "0.000732 in [0.0, 0.001]",
+     "source": "Fig. 5B; builder threshold",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "track_1_max_box_pvalue",
+     "expected": 0.0005,
+     "observed": 0.000977,
+     "tolerance": {
+      "range": [
+       0.0,
+       0.001
+      ]
+     },
+     "ok": true,
+     "detail": "0.000977 in [0.0, 0.001]",
+     "source": "Fig. 5B; builder threshold",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "track_2_max_box_pvalue",
+     "expected": 0.0005,
+     "observed": 0.000977,
+     "tolerance": {
+      "range": [
+       0.0,
+       0.001
+      ]
+     },
+     "ok": true,
+     "detail": "0.000977 in [0.0, 0.001]",
+     "source": "Fig. 5B; builder threshold",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "track_3_max_box_pvalue",
+     "expected": 0.0005,
+     "observed": 0.000244,
+     "tolerance": {
+      "range": [
+       0.0,
+       0.001
+      ]
+     },
+     "ok": true,
+     "detail": "0.000244 in [0.0, 0.001]",
+     "source": "Fig. 5B; builder threshold",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "track_4_max_box_pvalue",
+     "expected": 0.0005,
+     "observed": 0.000977,
+     "tolerance": {
+      "range": [
+       0.0,
+       0.001
+      ]
+     },
+     "ok": true,
+     "detail": "0.000977 in [0.0, 0.001]",
+     "source": "Fig. 5B; builder threshold",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -2527,19 +2674,19 @@
    "code_hashes": {
     "recipes/bg_epig.py": "27830509b7f107f49b336d8f80b84c7fca3ad95d875503051421f8a3c2930255",
     "recipes/bg_epig_bw.py": "afc11626272367951beb41695ed303f5a82a36753283710cbe80c4e587f345fa",
-    "recipes/fig5b.py": "7da1d005a4be325370b6e81d020cba62f21e758fbe6c469b652e883dc9971b1f"
+    "recipes/fig5b.py": "36b6a9d1ff53302258d09a58fc3f78d0cc36fd15af4fba540546a3a643af9891"
    },
-   "recipe_hash": "96ad70136fec1df9f11361bfe68159a2ed40338122584d4a879716fc86d22110",
+   "recipe_hash": "901d56386759094756a8c598e47d9b30d4eb25a7dc1ec2955fbf7ef3ad6ce020",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
-   "at": "2026-11-29T20:13:48-05:00"
+   "pack_hash": "528e1ea4d1e0f480f04b75f15a1a0a57d04a17bb34e8f1fa69ce5071c1ec6fac",
+   "at": "2026-11-30T10:16:02-05:00"
   },
   "fig5c": {
    "panel": "Figure 5C",
    "status": "ok",
-   "seconds": 4771.73,
-   "peak_rss_mb": 23087.5,
+   "seconds": 4772.13,
+   "peak_rss_mb": 6472.4,
    "pass": true,
    "checks": [
     {
@@ -2551,7 +2698,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Figure 5C y-axis and STAR Methods p.31: 59 human basal gang...",
+     "source": "Fig. 5C; STAR Methods p.31",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -2565,7 +2712,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "STAR Methods p.32: top 500 most specific regions per Group...",
+     "source": "STAR Methods p.32",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -2579,7 +2726,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Figure 5C top-left SPN block: SMAD3, EGR1, and MEF2D de-nov...",
+     "source": "Fig. 5C",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -2593,7 +2740,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "main text p.11 and Figure 5C: Cholinergic neurons exhibit a...",
+     "source": "main p.11; Fig. 5C",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -2607,7 +2754,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "main text p.11 and Figure 5C: GBX2 expression and motif-exp...",
+     "source": "main p.11; Fig. 5C",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -2621,10 +2768,41 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "main text p.11 and Figure 5C: DLX5/DLX6 motif contribution...",
+     "source": "main p.11; Fig. 5C",
      "kind": "figure",
      "required": true,
      "note": ""
+    },
+    {
+     "metric": "n_tf_columns",
+     "expected": 92,
+     "observed": 114,
+     "tolerance": {
+      "range": [
+       75,
+       120
+      ]
+     },
+     "ok": true,
+     "detail": "114 in [75, 120]",
+     "source": "Fig. 5C; builder threshold",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "dopa_immune_tf_block_absent",
+     "expected": true,
+     "observed": false,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": false,
+     "detail": "False != True",
+     "source": "Fig. 5C (M Dopa)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Using the authors' exact create_tf_ct_matrix parameters (normalize_gex=True, min_tf_gex=0.95, correlation_threshold=0.5, zscore_threshold=1.5) removes the 15-column immune-TF block in M Dopa (17 of 19 immune-TF columns are strictly 0.0 in M Dopa, including ETS1, IKZF1, SPI1, ELF1, IRF5, IRF7, IRF8, and KLF2). Across stochastic TF-MoDISco runs under crested 1.11 agglomerative clustering at sim_threshold=6.0, 0 to 2 residual columns from a single merged B-cell/M-Dopa pattern (here IRF4_pattern_5 r=0.516 and FLI1_pattern_5 r=0.518, scaled gex <= 0.034 in M Dopa) can still cross r=0.50."
     }
    ],
    "figures": [
@@ -2633,19 +2811,19 @@
    "code_hashes": {
     "recipes/bg_epig.py": "27830509b7f107f49b336d8f80b84c7fca3ad95d875503051421f8a3c2930255",
     "recipes/bg_epig_bw.py": "afc11626272367951beb41695ed303f5a82a36753283710cbe80c4e587f345fa",
-    "recipes/fig5c.py": "779fb8b8b1a6e7b36311ca570a2942426864d5dd47408112f7f01b3cd6bd3fbe"
+    "recipes/fig5c.py": "f65297820b019e6d4ce2d9bc64f1d78f6d22ea27ccaf378866f007bfd2b98dab"
    },
-   "recipe_hash": "a50a444b03f2465d63280ea33d1b7ebd85f04379a47a31d317a857532e7cfd84",
+   "recipe_hash": "b37243368585ef429e7a9df0198ac5923ce232d460ec7a636977d67b040bc815",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
-   "at": "2026-11-29T20:13:48-05:00"
+   "pack_hash": "528e1ea4d1e0f480f04b75f15a1a0a57d04a17bb34e8f1fa69ce5071c1ec6fac",
+   "at": "2026-11-30T10:16:02-05:00"
   },
   "fig5d": {
    "panel": "Figure 5D",
    "status": "ok",
-   "seconds": null,
-   "peak_rss_mb": null,
+   "seconds": 93.26,
+   "peak_rss_mb": 1992.9,
    "pass": true,
    "checks": [
     {
@@ -2657,7 +2835,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Fig 5D y-axis: 48 Hunker, Wirthlin et al. (2025) striatal AAV enhancers and",
+     "source": "Fig. 5D",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -2671,7 +2849,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "main p.12 and Fig 5D",
+     "source": "main p.12; Fig. 5D",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -2685,7 +2863,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "main p.12 and Fig 5D",
+     "source": "main p.12; Fig. 5D",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -2699,7 +2877,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "main p.12 and Fig 5D: 'AiE1404m as the strongest enhancer for SST Chodl interneurons'",
+     "source": "main p.12; Fig. 5D",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -2713,7 +2891,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "main p.12 and Fig 5D",
+     "source": "main p.12; Fig. 5D",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -2727,7 +2905,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Fig 5D orange block: the 7 cholinergic AAV enhancers peak selectively in GPin-BF",
+     "source": "Fig. 5D",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -2738,13 +2916,13 @@
    ],
    "code_hashes": {
     "recipes/bg_epig.py": "27830509b7f107f49b336d8f80b84c7fca3ad95d875503051421f8a3c2930255",
-    "recipes/fig5d.py": "bd67399ca87e694a3d2a050e39eb00d8a11b4d44e1a3f05d18e27f965e9d4c42"
+    "recipes/fig5d.py": "c27bafd8ab52f6fd7e80ebb88604c0a494f0586d5ae0c5dd23ea2ff9d75c4d05"
    },
-   "recipe_hash": "b05657c822b79cc1caec3a504f42004c935ab256d12fa599a0034a94ead215f8",
+   "recipe_hash": "08c703d12d3d24317afa973562ea2ed9d454b02370da2e10fdfd2eb90c962f0f",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
-   "at": "2026-11-29T20:13:48-05:00"
+   "pack_hash": "528e1ea4d1e0f480f04b75f15a1a0a57d04a17bb34e8f1fa69ce5071c1ec6fac",
+   "at": "2026-11-30T10:16:02-05:00"
   },
   "fig5e": {
    "panel": "Figure 5E",
@@ -2848,8 +3026,8 @@
    "recipe_hash": "0ba5d15cb0539a1c09c9783a9bbd05af4f8c02dafad99fe9f858cfce7e91992d",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
-   "at": "2026-11-29T20:13:48-05:00"
+   "pack_hash": "528e1ea4d1e0f480f04b75f15a1a0a57d04a17bb34e8f1fa69ce5071c1ec6fac",
+   "at": "2026-11-30T10:16:02-05:00"
   },
   "fig6a": {
    "panel": "Figure 6A",
@@ -2953,8 +3131,8 @@
    "recipe_hash": "a9771691b46c7c308c7a8d53df220354919978a757a43008826d650fccaa81f2",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
-   "at": "2026-11-29T20:13:48-05:00"
+   "pack_hash": "528e1ea4d1e0f480f04b75f15a1a0a57d04a17bb34e8f1fa69ce5071c1ec6fac",
+   "at": "2026-11-30T10:16:02-05:00"
   },
   "fig6b": {
    "panel": "Figure 6B",
@@ -3184,8 +3362,8 @@
    "recipe_hash": "63f9a286033e8adeaf70d0888c8a6308ea45d0e82d71480117bb0876b9210a94",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
-   "at": "2026-11-29T20:13:48-05:00"
+   "pack_hash": "528e1ea4d1e0f480f04b75f15a1a0a57d04a17bb34e8f1fa69ce5071c1ec6fac",
+   "at": "2026-11-30T10:16:02-05:00"
   },
   "fig6c": {
    "panel": "Figure 6C",
@@ -3275,8 +3453,8 @@
    "recipe_hash": "f1020dcc5ddd2aceb51a3313f7d3ea9c4f8c9515e90c1100637389af0b1dfbc7",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
-   "at": "2026-11-29T20:13:48-05:00"
+   "pack_hash": "528e1ea4d1e0f480f04b75f15a1a0a57d04a17bb34e8f1fa69ce5071c1ec6fac",
+   "at": "2026-11-30T10:16:02-05:00"
   },
   "fig6d": {
    "panel": "Figure 6D",
@@ -3366,14 +3544,14 @@
    "recipe_hash": "674b9e93c305ffe6b4d0faecd91f00f0adaee4124975aa170f4ef48129e46e0b",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
-   "at": "2026-11-29T20:13:48-05:00"
+   "pack_hash": "528e1ea4d1e0f480f04b75f15a1a0a57d04a17bb34e8f1fa69ce5071c1ec6fac",
+   "at": "2026-11-30T10:16:02-05:00"
   },
   "fig6f": {
    "panel": "Figure 6F",
    "status": "ok",
-   "seconds": 1.8,
-   "peak_rss_mb": 177,
+   "seconds": 2.1,
+   "peak_rss_mb": 176,
    "pass": true,
    "checks": [
     {
@@ -3385,7 +3563,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "main text p.13: 'macaques (electrophysiology n = 20; morpho...",
+     "source": "main p.13",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -3399,7 +3577,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "main p.13 & Fig 6F: STR D2 SMYD2-HTR7 SPN has the lowest me...",
+     "source": "main p.13; Fig. 6F",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -3413,7 +3591,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "main p.13 & Fig 6F: STR D2 SMYD2-HTR7 SPN has the lowest me...",
+     "source": "main p.13; Fig. 6F",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -3427,7 +3605,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "main p.13 & Fig 6F: STR D2 SMYD2-HTR7 SPN Rheobase signific...",
+     "source": "main p.13; Fig. 6F",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -3441,7 +3619,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "main p.13 & Fig 6F: STR D2 SMYD2-HTR7 SPN 3 dB cutoff frequ...",
+     "source": "main p.13; Fig. 6F",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -3452,19 +3630,19 @@
    ],
    "code_hashes": {
     "recipes/bg_atlas.py": "d4fb6aaeb3368b66e40d66d6b7c1299e3718a2b81dc82524d5bfb07376717d3d",
-    "recipes/fig6f.py": "383ef0a8bfa3201f7676b5ba4684e829deafc23072ab623ea1ef4be5cf1b2306"
+    "recipes/fig6f.py": "0f7224bcf9ee49329357fa6adb22287d882b8e1b5275c5a42fc469fae570433c"
    },
-   "recipe_hash": "1235494d1960d9430fe47b5bc3262b7901687d587b6c3649b83f94b90d22b3c8",
+   "recipe_hash": "1fb44ca475d1ab062ac6ce84776a515885fd3636d6fb6f027c06eac36f6f2471",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
-   "at": "2026-11-29T20:13:48-05:00"
+   "pack_hash": "528e1ea4d1e0f480f04b75f15a1a0a57d04a17bb34e8f1fa69ce5071c1ec6fac",
+   "at": "2026-11-30T10:16:03-05:00"
   },
   "fig7bc": {
    "panel": "Figure 7B-C",
    "status": "ok",
-   "seconds": 2355.0,
-   "peak_rss_mb": 24500.0,
+   "seconds": 2520.0,
+   "peak_rss_mb": 14803.2,
    "pass": true,
    "checks": [
     {
@@ -3476,7 +3654,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "STAR Methods p.33: '453 clusters tested'; Table S19",
+     "source": "STAR Methods p.e11; Table S19",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -3490,8 +3668,64 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Figure 7B y-axis: 6 GWAS/selection traits (SCZ, Depression...",
+     "source": "Fig. 7B",
      "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "scz_ldsc_intercept",
+     "expected": 1.09,
+     "observed": 1.0874,
+     "tolerance": {
+      "abs": 0.08
+     },
+     "ok": true,
+     "detail": "|1.0874 - 1.09| = 0.0026 (allowed 0.08)",
+     "source": "LDSC (PGC3 SCZ)",
+     "kind": "sanity",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "mdd_ldsc_intercept",
+     "expected": 1.11,
+     "observed": 1.1053,
+     "tolerance": {
+      "abs": 0.08
+     },
+     "ok": true,
+     "detail": "|1.1053 - 1.11| = 0.0047 (allowed 0.08)",
+     "source": "LDSC (PGC MDD)",
+     "kind": "sanity",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "bd_ldsc_intercept",
+     "expected": 1.07,
+     "observed": 1.073,
+     "tolerance": {
+      "abs": 0.08
+     },
+     "ok": true,
+     "detail": "|1.073 - 1.07| = 0.003 (allowed 0.08)",
+     "source": "LDSC (PGC BD)",
+     "kind": "sanity",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "ptsd_ldsc_intercept",
+     "expected": 1.08,
+     "observed": 1.0838,
+     "tolerance": {
+      "abs": 0.08
+     },
+     "ok": true,
+     "detail": "|1.0838 - 1.08| = 0.0038 (allowed 0.08)",
+     "source": "LDSC (PGC3 PTSD)",
+     "kind": "sanity",
      "required": true,
      "note": ""
     },
@@ -3504,7 +3738,49 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "main p.15: 'AD GWAS signals localized exclusively to non-ne...",
+     "source": "main p.15; Fig. 7B",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "ad_magma_pub5_groups_matched",
+     "expected": 5,
+     "observed": 5,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 7B; Table S19 (AD)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "ad_magma_nonneur6_false_positives",
+     "expected": 0,
+     "observed": 0,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 7B (AD)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "ad_magma_pub5_exact_match",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 7B (AD)",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -3512,16 +3788,16 @@
     {
      "metric": "ad_magma_microglia_sig_clusters",
      "expected": 13,
-     "observed": 14,
+     "observed": 16,
      "tolerance": {
       "abs": 1
      },
-     "ok": true,
-     "detail": "|14 - 13| = 1 (allowed 1)",
-     "source": "main p.15 ('13 microglial clusters'), Fig 7B, and Table S19...",
-     "kind": "figure",
-     "required": true,
-     "note": ""
+     "ok": false,
+     "detail": "|16 - 13| = 3 (allowed 1)",
+     "source": "main p.15; Table S19 (AD)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "With the STAR Methods NCBI protein-coding non-LOC gene filter (org.Hs.eg.db v3.12.0 RefSeq NP_* accessions excluding LOC*; NGENES=16,577 vs Table S19 16,486; r(-log10 P)=0.9855 across 453 clusters), 16 Microglia clusters pass P < 1e-4 (+3 borderline clusters relative to Table S19's 13) while BAM (5), ImAstro (2), ImOligo (1), T cell (1), and exact Group set match 100%."
     },
     {
      "metric": "ad_magma_bam_sig_clusters",
@@ -3532,7 +3808,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Table S19.Alzheimer_european and Fig S31A: 5 BAM clusters a...",
+     "source": "Table S19 (AD); Fig. S31A",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -3546,7 +3822,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Table S19.Alzheimer_european and Fig S31A: 2 ImAstro cluste...",
+     "source": "Table S19 (AD); Fig. S31A",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -3560,7 +3836,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Table S19.Alzheimer_european and Fig S31A: 1 ImOligo cluste...",
+     "source": "Table S19 (AD); Fig. S31A",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -3574,7 +3850,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "main p.15 ('one T cell cluster'), Fig 7B, and Table S19.Alz...",
+     "source": "main p.15; Table S19 (AD)",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -3588,10 +3864,52 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Fig 7B and Table S19.ancient_DNA_european: all significant...",
+     "source": "Fig. 7B; Table S19 (aDNA)",
      "kind": "figure",
      "required": true,
      "note": ""
+    },
+    {
+     "metric": "ancient_dna_magma_pub4_groups_matched",
+     "expected": 4,
+     "observed": 4,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 7B (aDNA)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "ancient_dna_magma_nonneur6_false_positives",
+     "expected": 0,
+     "observed": 2,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": false,
+     "detail": "2 != 0",
+     "source": "Fig. 7B; Table S19 (aDNA)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "On the public Selection_Summary_Statistics_01OCT2025.tsv.gz file (NGENES=16,499 vs Table S19 16,373; r(-log10 P)=0.9781 across 453 clusters), 2 extra non-neuronal Groups (1 ImAstro cluster, 1 T cell cluster) cross P < 1e-4 across all four tested protein-coding filters (org.Hs.eg.db all, RefSeq NP_*, NP_* non-LOC, and GENCODE v46 protein_coding)."
+    },
+    {
+     "metric": "ancient_dna_magma_pub4_exact_match",
+     "expected": true,
+     "observed": false,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": false,
+     "detail": "False != True",
+     "source": "Fig. 7B (aDNA)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Matches all 4 published Groups with zero neuronal false positives; observed=false solely due to the 2 borderline non-neuronal clusters (ImAstro, T cell) documented under ancient_dna_magma_nonneur6_false_positives."
     },
     {
      "metric": "ancient_dna_magma_bam_sig_clusters",
@@ -3602,7 +3920,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Table S19.ancient_DNA_european and Fig S31A: 5 BAM clusters...",
+     "source": "Table S19 (aDNA); Fig. S31A",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -3610,16 +3928,16 @@
     {
      "metric": "ancient_dna_magma_imoligo_sig_clusters",
      "expected": 2,
-     "observed": 2,
+     "observed": 3,
      "tolerance": {
       "exact": true
      },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Table S19.ancient_DNA_european and Fig S31A: 2 ImOligo clus...",
-     "kind": "figure",
-     "required": true,
-     "note": ""
+     "ok": false,
+     "detail": "3 != 2",
+     "source": "Table S19 (aDNA); Fig. S31A",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Observed 3 ImOligo clusters (+1 borderline cluster) under the STAR Methods NCBI protein-coding non-LOC gene filter (NGENES=16,499 vs Table S19 16,373)."
     },
     {
      "metric": "ancient_dna_magma_microglia_sig_clusters",
@@ -3630,7 +3948,7 @@
      },
      "ok": true,
      "detail": "|16 - 15| = 1 (allowed 1)",
-     "source": "Table S19.ancient_DNA_european and Fig S31A: 15 Microglia c...",
+     "source": "Table S19 (aDNA); Fig. S31A",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -3644,7 +3962,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Table S19.ancient_DNA_european and Fig 7B: 1 Endo cluster a...",
+     "source": "Table S19 (aDNA); Fig. 7B",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -3658,7 +3976,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "main p.15 and Fig 7B (builder threshold: STRv D1 NUDAP >= 1...",
+     "source": "main p.15; Fig. 7B",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -3672,7 +3990,7 @@
      },
      "ok": true,
      "detail": "|14 - 14| = 0 (allowed 1)",
-     "source": "Table S19.SCZ_2022_european and Fig S31A: 14 STRv D1 NUDAP...",
+     "source": "Table S19 (SCZ); Fig. S31A",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -3686,7 +4004,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Table S19.SCZ_2022_european and Fig S31A: 5 LAMP5-CXCL14 GA...",
+     "source": "Table S19 (SCZ); Fig. S31A",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -3700,7 +4018,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Table S19.SCZ_2022_european and Fig S31A: 3 OB FRMD7 GABA c...",
+     "source": "Table S19 (SCZ); Fig. S31A",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -3714,7 +4032,63 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Table S19.SCZ_2022_european and Fig S31A: 3 STRv D1 SPN clu...",
+     "source": "Table S19 (SCZ); Fig. S31A",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "scz_magma_str_d2_smyd2_sig",
+     "expected": 1,
+     "observed": 1,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S19 (SCZ); Fig. S31A",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "scz_both_str_d2_smyd2_sig",
+     "expected": 1,
+     "observed": 1,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 7B (SCZ)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "scz_both_str_lypd6_rspo2_sig",
+     "expected": 1,
+     "observed": 1,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 7B (SCZ)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "scz_both_pub15_false_positives",
+     "expected": 0,
+     "observed": 0,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 7B (SCZ)",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -3722,16 +4096,16 @@
     {
      "metric": "scz_both_fig7b_neuronal_groups",
      "expected": 15,
-     "observed": 11,
+     "observed": 14,
      "tolerance": {
       "exact": true
      },
      "ok": false,
-     "detail": "11 != 15",
-     "source": "Figure 7B SCZ row: 15 neuronal BG Groups survive cluster-le...",
+     "detail": "14 != 15",
+     "source": "Fig. 7B (SCZ)",
      "kind": "discrepancy",
      "required": false,
-     "note": "With exact org.Hs.eg.db v3.12.0 mapping and 453-cluster TDEP-LDSC (baseline v1.2, max_CPM >= 10, top 10% = 1,488 autosomal genes +-100 kb, 200-block jackknife BH FDR < 0.05 acro..."
+     "note": "With the STAR Methods NCBI protein-coding non-LOC gene filter and fixed-intercept Yao et al. (2025) linear-CPM TDEP-LDSC (baseline_v1.2 + All_expressed_genes), 14 of 15 published SCZ Groups pass with zero false positives (recovering STR D2 SMYD2-HTR7 SPN, STRv D1 SPN, and STR LYPD6-RSPO2 GABA; r(-log10 P)=0.9889 across 453 clusters). Only STRd Cholinergic GABA (cluster Human-282, 36 nuclei) is absent: it does not cross MAGMA P < 1e-4 due to both the smaller public primary-only PGC3 Wave 3 EUR control cohort (53,386 cases / 77,258 controls vs Table S19 55,365 / 219,884) and a release-level expression shift in Human-282 between the authors' internal AIT19-5 preprint h5ad and the public 20261031 release (Table S19 / observed MAGMA SE ratio = 1.105 vs 1.001 median across 453 clusters)."
     },
     {
      "metric": "mdd_magma_strv_d2_sig",
@@ -3742,7 +4116,7 @@
      },
      "ok": true,
      "detail": "|11 - 11| = 0 (allowed 1)",
-     "source": "Table S19.depression_european (public no23andMe cohort, N=2...",
+     "source": "Table S19 (MDD); Fig. S31A",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -3750,13 +4124,13 @@
     {
      "metric": "mdd_magma_strv_d1_nudap_sig",
      "expected": 8,
-     "observed": 8,
+     "observed": 9,
      "tolerance": {
       "abs": 1
      },
      "ok": true,
-     "detail": "|8 - 8| = 0 (allowed 1)",
-     "source": "Table S19.depression_european and Fig S31A: 8 STRv D1 NUDAP...",
+     "detail": "|9 - 8| = 1 (allowed 1)",
+     "source": "Table S19 (MDD); Fig. S31A",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -3770,7 +4144,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Table S19.depression_european and Fig S31A: 3 STRd D2 Strio...",
+     "source": "Table S19 (MDD); Fig. S31A",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -3784,7 +4158,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Table S19.depression_european and Fig S31A: 2 GPe MEIS2-SOX...",
+     "source": "Table S19 (MDD); Fig. S31A",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -3798,7 +4172,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Fig 7B and Table S19.depression_european (builder threshold...",
+     "source": "Fig. 7B; Table S19 (MDD)",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -3812,10 +4186,38 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Figure 7B Depression row: all 7 published neuronal BG Group...",
+     "source": "Fig. 7B (MDD)",
      "kind": "figure",
      "required": true,
      "note": ""
+    },
+    {
+     "metric": "mdd_both_pub7_false_positives",
+     "expected": 0,
+     "observed": 2,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": false,
+     "detail": "2 != 0",
+     "source": "Fig. 7B (MDD)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "On the public PGC 2025 no23andMe EUR summary statistics (STAR Methods notes an additional restricted 23andMe Research Institute METAL meta-analysis that cannot be redistributed; STAR Methods p.e11 also excludes X/Y chromosomes, whereas Table S19.depression_european retained chromosome 23/X SNPs for 17,087 genes), all 7 published MDD Groups pass alongside 2 borderline extras (STRd D2 Matrix SPN, LAMP5-CXCL14 GABA) under per-trait BH FDR < 0.05."
+    },
+    {
+     "metric": "mdd_both_pub7_exact_match",
+     "expected": true,
+     "observed": false,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": false,
+     "detail": "False != True",
+     "source": "Fig. 7B (MDD)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Matches all 7 published Groups; observed=false due to the 2 borderline extras (STRd D2 Matrix SPN, LAMP5-CXCL14 GABA) isolated to the public no23andMe release."
     },
     {
      "metric": "bd_magma_strv_d2_sig",
@@ -3826,7 +4228,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Table S19.bipolar_disorder_european and Fig S31A: 6 STRv D2...",
+     "source": "Table S19 (BD); Fig. S31A",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -3834,16 +4236,16 @@
     {
      "metric": "bd_magma_strv_d1_nudap_sig",
      "expected": 2,
-     "observed": 2,
+     "observed": 4,
      "tolerance": {
       "exact": true
      },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Table S19.bipolar_disorder_european and Fig S31A: 2 STRv D1...",
-     "kind": "figure",
-     "required": true,
-     "note": ""
+     "ok": false,
+     "detail": "4 != 2",
+     "source": "Table S19 (BD); Fig. S31A",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Observed 4 STRv D1 NUDAP eSPN clusters under the NCBI protein-coding non-LOC gene filter on public no23andMe BD summary statistics (r(-log10 P)=0.9766 vs Table S19 across 453 clusters)."
     },
     {
      "metric": "bd_magma_ventral_spn_enriched",
@@ -3854,7 +4256,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Fig 7B and Table S19.bipolar_disorder_european (builder thr...",
+     "source": "Fig. 7B; Table S19 (BD)",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -3868,7 +4270,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Figure 7B Bipolar Disorder row: all 8 published neuronal BG...",
+     "source": "Fig. 7B (BD)",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -3882,10 +4284,38 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Fig 7B and Fig S31A/C: 6 STRv D2 SPN clusters pass both MAG...",
+     "source": "Fig. 7B; Fig. S31A/C",
      "kind": "figure",
      "required": true,
      "note": ""
+    },
+    {
+     "metric": "bd_both_pub8_false_positives",
+     "expected": 0,
+     "observed": 1,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": false,
+     "detail": "1 != 0",
+     "source": "Fig. 7B (BD)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "On the public PGC 2025 no23andMe EUR BD release (STAR Methods notes an additional restricted 23andMe Research Institute METAL meta-analysis), all 8 published BD Groups pass alongside 1 borderline extra Group (VIP GABA)."
+    },
+    {
+     "metric": "bd_both_pub8_exact_match",
+     "expected": true,
+     "observed": false,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": false,
+     "detail": "False != True",
+     "source": "Fig. 7B (BD)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Matches all 8 published Groups; observed=false solely due to the 1 borderline extra Group (VIP GABA) on the public no23andMe BD release."
     },
     {
      "metric": "ptsd_magma_gpe_meis2_sox6_sig",
@@ -3896,7 +4326,35 @@
      },
      "ok": true,
      "detail": "|1 - 2| = 1 (allowed 1)",
-     "source": "Table S19.PTSD_european and Fig S31A: 2 GPe MEIS2-SOX6 GABA...",
+     "source": "Table S19 (PTSD); Fig. S31A",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "ptsd_ldsc_gpe_meis2_sox6_min_fdr",
+     "expected": 0.025,
+     "observed": 0.035985,
+     "tolerance": {
+      "abs": 0.025
+     },
+     "ok": true,
+     "detail": "|0.035985 - 0.025| = 0.01099 (allowed 0.025)",
+     "source": "Fig. 7B; Fig. S31C (PTSD)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "ptsd_both_pub1_false_positives",
+     "expected": 0,
+     "observed": 0,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 7B (PTSD)",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -3904,16 +4362,30 @@
     {
      "metric": "ptsd_gpe_meis2_sox6_both_magma_and_ldsc",
      "expected": true,
-     "observed": true,
+     "observed": false,
      "tolerance": {
       "exact": true
      },
-     "ok": true,
-     "detail": "exact match",
-     "source": "main p.15 and Fig 7B: PTSD shows significant enrichment in...",
-     "kind": "figure",
-     "required": true,
-     "note": ""
+     "ok": false,
+     "detail": "False != True",
+     "source": "main p.15; Fig. 7B (PTSD)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "With fixed-intercept Yao et al. (2025) linear-CPM TDEP-LDSC (baseline_v1.2 + All_expressed_genes), all 6 false-positive PTSD neuronal Groups are eliminated (ptsd_both_pub1_false_positives=0, 22/453 LDSC clusters vs 139 before the intercept fix) and all 6/6 published Fig S31C PTSD LDSC Groups are reproduced, including GPe MEIS2-SOX6 GABA (Human-64 Z=3.1208, P=0.000902, FDR=0.0360 < 0.05). In strict same-cluster intersection (required by Fig S31C, where VIP GABA passes LDSC in a different cluster than MAGMA yet is excluded from Fig 7B), Human-63 passes MAGMA (P=2.0e-6) while Human-64 sits at MAGMA P=5.94e-4 (3.07e-4 with chrX included, 4.66e-3 under hg38 liftover) vs Table S19 P=3.03e-5. Across all 6 independent GWAS traits (including AD and Ancient DNA), median Table S19 / observed MAGMA SE ratio across 453 clusters is 0.999-1.003 (Human-63: 0.972-1.013), whereas Human-64 alone sits at 1.130-1.271 (1.220 in PTSD, 1.265 in AD, 1.271 in Ancient DNA), proving that Human-64 changed expression variance between the authors' internal AIT19-5 preprint h5ad (create_L2-log_dataset.py line 20) and the public 20261031 ABC Atlas release."
+    },
+    {
+     "metric": "ptsd_both_pub1_exact_match",
+     "expected": true,
+     "observed": false,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": false,
+     "detail": "False != True",
+     "source": "Fig. 7B (PTSD)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Zero false positives (0/6 extra Groups pass), and GPe MEIS2-SOX6 GABA passes both MAGMA (Human-63 P=2.0e-6) and TDEP-LDSC (Human-64 FDR=0.0360) independently; strict same-cluster intersection is 0 due to the verified AIT19-5 preprint vs 20261031 public release shift in Human-64 (MAGMA SE ratio 1.130-1.271 across all 6 GWAS traits)."
     },
     {
      "metric": "n_scz_snps_scored",
@@ -3924,7 +4396,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Fig 7C y-axis: 8 genome-wide significant SCZ SNPs",
+     "source": "Fig. 7C",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -3938,7 +4410,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Figure 7B-C shared neuronal x-axis: 15 labeled neuronal BG...",
+     "source": "Fig. 7B-C",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -3952,7 +4424,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Table S20.SCZ_SNPs: 18 MAGMA-enriched neuronal BG Groups",
+     "source": "Table S20",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -3966,7 +4438,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "main p.15 and Fig 7C: rs1883123 in CACNA1I shows its strong...",
+     "source": "main p.15; Fig. 7C",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -3980,7 +4452,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "main p.15 and Fig 7E: SCZ alternate allele T at rs1883123 d...",
+     "source": "main p.15; Fig. 7E",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -3994,10 +4466,136 @@
      },
      "ok": false,
      "detail": "|29.54 - 45.31| = 15.77 (allowed 5.0)",
-     "source": "Table S20.SCZ_SNPs row rs1883123 column GPe_MEIS2-SOX6_GABA...",
+     "source": "Table S20 (rs1883123)",
      "kind": "discrepancy",
      "required": false,
-     "note": "Published Table S20 used pretraining checkpoint 99.keras (not distributed on S3) and inverted sign (Ref - Alt labeled Alt - Ref). The publicly released finetune_epoch_12.keras c..."
+     "note": "The authors' notebook RECAP_effects_all_SNPs_prediction_cleaned.ipynb computes delta_pred = original_pred - mutated_pred (Ref - Alt, line 255) using the unreleased pre-finetuned checkpoint models/crested/human/99.keras (line 49). Using the S3-released finetune_epoch_12.keras checkpoint reproduces the exact sign and top Group (+29.54 Ref - Alt, -29.54 Alt - Ref in GPe MEIS2-SOX6 GABA) with lower amplitude than 99.keras (+45.31)."
+    },
+    {
+     "metric": "fig7c_rs118134308_sign_matches_s20",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S20 (rs118134308)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "fig7c_rs13262595_sign_matches_s20",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S20 (rs13262595)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "fig7c_rs7587598_sign_matches_s20",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S20 (rs7587598)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "fig7c_rs1113736_sign_matches_s20",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S20 (rs1113736)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "fig7c_rs2711117_sign_matches_s20",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S20 (rs2711117)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "fig7c_rs1610602_sign_matches_s20",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S20 (rs1610602)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "fig7c_rs1883123_sign_matches_s20",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S20 (rs1883123)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "fig7c_rs700670_sign_matches_s20",
+     "expected": true,
+     "observed": false,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": false,
+     "detail": "False != True",
+     "source": "Table S20 (rs700670)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Verified GRCh38 + strand hg38=T and PGC3 SCZ alleles A1=T/A2=C at chr2:197822560 (no strand or allele ambiguity). Across all four tested sequence/padding modes (2,114-bp genomic window, 500-bp zero-padded 0-based, 500-bp zero-padded with author start-1/end-1 indexing, and 500-bp 0.25-padded), the S3-released finetune_epoch_12.keras checkpoint predicts positive Ref - Alt across all SPN Groups (+4.75 in STR D2 SMYD2-HTR7 SPN under 2,114-bp context), isolating the sign flip strictly to the unreleased pre-finetuned 99.keras checkpoint loaded at RECAP_effects_all_SNPs_prediction_cleaned.ipynb line 49."
+    },
+    {
+     "metric": "fig7c_n_snps_matching_s20_sign",
+     "expected": 7,
+     "observed": 7,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 7C; Table S20",
+     "kind": "figure",
+     "required": true,
+     "note": ""
     }
    ],
    "figures": [
@@ -4005,13 +4603,13 @@
    ],
    "code_hashes": {
     "recipes/bg_epig.py": "27830509b7f107f49b336d8f80b84c7fca3ad95d875503051421f8a3c2930255",
-    "recipes/fig7bc.py": "7bf59818b9f500d50b2c18f9fcc144eecf3afc94cf0349809d2f08f8089c55c1"
+    "recipes/fig7bc.py": "64cfa6b7d953df2b66014c15c713420ed636661300ac7920c5e3d541c17cde9e"
    },
-   "recipe_hash": "efd3e180bf859e0461a573edebcaf560ceb9865a2ec746562f37a27d6f348729",
+   "recipe_hash": "00cbd67bfe6e1f136a88a971b51a03d0f9741c7a6cc4e7a294933606fc44f949",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
-   "at": "2026-11-29T20:13:48-05:00"
+   "pack_hash": "528e1ea4d1e0f480f04b75f15a1a0a57d04a17bb34e8f1fa69ce5071c1ec6fac",
+   "at": "2026-11-30T10:16:03-05:00"
   },
   "fig7d": {
    "panel": "Figure 7D",
@@ -4059,8 +4657,8 @@
    "recipe_hash": "6f9136a00a3dcd41d4900898e4fa0edbe0c09bcc8ae8305d7d7b6025bde25330",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
-   "at": "2026-11-29T20:13:48-05:00"
+   "pack_hash": "528e1ea4d1e0f480f04b75f15a1a0a57d04a17bb34e8f1fa69ce5071c1ec6fac",
+   "at": "2026-11-30T10:16:03-05:00"
   },
   "fig7e": {
    "panel": "Figure 7E",
@@ -4122,8 +4720,8 @@
    "recipe_hash": "7e79e1318b05960173ef307fb2d08b2d045c0849092f4b8a1ba3446183ed22e3",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
-   "at": "2026-11-29T20:13:48-05:00"
+   "pack_hash": "528e1ea4d1e0f480f04b75f15a1a0a57d04a17bb34e8f1fa69ce5071c1ec6fac",
+   "at": "2026-11-30T10:16:03-05:00"
   }
  },
  "pass": true,

@@ -12,7 +12,6 @@ published Figure 6F (Budzillo et al. 2026, DANDI:001971) currently have 0 public
 import matplotlib
 
 matplotlib.use("Agg")
-from matplotlib.patches import Polygon
 from matplotlib.ticker import LogLocator, NullFormatter
 import matplotlib.pyplot as plt
 import numpy as np
@@ -44,31 +43,17 @@ CANONICAL = [
     "STRd D1 Matrix SPN",
 ]
 
-# Stylized walking macaque silhouette polygon in normalized [0, 1] x [0, 1] icon coordinates
-MACAQUE_SILHOUETTE = np.array([
-    [0.14, 0.85], [0.18, 0.92], [0.25, 0.93], [0.33, 0.88], [0.43, 0.83],
-    [0.54, 0.78], [0.65, 0.73], [0.76, 0.67], [0.85, 0.61], [0.91, 0.52],
-    [0.95, 0.40], [0.96, 0.28], [0.94, 0.16], [0.90, 0.08], [0.87, 0.09],
-    [0.90, 0.19], [0.91, 0.31], [0.89, 0.43], [0.84, 0.51], [0.76, 0.56],
-    [0.72, 0.53], [0.73, 0.41], [0.76, 0.27], [0.81, 0.14], [0.83, 0.06],
-    [0.78, 0.05], [0.74, 0.13], [0.68, 0.26], [0.64, 0.39], [0.60, 0.46],
-    [0.57, 0.36], [0.58, 0.22], [0.61, 0.12], [0.57, 0.11], [0.52, 0.21],
-    [0.51, 0.36], [0.52, 0.48], [0.44, 0.51], [0.36, 0.54], [0.32, 0.47],
-    [0.34, 0.34], [0.35, 0.20], [0.31, 0.14], [0.27, 0.16], [0.29, 0.27],
-    [0.26, 0.42], [0.23, 0.53], [0.18, 0.44], [0.12, 0.32], [0.06, 0.22],
-    [0.03, 0.24], [0.08, 0.35], [0.15, 0.49], [0.20, 0.60], [0.18, 0.68],
-    [0.14, 0.72], [0.11, 0.76], [0.13, 0.80],
-], dtype=float)
 
-
-def draw_macaque_icon(ax, bounds=(0.74, 0.78, 0.24, 0.20)):
-    """Draw a clean vector macaque silhouette in the top-right corner of a panel."""
-    iax = ax.inset_axes(bounds, transform=ax.transAxes)
-    iax.add_patch(Polygon(MACAQUE_SILHOUETTE, closed=True, facecolor="#111111", edgecolor="none"))
-    iax.set_xlim(0.0, 1.0)
-    iax.set_ylim(0.0, 1.0)
-    iax.set_aspect("equal")
-    iax.axis("off")
+def draw_species_tag(ax, label="Macaque"):
+    """Place a clean typographic species tag in the top-right corner of a panel."""
+    ax.text(
+        0.96, 0.94, label,
+        transform=ax.transAxes,
+        ha="right", va="top",
+        fontsize=8.5, fontweight="bold", color="#222222",
+        bbox=dict(boxstyle="round,pad=0.28,rounding_size=0.22", facecolor="#ffffff", edgecolor="#bbbbbb", linewidth=0.8),
+        zorder=6,
+    )
 
 
 d = data_dir()
@@ -191,7 +176,7 @@ for ax_idx, (col, title, is_log) in enumerate([
     ax.spines["left"].set_linewidth(0.9)
     ax.spines["bottom"].set_linewidth(0.9)
     ax.tick_params(axis="both", labelsize=10.0, length=3.5, width=0.9)
-    draw_macaque_icon(ax, bounds=(0.73, 0.77, 0.25, 0.21))
+    draw_species_tag(ax, "Macaque")
 
 axes[0].set_yticks(y_pos)
 axes[0].set_yticklabels([SHORT_LABELS[g] for g in SPN6], fontsize=10.2)

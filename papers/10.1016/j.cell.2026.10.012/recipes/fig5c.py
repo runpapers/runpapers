@@ -31,9 +31,11 @@ using the exact CREsted de-novo motif discovery pipeline:
      average linkage, `sim_threshold=6.0`).
   4. Pure-Python `memelite.tomtom` matching against the CREsted/SCENIC+ motif
      collection (`motif_db.meme` + `motif_tf_collection.tsv`, BH q < 0.05) paired
-     with human snRNA-seq Group mean `log2(CPM+1)` expression via
-     `create_tf_ct_matrix(..., selection='threshold', importance_threshold=4,
-     zscore_threshold=1.5, correlation_threshold=0.45)`.
+     with un-normalized human snRNA-seq Group mean `log2(CPM+1)` expression via
+     the authors' exact `create_tf_ct_matrix` parameters (`selection='threshold'`,
+     `log_transform=False`, `normalize_pattern_importances=False`, `normalize_gex=True`,
+     `min_tf_gex=0.95`, `importance_threshold=4`, `pattern_parameter='seqlet_count_log'`,
+     `filter_correlation=True`, `zscore_threshold=1.5`, `correlation_threshold=0.5`).
 
 Reads strictly from a flat $RP_DATA_DIR with zero external host CLI tools.
 """
@@ -426,28 +428,25 @@ def main() -> None:
     )
     expr_raw = expr_raw.loc[:, ~expr_raw.columns.duplicated()]
 
-    # Peak-normalize TF expression to [0, 1] before min_tf_gex=0.95 (reproducing
-    # the paper's peak-firing gate: TF must reach >=95% of its max in a firing Group,
-    # while requiring max raw log2(CPM+1) >= 0.1 to exclude unexpressed noise).
-    expr_01 = expr_raw.div(expr_raw.max(axis=0).replace(0, np.nan), axis=1).fillna(0.0)
-    expr_01.loc[:, expr_raw.max(axis=0) < 0.1] = 0.0
-
-    # 12. Build TF-by-Group contribution & expression matrix via CREsted
+    # 12. Build TF-by-Group contribution & expression matrix using exact author parameters
+    #     from human_pattern_analysis.py (un-normalized log2(CPM+1) expr_raw passed directly;
+    #     crested applies min_tf_gex=0.95 on raw log2(CPM+1) before normalize_gex=True scales
+    #     each TF to [0, 1]).
     tf_ct_matrix, tf_pattern_annots = crested.tl.modisco.create_tf_ct_matrix(
         pattern_tf_dict,
         all_patterns,
-        expr_01,
+        expr_raw,
         pub_59_safe,
         selection="threshold",
         log_transform=False,
         normalize_pattern_importances=False,
-        normalize_gex=False,
+        normalize_gex=True,
         min_tf_gex=0.95,
         importance_threshold=4,
         pattern_parameter="seqlet_count_log",
         filter_correlation=True,
         zscore_threshold=1.5,
-        correlation_threshold=0.45,
+        correlation_threshold=0.5,
         verbose=False,
     )
 
@@ -762,19 +761,59 @@ def main() -> None:
         )
     )
     gbx2_gpin_expr = float(expr_raw.loc[safe_name("GPin-BF Cholinergic GABA"), "GBX2"])
+
+    def _unfiltered_best_tf_profile(tf_name: str) -> tuple[np.ndarray, np.ndarray] | None:
+        m_unfilt, a_unfilt = crested.tl.modisco.create_tf_ct_matrix(
+            pattern_tf_dict,
+            all_patterns,
+            expr_raw,
+            pub_59_safe,
+            selection="threshold",
+            log_transform=False,
+            normalize_pattern_importances=False,
+            normalize_gex=True,
+            min_tf_gex=0.0,
+            importance_threshold=0.0,
+            pattern_parameter="seqlet_count_log",
+            filter_correlation=False,
+            verbose=False,
+        )
+        cand = []
+        for ci, a in enumerate(a_unfilt):
+            if a.split("_pattern_")[0] != tf_name:
+                continue
+            imp_v = m_unfilt[:, ci, 1]
+            gex_v = m_unfilt[:, ci, 0]
+            if np.abs(imp_v).max() < 4.0 or np.std(imp_v) == 0 or np.std(gex_v) == 0:
+                continue
+            r_v = float(np.corrcoef(gex_v, np.abs(imp_v))[0, 1])
+            cand.append((r_v, imp_v, gex_v))
+        if not cand:
+            return None
+        cand.sort(key=lambda x: x[0], reverse=True)
+        return cand[0][1], cand[0][2]
+
+    gbx2_in_plotted = bool("GBX2" in tf_labels)
+    if gbx2_in_plotted:
+        gbx2_imp_v = tf_contrib_vec("GBX2")
+        gbx2_gex_v = tf_gex_vec("GBX2")
+    else:
+        prof = _unfiltered_best_tf_profile("GBX2")
+        if prof is not None:
+            gbx2_imp_v, gbx2_gex_v = prof
+        else:
+            gbx2_imp_v = np.zeros(n_rows, dtype=np.float64)
+            gbx2_gex_v = np.zeros(n_rows, dtype=np.float64)
     gbx2_str_comb = float(
         np.mean(
             [
-                tf_contrib_vec("GBX2")[g2r["STR Cholinergic GABA"]]
-                * tf_gex_vec("GBX2")[g2r["STR Cholinergic GABA"]],
-                tf_contrib_vec("GBX2")[g2r["STRd Cholinergic GABA"]]
-                * tf_gex_vec("GBX2")[g2r["STRd Cholinergic GABA"]],
+                gbx2_imp_v[g2r["STR Cholinergic GABA"]] * gbx2_gex_v[g2r["STR Cholinergic GABA"]],
+                gbx2_imp_v[g2r["STRd Cholinergic GABA"]] * gbx2_gex_v[g2r["STRd Cholinergic GABA"]],
             ]
         )
     )
     gbx2_gpin_comb = float(
-        tf_contrib_vec("GBX2")[g2r["GPin-BF Cholinergic GABA"]]
-        * tf_gex_vec("GBX2")[g2r["GPin-BF Cholinergic GABA"]]
+        gbx2_imp_v[g2r["GPin-BF Cholinergic GABA"]] * gbx2_gex_v[g2r["GPin-BF Cholinergic GABA"]]
     )
     gbx2_higher = bool(gbx2_str_expr > gbx2_gpin_expr and gbx2_str_comb > gbx2_gpin_comb)
 
@@ -799,37 +838,11 @@ def main() -> None:
             )
         )
     else:
-        # Fallback to best-correlated de-novo DLX5/DLX6 pattern from all_patterns
-        m_unfilt, a_unfilt = crested.tl.modisco.create_tf_ct_matrix(
-            pattern_tf_dict,
-            all_patterns,
-            expr_01,
-            pub_59_safe,
-            selection="threshold",
-            log_transform=False,
-            normalize_pattern_importances=False,
-            normalize_gex=False,
-            min_tf_gex=0.0,
-            importance_threshold=0.0,
-            pattern_parameter="seqlet_count_log",
-            filter_correlation=False,
-            verbose=False,
-        )
         best_vecs = []
         for t in ("DLX5", "DLX6"):
-            cand = []
-            for ci, a in enumerate(a_unfilt):
-                if a.split("_pattern_")[0] != t:
-                    continue
-                imp_v = m_unfilt[:, ci, 1]
-                gex_v = m_unfilt[:, ci, 0]
-                if np.abs(imp_v).max() < 4.0 or np.std(imp_v) == 0 or np.std(gex_v) == 0:
-                    continue
-                r_v = float(np.corrcoef(gex_v, np.abs(imp_v))[0, 1])
-                cand.append((r_v, imp_v))
-            if cand:
-                cand.sort(key=lambda x: x[0], reverse=True)
-                best_vecs.append(cand[0][1])
+            prof = _unfiltered_best_tf_profile(t)
+            if prof is not None:
+                best_vecs.append(prof[0])
         if best_vecs:
             dlx56_espn = float(np.mean([v[espn_rows].mean() for v in best_vecs]))
             dlx56_vspn = float(np.mean([v[vspn_rows].mean() for v in best_vecs]))
@@ -837,19 +850,42 @@ def main() -> None:
             dlx56_espn, dlx56_vspn = 0.0, 0.0
     dlx56_higher = bool(dlx56_espn > dlx56_vspn and dlx56_espn > 1.0)
 
+    # Verify absence of spurious immune-TF (ETS/IRF/IKZF1/SPI1/etc.) block in M Dopa rows
+    dopa_rows = [
+        g2r[g]
+        for g in ("SN-VTR GAD2 Dopa", "SN SOX6 Dopa", "SN-VTR CALB1 Dopa")
+        if g in g2r
+    ]
+    immune_tf_set = {
+        "ETS1", "ETS2", "ETV6", "IRF1", "IRF4", "IRF5", "IRF7", "IRF8",
+        "IKZF1", "IKZF3", "SPI1", "FLI1", "ELF1", "ELF4", "CEBPB", "CEBPD",
+        "KLF2", "RUNX1", "RUNX3", "STAT5A", "TFEC", "MAF", "MAFB",
+    }
+    immune_col_idxs = [i for i, t in enumerate(tf_labels) if t in immune_tf_set]
+    dopa_imm_max = (
+        float(imp_ord[np.ix_(dopa_rows, immune_col_idxs)].max())
+        if (dopa_rows and immune_col_idxs)
+        else 0.0
+    )
+    dopa_imm_absent = bool(dopa_imm_max <= 1.0)
+
     metrics = {
         "n_groups_scored": len(pub_59),
         "n_peaks_screened": n_peaks,
         "n_peaks_ig_total": n_peaks_ig,
         "n_denovo_patterns_merged": n_denovo_patterns,
+        "n_tf_columns": int(n_cols),
         "n_tf_pattern_columns": int(n_cols),
         "n_unique_tfs_plotted": len(set(tf_labels)),
+        "dopa_immune_tf_max_contrib": round(dopa_imm_max, 4),
+        "dopa_immune_tf_block_absent": dopa_imm_absent,
         "spn_core_tfs_detected": spn_core_tfs,
         "spn_core_motif_mean_contrib": round(spn_core_mean, 4),
         "spn_core_motif_block_positive": spn_core_pos,
         "lhx8_cholinergic_mean_contrib": round(lhx8_chol, 4),
         "zic3_cholinergic_mean_contrib": round(zic3_chol, 4),
         "cholinergic_lhx8_zic3_enriched": chol_enriched,
+        "gbx2_in_plotted_matrix": gbx2_in_plotted,
         "gbx2_striatal_chol_mean_expr": round(gbx2_str_expr, 4),
         "gbx2_gpin_chol_expr": round(gbx2_gpin_expr, 4),
         "gbx2_higher_in_striatal_than_gpin_cholinergic": gbx2_higher,

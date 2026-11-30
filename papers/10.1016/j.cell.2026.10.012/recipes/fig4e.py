@@ -274,6 +274,8 @@ def main() -> None:
         [mcolors.to_rgb(class_colors.get(g2c.get(g, "Nonneuron"), "#595959")) for g in PUBLISHED_GROUP_ORDER]
     )[:, None, :]
 
+    m_fallback_rows = [PUBLISHED_GROUP_ORDER.index(g) for g in m_fallback_groups]
+
     for ri, (sp_lbl, hm) in enumerate([("Human", h_hm), ("Macaque", q_hm), ("Marmoset", m_hm)]):
         ax_bar = fig.add_subplot(gs_l[ri, 0])
         ax_bar.imshow(cls_rgb, aspect="auto", interpolation="nearest")
@@ -283,6 +285,34 @@ def main() -> None:
         im = ax_h.imshow(hm, aspect="auto", cmap=cmap_v, vmin=0, vmax=1, interpolation="nearest")
         ax_h.set_xticks([])
         ax_h.set_yticks([])
+        if sp_lbl == "Marmoset" and m_fallback_rows:
+            for r_fb in m_fallback_rows:
+                ax_h.add_patch(
+                    patches.Rectangle(
+                        (-0.5, r_fb - 0.5),
+                        hm.shape[1],
+                        1.0,
+                        facecolor="none",
+                        edgecolor="white",
+                        hatch="////",
+                        lw=0.35,
+                        alpha=0.55,
+                        zorder=4,
+                    )
+                )
+                ax_h.text(
+                    1.012,
+                    r_fb,
+                    "*",
+                    transform=ax_h.get_yaxis_transform(),
+                    ha="left",
+                    va="center",
+                    fontsize=8.5,
+                    fontweight="bold",
+                    color="#222222",
+                    clip_on=False,
+                    zorder=5,
+                )
         ax_h.text(
             0.02,
             0.03,
@@ -301,6 +331,16 @@ def main() -> None:
     cb_v.set_ticks([0.0, 1.0])
     cb_v.set_ticklabels(["0.0", "1.0"])
     cb_v.set_label("min-max normalized", fontsize=10, labelpad=-10)
+    if m_fallback_rows:
+        fig.text(
+            0.26,
+            0.072,
+            "* Marmoset hatched rows (5 Groups absent from S3 bigWigs): binary 0/1 peak calls",
+            ha="center",
+            va="top",
+            fontsize=7.6,
+            color="#333333",
+        )
 
     leg_classes = [
         "CN LGE GABA",

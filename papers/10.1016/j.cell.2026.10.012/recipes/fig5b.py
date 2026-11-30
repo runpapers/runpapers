@@ -10,8 +10,9 @@
 """Figure 5B: UMAP of DeepHumanBG latent embeddings (global_average_pooling1d) for the top 100
 most specific cCREs per human Group (59 Groups, continuous bigWig coverage normalized per
 crested.pp.normalize_peaks(top_k_percent=0.03), method='proportion', Nonneuron excluded), paired
-with 5 central-300-bp Integrated Gradients sequence-logo boxes, 14 highlighted TF motifs, 5 pastel
-lineage hulls (including 7 LGE sub-hulls), and 5 UMAP-to-IG dashed leader lines."""
+with 5 central-300-bp Integrated Gradients sequence-logo tracks, strictly verified (exact
+uniform-background DP PWM p < 1e-3 and positive IG) basal ganglia TF motif boxes, non-overlapping
+dense-core KDE contours, and 5 UMAP-to-IG dashed leader lines."""
 from __future__ import annotations
 
 import gc
@@ -26,14 +27,13 @@ import logomaker
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.patches as patches
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import scanpy as sc
 import torch
 from matplotlib.patches import ConnectionPatch
-from scipy.spatial import ConvexHull
+from scipy.stats import gaussian_kde
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import cross_val_score
 from sklearn.neighbors import KNeighborsClassifier
@@ -238,43 +238,86 @@ d1_d2_within_gt_across = (
     (cos_d1m_d2m > cos_d1m_d1s) and (cos_d1m_d2m > cos_d1m_vd1) and (cos_vd1_vd2 > cos_d1m_vd1)
 )
 
-# 7. Compute central 300-bp Integrated Gradients for the 5 showcase Groups + locate all 14 motif highlights
+# 7. Exact uniform-background DP PWM p-value calibration + verified IG motif detection
 pwms = parse_jaspar_meme(d / "JASPAR2024_CORE_vertebrates_non-redundant_pfms_meme.txt")
 
-# Map published motif labels to JASPAR2024 PWM keys and exact published box colors
-MOTIF_PWM_KEY = {
-    "NFIB": "NFIB",
-    "DLX6": "DLX6",
-    "POU": "POU3F1" if "POU3F1" in pwms else "POU2F2",
-    "SMAD3": "SMAD3",
-    "MEIS1": "MEIS1",
-    "SOX2": "SOX2",
-    "ISL1": "ISL1",
-    "SOX": "SOX2",
-}
-MOTIF_BOX_COLOR = {
-    "NFIB": "#b7dbb0",
-    "DLX6": "#f9d6a6",
-    "POU": "#d6c4dc",
-    "SMAD3": "#b6c5e5",
-    "MEIS1": "#d5c6bc",
-    "SOX2": "#f6b2c6",
-    "ISL1": "#b2b0d8",
-    "SOX": "#f6b2c6",
-}
 
-SHOWCASE_SPECS = [
-    ("STR-BF TAC3-PLPP4-LHX8 GABA", "#4dbbd5", ["NFIB", "NFIB", "DLX6"]),
-    ("STR D2 SMYD2-HTR7 SPN", "#54278f", ["POU", "SMAD3"]),
-    ("STR D1D2 eSPN", "#9467bd", ["MEIS1", "DLX6", "MEIS1"]),
-    ("STRv D1 NUDAP eSPN", "#e377c2", ["SOX2", "SOX2", "DLX6", "SOX2"]),
-    ("OT ICj Granule", "#ff7f0e", ["ISL1", "SOX"]),
+def build_pwm_dp(pwm: np.ndarray, res: int = 100):
+    """Exact score-to-p-value survival table under uniform [0.25, 0.25, 0.25, 0.25] background."""
+    M = np.round(pwm * res).astype(int)
+    dist: dict[int, float] = {0: 1.0}
+    for j in range(M.shape[1]):
+        nd: dict[int, float] = {}
+        for sc, pr in dist.items():
+            for b in range(4):
+                k = sc + int(M[b, j])
+                nd[k] = nd.get(k, 0.0) + pr * 0.25
+        dist = nd
+    ks = sorted(dist.keys(), reverse=True)
+    cum = 0.0
+    sf: dict[int, float] = {}
+    for k in ks:
+        cum += dist[k]
+        sf[k] = cum
+
+    def score_to_p(val: float) -> float:
+        kv = int(np.round(val * res))
+        if kv >= ks[0]:
+            return float(sf[ks[0]])
+        best_p = 1.0
+        for k in ks:
+            if k >= kv:
+                best_p = float(sf[k])
+            else:
+                break
+        return best_p
+
+    thr_1e3 = next(((k + 1) / res for k in ks if sf[k] > 1e-3), ks[-1] / res)
+    return score_to_p, float(thr_1e3)
+
+
+# Basal ganglia lineage TF panel (JASPAR2024 CORE vertebrates) — boxes are drawn ONLY when
+# an actual DNA match passes exact uniform-background p < 1e-3 AND strong positive IG.
+POU_KEY = "POU3F1" if "POU3F1" in pwms else "POU2F2"
+BG_TF_PANEL = [
+    ("NFIB", "NFIB", "#b7dbb0"),
+    ("LHX8", "LHX8", "#cde7d8"),
+    ("NKX2-1", "NKX2-1", "#c5d9ec"),
+    ("DLX6", "DLX6", "#f9d6a6"),
+    ("POU", POU_KEY, "#d6c4dc"),
+    ("SMAD3", "SMAD3", "#b6c5e5"),
+    ("MEIS1", "MEIS1", "#d5c6bc"),
+    ("SOX2", "SOX2", "#f6b2c6"),
+    ("SOX", "SOX4", "#f6b2c6"),
+    ("ISL1", "ISL1", "#b2b0d8"),
+    ("EGR1", "EGR1", "#e6d8a8"),
+    ("MEF2D", "MEF2D", "#d8c8b0"),
+    ("ZIC3", "ZIC3", "#cbe2cf"),
+]
+BG_TF_PANEL = [(lbl, jk, col) for lbl, jk, col in BG_TF_PANEL if jk in pwms]
+MOTIF_BOX_COLOR = {lbl: col for lbl, _, col in BG_TF_PANEL}
+PWM_DP = {jk: build_pwm_dp(pwms[jk]) for _, jk, _ in BG_TF_PANEL}
+
+SHOWCASE_GROUPS = [
+    ("STR-BF TAC3-PLPP4-LHX8 GABA", "#4dbbd5"),
+    ("STR D2 SMYD2-HTR7 SPN", "#54278f"),
+    ("STR D1D2 eSPN", "#9467bd"),
+    ("STRv D1 NUDAP eSPN", "#e377c2"),
+    ("OT ICj Granule", "#ff7f0e"),
 ]
 
+PVAL_MAX = 1e-3
+MIN_LOGODDS = 5.0
+MIN_IG_FRAC = 0.045
+MIN_IG_ENRICH = 2.0
+MAX_BOXES_PER_TRACK = 4
+
 showcase_tracks = []
+all_motif_box_rows = []
 obs_df = plot_ad.obs.reset_index(drop=True)
-for sg, frame_hex, motif_labels in SHOWCASE_SPECS:
-    # Top celltype_prediction_gini peak in Group (preferring own-Group prediction so UMAP dot sits inside Group hull)
+
+for sg, frame_hex in SHOWCASE_GROUPS:
+    # Deterministic top celltype_prediction_gini own-predicted peak per Group
     sub_own = obs_df[(obs_df["celltype"] == sg) & (obs_df["celltype_prediction"] == sg)]
     sub_use = sub_own if len(sub_own) > 0 else obs_df[obs_df["celltype"] == sg]
     top_row = sub_use.sort_values("celltype_prediction_gini", ascending=False).iloc[0]
@@ -285,34 +328,63 @@ for sg, frame_hex, motif_labels in SHOWCASE_SPECS:
     c0, c1 = half - 150, half + 150
     ig300 = ig_full[c0:c1]
     oh300 = oh_1[c0:c1]
-    ig300_sum = ig300.sum(axis=1)
+    seq300 = sq[c0:c1]
+    ig300_pos = np.maximum(ig300.sum(axis=1), 0.0)
+    tot_pos_ig = float(ig300_pos.sum())
+    mean_pos_ig = tot_pos_ig / 300.0
 
-    # Place requested motif highlight boxes on highest-scoring (IG-weighted PWM) non-overlapping positions
-    counts_needed: dict[str, int] = {}
-    for ml in motif_labels:
-        counts_needed[ml] = counts_needed.get(ml, 0) + 1
-    placed_boxes: list[tuple[int, int, str]] = []
-    for ml, k_need in counts_needed.items():
-        pwm = pwms[MOTIF_PWM_KEY[ml]]
+    # Scan central 300 bp across BG TF panel and retain ONLY verified (p < 1e-3 AND positive IG) sites
+    candidates = []
+    for lbl, jk, _ in BG_TF_PANEL:
+        pwm = pwms[jk]
         w = pwm.shape[1]
+        score_to_p, thr_1e3 = PWM_DP[jk]
         sc_arr = scan_sequence_pwm(oh300, pwm)
-        # Score each window by positive IG mass * normalized PWM score so highlight lands on active driver
-        max_pwm = max(float(pwm.max(axis=0).sum()), 1.0)
-        cand = []
-        for p in range(len(sc_arr)):
-            ig_w = float(np.maximum(ig300_sum[p : p + w], 0.0).sum())
-            pwm_norm = max(float(sc_arr[p]) / max_pwm, 0.0)
-            cand.append((ig_w * (0.35 + pwm_norm), p, p + w))
-        cand.sort(key=lambda t: -t[0])
-        picked_k = 0
-        for _, ps, pe in cand:
-            if all(pe + 3 <= bs or ps >= be + 3 for bs, be, _ in placed_boxes):
-                placed_boxes.append((max(0, ps - 1), min(300, pe + 1), ml))
-                picked_k += 1
-                if picked_k >= k_need:
-                    break
-    placed_boxes.sort(key=lambda t: t[0])
+        for p_idx in np.where(sc_arr >= thr_1e3)[0]:
+            sc_val = float(sc_arr[p_idx])
+            if sc_val < MIN_LOGODDS:
+                continue
+            pval = score_to_p(sc_val)
+            if pval >= PVAL_MAX:
+                continue
+            ig_w = float(ig300_pos[p_idx : p_idx + w].sum())
+            ig_frac = ig_w / max(tot_pos_ig, 1e-8)
+            ig_enrich = (ig_w / w) / max(mean_pos_ig, 1e-8)
+            if ig_w <= 0.0 or ig_frac < MIN_IG_FRAC or ig_enrich < MIN_IG_ENRICH:
+                continue
+            rank_score = (ig_w / w) * float(-np.log10(max(pval, 1e-12)))
+            candidates.append(
+                {
+                    "group": sg,
+                    "peak_id": pk,
+                    "motif_label": lbl,
+                    "jaspar_motif": jk,
+                    "start_300bp": int(p_idx),
+                    "end_300bp": int(p_idx + w),
+                    "width_bp": int(w),
+                    "dna_seq": seq300[p_idx : p_idx + w],
+                    "pwm_logodds": round(sc_val, 4),
+                    "exact_pvalue": pval,
+                    "pos_ig_sum": round(ig_w, 4),
+                    "pos_ig_frac": round(ig_frac, 4),
+                    "ig_enrichment_vs_bg": round(ig_enrich, 3),
+                    "_rank_score": rank_score,
+                }
+            )
 
+    # Greedily keep highest width-normalized IG * (-log10 p) non-overlapping verified motif instances
+    candidates.sort(key=lambda r: (-r["_rank_score"], r["exact_pvalue"]))
+    selected_boxes = []
+    for cand in candidates:
+        ps, pe = cand["start_300bp"], cand["end_300bp"]
+        if all(pe + 1 <= b["start_300bp"] or ps >= b["end_300bp"] + 1 for b in selected_boxes):
+            cand_clean = {k: v for k, v in cand.items() if k != "_rank_score"}
+            selected_boxes.append(cand_clean)
+            if len(selected_boxes) >= MAX_BOXES_PER_TRACK:
+                break
+    selected_boxes.sort(key=lambda r: r["start_300bp"])
+
+    all_motif_box_rows.extend(selected_boxes)
     showcase_tracks.append(
         {
             "group": sg,
@@ -322,10 +394,11 @@ for sg, frame_hex, motif_labels in SHOWCASE_SPECS:
             "umap1": float(top_row["umap1"]),
             "umap2": float(top_row["umap2"]),
             "ig300": ig300,
-            "boxes": placed_boxes,
+            "boxes": selected_boxes,
         }
     )
 
+pd.DataFrame(all_motif_box_rows).to_csv(out / "fig5b_motif_boxes.csv", index=False)
 pd.DataFrame(
     [
         {
@@ -335,92 +408,91 @@ pd.DataFrame(
             "umap1": round(tr["umap1"], 4),
             "umap2": round(tr["umap2"], 4),
             "n_motif_boxes": len(tr["boxes"]),
-            "motifs": ",".join(b[2] for b in tr["boxes"]),
+            "motifs": ",".join(b["motif_label"] for b in tr["boxes"]),
+            "max_box_pvalue": max((b["exact_pvalue"] for b in tr["boxes"]), default=1.0),
         }
         for tr in showcase_tracks
     ]
 ).to_csv(out / "fig5b_showcase_peaks.csv", index=False)
 
 
-# Helper: draw smooth translucent pastel dashed hull around the core 85% of a UMAP point cloud
-def draw_smooth_hull(ax, pts: np.ndarray, facecolor: str, edgecolor: str, alpha: float = 0.25, pad: float = 0.35) -> None:
-    if len(pts) < 8:
+def draw_kde_core_contour(
+    ax,
+    pts: np.ndarray,
+    facecolor: str,
+    edgecolor: str,
+    mass_frac: float = 0.55,
+    alpha: float = 0.28,
+    bw_scale: float = 1.0,
+) -> None:
+    """Draw a smooth translucent pastel dashed contour enclosing the densest `mass_frac` KDE core."""
+    if len(pts) < 12:
         return
-    med = np.median(pts, axis=0)
-    dists = np.linalg.norm(pts - med, axis=1)
-    core = pts[dists <= np.percentile(dists, 86)]
-    if len(core) < 5:
-        core = pts
-    hull = ConvexHull(core)
-    verts = core[hull.vertices]
-    # Expand radially from centroid by pad and apply 2 rounds of Chaikin corner-cutting for organic contour
-    cen = verts.mean(axis=0)
-    vecs = verts - cen
-    norms = np.maximum(np.linalg.norm(vecs, axis=1, keepdims=True), 1e-6)
-    verts = verts + pad * (vecs / norms)
-    for _ in range(3):
-        nv = []
-        m = len(verts)
-        for i in range(m):
-            p0, p1 = verts[i], verts[(i + 1) % m]
-            nv.append(0.75 * p0 + 0.25 * p1)
-            nv.append(0.25 * p0 + 0.75 * p1)
-        verts = np.array(nv)
-    poly = patches.Polygon(
-        verts,
-        closed=True,
-        facecolor=facecolor,
-        edgecolor=edgecolor,
-        linestyle="--",
-        linewidth=1.1,
-        alpha=alpha,
-        zorder=1,
-    )
-    ax.add_patch(poly)
-    # Crisp dashed outline on top of transparent fill
-    poly_edge = patches.Polygon(
-        verts,
-        closed=True,
-        facecolor="none",
-        edgecolor=edgecolor,
-        linestyle="--",
-        linewidth=1.0,
-        alpha=0.85,
+    try:
+        kde = gaussian_kde(pts.T)
+        if bw_scale != 1.0:
+            kde.set_bandwidth(kde.factor * bw_scale)
+    except np.linalg.LinAlgError:
+        return
+    x0, x1 = float(pts[:, 0].min()), float(pts[:, 0].max())
+    y0, y1 = float(pts[:, 1].min()), float(pts[:, 1].max())
+    pad_x = max(0.35 * (x1 - x0), 0.5)
+    pad_y = max(0.35 * (y1 - y0), 0.5)
+    gx = np.linspace(x0 - pad_x, x1 + pad_x, 120)
+    gy = np.linspace(y0 - pad_y, y1 + pad_y, 120)
+    xx, yy = np.meshgrid(gx, gy)
+    zz = kde(np.vstack([xx.ravel(), yy.ravel()])).reshape(xx.shape)
+    z_flat = np.sort(zz.ravel())[::-1]
+    csum = np.cumsum(z_flat)
+    csum /= max(float(csum[-1]), 1e-12)
+    idx_thr = int(np.searchsorted(csum, mass_frac))
+    level = float(z_flat[min(idx_thr, len(z_flat) - 1)])
+    zmax = float(zz.max())
+    if level >= zmax * 0.999:
+        return
+    ax.contourf(xx, yy, zz, levels=[level, zmax * 1.05], colors=[facecolor], alpha=alpha, zorder=1)
+    ax.contour(
+        xx,
+        yy,
+        zz,
+        levels=[level],
+        colors=[edgecolor],
+        linestyles="--",
+        linewidths=1.05,
+        alpha=0.88,
         zorder=3,
     )
-    ax.add_patch(poly_edge)
 
 
-# 8. Plot exact published Figure 5B layout
+# 8. Plot published Figure 5B layout with dense-core KDE contours & verified motif highlights
 fig = plt.figure(figsize=(13.6, 7.2), dpi=220, facecolor="white")
 ax_u = fig.add_axes([0.02, 0.05, 0.49, 0.90])
 
-# Major lineage hulls (4 outer + 7 LGE sub-hulls)
 OUTER_HULLS = [
-    ("TAC3/\nPVALB", ["STR-BF TAC3-PLPP4-LHX8 GABA", "STR TAC3-PLPP4 GABA", "STR FS PTHLH-PVALB GABA"], "#bce0f5", "#3b8ec2"),
-    ("LAMP5/\nVIP", ["VIP GABA", "LAMP5-CXCL14 GABA", "LAMP5-LHX6 GABA"], "#c6ebd8", "#4ea885"),
-    ("Cholinergic", ["STR Cholinergic GABA", "STRd Cholinergic GABA", "GPin-BF Cholinergic GABA"], "#ecd0e4", "#b06c9b"),
-    ("SST", ["STR SST-CHODL GABA", "STR SST-RSPO2 GABA", "STR SST-ADARB2 GABA", "STR LYPD6-RSPO2 GABA"], "#faf1be", "#d4be52"),
+    ("TAC3/\nPVALB", ["STR-BF TAC3-PLPP4-LHX8 GABA", "STR TAC3-PLPP4 GABA", "STR FS PTHLH-PVALB GABA"], "#bce0f5", "#3b8ec2", 0.58),
+    ("LAMP5/\nVIP", ["VIP GABA", "LAMP5-CXCL14 GABA", "LAMP5-LHX6 GABA"], "#c6ebd8", "#4ea885", 0.62),
+    ("Cholinergic", ["STR Cholinergic GABA", "STRd Cholinergic GABA", "GPin-BF Cholinergic GABA"], "#ecd0e4", "#b06c9b", 0.52),
+    ("SST", ["STR SST-CHODL GABA", "STR SST-RSPO2 GABA", "STR SST-ADARB2 GABA", "STR LYPD6-RSPO2 GABA"], "#faf1be", "#d4be52", 0.60),
 ]
 LGE_SUBHULLS = [
-    (["STR D2 SMYD2-HTR7 SPN"], "#c7b6dc", "#54278f"),
-    (["STR D1D2 eSPN"], "#d5c2e8", "#9467bd"),
-    (["STRv D1 NUDAP eSPN"], "#f4c6de", "#e377c2"),
-    (["STRd D1 Striosome SPN", "STRd D2 Striosome SPN"], "#f7ccc8", "#d62728"),
-    (["STRd D1 Matrix SPN", "STRd D2 Matrix SPN"], "#cce0f5", "#1f77b4"),
-    (["STRv D1 SPN", "STRv D2 SPN"], "#ccead0", "#339933"),
-    (["OT ICj Granule"], "#fde0c2", "#ff7f0e"),
+    (["STR D2 SMYD2-HTR7 SPN"], "#c7b6dc", "#54278f", 0.48),
+    (["STR D1D2 eSPN"], "#d5c2e8", "#9467bd", 0.45),
+    (["STRv D1 NUDAP eSPN"], "#f4c6de", "#e377c2", 0.48),
+    (["STRd D1 Striosome SPN", "STRd D2 Striosome SPN"], "#f7ccc8", "#d62728", 0.45),
+    (["STRd D1 Matrix SPN", "STRd D2 Matrix SPN"], "#cce0f5", "#1f77b4", 0.45),
+    (["STRv D1 SPN", "STRv D2 SPN"], "#ccead0", "#339933", 0.52),
+    (["OT ICj Granule"], "#fde0c2", "#ff7f0e", 0.58),
 ]
 
-for _, grps, fc, ec in OUTER_HULLS:
+for _, grps, fc, ec, mf in OUTER_HULLS:
     sub = obs_df[obs_df["celltype"].isin(grps)]
-    draw_smooth_hull(ax_u, sub[["umap1", "umap2"]].values, fc, ec, alpha=0.30, pad=0.45)
+    draw_kde_core_contour(ax_u, sub[["umap1", "umap2"]].values, fc, ec, mass_frac=mf, alpha=0.30, bw_scale=0.85)
 
-for grps, fc, ec in LGE_SUBHULLS:
+for grps, fc, ec, mf in LGE_SUBHULLS:
     sub = obs_df[obs_df["celltype"].isin(grps)]
-    draw_smooth_hull(ax_u, sub[["umap1", "umap2"]].values, fc, ec, alpha=0.28, pad=0.30)
+    draw_kde_core_contour(ax_u, sub[["umap1", "umap2"]].values, fc, ec, mass_frac=mf, alpha=0.28, bw_scale=0.85)
 
-# Group-hex scatter (s=15, alpha=0.8 matching top500_embedding_UMAP.py)
+# Group-hex scatter (s=12, alpha=0.80 matching top500_embedding_UMAP.py)
 cols_u = [group_colors.get(g, "#888888") for g in obs_df["celltype"]]
 ax_u.scatter(
     obs_df["umap1"],
@@ -433,27 +505,26 @@ ax_u.scatter(
     zorder=2,
 )
 
-# Lineage text labels positioned cleanly adjacent to each hull
 xmin, xmax = float(obs_df["umap1"].min()), float(obs_df["umap1"].max())
 ymin, ymax = float(obs_df["umap2"].min()), float(obs_df["umap2"].max())
 xr, yr = xmax - xmin, ymax - ymin
 ax_u.set_xlim(xmin - 0.14 * xr, xmax + 0.08 * xr)
 ax_u.set_ylim(ymin - 0.10 * yr, ymax + 0.08 * yr)
 
-for lbl, grps, _, _ in OUTER_HULLS:
+for lbl, grps, _, _, _ in OUTER_HULLS:
     sub = obs_df[obs_df["celltype"].isin(grps)]
-    mx, my = float(sub["umap1"].median()), float(sub["umap2"].median())
+    qx15, qx50, qx85 = [float(sub["umap1"].quantile(q)) for q in (0.15, 0.50, 0.85)]
+    qy15, qy50, qy85 = [float(sub["umap2"].quantile(q)) for q in (0.15, 0.50, 0.85)]
     if lbl == "Cholinergic":
-        ax_u.text(float(sub["umap1"].min()) - 0.04 * xr, my, "Cholinergic", fontsize=11.5, rotation=90, ha="right", va="center", color="#111111", zorder=5)
+        ax_u.text(qx15 - 0.04 * xr, qy50, "Cholinergic", fontsize=11.5, rotation=90, ha="right", va="center", color="#111111", zorder=5)
     elif "TAC3" in lbl:
-        ax_u.text(float(sub["umap1"].min()) - 0.03 * xr, my + 0.03 * yr, lbl, fontsize=11.0, ha="right", va="center", color="#111111", zorder=5)
+        ax_u.text(qx50 + 0.05 * xr, qy85 + 0.05 * yr, lbl, fontsize=11.0, ha="left", va="bottom", color="#111111", zorder=5)
     elif "LAMP5" in lbl:
-        ax_u.text(mx - 0.04 * xr, float(sub["umap2"].min()) - 0.04 * yr, lbl, fontsize=11.0, ha="center", va="top", color="#111111", zorder=5)
-    else:  # SST
-        ax_u.text(mx + 0.08 * xr, float(sub["umap2"].min()) - 0.02 * yr, lbl, fontsize=11.5, ha="left", va="center", color="#111111", zorder=5)
+        ax_u.text(qx15 - 0.03 * xr, qy50, lbl, fontsize=11.0, ha="right", va="center", color="#111111", zorder=5)
+    else:
+        ax_u.text(qx50 + 0.07 * xr, qy15 - 0.03 * yr, lbl, fontsize=11.5, ha="left", va="top", color="#111111", zorder=5)
 
-# LGE label at bottom-center of LGE fan
-lge_all = obs_df[obs_df["celltype"].isin([g for grps, _, _ in LGE_SUBHULLS for g in grps])]
+lge_all = obs_df[obs_df["celltype"].isin([g for grps, _, _, _ in LGE_SUBHULLS for g in grps])]
 ax_u.text(
     float(lge_all["umap1"].median()) - 0.03 * xr,
     float(lge_all["umap2"].min()) - 0.04 * yr,
@@ -474,7 +545,7 @@ ax_u.plot([lx0, lx0], [ly0, ly0 + 0.16 * yr], color="#111111", lw=1.0, zorder=5)
 ax_u.text(lx0 + 0.08 * xr, ly0 - 0.025 * yr, "UMAP-1", ha="center", va="top", fontsize=9.5, color="#111111")
 ax_u.text(lx0 - 0.022 * xr, ly0 + 0.08 * yr, "UMAP-2", ha="right", va="center", rotation=90, fontsize=9.5, color="#111111")
 
-# Right-side 5 central-300-bp IG sequence-logo boxes with Group-colored frames, 14 motif boxes, and 5 dashed leader lines
+# Right-side 5 central-300-bp IG sequence-logo boxes with Group-colored frames & verified motif boxes
 ig_y_positions = [0.815, 0.625, 0.435, 0.245, 0.055]
 ig_x_positions = [0.515, 0.560, 0.560, 0.560, 0.505]
 ig_width = 0.415
@@ -482,8 +553,10 @@ ig_height = 0.112
 
 for idx, tr in enumerate(showcase_tracks):
     ax_t = fig.add_axes([ig_x_positions[idx], ig_y_positions[idx], ig_width, ig_height])
-    for bs, be, ml in tr["boxes"]:
-        ax_t.axvspan(bs - 0.5, be - 0.5, color=MOTIF_BOX_COLOR.get(ml, "#dddddd"), alpha=0.68, lw=0, zorder=0)
+    for b in tr["boxes"]:
+        bs = max(0, b["start_300bp"] - 1)
+        be = min(300, b["end_300bp"] + 1)
+        ax_t.axvspan(bs - 0.5, be - 0.5, color=MOTIF_BOX_COLOR.get(b["motif_label"], "#dddddd"), alpha=0.68, lw=0, zorder=0)
     logomaker.Logo(
         pd.DataFrame(tr["ig300"], columns=["A", "C", "G", "T"]),
         ax=ax_t,
@@ -504,19 +577,19 @@ for idx, tr in enumerate(showcase_tracks):
         ax_t.spines[sp_nm].set_linewidth(1.5)
     ax_t.set_title(tr["group"], loc="left", fontsize=11.0, pad=4, color="#111111")
     # Place italic motif labels below boxes with mild horizontal repulsion so adjacent labels never overlap
-    lbl_xs = [0.5 * (bs + be) for bs, be, _ in tr["boxes"]]
+    lbl_xs = [0.5 * (b["start_300bp"] + b["end_300bp"]) for b in tr["boxes"]]
     for _ in range(6):
         for j in range(len(lbl_xs) - 1):
             gap = lbl_xs[j + 1] - lbl_xs[j]
-            if gap < 22.0:
-                shift = 0.5 * (22.0 - gap)
+            if gap < 24.0:
+                shift = 0.5 * (24.0 - gap)
                 lbl_xs[j] -= shift
                 lbl_xs[j + 1] += shift
-    for lx, (_, _, ml) in zip(lbl_xs, tr["boxes"]):
+    for lx, b in zip(lbl_xs, tr["boxes"]):
         ax_t.text(
             lx,
             -0.06,
-            ml,
+            b["motif_label"],
             transform=ax_t.get_xaxis_transform(),
             ha="center",
             va="top",
@@ -524,7 +597,6 @@ for idx, tr in enumerate(showcase_tracks):
             style="italic",
             color="#111111",
         )
-    # Black dashed leader line connecting the showcase peak dot in UMAP to the left edge of its IG box
     con = ConnectionPatch(
         xyA=(tr["umap1"], tr["umap2"]),
         coordsA=ax_u.transData,
@@ -547,6 +619,10 @@ for tmp_nm in ("_tmp_hg38.fa", "_tmp_hg38.fa.fai"):
     if tp.exists():
         tp.unlink()
 
+all_box_pvals = [float(b["exact_pvalue"]) for b in all_motif_box_rows]
+max_box_p = max(all_box_pvals) if all_box_pvals else 1.0
+all_pos_ig = bool(all_motif_box_rows and all(b["pos_ig_sum"] > 0.0 for b in all_motif_box_rows))
+
 metrics = {
     "n_consensus_peaks_scored": int(len(peaks_df)),
     "n_selected_top100_all59": int(N_sel),
@@ -566,7 +642,29 @@ metrics = {
     "emb_cos_d1mat_strvd1": round(cos_d1m_vd1, 4),
     "d1_d2_within_compartment_overlap_higher_than_across": bool(d1_d2_within_gt_across),
     "n_showcase_ig_tracks": int(len(showcase_tracks)),
-    "n_motif_boxes_highlighted": int(sum(len(tr["boxes"]) for tr in showcase_tracks)),
+    "n_motif_boxes_highlighted": int(len(all_motif_box_rows)),
+    "min_boxes_per_showcase_track": int(min((len(tr["boxes"]) for tr in showcase_tracks), default=0)),
+    "max_drawn_motif_box_pvalue": round(max_box_p, 6),
+    "all_drawn_motif_boxes_p_lt_1e3": bool(len(all_motif_box_rows) > 0 and max_box_p < 1e-3),
+    "all_drawn_motif_boxes_positive_ig": all_pos_ig,
+    "drawn_motif_box_pvalues": [
+        {
+            "group": b["group"],
+            "motif": b["motif_label"],
+            "jaspar": b["jaspar_motif"],
+            "start": b["start_300bp"],
+            "end": b["end_300bp"],
+            "dna": b["dna_seq"],
+            "pvalue": round(float(b["exact_pvalue"]), 6),
+        }
+        for b in all_motif_box_rows
+    ],
 }
+for i_tr, tr in enumerate(showcase_tracks):
+    metrics[f"track_{i_tr}_n_boxes"] = int(len(tr["boxes"]))
+    metrics[f"track_{i_tr}_max_box_pvalue"] = round(
+        max((float(b["exact_pvalue"]) for b in tr["boxes"]), default=1.0), 6
+    )
+
 write_metrics(metrics)
 print(metrics)

@@ -184,11 +184,15 @@ meta_df = pd.DataFrame(meta_rows)
 oh = one_hot_batch(padded_seqs)
 preds_all = np.clip(model.predict(oh, batch_size=32, verbose=0), 0.0, None)
 
-# 3. Extract 14 target columns, compute row-normalized heatmap and target-class raw strength
+# 3. Min-max normalize across all 59 DeepHumanBG channels first (matching authors' R plotting
+#    script) before subsetting to the 14 striatal target columns, so non-striatal global peaks
+#    do not artificially saturate STR SST-CHODL on short N-padded enhancers.
 col_indices = [group_to_idx[g] for g in TARGET_COLS_14]
 pred_14 = pd.DataFrame(preds_all[:, col_indices], index=meta_df["enhancer_id"], columns=TARGET_COLS_14)
-row_max = np.maximum(pred_14.max(axis=1).values[:, None], 1e-6)
-norm_14 = pd.DataFrame(pred_14.values / row_max, index=pred_14.index, columns=TARGET_COLS_14)
+row_min_59 = preds_all.min(axis=1, keepdims=True)
+row_max_59 = preds_all.max(axis=1, keepdims=True)
+norm_59 = (preds_all - row_min_59) / np.maximum(row_max_59 - row_min_59, 1e-6)
+norm_14 = pd.DataFrame(norm_59[:, col_indices], index=pred_14.index, columns=TARGET_COLS_14)
 
 target_strength = []
 for _, r in meta_df.iterrows():
@@ -298,6 +302,14 @@ metrics = {
     "aie0779m_6xc2_gt_3xc2_gt_fl": bool(mono_0779),
     "cholinergic_enhancers_peak_in_cholinergic": bool(chol_peak_ok),
     "n_cholinergic_enhancers_correct": int(sum(str(pred_14.loc[e].idxmax()) in chol_cols for e in chol_ids)),
+    "sst_chodl_norm59_sst_block_mean": round(
+        float(norm_14.loc[[e for c, _, es in ENHANCER_CLASSES if c == "Sst Chodl" for e in es], "STR SST-CHODL GABA"].mean()),
+        4,
+    ),
+    "sst_chodl_norm59_pan_spn_mean": round(
+        float(norm_14.loc[[e for c, _, es in ENHANCER_CLASSES if c == "pan-SPN" for e in es], "STR SST-CHODL GABA"].mean()),
+        4,
+    ),
 }
 write_metrics(metrics)
 print(metrics)
