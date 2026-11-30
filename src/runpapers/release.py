@@ -1116,7 +1116,7 @@ RDM_JSON = "application/vnd.inveniordm.v1+json"
 def _http(method, url, tok, data=None, ctype="application/json", raw=None):
     body = raw if raw is not None else (json.dumps(data).encode() if data is not None else None)
     headers = {"Authorization": f"Bearer {tok}", "Content-Type": ctype, "User-Agent": f"runpapers/{__version__}"}
-    if "/api/records/" in url:
+    if "/api/records/" in url or "/api/communities/" in url:
         # Zenodo answers `/api/records/...` in its legacy deposit format unless asked for InvenioRDM's own: reading
         # that and writing it back replaced the draft's metadata (creators, license, resource type, community gone).
         headers["Accept"] = RDM_JSON
@@ -1127,6 +1127,18 @@ def _http(method, url, tok, data=None, ctype="application/json", raw=None):
             return json.loads(txt) if txt else {}
     except urllib.error.HTTPError as e:
         raise SystemExit(f"{method} {url.split('?')[0]}: HTTP {e.code} {e.read()[:400]!r}")
+
+
+def _zenodo_attach_community(use_http, api, tok, rec_id, slug):
+    """Make the draft a submission to community `slug`. InvenioRDM ignores the legacy `communities` field, so without
+    this a draft published by hand on zenodo.org lands outside the community. Returns the community's id."""
+    com = use_http("GET", f"{api}/api/communities/{slug}", tok) or {}
+    if not com.get("id"):
+        raise SystemExit(f"Zenodo community '{slug}' not found; the draft {rec_id} is made, pick the community on "
+                         "zenodo.org before publishing")
+    use_http("PUT", f"{api}/api/records/{rec_id}/draft/review", tok,
+             {"receiver": {"community": com["id"]}, "type": "community-submission"})
+    return com["id"]
 
 
 def _prior_zenodo_state(rel, kind, sandbox):
@@ -1245,6 +1257,9 @@ def publish_zenodo(reg, pack, sandbox=False, publish=True, api=None, http_fn=Non
         raise SystemExit(f"Zenodo draft {dep['id']} lost its creators while setting the preview file; run again")
     if not publish:
         reserved = ((dep.get("metadata") or {}).get("prereserve_doi") or {}).get("doi")
+        community = reg.config.get("publish", {}).get("zenodo_community")
+        if community:   # the PI publishes by hand: zenodo.org then offers "Publish to community"
+            _zenodo_attach_community(use_http, api, tok, dep["id"], community)
         out = {
             "draft_id": dep["id"],
             "reserved_doi": reserved,
@@ -1252,6 +1267,7 @@ def publish_zenodo(reg, pack, sandbox=False, publish=True, api=None, http_fn=Non
             "preview_file": pdf_path.name,
             "files": [pdf_path.name, zpath.name],
             "draft": True,
+            **({"community": community} if community else {}),
         }
         rel = record(pack, "release") or {"releases": []}
         z_slot = rel.setdefault("zenodo", {}).setdefault(kind, {})

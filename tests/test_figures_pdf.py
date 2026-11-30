@@ -941,6 +941,28 @@ class FiguresPdfTests(unittest.TestCase):
         self.assertEqual(done_out["preview_file"], pdf_name)
         self.assertNotIn("draft_id", verify.record(pk, "release")["zenodo"]["zenodo"])
 
+    def test_check_6_zenodo_draft_is_a_community_submission(self):
+        # InvenioRDM ignores the legacy `communities` field (2026-11-30, the real BG-03 draft had none): the draft must
+        # carry a community-submission review, or the PI's Publish on zenodo.org lands outside the community.
+        calls = []
+
+        def http(method, url, tok, data=None, ctype="application/json", raw=None):
+            calls.append((method, url, data))
+            if method == "GET" and url == "https://zenodo.org/api/communities/runpapers":
+                return {"id": "com-uuid-1", "slug": "runpapers"}
+            if method == "PUT" and url == "https://zenodo.org/api/records/42/draft/review":
+                return {"receiver": data["receiver"]}
+            if method == "GET" and url == "https://zenodo.org/api/communities/missing":
+                return {}
+            raise AssertionError(f"unexpected call {method} {url}")
+
+        self.assertEqual(release._zenodo_attach_community(http, "https://zenodo.org", "t", 42, "runpapers"), "com-uuid-1")
+        self.assertEqual(calls[-1], ("PUT", "https://zenodo.org/api/records/42/draft/review",
+                                     {"receiver": {"community": "com-uuid-1"}, "type": "community-submission"}))
+        with self.assertRaises(SystemExit) as cm:
+            release._zenodo_attach_community(http, "https://zenodo.org", "t", 42, "missing")
+        self.assertIn("pick the community", str(cm.exception))
+
     def test_check_6_github_assets_and_huggingface_card_and_main_cleanup(self):
         reg, pk = self._create_mini_pack(self.tmp / "gh-hf-reg", "10.9999/ghhf.2026.01", paper_license="CC-BY-NC-ND-4.0")
         entry_010 = release.build(reg, pk)
