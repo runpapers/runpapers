@@ -478,6 +478,7 @@ def main() -> None:
         "n_overlapping_human_ccres": int(len(mat_sorted)),
         "n_human_groups_bigwig": len(h_groups),
         "n_abc_linked_haqers": int(abc_df["HAQER_ID"].nunique()),
+        "n_conserved_haqers_table_s16": int(abc_df["HAQER_ID"].nunique()),
         "n_abc_enhancer_gene_pairs": int(len(abc_df.drop_duplicates(["HAQER_ID", "gene_id"]))),
         "n_groups_pydeseq2": int(n_groups_deseq),
         "n_hdeg_genes_union": int(len(hdeg_genes)),

@@ -16,7 +16,11 @@ Reproduces Figure 4E from 100% open data in pure Python (zero host CLI binaries)
    >=250 bp overlap with human consensus cCREs) to identify ~454k 3-primate orthologous cCREs.
 3. Computes 3-primate Accessolog AUROC and per-species continuous Gini (accessologs.py), selects
    epi-conserved markers (AUROC > 0.7 & min_gini > 0.60), and renders all 3 species on identical
-   Human-ordered orthologous cCRE columns (61 consensus Groups with grey missing rows).
+   Human-ordered orthologous cCRE columns (61 consensus Groups with grey missing rows). For the
+   5 Marmoset ATAC Groups present in atac_marmoset_Group_by_peaks.bed (56/61 Groups) but omitted
+   from the public S3 bigWig folder (51/61 Groups), fills the Marmoset heatmap rows from binary
+   peak-call presence (0/1 on the [0, 1] min-max scale), leaving only the 5 genuinely absent
+   Marmoset Groups (Table S1) grey.
 4. Plots the 61x61 Human cCRE Jaccard matrix zoomed into the 9x9 SPN Jaccard matrix."""
 from __future__ import annotations
 
@@ -169,6 +173,58 @@ def main() -> None:
     h_hm = _build61(h_X, epi_m["human_row"].values, h_groups)
     q_hm = _build61(q_X, epi_m["macaque_row"].values, q_groups)
     m_hm = _build61(m_X, epi_m["marmoset_row"].values, m_groups)
+
+    # 3b. Fill the 5 Marmoset ATAC Groups omitted from S3 marmoset/bigwigs/ using
+    # atac_marmoset_Group_by_peaks.bed (56/61 Groups -> only the 5 genuinely absent Table S1 Groups stay grey)
+    m_bw_set = set(m_groups)
+    m_peak_p = d / "atac_marmoset_Group_by_peaks.bed"
+    m_hdr = list(pd.read_csv(m_peak_p, nrows=0).columns)
+    m_raw_to_canon = {c: canon_group(c) for c in m_hdr[1:]}
+    m_fallback_raw = [
+        c for c, g in m_raw_to_canon.items() if g in PUBLISHED_GROUP_ORDER and g not in m_bw_set
+    ]
+    m_fallback_groups = [
+        g for g in PUBLISHED_GROUP_ORDER if g in {m_raw_to_canon[c] for c in m_fallback_raw}
+    ]
+    if m_fallback_raw:
+        m_bin_sub = pd.read_csv(
+            m_peak_p, usecols=[m_hdr[0]] + m_fallback_raw, index_col=0, low_memory=False
+        )
+        m_bin_sub.columns = [m_raw_to_canon[c] for c in m_bin_sub.columns]
+        m_bin_sub = m_bin_sub.loc[:, ~m_bin_sub.columns.duplicated()]
+        m_bin_aln = m_bin_sub.reindex(epi_m["marmoset_ID"].values)
+        for g in m_fallback_groups:
+            gi = PUBLISHED_GROUP_ORDER.index(g)
+            vals = m_bin_aln[g]
+            if vals.dtype == object:
+                arr = vals.astype(str).str.lower().eq("true").to_numpy(dtype=np.float32)
+            else:
+                arr = vals.fillna(False).astype(bool).to_numpy(dtype=np.float32)
+            m_hm[gi, :] = arr
+    m_atac_set = m_bw_set | set(m_fallback_groups)
+    m_absent_groups = [g for g in PUBLISHED_GROUP_ORDER if g not in m_atac_set]
+
+    # Export explicit 61-Group species coverage table documenting bigWigs vs peak-call fallback vs absent
+    cov_rows = []
+    h_bw_set, q_bw_set = set(h_groups), set(q_groups)
+    for gi, g in enumerate(PUBLISHED_GROUP_ORDER):
+        h_st = (
+            "bigwig"
+            if g in h_bw_set
+            else ("dropped_low_peaks" if g == "SN GATA3-PVALB GABA" else "absent_in_species")
+        )
+        q_st = "bigwig" if g in q_bw_set else "absent_in_species"
+        m_st = (
+            "bigwig"
+            if g in m_bw_set
+            else (
+                "peak_call_fallback_s3_bw_missing"
+                if g in m_fallback_groups
+                else "absent_in_species"
+            )
+        )
+        cov_rows.append({"row_idx": gi, "Group": g, "Human": h_st, "Macaque": q_st, "Marmoset": m_st})
+    pd.DataFrame(cov_rows).to_csv(out / "fig4e_species_group_coverage.csv", index=False)
 
     # 4. Human 61x61 Jaccard & 9x9 SPN Jaccard
     h_bin = pd.read_csv(d / "atac_human_Group_by_peaks.csv", index_col=0)
@@ -360,6 +416,12 @@ def main() -> None:
         "n_ccres_macaque": int(len(q_peaks)),
         "n_ccres_marmoset": int(len(m_peaks)),
         "n_human_groups_in_atac": int(len(present_h)),
+        "n_marmoset_groups_bigwig": int(len(m_groups)),
+        "n_marmoset_groups_peak_fallback": int(len(m_fallback_groups)),
+        "n_marmoset_groups_in_atac": int(len(m_atac_set)),
+        "n_marmoset_groups_absent": int(len(m_absent_groups)),
+        "marmoset_s3_bigwig_omitted_groups": m_fallback_groups,
+        "marmoset_absent_groups": m_absent_groups,
         "n_3primate_orthologs": int(len(ortho)),
         "median_r_human_macaque": round(float(np.nanmedian(r_hq)), 4),
         "median_r_human_marmoset": round(float(np.nanmedian(r_hm)), 4),

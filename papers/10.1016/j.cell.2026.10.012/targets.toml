@@ -516,6 +516,30 @@ expected = true
 tolerance = { exact = true }
 source = "Figure 2E & main text p.7: RXFP1 marks eccentric SPNs across all 3 primates"
 
+[[target]]
+recipe = "fig2de"
+metric = "eya2_msn10_auroc"
+kind = "figure"
+expected = 0.97
+tolerance = { abs = 0.05 }
+source = "Figure 2E top Conservation (AUROC) colorbar, col 22 EYA2 (+/-0.05 colorbar reading precision)"
+
+[[target]]
+recipe = "fig2de"
+metric = "stxbp6_msn10_auroc"
+kind = "figure"
+expected = 0.42
+tolerance = { abs = 0.05 }
+source = "Figure 2E top Conservation (AUROC) colorbar, col 28 STXBP6 (+/-0.05 colorbar reading precision)"
+
+[[target]]
+recipe = "fig2de"
+metric = "gria4_msn10_auroc"
+kind = "figure"
+expected = 0.33
+tolerance = { abs = 0.05 }
+source = "Figure 2E top Conservation (AUROC) colorbar, col 29 GRIA4 (+/-0.05 colorbar reading precision)"
+
 # ---- fig2f ----
 [[target]]
 recipe = "fig2f"
@@ -943,6 +967,15 @@ kind = "figure"
 expected = true
 tolerance = { exact = true }
 source = "main p.9 & Fig 3E (p.8): homologous mouse OB groups are extremely rare in mouse"
+
+[[target]]
+recipe = "fig3e"
+metric = "marmoset_ob_frmd7_densest_cluster_in_ventral_third"
+kind = "figure"
+expected = true
+tolerance = { exact = true }
+required = true
+source = "builder threshold: Figure 3E (marmoset panel) — densest local OB FRMD7 GABA cluster in CJ23.56.004.CX.42.Plane.03 lies in the ventral-medial tip of the section (relative y < 0.33 in rotated dorsal-up coordinates)"
 
 # ---- fig4d ----
 [[target]]

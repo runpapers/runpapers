@@ -9,8 +9,12 @@ across Human MERSCOPE, Macaque MERSCOPE, Marmoset Xenium, and Mouse MERFISH
 Follows the authors' spatial QC and mapping filter (BG_HMBA_Spatial data_utils.py):
   abc_atlas_visualization == True & Group_entropy <= 0.7 & hierarchy_consistent == True
 Uses rotated midline-left / dorsal-up coordinates (marmoset_xenium_rotated_coordinates.csv,
-invert_y=False) for Marmoset Xenium, muted official taxonomy colors for anatomical backdrop
-across all four species, and exact coronal planes matched to published Figure 3E.
+invert_y=False) for Marmoset Xenium, faint grey backdrop (#ebebeb) for any QC-passing
+non-BG / unmapped slide tissue behind muted official taxonomy colors across all four species,
+and exact coronal planes matched to published Figure 3E (Human H22.30.001.CX.16.Plane.05,
+Macaque QM23.50.001.CX.43.Plane.05, Marmoset CJ23.56.004.CX.42.Plane.03, Mouse .52/.69).
+Note: The public ABC Atlas 20261101 primate spatial releases pre-crop non-BG outer cortical
+tissue (qc_pass == True & ~abc_atlas_visualization == 0 across all three primate releases).
 """
 import gc
 import os
@@ -46,7 +50,7 @@ GROUP_ENTROPY_MAX = 0.70
 PUBLISHED_PRIMATE_PLANES = {
     "Human": "H22.30.001.CX.16.Plane.05",
     "Macaque": "QM23.50.001.CX.43.Plane.05",
-    "Marmoset": "CJ23.56.004.CX.42.Plane.06",
+    "Marmoset": "CJ23.56.004.CX.42.Plane.03",
 }
 PUBLISHED_MOUSE_STR_SECTION = "C57BL6J-638850.52"
 PUBLISHED_MOUSE_OB_SECTION = "C57BL6J-638850.69"
@@ -117,12 +121,33 @@ def find_interbulb_valley(x_vals: np.ndarray) -> float:
     return float(0.5 * (edges[idx] + edges[idx + 1]))
 
 
+def densest_local_cluster_rel_y(
+    fg_xy: np.ndarray,
+    all_y: np.ndarray,
+    radius_mm: float = 0.15,
+) -> tuple[int, float]:
+    """Find the densest local foreground cluster within radius_mm and return (count, relative_y in [0, 1])."""
+    if len(fg_xy) == 0 or len(all_y) == 0:
+        return 0, float("nan")
+    dmat = np.sqrt(((fg_xy[:, None, :] - fg_xy[None, :, :]) ** 2).sum(axis=2))
+    nbr_counts = (dmat <= radius_mm).sum(axis=1)
+    best_idx = int(np.argmax(nbr_counts))
+    best_count = int(nbr_counts[best_idx])
+    cluster_y = float(fg_xy[dmat[best_idx] <= radius_mm, 1].mean())
+    y_min, y_max = float(np.min(all_y)), float(np.max(all_y))
+    rel_y = (cluster_y - y_min) / max(y_max - y_min, 1e-9)
+    return best_count, rel_y
+
+
 group_colors_raw = load_group_colors()
 group_colors_muted = {canon_group(k): mute_hex(v, 0.62) for k, v in group_colors_raw.items()}
 group_colors_muted["Adjacent"] = "#dcdcdc"
 
 summary_rows = []
 primate_panels = {}
+marmoset_cluster_n_150um = 0
+marmoset_cluster_rel_y = float("nan")
+marmoset_outer_nonbg_n = 0
 
 for sp_name, prefix, use_rot, invert_y in [
     ("Human", "human_merscope", False, True),
@@ -133,8 +158,11 @@ for sp_name, prefix, use_rot, invert_y in [
     xcol = "x_rotated_mm" if use_rot else "x_slab_mm"
     ycol = "y_rotated_mm" if use_rot else "y_slab_mm"
 
-    viz = df[df["abc_atlas_visualization"] == True]
-    filt = viz[(viz["Group_entropy"] <= GROUP_ENTROPY_MAX) & (viz["hierarchy_consistent"] == True)].copy()
+    viz_mask = df["abc_atlas_visualization"] == True
+    filt_mask = viz_mask & (df["Group_entropy"] <= GROUP_ENTROPY_MAX) & (df["hierarchy_consistent"] == True)
+
+    viz = df[viz_mask]
+    filt = df[filt_mask].copy()
 
     ob_viz = viz[viz["Group"].isin(["OB Dopa-GABA", "OB FRMD7 GABA"])]
     ob = filt[filt["Group"].isin(["OB Dopa-GABA", "OB FRMD7 GABA"])]
@@ -149,7 +177,12 @@ for sp_name, prefix, use_rot, invert_y in [
     n_adj = int((ob["parcellation_term_symbol"] == "Basal ganglia and adjacent").sum())
 
     target_slab = PUBLISHED_PRIMATE_PLANES[sp_name]
-    sec = filt[(filt["slab_plane_label"] == target_slab) & filt[xcol].notna() & filt[ycol].notna()].copy()
+    sec_mask = (df["slab_plane_label"] == target_slab) & df[xcol].notna() & df[ycol].notna()
+    sec = df[sec_mask & filt_mask].copy()
+
+    # Any QC-passing slide cells excluded from filtered BG cells (non-BG outer tissue or high-entropy)
+    sec_outer_nonbg = df[sec_mask & (df["qc_pass"] == True) & (~viz_mask)]
+    sec_backdrop = df[sec_mask & (df["qc_pass"] == True) & (~filt_mask)][[xcol, ycol]].copy()
 
     rng = np.random.default_rng(RP_SEED)
     if len(sec) > 140000:
@@ -158,9 +191,27 @@ for sp_name, prefix, use_rot, invert_y in [
     else:
         bg = sec[[xcol, ycol, "Group"]].copy()
 
+    if len(sec_backdrop) > 80000:
+        bd_idx = rng.choice(len(sec_backdrop), size=80000, replace=False)
+        sec_backdrop = sec_backdrop.iloc[bd_idx].copy()
+
     sec_ob = sec[sec["Group"].isin(["OB Dopa-GABA", "OB FRMD7 GABA"])][[xcol, ycol, "Group"]].copy()
+
+    if sp_name == "Marmoset":
+        marmoset_outer_nonbg_n = int(len(sec_outer_nonbg))
+        frmd7_sec = sec_ob[sec_ob["Group"] == "OB FRMD7 GABA"]
+        fg_xy = np.column_stack([
+            frmd7_sec[xcol].values,
+            -frmd7_sec[ycol].values if invert_y else frmd7_sec[ycol].values,
+        ])
+        sec_all_y = -sec[ycol].values if invert_y else sec[ycol].values
+        marmoset_cluster_n_150um, marmoset_cluster_rel_y = densest_local_cluster_rel_y(
+            fg_xy, sec_all_y, radius_mm=0.15
+        )
+
     primate_panels[sp_name] = {
         "slab": target_slab,
+        "backdrop": sec_backdrop,
         "bg": bg,
         "ob": sec_ob,
         "xcol": xcol,
@@ -183,9 +234,11 @@ for sp_name, prefix, use_rot, invert_y in [
             "plotted_section": target_slab,
             "plotted_ob_dopa": int((sec_ob["Group"] == "OB Dopa-GABA").sum()),
             "plotted_ob_frmd7": int((sec_ob["Group"] == "OB FRMD7 GABA").sum()),
+            "plotted_outer_nonbg_cells": int(len(sec_outer_nonbg)),
+            "plotted_unmapped_qc_backdrop_cells": int(len(sec_backdrop)),
         }
     )
-    del df, viz, filt, ob_viz, ob, sec
+    del df, viz, filt, ob_viz, ob, sec, sec_outer_nonbg
     gc.collect()
 
 # Mouse MERFISH (with official subclass_color for anatomical backdrop)
@@ -245,6 +298,8 @@ summary_rows.append(
         "plotted_ob_frmd7": int(
             mh_ob["subclass"].isin(["041 OB-in Frmd7 Gaba", "042 OB-out Frmd7 Gaba", "043 OB-mi Frmd7 Gaba"]).sum()
         ),
+        "plotted_outer_nonbg_cells": 0,
+        "plotted_unmapped_qc_backdrop_cells": 0,
     }
 )
 pd.DataFrame(summary_rows).to_csv(out_dir() / "fig3e_4species_ob_summary.csv", index=False)
@@ -255,13 +310,38 @@ panel_order = [("Human", axes[0, 0]), ("Macaque", axes[0, 1]), ("Marmoset", axes
 
 for sp_name, ax in panel_order:
     p = primate_panels[sp_name]
+    bd = p["backdrop"]
     bg = p["bg"]
     ob_pts = p["ob"]
     xcol, ycol, inv_y = p["xcol"], p["ycol"], p["invert_y"]
+
+    if len(bd) > 0:
+        bdx = bd[xcol].values
+        bdy = -bd[ycol].values if inv_y else bd[ycol].values
+        ax.scatter(
+            bdx,
+            bdy,
+            s=0.18 if sp_name != "Marmoset" else 0.90,
+            c="#ebebeb",
+            alpha=0.80,
+            linewidths=0,
+            rasterized=True,
+            zorder=1,
+        )
+
     bx = bg[xcol].values
     by = -bg[ycol].values if inv_y else bg[ycol].values
     bcol = bg["Group"].map(group_colors_muted).fillna("#dcdcdc").values
-    ax.scatter(bx, by, s=0.22 if sp_name != "Marmoset" else 0.45, c=bcol, alpha=0.82, linewidths=0, rasterized=True)
+    ax.scatter(
+        bx,
+        by,
+        s=0.22 if sp_name != "Marmoset" else 1.25,
+        c=bcol,
+        alpha=0.84,
+        linewidths=0,
+        rasterized=True,
+        zorder=2,
+    )
 
     for grp, col in [
         ("OB FRMD7 GABA", OB_PRIMATE_COLORS["OB FRMD7 GABA"]),
@@ -273,16 +353,25 @@ for sp_name, ax in panel_order:
         ax.scatter(
             gx,
             gy,
-            s=7.5 if sp_name == "Marmoset" else (5.5 if sp_name == "Macaque" else 6.0),
+            s=9.5 if sp_name == "Marmoset" else (5.5 if sp_name == "Macaque" else 6.0),
             c=col,
-            alpha=0.94,
+            alpha=0.95,
             linewidths=0,
             label=f"{grp} (n={len(sub):,})",
             zorder=4,
         )
     ax.set_aspect("equal")
     ax.axis("off")
-    ax.set_title(f"{sp_name} ({p['slab']})", fontsize=10, fontweight="bold", pad=4)
+    if sp_name == "Marmoset":
+        ax.set_title(
+            f"Marmoset ({p['slab']})\n"
+            f"Ventral-tip FRMD7 cluster: rel_y={marmoset_cluster_rel_y:.2f} (n={marmoset_cluster_n_150um} within 150 um)",
+            fontsize=9.4,
+            fontweight="bold",
+            pad=4,
+        )
+    else:
+        ax.set_title(f"{sp_name} ({p['slab']})", fontsize=10, fontweight="bold", pad=4)
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.01), ncol=2, frameon=False, fontsize=8.0, markerscale=1.6)
 
 # Bottom-right: Mouse MERFISH anterior striatal hemisphere + rostral pure-OB inset
@@ -330,7 +419,16 @@ fig.suptitle(
     fontsize=10.3,
     y=0.985,
 )
-fig.tight_layout(rect=(0, 0, 1, 0.965))
+fig.text(
+    0.50,
+    0.008,
+    "Note: Public ABC Atlas 20261101 primate spatial releases pre-crop non-BG outer cortical tissue (qc_pass & ~abc_atlas_visualization = 0).",
+    ha="center",
+    va="bottom",
+    fontsize=7.6,
+    color="#555555",
+)
+fig.tight_layout(rect=(0, 0.022, 1, 0.965))
 fig.savefig(out_dir() / "fig3e.png", dpi=200)
 plt.close(fig)
 
@@ -342,6 +440,14 @@ metrics = {
     "human_plotted_section": row_by_sp["Human"]["plotted_section"],
     "macaque_plotted_section": row_by_sp["Macaque"]["plotted_section"],
     "marmoset_plotted_section": row_by_sp["Marmoset"]["plotted_section"],
+    "marmoset_plotted_ob_frmd7": int(row_by_sp["Marmoset"]["plotted_ob_frmd7"]),
+    "marmoset_plotted_ob_dopa": int(row_by_sp["Marmoset"]["plotted_ob_dopa"]),
+    "marmoset_outer_nonbg_cells": int(marmoset_outer_nonbg_n),
+    "marmoset_ob_frmd7_cluster_n_within_150um": int(marmoset_cluster_n_150um),
+    "marmoset_ob_frmd7_densest_cluster_rel_y": round(float(marmoset_cluster_rel_y), 4),
+    "marmoset_ob_frmd7_densest_cluster_in_ventral_third": bool(
+        np.isfinite(marmoset_cluster_rel_y) and marmoset_cluster_rel_y < 0.33
+    ),
     "mouse_str_plotted_section": PUBLISHED_MOUSE_STR_SECTION,
     "mouse_ob_plotted_section": PUBLISHED_MOUSE_OB_SECTION,
     "human_ob_dopa": int(row_by_sp["Human"]["ob_dopa_gaba"]),

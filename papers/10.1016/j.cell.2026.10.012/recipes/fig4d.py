@@ -324,7 +324,7 @@ def main() -> None:
     y_lo, y_hi = float(res_df["mean_gini_score"].min()), float(res_df["mean_gini_score"].max())
     y_pad = 0.08 * (y_hi - y_lo)
     ax.set_ylim(y_lo - y_pad, y_hi + 1.3 * y_pad)
-    ax.set_xlabel("Conservation (447-way Cactus evo-distance)", fontsize=10.5)
+    ax.set_xlabel("Conservation proxy (447-way Cactus branch coverage)", fontsize=10.5)
     ax.set_ylabel("Cell type specificity (mean Gini score)", fontsize=10.5)
     ax.set_title("Figure 4D: TF-motif conservation vs cell-type specificity", fontsize=10.5)
     ax.spines["top"].set_visible(False)

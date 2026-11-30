@@ -1,8 +1,8 @@
 {
  "level": "L1",
- "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
+ "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
  "version": "0.1.0",
- "at": "2026-11-29T19:26:32-05:00",
+ "at": "2026-11-29T20:13:47-05:00",
  "rp_version": "0.1.0",
  "platform": "Linux x86_64 py3.13.18",
  "lint": [],
@@ -10,8 +10,8 @@
   "fig1a": {
    "panel": "Figure 1A",
    "status": "ok",
-   "seconds": 13.7,
-   "peak_rss_mb": 688,
+   "seconds": 13.0,
+   "peak_rss_mb": 689,
    "pass": true,
    "checks": [
     {
@@ -150,15 +150,15 @@
    },
    "recipe_hash": "7295c796036b0d18fe54fc1b7fd9d20482b3212fb8481a4f84aadc36fbcfb776",
    "rp_env_overrides": [],
-   "where": "ci",
-   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
-   "at": "2026-11-29T19:08:12-05:00"
+   "where": "hpc",
+   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
+   "at": "2026-11-29T20:13:47-05:00"
   },
   "fig1b": {
    "panel": "Figure 1B",
    "status": "ok",
-   "seconds": 15.6,
-   "peak_rss_mb": 686,
+   "seconds": 14.4,
+   "peak_rss_mb": 687,
    "pass": true,
    "checks": [
     {
@@ -353,9 +353,9 @@
    },
    "recipe_hash": "a2753300ec57df8fefd91a3990098c8d520a8f06df385004cb723a065ed720a0",
    "rp_env_overrides": [],
-   "where": "ci",
-   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
-   "at": "2026-11-29T19:08:28-05:00"
+   "where": "hpc",
+   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
+   "at": "2026-11-29T20:13:47-05:00"
   },
   "fig1cd": {
    "panel": "Figure 1C-D",
@@ -501,9 +501,8 @@
    "recipe_hash": "abd37ead72737dc0a065420afe8a0833d929068f824517e6e13aac3f72670d9e",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
-   "at": "2026-11-28T19:57:40-05:00",
-   "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
+   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
+   "at": "2026-11-29T20:13:47-05:00"
   },
   "fig1e": {
    "panel": "Figure 1E",
@@ -578,9 +577,9 @@
    },
    "recipe_hash": "7a644f069601a1d12c17f9279ed0eaf6d206d003aea625f75cd39051dac70129",
    "rp_env_overrides": [],
-   "where": "ci",
-   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
-   "at": "2026-11-29T19:16:23-05:00"
+   "where": "hpc",
+   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
+   "at": "2026-11-29T20:13:47-05:00"
   },
   "fig2a": {
    "panel": "Figure 2A",
@@ -684,9 +683,8 @@
    "recipe_hash": "d2a47b9cd90d1a7fa92da7bb78cc85385f482f62e9935ce95895a5df03b07b4b",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
-   "at": "2026-11-28T19:57:40-05:00",
-   "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
+   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
+   "at": "2026-11-29T20:13:47-05:00"
   },
   "fig2b": {
    "panel": "Figure 2B",
@@ -804,9 +802,8 @@
    "recipe_hash": "eff4247e5045f664705263d540d32b01641abe3321e3df872f0c20dd996327fd",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
-   "at": "2026-11-28T19:57:40-05:00",
-   "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
+   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
+   "at": "2026-11-29T20:13:47-05:00"
   },
   "fig2c": {
    "panel": "Figure 2C",
@@ -924,15 +921,175 @@
    "recipe_hash": "a15964ea6156f3aec526a7889628465b57d3ee0a4cfc01f7131687d93e696313",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
-   "at": "2026-11-28T19:57:40-05:00",
-   "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
+   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
+   "at": "2026-11-29T20:13:47-05:00"
+  },
+  "fig2de": {
+   "panel": "Figure 2D-E",
+   "status": "ok",
+   "seconds": 1344.0,
+   "peak_rss_mb": null,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_spn_nuclei_total",
+     "expected": 841005,
+     "observed": 841005,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S1 (sum of the 9 SPN Groups across Human, Macaque, and Marmoset)",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_spn_groups",
+     "expected": 9,
+     "observed": 9,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2D-E (9 SPN Groups)",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "spn_subclasses_cleanly_separated",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "builder threshold: 64D scVI kNN purity >= 0.90, 2D UMAP D1/D2 kNN purity >= 0.85, and D1-vs-D2 silhouette >= 0.35",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "drd1_enriched_in_d1_all_species",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2E & main text p.7: DRD1 enriched in D1 SPNs across all 3 primates",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "drd2_enriched_in_d2_all_species",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2E & main text p.7: DRD2 enriched in D2 SPNs across all 3 primates",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "smyd2_kcnt2_enriched_in_smyd2_all_species",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig 2E: SMYD2 and KCNT2 enriched in STR D2 SMYD2-HTR7 SPN across all 3 primates",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "rxfp1_restricted_to_espn_all_species",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2E & main text p.7: RXFP1 marks eccentric SPNs across all 3 primates",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "eya2_msn10_auroc",
+     "expected": 0.97,
+     "observed": 0.9733,
+     "tolerance": {
+      "abs": 0.05
+     },
+     "ok": true,
+     "detail": "|0.9733 - 0.97| = 0.0033 (allowed 0.05)",
+     "source": "Figure 2E top Conservation (AUROC) colorbar, col 22 EYA2 (+/-0.05 colorbar reading precision)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "stxbp6_msn10_auroc",
+     "expected": 0.42,
+     "observed": 0.4131,
+     "tolerance": {
+      "abs": 0.05
+     },
+     "ok": true,
+     "detail": "|0.4131 - 0.42| = 0.0069 (allowed 0.05)",
+     "source": "Figure 2E top Conservation (AUROC) colorbar, col 28 STXBP6 (+/-0.05 colorbar reading precision)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "gria4_msn10_auroc",
+     "expected": 0.33,
+     "observed": 0.3309,
+     "tolerance": {
+      "abs": 0.05
+     },
+     "ok": true,
+     "detail": "|0.3309 - 0.33| = 0.0009 (allowed 0.05)",
+     "source": "Figure 2E top Conservation (AUROC) colorbar, col 29 GRIA4 (+/-0.05 colorbar reading precision)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    }
+   ],
+   "figures": [
+    "fig2de.png"
+   ],
+   "code_hashes": {
+    "recipes/bg_atlas.py": "d4fb6aaeb3368b66e40d66d6b7c1299e3718a2b81dc82524d5bfb07376717d3d",
+    "recipes/fig2de.py": "26555503ad355c3ef415595f2610edc8f5466d1875d63209bc2b59bd4c201650"
+   },
+   "recipe_hash": "0d3e6ebf1d6b96f92f2de35b3b692319123076b4031a46782680134bab92ef62",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
+   "at": "2026-11-29T20:13:47-05:00"
   },
   "fig2f": {
    "panel": "Figure 2F",
    "status": "ok",
-   "seconds": 13.4,
-   "peak_rss_mb": 687,
+   "seconds": 12.4,
+   "peak_rss_mb": 686,
    "pass": true,
    "checks": [
     {
@@ -1262,9 +1419,9 @@
    },
    "recipe_hash": "cfb06009b4c0941c143020b6bc66dd49f47b734e4e9889e83493d01ca6c084cf",
    "rp_env_overrides": [],
-   "where": "ci",
-   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
-   "at": "2026-11-29T19:16:37-05:00"
+   "where": "hpc",
+   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
+   "at": "2026-11-29T20:13:47-05:00"
   },
   "fig2g": {
    "panel": "Figure 2G",
@@ -1368,9 +1525,8 @@
    "recipe_hash": "fe9814ed82cebf188333b179f4624816f475f95ce2af155e0799aa04f5ff38ab",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
-   "at": "2026-11-28T19:57:40-05:00",
-   "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
+   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
+   "at": "2026-11-29T20:13:47-05:00"
   },
   "fig3a": {
    "panel": "Figure 3A",
@@ -1460,9 +1616,8 @@
    "recipe_hash": "8d59e00f187fc3616fa668e23c359d8e5f93a8821ce8a655bd11c98947093766",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
-   "at": "2026-11-28T19:57:40-05:00",
-   "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
+   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
+   "at": "2026-11-29T20:13:47-05:00"
   },
   "fig3b": {
    "panel": "Figure 3B",
@@ -1566,9 +1721,8 @@
    "recipe_hash": "3de14e4f7a352d4b23220e916c3111456b7794a45ec63d248ad174b11ec23fdf",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
-   "at": "2026-11-28T19:57:40-05:00",
-   "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
+   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
+   "at": "2026-11-29T20:13:47-05:00"
   },
   "fig3c": {
    "panel": "Figure 3C",
@@ -1629,9 +1783,9 @@
    },
    "recipe_hash": "2643e9dfc9c6a07e036df8db13d21f2d3114cc084611177e1f8569e9ab5ff616",
    "rp_env_overrides": [],
-   "where": "ci",
-   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
-   "at": "2026-11-29T19:20:49-05:00"
+   "where": "hpc",
+   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
+   "at": "2026-11-29T20:13:47-05:00"
   },
   "fig3d": {
    "panel": "Figure 3D",
@@ -1721,15 +1875,14 @@
    "recipe_hash": "84a5f373484decb21876f51f729134a521877f7dd07e6824304e4185f5c38aff",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
-   "at": "2026-11-28T19:57:40-05:00",
-   "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
+   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
+   "at": "2026-11-29T20:13:47-05:00"
   },
   "fig3e": {
    "panel": "Figure 3E",
    "status": "ok",
-   "seconds": 61.58,
-   "peak_rss_mb": 3259.0,
+   "seconds": 87.12,
+   "peak_rss_mb": 3695.5,
    "pass": true,
    "checks": [
     {
@@ -1787,6 +1940,20 @@
      "kind": "figure",
      "required": true,
      "note": ""
+    },
+    {
+     "metric": "marmoset_ob_frmd7_densest_cluster_in_ventral_third",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "builder threshold: Figure 3E (marmoset panel) \u2014 densest local OB FRMD7 GABA cluster in CJ23.56.004.CX.42.Plane.03 lies in the ventral-medial tip of the section (relative y < 0.33 in rotated dorsal-up coordinates)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
     }
    ],
    "figures": [
@@ -1794,20 +1961,19 @@
    ],
    "code_hashes": {
     "recipes/bg_spatial.py": "b9bc4b80840b6c82d491684324ff09038f69367358f67ec786680055c2525b7a",
-    "recipes/fig3e.py": "91ea4769a4c2dec2065514b5af1361d27f8ea27519e73bf9b8d03448ab9a78c3"
+    "recipes/fig3e.py": "29b927a8f850bee6e60c91e015d5c9f735f31e52cfa1d39fcfac9bb2e165d823"
    },
-   "recipe_hash": "fce460ac1de10ca597546047f875fa0ce20ef0da2e70cb28924eea5f3f2aae4b",
+   "recipe_hash": "d920b421539edbca7ae815be278ab0dd42d82b4bc7144baf3ab83ba1d2e380fc",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
-   "at": "2026-11-28T19:57:40-05:00",
-   "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
+   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
+   "at": "2026-11-29T20:13:47-05:00"
   },
   "fig4d": {
    "panel": "Figure 4D",
    "status": "ok",
-   "seconds": 704.78,
-   "peak_rss_mb": 10451.4,
+   "seconds": 875.89,
+   "peak_rss_mb": 4663.4,
    "pass": true,
    "checks": [
     {
@@ -2027,20 +2193,19 @@
    "code_hashes": {
     "recipes/bg_epig.py": "27830509b7f107f49b336d8f80b84c7fca3ad95d875503051421f8a3c2930255",
     "recipes/bg_epig_bw.py": "afc11626272367951beb41695ed303f5a82a36753283710cbe80c4e587f345fa",
-    "recipes/fig4d.py": "63f43e540aee054bcb802f6a9faaa7b3fef093544f751c6a4945d79ae8ca51ca"
+    "recipes/fig4d.py": "45d7ab1befd80efc782eb0c0aeb08eac17547429e95d1622781ee92e84f63067"
    },
-   "recipe_hash": "64d1cc3c9e35216055ef9ce3915627bc210d98faa456ad347919d421e6acff38",
+   "recipe_hash": "2f9eb301a8eb4c4836dbf019f2451a3bf3ee564625f4c78c411989e3b9196e1e",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
-   "at": "2026-11-28T19:57:40-05:00",
-   "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
+   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
+   "at": "2026-11-29T20:13:47-05:00"
   },
   "fig4e": {
    "panel": "Figure 4E",
    "status": "ok",
-   "seconds": 885.71,
-   "peak_rss_mb": 23079.5,
+   "seconds": 961.72,
+   "peak_rss_mb": 7043.5,
    "pass": true,
    "checks": [
     {
@@ -2129,20 +2294,19 @@
    "code_hashes": {
     "recipes/bg_epig.py": "27830509b7f107f49b336d8f80b84c7fca3ad95d875503051421f8a3c2930255",
     "recipes/bg_epig_bw.py": "afc11626272367951beb41695ed303f5a82a36753283710cbe80c4e587f345fa",
-    "recipes/fig4e.py": "39bc9c0a8febdcc781eaf516ec0fef93809071e9c5151d2206b184d1b9ef1567"
+    "recipes/fig4e.py": "8360669abfd5551350c61924aff128b217277e6ab977785879695f3d75ed0dca"
    },
-   "recipe_hash": "9ccbd25ddfcfa05b33f1dc05c756d71aaec82b6c8d620ae1c1c6267a84ff7511",
+   "recipe_hash": "9ac5aabb0110a951d369ee2460207d6f0ec7b6a5e43cf35eda680a2baa4e3a1b",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
-   "at": "2026-11-28T19:57:40-05:00",
-   "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
+   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
+   "at": "2026-11-29T20:13:47-05:00"
   },
   "fig4f": {
    "panel": "Figure 4F",
    "status": "ok",
-   "seconds": 5.8,
-   "peak_rss_mb": 401,
+   "seconds": 5.5,
+   "peak_rss_mb": 402,
    "pass": true,
    "checks": [
     {
@@ -2197,15 +2361,15 @@
    },
    "recipe_hash": "59143857ffe05253f43cf2799e75daaea2ab56a41af1ca1fcc52f1aaea265995",
    "rp_env_overrides": [],
-   "where": "ci",
-   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
-   "at": "2026-11-29T19:20:55-05:00"
+   "where": "hpc",
+   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
+   "at": "2026-11-29T20:13:47-05:00"
   },
   "fig4g": {
    "panel": "Figure 4G",
    "status": "ok",
-   "seconds": 1143.83,
-   "peak_rss_mb": 20501.9,
+   "seconds": 1149.71,
+   "peak_rss_mb": 21055.9,
    "pass": true,
    "checks": [
     {
@@ -2239,12 +2403,12 @@
     {
      "metric": "n_conserved_haqers_table_s16",
      "expected": 113,
-     "observed": null,
+     "observed": 111,
      "tolerance": {
       "exact": true
      },
      "ok": false,
-     "detail": "metric missing from metrics.json",
+     "detail": "111 != 113",
      "source": "main p.11: 'a subset (n = 113, mean evo-distance = 0.64)' and Table S16",
      "kind": "discrepancy",
      "required": false,
@@ -2285,14 +2449,13 @@
    "code_hashes": {
     "recipes/bg_epig.py": "27830509b7f107f49b336d8f80b84c7fca3ad95d875503051421f8a3c2930255",
     "recipes/bg_epig_bw.py": "afc11626272367951beb41695ed303f5a82a36753283710cbe80c4e587f345fa",
-    "recipes/fig4g.py": "9923849eabd863cb0a210b8cd2069ff123b26e9a35b2a62e81d9d194d02984e9"
+    "recipes/fig4g.py": "21863cf7682be04b3a5c73d88a5dc42650c9fa83bb7fee580bb8469584289d98"
    },
-   "recipe_hash": "b624b01029919f7cbb7825f552c503f9974a4a46fcb60da60cf5b698526c29d2",
+   "recipe_hash": "d209767cd2d08e919f11979cdb8db56ee3d97bd89ab72a5d688a3c2664f1d5b2",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
-   "at": "2026-11-28T19:57:40-05:00",
-   "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
+   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
+   "at": "2026-11-29T20:13:47-05:00"
   },
   "fig5b": {
    "panel": "Figure 5B",
@@ -2369,9 +2532,8 @@
    "recipe_hash": "96ad70136fec1df9f11361bfe68159a2ed40338122584d4a879716fc86d22110",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
-   "at": "2026-11-29T16:01:44-05:00",
-   "recorded_pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945"
+   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
+   "at": "2026-11-29T20:13:48-05:00"
   },
   "fig5c": {
    "panel": "Figure 5C",
@@ -2476,9 +2638,8 @@
    "recipe_hash": "a50a444b03f2465d63280ea33d1b7ebd85f04379a47a31d317a857532e7cfd84",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
-   "at": "2026-11-29T16:01:44-05:00",
-   "recorded_pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945"
+   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
+   "at": "2026-11-29T20:13:48-05:00"
   },
   "fig5d": {
    "panel": "Figure 5D",
@@ -2582,9 +2743,8 @@
    "recipe_hash": "b05657c822b79cc1caec3a504f42004c935ab256d12fa599a0034a94ead215f8",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
-   "at": "2026-11-28T19:57:40-05:00",
-   "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
+   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
+   "at": "2026-11-29T20:13:48-05:00"
   },
   "fig5e": {
    "panel": "Figure 5E",
@@ -2688,9 +2848,8 @@
    "recipe_hash": "0ba5d15cb0539a1c09c9783a9bbd05af4f8c02dafad99fe9f858cfce7e91992d",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
-   "at": "2026-11-29T16:01:45-05:00",
-   "recorded_pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945"
+   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
+   "at": "2026-11-29T20:13:48-05:00"
   },
   "fig6a": {
    "panel": "Figure 6A",
@@ -2794,9 +2953,8 @@
    "recipe_hash": "a9771691b46c7c308c7a8d53df220354919978a757a43008826d650fccaa81f2",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
-   "at": "2026-11-28T19:57:40-05:00",
-   "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
+   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
+   "at": "2026-11-29T20:13:48-05:00"
   },
   "fig6b": {
    "panel": "Figure 6B",
@@ -3026,9 +3184,8 @@
    "recipe_hash": "63f9a286033e8adeaf70d0888c8a6308ea45d0e82d71480117bb0876b9210a94",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
-   "at": "2026-11-29T16:01:45-05:00",
-   "recorded_pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945"
+   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
+   "at": "2026-11-29T20:13:48-05:00"
   },
   "fig6c": {
    "panel": "Figure 6C",
@@ -3118,9 +3275,8 @@
    "recipe_hash": "f1020dcc5ddd2aceb51a3313f7d3ea9c4f8c9515e90c1100637389af0b1dfbc7",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
-   "at": "2026-11-29T16:01:45-05:00",
-   "recorded_pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945"
+   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
+   "at": "2026-11-29T20:13:48-05:00"
   },
   "fig6d": {
    "panel": "Figure 6D",
@@ -3209,14 +3365,14 @@
    },
    "recipe_hash": "674b9e93c305ffe6b4d0faecd91f00f0adaee4124975aa170f4ef48129e46e0b",
    "rp_env_overrides": [],
-   "where": "ci",
-   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
-   "at": "2026-11-29T19:21:36-05:00"
+   "where": "hpc",
+   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
+   "at": "2026-11-29T20:13:48-05:00"
   },
   "fig6f": {
    "panel": "Figure 6F",
    "status": "ok",
-   "seconds": 2.1,
+   "seconds": 1.8,
    "peak_rss_mb": 177,
    "pass": true,
    "checks": [
@@ -3300,9 +3456,9 @@
    },
    "recipe_hash": "1235494d1960d9430fe47b5bc3262b7901687d587b6c3649b83f94b90d22b3c8",
    "rp_env_overrides": [],
-   "where": "ci",
-   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
-   "at": "2026-11-29T19:21:38-05:00"
+   "where": "hpc",
+   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
+   "at": "2026-11-29T20:13:48-05:00"
   },
   "fig7bc": {
    "panel": "Figure 7B-C",
@@ -3854,9 +4010,8 @@
    "recipe_hash": "efd3e180bf859e0461a573edebcaf560ceb9865a2ec746562f37a27d6f348729",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
-   "at": "2026-11-29T16:01:45-05:00",
-   "recorded_pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945"
+   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
+   "at": "2026-11-29T20:13:48-05:00"
   },
   "fig7d": {
    "panel": "Figure 7D",
@@ -3903,9 +4058,9 @@
    },
    "recipe_hash": "6f9136a00a3dcd41d4900898e4fa0edbe0c09bcc8ae8305d7d7b6025bde25330",
    "rp_env_overrides": [],
-   "where": "ci",
-   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
-   "at": "2026-11-29T19:25:33-05:00"
+   "where": "hpc",
+   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
+   "at": "2026-11-29T20:13:48-05:00"
   },
   "fig7e": {
    "panel": "Figure 7E",
@@ -3967,128 +4122,8 @@
    "recipe_hash": "7e79e1318b05960173ef307fb2d08b2d045c0849092f4b8a1ba3446183ed22e3",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
-   "at": "2026-11-28T19:57:41-05:00",
-   "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
-  },
-  "fig2de": {
-   "panel": "Figure 2D-E",
-   "status": "ok",
-   "seconds": 1344.0,
-   "peak_rss_mb": null,
-   "pass": true,
-   "checks": [
-    {
-     "metric": "n_spn_nuclei_total",
-     "expected": 841005,
-     "observed": 841005,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Table S1 (sum of the 9 SPN Groups across Human, Macaque, and Marmoset)",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "n_spn_groups",
-     "expected": 9,
-     "observed": 9,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 2D-E (9 SPN Groups)",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "spn_subclasses_cleanly_separated",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "builder threshold: 64D scVI kNN purity >= 0.90, 2D UMAP D1/D2 kNN purity >= 0.85, and D1-vs-D2 silhouette >= 0.35",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "drd1_enriched_in_d1_all_species",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 2E & main text p.7: DRD1 enriched in D1 SPNs across all 3 primates",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "drd2_enriched_in_d2_all_species",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 2E & main text p.7: DRD2 enriched in D2 SPNs across all 3 primates",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "smyd2_kcnt2_enriched_in_smyd2_all_species",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Fig 2E: SMYD2 and KCNT2 enriched in STR D2 SMYD2-HTR7 SPN across all 3 primates",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "rxfp1_restricted_to_espn_all_species",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 2E & main text p.7: RXFP1 marks eccentric SPNs across all 3 primates",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    }
-   ],
-   "figures": [
-    "fig2de.png"
-   ],
-   "code_hashes": {
-    "recipes/bg_atlas.py": "d4fb6aaeb3368b66e40d66d6b7c1299e3718a2b81dc82524d5bfb07376717d3d",
-    "recipes/fig2de.py": "26555503ad355c3ef415595f2610edc8f5466d1875d63209bc2b59bd4c201650"
-   },
-   "recipe_hash": "1511b8313a779c8bb427a93e7f564094c7b6e6dce35fccf5784b0feebee3091a",
-   "rp_env_overrides": [],
-   "where": "hpc",
-   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
-   "at": "2026-11-29T19:26:32-05:00"
+   "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
+   "at": "2026-11-29T20:13:48-05:00"
   }
  },
  "pass": true,
