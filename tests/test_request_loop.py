@@ -1008,6 +1008,10 @@ class RequestLoopTests(unittest.TestCase):
                         "files": [],
                         "links": {"bucket": "https://zenodo.example/bucket/9001", "html": "https://zenodo.org/deposit/9001"},
                     }
+                if method == "GET" and "/api/records/" in url and url.endswith("/draft"):
+                    return {"id": "9001", "metadata": {}}
+                if method == "PUT" and "/api/records/" in url and url.endswith("/draft"):
+                    return {"id": "9001", "files": (data or {}).get("files")}
                 if method == "POST" and url.endswith("/actions/publish"):
                     return {
                         "id": 9001,

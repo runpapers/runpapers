@@ -1446,11 +1446,25 @@ def agent_md(card, base, install):
     tot_line = (f"   Totals across all panels (`{install} run --all`): {fmt_bytes(res.get('data_bytes', card.get('data_bytes', 0)))} unique data, "
                 f"{res.get('memory_gb', 0):g} GB peak RAM, {'GPU required' if res.get('gpu') else 'CPU only'}, "
                 f"{fmt_minutes(res.get('recipe_minutes', 0))}.")
+    fpdf = card.get("figures_pdf") if isinstance(card.get("figures_pdf"), dict) else None
+    fpdf_line = ""
+    if fpdf and (fpdf.get("url") or fpdf.get("filename")):
+        from .release import fmt_pdf_mb
+        primary = fpdf.get("url") or fpdf.get("filename")
+        mirror = fpdf.get("mirror_url") or (fpdf.get("hf_url") if fpdf.get("hf_url") != fpdf.get("url") else None)
+        mirror_txt = f" (mirror: {mirror})" if mirror else ""
+        meta_bits = [
+            f"{fpdf['pages']} pages" if fpdf.get("pages") else "",
+            f"{fpdf['bytes']} bytes, {fmt_pdf_mb(fpdf['bytes'])}" if fpdf.get("bytes") else "",
+            f"sha256 {fpdf['sha256']}" if fpdf.get("sha256") else "",
+        ]
+        meta_txt = f" [{'; '.join(x for x in meta_bits if x)}]" if any(meta_bits) else ""
+        fpdf_line = f"\nReproduced figures PDF (`figures_pdf`): {primary}{mirror_txt}{meta_txt}.\n"
     return f"""# RunPapers: agent setup for "{card['title']}"
 
 You are helping a scientist use the RunPapers pack for this paper (DOI {doi}{pmid_txt}, version {card['version']}).
 Follow these steps in order. Ask the user before anything not listed here.
-
+{fpdf_line}
 {ask_once_md(card, install)}
 1. Check that `uv` is installed: `uv --version`. If it is missing, install it with the official installer:
    - macOS / Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`
@@ -1719,6 +1733,38 @@ def _downloads_hover_text(u):
     )
 
 
+def _figures_pdf_label(fpdf):
+    from .release import fmt_pdf_mb
+    bits = ["PDF"]
+    if fpdf.get("pages"):
+        p = int(fpdf["pages"])
+        bits.append(f"{p} page" if p == 1 else f"{p} pages")
+    sz = fmt_pdf_mb(fpdf.get("bytes"))
+    if sz:
+        bits.append(sz)
+    return f"All reproduced figures ({', '.join(bits)})"
+
+
+def _figures_pdf_html(card):
+    fpdf = card.get("figures_pdf")
+    if not isinstance(fpdf, dict) or not fpdf.get("url"):
+        return ""
+    label = _figures_pdf_label(fpdf)
+    mirror = fpdf.get("mirror_url") or (fpdf.get("hf_url") if fpdf.get("hf_url") != fpdf.get("url") else None)
+    mirror_bit = f' · <a href="{e(mirror)}" rel="noopener">Hugging Face mirror</a>' if mirror else ""
+    return f'<p class="small"><a href="{e(fpdf["url"])}" rel="noopener"><b>{e(label)}</b></a>{mirror_bit}</p>\n'
+
+
+def _figures_pdf_md_lines(card):
+    fpdf = card.get("figures_pdf")
+    if not isinstance(fpdf, dict) or not fpdf.get("url"):
+        return []
+    label = _figures_pdf_label(fpdf)
+    mirror = fpdf.get("mirror_url") or (fpdf.get("hf_url") if fpdf.get("hf_url") != fpdf.get("url") else None)
+    mirror_bit = f" · [Hugging Face mirror]({mirror})" if mirror else ""
+    return [f"**[{label}]({fpdf['url']})**{mirror_bit}", ""]
+
+
 def paper_md(card, base, install="uvx runpapers", results=None, repo="runpapers/runpapers"):
     doi = card["doi"]
     src_arg = f" --source {base}" if base != DEFAULT_BASE else ""
@@ -1756,6 +1802,7 @@ def paper_md(card, base, install="uvx runpapers", results=None, repo="runpapers/
         f"Agent setup: {base}/{ids.page_path(doi)}/AGENT.md",
         f"Terminal setup: `{install} get {doi}{src_arg}`", "",
         "## Figures it reproduces", "",
+        *_figures_pdf_md_lines(card),
     ]
     for r in card["recipes"]:
         rr = _recipe_res(card, r)
@@ -2430,7 +2477,7 @@ def paper_html(card, base, install, figs, results=None, repo="runpapers/runpaper
 </div>
 <p class="small mut">Run it in an empty folder. {e(cost_text(res))} Your agent asks you once whether to run on your computer or on a computing cluster. Or from a terminal: <code>{e(install)} get {e(doi)}{e(src_arg)}</code></p>
 <h2>Figures it reproduces</h2>
-{fig_html}
+{_figures_pdf_html(card)}{fig_html}
 <div class="tscroll"><table class="t-tbl"><tr><th>Recipe</th><th>Panel</th><th>What it shows and how close our numbers are</th><th>Data</th><th>Memory</th><th>Runs on</th><th>Time</th></tr>{rec_rows}{tot_row}</table></div>
 {targets_html}
 {questions_section}
@@ -2622,7 +2669,8 @@ def _release_html(card):
     return rel_line
 
 
-def _published_releases_manifest(pk):
+def _published_releases_manifest(pk, github_repo="runpapers/runpapers", hf_org="RunPapers"):
+    from .release import figures_pdf_meta
     rel_rec = record(pk, "release") or {}
     if isinstance(rel_rec.get("hold"), dict) and rel_rec["hold"].get("active"):
         return []
@@ -2643,6 +2691,7 @@ def _published_releases_manifest(pk):
             "pack_hash": x.get("pack_hash"),
             "zip": x.get("zip"),
             "zip_sha256": x.get("zip_sha256"),
+            "figures_pdf": figures_pdf_meta(x, slug=pk.slug, github_repo=github_repo, hf_org=hf_org),
             "doi": z.get("doi"),
             "concept_doi": z.get("concept_doi"),
             "zenodo": z.get("url"),
@@ -3161,8 +3210,9 @@ def build(
     base = (base_url or cfg.get("base_url") or DEFAULT_BASE).rstrip("/")
     install = install_cmd or cfg.get("install_cmd") or "uvx runpapers"
     repo = reg.config.get("publish", {}).get("github_repo", "runpapers/runpapers")
+    hf_org = reg.config.get("publish", {}).get("hf_org", "RunPapers")
     from .catalog import _planned_entry, _published_at, parse_skill_frontmatter
-    from .release import active_hold, latest_published, materialize_published
+    from .release import active_hold, current, figures_pdf_meta, latest_published, materialize_published
     voc = vocab.load(root=reg.root)
     if intake_path is not None:
         inp = Path(intake_path)
@@ -3328,6 +3378,12 @@ def build(
             if cl_path.is_file()
             else []
         )
+        card_fpdf = figures_pdf_meta(
+            card_rel or (current(pk) if include_unreleased else None),
+            slug=src_pk.slug,
+            github_repo=repo,
+            hf_org=hf_org,
+        )
         card = {
             **src_pk.card(),
             "tags": pk.tags,
@@ -3347,8 +3403,9 @@ def build(
             "comments": approved_comments_map.get(pk.doi, []),
             "changelog": cl_sections,
             "data": src_pk.data,
+            "figures_pdf": card_fpdf,
             "release": card_rel,
-            "releases": _published_releases_manifest(pk),
+            "releases": _published_releases_manifest(pk, github_repo=repo, hf_org=hf_org),
             "resources": pack_res,
         }
         cards.append(card)
@@ -3361,8 +3418,13 @@ def build(
             (pdir / "pack" / rel_file).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src_pk.dir / rel_file, pdir / "pack" / rel_file)
             files.append({"path": rel_file, "sha256": sha256_file(src_pk.dir / rel_file), "size": (src_pk.dir / rel_file).stat().st_size})
-        (pdir / "pack.json").write_text(json.dumps({"doi": src_pk.doi, "version": src_pk.version, "pack_hash": pub_hash,
-                                                    "files": files}, indent=1))
+        (pdir / "pack.json").write_text(json.dumps({
+            "doi": src_pk.doi,
+            "version": src_pk.version,
+            "pack_hash": pub_hash,
+            "figures_pdf": card_fpdf,
+            "files": files,
+        }, indent=1))
         figs, panel_results = [], {}
         src = use_l1_dir / src_pk.slug
         if runs_ok:
@@ -3629,8 +3691,10 @@ def build(
                 "is_new": bool(c.get("is_new")),
                 "usage": c.get("usage"),
                 "data_terms": _data_terms(c),
+                "figures_pdf": c.get("figures_pdf"),
                 "release": (
                     {k: c["release"].get(k) for k in ("version", "doi", "concept_doi", "zenodo", "huggingface", "github")}
+                    | {"figures_pdf": c.get("figures_pdf")}
                     if isinstance(c.get("release"), dict)
                     else None
                 ),

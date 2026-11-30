@@ -243,6 +243,17 @@ class _BaseCatalog:
         }
 
 
+def _local_figures_pdf(reg, pk):
+    from .release import active_hold, current, figures_pdf_meta, latest_published
+    if active_hold(pk):
+        return None
+    pub = reg.config.get("publish", {})
+    gh_repo = pub.get("github_repo", "runpapers/runpapers")
+    hf_org = pub.get("hf_org", "RunPapers")
+    rel_entry = latest_published(pk) or current(pk)
+    return figures_pdf_meta(rel_entry, slug=pk.slug, github_repo=gh_repo, hf_org=hf_org)
+
+
 class LocalCatalog(_BaseCatalog):
     def __init__(self, reg):
         self.reg = reg
@@ -272,6 +283,7 @@ class LocalCatalog(_BaseCatalog):
                 "status_reason": h_info.get("reason") if h_info else None,
                 "badges": st["badges"],
                 "data_terms": terms,
+                "figures_pdf": _local_figures_pdf(self.reg, pk),
                 "packed": True,
                 "votes": reqs.get(pk.doi, 0),
                 "issue_url": req_issues.get(pk.doi),
@@ -328,6 +340,7 @@ class LocalCatalog(_BaseCatalog):
             "verification_warning": warn_msg,
             "data": pk.data,
             "data_terms": terms,
+            "figures_pdf": _local_figures_pdf(self.reg, pk),
             "available_references": refs,
             "workspace_command": f"uvx runpapers get {doi}",
             "packed": True,
@@ -533,6 +546,7 @@ class RemoteCatalog(_BaseCatalog):
             "verification_warning": _verification_warning(entry.get("stage"), entry.get("badges"), status=entry.get("status")),
             "data": data_list,
             "data_terms": terms or entry.get("data_terms", []),
+            "figures_pdf": listing.get("figures_pdf") or entry.get("figures_pdf"),
             "available_references": sorted(refs),
             "workspace_command": f"uvx runpapers get {doi}{src_arg}",
         }

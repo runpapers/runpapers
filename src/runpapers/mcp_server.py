@@ -68,7 +68,7 @@ TOOLS = [
     },
     {
         "name": "get_paper",
-        "description": "Get full metadata, verification badges, data manifest, source-specific data terms, and workspace setup command for a paper by DOI, PMID, PMCID, or URL.",
+        "description": "Get full metadata, verification badges, data manifest, source-specific data terms, reproduced figures PDF (`figures_pdf`), and workspace setup command for a paper by DOI, PMID, PMCID, or URL.",
         "annotations": READ_ONLY_ANNOTATIONS,
         "inputSchema": {
             "type": "object",
@@ -190,6 +190,18 @@ def _fmt_paper_markdown(det):
         lines.append(det["summary"])
     if det.get("data_terms"):
         lines.append("Data terms: " + "; ".join(det["data_terms"]))
+    fpdf = det.get("figures_pdf")
+    if isinstance(fpdf, dict) and (fpdf.get("url") or fpdf.get("filename")):
+        primary = fpdf.get("url") or fpdf.get("filename")
+        mirror = fpdf.get("mirror_url") or (fpdf.get("hf_url") if fpdf.get("hf_url") != fpdf.get("url") else None)
+        mirror_txt = f" (mirror: {mirror})" if mirror else ""
+        meta_bits = [
+            f"{fpdf['pages']} pages" if fpdf.get("pages") else "",
+            f"{fpdf['bytes']} bytes" if fpdf.get("bytes") else "",
+            f"sha256 `{fpdf['sha256']}`" if fpdf.get("sha256") else "",
+        ]
+        meta_txt = f" ({', '.join(x for x in meta_bits if x)})" if any(meta_bits) else ""
+        lines.append(f"Reproduced figures PDF: {primary}{mirror_txt}{meta_txt}")
     lines.append(f"Local workspace setup: `{det['workspace_command']}`")
     return "\n\n".join(lines)
 
@@ -241,6 +253,7 @@ def handle_tool_call(catalog, name, arguments):
                     "profile": e.get("profile", {}),
                     "data_bytes": e.get("data_bytes", 0),
                     "data_terms": e.get("data_terms", []),
+                    "figures_pdf": e.get("figures_pdf"),
                     "recipes": [{"id": r["id"], "panel": r.get("panel", ""), "data_bytes": r.get("data_bytes", 0),
                                  "memory_gb": r.get("memory_gb", 8), "gpu": bool(r.get("gpu", False)), "minutes": r.get("minutes", 20)}
                                 for r in (e.get("recipes") or [])],

@@ -9,13 +9,6 @@
    "zip_sha256": "1a934aa71e2a5efe9552ea1752b3a5314b058eb3f67bfbc36915837a0eb918f2",
    "zip_bytes": 500706,
    "published": {
-    "zenodo-draft": {
-     "at": "2026-11-25T12:47:00-05:00",
-     "draft_id": 24521555,
-     "reserved_doi": "10.5281/zenodo.24521555",
-     "url": "https://zenodo.org/deposit/24521555",
-     "draft": true
-    },
     "huggingface-preview": {
      "at": "2026-11-25T12:47:02-05:00",
      "repo": "RunPapers/10-1016-j-cell-2026-10-012",
@@ -26,11 +19,5 @@
    }
   }
  ],
- "pack_hash": "8184628771f2149d24fa858d715c6517da0874cc0f8adefd2b9b2920c13d80f5",
- "zenodo": {
-  "zenodo": {
-   "draft_id": 24521555,
-   "reserved_doi": "10.5281/zenodo.24521555"
-  }
- }
+ "pack_hash": "8184628771f2149d24fa858d715c6517da0874cc0f8adefd2b9b2920c13d80f5"
 }

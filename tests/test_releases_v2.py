@@ -1079,6 +1079,10 @@ class ReleasesV2SnapshotTests(unittest.TestCase):
                 }
             if method == "DELETE" and url == "https://zenodo.org/api/deposit/depositions/1010102/files/inherited-v010-file":
                 return {}
+            if method == "PUT" and url == f"https://zenodo.org/api/files/bucket-1010102/{entry_011['figures_pdf']}":
+                self.assertEqual(ctype, "application/octet-stream")
+                self.assertEqual(hashlib.sha256(raw).hexdigest(), entry_011["figures_pdf_sha256"])
+                return {"key": entry_011["figures_pdf"]}
             if method == "PUT" and url == f"https://zenodo.org/api/files/bucket-1010102/{entry_011['zip']}":
                 self.assertEqual(ctype, "application/octet-stream")
                 self.assertEqual(hashlib.sha256(raw).hexdigest(), entry_011["zip_sha256"])
@@ -1086,6 +1090,12 @@ class ReleasesV2SnapshotTests(unittest.TestCase):
             if method == "PUT" and url == "https://zenodo.org/api/deposit/depositions/1010102":
                 self.assertEqual(data["metadata"]["version"], "0.1.1")
                 return {"id": 1010102, "metadata": data["metadata"]}
+            if method == "GET" and url == "https://zenodo.org/api/records/1010102/draft":
+                return {"id": "1010102", "metadata": {"version": "0.1.1"}}
+            if method == "PUT" and url == "https://zenodo.org/api/records/1010102/draft":
+                self.assertEqual(data["files"]["default_preview"], entry_011["figures_pdf"])
+                self.assertEqual(data["files"]["order"], [entry_011["figures_pdf"], entry_011["zip"]])
+                return {"id": "1010102", "files": data["files"]}
             if method == "POST" and url == "https://zenodo.org/api/deposit/depositions/1010102/actions/publish":
                 # Even if Zenodo omits `conceptdoi` on the final publish payload, `publish_zenodo` preserves `10.5281/zenodo.1010100`.
                 return {
@@ -1102,16 +1112,20 @@ class ReleasesV2SnapshotTests(unittest.TestCase):
         self.assertEqual(z_res["doi"], "10.5281/zenodo.1010102")
         self.assertEqual(z_res["concept_doi"], "10.5281/zenodo.1010100")
         self.assertEqual(z_res["url"], "https://zenodo.org/records/1010102")
+        self.assertEqual(z_res["preview_file"], entry_011["figures_pdf"])
 
-        # Verify exact call sequence: newversion -> GET latest_draft -> DELETE inherited 0.1.0 zip -> PUT 0.1.1 zip -> PUT metadata -> publish.
+        # Verify exact call sequence: newversion -> GET latest_draft -> DELETE inherited 0.1.0 zip -> PUT 0.1.1 PDF + zip -> PUT metadata + preview -> publish.
         self.assertEqual(
             [(m, u) for m, u, _, _ in zen_calls],
             [
                 ("POST", "https://zenodo.org/api/deposit/depositions/1010101/actions/newversion"),
                 ("GET", "https://zenodo.org/api/deposit/depositions/1010102"),
                 ("DELETE", "https://zenodo.org/api/deposit/depositions/1010102/files/inherited-v010-file"),
+                ("PUT", f"https://zenodo.org/api/files/bucket-1010102/{entry_011['figures_pdf']}"),
                 ("PUT", f"https://zenodo.org/api/files/bucket-1010102/{entry_011['zip']}"),
                 ("PUT", "https://zenodo.org/api/deposit/depositions/1010102"),
+                ("GET", "https://zenodo.org/api/records/1010102/draft"),
+                ("PUT", "https://zenodo.org/api/records/1010102/draft"),
                 ("POST", "https://zenodo.org/api/deposit/depositions/1010102/actions/publish"),
             ],
         )

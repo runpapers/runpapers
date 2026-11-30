@@ -26,7 +26,109 @@ CONFIG = Path(os.environ.get("RUNPAPERS_CONFIG", "~/.config/runpapers")).expandu
 ZENODO = {"zenodo": "https://zenodo.org", "sandbox": "https://sandbox.zenodo.org"}
 _AGENT_ENV_KEY = "LAB_" + "AGENT"
 _PUBLIC_HOLD_FORBIDDEN_RX = re.compile(r"\b(?:agent-tested|reproduces|badge|badges|stage|stages|lite|tier|tiers)\b", re.I)
-_ZENODO_NUM_RX = re.compile(r"(?:zenodo\.org/records/|10\.5281/zenodo\.)(\d+)")
+_ZENODO_NUM_RX = re.compile(r"(?:zenodo\.org/records/|/records/|10\.(?:5281|5072)/zenodo\.)(\d+)")
+
+
+def fmt_pdf_mb(n_bytes):
+    """Format PDF byte count in MB for 'All reproduced figures (PDF, N pages, X MB)'."""
+    n = int(n_bytes or 0)
+    if n <= 0:
+        return None
+    mb = n / 1e6
+    if mb >= 0.1:
+        return f"{mb:.1f} MB"
+    return f"{max(0.01, mb):.2f} MB"
+
+
+def figures_pdf_meta(entry, *, slug=None, github_repo="runpapers/runpapers", hf_org="RunPapers"):
+    """Build structured `{filename, url, mirror_url, hf_url, zenodo_url, github_url, pages, bytes, sha256}` metadata."""
+    if not isinstance(entry, dict):
+        return None
+    if isinstance(entry.get("figures_pdf"), dict):
+        return dict(entry["figures_pdf"])
+    pdf_name = entry.get("figures_pdf")
+    if not pdf_name or not isinstance(pdf_name, str):
+        return None
+    version = entry.get("version")
+    pages = entry.get("figures_pdf_pages")
+    size_bytes = entry.get("figures_pdf_bytes")
+    sha256 = entry.get("figures_pdf_sha256")
+    pub = entry.get("published") if isinstance(entry.get("published"), dict) else {}
+    z = pub.get("zenodo") if isinstance(pub.get("zenodo"), dict) else {}
+    h = pub.get("huggingface") if isinstance(pub.get("huggingface"), dict) else {}
+    g = pub.get("github") if isinstance(pub.get("github"), dict) else {}
+    q_name = urllib.parse.quote(pdf_name)
+
+    rec_id = z.get("deposition_id")
+    if rec_id is None:
+        for cand in (z.get("url"), z.get("doi"), entry.get("zenodo"), entry.get("doi")):
+            m = _ZENODO_NUM_RX.search(str(cand or ""))
+            if m:
+                rec_id = int(m.group(1))
+                break
+    zenodo_url = f"https://zenodo.org/records/{rec_id}/files/{q_name}?download=1" if rec_id is not None else None
+
+    hf_repo = h.get("repo")
+    if not hf_repo:
+        hf_cand = str(h.get("url") or entry.get("huggingface") or "")
+        if "huggingface.co/datasets/" in hf_cand:
+            hf_repo = hf_cand.split("huggingface.co/datasets/", 1)[1].strip("/")
+    hf_tag = h.get("tag") or entry.get("huggingface_tag") or (f"v{version}" if version else "main")
+    hf_url = f"https://huggingface.co/datasets/{hf_repo}/resolve/{hf_tag}/{q_name}" if hf_repo else None
+
+    gh_tag = g.get("tag") or entry.get("github_tag")
+    if not gh_tag and (g.get("url") or entry.get("github")) and slug and version:
+        gh_tag = f"pack/{slug}/v{version}"
+    gh_repo = github_repo or "runpapers/runpapers"
+    gh_cand = str(g.get("url") or entry.get("github") or "")
+    m_gh = re.match(r"^https://github\.com/([^/]+/[^/]+)/", gh_cand)
+    if m_gh:
+        gh_repo = m_gh.group(1)
+    github_url = f"https://github.com/{gh_repo}/releases/download/{gh_tag}/{q_name}" if (gh_tag and gh_repo) else None
+
+    url = zenodo_url or hf_url or github_url
+    mirror_url = hf_url if (hf_url and hf_url != url) else None
+    return {
+        "filename": pdf_name,
+        "url": url,
+        "mirror_url": mirror_url,
+        "hf_url": hf_url,
+        "zenodo_url": zenodo_url,
+        "github_url": github_url,
+        "pages": int(pages) if pages is not None else None,
+        "bytes": int(size_bytes) if size_bytes is not None else None,
+        "sha256": sha256,
+    }
+
+
+def drop_zenodo_draft(pack, sandbox=False):
+    """Drop any recorded Zenodo draft (`draft_id`, `reserved_doi`, and `<kind>-draft` mark) from `verify/release.json`."""
+    kind = "sandbox" if sandbox else "zenodo"
+    draft_key = ("zenodo-sandbox" if sandbox else "zenodo") + "-draft"
+    rel_path = vdir(pack) / "release.json"
+    rel = record(pack, "release") or {}
+    dropped_id = None
+    z_map = rel.get("zenodo")
+    if isinstance(z_map, dict):
+        z_slot = z_map.get(kind)
+        if isinstance(z_slot, dict):
+            dropped_id = z_slot.pop("draft_id", None)
+            z_slot.pop("reserved_doi", None)
+            if not z_slot:
+                z_map.pop(kind, None)
+        if not z_map:
+            rel.pop("zenodo", None)
+    for item in rel.get("releases") or []:
+        if not isinstance(item, dict):
+            continue
+        pub = item.get("published")
+        if isinstance(pub, dict) and draft_key in pub:
+            d_meta = pub.pop(draft_key, None)
+            if dropped_id is None and isinstance(d_meta, dict):
+                dropped_id = d_meta.get("draft_id")
+    if rel_path.is_file() or dropped_id is not None:
+        write_json(rel_path, rel)
+    return {"doi": pack.doi, "kind": kind, "dropped_draft_id": dropped_id}
 
 
 def require_maintainer_env(action_label="rp release hold", *, env=None):
@@ -1030,8 +1132,22 @@ def _prior_zenodo_state(rel, kind, sandbox):
     return z
 
 
+def _entry_pdf_label(entry, pdf_path=None):
+    pages = (entry or {}).get("figures_pdf_pages")
+    n_bytes = (entry or {}).get("figures_pdf_bytes")
+    if not n_bytes and pdf_path is not None and Path(pdf_path).is_file():
+        n_bytes = Path(pdf_path).stat().st_size
+    sz = fmt_pdf_mb(n_bytes)
+    bits = ["PDF"]
+    if pages:
+        bits.append(f"{int(pages)} page" if int(pages) == 1 else f"{int(pages)} pages")
+    if sz:
+        bits.append(sz)
+    return f"All reproduced figures ({', '.join(bits)})"
+
+
 def publish_zenodo(reg, pack, sandbox=False, publish=True, api=None, http_fn=None):
-    """Create (or add a new version to) the pack's Zenodo record, upload the zip, publish. Returns {doi, concept_doi, url}."""
+    """Create (or add a new version to) the pack's Zenodo record, upload the figures PDF (preview) + zip, and publish."""
     use_http = http_fn or _http
     entry = current(pack)
     if not entry:
@@ -1046,7 +1162,23 @@ def publish_zenodo(reg, pack, sandbox=False, publish=True, api=None, http_fn=Non
     prior_concept_doi = z.get("concept_doi")
     dep = None
     if z.get("draft_id"):   # the private draft made by a preview: publish that one (its DOI is already reserved)
-        dep = use_http("GET", f"{api}/api/deposit/depositions/{z['draft_id']}", tok)
+        draft_id = z["draft_id"]
+        try:
+            dep = use_http("GET", f"{api}/api/deposit/depositions/{draft_id}", tok)
+        except urllib.error.HTTPError as e:
+            if e.code in (403, 404):
+                drop_zenodo_draft(pack, sandbox=sandbox)
+                raise SystemExit(
+                    f"the recorded Zenodo draft {draft_id} is not in this account; it was dropped, run again"
+                ) from None
+            raise SystemExit(f"GET {api}/api/deposit/depositions/{draft_id}: HTTP {e.code}") from None
+        except SystemExit as e:
+            if re.search(r"\bHTTP\s+40[34]\b", str(e)):
+                drop_zenodo_draft(pack, sandbox=sandbox)
+                raise SystemExit(
+                    f"the recorded Zenodo draft {draft_id} is not in this account; it was dropped, run again"
+                ) from None
+            raise
         if dep.get("submitted"):   # published by hand on zenodo.org meanwhile
             return _zenodo_done(reg, pack, entry, kind, dep, sandbox, prior_concept_doi=prior_concept_doi)
     elif z.get("deposition_id"):   # already published once: a new version of the same record (same concept DOI)
@@ -1062,12 +1194,33 @@ def publish_zenodo(reg, pack, sandbox=False, publish=True, api=None, http_fn=Non
         use_http("DELETE", f"{api}/api/deposit/depositions/{dep['id']}/files/{f['id']}", tok)
     d = release_dir(reg, pack, entry["version"])
     zpath = d / entry["zip"]
+    pdf_name = entry.get("figures_pdf") or f"runpapers-{pack.slug}-v{entry['version']}-figures.pdf"
+    pdf_path = d / pdf_name
+    if not pdf_path.is_file():
+        raise SystemExit(f"missing figures PDF {pdf_path.name}; rebuild with `rp release build`")
+    # Upload the figures PDF first (first file + default_preview -> Zenodo opens directly on the figures).
+    use_http("PUT", f"{dep['links']['bucket']}/{pdf_path.name}", tok, raw=pdf_path.read_bytes(), ctype="application/octet-stream")
     use_http("PUT", f"{dep['links']['bucket']}/{zpath.name}", tok, raw=zpath.read_bytes(), ctype="application/octet-stream")
     meta = json.loads((d / "zenodo.json").read_text())
     dep = use_http("PUT", f"{api}/api/deposit/depositions/{dep['id']}", tok, {"metadata": meta}) or dep
+    draft = use_http("GET", f"{api}/api/records/{dep['id']}/draft", tok) or {}
+    draft_payload = {k: draft[k] for k in ("pids", "metadata", "custom_fields", "access") if k in draft}
+    draft_payload["files"] = {
+        "enabled": True,
+        "default_preview": pdf_path.name,
+        "order": [pdf_path.name, zpath.name],
+    }
+    use_http("PUT", f"{api}/api/records/{dep['id']}/draft", tok, draft_payload)
     if not publish:
         reserved = ((dep.get("metadata") or {}).get("prereserve_doi") or {}).get("doi")
-        out = {"draft_id": dep["id"], "reserved_doi": reserved, "url": (dep.get("links") or {}).get("html"), "draft": True}
+        out = {
+            "draft_id": dep["id"],
+            "reserved_doi": reserved,
+            "url": (dep.get("links") or {}).get("html"),
+            "preview_file": pdf_path.name,
+            "files": [pdf_path.name, zpath.name],
+            "draft": True,
+        }
         rel = record(pack, "release") or {"releases": []}
         z_slot = rel.setdefault("zenodo", {}).setdefault(kind, {})
         if prior_concept_doi and not z_slot.get("concept_doi"):
@@ -1077,16 +1230,29 @@ def publish_zenodo(reg, pack, sandbox=False, publish=True, api=None, http_fn=Non
         _mark(pack, entry["version"], ("zenodo-sandbox" if sandbox else "zenodo") + "-draft", out)
         return out
     res = use_http("POST", f"{api}/api/deposit/depositions/{dep['id']}/actions/publish", tok)
-    return _zenodo_done(reg, pack, entry, kind, res, sandbox, prior_concept_doi=prior_concept_doi)
+    return _zenodo_done(
+        reg,
+        pack,
+        entry,
+        kind,
+        res,
+        sandbox,
+        prior_concept_doi=prior_concept_doi,
+        preview_file=pdf_path.name,
+        files=[pdf_path.name, zpath.name],
+    )
 
 
-def _zenodo_done(reg, pack, entry, kind, res, sandbox, prior_concept_doi=None):
+def _zenodo_done(reg, pack, entry, kind, res, sandbox, prior_concept_doi=None, preview_file=None, files=None):
     concept_doi = res.get("conceptdoi") or res.get("concept_doi") or prior_concept_doi
+    pdf_name = preview_file or entry.get("figures_pdf")
     out = {
         "deposition_id": res["id"],
         "doi": res.get("doi"),
         "concept_doi": concept_doi,
         "url": (res.get("links") or {}).get("record_html") or (res.get("links") or {}).get("html"),
+        **({"preview_file": pdf_name} if pdf_name else {}),
+        **({"files": list(files)} if files else {}),
         "draft": False,
     }
     rel = record(pack, "release") or {"releases": []}
@@ -1101,8 +1267,15 @@ def _zenodo_done(reg, pack, entry, kind, res, sandbox, prior_concept_doi=None):
 
 
 # --------------------------------------------------------------------------- Hugging Face
-def hf_card(reg, pack, version, repo_id):
+def hf_card(reg, pack, version, repo_id, entry=None, private=False):
     p = pack.paper
+    if entry is None:
+        rel_rec = record(pack, "release") or {}
+        entry = next((x for x in reversed(rel_rec.get("releases") or []) if isinstance(x, dict) and x.get("version") == version), None)
+    pdf_name = (entry or {}).get("figures_pdf") or f"runpapers-{pack.slug}-v{version}-figures.pdf"
+    pdf_rev = "main" if private else f"v{version}"
+    pdf_url = f"https://huggingface.co/datasets/{repo_id}/resolve/{pdf_rev}/{urllib.parse.quote(pdf_name)}"
+    pdf_label = _entry_pdf_label(entry)
     l1 = reg.root / "build" / "l1" / pack.slug
     tables = sorted({(f.parent.name, f.name) for f in l1.glob("*/*.csv")})
     configs = "\n".join(f"- config_name: {Path(t).stem}\n  data_files: \"reproduced/{r}/{t}\"" for r, t in tables)
@@ -1122,6 +1295,8 @@ configs:
 ---
 
 # RunPapers pack: {pack.title}
+
+**[{pdf_label}]({pdf_url})**
 
 {p.get('first_author', '')} et al., *{p.get('journal', '')}* {p.get('year', '')}, DOI [{pack.doi}](https://doi.org/{pack.doi}){f", PMID [{p['pmid']}]({ids.pubmed_url(p['pmid'])})" if p.get("pmid") else ""}.
 Pack version {version}.
@@ -1155,13 +1330,21 @@ def publish_hf(reg, pack, repo_id=None, private=False, run_fn=None):
         raise SystemExit("no Hugging Face token (~/.config/runpapers/hf_token)")
     org = reg.config.get("publish", {}).get("hf_org", "runpapers")
     repo_id = repo_id or f"{org}/{pack.slug}"
-    stage = release_dir(reg, pack, entry["version"]) / "hf"
+    d = release_dir(reg, pack, entry["version"])
+    pdf_name = entry.get("figures_pdf") or f"runpapers-{pack.slug}-v{entry['version']}-figures.pdf"
+    pdf_path = d / pdf_name
+    if not pdf_path.is_file():
+        raise SystemExit(f"missing figures PDF {pdf_path.name}; rebuild with `rp release build`")
+    stage = d / "hf"
     if stage.exists():
         shutil.rmtree(stage)
-    with zipfile.ZipFile(release_dir(reg, pack, entry["version"]) / entry["zip"]) as z:
+    with zipfile.ZipFile(d / entry["zip"]) as z:
         z.extractall(stage)
     root = next(stage.iterdir())
-    (root / "README.md").write_text(hf_card(reg, pack, entry["version"], repo_id))
+    for stale_pdf in root.glob("runpapers-*-figures.pdf"):
+        stale_pdf.unlink()
+    shutil.copy2(pdf_path, root / pdf_path.name)
+    (root / "README.md").write_text(hf_card(reg, pack, entry["version"], repo_id, entry=entry, private=private))
     script = (
         "import sys\nfrom huggingface_hub import HfApi\napi=HfApi(token=open(sys.argv[3]).read().strip())\n"
         "rid, folder, ver, private = sys.argv[1], sys.argv[2], sys.argv[4], sys.argv[5] == '1'\n"
@@ -1190,7 +1373,12 @@ def publish_hf(reg, pack, repo_id=None, private=False, run_fn=None):
     if r.returncode != 0:
         raise SystemExit(f"Hugging Face upload failed: {(r.stderr or r.stdout)[-600:]}")
     last = (r.stdout.strip().splitlines() or [""])[-1]
-    out = {"repo": repo_id, "url": f"https://huggingface.co/datasets/{repo_id}", "private": private}
+    out = {
+        "repo": repo_id,
+        "url": f"https://huggingface.co/datasets/{repo_id}",
+        "figures_pdf": pdf_path.name,
+        "private": private,
+    }
     if last.startswith("SKIP"):
         return {**out, "skipped": last[5:]}
     out["commit"] = last
@@ -1205,30 +1393,56 @@ def publish_hf(reg, pack, repo_id=None, private=False, run_fn=None):
 
 
 # --------------------------------------------------------------------------- GitHub (repository, tag, release)
-def publish_github(reg, pack):
+def publish_github(reg, pack, run_fn=None):
+    use_run = run_fn or subprocess.run
     entry = current(pack)
     if not entry:
         raise SystemExit("build the release first (`rp release build`)")
     root = str(reg.root)
-    if subprocess.run(["git", "-C", root, "remote", "get-url", "origin"], capture_output=True).returncode != 0:
+    if use_run(["git", "-C", root, "remote", "get-url", "origin"], capture_output=True).returncode != 0:
         raise SystemExit("no git remote 'origin' (set up with `rp ops github-setup`)")
     bad = [f for f in prepublish_scan(reg) if f[0] == "error"]
     if bad:
         raise SystemExit("pre-publication scan failed: " + "; ".join(f"{a}: {c}" for _, a, c in bad[:5]))
+    d = release_dir(reg, pack, entry["version"])
+    zpath = d / entry["zip"]
+    pdf_name = entry.get("figures_pdf") or f"runpapers-{pack.slug}-v{entry['version']}-figures.pdf"
+    pdf_path = d / pdf_name
+    if not pdf_path.is_file():
+        raise SystemExit(f"missing figures PDF {pdf_path.name}; rebuild with `rp release build`")
     tag = f"pack/{pack.slug}/v{entry['version']}"
-    subprocess.run(["git", "-C", root, "add", "-A", "papers"], check=True)
-    subprocess.run(["git", "-C", root, "commit", "-q", "-m", f"{pack.doi}: release v{entry['version']}"], capture_output=True)
-    subprocess.run(["git", "-C", root, "tag", "-f", tag], check=True, capture_output=True)
-    p = subprocess.run(["git", "-C", root, "push", "-q", "origin", "main", tag], capture_output=True, text=True)
+    use_run(["git", "-C", root, "add", "-A", "papers"], check=True)
+    use_run(["git", "-C", root, "commit", "-q", "-m", f"{pack.doi}: release v{entry['version']}"], capture_output=True)
+    use_run(["git", "-C", root, "tag", "-f", tag], check=True, capture_output=True)
+    p = use_run(["git", "-C", root, "push", "-q", "origin", "main", tag], capture_output=True, text=True)
     if p.returncode != 0:
         raise SystemExit(f"git push failed: {p.stderr[-400:]}")
-    zpath = release_dir(reg, pack, entry["version"]) / entry["zip"]
-    notes = f"RunPapers pack for {pack.title} (DOI {pack.doi}{_pm(pack.paper, ', PMID ')}), version {entry['version']}."
-    r = subprocess.run(["gh", "release", "create", tag, str(zpath), "--title", f"{pack.doi} v{entry['version']}: {pack.title}"[:250], "--notes", notes],
-                       cwd=root, capture_output=True, text=True)
-    if r.returncode != 0 and "already exists" not in r.stderr:
-        raise SystemExit(f"gh release failed: {r.stderr[-400:]}")
-    out = {"tag": tag, "url": (r.stdout.strip() or None)}
+    repo = reg.config.get("publish", {}).get("github_repo") or "runpapers/runpapers"
+    pdf_url = f"https://github.com/{repo}/releases/download/{tag}/{urllib.parse.quote(pdf_path.name)}"
+    pdf_label = _entry_pdf_label(entry, pdf_path=pdf_path)
+    notes = (
+        f"**[{pdf_label}]({pdf_url})**\n\n"
+        f"RunPapers pack for {pack.title} (DOI {pack.doi}{_pm(pack.paper, ', PMID ')}), version {entry['version']}."
+    )
+    r = use_run(
+        ["gh", "release", "create", tag, str(pdf_path), str(zpath),
+         "--title", f"{pack.doi} v{entry['version']}: {pack.title}"[:250], "--notes", notes],
+        cwd=root,
+        capture_output=True,
+        text=True,
+    )
+    if r.returncode != 0:
+        if "already exists" not in (r.stderr or ""):
+            raise SystemExit(f"gh release failed: {(r.stderr or '')[-400:]}")
+        up = use_run(
+            ["gh", "release", "upload", tag, str(pdf_path), str(zpath), "--clobber"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+        )
+        if up.returncode != 0:
+            raise SystemExit(f"gh release upload failed: {(up.stderr or '')[-400:]}")
+    out = {"tag": tag, "url": (r.stdout.strip() or None), "assets": [pdf_path.name, zpath.name]}
     _mark(pack, entry["version"], "github", out)
     notice = queue_completion_notice(reg, pack)
     if notice.get("queued") or notice.get("already_queued") or notice.get("reason") == "outbox_error":

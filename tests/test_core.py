@@ -1151,6 +1151,9 @@ class FakeZenodo:
 
             def do_GET(self):
                 calls.append(("GET", self.path, None))
+                if self.path.startswith("/api/records/") and self.path.endswith("/draft"):
+                    i = int(self.path.split("/")[3])
+                    return self._send({"id": str(i), "metadata": state.get("metadata", {})})
                 i = int(self.path.rstrip("/").split("/")[-1])
                 base = f"http://127.0.0.1:{self.server.server_address[1]}"
                 self._send({"id": i, "links": {"bucket": f"{base}/bucket/{i}"}, "files": [{"id": "old"}],
@@ -1161,6 +1164,8 @@ class FakeZenodo:
                 calls.append(("PUT", self.path, len(body)))
                 if self.path.startswith("/api/deposit/depositions/"):
                     state["metadata"] = json.loads(body)["metadata"]
+                elif self.path.startswith("/api/records/") and self.path.endswith("/draft"):
+                    state["draft_files"] = json.loads(body).get("files")
                 self._send({})
 
             def do_DELETE(self):

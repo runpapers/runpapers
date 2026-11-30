@@ -4,14 +4,18 @@ import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import struct
 import subprocess
 import sys
 import tempfile
 import textwrap
+import threading
 import time
 import unittest
+import urllib.error
+from unittest import mock
 import zipfile
 import zlib
 from pathlib import Path
@@ -19,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from runpapers import cli, data, figures, ids, ops, release, spec, verify  # noqa: E402
+from runpapers import catalog, cli, data, figures, ids, mcp_server, ops, release, site, spec, verify  # noqa: E402
 from runpapers.registry import Pack, Registry, sha256_file, write_json  # noqa: E402
 
 CELL_DOI = "10.1016/j.cell.2026.10.012"
@@ -337,7 +341,8 @@ class FiguresPdfTests(unittest.TestCase):
                 "-S",
                 "-c",
                 f"import sys; sys.path.insert(0, {str(ROOT / 'src')!r}); "
-                "import runpapers.registry, runpapers.figures, runpapers.spec, runpapers.release, runpapers.cli; "
+                "import runpapers.registry, runpapers.figures, runpapers.spec, runpapers.release, runpapers.site, "
+                "runpapers.catalog, runpapers.mcp_server, runpapers.cli; "
                 "print('STDLIB_OK')",
             ],
             capture_output=True,
@@ -696,6 +701,489 @@ class FiguresPdfTests(unittest.TestCase):
         rel_ledger = verify.record(pk, "release")
         self.assertEqual(rel_ledger["releases"][-1]["figures_pdf"], expected_pdf_name)
         self.assertEqual(rel_ledger["releases"][-1]["figures_pdf_sha256"], sha256_file(pdf_on_disk))
+
+    def test_check_2_primate_atlas_panel_inventory_completeness(self):
+        reg, pk = self._setup_registry_with_cell_pack()
+        live_fg = ROOT / "papers" / CELL_SLUG / "figures.toml"
+        candidates = [("sample", SAMPLE_CELL_FIGURES_TOML)]
+        if live_fg.is_file():
+            candidates.insert(0, ("live", live_fg.read_text(encoding="utf-8")))
+
+        for label, fg_toml in candidates:
+            with self.subTest(source=label):
+                (pk.dir / "figures.toml").write_text(fg_toml, encoding="utf-8")
+                pk_cur = reg.pack(CELL_DOI)
+                self.assertEqual(spec.lint(pk_cur, expected_dir=pk_cur.dir), [])
+
+                reproduced_by_fig: dict[int, set[str]] = {}
+                for idx, r in enumerate(pk_cur.recipes):
+                    pi = figures.parse_recipe_panel(r["panel"], fallback_id=r["id"], index=idx)
+                    reproduced_by_fig.setdefault(pi["figure"], set()).update(pi["letters"])
+
+                fg = figures.parse_figures_toml(pk_cur)
+                whole_unreproduced_by_fig: dict[int, set[str]] = fg["whole_not_reproduced_by_fig"]
+                all_nr_panels = []
+                for entries in fg["not_reproduced_by_fig"].values():
+                    for nr in entries:
+                        self.assertTrue(nr["reason"].strip())
+                        all_nr_panels.append(nr["panels"].lower())
+
+                # Figures 1..7: every contiguous letter A..max_letter is accounted for by either a recipe or figures.toml
+                self.assertEqual(sorted(reproduced_by_fig), [1, 2, 3, 4, 5, 6, 7])
+                for fig_num in range(1, 8):
+                    rep_set = reproduced_by_fig.get(fig_num, set())
+                    nr_set = whole_unreproduced_by_fig.get(fig_num, set())
+                    self.assertEqual(rep_set & nr_set, set(), f"Figure {fig_num} overlap")
+                    combined = rep_set | nr_set
+                    max_ord = max(ord(ch) for ch in combined)
+                    expected_letters = {chr(code) for code in range(ord("A"), max_ord + 1)}
+                    self.assertEqual(combined, expected_letters, f"Figure {fig_num} missing letters")
+
+                # Verify whole un-reproduced panels (4A, 4B, 4C, 5A, 6E, 7A) and partial sub-panels (1A, 1E, 6D, 6F)
+                self.assertEqual(whole_unreproduced_by_fig.get(4), {"A", "B", "C"})
+                self.assertEqual(whole_unreproduced_by_fig.get(5), {"A"})
+                self.assertEqual(whole_unreproduced_by_fig.get(6), {"E"})
+                self.assertEqual(whole_unreproduced_by_fig.get(7), {"A"})
+                joined_nr = " | ".join(all_nr_panels)
+                for partial_tok in ("1a", "1e", "6d", "6f"):
+                    self.assertIn(partial_tok, joined_nr)
+
+    def test_check_6_zenodo_preview_stale_draft_recovery_and_hand_published(self):
+        # 1. Verify live primate pack release record dropped legacy draft 24521555 while keeping hash & all 4 badges intact
+        live_reg = Registry(ROOT)
+        live_pk = live_reg.pack(CELL_DOI)
+        self.assertEqual(
+            live_pk.content_hash(),
+            "52bc4a92d1e48a2ff0e7a9c4e29c96744a9adae3211dbbf2df61162a848e9ec1",
+        )
+        live_st = verify.status(live_pk)
+        for b_key in ("runs", "checked", "reproduces", "agent-tested"):
+            self.assertEqual(live_st["badges"][b_key], "pass")
+        live_rel = verify.record(live_pk, "release") or {}
+        self.assertNotIn("zenodo", live_rel)
+        self.assertNotIn("24521555", json.dumps(live_rel))
+        for item in live_rel.get("releases") or []:
+            self.assertNotIn("zenodo-draft", item.get("published") or {})
+
+        # 2. Build a verified pack release and test stale recorded draft (HTTP 404 & HTTP 403), preview upload, and hand-publish
+        reg, pk = self._create_mini_pack(self.tmp / "zen-reg", "10.9999/zen.2026.01", paper_license="CC-BY-NC-ND-4.0")
+        entry = release.build(reg, pk)
+        pdf_name = entry["figures_pdf"]
+        zip_name = entry["zip"]
+
+        cfg_dir = self.tmp / "zen-cfg"
+        cfg_dir.mkdir(parents=True)
+        (cfg_dir / "zenodo_token").write_text("zen-test-token\n", encoding="utf-8")
+
+        # 2a. Stale draft from another account returning HTTP 404 (via HTTPError) drops draft cleanly with exact 1-sentence message
+        for status_code, via_system_exit in ((404, False), (403, True)):
+            rel_seed = verify.record(pk, "release")
+            rel_seed["zenodo"] = {"zenodo": {"draft_id": 24521555, "reserved_doi": "10.5281/zenodo.24521555"}}
+            rel_seed["releases"][-1]["published"] = {
+                "zenodo-draft": {"draft_id": 24521555, "reserved_doi": "10.5281/zenodo.24521555", "draft": True},
+                "huggingface-preview": {"repo": f"RunPapers/{pk.slug}", "private": True},
+            }
+            write_json(pk.dir / "verify" / "release.json", rel_seed)
+
+            def stale_http(method, url, tok, data=None, ctype="application/json", raw=None):
+                if via_system_exit:
+                    raise SystemExit(f"GET {url}: HTTP {status_code} b'{{\"message\":\"Permission denied\"}}'")
+                err = urllib.error.HTTPError(url, status_code, "Not Found", {}, io.BytesIO(b""))
+                err.close()
+                raise err
+
+            with mock.patch.object(release, "CONFIG", cfg_dir):
+                with self.assertRaises(SystemExit) as ctx:
+                    release.publish_zenodo(reg, pk, publish=False, http_fn=stale_http)
+            self.assertEqual(
+                str(ctx.exception),
+                "the recorded Zenodo draft 24521555 is not in this account; it was dropped, run again",
+            )
+            after_drop = verify.record(pk, "release")
+            self.assertNotIn("zenodo", after_drop)
+            self.assertNotIn("zenodo-draft", after_drop["releases"][-1]["published"])
+            self.assertIn("huggingface-preview", after_drop["releases"][-1]["published"])
+
+        # 2b. Fresh draft upload uploads BOTH files (PDF first, zip second) and sets `files.default_preview` to the PDF
+        zen_calls = []
+
+        def fresh_zenodo_http(method, url, tok, data=None, ctype="application/json", raw=None):
+            self.assertEqual(tok, "zen-test-token")
+            zen_calls.append((method, url, data, hashlib.sha256(raw).hexdigest() if raw is not None else None))
+            if method == "POST" and url == "https://zenodo.org/api/deposit/depositions":
+                return {
+                    "id": 330011,
+                    "files": [],
+                    "links": {
+                        "bucket": "https://zenodo.org/api/files/bucket-330011",
+                        "html": "https://zenodo.org/deposit/330011",
+                    },
+                    "metadata": {"prereserve_doi": {"doi": "10.5281/zenodo.330011"}},
+                }
+            if method == "PUT" and url.startswith("https://zenodo.org/api/files/bucket-330011/"):
+                return {"key": url.rsplit("/", 1)[-1]}
+            if method == "PUT" and url == "https://zenodo.org/api/deposit/depositions/330011":
+                return {
+                    "id": 330011,
+                    "links": {
+                        "bucket": "https://zenodo.org/api/files/bucket-330011",
+                        "html": "https://zenodo.org/deposit/330011",
+                    },
+                    "metadata": {**data["metadata"], "prereserve_doi": {"doi": "10.5281/zenodo.330011"}},
+                }
+            if method == "GET" and url == "https://zenodo.org/api/records/330011/draft":
+                return {
+                    "id": "330011",
+                    "pids": {"doi": {"identifier": "10.5281/zenodo.330011"}},
+                    "metadata": {"title": "Draft"},
+                    "access": {"record": "public", "files": "public"},
+                    "files": {"enabled": True, "default_preview": None, "entries": {}},
+                }
+            if method == "PUT" and url == "https://zenodo.org/api/records/330011/draft":
+                return {"id": "330011", "files": data["files"]}
+            raise AssertionError(f"unexpected call {method} {url}")
+
+        with mock.patch.object(release, "CONFIG", cfg_dir):
+            draft_out = release.publish_zenodo(reg, pk, publish=False, http_fn=fresh_zenodo_http)
+
+        self.assertTrue(draft_out["draft"])
+        self.assertEqual(draft_out["draft_id"], 330011)
+        self.assertEqual(draft_out["preview_file"], pdf_name)
+        self.assertEqual(draft_out["files"], [pdf_name, zip_name])
+        self.assertEqual(
+            [(m, u) for m, u, _, _ in zen_calls],
+            [
+                ("POST", "https://zenodo.org/api/deposit/depositions"),
+                ("PUT", f"https://zenodo.org/api/files/bucket-330011/{pdf_name}"),
+                ("PUT", f"https://zenodo.org/api/files/bucket-330011/{zip_name}"),
+                ("PUT", "https://zenodo.org/api/deposit/depositions/330011"),
+                ("GET", "https://zenodo.org/api/records/330011/draft"),
+                ("PUT", "https://zenodo.org/api/records/330011/draft"),
+            ],
+        )
+        # Verify exact SHA-256 of uploaded bytes and `default_preview` payload
+        self.assertEqual(zen_calls[1][3], entry["figures_pdf_sha256"])
+        self.assertEqual(zen_calls[2][3], entry["zip_sha256"])
+        draft_put_body = zen_calls[5][2]
+        self.assertEqual(draft_put_body["files"]["default_preview"], pdf_name)
+        self.assertEqual(draft_put_body["files"]["order"], [pdf_name, zip_name])
+        self.assertIn("pids", draft_put_body)
+
+        # 2c. Hand-published draft on zenodo.org (`submitted: True`): `rp publish zenodo <doi>` records result without re-publishing
+        hand_calls = []
+
+        def hand_published_http(method, url, tok, data=None, ctype="application/json", raw=None):
+            hand_calls.append((method, url))
+            if method == "GET" and url == "https://zenodo.org/api/deposit/depositions/330011":
+                return {
+                    "id": 330011,
+                    "submitted": True,
+                    "doi": "10.5281/zenodo.330011",
+                    "conceptdoi": "10.5281/zenodo.330010",
+                    "links": {"record_html": "https://zenodo.org/records/330011"},
+                }
+            raise AssertionError(f"should not upload or publish when already submitted: {method} {url}")
+
+        with mock.patch.object(release, "CONFIG", cfg_dir):
+            done_out = release.publish_zenodo(reg, pk, publish=True, http_fn=hand_published_http)
+
+        self.assertEqual(hand_calls, [("GET", "https://zenodo.org/api/deposit/depositions/330011")])
+        self.assertFalse(done_out["draft"])
+        self.assertEqual(done_out["doi"], "10.5281/zenodo.330011")
+        self.assertEqual(done_out["concept_doi"], "10.5281/zenodo.330010")
+        self.assertEqual(done_out["preview_file"], pdf_name)
+        self.assertNotIn("draft_id", verify.record(pk, "release")["zenodo"]["zenodo"])
+
+    def test_check_6_github_assets_and_huggingface_card_and_main_cleanup(self):
+        reg, pk = self._create_mini_pack(self.tmp / "gh-hf-reg", "10.9999/ghhf.2026.01", paper_license="CC-BY-NC-ND-4.0")
+        entry_010 = release.build(reg, pk)
+        pdf_010 = entry_010["figures_pdf"]
+        zip_010 = entry_010["zip"]
+
+        # 1. GitHub release: set up local git + bare origin so git push runs offline and verify `gh release create`
+        bare_origin = self.tmp / "origin.git"
+        subprocess.run(["git", "init", "-q", "--bare", str(bare_origin)], check=True)
+        subprocess.run(["git", "init", "-q", "-b", "main", str(reg.root)], check=True)
+        subprocess.run(["git", "-C", str(reg.root), "config", "user.name", "RunPapers"], check=True)
+        subprocess.run(["git", "-C", str(reg.root), "config", "user.email", "noreply@runpapers.com"], check=True)
+        (reg.root / ".gitignore").write_text("build/\nrefs/\n", encoding="utf-8")
+        subprocess.run(["git", "-C", str(reg.root), "remote", "add", "origin", str(bare_origin)], check=True)
+        subprocess.run(["git", "-C", str(reg.root), "add", ".gitignore", "runpapers.toml", "vocab", "brand", "papers"], check=True)
+        subprocess.run(["git", "-C", str(reg.root), "commit", "-q", "-m", "Initial pack"], check=True)
+
+        gh_cmds = []
+
+        def fake_gh_run(cmd, **kwargs):
+            if cmd[0] == "gh":
+                gh_cmds.append(list(cmd))
+                tag = f"pack/{pk.slug}/v0.1.0"
+                return subprocess.CompletedProcess(
+                    cmd, 0, stdout=f"https://github.com/runpapers/runpapers/releases/tag/{tag}\n", stderr=""
+                )
+            return subprocess.run(cmd, **kwargs)
+
+        os.environ["CI"] = "1"
+        try:
+            gh_out = release.publish_github(reg, pk, run_fn=fake_gh_run)
+        finally:
+            os.environ.pop("CI", None)
+
+        self.assertEqual(len(gh_cmds), 1)
+        gh_cmd = gh_cmds[0]
+        rdir_010 = release.release_dir(reg, pk, "0.1.0")
+        # Both assets uploaded (PDF and zip)
+        self.assertEqual(gh_cmd[:5], ["gh", "release", "create", f"pack/{pk.slug}/v0.1.0", str(rdir_010 / pdf_010)])
+        self.assertEqual(gh_cmd[5], str(rdir_010 / zip_010))
+        self.assertEqual(gh_out["assets"], [pdf_010, zip_010])
+        # Figures PDF is linked FIRST in release notes
+        notes_arg = gh_cmd[gh_cmd.index("--notes") + 1]
+        md_links_gh = re.findall(r"\[([^\]]+)\]\(([^)]+)\)", notes_arg)
+        self.assertGreaterEqual(len(md_links_gh), 1)
+        self.assertIn("All reproduced figures (PDF, 3 pages,", md_links_gh[0][0])
+        self.assertTrue(md_links_gh[0][1].endswith(f"/pack/{pk.slug}/v0.1.0/{pdf_010}"))
+        # Never committed to git
+        tracked = subprocess.run(
+            ["git", "-C", str(reg.root), "ls-files"], capture_output=True, text=True, check=True
+        ).stdout.splitlines()
+        self.assertFalse(any(f.endswith(".pdf") for f in tracked), tracked)
+
+        # 2. Hugging Face dataset: top-level PDF, linked FIRST in README.md, and older version PDFs removed from `main`
+        cfg_dir = self.tmp / "hf-cfg"
+        cfg_dir.mkdir(parents=True)
+        (cfg_dir / "hf_token").write_text("hf-test-token\n", encoding="utf-8")
+
+        hf_snapshots = []
+
+        def fake_hf_run(cmd, **kwargs):
+            script_src = cmd[cmd.index("-c") + 1]
+            rid, folder, tok_file, ver, priv_flag = cmd[cmd.index("-c") + 2:]
+            f_path = Path(folder)
+            pdfs = sorted(p.name for p in f_path.glob("*.pdf"))
+            readme_txt = (f_path / "README.md").read_text(encoding="utf-8")
+            hf_snapshots.append({
+                "repo_id": rid,
+                "version": ver,
+                "script": script_src,
+                "top_pdfs": pdfs,
+                "pdf_sha256": {p.name: sha256_file(p) for p in f_path.glob("*.pdf")},
+                "readme": readme_txt,
+            })
+            return subprocess.CompletedProcess(cmd, 0, stdout=f"https://huggingface.co/datasets/{rid}/commit/c-{ver}\n", stderr="")
+
+        with mock.patch.object(release, "CONFIG", cfg_dir):
+            release.publish_hf(reg, pk, repo_id=f"RunPapers/{pk.slug}", run_fn=fake_hf_run)
+
+        snap_010 = hf_snapshots[-1]
+        self.assertEqual(snap_010["top_pdfs"], [pdf_010])
+        self.assertEqual(snap_010["pdf_sha256"][pdf_010], entry_010["figures_pdf_sha256"])
+        self.assertIn("delete_patterns=['*']", snap_010["script"])
+        self.assertIn("api.create_tag(rid, tag='v'+ver, repo_type='dataset', exist_ok=True)", snap_010["script"])
+        # Verify the figures PDF link is the VERY FIRST link in the dataset card body
+        card_body_010 = snap_010["readme"].split("---", 2)[-1]
+        card_links_010 = re.findall(r"\[([^\]]+)\]\(([^)]+)\)", card_body_010)
+        self.assertGreaterEqual(len(card_links_010), 2)
+        self.assertIn("All reproduced figures (PDF, 3 pages,", card_links_010[0][0])
+        self.assertEqual(
+            card_links_010[0][1],
+            f"https://huggingface.co/datasets/RunPapers/{pk.slug}/resolve/v0.1.0/{pdf_010}",
+        )
+
+        # Bump to v0.1.1 -> rebuild -> publish_hf removes v0.1.0 PDF from staged `main` (while `v0.1.0` tag retains it)
+        ptoml = pk.dir / "pack.toml"
+        ptoml.write_text(ptoml.read_text(encoding="utf-8").replace('version = "0.1.0"', 'version = "0.1.1"'), encoding="utf-8")
+        (pk.dir / "CHANGELOG.md").write_text(
+            "## 0.1.1 (2026-11-29)\n- Updated test.\n\n## 0.1.0 (2026-11-28)\n- Initial release.\n",
+            encoding="utf-8",
+        )
+        pk_011 = reg.pack(pk.doi)
+        l1_dir = ops.l1_out(reg, pk_011)
+        verify.run_l1(pk_011, ci=False, quiet=True, keep_out=l1_dir)
+        verify.record_review(pk_011, "pass", "reviewer")
+        verify.record_signoff(pk_011, "approve", "RunPapers")
+        h_011 = pk_011.content_hash()
+        write_json(pk_011.dir / "verify" / "usertest.json", {
+            "runs": [
+                {"agent": "claude", "family": "anthropic", "pass": True, "pack_hash": h_011, "at": "2026-11-29T10:00:00Z"},
+                {"agent": "agy", "family": "google", "pass": True, "pack_hash": h_011, "at": "2026-11-29T10:05:00Z"},
+            ]
+        })
+        entry_011 = release.build(reg, pk_011)
+        pdf_011 = entry_011["figures_pdf"]
+        self.assertEqual(pdf_011, f"runpapers-{pk.slug}-v0.1.1-figures.pdf")
+
+        with mock.patch.object(release, "CONFIG", cfg_dir):
+            release.publish_hf(reg, pk_011, repo_id=f"RunPapers/{pk.slug}", run_fn=fake_hf_run)
+
+        snap_011 = hf_snapshots[-1]
+        self.assertEqual(snap_011["top_pdfs"], [pdf_011])
+        self.assertNotIn(pdf_010, snap_011["top_pdfs"])
+        self.assertIn("delete_patterns=['*']", snap_011["script"])
+        card_body_011 = snap_011["readme"].split("---", 2)[-1]
+        card_links_011 = re.findall(r"\[([^\]]+)\]\(([^)]+)\)", card_body_011)
+        self.assertEqual(
+            card_links_011[0][1],
+            f"https://huggingface.co/datasets/RunPapers/{pk.slug}/resolve/v0.1.1/{pdf_011}",
+        )
+
+    def test_check_7_site_paper_page_spec002_budget_and_agent_mcp_links(self):
+        reg, pk = self._create_mini_pack(self.tmp / "site-reg", "10.9999/site.2026.01", paper_license="CC-BY-NC-ND-4.0")
+        entry = release.build(reg, pk)
+        pdf_name = entry["figures_pdf"]
+        pdf_sha = entry["figures_pdf_sha256"]
+        pdf_bytes = entry["figures_pdf_bytes"]
+        pdf_pages = entry["figures_pdf_pages"]
+        pdf_mb = release.fmt_pdf_mb(pdf_bytes)
+
+        # Record Zenodo + Hugging Face + GitHub publication
+        release._mark(pk, "0.1.0", "zenodo", {
+            "deposition_id": 555666,
+            "doi": "10.5281/zenodo.555666",
+            "concept_doi": "10.5281/zenodo.555665",
+            "url": "https://zenodo.org/records/555666",
+            "preview_file": pdf_name,
+            "draft": False,
+        })
+        release._mark(pk, "0.1.0", "huggingface", {
+            "repo": f"RunPapers/{pk.slug}",
+            "url": f"https://huggingface.co/datasets/RunPapers/{pk.slug}",
+            "tag": "v0.1.0",
+            "figures_pdf": pdf_name,
+            "private": False,
+        })
+        release._mark(pk, "0.1.0", "github", {
+            "tag": f"pack/{pk.slug}/v0.1.0",
+            "url": f"https://github.com/runpapers/runpapers/releases/tag/pack/{pk.slug}/v0.1.0",
+        })
+
+        sdir = self.tmp / "built-site"
+        site.build(reg, out=sdir, base_url="https://runpapers.com")
+
+        # 1. Website `/papers/<name>/index.html` and `index.md`
+        pdir = sdir / "papers" / pk.slug
+        phtml = (pdir / "index.html").read_text(encoding="utf-8")
+        pmd = (pdir / "index.md").read_text(encoding="utf-8")
+
+        expected_zenodo_pdf = f"https://zenodo.org/records/555666/files/{pdf_name}?download=1"
+        expected_hf_pdf = f"https://huggingface.co/datasets/RunPapers/{pk.slug}/resolve/v0.1.0/{pdf_name}"
+        expected_label = f"All reproduced figures (PDF, {pdf_pages} pages, {pdf_mb})"
+
+        # "Figures it reproduces" opens directly with "All reproduced figures (PDF, N pages, X MB)" -> Zenodo + HF mirror
+        m_sec = re.search(r"<h2>Figures it reproduces</h2>\s*(<p[^>]*>.*?</p>)", phtml, re.S)
+        self.assertIsNotNone(m_sec, phtml)
+        opening_p = m_sec.group(1)
+        self.assertIn(expected_label, opening_p)
+        self.assertIn(f'href="{expected_zenodo_pdf}" rel="noopener"', opening_p)
+        self.assertIn(f'href="{expected_hf_pdf}" rel="noopener">Hugging Face mirror</a>', opening_p)
+
+        # Markdown twin opens `## Figures it reproduces` with the same links
+        self.assertIn(
+            f"## Figures it reproduces\n\n**[{expected_label}]({expected_zenodo_pdf})** · [Hugging Face mirror]({expected_hf_pdf})",
+            pmd,
+        )
+
+        # Never copy or host PDFs inside `build/site/`
+        self.assertEqual(list(sdir.rglob("*.pdf")), [])
+
+        # Spec 002 checks: < 300 KB first-load budget (excluding reproduced figures), zero external assets, rel="noopener", zero forbidden words
+        seen_first_load = set()
+        total_bytes = 0
+
+        def add_first_load(p: Path):
+            nonlocal total_bytes
+            rp = p.resolve()
+            if rp not in seen_first_load and rp.is_file():
+                seen_first_load.add(rp)
+                total_bytes += rp.stat().st_size
+
+        phtml_path = pdir / "index.html"
+        add_first_load(phtml_path)
+        for href in re.findall(r'<link[^>]+rel="stylesheet"[^>]+href="([^"]+)"', phtml):
+            css_p = (pdir / href.split("?")[0]).resolve()
+            add_first_load(css_p)
+            if css_p.is_file():
+                for block in re.findall(r"@font-face\s*\{([^}]+)\}", css_p.read_text(encoding="utf-8")):
+                    m_url = re.search(r'url\(["\']?([^)"\']+)["\']?\)', block)
+                    m_range = re.search(r"unicode-range\s*:\s*([^;]+)", block)
+                    loads_latin1 = (m_range is None) or bool(re.search(r"U\+00[0-7][0-9A-Fa-f]", m_range.group(1)))
+                    is_italic = bool(re.search(r"font-style\s*:\s*italic", block))
+                    if m_url and loads_latin1 and not is_italic:
+                        add_first_load(css_p.parent / m_url.group(1))
+        for src in re.findall(r'<script[^>]+src="([^"]+)"', phtml):
+            add_first_load(pdir / src.split("?")[0])
+        for icon_href in re.findall(r'<link[^>]+rel="icon"[^>]+type="image/svg\+xml"[^>]+href="([^"]+)"', phtml):
+            add_first_load(pdir / icon_href.split("?")[0])
+        for rel_img in set(re.findall(r'<img[^>]+src="([^"]+)"', phtml)):
+            self.assertFalse(rel_img.startswith(("http://", "https://", "//")), rel_img)
+            clean_img = rel_img.split("?")[0]
+            if not (clean_img.startswith("figures/") or "/figures/" in clean_img):
+                add_first_load(pdir / clean_img)
+        self.assertLess(total_bytes, 275_000, total_bytes)
+        self.assertLess(total_bytes, 300_000, total_bytes)
+
+        for ext_asset in re.findall(r'<(?:script|link|img|iframe|embed|object)\b[^>]+(?:src|href)="([^"]+)"', phtml):
+            if ext_asset == "index.md":
+                continue
+            self.assertFalse(ext_asset.startswith(("http://", "https://", "//")), f"external asset {ext_asset}")
+        for a_tag in re.findall(r'<a\b[^>]+href="https?://[^"]+"[^>]*>', phtml):
+            self.assertIn('rel="noopener"', a_tag, a_tag)
+        forbidden = re.compile(r"agent-tested|reproduces:|badge|\bstage\b|\blite\b|full[- ]tier|\btier\b", re.I)
+        for sf in sorted(sdir.rglob("*")):
+            if sf.is_file() and sf.suffix not in (".png", ".woff2", ".ico"):
+                self.assertIsNone(forbidden.search(sf.read_text(errors="ignore")), str(sf))
+
+        # 2. Agent files (`pack.json`, `index.json`, `AGENT.md`) and MCP `get_paper` (LocalCatalog + RemoteCatalog)
+        pack_json = json.loads((pdir / "pack.json").read_text(encoding="utf-8"))
+        idx_json = json.loads((sdir / "index.json").read_text(encoding="utf-8"))
+        agent_txt = (pdir / "AGENT.md").read_text(encoding="utf-8")
+
+        for src_name, fpdf_obj in (
+            ("pack.json", pack_json.get("figures_pdf")),
+            ("index.json", idx_json["papers"][0].get("figures_pdf")),
+        ):
+            with self.subTest(agent_file=src_name):
+                self.assertIsInstance(fpdf_obj, dict)
+                self.assertEqual(fpdf_obj["url"], expected_zenodo_pdf)
+                self.assertEqual(fpdf_obj["mirror_url"], expected_hf_pdf)
+                self.assertEqual(fpdf_obj["hf_url"], expected_hf_pdf)
+                self.assertEqual(fpdf_obj["pages"], pdf_pages)
+                self.assertEqual(fpdf_obj["bytes"], pdf_bytes)
+                self.assertEqual(fpdf_obj["sha256"], pdf_sha)
+
+        self.assertIn("figures_pdf", agent_txt)
+        self.assertIn(expected_zenodo_pdf, agent_txt)
+        self.assertIn(expected_hf_pdf, agent_txt)
+        self.assertIn(pdf_sha, agent_txt)
+        self.assertIn(f"{pdf_pages} pages", agent_txt)
+
+        # LocalCatalog MCP `get_paper`
+        lcat = catalog.LocalCatalog(reg)
+        mcp_local = mcp_server.handle_tool_call(lcat, "get_paper", {"id": pk.doi})
+        self.assertFalse(mcp_local["isError"])
+        self.assertEqual(mcp_local["structuredContent"]["figures_pdf"]["url"], expected_zenodo_pdf)
+        self.assertEqual(mcp_local["structuredContent"]["figures_pdf"]["mirror_url"], expected_hf_pdf)
+        self.assertEqual(mcp_local["structuredContent"]["figures_pdf"]["pages"], pdf_pages)
+        self.assertEqual(mcp_local["structuredContent"]["figures_pdf"]["bytes"], pdf_bytes)
+        self.assertEqual(mcp_local["structuredContent"]["figures_pdf"]["sha256"], pdf_sha)
+        self.assertIn(expected_zenodo_pdf, mcp_local["content"][0]["text"])
+
+        # RemoteCatalog MCP `get_paper` over local HTTP server
+        httpd = site.serve(sdir, port=0, quiet=True)
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        try:
+            srv_url = f"http://127.0.0.1:{httpd.server_address[1]}"
+            site.build(reg, out=sdir, base_url=srv_url)
+            rcat = catalog.RemoteCatalog(srv_url, cache_dir=self.tmp / "remote-cache")
+            mcp_remote = mcp_server.handle_tool_call(rcat, "get_paper", {"id": pk.doi})
+            self.assertFalse(mcp_remote["isError"])
+            self.assertEqual(mcp_remote["structuredContent"]["figures_pdf"]["url"], expected_zenodo_pdf)
+            self.assertEqual(mcp_remote["structuredContent"]["figures_pdf"]["mirror_url"], expected_hf_pdf)
+            self.assertEqual(mcp_remote["structuredContent"]["figures_pdf"]["pages"], pdf_pages)
+            self.assertEqual(mcp_remote["structuredContent"]["figures_pdf"]["bytes"], pdf_bytes)
+            self.assertEqual(mcp_remote["structuredContent"]["figures_pdf"]["sha256"], pdf_sha)
+            self.assertIn(expected_zenodo_pdf, mcp_remote["content"][0]["text"])
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
 
 
 if __name__ == "__main__":

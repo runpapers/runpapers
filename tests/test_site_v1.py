@@ -672,6 +672,10 @@ class SiteV1Tests(unittest.TestCase):
                 {
                     "version": "0.1.1",
                     "pack_hash": sim_hash,
+                    "figures_pdf": f"runpapers-{sim_pk.slug}-v0.1.1-figures.pdf",
+                    "figures_pdf_pages": 9,
+                    "figures_pdf_bytes": 16_300_000,
+                    "figures_pdf_sha256": "a" * 64,
                     "published": {
                         "zenodo": {
                             "at": "2026-12-05T12:00:00Z",
@@ -700,6 +704,9 @@ class SiteV1Tests(unittest.TestCase):
         sim_phtml = sim_phtml_path.read_text()
         self.assertGreaterEqual(sim_phtml.count('<img src="figures/'), 31)
         self.assertGreaterEqual(sim_phtml.count("<tr><td>"), 31 + 165 + 60)
+        self.assertIn("All reproduced figures (PDF, 9 pages, 16.3 MB)", sim_phtml)
+        self.assertIn("Hugging Face mirror", sim_phtml)
+        self.assertEqual(list(sim_site.rglob("*.pdf")), [])
         self.assertIn("n_nuclei_total", sim_phtml)
         self.assertIn("<h2>Versions</h2>", sim_phtml)
         self.assertIn("https://doi.org/10.5281/zenodo.1010100", sim_phtml)

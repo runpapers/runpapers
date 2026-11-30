@@ -618,6 +618,16 @@ def c_release(a):
         return
     reg = reg_()
     pk = reg.pack(a.id)
+    if a.action == "drop-draft":
+        res = release.drop_zenodo_draft(pk, sandbox=bool(getattr(a, "sandbox", False)))
+        did = res["dropped_draft_id"]
+        txt = (
+            f"{res['doi']}: dropped recorded {res['kind']} draft {did}"
+            if did is not None
+            else f"{res['doi']}: no recorded {res['kind']} draft"
+        )
+        out(res, a.json, txt)
+        return
     if a.action == "check":
         r = release.readiness(reg, pk)
         out({k: v for k, v in r.items() if k != "status"} | {"current": release.current(pk)}, a.json,
@@ -1012,8 +1022,9 @@ def main(argv=None):
     s.add_argument("--intake", help="path to exported public intake JSON (default: <root>/build/intake.json)")
     s.add_argument("--include-unreleased", action="store_true", help="include unreleased packs for local preview")
     s.add_argument("--host", default="127.0.0.1"); s.add_argument("--port", type=int, default=8765)
-    s = cmd("release", c_release, "Freeze a verified pack version (zip + archive metadata), check readiness, or place/clear a release hold.")
-    s.add_argument("action", choices=["check", "build", "hold"]); s.add_argument("id"); s.add_argument("--version"); s.add_argument("--force", action="store_true")
+    s = cmd("release", c_release, "Freeze a verified pack version (zip + archive metadata), check readiness, place/clear a release hold, or drop a recorded Zenodo draft.")
+    s.add_argument("action", choices=["check", "build", "hold", "drop-draft"]); s.add_argument("id"); s.add_argument("--version"); s.add_argument("--force", action="store_true")
+    s.add_argument("--sandbox", action="store_true", help="Zenodo sandbox draft (for `rp release drop-draft`)")
     s.add_argument("--reason", help="plain-language public notice for `rp release hold`")
     s.add_argument("--clear", action="store_true", help="clear an active release hold on `id`")
     s.add_argument("--by", default="RunPapers", help="maintainer recording `rp release hold` (default: RunPapers)")
