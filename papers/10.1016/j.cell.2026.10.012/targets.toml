@@ -1390,11 +1390,12 @@ source = "main p.11; Fig. 5C"
 [[target]]
 recipe = "fig5c"
 metric = "n_tf_columns"
-kind = "figure"
+kind = "discrepancy"
 expected = 92
-tolerance = { range = [75, 120] }
-required = true
-source = "Fig. 5C; builder threshold"
+tolerance = { abs = 5 }
+required = false
+source = "Fig 5C x-axis (~92 TF-pattern columns)"
+note = "Observed 114 TF-pattern columns under the authors' exact human_pattern_analysis.py create_tf_ct_matrix parameters (normalize_gex=True, min_tf_gex=0.95, correlation_threshold=0.5, zscore_threshold=1.5) using crested 1.11 agglomerative clustering and public finetune_epoch_12.keras, vs ~92 columns in the published panel."
 
 [[target]]
 recipe = "fig5c"
@@ -2085,7 +2086,7 @@ expected = 15
 tolerance = { exact = true }
 required = false
 source = "Fig. 7B (SCZ)"
-note = "With the STAR Methods NCBI protein-coding non-LOC gene filter and fixed-intercept Yao et al. (2025) linear-CPM TDEP-LDSC (baseline_v1.2 + All_expressed_genes), 14 of 15 published SCZ Groups pass with zero false positives (recovering STR D2 SMYD2-HTR7 SPN, STRv D1 SPN, and STR LYPD6-RSPO2 GABA; r(-log10 P)=0.9889 across 453 clusters). Only STRd Cholinergic GABA (cluster Human-282, 36 nuclei) is absent: it does not cross MAGMA P < 1e-4 due to both the smaller public primary-only PGC3 Wave 3 EUR control cohort (53,386 cases / 77,258 controls vs Table S19 55,365 / 219,884) and a release-level expression shift in Human-282 between the authors' internal AIT19-5 preprint h5ad and the public 20261031 release (Table S19 / observed MAGMA SE ratio = 1.105 vs 1.001 median across 453 clusters)."
+note = "With the STAR Methods NCBI protein-coding non-LOC gene filter and fixed-intercept Yao et al. (2025) linear-CPM TDEP-LDSC (baseline_v1.2 + All_expressed_genes), 14 of 15 published SCZ Groups pass with zero false positives (recovering STR D2 SMYD2-HTR7 SPN, STRv D1 SPN, and STR LYPD6-RSPO2 GABA; r(-log10 P)=0.9889 across 453 clusters). Only STRd Cholinergic GABA (cluster Human-282, 36 nuclei) is absent: it does not cross MAGMA P < 1e-4, reflecting both the smaller public primary-only PGC3 Wave 3 EUR control cohort (53,386 cases / 77,258 controls vs Table S19 55,365 / 219,884) and a difference in Human-282 cluster specificity input relative to Table S19 (Table S19 / observed MAGMA SE ratio = 1.105 vs 1.001 median across 453 clusters), consistent with a cluster-composition or normalization difference between the internal AIT19-5 preprint object and the public 20261031 release (untested directly because AIT19-5 is not public)."
 
 # ---- Figure 7B: Depression / MDD (MAGMA + TDEP-LDSC) ----
 [[target]]
@@ -2154,7 +2155,7 @@ expected = true
 tolerance = { exact = true }
 required = false
 source = "Fig. 7B (MDD)"
-note = "Matches all 7 published Groups; observed=false due to the 2 borderline extras (STRd D2 Matrix SPN, LAMP5-CXCL14 GABA) isolated to the public no23andMe release."
+note = "Matches all 7 published Groups; observed=false due to 2 borderline extras (STRd D2 Matrix SPN, LAMP5-CXCL14 GABA), likely reflecting the public no23andMe release vs the restricted 23andMe-inclusive meta-analysis (untested directly because 23andMe summary statistics are restricted)."
 
 # ---- Figure 7B: Bipolar Disorder / BD (MAGMA + TDEP-LDSC) ----
 [[target]]
@@ -2217,24 +2218,26 @@ expected = true
 tolerance = { exact = true }
 required = false
 source = "Fig. 7B (BD)"
-note = "Matches all 8 published Groups; observed=false solely due to the 1 borderline extra Group (VIP GABA) on the public no23andMe BD release."
+note = "Matches all 8 published Groups; observed=false due to 1 borderline extra Group (VIP GABA), likely reflecting the public no23andMe BD release vs the restricted 23andMe-inclusive meta-analysis (untested directly because 23andMe summary statistics are restricted)."
 
 # ---- Figure 7B: PTSD (MAGMA + TDEP-LDSC) ----
 [[target]]
 recipe = "fig7bc"
 metric = "ptsd_magma_gpe_meis2_sox6_sig"
-kind = "figure"
+kind = "discrepancy"
 expected = 2
-tolerance = { abs = 1 }
-source = "Table S19 (PTSD); Fig. S31A"
+tolerance = { exact = true }
+required = false
+source = "Table S19.PTSD_european & Fig S31A (Human-63, Human-64)"
+note = "Observed 1 cluster (Human-63 passes at P = 2.0e-6 while Human-64 sits at P = 5.94e-4 vs Table S19 P = 3.03e-5). Across all 6 traits, Human-64 shows an elevated Table S19 / observed MAGMA SE ratio (1.13-1.27 vs median 1.00 across 453 clusters), showing its cluster specificity input differs from Table S19, consistent with a cluster-composition or normalization difference between the internal AIT19-5 preprint object and the public 20261031 release (untested directly because AIT19-5 is not public)."
 
 [[target]]
 recipe = "fig7bc"
 metric = "ptsd_ldsc_gpe_meis2_sox6_min_fdr"
 kind = "figure"
-expected = 0.025
-tolerance = { abs = 0.025 }
-source = "Fig. 7B; Fig. S31C (PTSD)"
+expected = 0.05
+tolerance = { range = [0.0, 0.05] }
+source = "Fig 7 legend p.16: LDSC FDR < 0.05"
 
 [[target]]
 recipe = "fig7bc"
@@ -2252,7 +2255,7 @@ expected = true
 tolerance = { exact = true }
 required = false
 source = "main p.15; Fig. 7B (PTSD)"
-note = "With fixed-intercept Yao et al. (2025) linear-CPM TDEP-LDSC (baseline_v1.2 + All_expressed_genes), all 6 false-positive PTSD neuronal Groups are eliminated (ptsd_both_pub1_false_positives=0, 22/453 LDSC clusters vs 139 before the intercept fix) and all 6/6 published Fig S31C PTSD LDSC Groups are reproduced, including GPe MEIS2-SOX6 GABA (Human-64 Z=3.1208, P=0.000902, FDR=0.0360 < 0.05). In strict same-cluster intersection (required by Fig S31C, where VIP GABA passes LDSC in a different cluster than MAGMA yet is excluded from Fig 7B), Human-63 passes MAGMA (P=2.0e-6) while Human-64 sits at MAGMA P=5.94e-4 (3.07e-4 with chrX included, 4.66e-3 under hg38 liftover) vs Table S19 P=3.03e-5. Across all 6 independent GWAS traits (including AD and Ancient DNA), median Table S19 / observed MAGMA SE ratio across 453 clusters is 0.999-1.003 (Human-63: 0.972-1.013), whereas Human-64 alone sits at 1.130-1.271 (1.220 in PTSD, 1.265 in AD, 1.271 in Ancient DNA), proving that Human-64 changed expression variance between the authors' internal AIT19-5 preprint h5ad (create_L2-log_dataset.py line 20) and the public 20261031 ABC Atlas release."
+note = "With fixed-intercept Yao et al. (2025) linear-CPM TDEP-LDSC (baseline_v1.2 + All_expressed_genes), all 6 false-positive PTSD neuronal Groups are eliminated (ptsd_both_pub1_false_positives=0, 22/453 LDSC clusters vs 139 before the intercept fix) and all 6/6 published Fig S31C PTSD LDSC Groups are reproduced, including GPe MEIS2-SOX6 GABA (Human-64 Z=3.1208, P=0.000902, FDR=0.0360 < 0.05). In strict same-cluster intersection (required by Fig S31C, where VIP GABA passes LDSC in a different cluster than MAGMA yet is excluded from Fig 7B), Human-63 passes MAGMA (P=2.0e-6) while Human-64 sits at MAGMA P=5.94e-4 (3.07e-4 with chrX included, 4.66e-3 under hg38 liftover) vs Table S19 P=3.03e-5. Across all 6 independent GWAS traits (including AD and Ancient DNA), median Table S19 / observed MAGMA SE ratio across 453 clusters is 0.999-1.003 (Human-63: 0.972-1.013), whereas Human-64 sits at 1.130-1.271 (1.220 in PTSD, 1.265 in AD, 1.271 in Ancient DNA), showing that Human-64's cluster specificity input differs from Table S19, consistent with a cluster-composition or normalization difference between the internal AIT19-5 preprint object (create_L2-log_dataset.py line 20) and the public 20261031 release (untested directly because AIT19-5 is not public)."
 
 [[target]]
 recipe = "fig7bc"
@@ -2262,7 +2265,7 @@ expected = true
 tolerance = { exact = true }
 required = false
 source = "Fig. 7B (PTSD)"
-note = "Zero false positives (0/6 extra Groups pass), and GPe MEIS2-SOX6 GABA passes both MAGMA (Human-63 P=2.0e-6) and TDEP-LDSC (Human-64 FDR=0.0360) independently; strict same-cluster intersection is 0 due to the verified AIT19-5 preprint vs 20261031 public release shift in Human-64 (MAGMA SE ratio 1.130-1.271 across all 6 GWAS traits)."
+note = "Zero false positives (0/6 extra Groups pass), and GPe MEIS2-SOX6 GABA passes both MAGMA (Human-63 P=2.0e-6) and TDEP-LDSC (Human-64 FDR=0.0360) independently; strict same-cluster intersection is 0 because Human-64's cluster specificity input differs from Table S19 (MAGMA SE ratio 1.130-1.271 across all 6 traits vs median 1.00), consistent with a cluster-composition or normalization difference between the internal AIT19-5 preprint object and the public 20261031 release (untested directly because AIT19-5 is not public)."
 
 # ---- Figure 7C: DeepHumanBG 8 SCZ SNPs & per-SNP Table S20 top-Group signs ----
 [[target]]
@@ -2313,7 +2316,7 @@ expected = 45.31
 tolerance = { abs = 5.0 }
 required = false
 source = "Table S20 (rs1883123)"
-note = "The authors' notebook RECAP_effects_all_SNPs_prediction_cleaned.ipynb computes delta_pred = original_pred - mutated_pred (Ref - Alt, line 255) using the unreleased pre-finetuned checkpoint models/crested/human/99.keras (line 49). Using the S3-released finetune_epoch_12.keras checkpoint reproduces the exact sign and top Group (+29.54 Ref - Alt, -29.54 Alt - Ref in GPe MEIS2-SOX6 GABA) with lower amplitude than 99.keras (+45.31)."
+note = "The authors' notebook RECAP_effects_all_SNPs_prediction_cleaned.ipynb computes delta_pred = original_pred - mutated_pred (Ref - Alt, line 255) using the unreleased pre-finetuned checkpoint models/crested/human/99.keras (line 49). Using the S3-released finetune_epoch_12.keras checkpoint reproduces the exact sign and top Group (+29.54 Ref - Alt, -29.54 Alt - Ref in GPe MEIS2-SOX6 GABA) with lower amplitude than Table S20 (+45.31), most likely the checkpoint difference (99.keras is not public, so this is untested)."
 
 [[target]]
 recipe = "fig7bc"
@@ -2379,7 +2382,7 @@ expected = true
 tolerance = { exact = true }
 required = false
 source = "Table S20 (rs700670)"
-note = "Verified GRCh38 + strand hg38=T and PGC3 SCZ alleles A1=T/A2=C at chr2:197822560 (no strand or allele ambiguity). Across all four tested sequence/padding modes (2,114-bp genomic window, 500-bp zero-padded 0-based, 500-bp zero-padded with author start-1/end-1 indexing, and 500-bp 0.25-padded), the S3-released finetune_epoch_12.keras checkpoint predicts positive Ref - Alt across all SPN Groups (+4.75 in STR D2 SMYD2-HTR7 SPN under 2,114-bp context), isolating the sign flip strictly to the unreleased pre-finetuned 99.keras checkpoint loaded at RECAP_effects_all_SNPs_prediction_cleaned.ipynb line 49."
+note = "Verified GRCh38 + strand hg38=T and PGC3 SCZ alleles A1=T/A2=C at chr2:197822560 (no strand or allele ambiguity). Across all four tested sequence/padding modes (2,114-bp genomic window, 500-bp zero-padded 0-based, 500-bp zero-padded with author start-1/end-1 indexing, and 500-bp 0.25-padded), the S3-released finetune_epoch_12.keras checkpoint predicts positive Ref - Alt across all SPN Groups (+4.75 in STR D2 SMYD2-HTR7 SPN under 2,114-bp context), ruling out strand, allele, window, and padding on finetune_epoch_12.keras; the remaining sign difference is most likely the checkpoint difference (99.keras in RECAP_effects_all_SNPs_prediction_cleaned.ipynb line 49 vs public finetune_epoch_12.keras; 99.keras is not public, so this is untested)."
 
 [[target]]
 recipe = "fig7bc"

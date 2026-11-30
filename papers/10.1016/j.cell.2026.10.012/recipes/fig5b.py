@@ -238,42 +238,60 @@ d1_d2_within_gt_across = (
     (cos_d1m_d2m > cos_d1m_d1s) and (cos_d1m_d2m > cos_d1m_vd1) and (cos_vd1_vd2 > cos_d1m_vd1)
 )
 
-# 7. Exact uniform-background DP PWM p-value calibration + verified IG motif detection
+# 7. Exact uniform-background PWM p-value calibration + verified IG motif detection
 pwms = parse_jaspar_meme(d / "JASPAR2024_CORE_vertebrates_non-redundant_pfms_meme.txt")
 
 
-def build_pwm_dp(pwm: np.ndarray, res: int = 100):
-    """Exact score-to-p-value survival table under uniform [0.25, 0.25, 0.25, 0.25] background."""
-    M = np.round(pwm * res).astype(int)
+def build_pwm_dp(pwm: np.ndarray, res: int = 200):
+    """Exact uniform-[0.25]*4 PWM scorer returning `scan_pvalues(oh300) -> (logodds_f64, exact_p_f64)`.
+
+    - For motif widths w <= 10 (4^w <= 1,048,576): enumerates all 4^w k-mers in float64 on the
+      unrounded PWM so site scores and survival p-values are mathematically exact (zero rounding).
+    - For w > 10: builds an integer-rounded matrix M = round(pwm * res), runs exact integer DP
+      on M, and scores every candidate window using that exact same integer matrix M so the
+      site score and null distribution share the identical discrete scale.
+    """
+    pwm64 = np.asarray(pwm, dtype=np.float64)
+    w = pwm64.shape[1]
+    if w <= 10:
+        scores = np.array([0.0], dtype=np.float64)
+        for j in range(w):
+            scores = (scores[:, None] + pwm64[:, j][None, :]).ravel()
+        scores.sort()
+        n_total = float(scores.size)
+
+        def scan_pvalues(oh_win: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+            oh64 = np.asarray(oh_win, dtype=np.float64)
+            sc_f64 = scan_sequence_pwm(oh64, pwm64)
+            idx = np.searchsorted(scores, sc_f64 - 1e-12, side="left")
+            pvals = (n_total - idx) / n_total
+            return sc_f64, pvals
+
+        return scan_pvalues
+
+    M = np.round(pwm64 * res).astype(np.int64)
+    M_f64 = M.astype(np.float64)
     dist: dict[int, float] = {0: 1.0}
-    for j in range(M.shape[1]):
+    for j in range(w):
         nd: dict[int, float] = {}
         for sc, pr in dist.items():
             for b in range(4):
                 k = sc + int(M[b, j])
                 nd[k] = nd.get(k, 0.0) + pr * 0.25
         dist = nd
-    ks = sorted(dist.keys(), reverse=True)
-    cum = 0.0
-    sf: dict[int, float] = {}
-    for k in ks:
-        cum += dist[k]
-        sf[k] = cum
+    ks = np.array(sorted(dist.keys()), dtype=np.int64)
+    probs = np.array([dist[int(k)] for k in ks], dtype=np.float64)
+    sf_asc = np.cumsum(probs[::-1])[::-1]
 
-    def score_to_p(val: float) -> float:
-        kv = int(np.round(val * res))
-        if kv >= ks[0]:
-            return float(sf[ks[0]])
-        best_p = 1.0
-        for k in ks:
-            if k >= kv:
-                best_p = float(sf[k])
-            else:
-                break
-        return best_p
+    def scan_pvalues(oh_win: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        oh64 = np.asarray(oh_win, dtype=np.float64)
+        sc_f64 = scan_sequence_pwm(oh64, pwm64)
+        sc_int = np.round(scan_sequence_pwm(oh64, M_f64)).astype(np.int64)
+        idx = np.searchsorted(ks, sc_int, side="left")
+        pvals = np.where(idx < ks.size, sf_asc[np.minimum(idx, ks.size - 1)], 0.0)
+        return sc_f64, pvals
 
-    thr_1e3 = next(((k + 1) / res for k in ks if sf[k] > 1e-3), ks[-1] / res)
-    return score_to_p, float(thr_1e3)
+    return scan_pvalues
 
 
 # Basal ganglia lineage TF panel (JASPAR2024 CORE vertebrates) — boxes are drawn ONLY when
@@ -338,14 +356,12 @@ for sg, frame_hex in SHOWCASE_GROUPS:
     for lbl, jk, _ in BG_TF_PANEL:
         pwm = pwms[jk]
         w = pwm.shape[1]
-        score_to_p, thr_1e3 = PWM_DP[jk]
-        sc_arr = scan_sequence_pwm(oh300, pwm)
-        for p_idx in np.where(sc_arr >= thr_1e3)[0]:
+        scan_pvalues = PWM_DP[jk]
+        sc_arr, pval_arr = scan_pvalues(oh300)
+        for p_idx in np.where((pval_arr < PVAL_MAX) & (sc_arr >= MIN_LOGODDS))[0]:
             sc_val = float(sc_arr[p_idx])
-            if sc_val < MIN_LOGODDS:
-                continue
-            pval = score_to_p(sc_val)
-            if pval >= PVAL_MAX:
+            pval = float(pval_arr[p_idx])
+            if sc_val < MIN_LOGODDS or pval >= PVAL_MAX:
                 continue
             ig_w = float(ig300_pos[p_idx : p_idx + w].sum())
             ig_frac = ig_w / max(tot_pos_ig, 1e-8)
