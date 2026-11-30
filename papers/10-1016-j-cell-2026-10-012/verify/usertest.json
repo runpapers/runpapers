@@ -45,7 +45,7 @@
    "pass": true,
    "seconds": 201,
    "error": null,
-   "run_id": "usertest/10.1016_j.cell.2026.10.012/claude-20261124-210224"
+   "run_id": "usertest/10-1016-j-cell-2026-10-012/claude-20261124-210224"
   },
   {
    "agent": "agy",
@@ -92,7 +92,7 @@
    "pass": true,
    "seconds": 315,
    "error": null,
-   "run_id": "usertest/10.1016_j.cell.2026.10.012/agy-20261124-210558"
+   "run_id": "usertest/10-1016-j-cell-2026-10-012/agy-20261124-210558"
   },
   {
    "agent": "codex",
@@ -139,7 +139,7 @@
    "pass": true,
    "seconds": 129,
    "error": null,
-   "run_id": "usertest/10.1016_j.cell.2026.10.012/codex-20261124-211114"
+   "run_id": "usertest/10-1016-j-cell-2026-10-012/codex-20261124-211114"
   },
   {
    "agent": "claude",
@@ -191,7 +191,7 @@
    "pass": true,
    "seconds": 85,
    "error": null,
-   "run_id": "usertest/10.1016_j.cell.2026.10.012/claude-20261124-224320"
+   "run_id": "usertest/10-1016-j-cell-2026-10-012/claude-20261124-224320"
   },
   {
    "agent": "agy",
@@ -243,7 +243,7 @@
    "pass": true,
    "seconds": 166,
    "error": null,
-   "run_id": "usertest/10.1016_j.cell.2026.10.012/agy-20261124-224446"
+   "run_id": "usertest/10-1016-j-cell-2026-10-012/agy-20261124-224446"
   },
   {
    "agent": "codex",
@@ -295,7 +295,7 @@
    "pass": true,
    "seconds": 98,
    "error": null,
-   "run_id": "usertest/10.1016_j.cell.2026.10.012/codex-20261124-224731"
+   "run_id": "usertest/10-1016-j-cell-2026-10-012/codex-20261124-224731"
   },
   {
    "agent": "claude",
@@ -347,7 +347,7 @@
    "pass": true,
    "seconds": 76,
    "error": null,
-   "run_id": "usertest/10.1016_j.cell.2026.10.012/claude-20261125-113910"
+   "run_id": "usertest/10-1016-j-cell-2026-10-012/claude-20261125-113910"
   },
   {
    "agent": "agy",
@@ -399,7 +399,7 @@
    "pass": true,
    "seconds": 244,
    "error": null,
-   "run_id": "usertest/10.1016_j.cell.2026.10.012/agy-20261125-114026"
+   "run_id": "usertest/10-1016-j-cell-2026-10-012/agy-20261125-114026"
   },
   {
    "agent": "codex",
@@ -451,7 +451,7 @@
    "pass": true,
    "seconds": 100,
    "error": null,
-   "run_id": "usertest/10.1016_j.cell.2026.10.012/codex-20261125-114430"
+   "run_id": "usertest/10-1016-j-cell-2026-10-012/codex-20261125-114430"
   },
   {
    "agent": "claude",
@@ -540,7 +540,7 @@
    "pass": true,
    "seconds": 2700,
    "error": "timeout",
-   "run_id": "usertest/10.1016_j.cell.2026.10.012/claude-20261130-111603"
+   "run_id": "usertest/10-1016-j-cell-2026-10-012/claude-20261130-111603"
   },
   {
    "agent": "agy",
@@ -628,7 +628,7 @@
    "pass": true,
    "seconds": 653,
    "error": null,
-   "run_id": "usertest/10.1016_j.cell.2026.10.012/agy-20261130-120103"
+   "run_id": "usertest/10-1016-j-cell-2026-10-012/agy-20261130-120103"
   },
   {
    "agent": "codex",
@@ -716,7 +716,7 @@
    "pass": true,
    "seconds": 149,
    "error": null,
-   "run_id": "usertest/10.1016_j.cell.2026.10.012/codex-20261130-121156"
+   "run_id": "usertest/10-1016-j-cell-2026-10-012/codex-20261130-121156"
   }
  ]
 }
