@@ -1,20 +1,16 @@
 {
- "pack_hash": "fd88a2faef875b98210fc8ada935539bb11e929b1a088df1f52d521ddf881d81",
+ "pack_hash": "528e1ea4d1e0f480f04b75f15a1a0a57d04a17bb34e8f1fa69ce5071c1ec6fac",
  "version": "0.1.0",
- "at": "2026-11-29T20:25:29-05:00",
+ "at": "2026-11-30T10:28:00-05:00",
  "by": "RunPapers",
  "verdict": "revise",
- "note": "Revise. The earlier fixes hold: the Figure 2E conservation bar now matches the published bar for all 30 genes, Figure 3E plots the correct marmoset section, and Figures 4D, 4E and 4G are corrected. Every recorded run used the committed code with no hidden settings. Four Figure 5-7 panels still differ from the paper in what they say. In Figure 5B, six of the fourteen highlighted motif boxes sit on sequence with no match to the named motif. In Figure 7B, the LDSC confirmation passes almost every MAGMA hit, so the PTSD row shows seven neuronal Groups where the paper shows one. In Figure 7C, rs700670 has the opposite sign to Table S20 in the projection neurons. Figure 5C uses looser TF-selection settings than the authors and shows an immune-TF block in dopamine neurons that the paper does not have.",
+ "note": "Second-round review. All four earlier findings are resolved in substance: Figure 5B motif boxes are now derived from PWM scans of our own peaks, the Figure 7B LDSC intercept bug is fixed with exact-set targets per trait, the inaccurate Figure 7C sign note is removed, and Figure 5C uses the authors parameters. The low items (4E, 5D, 6F, MAGMA wording) are fixed. Provenance is clean. A short list of small fixes remains before sign-off: one Figure 5B box fails the stated p < 1e-3 threshold because the p-value is computed after rounding; two targets have tolerances fitted to our value; and several notes state untested explanations (atlas release shift, unreleased checkpoint, restricted 23andMe data) as proof.",
  "figures": {
-  "fig2de": "pass: conservation bar matches the published bar within 0.02 for all 30 genes",
-  "fig3e": "pass: correct marmoset section with ventral-tip FRMD7 cluster",
-  "fig4e": "pass with note: mark the five marmoset rows filled from peak calls",
-  "fig5b": "revise: 6 of 14 motif boxes have no motif match in the plotted sequence; LGE hulls overlap",
-  "fig5c": "revise: use the author TF-selection parameters; 145 vs about 92 columns and a spurious immune-TF block in dopamine neurons",
-  "fig7bc": "revise: LDSC confirmation too permissive (PTSD 7 Groups vs 1 published); rs700670 sign opposite to Table S20; add exact-set targets",
-  "fig6f": "pass: macaque matches; mouse data not public",
-  "fig6b": "pass",
-  "fig6c": "pass",
-  "fig5e": "pass"
+  "fig5b": "revise: OT ICj DLX6 box TAATGA has exact p 1.22e-3 (reported 9.77e-4, rounding); fix the p-value scoring and rerun; name the published callouts (NFIB, SMAD3, SOX2) our peaks do not support",
+  "fig5c": "revise (minor): author parameters match; n_tf_columns range 75-120 is fitted to our 114, so mark it a discrepancy; do not list 5C as a complete reproduction",
+  "fig7bc": "revise (minor): 7B now differs from the paper in 7 cells, all documented; make the PTSD GPe MAGMA count target exact (2 in Table S19, ours 1); reword the release-shift, no23andMe and checkpoint explanations as likely, not proven",
+  "fig4e": "pass: binary marmoset rows marked",
+  "fig5d": "pass: 59-channel normalisation fixes the saturation",
+  "fig6f": "pass: clean label; rerun from committed code is identical"
  }
 }
