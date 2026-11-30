@@ -100,6 +100,56 @@ class RequestLoopTests(unittest.TestCase):
             os.environ["RUNPAPERS_HOME"] = self._saved_home
         self._tmp.cleanup()
 
+    def test_requested_papers_show_title_authors_journal_year_and_pmid_like_collection_papers(self):
+        # The PI (2026-11-30): a request made on the website or on GitHub showed only its DOI on /requests/, while the
+        # collection papers showed title, authors, journal, year and PMID. Every row now has the same details.
+        from runpapers import site
+        doi = "10.1038/s41586-025-09997-7"
+        looked_up = []
+
+        def lookup(d):
+            looked_up.append(d)
+            return {"title": "Dissecting gene regulatory networks governing human cortical cell fate",
+                    "first_author": "Jingwen W. Ding", "senior_author": "Alex A. Pollen", "journal": "Nature",
+                    "year": 2026, "pmid": 41565813, "pmcid": "PMC12999477", "license": "ignored"}
+
+        cache = self.tmp / "cache" / "request-meta.json"
+        m = requests_log.resolve_meta([doi], lookup=lookup, cache_path=cache)
+        self.assertEqual(m[doi]["pmid"], "41565813")              # one type for ids
+        self.assertNotIn("license", m[doi])                       # only the row's fields
+        requests_log.resolve_meta([doi], lookup=lookup, cache_path=cache)
+        self.assertEqual(looked_up, [doi])                        # looked up once, then cached
+        self.assertEqual(requests_log.resolve_meta(["10.1/offline"], lookup=lambda d: {}, cache_path=cache), {})
+        self.assertNotIn("10.1/offline", json.loads(cache.read_text()))   # a failed lookup is tried again next time
+
+        gh_issues = [{"number": 1, "html_url": "https://github.com/runpapers/runpapers/issues/1", "title": "Paper request: ",
+                      "body": f"### DOI or PMID\n\n{doi}\n", "state": "open", "created_at": "2026-11-30T22:32:25Z",
+                      "reactions": {"+1": 0}, "labels": [{"name": "request"}]}]
+        requests_log.sync_github(self.reg, fetch=lambda u, tok: gh_issues if "page=1" in u else [], resolve_online=False)
+        (self.root / "requests" / requests_log.META_FILE).write_text(json.dumps(m))
+        row = next(r for r in requests_log.summary(self.reg, website_votes={doi: 1}) if r["doi"] == doi)
+        self.assertEqual((row["title"], row["first_author"], row["journal"], row["year"], row["pmid"], row["votes"]),
+                         ("Dissecting gene regulatory networks governing human cortical cell fate", "Jingwen W. Ding",
+                          "Nature", 2026, "41565813", 2))
+
+        out, _ = site.build(self.reg, out=self.tmp / "site", base_url="https://runpapers.com", include_unreleased=True,
+                            intake_path=self.tmp / "none.json")
+        html = (out / "requests" / "index.html").read_text()
+        seg = html[html.index(f'data-doi="{doi}"'):][:2500]
+        for want in ("Dissecting gene regulatory networks governing human cortical cell fate", "Jingwen W. Ding et al.",
+                     "Nature 2026", "41565813"):
+            self.assertIn(want, seg)
+        md = (out / "requests" / "index.md").read_text()
+        self.assertIn("**Dissecting gene regulatory networks governing human cortical cell fate** — Jingwen W. Ding et al., "
+                      f"Nature 2026 · DOI {doi} · PMID 41565813", md)
+        # the collection papers use the same line format
+        self.assertIn("**Common variation of cell abundances and gene expression in the human striatum** — DOI "
+                      "10.1016/j.cell.2026.10.026 · PMID 43020022", md)
+        entry = next(e for e in json.loads((out / "papers" / "search.json").read_text())["entries"] if e["doi"] == doi)
+        self.assertEqual((entry["first_author"], entry["journal"], entry["pmid"]), ("Jingwen W. Ding", "Nature", "41565813"))
+        rj = next(r for r in json.loads((out / "requests.json").read_text()) if r["doi"] == doi)
+        self.assertEqual(rj["senior_author"], "Alex A. Pollen")
+
     def _write_triage(self, doi, content, filename=None):
         fname = filename or f"{ids.doi_slug(doi)}.toml"
         p = self.root / "requests" / "triage" / fname

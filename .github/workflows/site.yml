@@ -35,14 +35,19 @@ jobs:
           restore-keys: rp-releases-
       - name: Re-run CI-eligible pack recipes from the original data
         run: uvx --from . rp verify --all --no-cap || echo "some packs did not pass"
-      - name: Snapshot the paper requests (issues labelled "request") and their votes
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: uvx --from . rp requests --sync --json > /dev/null || echo "request sync failed; the site shows the last known requests"
       - name: Snapshot public website votes and approved comments
         run: |
           mkdir -p build
           uvx --from . rp intake export --out build/intake.json --json > /dev/null || echo "public intake snapshot unavailable; continuing with GitHub votes only"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/runpapers/request-meta.json
+          key: rp-request-meta-${{ github.run_id }}
+          restore-keys: rp-request-meta-
+      - name: Snapshot the paper requests (GitHub issues labelled "request" and website votes) with their paper details
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: uvx --from . rp requests --sync --json > /dev/null || echo "request sync failed; the site shows the last known requests"
       - name: Pull usage numbers and update the orphan stats branch
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

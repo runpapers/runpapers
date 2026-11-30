@@ -10,3 +10,4 @@ __pycache__/
 refs/
 requests/github.json
 .worktrees/
+requests/meta.json

@@ -16,6 +16,9 @@ from .registry import read_json, write_json
 from .verify import now
 
 GITHUB_FILE = "github.json"
+META_FILE = "meta.json"   # paper details for requested papers, written by `rp requests --sync` (not in git)
+# One format for every row on /requests/, the same fields the collection entries carry
+META_KEYS = ("title", "first_author", "senior_author", "journal", "year", "pmid", "pmcid")
 ISSUE_FORM = "request-paper.yml"
 PUBLIC_STATUS_KEYS = ("requested", "in_progress", "available", "not_possible")
 
@@ -413,7 +416,62 @@ def sync_github(reg, repo=None, token=None, fetch=None, resolve_online=True):
 
     rows = [resolved_by_num[i["number"]] for i in issues]
     write_json(reg.root / "requests" / GITHUB_FILE, {"repo": repo, "synced": now(), "issues": rows})
+    if resolve_online:
+        known = {p.doi for p in reg.packs()} | {d for d, p in reg.planned().items() if p.get("title")}
+        wanted = {r["doi"] for r in rows if r.get("doi")} | set(intake_votes(reg))
+        write_json(reg.root / "requests" / META_FILE, resolve_meta(wanted - known))
     return rows
+
+
+def _meta_cache_path():
+    root = os.environ.get("RUNPAPERS_CACHE") or os.path.join(os.path.expanduser("~"), ".cache", "runpapers")
+    return Path(root) / "request-meta.json"
+
+
+def _online_meta(doi):
+    """Crossref (title, authors, journal, year) and NCBI (PMID, PMCID) for one DOI."""
+    import time
+    from .newpack import crossref, idconv, pubmed_pmid
+    out = {k: v for k, v in crossref(doi).items() if v}
+    time.sleep(0.4)   # NCBI allows 3 requests a second without a key
+    out.update({k: v for k, v in idconv(doi).items() if k in ("pmid", "pmcid") and v})
+    if not out.get("pmid"):
+        time.sleep(0.4)
+        pm = pubmed_pmid(doi)
+        if pm:
+            out["pmid"] = pm
+    return out
+
+
+def resolve_meta(dois, lookup=None, cache_path=None):
+    """Paper details for requested DOIs in the collection entries' format (META_KEYS): from the cache, else looked up
+    online and cached once complete (title and PMID). A paper that can't be looked up now is tried again next time."""
+    lookup = lookup or _online_meta
+    cp = Path(cache_path) if cache_path else _meta_cache_path()
+    cache = read_json(cp, {}) or {}
+    out, changed = {}, False
+    for d in sorted({x for x in dois if x}):
+        m = dict(cache.get(d) or {})
+        if not (m.get("title") and m.get("pmid")):
+            try:
+                found = lookup(d) or {}
+            except Exception:  # offline or rate-limited: keep what the cache had
+                found = {}
+            m.update({k: (str(found[k]) if k in ("pmid", "pmcid") else found[k]) for k in META_KEYS if found.get(k)})
+            if m.get("title") and m != cache.get(d):
+                cache[d] = m
+                changed = True
+        m = {k: m[k] for k in META_KEYS if m.get(k)}
+        if m:
+            out[d] = m
+    if changed:
+        cp.parent.mkdir(parents=True, exist_ok=True)
+        write_json(cp, cache)
+    return out
+
+
+def request_meta(reg):
+    return read_json(reg.root / "requests" / META_FILE, {}) or {}
 
 
 def who(by=None):
@@ -616,6 +674,7 @@ def summary(reg, website_votes=None, intake_path=None):
         else intake_votes(reg, intake_path=intake_path)
     )
     closed_np = closed_not_planned_issues(reg)
+    meta = request_meta(reg)
     agg = {}
     for e in events(reg):
         d = resolve_request_id(reg, e.get("doi"), alias_map=amap)
@@ -674,9 +733,14 @@ def summary(reg, website_votes=None, intake_path=None):
             if d in packs
             else (planned.get(d, {}).get("title") or (triage_docs.get(d) or {}).get("title"))
         )
+        details = {**meta.get(d, {}), **{k: v for k, v in (planned.get(d) or {}).items() if k in META_KEYS and v}}
+        if d in packs:
+            details.update({k: v for k, v in packs[d].paper.items() if k in META_KEYS and v})
+            details["title"] = packs[d].title
         row_out = {
+            **{k: details[k] for k in META_KEYS if details.get(k) and k != "title"},
             "doi": d,
-            "title": a["title"] or fallback_title,
+            "title": a["title"] or fallback_title or details.get("title"),
             "website_votes": web_v,
             "github_votes": gh_v,
             "votes": web_v + gh_v,

@@ -38,6 +38,13 @@ def pubmed_doi(pmid):
     return None
 
 
+def _plain(text):
+    """Crossref titles may carry JATS/HTML markup and entities: one line of plain text."""
+    import html
+    import re
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", str(text or "")))).strip()
+
+
 def crossref(doi):
     try:
         m = _get_json("https://api.crossref.org/works/" + urllib.parse.quote(doi))["message"]
@@ -45,11 +52,22 @@ def crossref(doi):
         return {}
     authors = m.get("author", [])
     name = lambda a: " ".join(x for x in (a.get("given"), a.get("family")) if x)
-    return {"title": (m.get("title") or [""])[0], "journal": (m.get("container-title") or [""])[0],
+    return {"title": _plain((m.get("title") or [""])[0]), "journal": _plain((m.get("container-title") or [""])[0]),
             "year": (m.get("issued", {}).get("date-parts") or [[None]])[0][0],
             "first_author": name(authors[0]) if authors else "", "senior_author": name(authors[-1]) if authors else "",
             "orcids": [a["ORCID"].rsplit("/", 1)[-1] for a in authors if a.get("ORCID")],
             "license": (m.get("license") or [{}])[0].get("URL", "")}
+
+
+def pubmed_pmid(doi):
+    """DOI -> PMID through PubMed search (covers papers outside PubMed Central, which idconv misses)."""
+    url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?" + urllib.parse.urlencode(
+        {"db": "pubmed", "term": f'"{doi}"[doi]', "retmode": "json"})
+    try:
+        ids_ = _get_json(url)["esearchresult"].get("idlist") or []
+    except (OSError, KeyError, ValueError):
+        return None
+    return ids_[0] if len(ids_) == 1 else None
 
 
 def resolve_online(ident):

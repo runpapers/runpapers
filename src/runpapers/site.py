@@ -12,7 +12,7 @@ import urllib.parse
 from functools import partial
 from pathlib import Path
 
-from . import DEFAULT_BASE, __version__, ids, papers_page, search, stats, vocab
+from . import DEFAULT_BASE, __version__, ids, papers_page, requests_log, search, stats, vocab
 from .recipes import check_tolerance, format_expected
 from .registry import read_json, sha256_file
 from .requests_log import closed_not_planned_issues
@@ -3000,6 +3000,23 @@ def _human_request_status(status_key, reason=None):
     return label
 
 
+def _request_details(r, planned_entry=None):
+    """One request row's paper details: the collection entry where there is one, else what `rp requests --sync`
+    looked up (requests/meta.json via requests_log.summary). Same fields for every row on /requests/."""
+    p = {k: r.get(k) for k in requests_log.META_KEYS if r.get(k)}
+    p.update({k: v for k, v in (planned_entry or {}).items() if v})
+    if r.get("title") and r.get("title") != r.get("doi"):
+        p.setdefault("title", r["title"])
+    return p
+
+
+def _byline(p):
+    """`First author et al., Journal Year`, from whatever of the three is known."""
+    who = (p.get("first_author") or "").strip()
+    where = " ".join(str(x) for x in (p.get("journal"), p.get("year")) if x)
+    return ", ".join(x for x in ((who + " et al.") if who else "", where) if x)
+
+
 def requests_html(reqs, planned, install, repo="runpapers/runpapers"):
     new_req = requests_issue_url(repo)
     items = []
@@ -3007,12 +3024,12 @@ def requests_html(reqs, planned, install, repo="runpapers/runpapers"):
     for r in reqs:
         d = r["doi"]
         seen.add(d)
-        p = planned.get(d) or {}
+        p = _request_details(r, planned.get(d))
         wv, gv, tot_v = _vote_pair(r)
         items.append({
             "doi": d,
             "pmid": p.get("pmid"),
-            "title": r.get("title") or p.get("title") or d,
+            "title": p.get("title") or d,
             "first_author": p.get("first_author"),
             "journal": p.get("journal"),
             "year": p.get("year"),
@@ -3150,27 +3167,29 @@ def requests_md(reqs, planned, install, repo="runpapers/runpapers"):
     rows = []
     for r in reqs:
         seen.add(r["doi"])
-        p = planned.get(r["doi"]) or {}
+        p = _request_details(r, planned.get(r["doi"]))
         _, _, tot_v = _vote_pair(r)
         st_key = normalize_public_status_key(r.get("status"))
         reason_val = r.get("status_reason") or p.get("status_reason")
         rows.append((tot_v, _human_request_status(st_key, reason_val), st_key, reason_val,
-                     r["doi"], r.get("title") or p.get("title") or r["doi"], r.get("issue") or requests_issue_url(repo, r["doi"])))
+                     r["doi"], p.get("title") or r["doi"], r.get("issue") or requests_issue_url(repo, r["doi"]), p))
     for d, p in planned.items():
         if d not in seen:
             _, _, tot_v = _vote_pair(p)
             st_key = normalize_public_status_key(p.get("status"))
             reason_val = p.get("status_reason")
             rows.append((tot_v, _human_request_status(st_key, reason_val), st_key, reason_val,
-                         d, p.get("title") or d, requests_issue_url(repo, d)))
+                         d, p.get("title") or d, requests_issue_url(repo, d), p))
     rows.sort(key=lambda x: (-x[0], x[5].lower(), x[4]))
     if not rows:
         lines.append("No paper requests yet.")
     else:
-        for votes, st_lbl, st_key, reason_val, doi, title, issue in rows:
+        for votes, st_lbl, st_key, reason_val, doi, title, issue, p in rows:
             vote_word = "1 vote" if votes == 1 else f"{votes:,} votes"
             note_bit = f" — {_escape_md_comment(reason_val)}" if (st_key == "in_progress" and reason_val) else ""
-            lines.append(f"- **{title}** — DOI {doi} · {st_lbl} ({vote_word}){note_bit} · Vote: {issue}")
+            by = _byline(p)
+            ids_txt = f"DOI {doi}" + (f" · PMID {p['pmid']}" if p.get("pmid") else "")
+            lines.append(f"- **{title}** — {by + ' · ' if by else ''}{ids_txt} · {st_lbl} ({vote_word}){note_bit} · Vote: {issue}")
     return "\n".join(lines) + "\n"
 
 
@@ -3532,9 +3551,11 @@ def build(
         if d in web_votes_map or cinfo.get("reason"):
             wv, gv, tot_v = _split_votes_for(d)
             reason = str(cinfo.get("reason") or cinfo.get("note") or "request closed as not planned").strip()
+            np_meta = requests_log.request_meta(reg).get(d, {})
             reqs.append({
+                **{k: v for k, v in np_meta.items() if k != "title"},
                 "doi": d,
-                "title": d,
+                "title": np_meta.get("title") or d,
                 "website_votes": wv,
                 "github_votes": gv,
                 "votes": tot_v,
@@ -3564,7 +3585,7 @@ def build(
             wv, gv, tot_v = _vote_pair(r)
             pe = _planned_entry(
                 d,
-                {"title": r.get("title") or d, "status": r.get("status"), "status_reason": r.get("status_reason")},
+                {**_request_details(r), "status": r.get("status"), "status_reason": r.get("status_reason")},
                 votes=tot_v,
                 repo=repo,
                 issue_url=r.get("issue"),
