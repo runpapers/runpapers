@@ -1,16 +1,14 @@
 {
- "pack_hash": "528e1ea4d1e0f480f04b75f15a1a0a57d04a17bb34e8f1fa69ce5071c1ec6fac",
+ "pack_hash": "52bc4a92d1e48a2ff0e7a9c4e29c96744a9adae3211dbbf2df61162a848e9ec1",
  "version": "0.1.0",
- "at": "2026-11-30T10:28:00-05:00",
+ "at": "2026-11-30T10:51:21-05:00",
  "by": "RunPapers",
- "verdict": "revise",
- "note": "Second-round review. All four earlier findings are resolved in substance: Figure 5B motif boxes are now derived from PWM scans of our own peaks, the Figure 7B LDSC intercept bug is fixed with exact-set targets per trait, the inaccurate Figure 7C sign note is removed, and Figure 5C uses the authors parameters. The low items (4E, 5D, 6F, MAGMA wording) are fixed. Provenance is clean. A short list of small fixes remains before sign-off: one Figure 5B box fails the stated p < 1e-3 threshold because the p-value is computed after rounding; two targets have tolerances fitted to our value; and several notes state untested explanations (atlas release shift, unreleased checkpoint, restricted 23andMe data) as proof.",
+ "verdict": "pass",
+ "note": "Third-round review: pass. All six minor items from the second round are fixed and independently checked. Figure 5B motif p-values are now exact (every one of the 16 drawn boxes is a genomic match passing p < 0.001); the three published callouts our peaks do not support are named; three loose targets are now exact or documented discrepancies; untested explanations for Figures 7B and 7C are worded as likely rather than proven; Figure 5C is qualified; and run locations are recorded accurately. Provenance of the single rerun is clean. Remaining differences from the paper (7B group sets on public GWAS, the 7C rs700670 sign, 5C column count and SPN motifs, and three 5B callouts) are documented with calibrated causes.",
  "figures": {
-  "fig5b": "revise: OT ICj DLX6 box TAATGA has exact p 1.22e-3 (reported 9.77e-4, rounding); fix the p-value scoring and rerun; name the published callouts (NFIB, SMAD3, SOX2) our peaks do not support",
-  "fig5c": "revise (minor): author parameters match; n_tf_columns range 75-120 is fitted to our 114, so mark it a discrepancy; do not list 5C as a complete reproduction",
-  "fig7bc": "revise (minor): 7B now differs from the paper in 7 cells, all documented; make the PTSD GPe MAGMA count target exact (2 in Table S19, ours 1); reword the release-shift, no23andMe and checkpoint explanations as likely, not proven",
-  "fig4e": "pass: binary marmoset rows marked",
-  "fig5d": "pass: 59-channel normalisation fixes the saturation",
-  "fig6f": "pass: clean label; rerun from committed code is identical"
+  "fig5b": "pass: 16 boxes, exact enumeration p < 0.001, all match the genome; unsupported published callouts named",
+  "fig5c": "pass: author parameters; column count and SPN-block motif differences documented",
+  "fig7bc": "pass: exact-set targets; residual public-data differences documented with calibrated wording",
+  "fig6f": "pass: recorded as a local run"
  }
 }
