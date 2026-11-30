@@ -211,7 +211,10 @@ def targets(reg):
     pub = reg.config.get("publish", {})
     remote = subprocess.run(["git", "-C", str(reg.root), "remote", "get-url", "origin"],
                             capture_output=True, encoding="utf-8", errors="replace")
-    gh = shutil.which("gh") is not None and subprocess.run(["gh", "auth", "status"], capture_output=True).returncode == 0
+    # --active: only the account gh actually uses. A second, stale account in the keyring makes plain
+    # `gh auth status` fail even though publishing works.
+    gh = shutil.which("gh") is not None and subprocess.run(["gh", "auth", "status", "--active"],
+                                                           capture_output=True).returncode == 0
     return {
         "github": {"ready": remote.returncode == 0 and gh, "remote": remote.stdout.strip() or None, "gh_auth": gh,
                    "repo": pub.get("github_repo")},
