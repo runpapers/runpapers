@@ -941,6 +941,16 @@ class FiguresPdfTests(unittest.TestCase):
         self.assertEqual(done_out["preview_file"], pdf_name)
         self.assertNotIn("draft_id", verify.record(pk, "release")["zenodo"]["zenodo"])
 
+    def test_hf_card_cites_the_pack_zenodo_doi_once_published(self):
+        from types import SimpleNamespace
+        pk = SimpleNamespace(doi="10.1016/j.cell.2026.10.012")
+        self.assertEqual(release._hf_cite(pk, "0.1.0", {"published": {}}), "")   # before Zenodo: no pack DOI yet
+        cite = release._hf_cite(pk, "0.1.0", {"published": {"zenodo": {"doi": "10.5281/zenodo.24697861",
+                                                                         "concept_doi": "10.5281/zenodo.24697860"}}})
+        self.assertIn("**Cite:**", cite)
+        self.assertIn("[10.5281/zenodo.24697861](https://doi.org/10.5281/zenodo.24697861)", cite)
+        self.assertIn("all versions: [10.5281/zenodo.24697860]", cite)
+
     def test_check_6_zenodo_draft_is_a_community_submission(self):
         # InvenioRDM ignores the legacy `communities` field (2026-11-30, the real BG-03 draft had none): the draft must
         # carry a community-submission review, or the PI's Publish on zenodo.org lands outside the community.

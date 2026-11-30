@@ -1365,7 +1365,17 @@ Website: {reg.config.get("site", {}).get("base_url", DEFAULT_BASE).rstrip("/")}/
 **Terms:** the reproduced tables are derived from the original data, which stay under their source terms:
 {"; ".join(terms) or "see pack/pack.toml"}. Cite the paper and the data source as those terms require.
 RunPapers' own instructions and recipes are CC BY 4.0 / MIT.
-"""
+{_hf_cite(pack, version, entry)}"""
+
+
+def _hf_cite(pack, version, entry):
+    """The pack's own citation once Zenodo has its DOI: the version DOI, and the all-versions DOI."""
+    z = ((entry or {}).get("published") or {}).get("zenodo") or {}
+    if not z.get("doi"):
+        return ""
+    allv = f" (all versions: [{z['concept_doi']}](https://doi.org/{z['concept_doi']}))" if z.get("concept_doi") else ""
+    return (f"\n**Cite:** the paper (DOI [{pack.doi}](https://doi.org/{pack.doi})) and this pack: RunPapers pack for "
+            f"{pack.doi}, version {version}, Zenodo, DOI [{z['doi']}](https://doi.org/{z['doi']}){allv}.\n")
 
 
 def publish_hf(reg, pack, repo_id=None, private=False, run_fn=None):
