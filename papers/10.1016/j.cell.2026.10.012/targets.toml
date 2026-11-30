@@ -482,7 +482,7 @@ metric = "spn_subclasses_cleanly_separated"
 kind = "figure"
 expected = true
 tolerance = { exact = true }
-source = "Sanity threshold (25D kNN purity >= 0.90 and 2D UMAP D1/D2 kNN purity >= 0.85)"
+source = "builder threshold: 64D scVI kNN purity >= 0.90, 2D UMAP D1/D2 kNN purity >= 0.85, and D1-vs-D2 silhouette >= 0.35"
 
 [[target]]
 recipe = "fig2de"

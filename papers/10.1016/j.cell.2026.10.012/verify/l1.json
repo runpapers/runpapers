@@ -1,12 +1,362 @@
 {
  "level": "L1",
- "pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945",
+ "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
  "version": "0.1.0",
- "at": "2026-11-29T16:01:45-05:00",
+ "at": "2026-11-29T19:26:32-05:00",
  "rp_version": "0.1.0",
  "platform": "Linux x86_64 py3.13.18",
  "lint": [],
  "recipes": {
+  "fig1a": {
+   "panel": "Figure 1A",
+   "status": "ok",
+   "seconds": 13.7,
+   "peak_rss_mb": 688,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_nuclei_total",
+     "expected": 1896133,
+     "observed": 1896133,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S1 (sum of Human, Macaque, Marmoset QC Group tables)",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_donors_total",
+     "expected": 22,
+     "observed": 22,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S4 (10 human, 8 macaque, 4 marmoset donors)",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_donors_human",
+     "expected": 10,
+     "observed": 10,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S4 (10 human donors)",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_donors_macaque",
+     "expected": 8,
+     "observed": 8,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S4 (8 macaque donors: 6 M. mulatta + 2 M. nemestrina)",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_donors_marmoset",
+     "expected": 4,
+     "observed": 4,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S4 (4 marmoset donors)",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "max_donors_per_region_human",
+     "expected": 9,
+     "observed": 9,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig 1A donor colorbar upper bound ('9' donors; Table S4 / library dissections)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_fine_regions_dissected_union",
+     "expected": 21,
+     "observed": 21,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig 1A x-axis",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_regions_marmoset",
+     "expected": 1,
+     "observed": 1,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig 1A ('Tiled Dissections' single slab label 'Br' for all marmoset libraries)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_nuclei_marmoset_br",
+     "expected": 313033,
+     "observed": 313033,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S1.Marmoset_qc_Group (all 313,033 marmoset nuclei carry slab label 'Br')",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    }
+   ],
+   "figures": [
+    "fig1a.png"
+   ],
+   "code_hashes": {
+    "recipes/bg_atlas.py": "d4fb6aaeb3368b66e40d66d6b7c1299e3718a2b81dc82524d5bfb07376717d3d",
+    "recipes/fig1a.py": "6a40ce3345c59bcd64a40e46a7096427e1121a946df0fd2866132aa7c2e5208a"
+   },
+   "recipe_hash": "7295c796036b0d18fe54fc1b7fd9d20482b3212fb8481a4f84aadc36fbcfb776",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
+   "at": "2026-11-29T19:08:12-05:00"
+  },
+  "fig1b": {
+   "panel": "Figure 1B",
+   "status": "ok",
+   "seconds": 15.6,
+   "peak_rss_mb": 686,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_nuclei_total",
+     "expected": 1896133,
+     "observed": 1896133,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S1 (sum of the three species",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "composition_total",
+     "expected": 1896133,
+     "observed": 1896133,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S1 (sum of the three species",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_nuclei_human",
+     "expected": 1034819,
+     "observed": 1034819,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S1.Human_qc_Group",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_nuclei_macaque",
+     "expected": 548281,
+     "observed": 548281,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S1.Macaque_qc_Group",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_nuclei_marmoset",
+     "expected": 313033,
+     "observed": 313033,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S1.Marmoset_qc_Group",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_donors_total",
+     "expected": 22,
+     "observed": 22,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S4 (10 human, 8 macaque, 4 marmoset donors)",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_groups_total",
+     "expected": 61,
+     "observed": 61,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "main text p.5; Figure 1B (61 Groups)",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_groups_human",
+     "expected": 60,
+     "observed": 60,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S1.Human_qc_Group (60 Group rows)",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_groups_macaque",
+     "expected": 58,
+     "observed": 58,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S1.Macaque_qc_Group (58 Group rows)",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_groups_marmoset",
+     "expected": 56,
+     "observed": 56,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S1.Marmoset_qc_Group (56 Group rows)",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_clusters_human",
+     "expected": 453,
+     "observed": 453,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S3.Human; main text p.33 (453 human clusters tested in MAGMA)",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_clusters_macaque",
+     "expected": 388,
+     "observed": 388,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S3.Macaque",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_clusters_marmoset",
+     "expected": 594,
+     "observed": 594,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S3.Marmoset",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    }
+   ],
+   "figures": [
+    "fig1b.png"
+   ],
+   "code_hashes": {
+    "recipes/bg_atlas.py": "d4fb6aaeb3368b66e40d66d6b7c1299e3718a2b81dc82524d5bfb07376717d3d",
+    "recipes/fig1b.py": "243daa39aaef6eabc2d9461f47f7f3f794bbe3436a87deff45f598b14795e007"
+   },
+   "recipe_hash": "a2753300ec57df8fefd91a3990098c8d520a8f06df385004cb723a065ed720a0",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
+   "at": "2026-11-29T19:08:28-05:00"
+  },
   "fig1cd": {
    "panel": "Figure 1C-D",
    "status": "ok",
@@ -151,15 +501,15 @@
    "recipe_hash": "abd37ead72737dc0a065420afe8a0833d929068f824517e6e13aac3f72670d9e",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945",
+   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
    "at": "2026-11-28T19:57:40-05:00",
    "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
   },
   "fig1e": {
    "panel": "Figure 1E",
    "status": "ok",
-   "seconds": 24.0,
-   "peak_rss_mb": null,
+   "seconds": 22.8,
+   "peak_rss_mb": 1846,
    "pass": true,
    "checks": [
     {
@@ -228,10 +578,9 @@
    },
    "recipe_hash": "7a644f069601a1d12c17f9279ed0eaf6d206d003aea625f75cd39051dac70129",
    "rp_env_overrides": [],
-   "where": "hpc",
-   "pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945",
-   "at": "2026-11-28T19:57:40-05:00",
-   "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
+   "where": "ci",
+   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
+   "at": "2026-11-29T19:16:23-05:00"
   },
   "fig2a": {
    "panel": "Figure 2A",
@@ -335,7 +684,7 @@
    "recipe_hash": "d2a47b9cd90d1a7fa92da7bb78cc85385f482f62e9935ce95895a5df03b07b4b",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945",
+   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
    "at": "2026-11-28T19:57:40-05:00",
    "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
   },
@@ -455,7 +804,7 @@
    "recipe_hash": "eff4247e5045f664705263d540d32b01641abe3321e3df872f0c20dd996327fd",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945",
+   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
    "at": "2026-11-28T19:57:40-05:00",
    "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
   },
@@ -575,89 +924,134 @@
    "recipe_hash": "a15964ea6156f3aec526a7889628465b57d3ee0a4cfc01f7131687d93e696313",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945",
+   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
    "at": "2026-11-28T19:57:40-05:00",
    "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
   },
-  "fig2de": {
-   "panel": "Figure 2D-E",
+  "fig2f": {
+   "panel": "Figure 2F",
    "status": "ok",
-   "seconds": 1341.34,
-   "peak_rss_mb": 13914.1,
+   "seconds": 13.4,
+   "peak_rss_mb": 687,
    "pass": true,
    "checks": [
     {
-     "metric": "n_spn_nuclei_total",
-     "expected": 841005,
-     "observed": 841005,
+     "metric": "smyd2_pct_of_d2_pooled",
+     "expected": 3.4,
+     "observed": 3.4907,
+     "tolerance": {
+      "range": [
+       3.4,
+       3.5
+      ]
+     },
+     "ok": true,
+     "detail": "3.4907 in [3.4, 3.5]",
+     "source": "main text p.7: 'comprising only 3.4% of classical STR D2 SPNs (Figure 2F)'",
+     "kind": "figure",
+     "required": true,
+     "note": "Main text p.7 writes '3.4%' by truncating 3.49% to one decimal place (similar to writing 1,896,133 nuclei as '1.8 million'); the truncation interval [3.40, 3.50] covers values that truncate to 3.4%."
+    },
+    {
+     "metric": "smyd2_pct_of_spn_pooled",
+     "expected": 1.0,
+     "observed": 1.6032,
+     "tolerance": {
+      "abs": 0.3
+     },
+     "ok": false,
+     "detail": "|1.6032 - 1.0| = 0.6032 (allowed 0.3)",
+     "source": "main text p.7: 'and 1% of all SPNs (Figure S9; Table S9)'",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Table S9 cell-level sheet totals 848,201 SPN nuclei including OT ICj Granule (13,483 / 848,201 = 1.59%), whereas the 9 classical and eccentric SPN Groups total 841,005 nuclei (13,483 / 841,005 = 1.60%). Table S9 donor-level means are 1.49% (human), 1.66% (macaque), and 1.03% (marmoset), possibly explaining the text's '1%'; kept as a documented discrepancy."
+    },
+    {
+     "metric": "n_smyd2_human",
+     "expected": 7627,
+     "observed": 7627,
      "tolerance": {
       "exact": true
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Table S1 (sum of the 9 SPN Groups across Human, Macaque, and Marmoset)",
+     "source": "Table S1.Human_qc_Group; Table S9 cell-level counts",
      "kind": "tally",
      "required": true,
      "note": ""
     },
     {
-     "metric": "n_spn_groups",
-     "expected": 9,
-     "observed": 9,
+     "metric": "n_smyd2_macaque",
+     "expected": 4782,
+     "observed": 4782,
      "tolerance": {
       "exact": true
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Figure 2D-E (9 SPN Groups)",
+     "source": "Table S1.Macaque_qc_Group",
      "kind": "tally",
      "required": true,
      "note": ""
     },
     {
-     "metric": "spn_subclasses_cleanly_separated",
-     "expected": true,
-     "observed": true,
+     "metric": "n_smyd2_marmoset",
+     "expected": 1074,
+     "observed": 1074,
      "tolerance": {
       "exact": true
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Sanity threshold (25D kNN purity >= 0.90 and 2D UMAP D1/D2 kNN purity >= 0.85)",
+     "source": "Table S1.Marmoset_qc_Group",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_donors_plotted_human",
+     "expected": 10,
+     "observed": 10,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig 2F donor dots",
      "kind": "figure",
      "required": true,
      "note": ""
     },
     {
-     "metric": "drd1_enriched_in_d1_all_species",
-     "expected": true,
-     "observed": true,
+     "metric": "n_donors_plotted_macaque",
+     "expected": 7,
+     "observed": 7,
      "tolerance": {
       "exact": true
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Figure 2E & main text p.7: DRD1 enriched in D1 SPNs across all 3 primates",
+     "source": "Figure 2F donor dots (one macaque donor has no D2 SPN nuclei); Table S4",
      "kind": "figure",
      "required": true,
      "note": ""
     },
     {
-     "metric": "drd2_enriched_in_d2_all_species",
-     "expected": true,
-     "observed": true,
+     "metric": "n_donors_plotted_marmoset",
+     "expected": 4,
+     "observed": 4,
      "tolerance": {
       "exact": true
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Figure 2E & main text p.7: DRD2 enriched in D2 SPNs across all 3 primates",
+     "source": "Figure 2F donor dots; Table S4",
      "kind": "figure",
      "required": true,
      "note": ""
     },
     {
-     "metric": "smyd2_kcnt2_enriched_in_smyd2_all_species",
+     "metric": "smyd2_lowest_median_in_all_species",
      "expected": true,
      "observed": true,
      "tolerance": {
@@ -665,13 +1059,13 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Fig 2E: SMYD2 and KCNT2 enriched in STR D2 SMYD2-HTR7 SPN across all 3 primates",
+     "source": "Figure 2F: STR D2 SMYD2-HTR7 SPN is the lowest box in every species",
      "kind": "figure",
      "required": true,
      "note": ""
     },
     {
-     "metric": "rxfp1_restricted_to_espn_all_species",
+     "metric": "matrix_highest_median_in_all_species",
      "expected": true,
      "observed": true,
      "tolerance": {
@@ -679,25 +1073,198 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Figure 2E & main text p.7: RXFP1 marks eccentric SPNs across all 3 primates",
+     "source": "Figure 2F: STRd D2 Matrix SPN is the highest box in every species",
      "kind": "figure",
      "required": true,
      "note": ""
+    },
+    {
+     "metric": "median_pct_strv_human",
+     "expected": 18.95,
+     "observed": 18.95,
+     "tolerance": {
+      "abs": 0.1
+     },
+     "ok": true,
+     "detail": "|18.95 - 18.95| = 0 (allowed 0.1)",
+     "source": "Figure 2F, STRv D2 SPN, human box median (digitized)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "median_pct_strv_macaque",
+     "expected": 15.25,
+     "observed": 15.25,
+     "tolerance": {
+      "abs": 0.1
+     },
+     "ok": true,
+     "detail": "|15.25 - 15.25| = 0 (allowed 0.1)",
+     "source": "Figure 2F, STRv D2 SPN, macaque box median (digitized)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "median_pct_strv_marmoset",
+     "expected": 23.94,
+     "observed": 23.94,
+     "tolerance": {
+      "abs": 0.1
+     },
+     "ok": true,
+     "detail": "|23.94 - 23.94| = 0 (allowed 0.1)",
+     "source": "Figure 2F, STRv D2 SPN, marmoset box median (digitized)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "median_pct_striosome_human",
+     "expected": 13.86,
+     "observed": 13.87,
+     "tolerance": {
+      "abs": 0.1
+     },
+     "ok": true,
+     "detail": "|13.87 - 13.86| = 0.01 (allowed 0.1)",
+     "source": "Figure 2F, STRd D2 Striosome SPN, human box median (digitized)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "median_pct_striosome_macaque",
+     "expected": 14.52,
+     "observed": 14.51,
+     "tolerance": {
+      "abs": 0.1
+     },
+     "ok": true,
+     "detail": "|14.51 - 14.52| = 0.01 (allowed 0.1)",
+     "source": "Figure 2F, STRd D2 Striosome SPN, macaque box median (digitized)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "median_pct_striosome_marmoset",
+     "expected": 11.46,
+     "observed": 11.45,
+     "tolerance": {
+      "abs": 0.1
+     },
+     "ok": true,
+     "detail": "|11.45 - 11.46| = 0.01 (allowed 0.1)",
+     "source": "Figure 2F, STRd D2 Striosome SPN, marmoset box median (digitized)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "median_pct_matrix_human",
+     "expected": 62.8,
+     "observed": 62.79,
+     "tolerance": {
+      "abs": 0.1
+     },
+     "ok": true,
+     "detail": "|62.79 - 62.8| = 0.01 (allowed 0.1)",
+     "source": "Figure 2F, STRd D2 Matrix SPN, human box median (digitized)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "median_pct_matrix_macaque",
+     "expected": 63.21,
+     "observed": 63.21,
+     "tolerance": {
+      "abs": 0.1
+     },
+     "ok": true,
+     "detail": "|63.21 - 63.21| = 0 (allowed 0.1)",
+     "source": "Figure 2F, STRd D2 Matrix SPN, macaque box median (digitized)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "median_pct_matrix_marmoset",
+     "expected": 63.04,
+     "observed": 63.03,
+     "tolerance": {
+      "abs": 0.1
+     },
+     "ok": true,
+     "detail": "|63.03 - 63.04| = 0.01 (allowed 0.1)",
+     "source": "Figure 2F, STRd D2 Matrix SPN, marmoset box median (digitized)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "median_pct_smyd2_human",
+     "expected": 3.43,
+     "observed": 3.45,
+     "tolerance": {
+      "abs": 0.1
+     },
+     "ok": true,
+     "detail": "|3.45 - 3.43| = 0.02 (allowed 0.1)",
+     "source": "Figure 2F, STR D2 SMYD2-HTR7 SPN, human box median (digitized)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "median_pct_smyd2_macaque",
+     "expected": 3.75,
+     "observed": 3.63,
+     "tolerance": {
+      "range": [
+       3.5,
+       4.0
+      ]
+     },
+     "ok": true,
+     "detail": "3.63 in [3.5, 4.0]",
+     "source": "Fig 2F, STR D2 SMYD2-HTR7 SPN, macaque box: at 1200-2400 dpi the median and",
+     "kind": "figure",
+     "required": true,
+     "note": "Merged median and upper-quartile box strokes at high dpi constrain the published median to [3.5, 4.0]%."
+    },
+    {
+     "metric": "median_pct_smyd2_marmoset",
+     "expected": 1.95,
+     "observed": 2.16,
+     "tolerance": {
+      "range": [
+       1.6,
+       2.3
+      ]
+     },
+     "ok": true,
+     "detail": "2.16 in [1.6, 2.3]",
+     "source": "Fig 2F, STR D2 SMYD2-HTR7 SPN, marmoset box: at 1200-2400 dpi the lower-quartile",
+     "kind": "figure",
+     "required": true,
+     "note": "Merged lower-quartile and median box strokes at high dpi constrain the published median to [1.6, 2.3]%."
     }
    ],
    "figures": [
-    "fig2de.png"
+    "fig2f.png"
    ],
    "code_hashes": {
     "recipes/bg_atlas.py": "d4fb6aaeb3368b66e40d66d6b7c1299e3718a2b81dc82524d5bfb07376717d3d",
-    "recipes/fig2de.py": "783b78c16f8fa39d83fe5f2fbf799e9cbab9b1db352c89a86fccd342acc1eb18"
+    "recipes/fig2f.py": "7660024aa698baddd8916121f7e0f2cbcf0935e7a032a8610859d7281b857aa1"
    },
-   "recipe_hash": "7d8a1e86ff773c4de3c674418ff1cfe9cf95e4978be737b9f100c702e03efbab",
+   "recipe_hash": "cfb06009b4c0941c143020b6bc66dd49f47b734e4e9889e83493d01ca6c084cf",
    "rp_env_overrides": [],
-   "where": "hpc",
-   "pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945",
-   "at": "2026-11-28T19:57:40-05:00",
-   "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
+   "where": "ci",
+   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
+   "at": "2026-11-29T19:16:37-05:00"
   },
   "fig2g": {
    "panel": "Figure 2G",
@@ -801,7 +1368,7 @@
    "recipe_hash": "fe9814ed82cebf188333b179f4624816f475f95ce2af155e0799aa04f5ff38ab",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945",
+   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
    "at": "2026-11-28T19:57:40-05:00",
    "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
   },
@@ -893,7 +1460,7 @@
    "recipe_hash": "8d59e00f187fc3616fa668e23c359d8e5f93a8821ce8a655bd11c98947093766",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945",
+   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
    "at": "2026-11-28T19:57:40-05:00",
    "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
   },
@@ -999,15 +1566,15 @@
    "recipe_hash": "3de14e4f7a352d4b23220e916c3111456b7794a45ec63d248ad174b11ec23fdf",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945",
+   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
    "at": "2026-11-28T19:57:40-05:00",
    "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
   },
   "fig3c": {
    "panel": "Figure 3C",
    "status": "ok",
-   "seconds": 13.0,
-   "peak_rss_mb": null,
+   "seconds": 8.4,
+   "peak_rss_mb": 2026,
    "pass": true,
    "checks": [
     {
@@ -1062,10 +1629,9 @@
    },
    "recipe_hash": "2643e9dfc9c6a07e036df8db13d21f2d3114cc084611177e1f8569e9ab5ff616",
    "rp_env_overrides": [],
-   "where": "hpc",
-   "pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945",
-   "at": "2026-11-28T19:57:40-05:00",
-   "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
+   "where": "ci",
+   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
+   "at": "2026-11-29T19:20:49-05:00"
   },
   "fig3d": {
    "panel": "Figure 3D",
@@ -1155,7 +1721,7 @@
    "recipe_hash": "84a5f373484decb21876f51f729134a521877f7dd07e6824304e4185f5c38aff",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945",
+   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
    "at": "2026-11-28T19:57:40-05:00",
    "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
   },
@@ -1233,7 +1799,7 @@
    "recipe_hash": "fce460ac1de10ca597546047f875fa0ce20ef0da2e70cb28924eea5f3f2aae4b",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945",
+   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
    "at": "2026-11-28T19:57:40-05:00",
    "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
   },
@@ -1466,7 +2032,7 @@
    "recipe_hash": "64d1cc3c9e35216055ef9ce3915627bc210d98faa456ad347919d421e6acff38",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945",
+   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
    "at": "2026-11-28T19:57:40-05:00",
    "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
   },
@@ -1568,9 +2134,72 @@
    "recipe_hash": "9ccbd25ddfcfa05b33f1dc05c756d71aaec82b6c8d620ae1c1c6267a84ff7511",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945",
+   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
    "at": "2026-11-28T19:57:40-05:00",
    "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
+  },
+  "fig4f": {
+   "panel": "Figure 4F",
+   "status": "ok",
+   "seconds": 5.8,
+   "peak_rss_mb": 401,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_spn_groups",
+     "expected": 9,
+     "observed": 9,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 4F: 9 SPN Groups colored in the snATAC-seq UMAP and Jaccard dendrogram",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1_d2_pair_within_compartments_in_dendrogram",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "main p.9 and Fig 4F dendrogram: STRd D1/D2 Matrix, STRd D1/D2 Striosome, and STRv",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "smyd2_bridges_striosome_and_espn",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "main p.9 and Fig 4F: STR D2 SMYD2-HTR7 SPN shows an intermediate cCRE",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    }
+   ],
+   "figures": [
+    "fig4f.png"
+   ],
+   "code_hashes": {
+    "recipes/bg_epig.py": "27830509b7f107f49b336d8f80b84c7fca3ad95d875503051421f8a3c2930255",
+    "recipes/fig4f.py": "742da6158263fb9bcedb02bfa7ff86a6e96c203e2f266ab5ccf0c8953aaabea9"
+   },
+   "recipe_hash": "59143857ffe05253f43cf2799e75daaea2ab56a41af1ca1fcc52f1aaea265995",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
+   "at": "2026-11-29T19:20:55-05:00"
   },
   "fig4g": {
    "panel": "Figure 4G",
@@ -1661,426 +2290,8 @@
    "recipe_hash": "b624b01029919f7cbb7825f552c503f9974a4a46fcb60da60cf5b698526c29d2",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945",
+   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
    "at": "2026-11-28T19:57:40-05:00",
-   "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
-  },
-  "fig5d": {
-   "panel": "Figure 5D",
-   "status": "ok",
-   "seconds": null,
-   "peak_rss_mb": null,
-   "pass": true,
-   "checks": [
-    {
-     "metric": "n_hunker_enhancers_scored",
-     "expected": 48,
-     "observed": 48,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Fig 5D y-axis: 48 Hunker, Wirthlin et al. (2025) striatal AAV enhancers and",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "aie0441h_top_group_is_espn",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "main p.12 and Fig 5D",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "aie1419m_top_group_is_pvalb",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "main p.12 and Fig 5D",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "aie1404m_top_group_is_sst_chodl",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "main p.12 and Fig 5D: 'AiE1404m as the strongest enhancer for SST Chodl interneurons'",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "aie0779m_6xc2_gt_3xc2_gt_fl",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "main p.12 and Fig 5D",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "cholinergic_enhancers_peak_in_cholinergic",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Fig 5D orange block: the 7 cholinergic AAV enhancers peak selectively in GPin-BF",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    }
-   ],
-   "figures": [
-    "fig5d.png"
-   ],
-   "code_hashes": {
-    "recipes/bg_epig.py": "27830509b7f107f49b336d8f80b84c7fca3ad95d875503051421f8a3c2930255",
-    "recipes/fig5d.py": "bd67399ca87e694a3d2a050e39eb00d8a11b4d44e1a3f05d18e27f965e9d4c42"
-   },
-   "recipe_hash": "b05657c822b79cc1caec3a504f42004c935ab256d12fa599a0034a94ead215f8",
-   "rp_env_overrides": [],
-   "where": "hpc",
-   "pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945",
-   "at": "2026-11-28T19:57:40-05:00",
-   "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
-  },
-  "fig6a": {
-   "panel": "Figure 6A",
-   "status": "ok",
-   "seconds": 496,
-   "peak_rss_mb": null,
-   "pass": true,
-   "checks": [
-    {
-     "metric": "n_genes_plotted",
-     "expected": 28,
-     "observed": 28,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 6A (28 genes: 6 Markers, 7 Ion Channels, 15 Neurotransmitter receptors)",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "smyd2_top_group",
-     "expected": "STR D2 SMYD2-HTR7 SPN",
-     "observed": "STR D2 SMYD2-HTR7 SPN",
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 6A & main text p.13: SMYD2 peaks in STR D2 SMYD2-HTR7 SPN",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "htr7_top_group",
-     "expected": "STR D2 SMYD2-HTR7 SPN",
-     "observed": "STR D2 SMYD2-HTR7 SPN",
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 6A & main text p.13: HTR7 peaks in STR D2 SMYD2-HTR7 SPN",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "rxfp1_top_group",
-     "expected": "STR D1D2 eSPN",
-     "observed": "STR D1D2 eSPN",
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "main p.7 & p.13: RXFP1 marks eccentric SPNs and is absent/depleted in STR D2",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "rxfp1_depleted_vs_espn",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "main p.13: RXFP1 strongly depleted in STR D2 SMYD2-HTR7 SPN compared with STR",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "n_of_10_markers_enriched_vs_canon_d2",
-     "expected": 10,
-     "observed": 10,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Fig 6A & main p.13: all 10 named enriched markers",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    }
-   ],
-   "figures": [
-    "fig6a.png"
-   ],
-   "code_hashes": {
-    "recipes/bg_atlas.py": "d4fb6aaeb3368b66e40d66d6b7c1299e3718a2b81dc82524d5bfb07376717d3d",
-    "recipes/fig6a.py": "55f3ec65490afa7a4098f3b313d37a816b9238356dc954507c786e4ef5425dca"
-   },
-   "recipe_hash": "a9771691b46c7c308c7a8d53df220354919978a757a43008826d650fccaa81f2",
-   "rp_env_overrides": [],
-   "where": "hpc",
-   "pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945",
-   "at": "2026-11-28T19:57:40-05:00",
-   "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
-  },
-  "fig6d": {
-   "panel": "Figure 6D",
-   "status": "ok",
-   "seconds": 31.0,
-   "peak_rss_mb": null,
-   "pass": true,
-   "checks": [
-    {
-     "metric": "n_spn_groups_plotted",
-     "expected": 5,
-     "observed": 5,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Fig 6D right (p.14): five SPN Groups plotted",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "striosome_groups_positive_z",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Fig 6D right (p.14): STRd D1 Striosome SPN and STRd D2 Striosome SPN show",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "matrix_groups_negative_z",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Fig 6D right (p.14): STRd D1 Matrix SPN and STRd D2 Matrix SPN show strongly",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "smyd2_near_neutral_relative_to_striosome_and_matrix",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "main p.13 & Fig 6D right (p.14): STR D2 SMYD2-HTR7 SPNs show neither strong",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "exact_ordering_striosome_gt_smyd2_gt_matrix",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Fig 6D right (p.14): median striosome enrichment z-score satisfies min",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    }
-   ],
-   "figures": [
-    "fig6d.png"
-   ],
-   "code_hashes": {
-    "recipes/bg_spatial.py": "b9bc4b80840b6c82d491684324ff09038f69367358f67ec786680055c2525b7a",
-    "recipes/fig6d.py": "95d2b0c113595dd15b02eec0789aa9c3348e4164bc765f7775c75114c0b270e8"
-   },
-   "recipe_hash": "674b9e93c305ffe6b4d0faecd91f00f0adaee4124975aa170f4ef48129e46e0b",
-   "rp_env_overrides": [],
-   "where": "hpc",
-   "pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945",
-   "at": "2026-11-28T19:57:41-05:00",
-   "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
-  },
-  "fig7d": {
-   "panel": "Figure 7D",
-   "status": "ok",
-   "seconds": null,
-   "peak_rss_mb": null,
-   "pass": true,
-   "checks": [
-    {
-     "metric": "rs1883123_on_tallest_locus_peak",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Fig 7D: rs1883123 (chr22:39,600,877) sits directly on the tallest intronic ATAC",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "rs1883123_overlaps_consensus_ccre",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7D legend: 'rs1883123 (also shown in C) is located in an intronic cCRE'",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    }
-   ],
-   "figures": [
-    "fig7d.png"
-   ],
-   "code_hashes": {
-    "recipes/bg_epig.py": "27830509b7f107f49b336d8f80b84c7fca3ad95d875503051421f8a3c2930255",
-    "recipes/fig7d.py": "179515165875c6dace1402c913d59e42fc5a1b2e65677bfc577a270374755292"
-   },
-   "recipe_hash": "6f9136a00a3dcd41d4900898e4fa0edbe0c09bcc8ae8305d7d7b6025bde25330",
-   "rp_env_overrides": [],
-   "where": "hpc",
-   "pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945",
-   "at": "2026-11-28T19:57:41-05:00",
-   "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
-  },
-  "fig7e": {
-   "panel": "Figure 7E",
-   "status": "ok",
-   "seconds": null,
-   "peak_rss_mb": null,
-   "pass": true,
-   "checks": [
-    {
-     "metric": "ref_base_is_C",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7E header: 'rs1883123 chr22:39600877 C>T'",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "contains_atgctaat_motif",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Fig 7E sequence logo inset: 'ATGCTAAT' motif disrupted by C>T transition at",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "alt_reduces_pred_and_motif_ig",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "main p.15 and Fig 7E: C>T mutation reduces both predicted GPe MEIS2-SOX6 GABA",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    }
-   ],
-   "figures": [
-    "fig7e.png"
-   ],
-   "code_hashes": {
-    "recipes/bg_epig.py": "27830509b7f107f49b336d8f80b84c7fca3ad95d875503051421f8a3c2930255",
-    "recipes/fig7e.py": "ff9b586a03d86566773bd79a15462f7e4b47d2a27744ff4013f58e35067474c3"
-   },
-   "recipe_hash": "7e79e1318b05960173ef307fb2d08b2d045c0849092f4b8a1ba3446183ed22e3",
-   "rp_env_overrides": [],
-   "where": "hpc",
-   "pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945",
-   "at": "2026-11-28T19:57:41-05:00",
    "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
   },
   "fig5b": {
@@ -2158,8 +2369,9 @@
    "recipe_hash": "96ad70136fec1df9f11361bfe68159a2ed40338122584d4a879716fc86d22110",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945",
-   "at": "2026-11-29T16:01:44-05:00"
+   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
+   "at": "2026-11-29T16:01:44-05:00",
+   "recorded_pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945"
   },
   "fig5c": {
    "panel": "Figure 5C",
@@ -2264,8 +2476,115 @@
    "recipe_hash": "a50a444b03f2465d63280ea33d1b7ebd85f04379a47a31d317a857532e7cfd84",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945",
-   "at": "2026-11-29T16:01:44-05:00"
+   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
+   "at": "2026-11-29T16:01:44-05:00",
+   "recorded_pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945"
+  },
+  "fig5d": {
+   "panel": "Figure 5D",
+   "status": "ok",
+   "seconds": null,
+   "peak_rss_mb": null,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_hunker_enhancers_scored",
+     "expected": 48,
+     "observed": 48,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig 5D y-axis: 48 Hunker, Wirthlin et al. (2025) striatal AAV enhancers and",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "aie0441h_top_group_is_espn",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "main p.12 and Fig 5D",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "aie1419m_top_group_is_pvalb",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "main p.12 and Fig 5D",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "aie1404m_top_group_is_sst_chodl",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "main p.12 and Fig 5D: 'AiE1404m as the strongest enhancer for SST Chodl interneurons'",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "aie0779m_6xc2_gt_3xc2_gt_fl",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "main p.12 and Fig 5D",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "cholinergic_enhancers_peak_in_cholinergic",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig 5D orange block: the 7 cholinergic AAV enhancers peak selectively in GPin-BF",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    }
+   ],
+   "figures": [
+    "fig5d.png"
+   ],
+   "code_hashes": {
+    "recipes/bg_epig.py": "27830509b7f107f49b336d8f80b84c7fca3ad95d875503051421f8a3c2930255",
+    "recipes/fig5d.py": "bd67399ca87e694a3d2a050e39eb00d8a11b4d44e1a3f05d18e27f965e9d4c42"
+   },
+   "recipe_hash": "b05657c822b79cc1caec3a504f42004c935ab256d12fa599a0034a94ead215f8",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
+   "at": "2026-11-28T19:57:40-05:00",
+   "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
   },
   "fig5e": {
    "panel": "Figure 5E",
@@ -2369,8 +2688,115 @@
    "recipe_hash": "0ba5d15cb0539a1c09c9783a9bbd05af4f8c02dafad99fe9f858cfce7e91992d",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945",
-   "at": "2026-11-29T16:01:45-05:00"
+   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
+   "at": "2026-11-29T16:01:45-05:00",
+   "recorded_pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945"
+  },
+  "fig6a": {
+   "panel": "Figure 6A",
+   "status": "ok",
+   "seconds": 496,
+   "peak_rss_mb": null,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_genes_plotted",
+     "expected": 28,
+     "observed": 28,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 6A (28 genes: 6 Markers, 7 Ion Channels, 15 Neurotransmitter receptors)",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "smyd2_top_group",
+     "expected": "STR D2 SMYD2-HTR7 SPN",
+     "observed": "STR D2 SMYD2-HTR7 SPN",
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 6A & main text p.13: SMYD2 peaks in STR D2 SMYD2-HTR7 SPN",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "htr7_top_group",
+     "expected": "STR D2 SMYD2-HTR7 SPN",
+     "observed": "STR D2 SMYD2-HTR7 SPN",
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 6A & main text p.13: HTR7 peaks in STR D2 SMYD2-HTR7 SPN",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "rxfp1_top_group",
+     "expected": "STR D1D2 eSPN",
+     "observed": "STR D1D2 eSPN",
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "main p.7 & p.13: RXFP1 marks eccentric SPNs and is absent/depleted in STR D2",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "rxfp1_depleted_vs_espn",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "main p.13: RXFP1 strongly depleted in STR D2 SMYD2-HTR7 SPN compared with STR",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_of_10_markers_enriched_vs_canon_d2",
+     "expected": 10,
+     "observed": 10,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig 6A & main p.13: all 10 named enriched markers",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    }
+   ],
+   "figures": [
+    "fig6a.png"
+   ],
+   "code_hashes": {
+    "recipes/bg_atlas.py": "d4fb6aaeb3368b66e40d66d6b7c1299e3718a2b81dc82524d5bfb07376717d3d",
+    "recipes/fig6a.py": "55f3ec65490afa7a4098f3b313d37a816b9238356dc954507c786e4ef5425dca"
+   },
+   "recipe_hash": "a9771691b46c7c308c7a8d53df220354919978a757a43008826d650fccaa81f2",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
+   "at": "2026-11-28T19:57:40-05:00",
+   "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
   },
   "fig6b": {
    "panel": "Figure 6B",
@@ -2600,8 +3026,9 @@
    "recipe_hash": "63f9a286033e8adeaf70d0888c8a6308ea45d0e82d71480117bb0876b9210a94",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945",
-   "at": "2026-11-29T16:01:45-05:00"
+   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
+   "at": "2026-11-29T16:01:45-05:00",
+   "recorded_pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945"
   },
   "fig6c": {
    "panel": "Figure 6C",
@@ -2691,8 +3118,191 @@
    "recipe_hash": "f1020dcc5ddd2aceb51a3313f7d3ea9c4f8c9515e90c1100637389af0b1dfbc7",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945",
-   "at": "2026-11-29T16:01:45-05:00"
+   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
+   "at": "2026-11-29T16:01:45-05:00",
+   "recorded_pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945"
+  },
+  "fig6d": {
+   "panel": "Figure 6D",
+   "status": "ok",
+   "seconds": 40.1,
+   "peak_rss_mb": 2723,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_spn_groups_plotted",
+     "expected": 5,
+     "observed": 5,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig 6D right (p.14): five SPN Groups plotted",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "striosome_groups_positive_z",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig 6D right (p.14): STRd D1 Striosome SPN and STRd D2 Striosome SPN show",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "matrix_groups_negative_z",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig 6D right (p.14): STRd D1 Matrix SPN and STRd D2 Matrix SPN show strongly",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "smyd2_near_neutral_relative_to_striosome_and_matrix",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "main p.13 & Fig 6D right (p.14): STR D2 SMYD2-HTR7 SPNs show neither strong",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "exact_ordering_striosome_gt_smyd2_gt_matrix",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig 6D right (p.14): median striosome enrichment z-score satisfies min",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    }
+   ],
+   "figures": [
+    "fig6d.png"
+   ],
+   "code_hashes": {
+    "recipes/bg_spatial.py": "b9bc4b80840b6c82d491684324ff09038f69367358f67ec786680055c2525b7a",
+    "recipes/fig6d.py": "95d2b0c113595dd15b02eec0789aa9c3348e4164bc765f7775c75114c0b270e8"
+   },
+   "recipe_hash": "674b9e93c305ffe6b4d0faecd91f00f0adaee4124975aa170f4ef48129e46e0b",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
+   "at": "2026-11-29T19:21:36-05:00"
+  },
+  "fig6f": {
+   "panel": "Figure 6F",
+   "status": "ok",
+   "seconds": 2.1,
+   "peak_rss_mb": 177,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_smyd2_mapped",
+     "expected": 20,
+     "observed": 20,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "main text p.13: 'macaques (electrophysiology n = 20; morpho...",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "smyd2_lowest_rheobase",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "main p.13 & Fig 6F: STR D2 SMYD2-HTR7 SPN has the lowest me...",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "smyd2_lowest_3db",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "main p.13 & Fig 6F: STR D2 SMYD2-HTR7 SPN has the lowest me...",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "rheobase_sig_lt_005",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "main p.13 & Fig 6F: STR D2 SMYD2-HTR7 SPN Rheobase signific...",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "cutoff_3db_sig_lt_005",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "main p.13 & Fig 6F: STR D2 SMYD2-HTR7 SPN 3 dB cutoff frequ...",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    }
+   ],
+   "figures": [
+    "fig6f.png"
+   ],
+   "code_hashes": {
+    "recipes/bg_atlas.py": "d4fb6aaeb3368b66e40d66d6b7c1299e3718a2b81dc82524d5bfb07376717d3d",
+    "recipes/fig6f.py": "383ef0a8bfa3201f7676b5ba4684e829deafc23072ab623ea1ef4be5cf1b2306"
+   },
+   "recipe_hash": "1235494d1960d9430fe47b5bc3262b7901687d587b6c3649b83f94b90d22b3c8",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
+   "at": "2026-11-29T19:21:38-05:00"
   },
   "fig7bc": {
    "panel": "Figure 7B-C",
@@ -3244,483 +3854,19 @@
    "recipe_hash": "efd3e180bf859e0461a573edebcaf560ceb9865a2ec746562f37a27d6f348729",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945",
-   "at": "2026-11-29T16:01:45-05:00"
+   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
+   "at": "2026-11-29T16:01:45-05:00",
+   "recorded_pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945"
   },
-  "fig1a": {
-   "panel": "Figure 1A",
+  "fig7d": {
+   "panel": "Figure 7D",
    "status": "ok",
-   "seconds": 8.79,
-   "peak_rss_mb": null,
+   "seconds": 5.5,
+   "peak_rss_mb": 173,
    "pass": true,
    "checks": [
     {
-     "metric": "n_nuclei_total",
-     "expected": 1896133,
-     "observed": 1896133,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Table S1 (sum of Human, Macaque, Marmoset QC Group tables)",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "n_donors_total",
-     "expected": 22,
-     "observed": 22,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Table S4 (10 human, 8 macaque, 4 marmoset donors)",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "n_donors_human",
-     "expected": 10,
-     "observed": 10,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Table S4 (10 human donors)",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "n_donors_macaque",
-     "expected": 8,
-     "observed": 8,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Table S4 (8 macaque donors: 6 M. mulatta + 2 M. nemestrina)",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "n_donors_marmoset",
-     "expected": 4,
-     "observed": 4,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Table S4 (4 marmoset donors)",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "max_donors_per_region_human",
-     "expected": 9,
-     "observed": 9,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Fig 1A donor colorbar upper bound ('9' donors; Table S4 / library dissections)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "n_fine_regions_dissected_union",
-     "expected": 21,
-     "observed": 21,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Fig 1A x-axis",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "n_regions_marmoset",
-     "expected": 1,
-     "observed": 1,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Fig 1A ('Tiled Dissections' single slab label 'Br' for all marmoset libraries)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "n_nuclei_marmoset_br",
-     "expected": 313033,
-     "observed": 313033,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Table S1.Marmoset_qc_Group (all 313,033 marmoset nuclei carry slab label 'Br')",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    }
-   ],
-   "figures": [
-    "fig1a.png"
-   ],
-   "code_hashes": {
-    "recipes/bg_atlas.py": "d4fb6aaeb3368b66e40d66d6b7c1299e3718a2b81dc82524d5bfb07376717d3d",
-    "recipes/fig1a.py": "6a40ce3345c59bcd64a40e46a7096427e1121a946df0fd2866132aa7c2e5208a"
-   },
-   "recipe_hash": "7295c796036b0d18fe54fc1b7fd9d20482b3212fb8481a4f84aadc36fbcfb776",
-   "rp_env_overrides": [],
-   "where": "local",
-   "pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945",
-   "at": "2026-11-29T16:01:45-05:00"
-  },
-  "fig1b": {
-   "panel": "Figure 1B",
-   "status": "ok",
-   "seconds": 10.74,
-   "peak_rss_mb": null,
-   "pass": true,
-   "checks": [
-    {
-     "metric": "n_nuclei_total",
-     "expected": 1896133,
-     "observed": 1896133,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Table S1 (sum of the three species",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "composition_total",
-     "expected": 1896133,
-     "observed": 1896133,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Table S1 (sum of the three species",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "n_nuclei_human",
-     "expected": 1034819,
-     "observed": 1034819,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Table S1.Human_qc_Group",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "n_nuclei_macaque",
-     "expected": 548281,
-     "observed": 548281,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Table S1.Macaque_qc_Group",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "n_nuclei_marmoset",
-     "expected": 313033,
-     "observed": 313033,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Table S1.Marmoset_qc_Group",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "n_donors_total",
-     "expected": 22,
-     "observed": 22,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Table S4 (10 human, 8 macaque, 4 marmoset donors)",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "n_groups_total",
-     "expected": 61,
-     "observed": 61,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "main text p.5; Figure 1B (61 Groups)",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "n_groups_human",
-     "expected": 60,
-     "observed": 60,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Table S1.Human_qc_Group (60 Group rows)",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "n_groups_macaque",
-     "expected": 58,
-     "observed": 58,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Table S1.Macaque_qc_Group (58 Group rows)",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "n_groups_marmoset",
-     "expected": 56,
-     "observed": 56,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Table S1.Marmoset_qc_Group (56 Group rows)",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "n_clusters_human",
-     "expected": 453,
-     "observed": 453,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Table S3.Human; main text p.33 (453 human clusters tested in MAGMA)",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "n_clusters_macaque",
-     "expected": 388,
-     "observed": 388,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Table S3.Macaque",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "n_clusters_marmoset",
-     "expected": 594,
-     "observed": 594,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Table S3.Marmoset",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    }
-   ],
-   "figures": [
-    "fig1b.png"
-   ],
-   "code_hashes": {
-    "recipes/bg_atlas.py": "d4fb6aaeb3368b66e40d66d6b7c1299e3718a2b81dc82524d5bfb07376717d3d",
-    "recipes/fig1b.py": "243daa39aaef6eabc2d9461f47f7f3f794bbe3436a87deff45f598b14795e007"
-   },
-   "recipe_hash": "a2753300ec57df8fefd91a3990098c8d520a8f06df385004cb723a065ed720a0",
-   "rp_env_overrides": [],
-   "where": "local",
-   "pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945",
-   "at": "2026-11-29T16:01:45-05:00"
-  },
-  "fig2f": {
-   "panel": "Figure 2F",
-   "status": "ok",
-   "seconds": 8.56,
-   "peak_rss_mb": null,
-   "pass": true,
-   "checks": [
-    {
-     "metric": "smyd2_pct_of_d2_pooled",
-     "expected": 3.4,
-     "observed": 3.4907,
-     "tolerance": {
-      "range": [
-       3.4,
-       3.5
-      ]
-     },
-     "ok": true,
-     "detail": "3.4907 in [3.4, 3.5]",
-     "source": "main text p.7: 'comprising only 3.4% of classical STR D2 SPNs (Figure 2F)'",
-     "kind": "figure",
-     "required": true,
-     "note": "Main text p.7 writes '3.4%' by truncating 3.49% to one decimal place (similar to writing 1,896,133 nuclei as '1.8 million'); the truncation interval [3.40, 3.50] covers values that truncate to 3.4%."
-    },
-    {
-     "metric": "smyd2_pct_of_spn_pooled",
-     "expected": 1.0,
-     "observed": 1.6032,
-     "tolerance": {
-      "abs": 0.3
-     },
-     "ok": false,
-     "detail": "|1.6032 - 1.0| = 0.6032 (allowed 0.3)",
-     "source": "main text p.7: 'and 1% of all SPNs (Figure S9; Table S9)'",
-     "kind": "discrepancy",
-     "required": false,
-     "note": "Table S9 cell-level sheet totals 848,201 SPN nuclei including OT ICj Granule (13,483 / 848,201 = 1.59%), whereas the 9 classical and eccentric SPN Groups total 841,005 nuclei (13,483 / 841,005 = 1.60%). Table S9 donor-level means are 1.49% (human), 1.66% (macaque), and 1.03% (marmoset), possibly explaining the text's '1%'; kept as a documented discrepancy."
-    },
-    {
-     "metric": "n_smyd2_human",
-     "expected": 7627,
-     "observed": 7627,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Table S1.Human_qc_Group; Table S9 cell-level counts",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "n_smyd2_macaque",
-     "expected": 4782,
-     "observed": 4782,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Table S1.Macaque_qc_Group",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "n_smyd2_marmoset",
-     "expected": 1074,
-     "observed": 1074,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Table S1.Marmoset_qc_Group",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "n_donors_plotted_human",
-     "expected": 10,
-     "observed": 10,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Fig 2F donor dots",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "n_donors_plotted_macaque",
-     "expected": 7,
-     "observed": 7,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 2F donor dots (one macaque donor has no D2 SPN nuclei); Table S4",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "n_donors_plotted_marmoset",
-     "expected": 4,
-     "observed": 4,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 2F donor dots; Table S4",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "smyd2_lowest_median_in_all_species",
+     "metric": "rs1883123_on_tallest_locus_peak",
      "expected": true,
      "observed": true,
      "tolerance": {
@@ -3728,13 +3874,13 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Figure 2F: STR D2 SMYD2-HTR7 SPN is the lowest box in every species",
+     "source": "Fig 7D: rs1883123 (chr22:39,600,877) sits directly on the tallest intronic ATAC",
      "kind": "figure",
      "required": true,
      "note": ""
     },
     {
-     "metric": "matrix_highest_median_in_all_species",
+     "metric": "rs1883123_overlaps_consensus_ccre",
      "expected": true,
      "observed": true,
      "tolerance": {
@@ -3742,206 +3888,110 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Figure 2F: STRd D2 Matrix SPN is the highest box in every species",
+     "source": "Figure 7D legend: 'rs1883123 (also shown in C) is located in an intronic cCRE'",
      "kind": "figure",
      "required": true,
      "note": ""
-    },
-    {
-     "metric": "median_pct_strv_human",
-     "expected": 18.95,
-     "observed": 18.95,
-     "tolerance": {
-      "abs": 0.1
-     },
-     "ok": true,
-     "detail": "|18.95 - 18.95| = 0 (allowed 0.1)",
-     "source": "Figure 2F, STRv D2 SPN, human box median (digitized)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "median_pct_strv_macaque",
-     "expected": 15.25,
-     "observed": 15.25,
-     "tolerance": {
-      "abs": 0.1
-     },
-     "ok": true,
-     "detail": "|15.25 - 15.25| = 0 (allowed 0.1)",
-     "source": "Figure 2F, STRv D2 SPN, macaque box median (digitized)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "median_pct_strv_marmoset",
-     "expected": 23.94,
-     "observed": 23.94,
-     "tolerance": {
-      "abs": 0.1
-     },
-     "ok": true,
-     "detail": "|23.94 - 23.94| = 0 (allowed 0.1)",
-     "source": "Figure 2F, STRv D2 SPN, marmoset box median (digitized)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "median_pct_striosome_human",
-     "expected": 13.86,
-     "observed": 13.87,
-     "tolerance": {
-      "abs": 0.1
-     },
-     "ok": true,
-     "detail": "|13.87 - 13.86| = 0.01 (allowed 0.1)",
-     "source": "Figure 2F, STRd D2 Striosome SPN, human box median (digitized)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "median_pct_striosome_macaque",
-     "expected": 14.52,
-     "observed": 14.51,
-     "tolerance": {
-      "abs": 0.1
-     },
-     "ok": true,
-     "detail": "|14.51 - 14.52| = 0.01 (allowed 0.1)",
-     "source": "Figure 2F, STRd D2 Striosome SPN, macaque box median (digitized)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "median_pct_striosome_marmoset",
-     "expected": 11.46,
-     "observed": 11.45,
-     "tolerance": {
-      "abs": 0.1
-     },
-     "ok": true,
-     "detail": "|11.45 - 11.46| = 0.01 (allowed 0.1)",
-     "source": "Figure 2F, STRd D2 Striosome SPN, marmoset box median (digitized)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "median_pct_matrix_human",
-     "expected": 62.8,
-     "observed": 62.79,
-     "tolerance": {
-      "abs": 0.1
-     },
-     "ok": true,
-     "detail": "|62.79 - 62.8| = 0.01 (allowed 0.1)",
-     "source": "Figure 2F, STRd D2 Matrix SPN, human box median (digitized)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "median_pct_matrix_macaque",
-     "expected": 63.21,
-     "observed": 63.21,
-     "tolerance": {
-      "abs": 0.1
-     },
-     "ok": true,
-     "detail": "|63.21 - 63.21| = 0 (allowed 0.1)",
-     "source": "Figure 2F, STRd D2 Matrix SPN, macaque box median (digitized)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "median_pct_matrix_marmoset",
-     "expected": 63.04,
-     "observed": 63.03,
-     "tolerance": {
-      "abs": 0.1
-     },
-     "ok": true,
-     "detail": "|63.03 - 63.04| = 0.01 (allowed 0.1)",
-     "source": "Figure 2F, STRd D2 Matrix SPN, marmoset box median (digitized)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "median_pct_smyd2_human",
-     "expected": 3.43,
-     "observed": 3.45,
-     "tolerance": {
-      "abs": 0.1
-     },
-     "ok": true,
-     "detail": "|3.45 - 3.43| = 0.02 (allowed 0.1)",
-     "source": "Figure 2F, STR D2 SMYD2-HTR7 SPN, human box median (digitized)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "median_pct_smyd2_macaque",
-     "expected": 3.75,
-     "observed": 3.63,
-     "tolerance": {
-      "range": [
-       3.5,
-       4.0
-      ]
-     },
-     "ok": true,
-     "detail": "3.63 in [3.5, 4.0]",
-     "source": "Fig 2F, STR D2 SMYD2-HTR7 SPN, macaque box: at 1200-2400 dpi the median and",
-     "kind": "figure",
-     "required": true,
-     "note": "Merged median and upper-quartile box strokes at high dpi constrain the published median to [3.5, 4.0]%."
-    },
-    {
-     "metric": "median_pct_smyd2_marmoset",
-     "expected": 1.95,
-     "observed": 2.16,
-     "tolerance": {
-      "range": [
-       1.6,
-       2.3
-      ]
-     },
-     "ok": true,
-     "detail": "2.16 in [1.6, 2.3]",
-     "source": "Fig 2F, STR D2 SMYD2-HTR7 SPN, marmoset box: at 1200-2400 dpi the lower-quartile",
-     "kind": "figure",
-     "required": true,
-     "note": "Merged lower-quartile and median box strokes at high dpi constrain the published median to [1.6, 2.3]%."
     }
    ],
    "figures": [
-    "fig2f.png"
+    "fig7d.png"
    ],
    "code_hashes": {
-    "recipes/bg_atlas.py": "d4fb6aaeb3368b66e40d66d6b7c1299e3718a2b81dc82524d5bfb07376717d3d",
-    "recipes/fig2f.py": "7660024aa698baddd8916121f7e0f2cbcf0935e7a032a8610859d7281b857aa1"
+    "recipes/bg_epig.py": "27830509b7f107f49b336d8f80b84c7fca3ad95d875503051421f8a3c2930255",
+    "recipes/fig7d.py": "179515165875c6dace1402c913d59e42fc5a1b2e65677bfc577a270374755292"
    },
-   "recipe_hash": "cfb06009b4c0941c143020b6bc66dd49f47b734e4e9889e83493d01ca6c084cf",
+   "recipe_hash": "6f9136a00a3dcd41d4900898e4fa0edbe0c09bcc8ae8305d7d7b6025bde25330",
    "rp_env_overrides": [],
-   "where": "local",
-   "pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945",
-   "at": "2026-11-29T16:01:45-05:00"
+   "where": "ci",
+   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
+   "at": "2026-11-29T19:25:33-05:00"
   },
-  "fig4f": {
-   "panel": "Figure 4F",
+  "fig7e": {
+   "panel": "Figure 7E",
    "status": "ok",
-   "seconds": 5.29,
+   "seconds": null,
    "peak_rss_mb": null,
    "pass": true,
    "checks": [
+    {
+     "metric": "ref_base_is_C",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7E header: 'rs1883123 chr22:39600877 C>T'",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "contains_atgctaat_motif",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig 7E sequence logo inset: 'ATGCTAAT' motif disrupted by C>T transition at",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "alt_reduces_pred_and_motif_ig",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "main p.15 and Fig 7E: C>T mutation reduces both predicted GPe MEIS2-SOX6 GABA",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    }
+   ],
+   "figures": [
+    "fig7e.png"
+   ],
+   "code_hashes": {
+    "recipes/bg_epig.py": "27830509b7f107f49b336d8f80b84c7fca3ad95d875503051421f8a3c2930255",
+    "recipes/fig7e.py": "ff9b586a03d86566773bd79a15462f7e4b47d2a27744ff4013f58e35067474c3"
+   },
+   "recipe_hash": "7e79e1318b05960173ef307fb2d08b2d045c0849092f4b8a1ba3446183ed22e3",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
+   "at": "2026-11-28T19:57:41-05:00",
+   "recorded_pack_hash": "c7e3b36cdca9e3a07a28568f07af11ef1914ca000c7c71f7b6ce5da86fe80e33"
+  },
+  "fig2de": {
+   "panel": "Figure 2D-E",
+   "status": "ok",
+   "seconds": 1344.0,
+   "peak_rss_mb": null,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_spn_nuclei_total",
+     "expected": 841005,
+     "observed": 841005,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S1 (sum of the 9 SPN Groups across Human, Macaque, and Marmoset)",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
     {
      "metric": "n_spn_groups",
      "expected": 9,
@@ -3951,13 +4001,13 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Figure 4F: 9 SPN Groups colored in the snATAC-seq UMAP and Jaccard dendrogram",
+     "source": "Figure 2D-E (9 SPN Groups)",
      "kind": "tally",
      "required": true,
      "note": ""
     },
     {
-     "metric": "d1_d2_pair_within_compartments_in_dendrogram",
+     "metric": "spn_subclasses_cleanly_separated",
      "expected": true,
      "observed": true,
      "tolerance": {
@@ -3965,13 +4015,13 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "main p.9 and Fig 4F dendrogram: STRd D1/D2 Matrix, STRd D1/D2 Striosome, and STRv",
+     "source": "builder threshold: 64D scVI kNN purity >= 0.90, 2D UMAP D1/D2 kNN purity >= 0.85, and D1-vs-D2 silhouette >= 0.35",
      "kind": "figure",
      "required": true,
      "note": ""
     },
     {
-     "metric": "smyd2_bridges_striosome_and_espn",
+     "metric": "drd1_enriched_in_d1_all_species",
      "expected": true,
      "observed": true,
      "tolerance": {
@@ -3979,115 +4029,66 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "main p.9 and Fig 4F: STR D2 SMYD2-HTR7 SPN shows an intermediate cCRE",
+     "source": "Figure 2E & main text p.7: DRD1 enriched in D1 SPNs across all 3 primates",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "drd2_enriched_in_d2_all_species",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2E & main text p.7: DRD2 enriched in D2 SPNs across all 3 primates",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "smyd2_kcnt2_enriched_in_smyd2_all_species",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig 2E: SMYD2 and KCNT2 enriched in STR D2 SMYD2-HTR7 SPN across all 3 primates",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "rxfp1_restricted_to_espn_all_species",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2E & main text p.7: RXFP1 marks eccentric SPNs across all 3 primates",
      "kind": "figure",
      "required": true,
      "note": ""
     }
    ],
    "figures": [
-    "fig4f.png"
-   ],
-   "code_hashes": {
-    "recipes/bg_epig.py": "27830509b7f107f49b336d8f80b84c7fca3ad95d875503051421f8a3c2930255",
-    "recipes/fig4f.py": "742da6158263fb9bcedb02bfa7ff86a6e96c203e2f266ab5ccf0c8953aaabea9"
-   },
-   "recipe_hash": "59143857ffe05253f43cf2799e75daaea2ab56a41af1ca1fcc52f1aaea265995",
-   "rp_env_overrides": [],
-   "where": "local",
-   "pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945",
-   "at": "2026-11-29T16:01:45-05:00"
-  },
-  "fig6f": {
-   "panel": "Figure 6F",
-   "status": "ok",
-   "seconds": 1.85,
-   "peak_rss_mb": null,
-   "pass": true,
-   "checks": [
-    {
-     "metric": "n_smyd2_mapped",
-     "expected": 20,
-     "observed": 20,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "main text p.13: 'macaques (electrophysiology n = 20; morpho...",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "smyd2_lowest_rheobase",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "main p.13 & Fig 6F: STR D2 SMYD2-HTR7 SPN has the lowest me...",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "smyd2_lowest_3db",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "main p.13 & Fig 6F: STR D2 SMYD2-HTR7 SPN has the lowest me...",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "rheobase_sig_lt_005",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "main p.13 & Fig 6F: STR D2 SMYD2-HTR7 SPN Rheobase signific...",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "cutoff_3db_sig_lt_005",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "main p.13 & Fig 6F: STR D2 SMYD2-HTR7 SPN 3 dB cutoff frequ...",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    }
-   ],
-   "figures": [
-    "fig6f.png"
+    "fig2de.png"
    ],
    "code_hashes": {
     "recipes/bg_atlas.py": "d4fb6aaeb3368b66e40d66d6b7c1299e3718a2b81dc82524d5bfb07376717d3d",
-    "recipes/fig6f.py": "383ef0a8bfa3201f7676b5ba4684e829deafc23072ab623ea1ef4be5cf1b2306"
+    "recipes/fig2de.py": "26555503ad355c3ef415595f2610edc8f5466d1875d63209bc2b59bd4c201650"
    },
-   "recipe_hash": "1235494d1960d9430fe47b5bc3262b7901687d587b6c3649b83f94b90d22b3c8",
+   "recipe_hash": "1511b8313a779c8bb427a93e7f564094c7b6e6dce35fccf5784b0feebee3091a",
    "rp_env_overrides": [],
-   "where": "local",
-   "pack_hash": "a8d42fd24e4590399baec3b657715fc97d4ab2246008032a1658ddaa1227d945",
-   "at": "2026-11-29T16:01:45-05:00"
+   "where": "hpc",
+   "pack_hash": "076307e21e6af5dbc086af6ea08a7da41cd367e48b2bf218e72045d5bec66996",
+   "at": "2026-11-29T19:26:32-05:00"
   }
  },
  "pass": true,

@@ -14,7 +14,9 @@ Panel 2D follows the authors' xspecies/HMBA_subset_UMAPs.py count-based scVI arc
 domain contours, non-occluding external subclass labels, and the minimal bottom-left L-shaped
 UMAP-1 / UMAP-2 corner indicator.
 Panel 2E renders the exact 30 published markers across the 9 SPN Groups as stacked horizontal violins
-colored by median log2(CPM+1) expression, topped by each gene's Expressolog conservation AUROC ribbon."""
+colored by median log2(CPM+1) expression, topped by each gene's 10-Group LGE projection-neuron
+Expressolog conservation AUROC ribbon (Class == 'CN LGE GABA' excluding GPe MEIS2-SOX6 GABA, i.e.,
+the 9 SPN Groups plus OT ICj Granule, matching the authors' expressologs_MSNs.py)."""
 import os
 from pathlib import Path
 
@@ -445,12 +447,16 @@ def main():
         flush=True,
     )
 
-    # 2. Panel 2E: Stream log2.h5ad once for Species x 61 Group means (Expressolog AUROC) + 30-marker violins
-    print("[fig2de] Streaming Cross-Species-log2.h5ad for Expressolog AUROC and Panel 2E violins...", flush=True)
+    # 2. Panel 2E: Stream log2.h5ad once for Species x Group means + 30-marker violins.
+    # Compute Conservation (AUROC) across the authors' 10-Group LGE projection-neuron set
+    # (Class == 'CN LGE GABA' minus GPe MEIS2-SOX6 GABA: SPN_GROUPS + ['OT ICj Granule']).
+    print("[fig2de] Streaming Cross-Species-log2.h5ad for 10-Group MSN Expressolog AUROC and Panel 2E violins...", flush=True)
     var_names_pb, sp_group_mean, X_mk = _stream_log2_pseudobulk_and_markers(
         log2_path, cells, order61, FIG2E_GENES, sub_mask, chunk_size=80000
     )
-    cor_df = compute_expressolog_auroc(sp_group_mean, var_names_pb)
+    msn_vignette_groups = SPN_GROUPS + ["OT ICj Granule"]
+    msn_group_mean = {sp_name: df.loc[msn_vignette_groups] for sp_name, df in sp_group_mean.items()}
+    cor_df = compute_expressolog_auroc(msn_group_mean, var_names_pb)
 
     sp_rows = []
     for g in FIG2E_GENES:
@@ -507,6 +513,9 @@ def main():
         "smyd2_kcnt2_enriched_in_smyd2_all_species": bool(smyd2_enriched_all3),
         "rxfp1_restricted_to_espn_all_species": bool(rxfp1_espn_all3),
         "mean_auroc_30_markers": round(float(cor_df.loc[FIG2E_GENES, "auroc"].mean()), 4),
+        "eya2_msn10_auroc": round(float(cor_df.loc["EYA2", "auroc"]), 4),
+        "stxbp6_msn10_auroc": round(float(cor_df.loc["STXBP6", "auroc"]), 4),
+        "gria4_msn10_auroc": round(float(cor_df.loc["GRIA4", "auroc"]), 4),
     }
 
     # 3. Combined Figure 2D (left) + Figure 2E (right)
