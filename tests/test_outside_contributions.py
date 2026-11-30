@@ -157,6 +157,7 @@ def _write_valid_pack(repo_root, doi, *, abs_tol=0.01, rel_tol=0.02, rng_lo=1.8,
             "band_val": 2.0,
             "n_donors": 10,
         }))
+        (out / "fig1.png").write_bytes(b"\\x89PNG fake")
     """))
     return pdir
 

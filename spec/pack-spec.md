@@ -30,6 +30,7 @@ SKILL.md               instructions for agents, Agent Skills format (required)
 CHANGELOG.md           plain-language version notes (required whenever [pack] version != "0.1.0"; shipped to users)
 evals/questions.toml   held-out test questions with verified answers (required, >= 3; never shipped to users)
 tags.toml              five-group tags from vocab/*.toml (outside the content hash, like verify/)
+figures.toml           optional figure titles and non-reproduced panel inventory (outside the content hash)
 recipes/*.py           one script per panel (+ shared helpers)
 references/            optional longer docs the SKILL.md links to (loaded on demand)
 verify/*.json          verification records, written by tools only (l1, review, signoff, usertest, endorsement, release)
@@ -89,7 +90,7 @@ needs = { memory_gb = 6, gpu = false, minutes = 20 }   # builder estimate; measu
 
 ## Recipes
 - Python with PEP 723 inline dependencies (`# /// script` block); run by `uv run --script` in a throwaway env.
-- Read inputs from `$RP_DATA_DIR`; write into `$RP_OUT_DIR`: `metrics.json` (`{metric: value}`), the figure (PNG),
+- Read inputs from `$RP_DATA_DIR`; write into `$RP_OUT_DIR`: `metrics.json` (`{metric: value}`), the figure (PNG, plus optional vector `.pdf` or `.svg` which `rp figures` embeds as a vector),
   and any tables. `$RP_SEED` is 0; be deterministic.
 - No network access, no writes outside `$RP_OUT_DIR`, no credentials, nothing hidden. Everything in the pack is
   security-scanned; a hit is an error that review cannot waive.
@@ -134,7 +135,7 @@ answer), `## Answering new questions` (supported vs unsupported, a worked exampl
 - **Patch (`0.1.0 -> 0.1.1`)**: recipe bug fix, clearer `SKILL.md` guardrails, or an updated upstream URL with unchanged scientific targets and figure outputs.
 - **Minor (`0.1.x -> 0.2.0`)**: newly added main-figure panels/recipes or target updates following a published paper correction or upstream dataset revision.
 - **Major (`1.0.0+`)**: pack-format breaking change, or promoting an earlier preprint pack to its published journal DOI (`preprint_doi = "10.1101/..."`).
-- `rp lint` fails if `[pack] version` matches an already-published version in `verify/release.json` with a different `content_hash()` (editing `tags.toml` stays outside `content_hash()` and never requires a version bump).
+- `rp lint` fails if `[pack] version` matches an already-published version in `verify/release.json` with a different `content_hash()` (editing `tags.toml` or `figures.toml` stays outside `content_hash()` and never requires a version bump).
 - Whenever `[pack] version != "0.1.0"`, `CHANGELOG.md` must exist in the pack directory, contain a `## <version> (YYYY-MM-DD)` (or `## v<version>`) section with non-empty plain-language change notes, and pass security/privacy/jargon checks (`rp lint`). `CHANGELOG.md` is part of `Pack.files()` and ships in user workspaces and release archives.
 
 ## tags.toml and `vocab/*.toml` (outside the content hash)
@@ -154,6 +155,27 @@ collection = ["BICAN basal ganglia 2026"]
 - Planned papers in `collections/*.toml` may include an optional `[paper.tags]` table using the same five keys.
 - `rp lint` validates `vocab/*.toml`, `tags.toml`, and (under `rp lint --all`) collection tags (`tags.group`,
   `tags.unknown`, `tags.missing`).
+
+## figures.toml and reproduced-figures PDF (outside the content hash)
+`papers/<DOI as a name>/figures.toml` records optional figure titles and every main-figure panel (or sub-panel) that is not reproduced from open data, with its reason:
+```toml
+[titles]
+"1" = "Cross-species single-nucleus and spatial taxonomy"
+"4" = "Conserved cis-regulatory architecture"
+
+[[not_reproduced]]
+panels = "1A top artwork"
+reason = "Schematic anatomical illustration"
+
+[[not_reproduced]]
+panels = "4A"
+reason = "Schematic experimental workflow"
+```
+- Like `tags.toml`, `figures.toml` sits **outside `Pack.files()` and `Pack.content_hash()`**, so adding or refining it does not invalidate verification badges or require a new sign-off.
+- `rp lint` validates `figures.toml`: every referenced figure number must exist in the pack's recipes (`figures.unknown_figure`), every `[[not_reproduced]]` entry must carry a non-empty `reason` (`figures.reason`), and no unqualified whole panel may duplicate a reproduced recipe panel (`figures.overlap`; qualified sub-panel notes such as `"1A top artwork"` or `"the mouse columns of 6F"` are permitted).
+- `rp figures <DOI>` (and `rp release build <DOI>`) builds the deterministic, A4/US-Letter-printable PDF `runpapers-<DOI as a name>-v<version>-figures.pdf` from verified `build/l1/<DOI as a name>/` outputs on the current `content_hash()`, embedding subset brand fonts (`IBM Plex Sans` and `Source Serif 4`) and recording `figures_pdf`, `figures_pdf_sha256`, `figures_pdf_pages`, and `figures_pdf_bytes` in `verify/release.json` alongside the release `.zip` (never inside `.zip`).
+- Published whole-figure pages are included before each reproduced figure page **only** when `[paper] license` is `CC BY` or `CC0`; otherwise each figure page links to the paper/PMC figure. Public files never read images from `refs/`.
+- `rp figures <DOI> --review` writes a private side-by-side comparison copy `build/gallery/<DOI as a name>/review.pdf` placing each crop from `refs/<DOI as a name>/` next to its reproduced panel; `rp ops prepublish` blocks `review.pdf` and `refs/` images from ever being tracked or published.
 
 ## Verification (badges)
 Every record in `verify/` carries the pack's content hash (sha256 over all files except `verify/`); a record whose

@@ -11,8 +11,9 @@ SPEC = "runpapers/0.2"
 LEGACY_SPECS = ("runpapers/0.1",)
 PACK_FILE = "pack.toml"
 TAGS_FILE = "tags.toml"
+FIGURES_FILE = "figures.toml"
 SKIP_DIRS = {"verify", "out", "__pycache__", ".cache", "data", "analyses", ".git"}
-SKIP_FILES = {".DS_Store", TAGS_FILE}
+SKIP_FILES = {".DS_Store", TAGS_FILE, FIGURES_FILE}
 
 
 def find_root(start=None):
@@ -86,6 +87,17 @@ class Pack:
         else:
             self.raw_tags = {}
         self.tags = vocab.normalize_tags(self.raw_tags)
+        fgp = self.dir / FIGURES_FILE
+        self.has_figures_file = fgp.is_file()
+        self.figures_parse_error = None
+        if self.has_figures_file:
+            try:
+                self.raw_figures = load_toml(fgp)
+            except (OSError, tomllib.TOMLDecodeError) as exc:
+                self.raw_figures = {}
+                self.figures_parse_error = str(exc)
+        else:
+            self.raw_figures = {}
 
     # -- identity
     @property

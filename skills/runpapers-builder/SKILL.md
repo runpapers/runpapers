@@ -13,7 +13,9 @@ reproduces a published panel and then answers new questions correctly. Every ste
 2. Read the paper: main text, figure legends, STAR Methods / Methods, **data and code availability**, supplementary
    tables. Use a local copy if you have one.
 3. List every main-figure panel and classify it: reproducible from open data, or not reproducible (schematic,
-   microscopy, controlled-access data, missing files). Say why for each one that isn't.
+   microscopy, controlled-access data, missing files). Say why for each one that isn't, and record optional figure
+   `[titles]` plus `[[not_reproduced]]` entries (`{ panels = "4A", reason = "Schematic" }`) in `figures.toml` (outside
+   the content hash) so every main-figure panel in the paper is accounted for.
 4. Build **one pack** that reproduces every reproducible main-figure panel. There are no tiers and never two packs
    for one paper. Some recipes run in a minute on a laptop, others need a cluster or a GPU: each recipe states what
    it needs, and the user's agent decides with the user where to run.
@@ -34,7 +36,8 @@ keep the paper's value, set `required = false`, and explain in `note`. Don't abs
 
 ## 3. Recipes
 - One script per panel with a PEP 723 header; shared loaders in a helper module (`recipes/<name>.py`).
-- Inputs from `$RP_DATA_DIR`, outputs to `$RP_OUT_DIR`: `metrics.json`, one PNG that resembles the published panel,
+- Inputs from `$RP_DATA_DIR`, outputs to `$RP_OUT_DIR`: `metrics.json`, one PNG that resembles the published panel
+  (plus an optional vector `.pdf` or `.svg`, which `rp figures` embeds as a vector),
   and the tables behind it. Deterministic. No network. Record what the recipe needs (memory, GPU, minutes); runs
   measure it too, and the paper page shows it.
 - Follow the paper's own definitions (which samples, which filters, which denominator). When the Methods are
@@ -61,7 +64,7 @@ pipeline first, then the paper's definitions; never loosen a tolerance just to p
 is a result. Then `rp status <DOI>`: the next step is an independent review.
 
 ## 7. Independent review, sign-off and user tests (other people do these)
-- Reviewer (never the builder): `rp gallery <DOI>`, compare every panel with the published one, then
+- Reviewer (never the builder): `rp gallery <DOI>` and `rp figures <DOI> --review` (writes `build/gallery/<DOI as a name>/review.pdf` beside the HTML gallery), compare every panel with the published one and verify `figures.toml` accounts for every non-reproduced main-figure panel, then
   `rp review <DOI> --verdict pass|revise --by <name> --note "..." --fig <recipe>="..."`.
 - Sign-off by a named scientist: `rp signoff <DOI> --approve --by "<name>"` (only after a passing review).
 - Naive-user tests: `rp usertest <DOI> --agents claude,agy,codex`. Failures here usually mean SKILL.md or AGENT.md

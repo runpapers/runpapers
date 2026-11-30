@@ -9,7 +9,7 @@ import sys
 import tomllib
 from pathlib import Path, PurePosixPath
 
-from . import ids, vocab
+from . import figures, ids, vocab
 from .registry import LEGACY_SPECS, SPEC, find_root
 
 ACCESS = ("open", "controlled")
@@ -534,6 +534,13 @@ def lint(pack, expected_dir=None, vocab_dir=None):
     else:
         validate_tags_table(pack.raw_tags, voc, add, where="tags.toml")
         f.extend(scan_text((pack.dir / "tags.toml").read_text(errors="replace"), "tags.toml"))
+
+    # optional panel inventory (figures.toml, outside content_hash)
+    if getattr(pack, "figures_parse_error", None) or getattr(pack, "has_figures_file", False):
+        figures.lint_figures(pack, add, where="figures.toml")
+        fgp = pack.dir / "figures.toml"
+        if fgp.is_file():
+            f.extend(scan_text(fgp.read_text(errors="replace"), "figures.toml"))
     return f
 
 

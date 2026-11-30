@@ -15,9 +15,9 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
-from . import DEFAULT_BASE, __version__, data, ids
+from . import DEFAULT_BASE, __version__, data, figures, ids
 from .registry import read_json, sha256_file, write_json
 from .verify import PUBLIC_TARGETS, now, record, status, vdir
 from .workspace import shipped
@@ -120,19 +120,50 @@ def targets(reg):
 
 
 # --------------------------------------------------------------------------- pre-publication privacy scan
-_BINARY_NO_EMAIL_SCAN = (".woff2", ".ttf", ".otf", ".png", ".ico", ".ase")
+_BINARY_NO_EMAIL_SCAN = (".woff2", ".ttf", ".otf", ".png", ".ico", ".ase", ".pdf", ".zip")
 _NON_EMAIL_SUFFIXES = (
     "noreply@anthropic.com", ".md", ".py", ".txt", ".json", ".toml", ".csv", ".yml", ".yaml", ".html", ".png", ".svg",
 )
+_REVIEW_PDF_MARKERS = (
+    b"/RPReviewOnly",
+    b"review_only_do_not_publish",
+    b"review-only-do-not-publish",
+    b"review\\055only\\055do\\055not\\055publish",
+    "review-only-do-not-publish".encode("utf-16-be"),
+)
+
+
+def _has_review_pdf_marker(raw_bytes):
+    return any(m in raw_bytes for m in _REVIEW_PDF_MARKERS)
 
 
 def _is_private_email(addr):
     return not addr.endswith(_NON_EMAIL_SUFFIXES)
 
 
+def _private_reference_hashes(reg):
+    """Collect SHA-256 digests of private `refs/` files and `build/gallery/*/review.pdf` files."""
+    hashes = set()
+    roots = [reg.root / "refs"]
+    if os.environ.get("RUNPAPERS_REFS"):
+        roots.append(Path(os.environ["RUNPAPERS_REFS"]).expanduser())
+    gal_root = reg.root / "build" / "gallery"
+    if gal_root.is_dir():
+        for rp in gal_root.rglob("review.pdf"):
+            if rp.is_file() and rp.stat().st_size > 0:
+                hashes.add(sha256_file(rp))
+    for rdir in roots:
+        if rdir.is_dir():
+            for fp in rdir.rglob("*"):
+                if fp.is_file() and fp.stat().st_size > 0:
+                    hashes.add(sha256_file(fp))
+    return hashes
+
+
 def prepublish_scan(reg, extra_words=()):
-    """Look for anything private in tracked files and in git history: home paths, the local user name, lab-internal
-    identifiers, e-mail addresses other than the project's, tokens, private keys, tracked reference images."""
+    """Look for anything private in tracked files, staged public builds, and git history: home paths, the local user
+    name, lab-internal identifiers, e-mail addresses other than the project's, tokens, private keys, `refs/` images,
+    and `review.pdf`."""
     home = os.path.expanduser("~")
     user = os.path.basename(home)
     # Keep internal marker literals split in source so release.py (and its git diff) never self-matches this scan.
@@ -142,6 +173,7 @@ def prepublish_scan(reg, extra_words=()):
     rx = re.compile("|".join(re.escape(w) for w in words if w) +
                     r"|\b(hf_[A-Za-z0-9]{30,}|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})\b|-----BEGIN [A-Z ]*PRIVATE KEY-----")
     email_rx = re.compile(r"\b[A-Za-z0-9._%+-]+@(?!runpapers\.(?:org|com)\b|anthropic\.com\b|example\.org\b|users\.noreply\.github\.com\b)[A-Za-z0-9.-]+\.[a-z]{2,}\b")
+    priv_hashes = _private_reference_hashes(reg)
     found = []
     files = subprocess.run(
         ["git", "-C", str(reg.root), "ls-files"],
@@ -153,7 +185,18 @@ def prepublish_scan(reg, extra_words=()):
         if f.startswith("refs/"):
             found.append(("error", f, "published figure images must never be tracked"))
             continue
+        if PurePosixPath(f).name == "review.pdf":
+            found.append(("error", f, "private review.pdf must never be tracked"))
+            continue
         p = reg.root / f
+        if not p.is_file():
+            continue
+        if priv_hashes and p.stat().st_size > 0 and sha256_file(p) in priv_hashes:
+            found.append(("error", f, "tracked file matches private refs/ image or review.pdf"))
+            continue
+        if p.suffix.lower() == ".pdf" and _has_review_pdf_marker(p.read_bytes()):
+            found.append(("error", f, "tracked PDF carries private review-only marker"))
+            continue
         try:
             text = p.read_text(encoding="utf-8", errors="replace")
         except (IsADirectoryError, FileNotFoundError):
@@ -166,6 +209,48 @@ def prepublish_scan(reg, extra_words=()):
                 if _is_private_email(m.group(0)):
                     found.append(("warn", f, f"e-mail address: {m.group(0)}"))
                     break
+
+    # Also scan staged public build outputs (`build/release/` and `build/site/`) for `review.pdf` or `refs/` leaks.
+    for pub_sub in ("release", "site"):
+        sdir = reg.root / "build" / pub_sub
+        if not sdir.is_dir():
+            continue
+        for p in sorted(sdir.rglob("*")):
+            if not p.is_file():
+                continue
+            rel = p.relative_to(reg.root).as_posix()
+            sub_parts = p.relative_to(sdir).parts
+            if p.name == "review.pdf" or "refs" in sub_parts:
+                found.append(("error", rel, "private review.pdf or refs/ file staged for publication"))
+                continue
+            if p.suffix.lower() == ".zip":
+                try:
+                    with zipfile.ZipFile(p, "r") as zf:
+                        for info in zf.infolist():
+                            if info.is_dir():
+                                continue
+                            zparts = PurePosixPath(info.filename).parts
+                            if PurePosixPath(info.filename).name == "review.pdf" or "refs" in zparts:
+                                found.append(("error", f"{rel}:{info.filename}", "private review.pdf or refs/ file inside release zip"))
+                                break
+                            is_pdf_member = info.filename.lower().endswith(".pdf")
+                            if priv_hashes or is_pdf_member:
+                                raw_member = zf.read(info.filename)
+                                if is_pdf_member and _has_review_pdf_marker(raw_member):
+                                    found.append(("error", f"{rel}:{info.filename}", "archive member carries private review-only marker"))
+                                    break
+                                if priv_hashes and hashlib.sha256(raw_member).hexdigest() in priv_hashes:
+                                    found.append(("error", f"{rel}:{info.filename}", "archive member matches private refs/ image or review.pdf"))
+                                    break
+                except zipfile.BadZipFile:
+                    pass
+                continue
+            if priv_hashes and p.stat().st_size > 0 and sha256_file(p) in priv_hashes:
+                found.append(("error", rel, "staged file matches private refs/ image or review.pdf"))
+                continue
+            if p.suffix.lower() == ".pdf" and _has_review_pdf_marker(p.read_bytes()):
+                found.append(("error", rel, "staged PDF carries private review-only marker"))
+                continue
     hist = subprocess.run(
         ["git", "-C", str(reg.root), "log", "--exclude=refs/heads/pre-public-*", "--all", "-p",
          "--format=%an <%ae> %cn <%ce>"],
@@ -206,9 +291,11 @@ def fresh_history(reg, message="RunPapers: first public version"):
 def readiness(reg, pack):
     st = status(pack)
     b = st["badges"]
+    l1_outputs_ok, _ = figures.verify_l1_outputs(reg, pack)
     checks = {
         "lint clean": st["lint"]["errors"] == 0,
         "runs (L1) on this content": b["runs"] == "pass",
+        "reproduced figure outputs in build/l1 on this content": l1_outputs_ok,
         "critic review on this content": b["checked"] == "pass",
         "sign-off on this content": b["reproduces"] == "pass",
         "naive-user tests (>= 2 companies) on this content": b["agent-tested"] == "pass",
@@ -280,6 +367,7 @@ def build(reg, pack, version=None, force=False):
     d.mkdir(parents=True)
     name = f"runpapers-{pack.slug}-v{version}"
     zpath = d / f"{name}.zip"
+    pdf_path = d / f"{name}-figures.pdf"
     l1 = reg.root / "build" / "l1" / pack.slug
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr(f"{name}/README.md", readme(pack, version, r["status"], _install(reg)))
@@ -293,6 +381,7 @@ def build(reg, pack, version=None, force=False):
         for f in sorted(l1.glob("*/*")):
             if f.parent.name in known_rids and f.suffix in (".png", ".csv", ".json") and not f.name.startswith("."):
                 z.write(f, f"{name}/reproduced/{f.parent.name}/{f.name}")
+    pdf_info = figures.build_pdf(reg, pack, out=pdf_path, review=False, version=version, l1_root=l1)
     pub_qs = [q.get("ask") for q in pack.evals if q.get("public", True)][:8]
     entry = {
         "version": version,
@@ -302,6 +391,10 @@ def build(reg, pack, version=None, force=False):
         "zip": zpath.name,
         "zip_sha256": sha256_file(zpath),
         "zip_bytes": zpath.stat().st_size,
+        "figures_pdf": pdf_info["filename"],
+        "figures_pdf_sha256": pdf_info["sha256"],
+        "figures_pdf_pages": pdf_info["pages"],
+        "figures_pdf_bytes": pdf_info["bytes"],
         "questions": pub_qs,
         "published": {},
     }
@@ -334,6 +427,10 @@ def _published_summary(e, cur_hash):
         "zip": e.get("zip"),
         "zip_sha256": e.get("zip_sha256"),
         "zip_bytes": e.get("zip_bytes"),
+        "figures_pdf": e.get("figures_pdf"),
+        "figures_pdf_sha256": e.get("figures_pdf_sha256"),
+        "figures_pdf_pages": e.get("figures_pdf_pages"),
+        "figures_pdf_bytes": e.get("figures_pdf_bytes"),
         "doi": z.get("doi"),
         "concept_doi": z.get("concept_doi"),
         "zenodo": z.get("url"),

@@ -961,6 +961,17 @@ class RequestLoopTests(unittest.TestCase):
             encoding="utf-8",
         )
         pk = self.reg.pack(canon_doi)
+        stub_l1 = self.root / "build" / "l1" / pk.slug / "fig1"
+        stub_l1.mkdir(parents=True, exist_ok=True)
+        (stub_l1 / "figure.png").write_bytes(b"\x89PNG fake")
+        registry.write_json(pk.dir / "verify" / "l1.json", {
+            "level": "L1",
+            "pack_hash": pk.content_hash(),
+            "version": "0.1.0",
+            "at": "2026-11-25T10:00:00Z",
+            "pass": True,
+            "recipes": {"fig1": {"pass": True, "pack_hash": pk.content_hash(), "figures": ["figure.png"], "checks": []}},
+        })
         release.build(self.reg, pk, force=True)
 
         ob_dir = self.tmp / "pub_outbox"

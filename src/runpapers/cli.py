@@ -550,6 +550,26 @@ def c_gallery(a):
     out({"dir": str(d), "html": str(d / "index.html")}, a.json, str(d / "index.html"))
 
 
+def c_figures(a):
+    from . import figures
+    reg = reg_()
+    pk = reg.pack(a.id)
+    res = figures.build_pdf(
+        reg,
+        pk,
+        out=a.out,
+        review=bool(a.review),
+        version=a.pack_version,
+        refs_dir=a.refs,
+        published_dir=a.published_dir,
+    )
+    out(
+        res,
+        a.json,
+        f"built {res['mode']} figures PDF ({res['pages']} pages, {res['bytes'] / 1e6:.2f} MB): {res['path']}",
+    )
+
+
 def c_usertest(a):
     from . import usertest
     models = usertest.parse_kv_flags(a.model, "--model")
@@ -604,7 +624,12 @@ def c_release(a):
             "\n".join(f"{'ok ' if ok else 'NO '} {k}" for k, ok in r["checks"].items()) + f"\nready: {r['ready']}")
     else:
         e = release.build(reg, pk, a.version, force=a.force)
-        out(e, a.json, f"built v{e['version']}: {e['zip']} ({e['zip_bytes'] / 1e6:.1f} MB)")
+        out(
+            e,
+            a.json,
+            f"built v{e['version']}: {e['zip']} ({e['zip_bytes'] / 1e6:.1f} MB) + "
+            f"{e['figures_pdf']} ({e['figures_pdf_pages']} pages, {e['figures_pdf_bytes'] / 1e6:.1f} MB)",
+        )
 
 
 def c_publish(a):
@@ -969,6 +994,13 @@ def main(argv=None):
     s.add_argument("--by", required=True); s.add_argument("--note"); s.add_argument("--reject-fig", action="append", help="recipe=reason (repeatable)")
     s = cmd("endorse", c_endorse, "Record an author's endorsement."); s.add_argument("id"); s.add_argument("--by", required=True); s.add_argument("--orcid", required=True); s.add_argument("--note")
     s = cmd("gallery", c_gallery, "Build the side-by-side sign-off page (published vs reproduced)."); s.add_argument("id"); s.add_argument("--refs")
+    s = cmd("figures", c_figures, "Build the deterministic reproduced-figures PDF (or --review side-by-side copy).")
+    s.add_argument("id", help="DOI, PMID, PMCID or URL")
+    s.add_argument("--review", action="store_true", help="build private side-by-side review.pdf in build/gallery/<name>/review.pdf")
+    s.add_argument("--out", help="custom output PDF path")
+    s.add_argument("--version", dest="pack_version", help="pack version label (default: [pack] version)")
+    s.add_argument("--refs", help="private refs root directory for --review")
+    s.add_argument("--published-dir", help="directory of open-licensed (CC BY / CC0) published whole-figure files")
     s = cmd("usertest", c_usertest, "L3: fresh agents get only the copy-prompt; grade what they produce.")
     s.add_argument("id"); s.add_argument("--agents", default="claude,agy,codex")
     s.add_argument("--model", action="append", help="agent=model (or claude=model:effort)")
