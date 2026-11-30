@@ -45,7 +45,7 @@ reason = "Schematic of dilated CNN training procedure and per-base contribution 
 
 [[not_reproduced]]
 panels = "5B NFIB, SMAD3, and SOX2 motif callouts"
-reason = "Published showcase motif callouts not supported at exact p < 0.001 on the public finetune_epoch_12.keras showcase peaks"
+reason = "Published showcase motif callouts not selected by the pack motif-box criteria (exact p < 0.001 and positive attribution enrichment) on the public-model showcase peaks"
 
 [[not_reproduced]]
 panels = "5D in vivo images"
@@ -69,4 +69,4 @@ reason = "Schematic of MAGMA cell-type enrichment and CREsted disease-variant pr
 
 [[not_reproduced]]
 panels = "7D locus SNP and Multiz alignment tracks"
-reason = "Locus-wide schizophrenia GWAS SNP track and human-macaque-marmoset Multiz alignment track (chr22 Multiz alignment is not bundled in the pack; recipe plots RefSeq gene model, cCREs, ATAC signal, and candidate variant rs1883123)"
+reason = "Human-macaque-marmoset chr22 Multiz alignment is not bundled in the pack, and the locus-wide schizophrenia GWAS SNP track is omitted in favor of highlighting candidate variant rs1883123 on the cCRE and ATAC tracks"
