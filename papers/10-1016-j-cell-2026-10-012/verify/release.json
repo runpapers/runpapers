@@ -3,11 +3,11 @@
   {
    "version": "0.1.0",
    "pack_hash": "52bc4a92d1e48a2ff0e7a9c4e29c96744a9adae3211dbbf2df61162a848e9ec1",
-   "built": "2026-11-30T16:41:33-05:00",
+   "built": "2026-11-30T16:51:55-05:00",
    "rp_version": "0.1.0",
    "zip": "runpapers-10-1016-j-cell-2026-10-012-v0.1.0.zip",
-   "zip_sha256": "20fb5a61cbb6dd83e2a458dbc0645dbfdbfe1a5682c926658aaae69db29afd1f",
-   "zip_bytes": 20343064,
+   "zip_sha256": "cdcdc27f7dfec382f5f3d1a126b52d5b1861112811fd9c33c78f41ed9219301f",
+   "zip_bytes": 36657017,
    "figures_pdf": "runpapers-10-1016-j-cell-2026-10-012-v0.1.0-figures.pdf",
    "figures_pdf_sha256": "46197228979f44b965124c0289931f70dbc4aeb98346cbaa1914108ca1b1afe9",
    "figures_pdf_pages": 9,
@@ -24,7 +24,7 @@
    ],
    "published": {
     "zenodo-draft": {
-     "at": "2026-11-30T16:42:27-05:00",
+     "at": "2026-11-30T16:52:15-05:00",
      "draft_id": 24697861,
      "reserved_doi": "10.5281/zenodo.24697861",
      "url": "https://zenodo.org/deposit/24697861",
@@ -36,7 +36,7 @@
      "draft": true
     },
     "huggingface-preview": {
-     "at": "2026-11-30T16:43:05-05:00",
+     "at": "2026-11-30T16:52:17-05:00",
      "repo": "RunPapers/10-1016-j-cell-2026-10-012",
      "url": "https://huggingface.co/datasets/RunPapers/10-1016-j-cell-2026-10-012",
      "figures_pdf": "runpapers-10-1016-j-cell-2026-10-012-v0.1.0-figures.pdf",
