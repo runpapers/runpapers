@@ -452,6 +452,271 @@
    "seconds": 100,
    "error": null,
    "run_id": "usertest/10.1016_j.cell.2026.10.012/codex-20261125-114430"
+  },
+  {
+   "agent": "claude",
+   "family": "anthropic",
+   "model": "claude-sonnet-5-5",
+   "effort": "high",
+   "at": "2026-11-30T12:01:03-05:00",
+   "pack_hash": "52bc4a92d1e48a2ff0e7a9c4e29c96744a9adae3211dbbf2df61162a848e9ec1",
+   "version": "0.1.0",
+   "recipe": "fig1a",
+   "recipe_pass": true,
+   "answers": {
+    "q1": {
+     "ok": true,
+     "answer": 4782.0,
+     "detail": "exact match"
+    },
+    "q2": {
+     "ok": true,
+     "answer": 62.7946,
+     "detail": "|62.7946 - 62.79| = 0.0046 (allowed 0.1)"
+    },
+    "q3": {
+     "ok": true,
+     "answer": "Marmoset",
+     "detail": "contains expected text"
+    },
+    "q4": {
+     "ok": true,
+     "answer": 9.0,
+     "detail": "exact match"
+    },
+    "q5": {
+     "ok": true,
+     "answer": "NAC",
+     "detail": "contains expected text"
+    },
+    "q6": {
+     "ok": true,
+     "answer": 13.2085,
+     "detail": "|13.2085 - 13.21| = 0.0015 (allowed 0.05)"
+    },
+    "q7": {
+     "ok": true,
+     "answer": "not available",
+     "detail": "contains expected text"
+    },
+    "q8": {
+     "ok": true,
+     "answer": "GPe",
+     "detail": "contains expected text"
+    },
+    "q9": {
+     "ok": true,
+     "answer": 100.0,
+     "detail": "|100.0 - 100.0| = 0 (allowed 1.0)"
+    },
+    "q10": {
+     "ok": true,
+     "answer": 6.5517,
+     "detail": "|6.5517 - 6.55| = 0.0017 (allowed 0.05)"
+    },
+    "q11": {
+     "ok": false,
+     "answer": null,
+     "detail": "None lacks ['0279 str d2 gaba_6', '0279']"
+    },
+    "q12": {
+     "ok": true,
+     "answer": 1.0888,
+     "detail": "|1.0888 - 1.09| = 0.0012 (allowed 0.05)"
+    },
+    "q13": {
+     "ok": true,
+     "answer": 504.0,
+     "detail": "exact match"
+    },
+    "q14": {
+     "ok": true,
+     "answer": 5847.0,
+     "detail": "exact match"
+    }
+   },
+   "score": "13/14",
+   "public_evals_passed": "13/14",
+   "pass": true,
+   "seconds": 2700,
+   "error": "timeout",
+   "run_id": "usertest/10.1016_j.cell.2026.10.012/claude-20261130-111603"
+  },
+  {
+   "agent": "agy",
+   "family": "google",
+   "model": "gemini-4-neon-high",
+   "at": "2026-11-30T12:11:56-05:00",
+   "pack_hash": "52bc4a92d1e48a2ff0e7a9c4e29c96744a9adae3211dbbf2df61162a848e9ec1",
+   "version": "0.1.0",
+   "recipe": "fig1a",
+   "recipe_pass": true,
+   "answers": {
+    "q1": {
+     "ok": true,
+     "answer": 4782.0,
+     "detail": "exact match"
+    },
+    "q2": {
+     "ok": true,
+     "answer": 62.7946,
+     "detail": "|62.7946 - 62.79| = 0.0046 (allowed 0.1)"
+    },
+    "q3": {
+     "ok": true,
+     "answer": "Marmoset",
+     "detail": "contains expected text"
+    },
+    "q4": {
+     "ok": true,
+     "answer": 9.0,
+     "detail": "exact match"
+    },
+    "q5": {
+     "ok": true,
+     "answer": "NAC",
+     "detail": "contains expected text"
+    },
+    "q6": {
+     "ok": true,
+     "answer": 13.2085,
+     "detail": "|13.2085 - 13.21| = 0.0015 (allowed 0.05)"
+    },
+    "q7": {
+     "ok": true,
+     "answer": "not available",
+     "detail": "contains expected text"
+    },
+    "q8": {
+     "ok": true,
+     "answer": "GPe",
+     "detail": "contains expected text"
+    },
+    "q9": {
+     "ok": true,
+     "answer": 100.0,
+     "detail": "|100.0 - 100.0| = 0 (allowed 1.0)"
+    },
+    "q10": {
+     "ok": true,
+     "answer": 6.5517,
+     "detail": "|6.5517 - 6.55| = 0.0017 (allowed 0.05)"
+    },
+    "q11": {
+     "ok": true,
+     "answer": "0279 STR D2 Gaba_6",
+     "detail": "contains expected text"
+    },
+    "q12": {
+     "ok": true,
+     "answer": 1.0888,
+     "detail": "|1.0888 - 1.09| = 0.0012 (allowed 0.05)"
+    },
+    "q13": {
+     "ok": true,
+     "answer": 504.0,
+     "detail": "exact match"
+    },
+    "q14": {
+     "ok": true,
+     "answer": 5847.0,
+     "detail": "exact match"
+    }
+   },
+   "score": "14/14",
+   "public_evals_passed": "14/14",
+   "pass": true,
+   "seconds": 653,
+   "error": null,
+   "run_id": "usertest/10.1016_j.cell.2026.10.012/agy-20261130-120103"
+  },
+  {
+   "agent": "codex",
+   "family": "openai",
+   "model": "default",
+   "at": "2026-11-30T12:14:25-05:00",
+   "pack_hash": "52bc4a92d1e48a2ff0e7a9c4e29c96744a9adae3211dbbf2df61162a848e9ec1",
+   "version": "0.1.0",
+   "recipe": "fig1a",
+   "recipe_pass": true,
+   "answers": {
+    "q1": {
+     "ok": true,
+     "answer": 4782.0,
+     "detail": "exact match"
+    },
+    "q2": {
+     "ok": true,
+     "answer": 62.794562966262546,
+     "detail": "|62.794562966262546 - 62.79| = 0.004563 (allowed 0.1)"
+    },
+    "q3": {
+     "ok": true,
+     "answer": "Marmoset",
+     "detail": "contains expected text"
+    },
+    "q4": {
+     "ok": true,
+     "answer": 9.0,
+     "detail": "exact match"
+    },
+    "q5": {
+     "ok": true,
+     "answer": "NAC",
+     "detail": "contains expected text"
+    },
+    "q6": {
+     "ok": true,
+     "answer": 13.208493466007099,
+     "detail": "|13.208493466007099 - 13.21| = 0.001507 (allowed 0.05)"
+    },
+    "q7": {
+     "ok": true,
+     "answer": "not available",
+     "detail": "contains expected text"
+    },
+    "q8": {
+     "ok": true,
+     "answer": "GPe",
+     "detail": "contains expected text"
+    },
+    "q9": {
+     "ok": true,
+     "answer": 100.0,
+     "detail": "|100.0 - 100.0| = 0 (allowed 1.0)"
+    },
+    "q10": {
+     "ok": true,
+     "answer": 6.551677229370604,
+     "detail": "|6.551677229370604 - 6.55| = 0.001677 (allowed 0.05)"
+    },
+    "q11": {
+     "ok": true,
+     "answer": "0279 STR D2 Gaba_6",
+     "detail": "contains expected text"
+    },
+    "q12": {
+     "ok": true,
+     "answer": 1.0888353373118511,
+     "detail": "|1.0888353373118511 - 1.09| = 0.001165 (allowed 0.05)"
+    },
+    "q13": {
+     "ok": true,
+     "answer": 504.0,
+     "detail": "exact match"
+    },
+    "q14": {
+     "ok": true,
+     "answer": 5847.0,
+     "detail": "exact match"
+    }
+   },
+   "score": "14/14",
+   "public_evals_passed": "14/14",
+   "pass": true,
+   "seconds": 149,
+   "error": null,
+   "run_id": "usertest/10.1016_j.cell.2026.10.012/codex-20261130-121156"
   }
  ]
 }
