@@ -2657,7 +2657,7 @@ def _published_releases_manifest(pk):
 
 def _snapshot_resources(src_pk, pub_hash, l1_root, l1_rec, ut_rec):
     """Compute resource estimates + measured L1/usertest values for a materialized published snapshot."""
-    out_dir = Path(l1_root) / ids.doi_relpath(src_pk.doi) if l1_root else None
+    out_dir = Path(l1_root) / src_pk.slug if l1_root else None
     l1_cur = (l1_rec or {}) if (l1_rec or {}).get("pack_hash") == pub_hash else {}
     l1_recs = l1_cur.get("recipes") or {}
     recs = {}
@@ -3289,7 +3289,7 @@ def build(
             use_l1_dir = mat["l1_root"]
             l1_rec = mat["l1_record"] or {}
             ut_rec = mat["usertest_record"] or {}
-            runs_ok = bool(l1_rec.get("pass")) or (use_l1_dir / ids.doi_relpath(pk.doi)).is_dir()
+            runs_ok = bool(l1_rec.get("pass")) or (use_l1_dir / pk.slug).is_dir()
             pub_questions = (
                 mat["questions"]
                 if mat.get("questions") is not None
@@ -3364,7 +3364,7 @@ def build(
         (pdir / "pack.json").write_text(json.dumps({"doi": src_pk.doi, "version": src_pk.version, "pack_hash": pub_hash,
                                                     "files": files}, indent=1))
         figs, panel_results = [], {}
-        src = use_l1_dir / ids.doi_relpath(src_pk.doi)
+        src = use_l1_dir / src_pk.slug
         if runs_ok:
             l1_recs = (l1_rec.get("recipes") or {}) if l1_rec.get("pack_hash") == pub_hash else {}
             for r in src_pk.recipes:

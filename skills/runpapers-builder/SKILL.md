@@ -9,7 +9,7 @@ Read `spec/pack-spec.md` once. The pack is judged on one thing: a scientist's ow
 reproduces a published panel and then answers new questions correctly. Every step below serves that.
 
 ## 0. Identify and scope (before writing anything)
-1. `rp resolve <DOI|PMID> --online`, then `rp new <DOI>` (scaffolds `papers/<doi>/`). The DOI is the id everywhere.
+1. `rp resolve <DOI|PMID> --online`, then `rp new <DOI>` (scaffolds `papers/<DOI as a name>/`). The DOI is the id everywhere.
 2. Read the paper: main text, figure legends, STAR Methods / Methods, **data and code availability**, supplementary
    tables. Use a local copy if you have one.
 3. List every main-figure panel and classify it: reproducible from open data, or not reproducible (schematic,

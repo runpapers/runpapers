@@ -11,14 +11,16 @@ contains published figure images.
   the preprint DOI moves to `preprint_doi` (or `other_dois = [...]`): `rp resolve` resolves both IDs to the promoted
   pack, `/papers/<preprint-slug>/` writes a static HTML redirect to `/papers/<journal-slug>/`, and historical usage and
   status records carry over without double-counting or leaving an orphaned preprint request row.
-- Folder: `papers/<doi prefix>/<doi suffix>/`; characters outside `[a-z0-9._-]` in the suffix are percent-encoded
-  (`rp resolve <id>` prints the path). On the website a paper lives at `/papers/<DOI as a name>/`
-  (below); the old address `/doi/<prefix>/<encoded suffix>/` redirects there.
-
-Wherever a DOI can't be written as is (the user's workspace folder, the Hugging Face dataset, git tags, the skill
-name, the Zenodo file name), the DOI itself is turned into a name: lowercase, every run of other characters becomes
-one `-` (`10.1016/j.cell.2026.10.012` -> `10-1016-j-cell-2026-10-012`; `ids.doi_slug`). The skill in SKILL.md is
-named `runpapers-<that name>`. `rp lint` refuses two papers with the same name.
+- Folder and names: wherever a DOI can't be written as is (the pack folder `papers/<DOI as a name>/`, the website path
+  `/papers/<DOI as a name>/`, local `build/` / `refs/` / cache folders, the user's workspace folder, the Hugging Face
+  dataset, git tags, the Zenodo archive file name, and the skill name `runpapers-<DOI as a name>`), the DOI itself is
+  turned into one name: lowercase, every run of other characters becomes one `-` (`10.1016/j.cell.2026.10.012` ->
+  `10-1016-j-cell-2026-10-012`; `ids.doi_slug`, `rp resolve <id>`). Wherever the identifier appears as text (titles,
+  descriptions, citations, `[paper] doi` in `pack.toml`, commit subjects, release titles, READMEs), write the real DOI.
+- The canonical DOI always comes from `[paper] doi` in `pack.toml`, never parsed back from the folder name. `rp lint`
+  errors if a pack folder's name is not `ids.doi_slug(doi)`, sits in a nested two-level folder, or collides with
+  another paper's name. On the website, the legacy address `/doi/<prefix>/<encoded suffix>/` redirects to
+  `/papers/<DOI as a name>/`.
 
 ## Files
 ```

@@ -74,9 +74,9 @@ jobs:
               check=True,
           )
           changed_dirs = sorted({
-              "/".join(p.split("/")[:3])
+              "/".join(p.split("/")[:2])
               for p in diff.stdout.decode("utf-8", errors="replace").split("\0")
-              if len(p.split("/")) >= 3 and (root / "/".join(p.split("/")[:3]) / "pack.toml").is_file()
+              if len(p.split("/")) >= 2 and (root / "/".join(p.split("/")[:2]) / "pack.toml").is_file()
           })
           failed = False
           for rel_dir in changed_dirs:

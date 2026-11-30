@@ -133,7 +133,7 @@ class Base(unittest.TestCase):
             'species = ["Human"]\ntissue_cell = ["Putamen"]\ndata_type = ["Single-nucleus multiome"]\n'
             'disease = ["None (healthy donors)"]\ncollection = ["BICAN basal ganglia 2026"]\n'
         )
-        cache = Path(os.environ["RUNPAPERS_CACHE"]) / "data" / ids.doi_relpath(DOI)
+        cache = Path(os.environ["RUNPAPERS_CACHE"]) / "data" / ids.doi_slug(DOI)
         cache.mkdir(parents=True)
         (cache / "counts.csv").write_bytes(CSV)
         self.dir = d
@@ -189,6 +189,152 @@ class Compare(unittest.TestCase):
 class Lint(Base):
     def test_clean_pack(self):
         self.assertEqual(spec.lint(self.pack(), self.reg.pack_dir(DOI)), [])
+
+    def test_one_name_per_paper_layout_lint_new_resolve_and_migration(self):
+        import contextlib
+        import io
+        from runpapers import cli, data, newpack
+
+        # 1. `rp resolve --json` returns one-level `"path": "<DOI as a name>"`
+        res_buf = io.StringIO()
+        with contextlib.redirect_stdout(res_buf):
+            cli.main(["resolve", DOI, "--json"])
+        res_obj = json.loads(res_buf.getvalue())
+        self.assertEqual(res_obj["path"], "10-9999-test-2026-001")
+        self.assertEqual(res_obj["name"], "10-9999-test-2026-001")
+
+        # 2. `rp new 10.1101/2024.01.01.123456` scaffolds `papers/10-1101-2024-01-01-123456/` with canonical DOI in pack.toml
+        new_doi = "10.1101/2024.01.01.123456"
+        (self.root / "collections" / "c.toml").write_text(
+            '[[paper]]\ndoi = "10.9999/planned.1"\npmid = "123"\ntitle = "Planned"\n'
+            f'[[paper]]\ndoi = "{new_doi}"\ntitle = "Preprint test"\n'
+        )
+        triage_dir = self.root / "requests" / "triage"
+        triage_dir.mkdir(parents=True, exist_ok=True)
+        (triage_dir / "10-1101-2024-01-01-123456.toml").write_text(textwrap.dedent(f"""\
+            doi = "{new_doi}"
+            title = "Preprint test"
+            checked_at = "2026-11-30"
+            feasible = true
+            not_possible_reason = ""
+            needs_cluster = false
+            needs_gpu = false
+            estimated_open_bytes = 1024
+            [[sources]]
+            name = "Zenodo"
+            url = "https://zenodo.org/records/12345"
+            access = "open"
+            terms = "CC-BY-4.0"
+            terms_url = "https://creativecommons.org/licenses/by/4.0/"
+            retrieved_at = "2026-11-30"
+            [[panels]]
+            figure = "Figure 1A"
+            reproducible = true
+            access = "open"
+            needs = "laptop"
+            note = "Summary counts table"
+        """))
+        new_out = io.StringIO()
+        with contextlib.redirect_stdout(new_out):
+            cli.main(["new", new_doi, "--json"])
+        created_dir = self.root / "papers" / "10-1101-2024-01-01-123456"
+        self.assertTrue((created_dir / "pack.toml").is_file())
+        self.assertEqual(Path(json.loads(new_out.getvalue())["dir"]).resolve(), created_dir.resolve())
+        self.assertIn(f'doi = "{new_doi}"', (created_dir / "pack.toml").read_text())
+        shutil.rmtree(created_dir)
+
+        # 3a. Legacy two-level layout (`papers/<prefix>/<suffix>/`) fails `rp lint --all` with exact `git mv` hint
+        two_doi = "10.1016/x.y"
+        two_dir = self.root / "papers" / "10.1016" / "x.y"
+        shutil.copytree(self.dir, two_dir)
+        (two_dir / "pack.toml").write_text((two_dir / "pack.toml").read_text().replace(DOI, two_doi))
+        (two_dir / "SKILL.md").write_text((two_dir / "SKILL.md").read_text().replace(ids.skill_name(DOI), ids.skill_name(two_doi)))
+        lint_buf = io.StringIO()
+        with contextlib.redirect_stdout(lint_buf), contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as ctx_two:
+                cli.main(["lint", "--all", "--json"])
+        self.assertEqual(ctx_two.exception.code, 1)
+        two_rep = json.loads(lint_buf.getvalue())[two_doi]
+        want_two_mv = f"git mv {'/'.join(('papers', '10.1016', 'x.y'))} papers/10-1016-x-y"
+        self.assertTrue(any(e["code"] == "pack.layout" and want_two_mv in e["message"] for e in two_rep), two_rep)
+        shutil.rmtree(self.root / "papers" / "10.1016")
+
+        # 3b. Wrongly named one-level folder (`papers/wrong-folder/`) fails `rp lint --all` with exact `git mv` hint
+        wrong_dir = self.root / "papers" / "wrong-folder"
+        shutil.copytree(self.dir, wrong_dir)
+        (wrong_dir / "pack.toml").write_text((wrong_dir / "pack.toml").read_text().replace(DOI, two_doi))
+        (wrong_dir / "SKILL.md").write_text((wrong_dir / "SKILL.md").read_text().replace(ids.skill_name(DOI), ids.skill_name(two_doi)))
+        lint_wrong = io.StringIO()
+        with contextlib.redirect_stdout(lint_wrong), contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as ctx_wrong:
+                cli.main(["lint", "--all", "--json"])
+        self.assertEqual(ctx_wrong.exception.code, 1)
+        wrong_rep = json.loads(lint_wrong.getvalue())[two_doi]
+        self.assertTrue(
+            any(e["code"] == "pack.layout" and "git mv papers/wrong-folder papers/10-1016-x-y" in e["message"] for e in wrong_rep),
+            wrong_rep,
+        )
+        shutil.rmtree(wrong_dir)
+
+        # 3c. Slug collision across two distinct DOIs (`10.1016/a.b` vs `10.1016/a-b`) fails `rp lint`
+        (self.root / "collections" / "c.toml").write_text('[[paper]]\ndoi = "10.9999/test-2026-001"\ntitle = "Twin"\n')
+        col_buf = io.StringIO()
+        with contextlib.redirect_stdout(col_buf), contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as ctx_col:
+                cli.main(["lint", DOI, "--json"])
+        self.assertEqual(ctx_col.exception.code, 1)
+        self.assertTrue(any(e["code"] == "slug.collision" for e in json.loads(col_buf.getvalue())[DOI]))
+        (self.root / "collections" / "c.toml").write_text('[[paper]]\ndoi = "10.9999/planned.1"\npmid = "123"\ntitle = "Planned"\n')
+
+        # 4. Auto-rename of legacy two-level data/usertest caches on first use + safe verify record path rewrite
+        croot = Path(os.environ["RUNPAPERS_CACHE"])
+        mig_doi_1, mig_doi_2, mig_doi_3 = "10.8888/alpha.1", "10.8888/alpha.2", "10.8888/alpha.3"
+        leg_1 = croot / "data" / ids.doi_relpath(mig_doi_1)
+        leg_2 = croot / "data" / ids.doi_relpath(mig_doi_2)
+        leg_1.mkdir(parents=True)
+        leg_2.mkdir(parents=True)
+        (leg_1 / "a.csv").write_bytes(CSV)
+        (leg_2 / "b.csv").write_bytes(CSV)
+        new_1 = data.data_dir(mig_doi_1)
+        self.assertEqual(new_1, croot / "data" / "10-8888-alpha-1")
+        self.assertEqual((new_1 / "a.csv").read_bytes(), CSV)
+        self.assertFalse(leg_1.exists())
+        self.assertTrue((croot / "data" / "10.8888").is_dir())  # sibling still present
+        new_2 = data.data_dir(mig_doi_2)
+        self.assertEqual((new_2 / "b.csv").read_bytes(), CSV)
+        self.assertFalse((croot / "data" / "10.8888").exists())  # empty legacy parent cleaned up
+
+        # Pre-existing destination merges missing files without overwriting existing files
+        leg_3 = croot / "data" / ids.doi_relpath(mig_doi_3)
+        dest_3 = croot / "data" / "10-8888-alpha-3"
+        leg_3.mkdir(parents=True)
+        dest_3.mkdir(parents=True)
+        (dest_3 / "keep.txt").write_text("new")
+        (leg_3 / "keep.txt").write_text("new")
+        (leg_3 / "extra.txt").write_text("migrated")
+        self.assertEqual(data.data_dir(mig_doi_3), dest_3)
+        self.assertEqual((dest_3 / "keep.txt").read_text(), "new")
+        self.assertEqual((dest_3 / "extra.txt").read_text(), "migrated")
+        self.assertFalse(leg_3.exists())
+
+        # Verification JSON path rewrite updates legacy paths without changing content_hash or canonical DOIs
+        pk = self.pack()
+        h_before = pk.content_hash()
+        (self.dir / "verify").mkdir(exist_ok=True)
+        (self.dir / "verify" / "usertest.json").write_text(json.dumps({
+            "runs": [{
+                "agent": "claude",
+                "pack_hash": h_before,
+                "doi_ref": f"https://doi.org/{DOI}",
+                "run_id": f"usertest/{ids.doi_relpath(DOI).replace('/', '_')}/claude-20261125-000000",
+            }]
+        }))
+        changed = data.rewrite_legacy_verify_paths(pk)
+        self.assertEqual(changed, ["usertest.json"])
+        self.assertEqual(pk.content_hash(), h_before)
+        ut_rewritten = verify.record(pk, "usertest")
+        self.assertEqual(ut_rewritten["runs"][0]["run_id"], "usertest/10-9999-test-2026-001/claude-20261125-000000")
+        self.assertEqual(ut_rewritten["runs"][0]["doi_ref"], f"https://doi.org/{DOI}")
 
     def test_skill_name_is_the_doi(self):
         (self.dir / "SKILL.md").write_text(SKILL.replace("name: runpapers-10-9999-test-2026-001", "name: runpapers-tester2026"))
@@ -329,7 +475,7 @@ class Pipeline(Base):
 
         # End-to-end CLI (`rp usertest` and `python -m runpapers.usertest`) + record compatibility with verify/release/site
         pk = self.pack()
-        verify.run_l1(pk, ci=False, quiet=True, keep_out=self.root / "build" / "l1" / ids.doi_relpath(DOI))
+        verify.run_l1(pk, ci=False, quiet=True, keep_out=self.root / "build" / "l1" / pk.slug)
         verify.record_review(pk, "pass", "critic")
         verify.record_signoff(pk, "approve", "RunPapers")
 
@@ -427,7 +573,7 @@ class Requests(Base):
 
 class SiteAndWorkspace(Base):
     def test_site_and_get(self):
-        verify.run_l1(self.pack(), ci=False, quiet=True, keep_out=self.root / "build" / "l1" / ids.doi_relpath(DOI))
+        verify.run_l1(self.pack(), ci=False, quiet=True, keep_out=self.root / "build" / "l1" / ids.doi_slug(DOI))
         out, n = site.build(self.reg, out=self.tmp / "site", base_url="http://x", include_unreleased=True)
         self.assertEqual(n, 1)
         pdir = out / "papers" / "10-9999-test-2026-001"   # the DOI as a name (2026-11-25)
@@ -1034,7 +1180,7 @@ class FakeZenodo:
 class Release(Base):
     def verified_pack(self):
         pk = self.pack()
-        verify.run_l1(pk, ci=False, quiet=True, keep_out=self.root / "build" / "l1" / ids.doi_relpath(DOI))
+        verify.run_l1(pk, ci=False, quiet=True, keep_out=self.root / "build" / "l1" / pk.slug)
         verify.record_review(pk, "pass", "critic")
         verify.record_signoff(pk, "approve", "RunPapers")
         h = pk.content_hash()

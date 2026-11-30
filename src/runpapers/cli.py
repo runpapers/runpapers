@@ -291,8 +291,9 @@ def c_resolve(a):
     if not doi:
         kind, val = ids.parse_id(a.id)
         doi = val if kind == "doi" else None
-    out({"input": a.id, "doi": doi, "path": ids.doi_relpath(doi) if doi else None, "name": ids.doi_slug(doi) if doi else None},
-        a.json, f"{doi}  (as a name: {ids.doi_slug(doi)})" if doi else f"{a.id}: not in this registry; try --online")
+    slug = ids.doi_slug(doi) if doi else None
+    out({"input": a.id, "doi": doi, "path": slug, "name": slug},
+        a.json, f"{doi}  (as a name: {slug})" if doi else f"{a.id}: not in this registry; try --online")
 
 
 def c_list(a):
@@ -455,7 +456,7 @@ def c_lint(a):
         twins = by_slug.get(pk.slug, set()) - {pk.doi}
         if twins:
             f.append(("error", "slug.collision", f"{pk.slug} is also the name of {', '.join(sorted(twins))}"))
-        res[pk.doi] = [{"severity": s, "code": c, "message": m} for s, c, m in f]
+        res.setdefault(pk.doi, []).extend({"severity": s, "code": c, "message": m} for s, c, m in f)
         bad += len(spec.errors(f))
     if a.all:
         for k, cf in spec.lint_collections(reg).items():

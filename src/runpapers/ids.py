@@ -56,7 +56,7 @@ def encode_suffix(suffix):
 
 
 def doi_relpath(doi):
-    """Folder of a paper inside papers/ (and the cache): '<prefix>/<encoded suffix>'. Reversible."""
+    """Legacy two-level path '<prefix>/<encoded suffix>' for `/doi/<prefix>/<suffix>/` redirects and cache migration."""
     doi = normalize_doi(doi)
     prefix, suffix = doi.split("/", 1)
     return f"{prefix}/{encode_suffix(suffix)}"

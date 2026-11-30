@@ -189,8 +189,8 @@ class OutboxTests(unittest.TestCase):
                     "pack-available",
                     "close_completed",
                     {
-                        "paper_url": "https://runpapers.com/papers/10.1016/j.cell.2026.10.012/",
-                        "agent_url": "https://runpapers.com/papers/10.1016/j.cell.2026.10.012/AGENT.md",
+                        "paper_url": "https://runpapers.com/papers/10-1016-j-cell-2026-10-012/",
+                        "agent_url": "https://runpapers.com/papers/10-1016-j-cell-2026-10-012/AGENT.md",
                         "zenodo_doi": "10.5281/zenodo.7654321",
                     },
                 ),

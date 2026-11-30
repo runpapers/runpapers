@@ -80,7 +80,7 @@ Every outside pack pull request follows the same seven-step verification pipelin
      ```
    - For standalone Slurm `sbatch` jobs per recipe, run:
      ```bash
-     python3 -m runpapers.recipes exec papers/10.xxxx/yyyy fig2a /scratch/out/fig2a \
+     python3 -m runpapers.recipes exec papers/10-xxxx-yyyy fig2a /scratch/out/fig2a \
        --data-dir /scratch/data \
        --sandbox apptainer \
        --apptainer-image /path/to/runpapers.sif \

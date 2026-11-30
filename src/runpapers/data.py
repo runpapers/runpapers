@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import sys
 import time
 import urllib.request
@@ -70,8 +71,123 @@ def cache_root():
     return Path(os.environ.get("RUNPAPERS_CACHE", "~/.cache/runpapers")).expanduser()
 
 
+def _merge_or_replace_dir(legacy_dir, slug_dir):
+    if legacy_dir == slug_dir or not legacy_dir.is_dir():
+        return
+    if not slug_dir.exists():
+        slug_dir.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            os.replace(legacy_dir, slug_dir)
+        except OSError:
+            shutil.move(str(legacy_dir), str(slug_dir))
+        return
+    for item in sorted(legacy_dir.rglob("*")):
+        rel = item.relative_to(legacy_dir)
+        target = slug_dir / rel
+        if item.is_dir():
+            target.mkdir(parents=True, exist_ok=True)
+        elif item.is_file():
+            if not target.exists():
+                target.parent.mkdir(parents=True, exist_ok=True)
+                try:
+                    os.replace(item, target)
+                except OSError:
+                    shutil.move(str(item), str(target))
+            elif target.is_file() and target.stat().st_size == item.stat().st_size:
+                item.unlink(missing_ok=True)
+    for sub in sorted((p for p in legacy_dir.rglob("*") if p.is_dir()), reverse=True):
+        try:
+            sub.rmdir()
+        except OSError:
+            pass
+    try:
+        legacy_dir.rmdir()
+    except OSError:
+        pass
+
+
+def migrate_legacy_dir(parent_dir, doi):
+    """Return `parent_dir / ids.doi_slug(doi)`, renaming legacy two-level `ids.doi_relpath(doi)` on first use."""
+    base = Path(parent_dir)
+    slug_dir = base / ids.doi_slug(doi)
+    legacy_dir = base / ids.doi_relpath(doi)
+    if legacy_dir != slug_dir and legacy_dir.is_dir():
+        _merge_or_replace_dir(legacy_dir, slug_dir)
+        legacy_parent = legacy_dir.parent
+        if legacy_parent != base:
+            try:
+                legacy_parent.rmdir()
+            except OSError:
+                pass
+    return slug_dir
+
+
+def migrate_usertest_dir(parent_dir, doi):
+    """Return `parent_dir / ids.doi_slug(doi)`, renaming legacy `usertest/<prefix>_<suffix>` on first use."""
+    base = Path(parent_dir)
+    slug_dir = base / ids.doi_slug(doi)
+    rel = ids.doi_relpath(doi)
+    for legacy_dir in (base / rel.replace("/", "_"), base / rel):
+        if legacy_dir != slug_dir and legacy_dir.is_dir():
+            _merge_or_replace_dir(legacy_dir, slug_dir)
+            if legacy_dir.parent != base:
+                try:
+                    legacy_dir.parent.rmdir()
+                except OSError:
+                    pass
+    return slug_dir
+
+
+def rewrite_legacy_verify_paths(pack):
+    """Rewrite legacy two-level or underscore folder paths inside `pack.dir / 'verify'` JSON records without touching DOIs or hashes."""
+    from .registry import read_json, write_json
+
+    v_dir = pack.dir / "verify"
+    if not v_dir.is_dir():
+        return []
+    slug = pack.slug
+    rel = ids.doi_relpath(pack.doi)
+    flat_rel = rel.replace("/", "_")
+    pairs = [
+        (f"papers/{rel}", f"papers/{slug}"),
+        (f"build/l1/{rel}", f"build/l1/{slug}"),
+        (f"build/release/{rel}", f"build/release/{slug}"),
+        (f"build/gallery/{rel}", f"build/gallery/{slug}"),
+        (f"refs/{rel}", f"refs/{slug}"),
+        (f"data/{rel}", f"data/{slug}"),
+        (f"releases/{rel}", f"releases/{slug}"),
+        (f"packs/{rel}", f"packs/{slug}"),
+        (f"usertest/{flat_rel}", f"usertest/{slug}"),
+        (f"usertest/{rel}", f"usertest/{slug}"),
+    ]
+
+    def _transform(val):
+        if isinstance(val, str):
+            out_s = val
+            for old_p, new_p in pairs:
+                if old_p != new_p and old_p in out_s:
+                    out_s = out_s.replace(old_p, new_p)
+            return out_s
+        if isinstance(val, list):
+            return [_transform(x) for x in val]
+        if isinstance(val, dict):
+            return {k: (v if k == "pack_hash" else _transform(v)) for k, v in val.items()}
+        return val
+
+    updated = []
+    for jf in sorted(v_dir.glob("*.json")):
+        doc = read_json(jf)
+        if doc is None:
+            continue
+        new_doc = _transform(doc)
+        if new_doc != doc:
+            write_json(jf, new_doc)
+            updated.append(jf.name)
+    return updated
+
+
 def data_dir(doi):
-    return cache_root() / "data" / ids.doi_relpath(doi)
+    return migrate_legacy_dir(cache_root() / "data", doi)
 
 
 def _digest(path, algo):

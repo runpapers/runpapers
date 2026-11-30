@@ -250,7 +250,7 @@ def alias_index(reg):
     for d, p in reg.planned().items():
         _register_entry_aliases(amap, d, p, overwrite=True)
 
-    # 4. Built packs (`papers/*/*/pack.toml`, highest precedence)
+    # 4. Built packs (`papers/*/pack.toml`, highest precedence)
     for pk in reg.packs():
         for k in pk.aliases():
             amap[k] = pk.doi

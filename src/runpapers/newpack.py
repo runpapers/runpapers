@@ -104,7 +104,7 @@ TODO: the analyses this data supports well, the ones it cannot support, and a wo
 
 
 def scaffold(reg, ident, meta=None, collection=None, bootstrap=False):
-    """Create papers/<doi>/ with a valid skeleton.
+    """Create papers/<DOI as a name>/ with a valid skeleton.
 
     Requires a lint-clean `feasible = true` triage file at `requests/triage/<DOI as a name>.toml` unless
     `bootstrap=True` is explicitly passed for legacy/test fixtures.

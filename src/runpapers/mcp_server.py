@@ -5,7 +5,7 @@ instantly with zero extra dependencies, plus an optional Streamable HTTP adapter
 
 Exposes:
   - Tools: `search_papers`, `get_paper`, `get_skill` (Skills over MCP), `list_recipes`, `request_paper`
-  - Resources: `skill://runpapers/<doi-prefix>/<doi-suffix>/SKILL.md` (+ `references/{path}` template)
+  - Resources: `skill://runpapers/<DOI as a name>/SKILL.md` (+ `references/{path}` template)
   - Prompts: `use_paper`
 """
 import json
@@ -130,14 +130,14 @@ TOOLS = [
 
 RESOURCE_TEMPLATES = [
     {
-        "uriTemplate": "skill://runpapers/{doi_prefix}/{doi_suffix}/SKILL.md",
+        "uriTemplate": "skill://runpapers/{name}/SKILL.md",
         "name": "paper-skill",
         "title": "RunPapers Paper Agent Skill (SKILL.md)",
         "description": "Agent Skills instructions, data schema, recipes, and scientific guardrails for one published paper.",
         "mimeType": "text/markdown",
     },
     {
-        "uriTemplate": "skill://runpapers/{doi_prefix}/{doi_suffix}/references/{path}",
+        "uriTemplate": "skill://runpapers/{name}/references/{path}",
         "name": "paper-skill-reference",
         "title": "RunPapers Pack Reference Document",
         "description": "Optional detailed reference file inside a pack's `references/` directory.",
@@ -313,9 +313,10 @@ def list_resources(catalog):
         badges = ", ".join(k for k, v in (e.get("badges") or {}).items() if v == "pass") or "none"
         terms = "; ".join(e.get("data_terms") or []) or "see pack"
         desc = (fm["description"] or e.get("summary") or e["title"]).strip()
+        slug = e.get("slug") or ids.doi_slug(doi)
         resources.append({
-            "uri": f"skill://runpapers/{ids.doi_relpath(doi)}/SKILL.md",
-            "name": fm["name"] or f"runpapers-{e['slug']}",
+            "uri": f"skill://runpapers/{slug}/SKILL.md",
+            "name": fm["name"] or f"runpapers-{slug}",
             "title": e["title"],
             "description": f"{desc} [stage: {e.get('stage') or e.get('status', 'available')}; badges: {badges}; data terms: {terms}]",
             "mimeType": "text/markdown",
@@ -332,20 +333,29 @@ def parse_skill_uri(uri):
     if ".." in raw_parts or "." in raw_parts or "\\" in rest:
         raise PermissionError(f"unsafe path in resource URI: {uri!r}")
     if rest.endswith("/SKILL.md"):
-        doi_part, relpath = rest[: -len("/SKILL.md")], "SKILL.md"
+        ident_part, relpath = rest[: -len("/SKILL.md")], "SKILL.md"
     elif "/references/" in rest:
-        doi_part, sub = rest.split("/references/", 1)
+        ident_part, sub = rest.split("/references/", 1)
         if not sub:
             raise PermissionError(f"missing reference filename in URI: {uri!r}")
         relpath = f"references/{sub}"
     else:
         raise PermissionError(f"only SKILL.md and references/* resources may be read (got {uri!r})")
-    doi = ids.normalize_doi(urllib.parse.unquote(doi_part))
-    return doi, relpath
+    unquoted = urllib.parse.unquote(ident_part).strip()
+    if not unquoted:
+        raise PermissionError(f"missing paper identifier in URI: {uri!r}")
+    return unquoted, relpath
 
 
 def read_resource(catalog, uri):
-    doi, relpath = parse_skill_uri(uri)
+    ident_part, relpath = parse_skill_uri(uri)
+    doi = None
+    for e in catalog.entries(include_planned=False):
+        if e.get("packed") and (e.get("slug") == ident_part or ids.doi_slug(e["doi"]) == ident_part):
+            doi = e["doi"]
+            break
+    if doi is None:
+        doi = ids.normalize_doi(ident_part)
     text = catalog.read_pack_file(doi, relpath)
     return {"contents": [{"uri": uri, "mimeType": "text/markdown", "text": text}]}
 

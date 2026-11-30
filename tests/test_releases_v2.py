@@ -175,7 +175,7 @@ class ReleasesV2SnapshotTests(unittest.TestCase):
             'data_type = ["Single-nucleus multiome"]\n'
         )
 
-        cache = Path(os.environ["RUNPAPERS_CACHE"]) / "data" / ids.doi_relpath(doi)
+        cache = Path(os.environ["RUNPAPERS_CACHE"]) / "data" / ids.doi_slug(doi)
         cache.mkdir(parents=True, exist_ok=True)
         (cache / "counts.csv").write_bytes(CSV_BYTES)
 
@@ -382,7 +382,7 @@ class ReleasesV2SnapshotTests(unittest.TestCase):
         (d / "recipes" / "fig_hpc.py").write_text("# runs on GPU cluster\n")
         (d / "tags.toml").write_text('species = ["Human"]\n')
 
-        cache_data = Path(os.environ["RUNPAPERS_CACHE"]) / "data" / ids.doi_relpath(doi_hpc)
+        cache_data = Path(os.environ["RUNPAPERS_CACHE"]) / "data" / ids.doi_slug(doi_hpc)
         cache_data.mkdir(parents=True, exist_ok=True)
         (cache_data / "counts.csv").write_bytes(CSV_BYTES)
 
@@ -603,7 +603,7 @@ class ReleasesV2SnapshotTests(unittest.TestCase):
         self.assertIn(f"releases/download/pack/{pk_v010.slug}/v0.1.0/", seen_urls[0])
         self.assertIn("PUBLISHED_V010_GUARDRAIL.", (mat_dl["pack"].dir / "SKILL.md").read_text())
         self.assertEqual(
-            (mat_dl["l1_root"] / ids.doi_relpath(self.DOI_PUB) / "fig1" / "figure.png").read_bytes(),
+            (mat_dl["l1_root"] / ids.doi_slug(self.DOI_PUB) / "fig1" / "figure.png").read_bytes(),
             PNG_V010,
         )
 
@@ -822,7 +822,7 @@ class ReleasesV2SnapshotTests(unittest.TestCase):
         (d / "recipes" / "fig1.py").write_text(RECIPE_V010)
         (d / "tags.toml").write_text('species = ["Human"]\ntissue_cell = ["Putamen"]\ndata_type = ["Patch-seq"]\n')
 
-        cache_data = Path(os.environ["RUNPAPERS_CACHE"]) / "data" / ids.doi_relpath(journal_doi)
+        cache_data = Path(os.environ["RUNPAPERS_CACHE"]) / "data" / ids.doi_slug(journal_doi)
         cache_data.mkdir(parents=True, exist_ok=True)
         (cache_data / "counts.csv").write_bytes(CSV_BYTES)
 

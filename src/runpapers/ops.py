@@ -106,14 +106,14 @@ def _git(root):
 
 
 def l1_out(reg, pack):
-    return reg.root / "build" / "l1" / ids.doi_relpath(pack.doi)
+    return reg.root / "build" / "l1" / pack.slug
 
 
 def gallery(reg, pack, refs_dir=None):
-    """build/gallery/<doi>/index.html: each panel's published image (private, if available) next to ours, with the
+    """build/gallery/<DOI as a name>/index.html: each panel's published image (private, if available) next to ours, with the
     target table. This is what the critic and the PI look at before signing off."""
-    refs = Path(refs_dir or os.environ.get("RUNPAPERS_REFS", reg.root / "refs")) / ids.doi_relpath(pack.doi)
-    out = reg.root / "build" / "gallery" / ids.doi_relpath(pack.doi)
+    refs = Path(refs_dir or os.environ.get("RUNPAPERS_REFS", reg.root / "refs")) / pack.slug
+    out = reg.root / "build" / "gallery" / pack.slug
     out.mkdir(parents=True, exist_ok=True)
     l1 = record(pack, "l1") or {}
     e = lambda x: html.escape(str(x))

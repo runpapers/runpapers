@@ -1,6 +1,6 @@
 """Verification levels, records and the pipeline stage of each paper.
 
-Badges (each record in papers/<doi>/verify/ is bound to the pack's content hash; a change makes it 'stale'):
+Badges (each record in papers/<DOI as a name>/verify/ is bound to the pack's content hash; a change makes it 'stale'):
   runs         L1: lint passes and every recipe meets its targets on this content (CI for recipes within CI limits;
                HPC runs recorded with `rp verify --record` for heavier or GPU recipes)
   checked      an independent critic compared every reproduced panel with the published one (agent review)
@@ -654,8 +654,7 @@ def tool_available(name):
 
 def resources(pack, l1_root=None):
     """What running this pack costs, combining per-recipe needs with measured L1/HPC runs and usertest timings."""
-    from . import ids
-    out_dirs = [Path(l1_root) / ids.doi_relpath(pack.doi)] if l1_root else []
+    out_dirs = [Path(l1_root) / pack.slug] if l1_root else []
     nd = needs(pack, out_dirs=out_dirs)
     outputs_bytes = None
     if out_dirs and out_dirs[0].is_dir():

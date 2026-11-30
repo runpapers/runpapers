@@ -217,7 +217,7 @@ def readiness(reg, pack):
 
 
 def release_dir(reg, pack, version):
-    return reg.root / "build" / "release" / ids.doi_relpath(pack.doi) / version
+    return reg.root / "build" / "release" / pack.slug / version
 
 
 def _install(reg):
@@ -280,7 +280,7 @@ def build(reg, pack, version=None, force=False):
     d.mkdir(parents=True)
     name = f"runpapers-{pack.slug}-v{version}"
     zpath = d / f"{name}.zip"
-    l1 = reg.root / "build" / "l1" / ids.doi_relpath(pack.doi)
+    l1 = reg.root / "build" / "l1" / pack.slug
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr(f"{name}/README.md", readme(pack, version, r["status"], _install(reg)))
         for f in pack.files():
@@ -397,7 +397,7 @@ def _safe_rel_parts(parts):
     return "/".join(parts)
 
 
-def _extract_release_zip(zpath, staging, doi_rel):
+def _extract_release_zip(zpath, staging, slug):
     with zipfile.ZipFile(zpath, "r") as zf:
         for info in zf.infolist():
             if info.is_dir():
@@ -416,7 +416,7 @@ def _extract_release_zip(zpath, staging, doi_rel):
             elif area == "reproduced":
                 if len(raw_parts) < 4:
                     continue
-                dst = staging / "l1" / doi_rel / sub_rel
+                dst = staging / "l1" / slug / sub_rel
             elif area == "verification" and len(raw_parts) == 3 and raw_parts[2].endswith(".json"):
                 dst = staging / "verification" / raw_parts[2]
                 v_dst = staging / "pack" / "verify" / raw_parts[2]
@@ -438,8 +438,7 @@ def _extract_from_git_tag(reg, pack, tag, expected_hash, staging):
     )
     if chk.returncode != 0:
         return None
-    doi_rel = ids.doi_relpath(pack.doi)
-    prefix = f"papers/{doi_rel}"
+    prefix = f"papers/{pack.slug}"
     arc = subprocess.run(
         ["git", "-C", str(reg.root), "archive", "--format=zip", tag, prefix],
         capture_output=True,
@@ -497,7 +496,7 @@ def _local_l1_complete(pack, want_hash, l1_root):
     if l1.get("pack_hash") != want_hash or not l1.get("pass"):
         return False
     recs = l1.get("recipes") or {}
-    doi_out = Path(l1_root) / ids.doi_relpath(pack.doi)
+    doi_out = Path(l1_root) / pack.slug
     for r in pack.recipes:
         rid = r["id"]
         lr = recs.get(rid)
@@ -512,7 +511,7 @@ def _local_l1_complete(pack, want_hash, l1_root):
 def materialize_published(reg, pack, version=None, *, cache_dir=None, l1_dir=None, http_get=None):
     """Materialize a verified published snapshot (`pack`, `l1_root`, `l1_record`, `usertest_record`, `pack_hash`).
 
-    Checks local `build/release/<doi>/<ver>/<zip>`, shared `~/.cache/runpapers/releases`, GitHub Releases asset
+    Checks local `build/release/<DOI as a name>/<ver>/<zip>`, shared `~/.cache/runpapers/releases`, GitHub Releases asset
     download (SHA-256 verified against `zip_sha256`), and local git tag `pack/<slug>/v<ver>` fallback.
     """
     from .registry import Pack
@@ -543,13 +542,14 @@ def materialize_published(reg, pack, version=None, *, cache_dir=None, l1_dir=Non
     zip_name = e.get("zip") or f"runpapers-{pack.slug}-v{ver}.zip"
     want_zip_sha = e.get("zip_sha256") or ""
     rel_cache = Path(cache_dir) if cache_dir is not None else (data.cache_root() / "releases")
-    doi_rel = ids.doi_relpath(pack.doi)
+    slug = pack.slug
+    data.migrate_legacy_dir(rel_cache, pack.doi)
 
     # Zero-extraction fast path only when the working tree matches want_hash AND local verify/l1.json + all figures are intact on disk.
     cur_hash = pack.content_hash()
     local_l1_root = Path(l1_dir) if l1_dir is not None else (reg.root / "build" / "l1")
     local_zip = release_dir(reg, pack, ver) / zip_name
-    cache_zip = rel_cache / pack.slug / ver / zip_name
+    cache_zip = rel_cache / slug / ver / zip_name
     if want_hash and cur_hash == want_hash and _local_l1_complete(pack, want_hash, local_l1_root):
         return {
             "pack": pack,
@@ -563,10 +563,11 @@ def materialize_published(reg, pack, version=None, *, cache_dir=None, l1_dir=Non
         }
 
     key_token = (want_zip_sha or want_hash or ver)[:16]
-    dest_root = rel_cache / pack.slug / f"extracted-v{ver}-{key_token}"
+    dest_root = rel_cache / slug / f"extracted-v{ver}-{key_token}"
     marker = dest_root / ".complete.json"
     if marker.is_file() and (dest_root / "pack" / "pack.toml").is_file():
         meta_done = read_json(marker) or {}
+        data.migrate_legacy_dir(dest_root / "l1", pack.doi)
         mat_pk = Pack(dest_root / "pack")
         return {
             "pack": mat_pk,
@@ -624,17 +625,17 @@ def materialize_published(reg, pack, version=None, *, cache_dir=None, l1_dir=Non
             verified_zip = cache_zip
             break
 
-    staging = rel_cache / pack.slug / f".tmp-v{ver}-{os.getpid()}"
+    staging = rel_cache / slug / f".tmp-v{ver}-{os.getpid()}"
     if staging.exists():
         shutil.rmtree(staging)
     (staging / "pack").mkdir(parents=True, exist_ok=True)
-    (staging / "l1" / doi_rel).mkdir(parents=True, exist_ok=True)
+    (staging / "l1" / slug).mkdir(parents=True, exist_ok=True)
     (staging / "verification").mkdir(parents=True, exist_ok=True)
 
     pub_questions = e.get("questions")
     try:
         if verified_zip is not None:
-            _extract_release_zip(verified_zip, staging, doi_rel)
+            _extract_release_zip(verified_zip, staging, slug)
         else:
             pub_gh = ((e.get("published") or {}).get("github") or {})
             tag = pub_gh.get("tag") or f"pack/{pack.slug}/v{ver}"
@@ -1005,7 +1006,7 @@ def _zenodo_done(reg, pack, entry, kind, res, sandbox, prior_concept_doi=None):
 # --------------------------------------------------------------------------- Hugging Face
 def hf_card(reg, pack, version, repo_id):
     p = pack.paper
-    l1 = reg.root / "build" / "l1" / ids.doi_relpath(pack.doi)
+    l1 = reg.root / "build" / "l1" / pack.slug
     tables = sorted({(f.parent.name, f.name) for f in l1.glob("*/*.csv")})
     configs = "\n".join(f"- config_name: {Path(t).stem}\n  data_files: \"reproduced/{r}/{t}\"" for r, t in tables)
     terms = sorted({d.get("license", "").strip() for d in pack.data if d.get("license", "").strip()})

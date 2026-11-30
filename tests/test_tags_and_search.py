@@ -135,7 +135,7 @@ class TagsAndVocabTests(unittest.TestCase):
         (d / "SKILL.md").write_text(SKILL_MD)
         (d / "evals" / "questions.toml").write_text(QUESTIONS_TOML)
         (d / "recipes" / "fig1.py").write_text(RECIPE)
-        cache = Path(os.environ["RUNPAPERS_CACHE"]) / "data" / ids.doi_relpath(DOI)
+        cache = Path(os.environ["RUNPAPERS_CACHE"]) / "data" / ids.doi_slug(DOI)
         cache.mkdir(parents=True)
         (cache / "counts.csv").write_bytes(CSV)
         self.dir = d
@@ -381,7 +381,7 @@ class TagsAndVocabTests(unittest.TestCase):
         (d / "recipes" / "fig1.py").write_text(RECIPE)
         if tags_toml:
             (d / "tags.toml").write_text(tags_toml)
-        cache = Path(os.environ["RUNPAPERS_CACHE"]) / "data" / ids.doi_relpath(doi)
+        cache = Path(os.environ["RUNPAPERS_CACHE"]) / "data" / ids.doi_slug(doi)
         cache.mkdir(parents=True, exist_ok=True)
         (cache / "counts.csv").write_bytes(CSV)
         return self.reg.pack(doi)

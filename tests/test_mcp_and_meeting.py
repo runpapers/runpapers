@@ -110,12 +110,12 @@ def _make_pack(reg, cache_dir, *, doi, pmid, citekey, title, first_author, profi
     if extra_ref:
         (d / "references").mkdir()
         (d / "references" / "notes.md").write_text("# Detailed taxonomy notes\n\nReference content for progressive disclosure.\n")
-    cdir = cache_dir / "data" / ids.doi_relpath(doi)
+    cdir = cache_dir / "data" / ids.doi_slug(doi)
     cdir.mkdir(parents=True, exist_ok=True)
     (cdir / "counts.csv").write_bytes(CSV_BYTES)
     pk = reg.pack(doi)
     if run_l1:
-        rec = verify.run_l1(pk, ci=False, quiet=True, keep_out=reg.root / "build" / "l1" / ids.doi_relpath(doi))
+        rec = verify.run_l1(pk, ci=False, quiet=True, keep_out=reg.root / "build" / "l1" / pk.slug)
         assert rec["pass"], rec
     return pk
 
@@ -275,14 +275,15 @@ class McpAndMeetingTests(unittest.TestCase):
         tool_names = [t["name"] for t in by_id[3]["result"]["tools"]]
         self.assertEqual(tool_names, ["search_papers", "get_paper", "get_skill", "list_recipes", "request_paper"])
 
+        slug_a = ids.doi_slug(self.DOI_A)
         res_uris = {r["uri"] for r in by_id[4]["result"]["resources"]}
-        self.assertIn(f"skill://runpapers/{self.DOI_A}/SKILL.md", res_uris)
-        spn_res = next(r for r in by_id[4]["result"]["resources"] if self.DOI_A in r["uri"])
+        self.assertIn(f"skill://runpapers/{slug_a}/SKILL.md", res_uris)
+        spn_res = next(r for r in by_id[4]["result"]["resources"] if slug_a in r["uri"])
         self.assertIn("Allen Institute Terms of Use", spn_res["description"])
 
         tpl_uris = {t["uriTemplate"] for t in by_id[5]["result"]["resourceTemplates"]}
-        self.assertIn("skill://runpapers/{doi_prefix}/{doi_suffix}/SKILL.md", tpl_uris)
-        self.assertIn("skill://runpapers/{doi_prefix}/{doi_suffix}/references/{path}", tpl_uris)
+        self.assertIn("skill://runpapers/{name}/SKILL.md", tpl_uris)
+        self.assertIn("skill://runpapers/{name}/references/{path}", tpl_uris)
 
         self.assertEqual(by_id[6]["result"]["prompts"][0]["name"], "use_paper")
         prompt_msg = by_id[7]["result"]["messages"][0]["content"]["text"]
@@ -339,10 +340,14 @@ class McpAndMeetingTests(unittest.TestCase):
         self.assertFalse(ref["isError"])
         self.assertIn("Detailed taxonomy notes", ref["structuredContent"]["content_markdown"])
 
-        res_skill = mcp_server.read_resource(self.cat, f"skill://runpapers/{self.DOI_A}/SKILL.md")
+        slug_a = ids.doi_slug(self.DOI_A)
+        res_skill = mcp_server.read_resource(self.cat, f"skill://runpapers/{slug_a}/SKILL.md")
         self.assertIn("Donors, not cells", res_skill["contents"][0]["text"])
-        res_ref = mcp_server.read_resource(self.cat, f"skill://runpapers/{self.DOI_A}/references/notes.md")
+        res_ref = mcp_server.read_resource(self.cat, f"skill://runpapers/{slug_a}/references/notes.md")
         self.assertIn("progressive disclosure", res_ref["contents"][0]["text"])
+        # Legacy two-part DOI URI remains readable for backward compatibility
+        res_legacy = mcp_server.read_resource(self.cat, f"skill://runpapers/{self.DOI_A}/SKILL.md")
+        self.assertIn("Donors, not cells", res_legacy["contents"][0]["text"])
 
         # Security: every attempt to read evals/ or traverse outside references/ is blocked
         for bad_ref in ("evals/questions.toml", "../evals/questions.toml", "references/../../evals/questions.toml", "/etc/passwd"):

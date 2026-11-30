@@ -19,8 +19,8 @@ import time
 import tomllib
 from pathlib import Path
 
-from . import ids, site
-from .data import cache_root
+from . import site
+from .data import cache_root, migrate_usertest_dir
 from .recipes import compare
 from .registry import Registry, find_root, read_json, write_json
 from .verify import family, fits_ci, now, vdir
@@ -363,7 +363,8 @@ def run(
             if not shutil.which(agent):
                 results.append({"agent": agent, "pass": False, "error": f"{agent} not installed", "at": now()})
                 continue
-            box = (croot / "usertest" / ids.doi_relpath(pack.doi).replace("/", "_") / f"{agent}-{time.strftime('%Y%m%d-%H%M%S')}").resolve()
+            ut_base = migrate_usertest_dir(croot / "usertest", pack.doi)
+            box = (ut_base / f"{agent}-{time.strftime('%Y%m%d-%H%M%S')}").resolve()
             box.mkdir(parents=True, exist_ok=True)
             (box / "PROMPT.txt").write_text(disk_prompt)
             if not quiet:

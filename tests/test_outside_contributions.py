@@ -38,7 +38,7 @@ def _git(repo, *args):
 
 
 def _write_valid_pack(repo_root, doi, *, abs_tol=0.01, rel_tol=0.02, rng_lo=1.8, rng_hi=2.2):
-    pdir = repo_root / "papers" / ids.doi_relpath(doi)
+    pdir = repo_root / "papers" / ids.doi_slug(doi)
     (pdir / "recipes").mkdir(parents=True, exist_ok=True)
     (pdir / "evals").mkdir(exist_ok=True)
     sample = b"cell,val\nc1,2.0\nc2,2.0\n"

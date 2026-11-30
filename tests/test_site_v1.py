@@ -168,7 +168,7 @@ class SiteV1Tests(unittest.TestCase):
             'disease = ["None (healthy donors)"]\n'
             'collection = ["BICAN basal ganglia 2026"]\n'
         )
-        cache = Path(os.environ["RUNPAPERS_CACHE"]) / "data" / ids.doi_relpath(doi)
+        cache = Path(os.environ["RUNPAPERS_CACHE"]) / "data" / ids.doi_slug(doi)
         cache.mkdir(parents=True, exist_ok=True)
         (cache / "counts.csv").write_bytes(CSV)
 
@@ -625,13 +625,13 @@ class SiteV1Tests(unittest.TestCase):
         # a multi-version CHANGELOG.md ("Versions" block), and dual Zenodo DOIs (version + concept) on a copy of the
         # 31-panel pack and verify first-load weight stays comfortably below 275,000 B (< 285,000 B / < 300,000 B).
         sim_root = self.tmp / "sim-31panel-reg"
-        (sim_root / "papers" / "10.1016").mkdir(parents=True)
+        (sim_root / "papers").mkdir(parents=True)
         (sim_root / "collections").mkdir()
         (sim_root / "runpapers.toml").write_text((ROOT / "runpapers.toml").read_text())
         shutil.copytree(ROOT / "vocab", sim_root / "vocab")
         shutil.copytree(ROOT / "brand", sim_root / "brand")
-        sim_pack_dir = sim_root / "papers" / "10.1016" / "j.cell.2026.10.012"
-        shutil.copytree(ROOT / "papers" / "10.1016" / "j.cell.2026.10.012", sim_pack_dir)
+        sim_pack_dir = sim_root / "papers" / "10-1016-j-cell-2026-10-012"
+        shutil.copytree(Registry(ROOT).pack("10.1016/j.cell.2026.10.012").dir, sim_pack_dir)
         (sim_pack_dir / "pack.toml").write_text(
             (sim_pack_dir / "pack.toml").read_text().replace('version = "0.1.0"', 'version = "0.1.1"', 1)
         )
@@ -648,7 +648,7 @@ class SiteV1Tests(unittest.TestCase):
         sim_l1_dir = sim_root / "build" / "l1"
         for r in sim_pk.recipes:
             rid = r["id"]
-            rec_dir = sim_l1_dir / "10.1016" / "j.cell.2026.10.012" / rid
+            rec_dir = sim_l1_dir / sim_pk.slug / rid
             rec_dir.mkdir(parents=True, exist_ok=True)
             fig_names = (l1_obj.get("recipes") or {}).get(rid, {}).get("figures") or [f"{rid}.png"]
             for fn in fig_names:

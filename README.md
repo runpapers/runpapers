@@ -92,14 +92,14 @@ both the paper and the Allen Brain Cell Atlas per the Allen Institute Citation P
 
 Every paper is identified by its canonical lowercase **DOI** (`10.1016/j.cell.2026.10.012`); PMID, PMCID, preprint
 DOIs, and `doi.org` / PubMed URLs are accepted everywhere as aliases (`rp resolve 43020019`). Packs live at
-`papers/<doi-prefix>/<doi-suffix>/`.
+`papers/<DOI as a name>/` (for example, `papers/10-1016-j-cell-2026-10-012/`).
 
 ## For contributors (people and agents)
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [spec/pack-spec.md](spec/pack-spec.md). In short:
 
 ```bash
-rp new <DOI or PMID> --online   # scaffold papers/<doi>/ from Crossref and PubMed metadata
+rp new <DOI or PMID> --online   # scaffold papers/<DOI as a name>/ from Crossref and PubMed metadata
 rp lint <DOI>                   # format 0.2, licenses, per-recipe needs, completeness, and security scan
 rp verify <DOI>                 # run CI-fitting recipes and check every recipe against its targets
 rp status <DOI>                 # check verification status and next step

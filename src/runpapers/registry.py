@@ -1,4 +1,4 @@
-"""The registry: papers/<doi-prefix>/<doi-suffix>/ pack folders plus collections/*.toml (planned papers)."""
+"""The registry: papers/<DOI as a name>/ pack folders plus collections/*.toml (planned papers)."""
 import hashlib
 import json
 import os
@@ -224,12 +224,18 @@ class Registry:
     def packs(self):
         out = []
         if self.papers.is_dir():
-            for pf in sorted(self.papers.glob(f"*/*/{PACK_FILE}")):
-                out.append(Pack(pf.parent))
+            pack_dirs = []
+            for root, dirs, files in os.walk(self.papers):
+                dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and not d.startswith("."))
+                if PACK_FILE in files and Path(root) != self.papers:
+                    pack_dirs.append(Path(root))
+                    dirs[:] = []
+            for d in sorted(pack_dirs):
+                out.append(Pack(d))
         return out
 
     def pack_dir(self, doi):
-        return self.papers / ids.doi_relpath(doi)
+        return self.papers / ids.doi_slug(doi)
 
     def collections(self):
         out = {}
@@ -290,10 +296,13 @@ class Registry:
         if not doi:
             raise SystemExit(f"unknown paper {ident!r}: no pack or collection entry has this id (try `rp resolve {ident}`)")
         d = self.pack_dir(doi)
-        if not (d / PACK_FILE).is_file():
-            raise SystemExit(f"{doi}: no pack yet" + (" (planned in a collection; scaffold it with `rp new " + doi + "`)"
-                                                       if doi in self.planned() else ""))
-        return Pack(d)
+        if (d / PACK_FILE).is_file():
+            return Pack(d)
+        for pk in self.packs():
+            if pk.doi == doi:
+                return pk
+        raise SystemExit(f"{doi}: no pack yet" + (" (planned in a collection; scaffold it with `rp new " + doi + "`)"
+                                                   if doi in self.planned() else ""))
 
 
 def write_json(path, obj):

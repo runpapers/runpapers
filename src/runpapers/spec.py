@@ -242,13 +242,44 @@ def lint(pack, expected_dir=None, vocab_dir=None):
         add("error", "spec", f"spec must be {SPEC!r} (got {sp_ver!r})")
     is_legacy = sp_ver in LEGACY_SPECS
     p = m.get("paper", {})
+    pdir = pack.dir.resolve()
     doi = None
     try:
         doi = ids.normalize_doi(p.get("doi", ""))
         if p.get("doi") != doi:
             add("error", "paper.doi", f"write the DOI in canonical lowercase form: {doi}")
-        if expected_dir is not None and Path(expected_dir).resolve() != pack.dir.resolve():
-            add("error", "paper.doi", f"pack folder does not match its DOI (expected {expected_dir})")
+        want_slug = ids.doi_slug(doi)
+        want_rel = f"papers/{want_slug}"
+        layout_flagged = False
+        if len(pdir.parents) >= 2 and pdir.parents[1].name == "papers" and pdir.name != "pack":
+            cur_rel = f"papers/{pdir.parent.name}/{pdir.name}"
+            add(
+                "error",
+                "pack.layout",
+                f"pack sits in legacy two-level folder {cur_rel}; move it with: git mv {cur_rel} {want_rel}",
+            )
+            layout_flagged = True
+        elif pdir.parent.name == "papers" and pdir.name != want_slug:
+            cur_rel = f"papers/{pdir.name}"
+            add(
+                "error",
+                "pack.layout",
+                f"pack folder {cur_rel} does not match [paper] doi {doi!r} (expected {want_rel}); move it with: git mv {cur_rel} {want_rel}",
+            )
+            layout_flagged = True
+        if not layout_flagged and expected_dir is not None and Path(expected_dir).resolve() != pdir:
+            exp_p = Path(expected_dir).resolve()
+            reg_r = exp_p.parents[1] if exp_p.parent.name == "papers" and len(exp_p.parents) >= 2 else None
+            try:
+                cur_disp = pdir.relative_to(reg_r).as_posix() if reg_r else str(pack.dir)
+                exp_disp = exp_p.relative_to(reg_r).as_posix() if reg_r else str(expected_dir)
+            except ValueError:
+                cur_disp, exp_disp = str(pack.dir), str(expected_dir)
+            add(
+                "error",
+                "pack.layout",
+                f"pack folder {cur_disp} does not match [paper] doi {doi!r} (expected {exp_disp}); move it with: git mv {cur_disp} {exp_disp}",
+            )
     except ids.IdError as e:
         add("error", "paper.doi", str(e))
     for k in ("title", "first_author", "journal", "year"):
@@ -493,7 +524,7 @@ def lint(pack, expected_dir=None, vocab_dir=None):
 
     # five-group tags (outside content_hash) & controlled vocabulary
     pdir = pack.dir.resolve()
-    reg_root = pdir.parents[2] if len(pdir.parents) >= 3 and (pdir.parents[2] / "runpapers.toml").is_file() else None
+    reg_root = next((anc for anc in pdir.parents[:4] if (anc / "runpapers.toml").is_file()), None)
     voc, v_findings = vocab.load_for_root(root=reg_root, vocab_dir=vocab_dir)
     f.extend(v_findings)
     if getattr(pack, "tags_parse_error", None):
@@ -727,6 +758,19 @@ def _check_pack_targets_pr(rpath, base_sha, head_sha, pack_prefix, add):
         add("error", "pr.pack_toml", f"{ppath}: invalid TOML ({e})")
         return
 
+    raw_doi = ((head_meta or {}).get("paper") or {}).get("doi")
+    if isinstance(raw_doi, str) and raw_doi.strip():
+        try:
+            want_prefix = f"papers/{ids.doi_slug(raw_doi)}"
+            if pack_prefix != want_prefix:
+                add(
+                    "error",
+                    "pr.invalid_pack_path",
+                    f"{ppath}: pack folder {pack_prefix} does not match [paper] doi (expected {want_prefix}); move it with: git mv {pack_prefix} {want_prefix}",
+                )
+        except ids.IdError:
+            pass
+
     recipes_decl = [r for r in ((head_meta or {}).get("recipes") or (head_meta or {}).get("recipe") or []) if isinstance(r, dict)]
 
     if not existed_in_base:
@@ -921,12 +965,12 @@ def lint_pr(root, diff_range):
             continue
 
         # 1a. Any change touching `refs/` (top-level or inside a pack)
-        if parts[0] == "refs" or (parts[0] == "papers" and len(parts) >= 4 and "refs" in parts[3:]):
+        if parts[0] == "refs" or (parts[0] == "papers" and len(parts) >= 3 and "refs" in parts[2:]):
             add("error", "pr.refs_forbidden", f"{rel_path}: pull requests must not add or modify files under refs/")
             continue
 
         # 1b. Any change touching a pack's `verify/` subdirectory (or top-level `verify/`)
-        if parts[0] == "verify" or (parts[0] == "papers" and len(parts) >= 4 and "verify" in parts[3:]):
+        if parts[0] == "verify" or (parts[0] == "papers" and len(parts) >= 3 and "verify" in parts[2:]):
             add(
                 "error",
                 "pr.verify_forbidden",
@@ -935,16 +979,22 @@ def lint_pr(root, diff_range):
             continue
 
         if parts[0] == "papers":
-            if len(parts) < 4:
+            if len(parts) < 3:
                 if not st.startswith("D"):
                     add(
                         "error",
                         "pr.invalid_pack_path",
-                        f"{rel_path}: files under papers/ must belong to papers/<doi-prefix>/<doi-suffix>/",
+                        f"{rel_path}: files under papers/ must belong to papers/<DOI as a name>/",
                     )
                 continue
+            if not st.startswith("D") and not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", parts[1]):
+                add(
+                    "error",
+                    "pr.invalid_pack_path",
+                    f"{rel_path}: pack folder papers/{parts[1]} must use one-level papers/<DOI as a name>/",
+                )
 
-            touched_packs.add(f"papers/{parts[1]}/{parts[2]}")
+            touched_packs.add(f"papers/{parts[1]}")
 
             if not st.startswith("D"):
                 low_name = rel_path.lower()

@@ -501,7 +501,8 @@ class RemoteCatalog(_BaseCatalog):
             raise FileNotFoundError(f"{norm!r} not found in remote pack {doi}")
         want_sha = hit["sha256"]
         p_hash = listing.get("pack_hash", "unknown")[:16]
-        cached = self.cache_dir / "packs" / ids.doi_relpath(doi) / p_hash / norm
+        pack_cache = data.migrate_legacy_dir(self.cache_dir / "packs", doi)
+        cached = pack_cache / p_hash / norm
         if cached.is_file() and sha256_file(cached) == want_sha:
             return cached.read_text(encoding="utf-8")
         raw = self._fetch_bytes(f"{self.base_url}/{ids.page_path(doi)}/pack/{norm}")
