@@ -1,0 +1,48 @@
+[titles]
+"1" = "BG consensus cell-type atlas across human, macaque, and marmoset"
+"2" = "Expression variation across primates"
+"3" = "Primate and mouse cell-type homologies"
+"4" = "Human cCRE evolution across mammals"
+"5" = "Conserved cell-type-specific TF grammar"
+"6" = "Comprehensive view of STR D2 SMYD2-HTR7 SPNs' molecular, spatial, and physiological properties"
+"7" = "Cell-type-specific associations with human brain diseases"
+
+[[not_reproduced]]
+panels = "1A top artwork"
+reason = "Schematic 3D/2D anatomical dissection atlas artwork and 10x Multiome workflow illustration"
+
+[[not_reproduced]]
+panels = "1E bottom"
+reason = "Companion macaque Patch-seq single-neuron morphological reconstructions and electrophysiological voltage traces (not bundled in the public transcriptomic/spatial release)"
+
+[[not_reproduced]]
+panels = "4A"
+reason = "Schematic of 447-species Cactus alignment and cCRE conservation categories"
+
+[[not_reproduced]]
+panels = "4B"
+reason = "Requires the unbundleable 1.1 TB 447-mammal Zoonomia Cactus HAL whole-genome alignment archive and ancestral genome reconstruction"
+
+[[not_reproduced]]
+panels = "4C"
+reason = "Requires the unbundleable 1.1 TB 447-mammal Zoonomia Cactus HAL whole-genome alignment archive for primate clade-specific cCRE conservation counts"
+
+[[not_reproduced]]
+panels = "5A"
+reason = "Schematic of dilated CNN training procedure and per-base contribution score computation"
+
+[[not_reproduced]]
+panels = "6D DAPI"
+reason = "Companion macaque DAPI and single-molecule RNA fluorescence microscopy inset showing representative MERSCOPE cell-level transcript overlays"
+
+[[not_reproduced]]
+panels = "6E"
+reason = "Companion macaque and mouse Patch-seq single-neuron morphological reconstructions and electrophysiological voltage traces for STR D2 SMYD2-HTR7 SPNs (raw morphologies and voltage traces not bundled)"
+
+[[not_reproduced]]
+panels = "the mouse columns of 6F"
+reason = "Companion mouse basal ganglia Patch-seq recordings unreleased on DANDI 001971 (zero uploaded files)"
+
+[[not_reproduced]]
+panels = "7A"
+reason = "Schematic of MAGMA cell-type enrichment and CREsted disease-variant prioritization workflow"
