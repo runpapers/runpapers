@@ -12,8 +12,20 @@ panels = "1A top artwork"
 reason = "Schematic 3D/2D anatomical dissection atlas artwork and 10x Multiome workflow illustration"
 
 [[not_reproduced]]
-panels = "1E bottom"
-reason = "Companion macaque Patch-seq single-neuron morphological reconstructions and electrophysiological voltage traces (not bundled in the public transcriptomic/spatial release)"
+panels = "1B left dendrogram"
+reason = "Consensus taxonomy tree dendrogram on the left margin (recipe orders the 61 Groups in Table S2 order with Class brackets)"
+
+[[not_reproduced]]
+panels = "1C constellation diagram and hulls"
+reason = "Overlaid cluster constellation network edges and higher-level taxonomic category hulls (recipe plots the from-scratch Harmony UMAP colored and labeled by Group)"
+
+[[not_reproduced]]
+panels = "1E middle and bottom"
+reason = "Companion macaque Patch-seq single-neuron morphological reconstructions (middle row) and electrophysiological voltage traces (bottom row), not bundled in the public transcriptomic/spatial release"
+
+[[not_reproduced]]
+panels = "2G left schematic"
+reason = "Schematic diagram illustrating canonical axes of spiny projection neuron variation in the striatum and differentially expressed gene counts"
 
 [[not_reproduced]]
 panels = "4A"
@@ -32,6 +44,14 @@ panels = "5A"
 reason = "Schematic of dilated CNN training procedure and per-base contribution score computation"
 
 [[not_reproduced]]
+panels = "5B NFIB, SMAD3, and SOX2 motif callouts"
+reason = "Published showcase motif callouts not supported at exact p < 0.001 on the public finetune_epoch_12.keras showcase peaks"
+
+[[not_reproduced]]
+panels = "5D in vivo images"
+reason = "Right-hand in vivo AAV fluorescence microscopy images (6xC2, 3xC2, FL) from the companion enhancer study (Hunker, Wirthlin et al. 2025)"
+
+[[not_reproduced]]
 panels = "6D DAPI"
 reason = "Companion macaque DAPI and single-molecule RNA fluorescence microscopy inset showing representative MERSCOPE cell-level transcript overlays"
 
@@ -46,3 +66,7 @@ reason = "Companion mouse basal ganglia Patch-seq recordings unreleased on DANDI
 [[not_reproduced]]
 panels = "7A"
 reason = "Schematic of MAGMA cell-type enrichment and CREsted disease-variant prioritization workflow"
+
+[[not_reproduced]]
+panels = "7D locus SNP and Multiz alignment tracks"
+reason = "Locus-wide schizophrenia GWAS SNP track and human-macaque-marmoset Multiz alignment track (chr22 Multiz alignment is not bundled in the pack; recipe plots RefSeq gene model, cCREs, ATAC signal, and candidate variant rs1883123)"
