@@ -2,22 +2,28 @@
  "releases": [
   {
    "version": "0.1.0",
-   "pack_hash": "8184628771f2149d24fa858d715c6517da0874cc0f8adefd2b9b2920c13d80f5",
-   "built": "2026-11-25T12:46:55-05:00",
+   "pack_hash": "52bc4a92d1e48a2ff0e7a9c4e29c96744a9adae3211dbbf2df61162a848e9ec1",
+   "built": "2026-11-30T15:53:33-05:00",
    "rp_version": "0.1.0",
    "zip": "runpapers-10-1016-j-cell-2026-10-012-v0.1.0.zip",
-   "zip_sha256": "1a934aa71e2a5efe9552ea1752b3a5314b058eb3f67bfbc36915837a0eb918f2",
-   "zip_bytes": 500706,
-   "published": {
-    "huggingface-preview": {
-     "at": "2026-11-25T12:47:02-05:00",
-     "repo": "RunPapers/10-1016-j-cell-2026-10-012",
-     "url": "https://huggingface.co/datasets/RunPapers/10-1016-j-cell-2026-10-012",
-     "private": true,
-     "commit": "https://huggingface.co/datasets/RunPapers/10-1016-j-cell-2026-10-012/commit/7ad6589b669b3ca59d57a45a3e325437646ff379"
-    }
-   }
+   "zip_sha256": "6505fc92bc79aa0b0e6655ac558a23f23113f88d68ec9640c1d677039341c6f7",
+   "zip_bytes": 20343064,
+   "figures_pdf": "runpapers-10-1016-j-cell-2026-10-012-v0.1.0-figures.pdf",
+   "figures_pdf_sha256": "46197228979f44b965124c0289931f70dbc4aeb98346cbaa1914108ca1b1afe9",
+   "figures_pdf_pages": 9,
+   "figures_pdf_bytes": 16313617,
+   "questions": [
+    "In the consensus basal ganglia atlas, how many single nuclei are assigned to the STR D2 SMYD2-HTR7 SPN Group in macaque?",
+    "Across the 10 human donors in the consensus basal ganglia atlas, what is the median per-donor percentage of classical D2 spiny projection neurons (the four STR D2 Groups) that belong to the STRd D2 Matrix SPN Group?",
+    "In which species is the STR D2 SMYD2-HTR7 SPN share of classical D2 SPNs lowest (pooling all of that species' nuclei)? Answer with the species name.",
+    "What percentage of all human nuclei in the atlas are in the Astrocyte Group?",
+    "Across all 10 human donors in the consensus atlas, which dissected region (library region_of_interest_label) contributed the highest total number of nuclei? Answer with the region label as written in the data.",
+    "In the macaque Patch-seq dataset (HMBA-Macaque-PatchSeq), what is the median rheobase current (rheobase_i, in pA) of neurons mapped to the STR D2 SMYD2-HTR7 SPN Group?",
+    "In the Mouse Whole Brain (WMB-10Xv3) cross-species homology comparison, which mouse striatal supertype shows the highest transcriptomic similarity to primate STR D2 SMYD2-HTR7 SPN? Answer with the full supertype name including its 4-digit prefix.",
+    "In the mouse whole-brain MERFISH atlas (MERFISH-C57BL6J-638850), what percentage of all cells belonging to the four homologous olfactory-bulb subclasses (041 OB-in Frmd7 Gaba, 042 OB-out Frmd7 Gaba, 043 OB-mi Frmd7 Gaba, and 044 OB Dopa-Gaba) lie in coronal striatal sections (sections containing at least 2,000 STR D1/D2 Gaba cells)?"
+   ],
+   "published": {}
   }
  ],
- "pack_hash": "8184628771f2149d24fa858d715c6517da0874cc0f8adefd2b9b2920c13d80f5"
+ "pack_hash": "52bc4a92d1e48a2ff0e7a9c4e29c96744a9adae3211dbbf2df61162a848e9ec1"
 }
