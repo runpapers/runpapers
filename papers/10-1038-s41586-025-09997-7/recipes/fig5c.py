@@ -212,6 +212,11 @@ def main() -> None:
     fig.savefig(out_dir / "fig5c.pdf", bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
+    slice_arx_lmo1 = float(frac_s.loc["ARX", "IN_LMO1/RIC3"])
+    slice_nt_lmo1 = float(frac_s.loc["non-targeting", "IN_LMO1/RIC3"])
+    slice_sox2_spock1 = float(frac_s.loc["SOX2", "IN_CALB2/SPOCK1"])
+    slice_nt_spock1 = float(frac_s.loc["non-targeting", "IN_CALB2/SPOCK1"])
+
     metrics = {
         "human_2d_n_cells": int(ct_h.values.sum()),
         "macaque_2d_n_cells": int(ct_q.values.sum()),
@@ -226,9 +231,16 @@ def main() -> None:
             frac_q.loc["ARX", "IN_LMO1/RIC3"] > 0.50
             and frac_q.loc["ARX", "IN_LMO1/RIC3"] > 20.0 * max(frac_q.loc["non-targeting", "IN_LMO1/RIC3"], 1e-6)
         ),
-        "human_slice_arx_lmo1_ric3_frac": float(frac_s.loc["ARX", "IN_LMO1/RIC3"]),
-        "human_slice_sox2_spock1_frac": float(frac_s.loc["SOX2", "IN_CALB2/SPOCK1"]),
-        "human_slice_nt_lmo1_ric3_frac": float(frac_s.loc["non-targeting", "IN_LMO1/RIC3"]),
+        "human_slice_arx_lmo1_ric3_frac": slice_arx_lmo1,
+        "human_slice_sox2_spock1_frac": slice_sox2_spock1,
+        "human_slice_nt_lmo1_ric3_frac": slice_nt_lmo1,
+        "human_slice_nt_spock1_frac": slice_nt_spock1,
+        "slice_arx_lmo1_ric3_gt_nt": bool(
+            slice_arx_lmo1 > 0.50 and slice_arx_lmo1 > 10.0 * max(slice_nt_lmo1, 1e-6)
+        ),
+        "slice_sox2_calb2_spock1_gt_nt": bool(
+            slice_sox2_spock1 > 0.25 and slice_sox2_spock1 > 5.0 * max(slice_nt_spock1, 1e-6)
+        ),
     }
     (out_dir / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n")
 

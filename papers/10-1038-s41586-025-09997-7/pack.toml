@@ -289,7 +289,7 @@ id = "fig3a"
 title = "Milo neighbourhood differential abundance graphs for eight prioritized TFs on Day 7 UMAP"
 panel = "Figure 3A"
 script = "recipes/fig3a.py"
-data = ["screen-h5ad", "supp-tables-xlsx"]
+data = ["screen-h5ad"]
 needs = { memory_gb = 1, gpu = false, minutes = 2 }
 
 [[recipes]]
@@ -417,8 +417,8 @@ id = "fig5e"
 title = "Conserved IN_LMO1/RIC3 differentially expressed gene heatmaps in human and rhesus macaque"
 panel = "Figure 5E"
 script = "recipes/fig5e.py"
-data = ["screen-h5ad", "in-h5ad", "supp-tables-xlsx"]
-needs = { memory_gb = 4, gpu = false, minutes = 8 }
+data = ["screen-h5ad", "in-h5ad"]
+needs = { memory_gb = 4, gpu = false, minutes = 10 }
 
 [[recipes]]
 id = "fig5gh"

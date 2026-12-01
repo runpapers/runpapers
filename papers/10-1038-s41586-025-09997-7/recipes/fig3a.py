@@ -35,7 +35,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _screen_helpers import (
     PRIORITIZED_8_TFS,
     data_out_dirs,
-    load_inactive_sgrnas,
     read_h5ad_meta,
     write_metrics,
 )
@@ -45,7 +44,6 @@ def tmm_norm_factors(counts: np.ndarray) -> np.ndarray:
     """EdgeR-style TMM normalization factors across samples (columns = samples, rows = nhoods)."""
     counts = np.asarray(counts, dtype=float)
     lib_sizes = np.maximum(counts.sum(axis=0), 1.0)
-    # Reference sample: 75th-percentile closest to mean (edgeR default)
     q75 = np.percentile(counts / lib_sizes[None, :], 75, axis=0)
     ref_idx = int(np.argmin(np.abs(q75 - np.mean(q75))))
     ref = counts[:, ref_idx]
@@ -63,7 +61,6 @@ def tmm_norm_factors(counts: np.ndarray) -> np.ndarray:
         log_r = np.log2((obs[mask] / n_o) / (ref[mask] / n_r))
         abs_e = 0.5 * (np.log2(obs[mask] / n_o) + np.log2(ref[mask] / n_r))
         v = (n_o - obs[mask]) / (n_o * obs[mask]) + (n_r - ref[mask]) / (n_r * ref[mask])
-        # Trim 30% of M and 5% of A
         m_lo, m_hi = np.quantile(log_r, [0.30, 0.70])
         a_lo, a_hi = np.quantile(abs_e, [0.05, 0.95])
         keep = (log_r >= m_lo) & (log_r <= m_hi) & (abs_e >= a_lo) & (abs_e <= a_hi) & (v > 0)
@@ -71,7 +68,6 @@ def tmm_norm_factors(counts: np.ndarray) -> np.ndarray:
             keep = v > 0
         w = 1.0 / v[keep]
         factors[j] = 2.0 ** (np.sum(w * log_r[keep]) / np.sum(w))
-    # Geometric mean = 1
     factors /= np.exp(np.mean(np.log(factors)))
     return factors
 
@@ -113,12 +109,9 @@ def run_milo_one_tf(
         centroid = emb[nbrs].mean(axis=0)
         d2 = np.sum((emb[nbrs] - centroid[None, :]) ** 2, axis=1)
         refined.append(int(nbrs[np.argmin(d2)]))
-    # Deduplicate while preserving deterministic order
     nhood_index = np.array(sorted(set(refined)), dtype=int)
     n_nhoods = len(nhood_index)
 
-    # Neighbourhood binary membership matrix N (n_cells x n_nhoods)
-    # Build symmetric adjacency (matching igraph kNN graph in miloR::buildGraph)
     adj_sets: list[set[int]] = [set() for _ in range(n_cells)]
     for i in range(n_cells):
         for j in knn_idx[i]:
@@ -144,12 +137,10 @@ def run_milo_one_tf(
     s_to_col = {s: j for j, s in enumerate(samples)}
     s_cols = np.array([s_to_col[s] for s in sample_str], dtype=int)
 
-    # One-hot cell-to-sample matrix -> nhood_counts = nhood_mat.T @ cell_sample
     cell_samp = np.zeros((n_cells, len(samples)), dtype=np.int32)
     cell_samp[np.arange(n_cells), s_cols] = 1
-    counts = (nhood_mat.T @ cell_samp).astype(float)  # (n_nhoods, n_samples)
+    counts = (nhood_mat.T @ cell_samp).astype(float)
 
-    # Sample design dataframe
     meta = (
         df.assign(sample=sample_str, perturbation=np.where(df["Gene_target_single"].astype(str) == "non-targeting", 0.0, 1.0))
         .drop_duplicates("sample")
@@ -158,33 +149,25 @@ def run_milo_one_tf(
         .reset_index()
     )
 
-    # Build full-rank design matrix: ~ stage + sex + batch_name + perturbation
     cols_x = [np.ones(len(meta))]
-    col_names = ["intercept"]
     for cov in ["stage", "sex", "batch_name"]:
         vals = sorted(meta[cov].astype(str).unique().tolist())
         for v in vals[1:]:
             vec = (meta[cov].astype(str) == v).astype(float).to_numpy()
-            # Append only if it increases matrix rank
             cand = np.column_stack(cols_x + [vec])
             if np.linalg.matrix_rank(cand) > len(cols_x):
                 cols_x.append(vec)
-                col_names.append(f"{cov}_{v}")
     pert_vec = meta["perturbation"].to_numpy(dtype=float)
     cols_x.append(pert_vec)
-    col_names.append("perturbation")
     x_mat = np.column_stack(cols_x)
     x_null = x_mat[:, :-1]
     n_samp, p_full = x_mat.shape
     df_resid = max(n_samp - p_full, 1)
 
-    # TMM effective library sizes (offsets = log(eff_lib))
     lib_sizes = np.maximum(counts.sum(axis=0), 1.0)
     tmm = tmm_norm_factors(counts)
     offsets = np.log(lib_sizes * tmm)
 
-    # Fit QL NB GLM per neighbourhood (edgeR::glmQLFit + glmQLFTest):
-    # Use small NB dispersion alpha_nb=0.02 so QL dispersion s_post captures residual overdispersion cleanly.
     nb_alpha = 0.02
     logfc = np.zeros(n_nhoods, dtype=float)
     dev_diff = np.zeros(n_nhoods, dtype=float)
@@ -196,7 +179,7 @@ def run_milo_one_tf(
             fit1 = sm.GLM(y, x_mat, family=fam, offset=offsets).fit(maxiter=60, disp=0)
             fit0 = sm.GLM(y, x_null, family=fam, offset=offsets).fit(maxiter=60, disp=0)
             b_pert = float(fit1.params[-1])
-            logfc[u] = b_pert / np.log(2.0)  # edgeR logFC is log2
+            logfc[u] = b_pert / np.log(2.0)
             dev_diff[u] = max(float(fit0.deviance - fit1.deviance), 0.0)
             ql_disp[u] = max(float(fit1.deviance) / df_resid, 1e-4)
         except Exception:
@@ -206,14 +189,12 @@ def run_milo_one_tf(
             dev_diff[u] = 0.0
             ql_disp[u] = 1.0
 
-    # Exact Smyth (2004) / limma::fitFDist empirical Bayes shrinkage of QL dispersion (edgeR::glmQLFTest)
     valid_q = ql_disp[(ql_disp > 1e-4) & np.isfinite(ql_disp)]
     z = np.log(valid_q)
     e_var = float(np.var(z, ddof=1)) - float(polygamma(1, df_resid / 2.0))
     if e_var <= 1e-4:
         d0 = 100.0
     else:
-        # Solve polygamma(1, d0 / 2) = e_var
         try:
             d0 = float(brentq(lambda d: float(polygamma(1, d / 2.0)) - e_var, 0.2, 200.0))
         except ValueError:
@@ -223,7 +204,6 @@ def run_milo_one_tf(
     f_stat = dev_diff / np.maximum(s_post, 1e-6)
     pvals = np.clip(f_dist.sf(f_stat, 1.0, df_resid + d0), 1e-300, 1.0)
 
-    # 4) graphSpatialFDR (miloR k-distance weighting): weight each neighbourhood by 1 / k-th NN cell distance in X_scANVI
     kth_dist = np.maximum(knn_dists[nhood_index, -1], 1e-6)
     weights = 1.0 / kth_dist
     order = np.argsort(pvals)
@@ -236,7 +216,6 @@ def run_milo_one_tf(
     spatial_fdr = np.empty(n_nhoods, dtype=float)
     spatial_fdr[order] = sfdr_ord
 
-    # Annotate each neighbourhood by majority supervised_name
     sn_arr = df["supervised_name"].astype(str).to_numpy()
     maj_ct, maj_frac = [], []
     for u in range(n_nhoods):
@@ -245,7 +224,6 @@ def run_milo_one_tf(
         maj_ct.append(str(vc.index[0]))
         maj_frac.append(float(vc.iloc[0] / len(members)))
 
-    # Overlap matrix between neighbourhoods
     overlap = (nhood_mat.T @ nhood_mat).astype(int)
     np.fill_diagonal(overlap, 0)
 
@@ -268,36 +246,24 @@ def run_milo_one_tf(
 def main() -> None:
     data_dir, out_dir = data_out_dirs()
     seed = int(os.environ.get("RP_SEED", "0"))
-    inactive = set(load_inactive_sgrnas(data_dir))
 
     obs, obsm, _, _ = read_h5ad_meta(
         data_dir / "GSE284197_screen.h5ad",
         obs_cols=[
             "timepoint", "individual", "stage", "sex", "batch_name",
-            "supervised_name", "Gene_target_single", "sgRNA_effective",
+            "supervised_name", "Gene_target_single",
         ],
         obsm_keys=["X_scANVI", "X_umap"],
     )
 
+    # Match composition2_milo.Rmd L51-67: all D7 single-gene cells (no inactive-guide removal)
     d7 = (obs["timepoint"].astype(str) == "D7").to_numpy()
     gt = obs["Gene_target_single"].astype(str).to_numpy()
-    sge = obs["sgRNA_effective"].astype(str).to_numpy()
-
-    def is_active_cell(g: str, s: str) -> bool:
-        if g == "non-targeting":
-            return True
-        if g in ("NA", "nan", "WT", ""):
-            return False
-        parts = [p for p in s.split(",") if p and p not in inactive]
-        return len(parts) > 0
-
-    active = np.array([is_active_cell(g, s) for g, s in zip(gt, sge)], dtype=bool)
-    keep = d7 & active
+    keep = d7 & (~np.isin(gt, ["NA", "nan", "WT", ""]))
     sub_obs = obs.loc[keep].reset_index(drop=True)
     sub_emb = obsm["X_scANVI"][keep]
     sub_umap = obsm["X_umap"][keep]
 
-    # Exact blue-white-orange diverging colormap from composition2_milo.Rmd L101
     cmap_milo = mcolors.LinearSegmentedColormap.from_list("milo_da", ["#709AE1", "#FFFFFF", "#FD7446"])
     norm_milo = mcolors.Normalize(vmin=-2.0, vmax=2.0)
 
@@ -314,7 +280,6 @@ def main() -> None:
         )
         all_tables.append(res_df)
 
-        # Draw edges for overlapping neighbourhoods (overlap >= 8 cells)
         n_nh = len(res_df)
         xs = res_df["umap_x"].to_numpy()
         ys = res_df["umap_y"].to_numpy()
@@ -325,7 +290,6 @@ def main() -> None:
                     lw = 0.15 + 0.018 * min(ov, 60)
                     ax.plot([xs[i], xs[j]], [ys[i], ys[j]], color="#B0B0B0", linewidth=lw, alpha=0.45, zorder=1)
 
-        # Draw non-significant white nodes underneath, significant colored nodes on top
         sizes = np.clip(res_df["size"].to_numpy(dtype=float), 15.0, 120.0) * 0.65
         sig = res_df["significant"].to_numpy(dtype=bool)
         lfc = np.clip(res_df["logFC"].to_numpy(dtype=float), -2.0, 2.0)
@@ -345,12 +309,10 @@ def main() -> None:
         ax.set_aspect("equal", adjustable="datalim")
         ax.axis("off")
 
-        # Annotate RG / EN / IN trajectory orientation and curved arrows on the first panel (NR2E1 KD)
         if idx == 0:
             ax.text(0.84, 0.78, "RG", transform=ax.transAxes, fontsize=8, color="#222222")
             ax.text(0.01, 0.30, "EN", transform=ax.transAxes, fontsize=8, color="#222222")
             ax.text(0.55, -0.02, "IN", transform=ax.transAxes, fontsize=8, color="#222222")
-            # Curved arrow RG -> EN (top-left arc)
             arr_en = mpatches.FancyArrowPatch(
                 (0.46, 0.80), (0.04, 0.42),
                 transform=ax.transAxes,
@@ -362,7 +324,6 @@ def main() -> None:
                 clip_on=False,
                 zorder=5,
             )
-            # Curved arrow RG -> IN (lower-right arc)
             arr_in = mpatches.FancyArrowPatch(
                 (0.95, 0.30), (0.68, 0.01),
                 transform=ax.transAxes,
@@ -378,14 +339,18 @@ def main() -> None:
             ax.add_patch(arr_in)
             ax.text(-0.06, 1.12, "a", transform=ax.transAxes, fontsize=13, fontweight="bold", va="top")
 
-        # Compute mean logFC by lineage group for biological verification
         def mean_lfc_in(cts: set[str]) -> float:
             m = res_df["celltype"].isin(cts)
             return float(res_df.loc[m, "logFC"].mean()) if m.any() else 0.0
 
+        en_sig_pos = int((sig & (res_df["logFC"] > 0) & res_df["celltype"].isin({"IPC_EN", "EN_ImN", "EN"})).sum())
+        in_sig_neg = int((sig & (res_df["logFC"] < 0) & res_df["celltype"].isin({"IPC_IN", "IN"})).sum())
         tf_summaries[tf] = {
             "n_nhoods": int(n_nh),
             "n_sig": int(sig.sum()),
+            "en_sig_pos": en_sig_pos,
+            "in_sig_neg": in_sig_neg,
+            "min_spatial_fdr": round(float(res_df["SpatialFDR"].min()), 4),
             "rg_mean_lfc": round(mean_lfc_in({"RG_DIV", "RG-Astro"}), 3),
             "en_lineage_mean_lfc": round(mean_lfc_in({"IPC_EN", "EN_ImN", "EN"}), 3),
             "mature_en_mean_lfc": round(mean_lfc_in({"EN"}), 3),
@@ -393,7 +358,6 @@ def main() -> None:
             "mature_in_mean_lfc": round(mean_lfc_in({"IN"}), 3),
         }
 
-    # Right legends laid out cleanly side-by-side (Neighbourhood size | Overlap size | logFC colorbar)
     ax_leg = fig.add_axes([0.785, 0.22, 0.14, 0.56])
     ax_leg.axis("off")
     ax_leg.set_xlim(0, 1)
@@ -438,8 +402,13 @@ def main() -> None:
                 and tf_summaries["ARX"]["in_lineage_mean_lfc"] < 0
             ),
             "znf219_kd_enriches_en": tf_summaries["ZNF219"]["en_lineage_mean_lfc"] > 0,
-            "phf21a_kd_en_over_in": (
-                tf_summaries["PHF21A"]["en_lineage_mean_lfc"] > tf_summaries["PHF21A"]["in_lineage_mean_lfc"]
+            "sox9_n_sig": int(tf_summaries["SOX9"]["n_sig"]),
+            "sox9_kd_depletes_in": tf_summaries["SOX9"]["in_lineage_mean_lfc"] < 0,
+            "ctcf_n_sig": int(tf_summaries["CTCF"]["n_sig"]),
+            "phf21a_en_sig_pos": int(tf_summaries["PHF21A"]["en_sig_pos"]),
+            "phf21a_kd_en_enriched_in_depleted": (
+                tf_summaries["PHF21A"]["en_lineage_mean_lfc"] > 0
+                and tf_summaries["PHF21A"]["in_lineage_mean_lfc"] < 0
             ),
             "tf_summaries": tf_summaries,
         },

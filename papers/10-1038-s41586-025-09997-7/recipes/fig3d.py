@@ -157,16 +157,23 @@ def main() -> None:
     fig.savefig(OUT_DIR / "fig3d.pdf")
     plt.close(fig)
 
-    def combo_pct(target: set[str]) -> float:
+    def combo_count(target: set[str]) -> int:
         m = comb_df["classes"].apply(lambda c: set(c) == target)
-        return float(comb_df.loc[m, "intersection_size"].iloc[0]) / n_human_clones * 100.0
+        return int(comb_df.loc[m, "intersection_size"].iloc[0])
+
+    rg_en_cnt = combo_count({"Radial glia", "Excitatory neurons"})
+    rg_in_cnt = combo_count({"Radial glia", "Inhibitory neurons"})
+    en_in_cnt = combo_count({"Excitatory neurons", "Inhibitory neurons"})
 
     metrics = {
         "n_human_multicellular_clones": n_human_clones,
         "n_cell_classes_plotted": len(CLASSES_ORDERED),
-        "rg_en_multiclass_pct": round(combo_pct({"Radial glia", "Excitatory neurons"}), 2),
-        "rg_in_multiclass_pct": round(combo_pct({"Radial glia", "Inhibitory neurons"}), 2),
-        "en_in_multiclass_pct": round(combo_pct({"Excitatory neurons", "Inhibitory neurons"}), 2),
+        "rg_en_intersection_count": rg_en_cnt,
+        "rg_in_intersection_count": rg_in_cnt,
+        "en_in_intersection_count": en_in_cnt,
+        "rg_en_multiclass_pct": round(rg_en_cnt / n_human_clones * 100.0, 2),
+        "rg_in_multiclass_pct": round(rg_in_cnt / n_human_clones * 100.0, 2),
+        "en_in_multiclass_pct": round(en_in_cnt / n_human_clones * 100.0, 2),
     }
     (OUT_DIR / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n")
 

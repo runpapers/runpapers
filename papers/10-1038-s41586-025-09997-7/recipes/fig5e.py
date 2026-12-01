@@ -6,14 +6,13 @@
 #   "leidenalg>=0.10",
 #   "matplotlib>=3.8",
 #   "numpy>=1.26",
-#   "openpyxl>=3.1",
 #   "pandas>=2.1",
 #   "pydeseq2>=0.4.12",
 #   "scanpy>=1.10",
 #   "scipy>=1.11",
 # ]
 # ///
-"""Reproduce Figure 5E: Human (4-donor initial screen) and macaque IN_LMO1/RIC3 DEG heatmaps."""
+"""Reproduce Figure 5E: Human (4-donor initial screen) and macaque IN_LMO1/RIC3 DEG heatmaps, plus 9-donor HM2D human verification."""
 
 from __future__ import annotations
 
@@ -24,7 +23,6 @@ from pathlib import Path
 import anndata as ad
 import matplotlib
 import numpy as np
-import openpyxl
 import pandas as pd
 import scanpy as sc
 from pydeseq2.dds import DefaultInference, DeseqDataSet
@@ -51,19 +49,32 @@ GENES_13 = [
     "ZBTB16",
 ]
 
-
-def load_tables8(xlsx_path: Path) -> pd.DataFrame:
-    wb = openpyxl.load_workbook(xlsx_path, read_only=True, data_only=True)
-    ws = wb["TableS8. DEG-IN_LMO1RIC3"]
-    rows = [r for r in ws.iter_rows(values_only=True) if any(x is not None for x in r)]
-    wb.close()
-    header = [str(c).strip() if c is not None else "" for c in rows[1]]
-    ncols = next(i for i, h in enumerate(header) if h == "") if "" in header else len(header)
-    df = pd.DataFrame([r[:ncols] for r in rows[2:]], columns=header[:ncols])
-    df = df.dropna(subset=["genes"]).copy()
-    for col in ["baseMean", "log2FoldChange", "lfcSE", "stat", "pvalue", "padj"]:
-        df[col] = pd.to_numeric(df[col], errors="coerce")
-    return df.set_index("genes")
+UP_GENES = {"RIC3-DT", "RIC3", "LMO1", "FOXP4", "IQCH", "IQCH-AS1", "TFAP2B", "STK32A", "EFNA5"}
+DOWN_GENES = {"SDK2", "ST8SIA5", "ARX", "ZBTB16"}
+HUMAN_TRIPLE_STAR_GENES = [
+    "RIC3-DT",
+    "RIC3",
+    "LMO1",
+    "FOXP4",
+    "IQCH",
+    "IQCH-AS1",
+    "STK32A",
+    "EFNA5",
+    "ST8SIA5",
+    "ARX",
+    "ZBTB16",
+]
+MACAQUE_TRIPLE_STAR_GENES = [
+    "RIC3-DT",
+    "RIC3",
+    "LMO1",
+    "FOXP4",
+    "IQCH",
+    "IQCH-AS1",
+    "SDK2",
+    "ST8SIA5",
+    "ZBTB16",
+]
 
 
 def filter_by_expr_edger(
@@ -147,7 +158,7 @@ def run_human_initial_screen_deseq2(screen_h5ad: Path, seed: int) -> pd.DataFram
     obs = s.obs[["timepoint", "supervised_name", "Gene_target", "individual"]].copy()
     m_d7in = (obs["timepoint"].astype(str) == "D7") & (obs["supervised_name"].astype(str) == "IN")
     n_gt = obs["Gene_target"].astype(str).apply(
-        lambda x: 0 if x in ("WT", "nan", "NA") else len(x.split(","))
+        lambda x: 0 if x in ("WT", "nan", "NA", "") else len(x.split(","))
     )
     keep_idx = np.where((m_d7in & n_gt.isin([1, 2])).values)[0]
     sub = s[keep_idx].to_memory()
@@ -205,26 +216,42 @@ def run_human_initial_screen_deseq2(screen_h5ad: Path, seed: int) -> pd.DataFram
     return run_pseudobulk_deseq2(sub_deg)
 
 
-def run_macaque_deseq2(in_h5ad: Path) -> pd.DataFrame:
+def run_hm2d_human_deseq2(adata_in: ad.AnnData) -> pd.DataFrame:
+    """Reproduce analysis/DEG-IN_DEseq2.ipynb cell 6 (9-donor HM2D human, Table S8 cohort)."""
+    sub = adata_in[
+        (adata_in.obs["batch"].astype(str) == "HM2D")
+        & (adata_in.obs["species"].astype(str) == "human")
+    ].copy()
+    var_set = set(sub.var_names)
+    targets = {x for x in sub.obs["Gene_target"].astype(str).unique() if x in var_set}
+    targets.add("non-targeting")
+    sub = sub[sub.obs["Gene_target"].astype(str).isin(targets)].copy()
+    return run_pseudobulk_deseq2(sub)
+
+
+def run_macaque_deseq2(adata_in: ad.AnnData) -> pd.DataFrame:
     """Compute macaque IN_LMO1/RIC3 vs physiological IN subtypes via PyDESeq2."""
-    adata = ad.read_h5ad(in_h5ad)
-    sub = adata[
-        (adata.obs["batch"].astype(str) == "HM2D")
-        & (adata.obs["species"].astype(str) == "macaque")
+    sub = adata_in[
+        (adata_in.obs["batch"].astype(str) == "HM2D")
+        & (adata_in.obs["species"].astype(str) == "macaque")
     ].copy()
     return run_pseudobulk_deseq2(sub)
 
 
-def sig_stars(padj: float) -> str:
+def star_count(padj: float) -> int:
     if not np.isfinite(padj):
-        return ""
+        return 0
     if padj < 0.001:
-        return "***"
+        return 3
     if padj < 0.01:
-        return "**"
+        return 2
     if padj < 0.05:
-        return "*"
-    return ""
+        return 1
+    return 0
+
+
+def sig_stars(padj: float) -> str:
+    return "*" * star_count(padj)
 
 
 def main() -> None:
@@ -233,12 +260,14 @@ def main() -> None:
     seed = int(os.environ.get("RP_SEED", "0"))
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    t8 = load_tables8(data_dir / "41586_2025_9997_MOESM1_ESM.xlsx")
-    hu_res = run_human_initial_screen_deseq2(data_dir / "GSE284197_screen.h5ad", seed=seed)
-    mq_res = run_macaque_deseq2(data_dir / "GSE284197_IN.h5ad")
+    hu_screen_res = run_human_initial_screen_deseq2(data_dir / "GSE284197_screen.h5ad", seed=seed)
+    adata_in = ad.read_h5ad(data_dir / "GSE284197_IN.h5ad")
+    hm2d_hu_res = run_hm2d_human_deseq2(adata_in)
+    mq_res = run_macaque_deseq2(adata_in)
+    del adata_in
 
-    h13 = hu_res.reindex(GENES_13)
-    t8_13 = t8.reindex(GENES_13)
+    h13 = hu_screen_res.reindex(GENES_13)
+    hm13 = hm2d_hu_res.reindex(GENES_13)
     q13 = mq_res.reindex(GENES_13)
 
     summary = pd.DataFrame(
@@ -247,15 +276,17 @@ def main() -> None:
             "human_screen_log2fc": h13["log2FoldChange"].values,
             "human_screen_padj": h13["padj"].values,
             "human_screen_stars": [sig_stars(float(p)) for p in h13["padj"].values],
-            "human_tables8_log2fc": t8_13["log2FoldChange"].values,
-            "human_tables8_padj": t8_13["padj"].values,
+            "hm2d_human_log2fc": hm13["log2FoldChange"].values,
+            "hm2d_human_padj": hm13["padj"].values,
+            "hm2d_human_stars": [sig_stars(float(p)) for p in hm13["padj"].values],
             "macaque_log2fc": q13["log2FoldChange"].values,
             "macaque_padj": q13["padj"].values,
             "macaque_stars": [sig_stars(float(p)) for p in q13["padj"].values],
         }
     )
     summary.to_csv(out_dir / "in_lmo1_ric3_top13_degs.csv", index=False)
-    hu_res.to_csv(out_dir / "human_initial_screen_deseq2.csv")
+    hu_screen_res.to_csv(out_dir / "human_initial_screen_deseq2.csv")
+    hm2d_hu_res.to_csv(out_dir / "hm2d_human_in_lmo1_ric3_deseq2.csv")
     mq_res.to_csv(out_dir / "macaque_in_lmo1_ric3_deseq2.csv")
 
     # Plot 2-column heatmap matching Figure 5E (left: 4-donor human screen; right: 4-donor macaque)
@@ -340,27 +371,47 @@ def main() -> None:
     fig.savefig(out_dir / "fig5e.pdf", bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
-    sign_match = int(
+    human_screen_sign = int(
         sum(
-            np.sign(float(h)) == np.sign(float(q))
-            for h, q in zip(summary["human_screen_log2fc"], summary["macaque_log2fc"])
-            if np.isfinite(h) and np.isfinite(q)
+            (float(h13.loc[g, "log2FoldChange"]) > 0 if g in UP_GENES else float(h13.loc[g, "log2FoldChange"]) < 0)
+            for g in GENES_13
+            if np.isfinite(h13.loc[g, "log2FoldChange"])
         )
     )
-    human_screen_sig = int(sum(np.isfinite(p) and float(p) < 0.05 for p in summary["human_screen_padj"]))
-    macaque_sig = int(sum(np.isfinite(p) and float(p) < 0.05 for p in summary["macaque_padj"]))
+    macaque_sign = int(
+        sum(
+            (float(q13.loc[g, "log2FoldChange"]) > 0 if g in UP_GENES else float(q13.loc[g, "log2FoldChange"]) < 0)
+            for g in GENES_13
+            if np.isfinite(q13.loc[g, "log2FoldChange"])
+        )
+    )
+    human_screen_sig = int(sum(np.isfinite(p) and float(p) < 0.05 for p in h13["padj"].values))
+    human_triple_star_count = int(
+        sum(star_count(float(h13.loc[g, "padj"])) == 3 for g in HUMAN_TRIPLE_STAR_GENES)
+    )
+    macaque_sig = int(sum(np.isfinite(p) and float(p) < 0.05 for p in q13["padj"].values))
+    macaque_triple_star_count = int(
+        sum(star_count(float(q13.loc[g, "padj"])) == 3 for g in MACAQUE_TRIPLE_STAR_GENES)
+    )
 
     metrics = {
-        "tables8_n_degs": int(len(t8)),
-        "human_tables8_ric3_log2fc": float(t8.loc["RIC3", "log2FoldChange"]),
-        "human_tables8_lmo1_log2fc": float(t8.loc["LMO1", "log2FoldChange"]),
-        "human_tables8_ric3_dt_log2fc": float(t8.loc["RIC3-DT", "log2FoldChange"]),
-        "human_tables8_iqch_as1_log2fc": float(t8.loc["IQCH-AS1", "log2FoldChange"]),
-        "human_tables8_efna5_log2fc": float(t8.loc["EFNA5", "log2FoldChange"]),
-        "human_tables8_arx_log2fc": float(t8.loc["ARX", "log2FoldChange"]),
-        "human_tables8_zbtb16_log2fc": float(t8.loc["ZBTB16", "log2FoldChange"]),
-        "human_screen_n_genes_tested": int(len(hu_res)),
+        # Independently computed 9-donor HM2D human PyDESeq2 (tested against published Table S8)
+        "hm2d_human_n_genes_tested": int(len(hm2d_hu_res)),
+        "hm2d_human_n_sig_degs": int((hm2d_hu_res["padj"] < 0.05).sum()),
+        "hm2d_human_ric3_dt_log2fc": float(hm13.loc["RIC3-DT", "log2FoldChange"]),
+        "hm2d_human_ric3_log2fc": float(hm13.loc["RIC3", "log2FoldChange"]),
+        "hm2d_human_lmo1_log2fc": float(hm13.loc["LMO1", "log2FoldChange"]),
+        "hm2d_human_iqch_as1_log2fc": float(hm13.loc["IQCH-AS1", "log2FoldChange"]),
+        "hm2d_human_efna5_log2fc": float(hm13.loc["EFNA5", "log2FoldChange"]),
+        "hm2d_human_arx_log2fc": float(hm13.loc["ARX", "log2FoldChange"]),
+        "hm2d_human_zbtb16_log2fc": float(hm13.loc["ZBTB16", "log2FoldChange"]),
+        # Plotted 4-donor initial screen human PyDESeq2 (tested against Figure 5e left)
+        "human_screen_n_genes_tested": int(len(hu_screen_res)),
+        "human_screen_conserved_sign_count": human_screen_sign,
         "human_screen_sig_gene_count": human_screen_sig,
+        "human_screen_triple_star_match_count": human_triple_star_count,
+        "human_screen_tfap2b_stars": int(star_count(float(h13.loc["TFAP2B", "padj"]))),
+        "human_screen_sdk2_stars": int(star_count(float(h13.loc["SDK2", "padj"]))),
         "human_screen_ric3_dt_log2fc": float(h13.loc["RIC3-DT", "log2FoldChange"]),
         "human_screen_ric3_log2fc": float(h13.loc["RIC3", "log2FoldChange"]),
         "human_screen_lmo1_log2fc": float(h13.loc["LMO1", "log2FoldChange"]),
@@ -368,10 +419,16 @@ def main() -> None:
         "human_screen_iqch_log2fc": float(h13.loc["IQCH", "log2FoldChange"]),
         "human_screen_iqch_as1_log2fc": float(h13.loc["IQCH-AS1", "log2FoldChange"]),
         "human_screen_zbtb16_log2fc": float(h13.loc["ZBTB16", "log2FoldChange"]),
+        # Plotted 4-donor macaque HM2D PyDESeq2 (tested against Figure 5e right)
         "macaque_n_genes_tested": int(len(mq_res)),
         "macaque_n_sig_total": int((mq_res["padj"] < 0.05).sum()),
-        "macaque_conserved_sign_count": sign_match,
+        "macaque_conserved_sign_count": macaque_sign,
         "macaque_sig_gene_count": macaque_sig,
+        "macaque_triple_star_match_count": macaque_triple_star_count,
+        "macaque_tfap2b_stars": int(star_count(float(q13.loc["TFAP2B", "padj"]))),
+        "macaque_arx_stars": int(star_count(float(q13.loc["ARX", "padj"]))),
+        "macaque_stk32a_stars": int(star_count(float(q13.loc["STK32A", "padj"]))),
+        "macaque_efna5_stars": int(star_count(float(q13.loc["EFNA5", "padj"]))),
         "macaque_ric3_log2fc": float(q13.loc["RIC3", "log2FoldChange"]),
         "macaque_lmo1_log2fc": float(q13.loc["LMO1", "log2FoldChange"]),
         "macaque_zbtb16_log2fc": float(q13.loc["ZBTB16", "log2FoldChange"]),

@@ -179,6 +179,7 @@ def main() -> None:
         "p_znf219_vs_nt": round(pvals["ZNF219"], 6),
         "p_neurod2_vs_nt": round(pvals["NEUROD2"], 6),
         "nr2e1_gt_nt_gt_arx_median_pt": bool(meds["NR2E1"] > meds["NT"] > meds["ARX"]),
+        "arx_lower_than_nt": bool(meds["ARX"] < meds["NT"]),
         "arx_significant_lt_005": bool(pvals["ARX"] < 0.05),
         "znf219_gt_nt_and_lt_005": bool(meds["ZNF219"] > meds["NT"] and pvals["ZNF219"] < 0.05),
         "sox2_and_neurod2_nonsignificant": bool(pvals["SOX2"] >= 0.05 and pvals["NEUROD2"] >= 0.05),

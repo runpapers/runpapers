@@ -1,15 +1,14 @@
-"""Deterministic pure-Python Monocle3-style clonal pseudotime helper for Figure 4B-G.
+"""Deterministic pure-Python Monocle 3-style clonal pseudotime helper for Figure 4B-G.
 
-Implements Monocle 3's exact workflow from lineage_pseudotime_monocles.Rmd:
+Implements a Monocle 3-style principal graph workflow on clones.obsm["X_umap"]:
 1. Coarse Leiden CPM clustering (k=20 directed->undirected preserving mutual edge
    multiplicity, resolution_parameter=0.0005) on clones.obsm["X_umap"], identifying
    the top-left RG-biased root cluster (~1,593 clones).
 2. SimplePPT principal tree contraction (ncenter = cal_ncenter(N) = 133),
-   short-branch pruning (minimal_branch_len=2), leaf-pair loop closing
-   (close_loop=True), and Laplacian spine smoothing (alpha=0.35) to remove 2D
-   centroid zig-zags while preserving the closed-loop topology.
+   short-branch pruning (minimal_branch_len=2), and leaf-pair loop closing
+   (close_loop=True), with no extra post-hoc spine smoothing (spine_alpha=0.0).
 3. Multi-root geodesic shortest path from all unique principal graph vertices
-   assigned to the coarse root cluster (exact monocle3::order_cells semantics).
+   assigned to the coarse root cluster.
 """
 
 from __future__ import annotations
@@ -67,10 +66,10 @@ def compute_clonal_pseudotime(
     min_branch_len: int = 2,
     euclid_ratio: float = 1.8,
     geo_ratio: float = 1.0 / 3.0,
-    spine_alpha: float = 0.35,
+    spine_alpha: float = 0.0,
     seed: int = 1234,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Compute clonal pseudotime along a Monocle3-faithful SimplePPT principal graph.
+    """Compute clonal pseudotime along a Monocle 3-style SimplePPT principal graph.
 
     Parameters
     ----------

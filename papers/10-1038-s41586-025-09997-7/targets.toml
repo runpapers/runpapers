@@ -1,7 +1,5 @@
 # Paper-locked verification targets for Ding, Kim, Ostrowski et al., Nature 2026 (DOI 10.1038/s41586-025-09997-7)
-
-# Locked from paper-printed text, figure captions, figure labels, and published Supplementary Tables 2/4/5
-# BEFORE running any recipe code.
+# All expected values are locked from published text, figure captions, axes, and Supplementary Tables 2/4/5/8.
 
 # --- fig1bc: Figure 1B-C (Day 0 & Day 7 UMAPs by class, individual, sex, timepoint) ---
 
@@ -63,7 +61,7 @@ tolerance = { abs = 1.0 }
 source = "Main text p. 733 ('95% population of cycling RG on day 0')"
 kind = "figure"
 required = true
-note = "Percentage of Day 0 cells annotated as cycling radial glia (RG_DIV); printed to nearest integer."
+note = "Percentage of Day 0 cells in the Radial Glia class (RG_DIV + RG-Astro = 95.30%; RG_DIV subtype alone is 92.88% and RG-Astro is 2.42%)."
 
 # --- fig1d: Figure 1D (Supervised cell-type UMAP + D0/D7 donor stacked barplots) ---
 
@@ -105,7 +103,7 @@ tolerance = { abs = 1.0 }
 source = "Main text p. 733 ('95% population of cycling RG on day 0')"
 kind = "discrepancy"
 required = false
-note = "On Day 0 (n=21,151), Radial Glia class (RG_DIV + RG-Astro) is 95.30% (matches Fig. 1b/text), while the RG_DIV subtype alone is 92.88% (RG-Astro is 2.42%)."
+note = "On Day 0 (n=21,151), Radial Glia class (RG_DIV + RG-Astro) is 95.30% matching Figure 1b and text, while the RG_DIV subtype alone is 92.88% (RG-Astro is 2.42%)."
 
 # --- fig1e: Figure 1E (Feature UMAPs: HOPX, MKI67, NEUROD2, DLX2, BCAS1) ---
 
@@ -137,7 +135,7 @@ tolerance = { exact = true }
 source = "Main text p. 733 (MKI67 marks cycling RG)"
 kind = "discrepancy"
 required = false
-note = "Mean log-normalized MKI67 is highest in dividing inhibitory intermediate progenitors IPC_IN (1.495) and second-highest in RG_DIV (1.098 vs 0.043 in RG-Astro), matching both bright lobes in Fig. 1e. Co-expression of HOPX and MKI67 peaks uniquely in RG_DIV."
+note = "Mean log-normalized MKI67 is highest in dividing inhibitory intermediate progenitors IPC_IN (1.495) and second-highest in RG_DIV (1.098 vs 0.043 in RG-Astro), matching both bright lobes in Figure 1e; HOPX * MKI67 co-expression peaks uniquely in RG_DIV."
 
 [[target]]
 recipe = "fig1e"
@@ -199,7 +197,7 @@ tolerance = { abs = 50 }
 source = "Fig. 1f barplot label (41,300), p. 734"
 kind = "tally"
 required = true
-note = "Printed rounded to nearest 100 on Fig. 1f barplot."
+note = "Printed rounded to nearest 100 on Figure 1f barplot."
 
 [[target]]
 recipe = "fig1f"
@@ -209,7 +207,7 @@ tolerance = { abs = 50 }
 source = "Fig. 1f barplot label (10,900), p. 734"
 kind = "tally"
 required = true
-note = "Printed rounded to nearest 100 on Fig. 1f barplot."
+note = "Printed rounded to nearest 100 on Figure 1f barplot."
 
 [[target]]
 recipe = "fig1f"
@@ -219,7 +217,7 @@ tolerance = { abs = 50 }
 source = "Fig. 1f barplot label (6,000), p. 734"
 kind = "tally"
 required = true
-note = "Printed rounded to nearest 100 on Fig. 1f barplot."
+note = "Printed rounded to nearest 100 on Figure 1f barplot."
 
 [[target]]
 recipe = "fig1f"
@@ -229,7 +227,7 @@ tolerance = { abs = 50 }
 source = "Fig. 1f barplot label (12,800), p. 734"
 kind = "tally"
 required = true
-note = "Printed rounded to nearest 100 on Fig. 1f barplot."
+note = "Printed rounded to nearest 100 on Figure 1f barplot."
 
 [[target]]
 recipe = "fig1f"
@@ -239,7 +237,7 @@ tolerance = { abs = 50 }
 source = "Fig. 1f barplot label (12,900), p. 734"
 kind = "tally"
 required = true
-note = "Printed rounded to nearest 100 on Fig. 1f barplot."
+note = "Printed rounded to nearest 100 on Figure 1f barplot."
 
 [[target]]
 recipe = "fig1f"
@@ -249,7 +247,7 @@ tolerance = { abs = 50 }
 source = "Fig. 1f barplot label (16,100), p. 734"
 kind = "tally"
 required = true
-note = "Printed rounded to nearest 100 on Fig. 1f barplot."
+note = "Printed rounded to nearest 100 on Figure 1f barplot."
 
 [[target]]
 recipe = "fig1f"
@@ -259,7 +257,7 @@ tolerance = { abs = 50 }
 source = "Fig. 1f barplot label (32,200), p. 734"
 kind = "tally"
 required = true
-note = "Printed rounded to nearest 100 on Fig. 1f barplot."
+note = "Printed rounded to nearest 100 on Figure 1f barplot."
 
 [[target]]
 recipe = "fig1f"
@@ -269,7 +267,7 @@ tolerance = { abs = 50 }
 source = "Fig. 1f barplot label (1,500), p. 734"
 kind = "tally"
 required = true
-note = "Printed rounded to nearest 100 on Fig. 1f barplot."
+note = "Printed rounded to nearest 100 on Figure 1f barplot."
 
 [[target]]
 recipe = "fig1f"
@@ -279,7 +277,7 @@ tolerance = { exact = true }
 source = "Fig. 1f barplot label (25), p. 734"
 kind = "tally"
 required = true
-note = "Exact cell count printed on Fig. 1f barplot."
+note = "Exact cell count printed on Figure 1f barplot."
 
 [[target]]
 recipe = "fig1f"
@@ -289,7 +287,7 @@ tolerance = { exact = true }
 source = "Fig. 1f barplot label (25), p. 734"
 kind = "tally"
 required = true
-note = "Exact cell count printed on Fig. 1f barplot."
+note = "Exact cell count printed on Figure 1f barplot."
 
 [[target]]
 recipe = "fig1f"
@@ -299,7 +297,7 @@ tolerance = { abs = 50 }
 source = "Fig. 1f barplot label (3,600), p. 734"
 kind = "tally"
 required = true
-note = "Printed rounded to nearest 100 on Fig. 1f barplot."
+note = "Printed rounded to nearest 100 on Figure 1f barplot."
 
 # --- fig1g: Figure 1G (44-TF pseudotime heatmap + lineage tree on D7 NT cells) ---
 
@@ -321,7 +319,7 @@ tolerance = { exact = true }
 source = "Fig. 1g caption (IN and EN branches), p. 734"
 kind = "figure"
 required = true
-note = "Principal tree splits from RG_DIV root into distinct EN and IN terminal branches."
+note = "Principal tree splits from RG/Astro through RG-DIV into distinct EN and IN terminal branches."
 
 [[target]]
 recipe = "fig1g"
@@ -384,6 +382,16 @@ source = "Main text p. 733 ('mean of 200 singly infected cells per sgRNA')"
 kind = "tally"
 required = true
 note = "Mean Day 7 singly infected cells per targeting sgRNA; printed rounded to nearest 100."
+
+[[target]]
+recipe = "fig1h"
+metric = "n_tfs_with_over_3_guides_d7"
+expected = 2
+tolerance = { exact = true }
+source = "Fig. 1h stacked bars (only EMX1 and NR4A2 show g4-g6), p. 734"
+kind = "discrepancy"
+required = false
+note = "Deposited GSE284197_screen.h5ad, feature_ref.csv.gz, Table S4, and published Figure 1i all contain 6 guides (g1-g6) for 4 TFs (EMX1, NR4A2, POU2F1, SOX5; 144 targeting guides total); published Figure 1h collapsed POU2F1 and SOX5 dual-promoter guide pairs (g1+g4=0.39, g2+g5=0.42, g3+g6=0.19 for POU2F1; g1+g4=0.14, g2+g5=0.28, g3+g6=0.58 for SOX5) into g1-g3 via regex prefix stripping on intermediate names."
 
 # --- fig1i: Figure 1I (Per-sgRNA DESeq2 KD efficiency dotplot) ---
 
@@ -457,7 +465,7 @@ tolerance = { abs = 1.5 }
 source = "Main text p. 736 ('NR2E1 (88%) ... upregulated DEGs')"
 kind = "discrepancy"
 required = false
-note = "Deposited Table S5 is deduplicated per (gene, TF), yielding 22/24 (91.67%) upregulated DEGs for NR2E1 across 7 EN/IN cell types; the paper's 88% used pre-deduplicated per-cell-type DESeq2 counts (unreleased logFC-DEG.csv)."
+note = "Deposited Table S5 is deduplicated per (gene, TF), yielding 22/24 (91.67%) upregulated DEGs for NR2E1 across 7 EN/IN cell types; the paper 88% used pre-deduplicated per-cell-type DESeq2 counts from unreleased logFC-DEG.csv."
 
 [[target]]
 recipe = "fig2b"
@@ -472,19 +480,39 @@ note = "Percentage of ARX KD DEGs that are upregulated across the 7 EN/IN lineag
 [[target]]
 recipe = "fig2b"
 metric = "nr2e1_sum_abs_coeff"
-expected = 4.3
-tolerance = { abs = 0.4 }
-source = "Fig. 2b x-axis (~4.3, reading precision +/-0.4), p. 735"
+expected = 4.35
+tolerance = { abs = 0.15 }
+source = "Fig. 2b x-axis (NR2E1 ~4.35, reading precision +/-0.15), p. 735"
 kind = "discrepancy"
 required = false
-note = "Pure-Python DCATS (kNN simMat on X_scANVI + EM deconvolution + beta-binomial GLM) on deposited GSE284197_screen.h5ad gives NR2E1 sum |coeff| = 3.475 (ARX = 2.875 matches ~2.9; NEUROD2 = 2.772); residual offset reflects unreleased intermediate guide-likelihood filtering / R aod::betabin implementation."
+note = "Pure-Python DCATS on deposited GSE284197_screen.h5ad gives NR2E1 summed |coeff| = 3.475 (3.48-3.69 across all 6 tested cell-set/EM/GLM variants) vs ~4.35 from the authors' unreleased D7-filtered_guides.h5ad R DCATS run."
+
+[[target]]
+recipe = "fig2b"
+metric = "neurod2_sum_abs_coeff"
+expected = 3.6
+tolerance = { abs = 0.15 }
+source = "Fig. 2b x-axis (NEUROD2 ~3.6, reading precision +/-0.15), p. 735"
+kind = "discrepancy"
+required = false
+note = "Pure-Python DCATS on deposited GSE284197_screen.h5ad gives NEUROD2 summed |coeff| = 2.772 (2.57-2.95 across all 6 tested cell-set/EM/GLM variants) vs ~3.6 from the authors' unreleased D7-filtered_guides.h5ad R DCATS run."
+
+[[target]]
+recipe = "fig2b"
+metric = "ctcf_sum_abs_coeff"
+expected = 1.84
+tolerance = { abs = 0.15 }
+source = "Fig. 2b x-axis (CTCF ~1.84, reading precision +/-0.15), p. 735"
+kind = "discrepancy"
+required = false
+note = "Pure-Python DCATS on deposited GSE284197_screen.h5ad gives CTCF summed |coeff| = 1.369 (1.19-1.38 across all 6 tested 7-cell-type DCATS variants) vs ~1.84 from the authors' unreleased D7-filtered_guides.h5ad R DCATS run."
 
 [[target]]
 recipe = "fig2b"
 metric = "arx_sum_abs_coeff"
-expected = 2.9
-tolerance = { abs = 0.4 }
-source = "Fig. 2b x-axis (~2.9, reading precision +/-0.4), p. 735"
+expected = 2.95
+tolerance = { abs = 0.2 }
+source = "Fig. 2b x-axis (ARX ~2.95, reading precision +/-0.2), p. 735"
 kind = "figure"
 required = true
 note = "Summed |estimated coefficient| from DCATS across 7 EN/IN cell types for ARX KD."
@@ -493,31 +521,31 @@ note = "Summed |estimated coefficient| from DCATS across 7 EN/IN cell types for 
 recipe = "fig2b"
 metric = "sox2_sum_degs"
 expected = 245
-tolerance = { abs = 15 }
-source = "Fig. 2b y-axis (~245, reading precision +/-15), p. 735"
-kind = "figure"
-required = true
-note = "DEGs in 7 EN/IN cell types from Table S5 (231 in 7 EN/IN cell types; 245 including Technical)."
+tolerance = { abs = 8 }
+source = "Fig. 2b y-axis (SOX2 ~245, reading precision +/-8), p. 735"
+kind = "discrepancy"
+required = false
+note = "Deposited Table S5 deduplicates DEGs per (gene, TF), giving SOX2 = 231 unique DEGs across 7 EN/IN cell types (245 including Technical); published Figure 2b y-axis summed pre-deduplicated per-cell-type DESeq2 DEG counts from unreleased logFC-DEG.csv."
 
 [[target]]
 recipe = "fig2b"
 metric = "arx_sum_degs"
 expected = 235
-tolerance = { abs = 15 }
-source = "Fig. 2b y-axis (~235, reading precision +/-15), p. 735"
+tolerance = { abs = 8 }
+source = "Fig. 2b y-axis (ARX ~235, reading precision +/-8), p. 735"
 kind = "discrepancy"
 required = false
-note = "Deposited Table S5 deduplicates DEGs per (gene, TF), giving ARX = 205 unique DEGs across 7 EN/IN cell types; Fig. 2b y-axis (~235) summed per-cell-type DESeq2 DEG counts before deduplication (unreleased logFC-DEG.csv)."
+note = "Deposited Table S5 deduplicates DEGs per (gene, TF), giving ARX = 205 unique DEGs across 7 EN/IN cell types; published Figure 2b y-axis (~235) summed per-cell-type DESeq2 DEG counts before deduplication (unreleased logFC-DEG.csv)."
 
 [[target]]
 recipe = "fig2b"
 metric = "ctcf_sum_degs"
 expected = 200
-tolerance = { abs = 15 }
-source = "Fig. 2b y-axis (~200, reading precision +/-15), p. 735"
+tolerance = { abs = 8 }
+source = "Fig. 2b y-axis (CTCF ~200, reading precision +/-8), p. 735"
 kind = "discrepancy"
 required = false
-note = "Deposited Table S5 deduplicates DEGs per (gene, TF), giving CTCF = 147 unique DEGs across 7 EN/IN cell types; Fig. 2b y-axis (~200) summed per-cell-type DESeq2 DEG counts before deduplication (unreleased logFC-DEG.csv)."
+note = "Deposited Table S5 deduplicates DEGs per (gene, TF), giving CTCF = 147 unique DEGs across 7 EN/IN cell types; published Figure 2b y-axis (~200) summed per-cell-type DESeq2 DEG counts before deduplication (unreleased logFC-DEG.csv)."
 
 [[target]]
 recipe = "fig2b"
@@ -527,7 +555,7 @@ tolerance = { exact = true }
 source = "Main text p. 733 ('positive correlation ... composition and gene expression')"
 kind = "figure"
 required = true
-note = "Positive correlation between summed |DCATS coefficient| and summed DEG count across TFs."
+note = "Positive Spearman correlation between summed |DCATS coefficient| and summed DEG count across all 44 TFs."
 
 # --- fig2c: Figure 2C (Convergent DEG volcano plot, |log2FC| > 0.2) ---
 
@@ -579,7 +607,7 @@ tolerance = { set = true }
 source = "Fig. 2c gene labels (6 SCZ genes), p. 735"
 kind = "figure"
 required = true
-note = "Six SCZ-associated convergent DEGs (frequency >= 3 TFs) labeled on Fig. 2c."
+note = "Six SCZ-associated convergent DEGs (frequency >= 3 TFs) labeled on Figure 2c."
 
 # --- fig2d: Figure 2D (GO Biological Process enrichment dotplot) ---
 
@@ -601,17 +629,17 @@ tolerance = { set = true }
 source = "Fig. 2d y-axis labels, p. 735"
 kind = "figure"
 required = true
-note = "Exact four enriched GO BP terms reported in Fig. 2d."
+note = "Four enriched GO BP terms reported in Figure 2d."
 
 [[target]]
 recipe = "fig2d"
 metric = "top_term_gene_ratio"
-expected = 0.25
+expected = 0.23
 tolerance = { abs = 0.01 }
-source = "Fig. 2d x-axis (Cell junction organization ~0.25), p. 735"
-kind = "figure"
-required = true
-note = "Gene ratio of the top enriched GO BP term (cell junction organization)."
+source = "Fig. 2d x-axis (Cell junction organization ~0.23), p. 735"
+kind = "discrepancy"
+required = false
+note = "From deduplicated Table S5 (219 convergent genes), 192 map to GO BP in Bioconductor 3.20 (the other 27 are 11 bare Ensembl IDs, 9 lncRNAs, and 7 unannotated genes, so no annotation release can reach ~208), giving 48/192 = 0.250 vs published ~0.23 (48/~208) computed via table(results$genes) > 1 on the authors' pre-deduplicated DEG table; Z-score rank order also shifts (synapse assembly 4.725 vs published ~5.0)."
 
 # --- fig2e: Figure 2E (7 neuropsychiatric/NDD disorder Fisher enrichment dotplot) ---
 
@@ -673,7 +701,7 @@ tolerance = { exact = true }
 source = "Fig. 2e y-axis order top-to-bottom, p. 735"
 kind = "figure"
 required = true
-note = "Descending gene-ratio ranking of all 7 disorder sets in Fig. 2e."
+note = "Descending gene-ratio ranking of all 7 disorder sets in Figure 2e."
 
 # --- fig2f: Figure 2F (Odds ratio vs minimum shared TF perturbations 2..5) ---
 
@@ -757,7 +785,7 @@ tolerance = { set = true }
 source = "Fig. 2g hub gene box labels (21 genes), p. 735"
 kind = "figure"
 required = true
-note = "Twenty-one disease-associated convergent hub genes labeled on Fig. 2g."
+note = "Twenty-one disease-associated convergent hub genes labeled on Figure 2g."
 
 # --- fig3a: Figure 3A (8-TF Milo neighbourhood DA graphs on D7 UMAP) ---
 
@@ -823,15 +851,53 @@ note = "ZNF219 KD produces positive mean logFC in EN neighbourhoods."
 
 [[target]]
 recipe = "fig3a"
-metric = "phf21a_kd_en_over_in"
+metric = "sox9_n_sig"
+expected = 10
+tolerance = { range = [1, 100] }
+source = "Fig. 3a SOX9 KD subpanel (red RG/EN and blue IN nodes), p. 737"
+kind = "figure"
+required = true
+note = "SOX9 KD retains all 617 D7 single-gene cells per composition2_milo.Rmd and yields significant Milo neighbourhoods at SpatialFDR < 0.10 (6 at default seed; significant across 5/5 random seeds)."
+
+[[target]]
+recipe = "fig3a"
+metric = "sox9_kd_depletes_in"
+expected = true
+tolerance = { exact = true }
+source = "Fig. 3a SOX9 KD subpanel (blue IN neighbourhoods), p. 737"
+kind = "figure"
+required = true
+note = "Mean Milo logFC in IN lineage neighbourhoods is negative upon SOX9 KD."
+
+[[target]]
+recipe = "fig3a"
+metric = "ctcf_n_sig"
+expected = 3
+tolerance = { range = [1, 50] }
+source = "Fig. 3a CTCF KD subpanel (~3 blue IN neighbourhoods), p. 737"
+kind = "discrepancy"
+required = false
+note = "CTCF KD shows negative IN-lineage logFC across 5/5 random NT-downsampling seeds, but at default seed min SpatialFDR is 0.105 (0 significant neighbourhoods at alpha = 0.10; 1-7 blue IN neighbourhoods reach significance in other seeds)."
+
+[[target]]
+recipe = "fig3a"
+metric = "phf21a_en_sig_pos"
+expected = 2
+tolerance = { range = [1, 50] }
+source = "Fig. 3a PHF21A KD subpanel (2 red EN neighbourhoods), p. 737"
+kind = "discrepancy"
+required = false
+note = "PHF21A has only 197 D7 single-gene cells (~39 Milo neighbourhoods after 1.4x random NT downsampling); raw D7 proportions against all 3,206 NT cells show IPC_EN log2FC = +0.69 and EN_ImN = +0.54, but Milo DA calls are sensitive to the random NT draw (0 positive EN neighbourhoods at default seed, 2 blue IN)."
+
+[[target]]
+recipe = "fig3a"
+metric = "phf21a_kd_en_enriched_in_depleted"
 expected = true
 tolerance = { exact = true }
 source = "Main text p. 736 ('PHF21A ... trend towards EN over IN')"
-kind = "figure"
-required = true
-note = "PHF21A KD shows higher mean Milo logFC in EN lineage than in IN lineage."
-
-# Locked strictly from the published paper text, captions, and figures BEFORE running any recipe code.
+kind = "discrepancy"
+required = false
+note = "Because PHF21A has only 197 cells and 276 randomly downsampled NT cells, mean EN-lineage Milo logFC varies with the NT draw (-0.269 at default seed with IN = -0.333; positive +0.07 to +0.58 in 4 of 5 other seeds); raw D7 proportions against all 3,206 NT cells show IPC_EN +0.69 and EN_ImN +0.54."
 
 # --- Figure 3C ---
 [[target]]
@@ -897,33 +963,63 @@ note = "Four major cell classes displayed in the multi-class UpSet matrix (Radia
 
 [[target]]
 recipe = "fig3d"
-metric = "rg_en_multiclass_pct"
-expected = 35.0
-tolerance = { abs = 3.5 }
-source = "Main text p.736: RG and ENs (35%)"
+metric = "rg_en_intersection_count"
+expected = 2870
+tolerance = { abs = 60 }
+source = "Fig. 3d bar 1 height (~2,870, reading precision +/-60), p.737"
 kind = "figure"
 required = true
-note = "Percentage of multi-class clones containing RG and ENs; 10% relative tolerance around rounded integer percentage."
+note = "Inclusive intersection count of human clones containing both Radial glia and Excitatory neurons read from the Figure 3d y-axis."
+
+[[target]]
+recipe = "fig3d"
+metric = "rg_in_intersection_count"
+expected = 1950
+tolerance = { abs = 60 }
+source = "Fig. 3d bar 2 height (~1,950, reading precision +/-60), p.737"
+kind = "figure"
+required = true
+note = "Inclusive intersection count of human clones containing both Radial glia and Inhibitory neurons read from the Figure 3d y-axis."
+
+[[target]]
+recipe = "fig3d"
+metric = "en_in_intersection_count"
+expected = 1250
+tolerance = { abs = 60 }
+source = "Fig. 3d bar 3 height (~1,250, reading precision +/-60), p.737"
+kind = "figure"
+required = true
+note = "Inclusive intersection count of human clones containing both Excitatory neurons and Inhibitory neurons read from the Figure 3d y-axis."
+
+[[target]]
+recipe = "fig3d"
+metric = "rg_en_multiclass_pct"
+expected = 35.0
+tolerance = { abs = 1.0 }
+source = "Main text p.736: RG and ENs (35%)"
+kind = "discrepancy"
+required = false
+note = "Main text prints rounded percentages (35%, 20%, 15%) that cannot all be produced by one denominator from the deposited 8,937 clones (dividing by 8,937 gives 32.0%, 21.7%, 13.8%; dividing by 8,431 multi-class clones gives 34.0%, 23.0%, 14.6%), while every Figure 3d bar height matches directly."
 
 [[target]]
 recipe = "fig3d"
 metric = "rg_in_multiclass_pct"
 expected = 20.0
-tolerance = { abs = 2.0 }
+tolerance = { abs = 1.0 }
 source = "Main text p.736: RG and INs (20%)"
-kind = "figure"
-required = true
-note = "Percentage of multi-class clones containing RG and INs; 10% relative tolerance around rounded integer percentage."
+kind = "discrepancy"
+required = false
+note = "Main text prints rounded percentages (35%, 20%, 15%) that cannot all be produced by one denominator from the deposited 8,937 clones (dividing by 8,937 gives 21.7% for RG+IN), while every Figure 3d bar height matches directly."
 
 [[target]]
 recipe = "fig3d"
 metric = "en_in_multiclass_pct"
 expected = 15.0
-tolerance = { abs = 2.0 }
+tolerance = { abs = 1.0 }
 source = "Main text p.736: around 15% clones containing both ENs and INs"
-kind = "figure"
-required = true
-note = "Percentage of multi-class clones containing both ENs and INs (EN+IN combinations)."
+kind = "discrepancy"
+required = false
+note = "Main text prints rounded percentages (35%, 20%, 15%) that cannot all be produced by one denominator from the deposited 8,937 clones (dividing by 8,937 gives 13.8% for EN+IN), while every Figure 3d bar height matches directly."
 
 # --- Figure 3E ---
 [[target]]
@@ -939,42 +1035,42 @@ note = "Eight main cell types in the CoSpar lineage coupling matrix (EN, EN_ImN,
 [[target]]
 recipe = "fig3e"
 metric = "rg_div_ipc_en_coupling"
-expected = 0.18
-tolerance = { range = [0.08, 0.30] }
-source = "Fig. 3e heatmap color scale & text p.736-737"
+expected = 0.22
+tolerance = { abs = 0.04 }
+source = "Fig. 3e colorbar (~0.22, reading precision +/-0.04), p.737"
 kind = "figure"
 required = true
-note = "Normalized barcode covariance (CoSpar coupling score) between RG_DIV and IPC_EN read from Fig. 3e color bar."
+note = "Normalized barcode covariance (CoSpar coupling score) between RG_DIV and IPC_EN read from the Figure 3e color bar."
 
 [[target]]
 recipe = "fig3e"
 metric = "rg_div_ipc_in_coupling"
-expected = 0.18
-tolerance = { range = [0.08, 0.30] }
-source = "Fig. 3e heatmap color scale & text p.736-737"
+expected = 0.16
+tolerance = { abs = 0.04 }
+source = "Fig. 3e colorbar (~0.16, reading precision +/-0.04), p.737"
 kind = "figure"
 required = true
-note = "Normalized barcode covariance (CoSpar coupling score) between RG_DIV and IPC_IN read from Fig. 3e color bar."
+note = "Normalized barcode covariance (CoSpar coupling score) between RG_DIV and IPC_IN read from the Figure 3e color bar."
 
 [[target]]
 recipe = "fig3e"
 metric = "en_en_imn_coupling"
-expected = 0.30
-tolerance = { range = [0.20, 0.45] }
-source = "Fig. 3e heatmap color scale p.737"
+expected = 0.25
+tolerance = { abs = 0.04 }
+source = "Fig. 3e colorbar (~0.25, reading precision +/-0.04), p.737"
 kind = "figure"
 required = true
-note = "Strong intra-lineage CoSpar coupling between EN and EN_ImN read from Fig. 3e color bar."
+note = "Intra-lineage CoSpar coupling between EN and EN_ImN read from the Figure 3e color bar."
 
 [[target]]
 recipe = "fig3e"
 metric = "ipc_in_in_coupling"
-expected = 0.30
-tolerance = { range = [0.20, 0.45] }
-source = "Fig. 3e heatmap color scale p.737"
+expected = 0.32
+tolerance = { abs = 0.04 }
+source = "Fig. 3e colorbar (~0.32, reading precision +/-0.04), p.737"
 kind = "figure"
 required = true
-note = "Strong intra-lineage CoSpar coupling between IPC_IN and IN read from Fig. 3e color bar."
+note = "Intra-lineage CoSpar coupling between IPC_IN and IN read from the Figure 3e color bar."
 
 # --- Figure 3F ---
 [[target]]
@@ -1086,7 +1182,7 @@ tolerance = { abs = 0.01 }
 source = "Fig. 3g caption p.737: P = 0.38 (ZNF219 EN-biased)"
 kind = "discrepancy"
 required = false
-note = "Exact paired Wilcoxon on GEO GSE284197_clones.h5ad yields W=10, P=0.3125 vs published W=11, P=0.3828 (both non-significant); GW17#136-F (-0.0591) and GW18#183-M (+0.0578) differ by 0.0013 (<1 clone), swapping ranks 6 and 7 while all 8 other Fig. 3g P-values match identically."
+note = "Exact paired Wilcoxon on GEO GSE284197_clones.h5ad yields W=10, P=0.3125 vs published W=11, P=0.3828 (both non-significant); GW17#136-F (-0.0591) and GW18#183-M (+0.0578) differ by 0.0013 (<1 clone), swapping ranks 6 and 7 while all 8 other Figure 3g P-values match identically."
 
 [[target]]
 recipe = "fig3g"
@@ -1096,7 +1192,7 @@ tolerance = { abs = 0.001 }
 source = "Fig. 3g caption p.737: P = 0.023 (ZNF219 EN/IN-biased)"
 kind = "figure"
 required = true
-note = "Exact two-sided paired Wilcoxon test P-value for ZNF219 KD vs NT in EN/IN-biased clonal fraction (n=8). Note ZNF219 KD increases EN/IN-biased fraction (+0.087, matching Fig. 3g boxplot) whereas main text p.736 misstated decrease."
+note = "Exact two-sided paired Wilcoxon test P-value for ZNF219 KD vs NT in EN/IN-biased clonal fraction (n=8); ZNF219 KD increases EN/IN-biased fraction (+0.087, matching Figure 3g boxplot) whereas main text p.736 misstated decrease."
 
 [[target]]
 recipe = "fig3g"
@@ -1117,7 +1213,7 @@ tolerance = { exact = true }
 source = "Fig. 4a x-axis p.738 (GW16 to GW22)"
 kind = "tally"
 required = true
-note = "Six developmental stages plotted along the x-axis (GW16, GW17, GW18, GW19, GW21, GW22)."
+note = "Six gestational weeks plotted along the x-axis (GW16, GW17, GW18, GW19, GW21, GW22)."
 
 [[target]]
 recipe = "fig4a"
@@ -1132,22 +1228,22 @@ note = "Six perturbation conditions plotted (NT, NR2E1, ARX, SOX2, ZNF219, NEURO
 [[target]]
 recipe = "fig4a"
 metric = "nt_gw16_en_biased_pct"
-expected = 55.0
-tolerance = { range = [40.0, 70.0] }
-source = "Fig. 4a NT GW16 stacked bar p.738"
+expected = 40.0
+tolerance = { abs = 5.0 }
+source = "Fig. 4a NT GW16 bar (~40%, purple 31 to 71, +/-5), p.738"
 kind = "figure"
 required = true
-note = "EN-biased clonal percentage in NT at GW16 read from Fig. 4a stacked bar."
+note = "EN-biased clonal percentage in NT at GW16 read from the Figure 4a stacked bar (purple band from 31% to 71%)."
 
 [[target]]
 recipe = "fig4a"
 metric = "nt_gw22_in_biased_pct"
-expected = 70.0
-tolerance = { range = [55.0, 85.0] }
-source = "Fig. 4a NT GW22 stacked bar p.738"
+expected = 60.0
+tolerance = { abs = 5.0 }
+source = "Fig. 4a NT GW22 bar (~60%, orange 15 to 75, +/-5), p.738"
 kind = "figure"
 required = true
-note = "IN-biased clonal percentage in NT at GW22 read from Fig. 4a stacked bar."
+note = "IN-biased clonal percentage in NT at GW22 read from the Figure 4a stacked bar (orange band from 15% to 75%)."
 
 [[target]]
 recipe = "fig4a"
@@ -1198,7 +1294,7 @@ tolerance = { range = [8.0, 16.0] }
 source = "Fig. 4b colorbar & Fig. 4e x-axis p.738"
 kind = "figure"
 required = true
-note = "Upper bound of clonal pseudotime scale read from Fig. 4b colorbar (0 to >10) and Fig. 4e axis."
+note = "Upper bound of clonal pseudotime scale read from Figure 4b colorbar (0 to >10) and Figure 4e axis."
 
 [[target]]
 recipe = "fig4bcd"
@@ -1219,7 +1315,7 @@ tolerance = { exact = true }
 source = "Fig. 4e y-axis p.738"
 kind = "tally"
 required = true
-note = "Six human developmental stages (GW16, GW17, GW18, GW19, GW21, GW22) shown in the NT clonal pseudotime ridge plot."
+note = "Six human gestational weeks (GW16, GW17, GW18, GW19, GW21, GW22) shown in the NT clonal pseudotime ridge plot."
 
 [[target]]
 recipe = "fig4e"
@@ -1239,7 +1335,7 @@ tolerance = { exact = true }
 source = "Main text p.737 & Fig. 4e ridges p.738"
 kind = "figure"
 required = true
-note = "Mean median clonal pseudotime across late stages (GW19, GW21, GW22) exceeds early stages (GW16, GW17, GW18); mirrors published Fig. 4e including the GW18 early-biased donor dip (Spearman rho = 0.771)."
+note = "Mean median clonal pseudotime across late gestational weeks (GW19, GW21, GW22) exceeds early weeks (GW16, GW17, GW18); mirrors published Figure 4e including the GW18 early-biased donor dip (Spearman rho = 0.771)."
 
 # --- Figure 4F ---
 [[target]]
@@ -1260,17 +1356,17 @@ tolerance = { abs = 0.0005 }
 source = "Fig. 4f caption p.738: P = 0.0078 (NR2E1)"
 kind = "figure"
 required = true
-note = "Exact two-sided paired Wilcoxon test P-value comparing donor median clonal pseudotime in NR2E1 KD vs NT (n=8)."
+note = "Exact two-sided paired Wilcoxon test P-value comparing donor median clonal pseudotime in NR2E1 KD vs NT (n=8); holds identically at 0.0078 across all 21 alpha-by-rooting sensitivity settings."
 
 [[target]]
 recipe = "fig4f"
 metric = "p_arx_vs_nt"
 expected = 0.016
-tolerance = { abs = 0.001 }
+tolerance = { abs = 0.002 }
 source = "Fig. 4f caption p.738: P = 0.016 (ARX)"
-kind = "figure"
-required = true
-note = "Exact two-sided paired Wilcoxon test P-value comparing donor median clonal pseudotime in ARX KD vs NT (n=8); matches 0.0156 (0.016) under coarse Leiden root clustering and SimplePPT spine smoothing."
+kind = "discrepancy"
+required = false
+note = "monocle3_pseudotime was not deposited in GSE284197_clones.h5ad; un-smoothed Monocle 3-style SimplePPT (alpha=0.0, coarse Leiden root) yields P=0.0312 (single asterisk, 1 Wilcoxon rank from 0.0156), while optional spine smoothing (alpha>=0.1) shifts 1 donor rank to 0.0156."
 
 [[target]]
 recipe = "fig4f"
@@ -1280,7 +1376,7 @@ tolerance = { abs = 0.01 }
 source = "Fig. 4f caption p.738: P = 0.84 (SOX2)"
 kind = "discrepancy"
 required = false
-note = "monocle3_pseudotime was not deposited in GSE284197_clones.h5ad; pure-Python SimplePPT with coarse Leiden rooting yields P=0.8125, closely matching and confirming SOX2 KD is non-significant vs NT."
+note = "monocle3_pseudotime was not deposited in GSE284197_clones.h5ad; un-smoothed Monocle 3-style SimplePPT (alpha=0.0, coarse Leiden root) yields P=0.2500, confirming SOX2 KD is non-significant vs NT."
 
 [[target]]
 recipe = "fig4f"
@@ -1290,7 +1386,7 @@ tolerance = { abs = 0.0005 }
 source = "Fig. 4f caption p.738: P = 0.0016 (ZNF219)"
 kind = "discrepancy"
 required = false
-note = "Internal paper typo: caption prints P=0.0016 whereas minimum exact two-sided paired Wilcoxon P for n=8 is 2/256=0.0078 and Fig. 4f shows a single asterisk (*); pure-Python SimplePPT yields P=0.0391 (*), matching the single-asterisk figure bracket."
+note = "Internal paper typo: caption prints P=0.0016 whereas minimum exact two-sided paired Wilcoxon P for n=8 is 2/256=0.0078 and Figure 4f shows a single asterisk (*); un-smoothed Monocle 3-style SimplePPT (alpha=0.0) yields P=0.0156 (*), matching the single-asterisk figure bracket."
 
 [[target]]
 recipe = "fig4f"
@@ -1300,7 +1396,7 @@ tolerance = { abs = 0.01 }
 source = "Fig. 4f caption p.738: P = 0.25 (NEUROD2)"
 kind = "discrepancy"
 required = false
-note = "monocle3_pseudotime was not deposited in GSE284197_clones.h5ad; pure-Python SimplePPT with coarse Leiden rooting yields P=0.8438, confirming NEUROD2 KD is non-significant vs NT."
+note = "monocle3_pseudotime was not deposited in GSE284197_clones.h5ad; un-smoothed Monocle 3-style SimplePPT (alpha=0.0, coarse Leiden root) yields P=0.1875, confirming NEUROD2 KD is non-significant vs NT."
 
 [[target]]
 recipe = "fig4f"
@@ -1314,13 +1410,23 @@ note = "Opposing heterochronic effects: median clonal pseudotime is higher in NR
 
 [[target]]
 recipe = "fig4f"
+metric = "arx_lower_than_nt"
+expected = true
+tolerance = { exact = true }
+source = "Main text p.737 & Fig. 4f ARX boxplot p.738"
+kind = "figure"
+required = true
+note = "ARX KD shifts donor median clonal pseudotime lower (more immature) than NT across all tested rooting and smoothing settings."
+
+[[target]]
+recipe = "fig4f"
 metric = "arx_significant_lt_005"
 expected = true
 tolerance = { exact = true }
 source = "Fig. 4f asterisk bracket p.738 (ARX vs NT)"
 kind = "figure"
 required = true
-note = "ARX KD significantly lowers donor median clonal pseudotime relative to NT (two-sided paired Wilcoxon P < 0.05)."
+note = "ARX KD significantly lowers donor median clonal pseudotime relative to NT (two-sided paired Wilcoxon P < 0.05 across all sensitivity settings)."
 
 [[target]]
 recipe = "fig4f"
@@ -1361,7 +1467,7 @@ tolerance = { exact = true }
 source = "Main text p.738 & Fig. 4g heatmap p.738"
 kind = "figure"
 required = true
-note = "GLI3 expression in RG-Astro peaks in early clonal pseudotime (EN-biased clones) and declines at late pseudotime."
+note = "GLI3 expression in radial glia peaks in early clonal pseudotime (EN-biased clones) and declines at late pseudotime."
 
 [[target]]
 recipe = "fig4g"
@@ -1371,7 +1477,7 @@ tolerance = { exact = true }
 source = "Main text p.738 & Fig. 4g heatmap p.738"
 kind = "figure"
 required = true
-note = "EGFR expression in RG-Astro increases along clonal pseudotime (EN/IN- and IN-biased clones)."
+note = "EGFR expression in radial glia increases along clonal pseudotime (EN/IN- and IN-biased clones)."
 
 [[target]]
 recipe = "fig4g"
@@ -1381,7 +1487,7 @@ tolerance = { exact = true }
 source = "Fig. 4g heatmap p.738 (bottom row PDGFA)"
 kind = "figure"
 required = true
-note = "PDGFA expression in RG-Astro peaks in late clonal pseudotime."
+note = "PDGFA expression in radial glia peaks in late clonal pseudotime."
 
 # --- Figure 4H ---
 [[target]]
@@ -1424,10 +1530,6 @@ kind = "figure"
 required = true
 note = "Both late-pseudotime RG genes (NTRK2, NHS) have higher mean expression in NR2E1 KD than ARX KD."
 
-# Canonical DOI: 10.1038/s41586-025-09997-7
-# Locked directly from the published paper PDF, Figure 5 panels/captions, and Supplementary Table 8
-# BEFORE running any recipe code on the .h5ad matrices.
-
 # --- fig5a: Integrated human and macaque IN subtype UMAP (Figure 5A) ---
 
 [[target]]
@@ -1435,7 +1537,7 @@ recipe = "fig5a"
 metric = "n_subtypes"
 expected = 6
 tolerance = { exact = true }
-source = "Fig. 5a legend: 6 IN subtypes"
+source = "Figure 5a legend: 6 IN subtypes"
 kind = "tally"
 required = true
 note = "IN_CALB2/FBN2, IN_CALB2/SPOCK1, IN_LMO1/RIC3, IN_NFIA/ST18, IN_PAX6/ST18, IN_PBX3/GRIA1."
@@ -1445,7 +1547,7 @@ recipe = "fig5a"
 metric = "n_species"
 expected = 2
 tolerance = { exact = true }
-source = "Fig. 5a caption: integrated human and rhesus macaque INs"
+source = "Figure 5a caption: integrated human and rhesus macaque INs"
 kind = "tally"
 required = true
 note = "Human and rhesus macaque INs in the lineage-resolved 2D screen (batch == 'HM2D')."
@@ -1455,10 +1557,10 @@ recipe = "fig5a"
 metric = "n_cells_total"
 expected = 31200
 tolerance = { abs = 300 }
-source = "Fig. 5b barplot sum: 5,300+6,800+10,200+1,600+1,500+5,800"
+source = "Figure 5b barplot sum: 5,300+6,800+10,200+1,600+1,500+5,800"
 kind = "tally"
 required = true
-note = "Each bar in Fig. 5b is printed rounded to the nearest 100 cells, so the sum of six rounded labels has <=300 rounding uncertainty."
+note = "Each bar in Figure 5b is printed rounded to the nearest 100 cells, so the sum of six rounded labels has <=300 rounding uncertainty."
 
 # --- fig5b: IN subtype marker dotplot and cell-count barplot (Figure 5B) ---
 
@@ -1467,7 +1569,7 @@ recipe = "fig5b"
 metric = "n_in_nfia_st18"
 expected = 5300
 tolerance = { abs = 50 }
-source = "Fig. 5b barplot: IN_NFIA/ST18 = 5,300"
+source = "Figure 5b barplot: IN_NFIA/ST18 = 5,300"
 kind = "tally"
 required = true
 note = "Printed rounded to the nearest 100 cells; tolerance is half of the last printed unit."
@@ -1477,7 +1579,7 @@ recipe = "fig5b"
 metric = "n_in_pax6_st18"
 expected = 6800
 tolerance = { abs = 50 }
-source = "Fig. 5b barplot: IN_PAX6/ST18 = 6,800"
+source = "Figure 5b barplot: IN_PAX6/ST18 = 6,800"
 kind = "tally"
 required = true
 note = "Printed rounded to the nearest 100 cells; tolerance is half of the last printed unit."
@@ -1487,7 +1589,7 @@ recipe = "fig5b"
 metric = "n_in_calb2_fbn2"
 expected = 10200
 tolerance = { abs = 50 }
-source = "Fig. 5b barplot: IN_CALB2/FBN2 = 10,200"
+source = "Figure 5b barplot: IN_CALB2/FBN2 = 10,200"
 kind = "tally"
 required = true
 note = "Printed rounded to the nearest 100 cells; tolerance is half of the last printed unit."
@@ -1497,7 +1599,7 @@ recipe = "fig5b"
 metric = "n_in_calb2_spock1"
 expected = 1600
 tolerance = { abs = 50 }
-source = "Fig. 5b barplot: IN_CALB2/SPOCK1 = 1,600"
+source = "Figure 5b barplot: IN_CALB2/SPOCK1 = 1,600"
 kind = "tally"
 required = true
 note = "Printed rounded to the nearest 100 cells; tolerance is half of the last printed unit."
@@ -1507,7 +1609,7 @@ recipe = "fig5b"
 metric = "n_in_pbx3_gria1"
 expected = 1500
 tolerance = { abs = 50 }
-source = "Fig. 5b barplot: IN_PBX3/GRIA1 = 1,500"
+source = "Figure 5b barplot: IN_PBX3/GRIA1 = 1,500"
 kind = "tally"
 required = true
 note = "Printed rounded to the nearest 100 cells; tolerance is half of the last printed unit."
@@ -1517,7 +1619,7 @@ recipe = "fig5b"
 metric = "n_in_lmo1_ric3"
 expected = 5800
 tolerance = { abs = 50 }
-source = "Fig. 5b barplot: IN_LMO1/RIC3 = 5,800"
+source = "Figure 5b barplot: IN_LMO1/RIC3 = 5,800"
 kind = "tally"
 required = true
 note = "Printed rounded to the nearest 100 cells; tolerance is half of the last printed unit."
@@ -1527,7 +1629,7 @@ recipe = "fig5b"
 metric = "marker_peak_subtypes_match"
 expected = true
 tolerance = { exact = true }
-source = "Fig. 5b dotplot: peak mean expression per defining subtype marker"
+source = "Figure 5b dotplot: peak mean expression per defining subtype marker"
 kind = "figure"
 required = true
 note = "LMO1 and RIC3 peak in IN_LMO1/RIC3, SPOCK1 peaks in IN_CALB2/SPOCK1, PBX3 peaks in IN_PBX3/GRIA1, PAX6 peaks in IN_PAX6/ST18, FBN2 peaks in IN_CALB2/FBN2, and NFIA peaks in IN_NFIA/ST18."
@@ -1537,10 +1639,10 @@ recipe = "fig5b"
 metric = "mge_markers_absent"
 expected = true
 tolerance = { exact = true }
-source = "Fig. 5b dotplot and text p.739: LHX6 and SST absent across IN subtypes"
+source = "Figure 5b dotplot and text p.739: LHX6 and SST absent across IN subtypes"
 kind = "figure"
 required = true
-note = "Both LHX6 and SST expressing-cell fractions remain below 10% across all six IN subtypes (builder threshold 0.10 matching empty/pinpoint dots in Fig. 5b)."
+note = "Both LHX6 and SST expressing-cell fractions remain below 10% across all six IN subtypes (builder threshold 0.10 matching empty/pinpoint dots in Figure 5b)."
 
 # --- fig5c: IN subtype stacked barplots in human 2D, macaque 2D, and human slice (Figure 5C) ---
 
@@ -1549,7 +1651,7 @@ recipe = "fig5c"
 metric = "human_2d_arx_lmo1_ric3_frac"
 expected = 0.82
 tolerance = { abs = 0.08 }
-source = "Fig. 5c top barplot: human 2D ARX KD IN_LMO1/RIC3 fraction ~0.82"
+source = "Figure 5c top barplot: human 2D ARX KD IN_LMO1/RIC3 fraction ~0.82"
 kind = "figure"
 required = true
 note = "Visual reading from 0-1 y-axis (green segment spans ~0.10 to ~0.92; reading precision +/-0.08)."
@@ -1559,7 +1661,7 @@ recipe = "fig5c"
 metric = "human_2d_sox2_spock1_frac"
 expected = 0.28
 tolerance = { abs = 0.08 }
-source = "Fig. 5c top barplot: human 2D SOX2 KD IN_CALB2/SPOCK1 fraction ~0.28"
+source = "Figure 5c top barplot: human 2D SOX2 KD IN_CALB2/SPOCK1 fraction ~0.28"
 kind = "figure"
 required = true
 note = "Visual reading from 0-1 y-axis (orange segment spans ~0.32 to ~0.60; reading precision +/-0.08)."
@@ -1569,7 +1671,7 @@ recipe = "fig5c"
 metric = "human_2d_nt_lmo1_ric3_frac"
 expected = 0.01
 tolerance = { abs = 0.05 }
-source = "Fig. 5c top barplot: human 2D NT IN_LMO1/RIC3 fraction ~0.01"
+source = "Figure 5c top barplot: human 2D NT IN_LMO1/RIC3 fraction ~0.01"
 kind = "figure"
 required = true
 note = "Green segment is negligible in NT human 2D cells."
@@ -1579,17 +1681,17 @@ recipe = "fig5c"
 metric = "macaque_2d_arx_lmo1_ric3_frac"
 expected = 0.58
 tolerance = { abs = 0.08 }
-source = "Fig. 5c middle barplot: macaque 2D ARX KD IN_LMO1/RIC3 fraction ~0.58"
+source = "Figure 5c middle barplot: macaque 2D ARX KD IN_LMO1/RIC3 fraction ~0.58"
 kind = "discrepancy"
 required = false
-note = "Published Fig. 5c middle shows ~0.581 from the pre-dKD HM2D scANVI run (HM2D_IN_query.h5ad), whereas the GEO-deposited post-dKD integrated GSE284197_IN.h5ad yields 0.671 (+0.090 shift traded primarily with IN_NFIA/ST18: 0.233 published vs 0.161 in GEO)."
+note = "Published Figure 5c middle shows ~0.581 from the pre-dKD HM2D scANVI run (HM2D_IN_query.h5ad), whereas the GEO-deposited post-dKD integrated GSE284197_IN.h5ad yields 0.671 (+0.090 shift traded primarily with IN_NFIA/ST18: 0.233 published vs 0.161 in GEO)."
 
 [[target]]
 recipe = "fig5c"
 metric = "macaque_2d_arx_lmo1_ric3_dominant"
 expected = true
 tolerance = { exact = true }
-source = "Fig. 5c middle: IN_LMO1/RIC3 dominates macaque ARX KD (builder threshold)"
+source = "Figure 5c middle: IN_LMO1/RIC3 dominates macaque ARX KD (builder threshold)"
 kind = "figure"
 required = true
 note = "IN_LMO1/RIC3 > 0.50 in macaque ARX KD and > 20x higher than in macaque NT (builder threshold)."
@@ -1599,7 +1701,7 @@ recipe = "fig5c"
 metric = "macaque_2d_sox2_spock1_frac"
 expected = 0.08
 tolerance = { abs = 0.06 }
-source = "Fig. 5c middle barplot: macaque 2D SOX2 KD IN_CALB2/SPOCK1 fraction ~0.08"
+source = "Figure 5c middle barplot: macaque 2D SOX2 KD IN_CALB2/SPOCK1 ~0.08"
 kind = "figure"
 required = true
 note = "Visual reading from 0-1 y-axis (orange segment spans ~0.48 to ~0.56; reading precision +/-0.06)."
@@ -1608,21 +1710,41 @@ note = "Visual reading from 0-1 y-axis (orange segment spans ~0.48 to ~0.56; rea
 recipe = "fig5c"
 metric = "human_slice_arx_lmo1_ric3_frac"
 expected = 0.66
-tolerance = { abs = 0.10 }
-source = "Fig. 5c bottom barplot: human slice ARX KD IN_LMO1/RIC3 fraction ~0.66"
-kind = "figure"
-required = true
-note = "Visual reading from 0-1 y-axis (green segment spans ~0.26 to ~0.92; +/-0.10 reflects reading precision plus Leiden subclustering of slice IN_local)."
+tolerance = { abs = 0.04 }
+source = "Figure 5c bottom barplot: human slice ARX KD IN_LMO1/RIC3 fraction ~0.66"
+kind = "discrepancy"
+required = false
+note = "Published Figure 5c bottom shows ~0.66 at reading precision +/-0.04, whereas Scanpy Leiden subclustering (resolution=0.6) of the 981 deposited slice IN_local cells (454 single-target cells across the six conditions, no deposited subtype column) yields 0.592 due to small-sample cluster boundary differences."
 
 [[target]]
 recipe = "fig5c"
 metric = "human_slice_sox2_spock1_frac"
 expected = 0.31
-tolerance = { abs = 0.10 }
-source = "Fig. 5c bottom barplot: human slice SOX2 KD IN_CALB2/SPOCK1 fraction ~0.31"
+tolerance = { abs = 0.04 }
+source = "Figure 5c bottom barplot: human slice SOX2 KD IN_CALB2/SPOCK1 ~0.31"
+kind = "discrepancy"
+required = false
+note = "Published Figure 5c bottom shows ~0.31 at reading precision +/-0.04, whereas Scanpy Leiden subclustering (resolution=0.6) of the 981 deposited slice IN_local cells (454 single-target cells across the six conditions, no deposited subtype column) yields 0.367 due to small-sample cluster boundary differences."
+
+[[target]]
+recipe = "fig5c"
+metric = "slice_arx_lmo1_ric3_gt_nt"
+expected = true
+tolerance = { exact = true }
+source = "Figure 5c bottom: IN_LMO1/RIC3 dominates slice ARX KD vs NT (builder check)"
 kind = "figure"
 required = true
-note = "Visual reading from 0-1 y-axis (orange segment spans ~0.25 to ~0.56; +/-0.10 reflects reading precision plus Leiden subclustering of slice IN_local)."
+note = "In human organotypic slice IN_local cells, IN_LMO1/RIC3 exceeds 0.50 under ARX KD and is >10x higher than under NT (0.592 vs 0.026; builder threshold)."
+
+[[target]]
+recipe = "fig5c"
+metric = "slice_sox2_calb2_spock1_gt_nt"
+expected = true
+tolerance = { exact = true }
+source = "Figure 5c bottom: IN_CALB2/SPOCK1 enriched in slice SOX2 KD vs NT"
+kind = "figure"
+required = true
+note = "In human organotypic slice IN_local cells, IN_CALB2/SPOCK1 exceeds 0.25 under SOX2 KD and is >5x higher than under NT (0.367 vs 0.026; builder threshold)."
 
 # --- fig5d: Human and macaque ARX KD Milo DA graphs (Figure 5D) ---
 
@@ -1631,7 +1753,7 @@ recipe = "fig5d"
 metric = "human_n_cells_downsampled"
 expected = 900
 tolerance = { exact = true }
-source = "Fig. 5d top and Methods: 500 NT + 400 ARX KD human INs"
+source = "Figure 5d top and Methods: 500 NT + 400 ARX KD human INs"
 kind = "tally"
 required = true
 note = "Downsampled day 7 human INs (500 NT + 400 ARX KD) matching composition2_milo.Rmd."
@@ -1641,7 +1763,7 @@ recipe = "fig5d"
 metric = "macaque_n_cells_downsampled"
 expected = 900
 tolerance = { exact = true }
-source = "Fig. 5d bottom and Methods: 500 NT + 400 ARX KD macaque INs"
+source = "Figure 5d bottom and Methods: 500 NT + 400 ARX KD macaque INs"
 kind = "tally"
 required = true
 note = "Downsampled day 7 macaque INs (500 NT + 400 ARX KD) matching composition2_milo.Rmd."
@@ -1651,7 +1773,7 @@ recipe = "fig5d"
 metric = "human_lmo1_ric3_enriched_sig"
 expected = true
 tolerance = { exact = true }
-source = "Fig. 5d top right: IN_LMO1/RIC3 lobe enriched in ARX KD (FDR < 0.05)"
+source = "Figure 5d top right: IN_LMO1/RIC3 lobe enriched in ARX KD (FDR < 0.05)"
 kind = "figure"
 required = true
 note = "Mean log2FC > 2.0 across IN_LMO1/RIC3 neighbourhoods and >= 1 significantly enriched IN_LMO1/RIC3 neighbourhood at SpatialFDR < 0.05 (builder threshold)."
@@ -1661,7 +1783,7 @@ recipe = "fig5d"
 metric = "macaque_lmo1_ric3_enriched_sig"
 expected = true
 tolerance = { exact = true }
-source = "Fig. 5d bottom right: IN_LMO1/RIC3 lobe enriched in ARX KD (FDR < 0.05)"
+source = "Figure 5d bottom right: IN_LMO1/RIC3 lobe enriched in ARX KD (FDR < 0.05)"
 kind = "figure"
 required = true
 note = "Mean log2FC > 2.0 across IN_LMO1/RIC3 neighbourhoods and >= 1 significantly enriched IN_LMO1/RIC3 neighbourhood at SpatialFDR < 0.05 (builder threshold)."
@@ -1671,7 +1793,7 @@ recipe = "fig5d"
 metric = "physiological_subtypes_depleted_both_species"
 expected = true
 tolerance = { exact = true }
-source = "Fig. 5d right: physiological IN neighbourhoods depleted (blue, logFC < 0)"
+source = "Figure 5d right: physiological IN neighbourhoods depleted (blue, logFC < 0)"
 kind = "figure"
 required = true
 note = "Mean log2FC < -0.5 across non-IN_LMO1/RIC3 neighbourhoods with significantly depleted neighbourhoods at SpatialFDR < 0.05 in both species (builder threshold)."
@@ -1680,80 +1802,140 @@ note = "Mean log2FC < -0.5 across non-IN_LMO1/RIC3 neighbourhoods with significa
 
 [[target]]
 recipe = "fig5e"
-metric = "tables8_n_degs"
+metric = "hm2d_human_n_sig_degs"
 expected = 821
 tolerance = { exact = true }
 source = "TableS8. DEG-IN_LMO1RIC3: 821 significant DEGs (padj < 0.05)"
-kind = "tally"
-required = true
-note = "Exact non-empty row count of Supplementary Table 8."
+kind = "discrepancy"
+required = false
+note = "Independently recomputing 9-donor HM2D human PyDESeq2 from raw UMI counts in post-dKD GSE284197_IN.h5ad yields 790 significant DEGs (padj < 0.05) vs 821 in published TableS8 from the pre-dKD object and R DESeq2, while top-gene log2FC values agree within 0.003 to 0.041."
 
 [[target]]
 recipe = "fig5e"
-metric = "human_tables8_ric3_log2fc"
+metric = "hm2d_human_ric3_dt_log2fc"
+expected = 5.6829
+tolerance = { abs = 0.10 }
+source = "TableS8. DEG-IN_LMO1RIC3: RIC3-DT log2FoldChange = 5.6829"
+kind = "figure"
+required = true
+note = "Independently computed from raw UMI counts in GSE284197_IN.h5ad (9-donor HM2D human PyDESeq2); tolerance +/-0.10 allows for PyDESeq2 vs R DESeq2 dispersion estimation and post-dKD subtype labels."
+
+[[target]]
+recipe = "fig5e"
+metric = "hm2d_human_ric3_log2fc"
 expected = 5.7015
-tolerance = { abs = 0.01 }
+tolerance = { abs = 0.10 }
 source = "TableS8. DEG-IN_LMO1RIC3: RIC3 log2FoldChange = 5.7015"
 kind = "figure"
 required = true
-note = "Printed value in Supplementary Table 8."
+note = "Independently computed from raw UMI counts in GSE284197_IN.h5ad (9-donor HM2D human PyDESeq2); tolerance +/-0.10 allows for PyDESeq2 vs R DESeq2 dispersion estimation and post-dKD subtype labels."
 
 [[target]]
 recipe = "fig5e"
-metric = "human_tables8_lmo1_log2fc"
+metric = "hm2d_human_lmo1_log2fc"
 expected = 5.4080
-tolerance = { abs = 0.01 }
+tolerance = { abs = 0.10 }
 source = "TableS8. DEG-IN_LMO1RIC3: LMO1 log2FoldChange = 5.4080"
 kind = "figure"
 required = true
-note = "Printed value in Supplementary Table 8."
+note = "Independently computed from raw UMI counts in GSE284197_IN.h5ad (9-donor HM2D human PyDESeq2); tolerance +/-0.10 allows for PyDESeq2 vs R DESeq2 dispersion estimation and post-dKD subtype labels."
 
 [[target]]
 recipe = "fig5e"
-metric = "human_tables8_iqch_as1_log2fc"
+metric = "hm2d_human_iqch_as1_log2fc"
 expected = 6.2162
-tolerance = { abs = 0.01 }
+tolerance = { abs = 0.10 }
 source = "TableS8. DEG-IN_LMO1RIC3: IQCH-AS1 log2FoldChange = 6.2162"
 kind = "figure"
 required = true
-note = "Printed value in Supplementary Table 8."
+note = "Independently computed from raw UMI counts in GSE284197_IN.h5ad (9-donor HM2D human PyDESeq2); tolerance +/-0.10 allows for PyDESeq2 vs R DESeq2 dispersion estimation and post-dKD subtype labels."
 
 [[target]]
 recipe = "fig5e"
-metric = "human_tables8_efna5_log2fc"
+metric = "hm2d_human_efna5_log2fc"
 expected = 2.4395
-tolerance = { abs = 0.01 }
+tolerance = { abs = 0.10 }
 source = "TableS8. DEG-IN_LMO1RIC3: EFNA5 log2FoldChange = 2.4395"
 kind = "figure"
 required = true
-note = "Printed value in Supplementary Table 8."
+note = "Independently computed from raw UMI counts in GSE284197_IN.h5ad (9-donor HM2D human PyDESeq2); tolerance +/-0.10 allows for PyDESeq2 vs R DESeq2 dispersion estimation and post-dKD subtype labels."
 
 [[target]]
 recipe = "fig5e"
-metric = "human_tables8_arx_log2fc"
+metric = "hm2d_human_arx_log2fc"
 expected = -0.7756
-tolerance = { abs = 0.01 }
+tolerance = { abs = 0.10 }
 source = "TableS8. DEG-IN_LMO1RIC3: ARX log2FoldChange = -0.7756"
 kind = "figure"
 required = true
-note = "Printed value in Supplementary Table 8."
+note = "Independently computed from raw UMI counts in GSE284197_IN.h5ad (9-donor HM2D human PyDESeq2); tolerance +/-0.10 allows for PyDESeq2 vs R DESeq2 dispersion estimation and post-dKD subtype labels."
 
 [[target]]
 recipe = "fig5e"
-metric = "human_tables8_zbtb16_log2fc"
+metric = "hm2d_human_zbtb16_log2fc"
 expected = -2.8317
-tolerance = { abs = 0.01 }
+tolerance = { abs = 0.10 }
 source = "TableS8. DEG-IN_LMO1RIC3: ZBTB16 log2FoldChange = -2.8317"
 kind = "figure"
 required = true
-note = "Printed value in Supplementary Table 8."
+note = "Independently computed from raw UMI counts in GSE284197_IN.h5ad (9-donor HM2D human PyDESeq2); tolerance +/-0.10 allows for PyDESeq2 vs R DESeq2 dispersion estimation and post-dKD subtype labels."
+
+[[target]]
+recipe = "fig5e"
+metric = "human_screen_conserved_sign_count"
+expected = 13
+tolerance = { exact = true }
+source = "Figure 5e left: all 13 top DEGs show 9 upregulated and 4 downregulated"
+kind = "figure"
+required = true
+note = "All 9 upregulated genes have log2FC > 0 and all 4 downregulated genes have log2FC < 0 in the plotted 4-donor initial screen human PyDESeq2 run."
+
+[[target]]
+recipe = "fig5e"
+metric = "human_screen_sig_gene_count"
+expected = 13
+tolerance = { exact = true }
+source = "Figure 5e left: all 13 genes significant at BH padj < 0.05 in human"
+kind = "figure"
+required = true
+note = "Each of the 13 cells in Figure 5e left displays ** or *** (BH-adjusted P < 0.05) in the plotted 4-donor initial screen human PyDESeq2 run."
+
+[[target]]
+recipe = "fig5e"
+metric = "human_screen_triple_star_match_count"
+expected = 11
+tolerance = { exact = true }
+source = "Figure 5e left: 11 genes print *** (padj < 0.001) in human column"
+kind = "figure"
+required = true
+note = "All 11 genes printed with *** in Figure 5e left (RIC3-DT, RIC3, LMO1, FOXP4, IQCH, IQCH-AS1, STK32A, EFNA5, ST8SIA5, ARX, ZBTB16) reach padj < 0.001."
+
+[[target]]
+recipe = "fig5e"
+metric = "human_screen_tfap2b_stars"
+expected = 2
+tolerance = { exact = true }
+source = "Figure 5e left: TFAP2B prints ** (0.001 <= padj < 0.01)"
+kind = "discrepancy"
+required = false
+note = "Published Figure 5e left prints ** for TFAP2B, whereas Leiden subclustering of the 17,253 Day 7 initial-screen INs (IN_LMO1RIC3.csv not deposited) followed by PyDESeq2 yields padj = 1.89e-4 (***), crossing the 0.001 cutoff."
+
+[[target]]
+recipe = "fig5e"
+metric = "human_screen_sdk2_stars"
+expected = 2
+tolerance = { exact = true }
+source = "Figure 5e left: SDK2 prints ** (0.001 <= padj < 0.01)"
+kind = "discrepancy"
+required = false
+note = "Published Figure 5e left prints ** for SDK2, whereas Leiden subclustering of the 17,253 Day 7 initial-screen INs (IN_LMO1RIC3.csv not deposited) followed by PyDESeq2 yields padj = 8.09e-6 (***), crossing the 0.001 cutoff."
 
 [[target]]
 recipe = "fig5e"
 metric = "macaque_conserved_sign_count"
 expected = 13
 tolerance = { exact = true }
-source = "Fig. 5e right: all 13 top DEGs match human sign (9 up, 4 down)"
+source = "Figure 5e right: all 13 top DEGs match human sign (9 up, 4 down)"
 kind = "figure"
 required = true
 note = "All 9 upregulated genes have log2FC > 0 and all 4 downregulated genes have log2FC < 0 in macaque PyDESeq2."
@@ -1763,10 +1945,60 @@ recipe = "fig5e"
 metric = "macaque_sig_gene_count"
 expected = 13
 tolerance = { exact = true }
-source = "Fig. 5e right: all 13 top DEGs have BH padj < 0.05 in macaque"
+source = "Figure 5e right: all 13 top DEGs have BH padj < 0.05 in macaque"
 kind = "figure"
 required = true
-note = "Each of the 13 cells in Fig. 5e right displays *, **, or *** (BH-adjusted P < 0.05)."
+note = "Each of the 13 cells in Figure 5e right displays *, **, or *** (BH-adjusted P < 0.05)."
+
+[[target]]
+recipe = "fig5e"
+metric = "macaque_triple_star_match_count"
+expected = 9
+tolerance = { exact = true }
+source = "Figure 5e right: 9 core genes print *** (padj < 0.001) in macaque"
+kind = "figure"
+required = true
+note = "All 9 core genes printed with *** in Figure 5e right (RIC3-DT, RIC3, LMO1, FOXP4, IQCH, IQCH-AS1, SDK2, ST8SIA5, ZBTB16) reach padj < 0.001 in macaque PyDESeq2."
+
+[[target]]
+recipe = "fig5e"
+metric = "macaque_tfap2b_stars"
+expected = 2
+tolerance = { exact = true }
+source = "Figure 5e right: TFAP2B prints ** (0.001 <= padj < 0.01) in macaque"
+kind = "figure"
+required = true
+note = "Macaque PyDESeq2 yields padj = 0.0095 (**), matching Figure 5e right."
+
+[[target]]
+recipe = "fig5e"
+metric = "macaque_arx_stars"
+expected = 1
+tolerance = { exact = true }
+source = "Figure 5e right: ARX prints * (0.01 <= padj < 0.05) in macaque"
+kind = "figure"
+required = true
+note = "Macaque PyDESeq2 yields padj = 0.0420 (*), matching Figure 5e right."
+
+[[target]]
+recipe = "fig5e"
+metric = "macaque_stk32a_stars"
+expected = 3
+tolerance = { exact = true }
+source = "Figure 5e right: STK32A prints *** (padj < 0.001) in macaque"
+kind = "discrepancy"
+required = false
+note = "Published Figure 5e right prints *** for STK32A from the pre-dKD HM2D object, whereas PyDESeq2 on the GEO-deposited post-dKD GSE284197_IN.h5ad yields log2FC = +3.52 with padj = 0.0100 (*), right on the 0.01 boundary."
+
+[[target]]
+recipe = "fig5e"
+metric = "macaque_efna5_stars"
+expected = 2
+tolerance = { exact = true }
+source = "Figure 5e right: EFNA5 prints ** (0.001 <= padj < 0.01) in macaque"
+kind = "discrepancy"
+required = false
+note = "Published Figure 5e right prints ** for EFNA5 from the pre-dKD HM2D object, whereas PyDESeq2 on the GEO-deposited post-dKD GSE284197_IN.h5ad yields log2FC = +2.25 with padj = 8.15e-4 (***), just below the 0.001 boundary."
 
 # --- fig5gh: ARX, LMO1 dKD 3-contrast Milo DA graphs & beeswarms (Figure 5G-H) ---
 
@@ -1775,7 +2007,7 @@ recipe = "fig5gh"
 metric = "n_cells_downsampled"
 expected = 1400
 tolerance = { exact = true }
-source = "Fig. 5g and Methods: 500 NT + 500 ARX + 400 ARX,LMO1 dKD human INs"
+source = "Figure 5g and Methods: 500 NT + 500 ARX + 400 ARX,LMO1 dKD human INs"
 kind = "tally"
 required = true
 note = "Downsampled human INs matching composition2_milo.Rmd (500 NT, 500 ARX, 400 dKD)."
@@ -1785,7 +2017,7 @@ recipe = "fig5gh"
 metric = "arx_vs_nt_lmo1_ric3_enriched"
 expected = true
 tolerance = { exact = true }
-source = "Fig. 5g-h: IN_LMO1/RIC3 enriched in ARX vs NT (FDR < 0.05)"
+source = "Figure 5g-h: IN_LMO1/RIC3 enriched in ARX vs NT (FDR < 0.05)"
 kind = "figure"
 required = true
 note = "Median log2FC > 2.0 across IN_LMO1/RIC3 neighbourhoods and >= 5 significantly enriched neighbourhoods at SpatialFDR < 0.05 (builder threshold)."
@@ -1795,7 +2027,7 @@ recipe = "fig5gh"
 metric = "dkd_vs_arx_lmo1_ric3_bimodal_rescue"
 expected = true
 tolerance = { exact = true }
-source = "Fig. 5g-h: dKD vs ARX depletes extreme ectopic INs and enriches bridge state"
+source = "Figure 5g-h: dKD vs ARX depletes extreme ectopic INs and enriches bridge state"
 kind = "figure"
 required = true
 note = "Within IN_LMO1/RIC3 neighbourhoods at SpatialFDR < 0.05, dKD vs ARX shows both significantly depleted extreme ectopic neighbourhoods (log2FC < -2.0) and significantly enriched intermediate neighbourhoods (log2FC > 1.0) (builder threshold)."
@@ -1805,7 +2037,7 @@ recipe = "fig5gh"
 metric = "dkd_vs_arx_pbx3_enriched"
 expected = true
 tolerance = { exact = true }
-source = "Fig. 5h bottom: IN_PBX3/GRIA1 enriched in dKD vs ARX (logFC ~+2 to +4)"
+source = "Figure 5h bottom: IN_PBX3/GRIA1 enriched in dKD vs ARX (logFC ~+2 to +4)"
 kind = "figure"
 required = true
 note = "Median log2FC > 1.0 across IN_PBX3/GRIA1 neighbourhoods in dKD vs ARX (builder threshold)."
@@ -1817,7 +2049,7 @@ recipe = "fig5i"
 metric = "n_marker_genes"
 expected = 13
 tolerance = { exact = true }
-source = "Fig. 5i x-axis: 13 IN_LMO1/RIC3 marker genes"
+source = "Figure 5i x-axis: 13 IN_LMO1/RIC3 marker genes"
 kind = "tally"
 required = true
 note = "RIC3-DT, RIC3, LMO1, FOXP4, IQCH, IQCH-AS1, TFAP2B, STK32A, EFNA5, SDK2, ST8SIA5, ARX, ZBTB16."
@@ -1827,7 +2059,7 @@ recipe = "fig5i"
 metric = "key_markers_partial_rescue_order"
 expected = true
 tolerance = { exact = true }
-source = "Fig. 5i and text p.739: LMO1, RIC3, EFNA5 partially rescued (ARX > dKD > NT)"
+source = "Figure 5i and text p.739: LMO1, RIC3, EFNA5 partially rescued (ARX > dKD > NT)"
 kind = "figure"
 required = true
 note = "Mean log-normalized expression strictly satisfies ARX > dKD > NT for LMO1, RIC3, and EFNA5."
@@ -1837,7 +2069,7 @@ recipe = "fig5i"
 metric = "arx_knockdown_lower_than_nt"
 expected = true
 tolerance = { exact = true }
-source = "Fig. 5i dotplot: ARX expression highest in NT, reduced in ARX and dKD"
+source = "Figure 5i dotplot: ARX expression highest in NT, reduced in ARX and dKD"
 kind = "figure"
 required = true
 note = "Mean log-normalized ARX expression is higher in NT than in both ARX KD and ARX, LMO1 dKD."

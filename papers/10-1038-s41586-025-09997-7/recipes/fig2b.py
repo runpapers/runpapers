@@ -108,7 +108,6 @@ def draw_pie(ax, x: float, y: float, r_x: float, r_y: float, frac_up: float, zor
         e = mpatches.Ellipse((x, y), 2 * r_x, 2 * r_y, facecolor="#A7C0ED", edgecolor="black", linewidth=0.55, zorder=zorder)
         ax.add_patch(e)
         return
-    # Draw two polygon wedges scaled by (r_x, r_y) so pies appear perfectly circular regardless of data aspect ratio
     theta1 = np.linspace(90.0, 90.0 - 360.0 * frac_up, 40) * np.pi / 180.0
     poly_up = np.column_stack([
         np.concatenate([[x], x + r_x * np.cos(theta1), [x]]),
@@ -168,7 +167,6 @@ def main() -> None:
         df_s = sub_obs.loc[sel].reset_index(drop=True)
         emb_s = sub_emb[sel]
 
-        # Seurat FindNeighbors k=20 on X_scANVI[:, :10] -> DCATS knn_simMat
         nn = NearestNeighbors(n_neighbors=20, metric="euclidean").fit(emb_s)
         _, nbrs = nn.kneighbors(emb_s)
         lab = np.array([c2i[c] for c in df_s["supervised_name"].astype(str)])
@@ -180,7 +178,6 @@ def main() -> None:
             else:
                 sim[i, i] = 1.0
 
-        # 8 x 8 donor x {NT, Perturbed} count table
         mat = np.zeros((len(donors) * 2, k_ct), dtype=float)
         for di, d in enumerate(donors):
             for ci, cond in enumerate(["non-targeting", tf]):
@@ -196,7 +193,6 @@ def main() -> None:
             j = c2i[c_name]
             sum_abs_coeff += abs(fit_betabin_slope(est[:, j], n_tot, x_cond))
 
-        # DEGs from Table S5 across the 7 EN/IN cell types (plus total including Technical for audit)
         deg_7 = t5_7[t5_7["Target.Gene"] == tf]
         deg_all = t5[t5["Target.Gene"] == tf]
         n_deg_7 = int(len(deg_7))
@@ -219,19 +215,16 @@ def main() -> None:
     res = res.sort_values("product_score", ascending=False).reset_index(drop=True)
     res.to_csv(out_dir / "fig2b_dcats_deg_summary.csv", index=False)
 
-    # Plot scatterpie matching Fig. 2B
     fig, ax = plt.subplots(figsize=(5.4, 4.6), dpi=300)
     x_max = max(4.3, float(res["sum_abs_coeff"].max()) * 1.12)
     y_max = max(265.0, float(res["sum_degs_7ct"].max()) * 1.14)
     ax.set_xlim(0.15, x_max)
     ax.set_ylim(-12.0, y_max)
 
-    # Compute x/y radius scaling so pies render circular on the figure canvas
     fig_w, fig_h = fig.get_size_inches()
     aspect = (x_max - 0.15) / (y_max + 12.0) * (fig_h / fig_w)
     max_rank = float(res["size_rank"].max())
 
-    # Draw smaller pies first, largest on top
     for _, row in res.sort_values("size_rank", ascending=True).iterrows():
         n_d = int(row["sum_degs_7ct"])
         frac_up = float(row["up_degs_7ct"] / n_d) if n_d > 0 else 0.5
@@ -239,7 +232,6 @@ def main() -> None:
         r_x = r_y * aspect
         draw_pie(ax, float(row["sum_abs_coeff"]), float(n_d), r_x, r_y, frac_up, zorder=3)
 
-    # Label key TFs cleanly with small deterministic offsets
     offsets = {
         "SOX2": (-0.28, 8.0),
         "ARX": (0.20, 6.0),
@@ -291,6 +283,9 @@ def main() -> None:
             "arx_upregulated_deg_pct": round(float(by_tf.loc["ARX", "up_pct_7ct"]), 2),
             "nr2e1_sum_abs_coeff": round(float(by_tf.loc["NR2E1", "sum_abs_coeff"]), 3),
             "arx_sum_abs_coeff": round(float(by_tf.loc["ARX", "sum_abs_coeff"]), 3),
+            "neurod2_sum_abs_coeff": round(float(by_tf.loc["NEUROD2", "sum_abs_coeff"]), 3),
+            "ctcf_sum_abs_coeff": round(float(by_tf.loc["CTCF", "sum_abs_coeff"]), 3),
+            "sox2_sum_abs_coeff": round(float(by_tf.loc["SOX2", "sum_abs_coeff"]), 3),
             "sox2_sum_degs": int(by_tf.loc["SOX2", "sum_degs_7ct"]),
             "arx_sum_degs": int(by_tf.loc["ARX", "sum_degs_7ct"]),
             "ctcf_sum_degs": int(by_tf.loc["CTCF", "sum_degs_7ct"]),

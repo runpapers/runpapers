@@ -20,10 +20,32 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _screen_helpers import SET3_HEX, data_out_dirs, read_h5ad_meta, write_metrics
+from _screen_helpers import data_out_dirs, read_h5ad_meta, write_metrics
+
+# Published Fig. 1B palettes matching Nature PDF legend colors
+CLASS_COLORS = {
+    "Excitatory Neurons": "#77BAB1",
+    "Inhibitory Neurons": "#AEADCA",
+    "Microglia": "#6DA9CF",
+    "Oligodendrocytes": "#9AC471",
+    "Radial Glia": "#CFD1D0",
+    "Technical": "#BBD7BB",
+    "Vascular": "#F6EA72",
+}
+
+INDIVIDUAL_COLORS = {
+    "GW16#130-F": "#77BAB1",
+    "GW16#172-F": "#6DA9CF",
+    "GW18#140-M": "#CFD1D0",
+    "GW18#151-F": "#F6EA72",
+}
+
+SEX_COLORS = {
+    "F": "#77BAB1",
+    "M": "#F6EA72",
+}
 
 
 def main() -> None:
@@ -54,9 +76,9 @@ def main() -> None:
     fig, axes = plt.subplots(5, 1, figsize=(4.2, 10.5), dpi=300)
     plt.subplots_adjust(left=0.04, right=0.58, top=0.96, bottom=0.02, hspace=0.22)
 
-    # Panel 1B: Class, Individual, Sex with Set3 palette
+    # Panel 1B: Class, Individual, Sex with published palettes
     panels_1b = [
-        ("Class", "class", {
+        ("Class", "class", CLASS_COLORS, {
             "Excitatory Neurons": "Excitatory neurons",
             "Inhibitory Neurons": "Inhibitory neurons",
             "Microglia": "Microglia",
@@ -65,19 +87,18 @@ def main() -> None:
             "Technical": "Technical",
             "Vascular": "Vascular",
         }),
-        ("Individual", "individual", {
+        ("Individual", "individual", INDIVIDUAL_COLORS, {
             "GW16#130-F": "GW16 130-F",
             "GW16#172-F": "GW16 172-F",
             "GW18#140-M": "GW18 140-M",
             "GW18#151-F": "GW18 151-F",
         }),
-        ("Sex", "sex", {"F": "Female", "M": "Male"}),
+        ("Sex", "sex", SEX_COLORS, {"F": "Female", "M": "Male"}),
     ]
 
-    for ax, (title, col, rename) in zip(axes[:3], panels_1b):
+    for ax, (title, col, cmap, rename) in zip(axes[:3], panels_1b):
         vals = obs[col].astype(str).to_numpy()[order]
         cats = sorted(rename.keys())
-        cmap = {c: SET3_HEX[i % len(SET3_HEX)] for i, c in enumerate(cats)}
         colors = [cmap[v] for v in vals]
         ax.scatter(u_ord[:, 0], u_ord[:, 1], c=colors, s=0.15, linewidths=0, rasterized=True)
         ax.set_title(title, fontsize=9, fontweight="bold", pad=2)
@@ -106,7 +127,6 @@ def main() -> None:
     fig.savefig(out_dir / "fig1bc.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
 
-    # Save summary table
     summary = (
         obs.groupby(["timepoint", "individual", "sex", "class"], observed=True)
         .size()

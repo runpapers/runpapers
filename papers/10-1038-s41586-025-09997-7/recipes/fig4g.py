@@ -151,7 +151,7 @@ def main() -> None:
         cmap="Spectral_r",
         vmin=-2.0,
         vmax=2.0,
-        interpolation="bilinear",
+        interpolation="none",
     )
     ax.set_yticks(np.arange(len(GENES_29)))
     ax.set_yticklabels(GENES_29, fontsize=8.0)

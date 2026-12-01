@@ -69,7 +69,6 @@ def main() -> None:
 
         conn_org = sqlite3.connect(org_db)
         cur = conn_org.cursor()
-        # Map gene symbol -> _id and _id -> go_id (go_bp_all includes GO hierarchy ancestors, matching clusterProfiler)
         sym_rows = cur.execute("SELECT _id, symbol FROM gene_info WHERE symbol IS NOT NULL").fetchall()
         id_to_sym: dict[int, str] = {}
         for gid, sym in sym_rows:
@@ -88,7 +87,6 @@ def main() -> None:
         )
         conn_go.close()
 
-    # Exact clusterProfiler::enrichGO universe & term filtering (minGSSize=10, maxGSSize=500)
     all_bp_syms = set().union(*go_to_syms.values())
     univ = universe_syms & all_bp_syms
     query = conv_syms & univ
@@ -104,9 +102,7 @@ def main() -> None:
         k = len(in_univ & query)
         if k == 0:
             continue
-        # Hypergeometric P(X >= k)
         pval = float(hypergeom.sf(k - 1, n_univ, m, n_query))
-        # DOSE/clusterProfiler zScore
         mu = n_query * (m / n_univ)
         var = mu * (1.0 - m / n_univ) * ((n_univ - n_query) / max(n_univ - 1, 1))
         zscore = (k - mu) / np.sqrt(var) if var > 0 else 0.0
@@ -131,10 +127,8 @@ def main() -> None:
 
     sig = res[res["padj"] < 0.05].sort_values("gene_ratio", ascending=True).reset_index(drop=True)
 
-    # Plot matching published Fig. 2D (Gene ratio 0..0.25, -log10[Padj] grayscale 0..4, size = Z score)
     fig, ax = plt.subplots(figsize=(5.4, 2.3), dpi=300)
     y_pos = np.arange(len(sig))
-    # Map z_score onto visible dot area range matching published 4.80..5.00 visual progression
     z_vals = sig["z_score"].to_numpy()
     sizes = 40.0 + 180.0 * np.clip((z_vals - 4.60) / 0.40, 0.0, 1.0)
     colors = np.clip(sig["neg_log10_padj"].to_numpy(), 0.0, 4.0)
@@ -161,7 +155,6 @@ def main() -> None:
     ax.spines["right"].set_visible(False)
     ax.text(-0.55, 1.12, "d", transform=ax.transAxes, fontsize=12, fontweight="bold", va="top")
 
-    # Right legends: colorbar (-log10[Padj]) and Z score dot sizes
     cbar = fig.colorbar(sc, ax=ax, fraction=0.05, pad=0.04, aspect=10)
     cbar.set_ticks([0, 1, 2, 3, 4])
     cbar.ax.tick_params(labelsize=7.5)
@@ -181,6 +174,7 @@ def main() -> None:
 
     sig_desc_lower = sorted(sig["description"].str.lower().tolist())
     top_gr = float(sig["gene_ratio"].max()) if len(sig) else 0.0
+    z_by_term = {row["description"].lower(): round(float(row["z_score"]), 3) for _, row in sig.iterrows()}
 
     write_metrics(
         out_dir,
@@ -189,7 +183,10 @@ def main() -> None:
             "sig_go_bp_terms": sig_desc_lower,
             "top_term_gene_ratio": round(top_gr, 4),
             "n_query_mapped_bp": n_query,
+            "n_query_unmapped_bp": int(len(conv_syms) - n_query),
             "n_universe_mapped_bp": n_univ,
+            "cell_junction_org_z_score": z_by_term.get("cell junction organization", 0.0),
+            "synapse_assembly_z_score": z_by_term.get("synapse assembly", 0.0),
         },
     )
 

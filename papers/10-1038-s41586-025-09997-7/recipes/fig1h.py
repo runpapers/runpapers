@@ -56,13 +56,14 @@ def main() -> None:
     frac.to_csv(out_dir / "fig1h_sgrna_fractions.csv")
     ct.to_csv(out_dir / "fig1h_sgrna_counts.csv")
 
+    tfs_over_3 = sorted(ct.index[(ct[["g4", "g5", "g6"]].sum(axis=1) > 0)].tolist())
+
     # Inferno discrete palette matching R scale_fill_viridis(discrete=TRUE, option="B")
     cmap = plt.get_cmap("inferno")
     guide_colors = {g: cmap(i / (len(GUIDE_ORDER) - 1) * 0.92 + 0.04) for i, g in enumerate(GUIDE_ORDER)}
 
     fig, ax = plt.subplots(figsize=(10.5, 2.3), dpi=300)
     x = np.arange(len(TARGET_44_TFS))
-    # dittoBarPlot stacks g1 at top -> g6 at bottom (or g6 bottom to g1 top)
     bottom = np.zeros(len(TARGET_44_TFS))
     for g in reversed(GUIDE_ORDER):
         vals = frac[g].to_numpy()
@@ -102,6 +103,12 @@ def main() -> None:
             "assigned_sgrna_cells_all_timepoints": assigned_all,
             "d7_singly_infected_targeting_cells": int(len(single)),
             "mean_singly_infected_cells_per_sgrna_d7": round(mean_cells_per_sgrna, 2),
+            "n_tfs_with_over_3_guides_d7": int(len(tfs_over_3)),
+            "tfs_with_over_3_guides_d7": tfs_over_3,
+            "pou2f1_g1_plus_g4_frac": round(float(frac.loc["POU2F1", "g1"] + frac.loc["POU2F1", "g4"]), 3),
+            "pou2f1_g2_plus_g5_frac": round(float(frac.loc["POU2F1", "g2"] + frac.loc["POU2F1", "g5"]), 3),
+            "sox5_g1_plus_g4_frac": round(float(frac.loc["SOX5", "g1"] + frac.loc["SOX5", "g4"]), 3),
+            "sox5_g3_plus_g6_frac": round(float(frac.loc["SOX5", "g3"] + frac.loc["SOX5", "g6"]), 3),
         },
     )
 

@@ -32,12 +32,21 @@ from sklearn.neighbors import NearestNeighbors
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _screen_helpers import (
-    TARGET_44_TFS,
     data_out_dirs,
     read_h5ad_meta,
     read_h5ad_subset_csr,
     write_metrics,
 )
+
+# Exact gene list input order from pseudotime_scfates.py L171-173
+AUTHOR_44_TFS = [
+    "NR4A2", "POU2F1", "SOX5", "VEZF1", "EMX1", "BHLHE22", "ZBTB20", "SOX2",
+    "TCF7L1", "TFAP2C", "MEF2C", "POU3F2", "ARX", "TCF3", "ZBTB18", "SOX6",
+    "SOX9", "NR2E1", "CTCF", "NEUROD6", "JUN", "ZNF148", "NFIB", "ZNF219",
+    "NEUROD2", "ZNF281", "NFIA", "E2F1", "ZNF441", "FOS", "TCF12", "POU3F1",
+    "TBR1", "KLF11", "KLF10", "SATB2", "KAT7", "ATF7", "RFX2", "KLF3",
+    "MEIS2", "PHF21A", "DEAF1", "ASCL1",
+]
 
 
 def normalize_log1p_csr(x: sparse.csr_matrix, exclude_highly_expressed: bool = True, max_fraction: float = 0.05) -> sparse.csr_matrix:
@@ -234,17 +243,15 @@ def main() -> None:
     en_frac = node_frac({"EN", "EN_ImN"})
     in_frac = node_frac({"IN"})
 
-    # Root at the RG/Astro tip (matching scf.tl.root(adata, 18) in pseudotime_scfates.py L102 & Fig. 1g)
+    # Root at the RG/Astro tip (matching scf.tl.root(adata, 18) in pseudotime_scfates.py L102)
     dist_tree = shortest_path(adj_w, directed=False)
     tips = np.where(deg == 1)[0]
-    # Prefer a degree-1 tip enriched in RG-Astro (or highest RG-Astro node if no tip has >= 15% RG-Astro)
     rg_astro_tips = rg_astro_frac[tips]
     if len(tips) > 0 and rg_astro_tips.max() >= 0.15:
         root = int(tips[np.argmax(rg_astro_tips)])
     else:
         root = int(np.argmax(rg_astro_frac))
 
-    # Identify EN and IN terminal tips farthest along pseudotime from RG/Astro root
     t_node = dist_tree[root]
     t_scale = max(float(t_node.max()), 1e-6)
     en_tip = int(np.argmax(en_frac * (t_node / t_scale)))
@@ -266,7 +273,6 @@ def main() -> None:
 
     path_in = tree_path(root, in_tip)
     path_en = tree_path(root, en_tip)
-    # Shared progenitor trunk (RG/Astro -> RG-DIV bifurcation)
     common = [u for u in path_en if u in set(path_in)]
     bif_node = common[-1]
     set_trunk = set(common)
@@ -296,27 +302,20 @@ def main() -> None:
                     break
             node_seg[u] = assigned
 
-    # Normalized cell pseudotime from RG/Astro root
     t_cell = r_mat @ t_node
     t_cell = (t_cell - t_cell.min()) / max(float(t_cell.max() - t_cell.min()), 1e-6)
-    t_bif = float(t_node[bif_node] / t_scale)
     cell_seg = np.array([node_seg[u] for u in cell_node])
 
-    # Extract 44 TF expression
+    # Extract 44 TF expression in pseudotime_scfates.py L171 input order
     var_idx = {g: i for i, g in enumerate(var_names)}
-    tf_cols = [var_idx[g] for g in TARGET_44_TFS]
+    tf_cols = [var_idx[g] for g in AUTHOR_44_TFS]
     tf_expr = x_log[:, tf_cols].toarray()
 
-    # Build 3 segments x 5 discrete pseudotime bins matching scf.pl.matrix in Fig. 1g:
-    # Col 1: RG/Astro -> RG-DIV trunk (5 bins)
-    # Col 2: RG-DIV -> IN branch (5 bins)
-    # Col 3: RG-DIV -> EN branch (5 bins)
     n_bins = 5
     m_trunk = cell_seg == "trunk"
     m_in = cell_seg == "IN"
     m_en = cell_seg == "EN"
 
-    # Include boundary neighborhood around bifurcation so smooth branch onset matches trunk end
     t_tr_lo, t_tr_hi = float(np.quantile(t_cell[m_trunk], 0.02)), float(np.quantile(t_cell[m_trunk], 0.98))
     t_in_lo, t_in_hi = float(np.quantile(t_cell[m_in], 0.02)), float(np.quantile(t_cell[m_in], 0.98))
     t_en_lo, t_en_hi = float(np.quantile(t_cell[m_en], 0.02)), float(np.quantile(t_cell[m_en], 0.98))
@@ -325,19 +324,18 @@ def main() -> None:
     grid_in = np.linspace(t_in_lo, t_in_hi, n_bins)
     grid_en = np.linspace(t_en_lo, t_en_hi, n_bins)
 
-    mat_tr = np.zeros((len(TARGET_44_TFS), n_bins))
-    mat_in = np.zeros((len(TARGET_44_TFS), n_bins))
-    mat_en = np.zeros((len(TARGET_44_TFS), n_bins))
+    mat_tr = np.zeros((len(AUTHOR_44_TFS), n_bins))
+    mat_in = np.zeros((len(AUTHOR_44_TFS), n_bins))
+    mat_en = np.zeros((len(AUTHOR_44_TFS), n_bins))
 
     m_in_lin = m_trunk | m_in
     m_en_lin = m_trunk | m_en
-    for i in range(len(TARGET_44_TFS)):
+    for i in range(len(AUTHOR_44_TFS)):
         y_all = tf_expr[:, i]
         mat_tr[i] = smooth_binned(t_cell[m_trunk], y_all[m_trunk], grid_tr, bandwidth=0.28)
         mat_in[i] = smooth_binned(t_cell[m_in_lin], y_all[m_in_lin], grid_in, bandwidth=0.24)
         mat_en[i] = smooth_binned(t_cell[m_en_lin], y_all[m_en_lin], grid_en, bandwidth=0.24)
 
-    # Min-max normalize each TF across all 15 bins (scf.pl.matrix norm="minmax")
     combined = np.hstack([mat_tr, mat_in, mat_en])
     r_min = combined.min(axis=1, keepdims=True)
     r_max = combined.max(axis=1, keepdims=True)
@@ -347,23 +345,12 @@ def main() -> None:
     mat_in_n = comb_n[:, n_bins : 2 * n_bins]
     mat_en_n = comb_n[:, 2 * n_bins : 3 * n_bins]
 
-    # scf.pl.trends(..., ordering="max") across the 15-bin [RG/Astro->RG-DIV | IN | EN] trajectory
-    # Primary key = bin of maximum (0..14); tie-break smoothly by weighted mean position in that segment
-    bin_pos = np.arange(3 * n_bins, dtype=float)
-    peak_key = np.zeros(len(TARGET_44_TFS))
-    for i in range(len(TARGET_44_TFS)):
-        row = comb_n[i]
-        arg = int(np.argmax(row))
-        # Fine sub-bin peak position using soft-weighted centroid near top values (row > 0.7)
-        top_w = np.maximum(row - 0.5, 0.0) ** 2
-        com = float((top_w @ bin_pos) / max(top_w.sum(), 1e-8))
-        peak_key[i] = arg + 0.05 * com
-    gene_order = np.argsort(peak_key)
-    ordered_tfs = [TARGET_44_TFS[i] for i in gene_order]
+    # Stable argmax ordering along [RG/Astro->RG-DIV | IN | EN] preserving AUTHOR_44_TFS tie order
+    gene_order = np.argsort(np.argmax(comb_n, axis=1), kind="mergesort")
+    ordered_tfs = [AUTHOR_44_TFS[i] for i in gene_order]
 
-    # Export TF pseudotime trend table
     trend_rows = []
-    for i, tf in enumerate(TARGET_44_TFS):
+    for i, tf in enumerate(AUTHOR_44_TFS):
         trend_rows.append({
             "tf": tf,
             "peak_bin_0_14": int(np.argmax(comb_n[i])),
@@ -377,10 +364,6 @@ def main() -> None:
     trend_df = pd.DataFrame(trend_rows).set_index("tf")
     trend_df.to_csv(out_dir / "fig1g_tf_pseudotime_trends.csv")
 
-    # Plot matching Fig. 1g layout:
-    # Row 0: bracket arrows connecting right end of Col 1 to left starts of Col 2 (IN) and Col 3 (EN)
-    # Row 1: gradient header bars (orange->blue, blue->green, blue->red)
-    # Row 2: 3 x 5-bin RdBu_r heatmaps (left) + Y-tree dendrogram (upper-right) + colorbar (lower-right)
     fig = plt.figure(figsize=(5.5, 8.8), dpi=300)
     gs = gridspec.GridSpec(
         3, 4,
@@ -390,18 +373,15 @@ def main() -> None:
         wspace=0.14,
     )
 
-    # Top step-bracket arrows spanning Col 0..2
     ax_arr = fig.add_subplot(gs[0, 0:3])
     ax_arr.set_xlim(0.0, 3.28)
     ax_arr.set_ylim(0.0, 1.0)
     ax_arr.axis("off")
-    # Trunk end x ~ 0.92; IN start x ~ 1.18; EN start x ~ 2.32
     ax_arr.plot([0.92, 0.92, 1.18], [0.05, 0.45, 0.45], color="black", linewidth=0.9)
     ax_arr.annotate("", xy=(1.18, 0.05), xytext=(1.18, 0.48), arrowprops=dict(arrowstyle="-|>", color="black", lw=0.9, mutation_scale=7))
     ax_arr.plot([0.92, 0.92, 2.32], [0.45, 0.85, 0.85], color="black", linewidth=0.9)
     ax_arr.annotate("", xy=(2.32, 0.05), xytext=(2.32, 0.88), arrowprops=dict(arrowstyle="-|>", color="black", lw=0.9, mutation_scale=7))
 
-    # Gradient header bars matching scFates milestones: orange (RG/Astro) -> cyan-blue (RG-DIV) -> green (IN) / red (EN)
     draw_gradient_bar(fig.add_subplot(gs[1, 0]), "#D97A2B", "#17BECF")
     draw_gradient_bar(fig.add_subplot(gs[1, 1]), "#17BECF", "#2CA02C")
     draw_gradient_bar(fig.add_subplot(gs[1, 2]), "#17BECF", "#D62728")
@@ -427,15 +407,9 @@ def main() -> None:
 
     ax_c1.text(-0.85, 1.07, "g", transform=ax_c1.transAxes, fontsize=12, fontweight="bold", va="top")
 
-    # Right-hand Y-dendrogram (upper ~50% of right column, matching scf.pl.dendrogram in Fig. 1g):
-    # Top = RG/Astro (orange) -> mid trunk = RG-DIV (cyan-blue) -> splits downward to EN (left, red) & IN (right, green)
     ax_tr = fig.add_subplot(gs[1:3, 3])
     rng_p = np.random.default_rng(0)
 
-    # Map cells onto the scFates orthogonal Y-dendrogram:
-    # Trunk: x=0, y from 1.0 (RG/Astro root) down to y_bif
-    # EN branch (left): x=-0.55, y from y_bif down to 0.0
-    # IN branch (right): x=+0.55, y from y_bif down to 0.0
     y_bif = 0.72
     y_cell = np.zeros(len(t_cell))
     x_cell = np.zeros(len(t_cell))
@@ -451,20 +425,18 @@ def main() -> None:
             frac = np.clip((t_cell[i] - t_tr_lo) / t_tr_span, 0.0, 1.0)
             y_cell[i] = 1.0 - frac * (1.0 - y_bif)
             x_cell[i] = rng_p.normal(0.0, 0.06)
-            # Color gradient from orange/brown (RG/Astro) to cyan-blue (RG-DIV)
             c_cell.append("#A66A38" if frac < 0.45 else "#17BECF")
         elif seg_i == "EN":
             frac = np.clip((t_cell[i] - t_en_lo) / t_en_span, 0.0, 1.0)
             y_cell[i] = y_bif - frac * y_bif
             x_cell[i] = -0.52 + rng_p.normal(0.0, 0.055)
             c_cell.append("#17BECF" if frac < 0.2 else "#C94C4C")
-        else:  # IN
+        else:
             frac = np.clip((t_cell[i] - t_in_lo) / t_in_span, 0.0, 1.0)
             y_cell[i] = y_bif - frac * y_bif
             x_cell[i] = +0.52 + rng_p.normal(0.0, 0.055)
             c_cell.append("#17BECF" if frac < 0.2 else "#2E9A57")
 
-    # Orthogonal tree backbone matching scf.pl.dendrogram
     ax_tr.plot([0.0, 0.0], [1.0, y_bif], color="#444444", linewidth=1.1, zorder=1)
     ax_tr.plot([-0.52, 0.52], [y_bif, y_bif], color="#444444", linewidth=1.1, zorder=1)
     ax_tr.plot([-0.52, -0.52], [y_bif, 0.0], color="#444444", linewidth=1.1, zorder=1)
@@ -485,12 +457,10 @@ def main() -> None:
             zorder=4,
         )
 
-    # Keep tree in upper ~45% of right column, leaving generous white space above bottom colorbar
     ax_tr.set_xlim(-0.92, 0.92)
     ax_tr.set_ylim(-1.15, 1.12)
     ax_tr.axis("off")
 
-    # Bottom-right colorbar cleanly placed with zero overlap
     cax = fig.add_axes([0.74, 0.13, 0.17, 0.017])
     cbar = fig.colorbar(im, cax=cax, orientation="horizontal")
     cbar.set_ticks([0.0, 1.0])
@@ -516,7 +486,7 @@ def main() -> None:
         out_dir,
         {
             "n_d7_nt_cells": int(nt_mask.sum()),
-            "n_tfs_plotted": len(TARGET_44_TFS),
+            "n_tfs_plotted": len(AUTHOR_44_TFS),
             "root_rg_astro_fraction": round(float(rg_astro_frac[root]), 3),
             "bifurcation_rg_div_fraction": round(float(rg_div_frac[bif_node]), 3),
             "en_tip_en_fraction": round(float(en_frac[en_tip]), 3),
