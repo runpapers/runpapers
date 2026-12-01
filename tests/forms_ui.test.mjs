@@ -75,6 +75,8 @@ function matchSimpleSelector(el, sel) {
   if (s === "[data-vote-status-doi]") return el.getAttribute("data-vote-status-doi") !== null;
   if (s === '[data-select-kind="problem"]') return el.getAttribute("data-select-kind") === "problem";
   if (s === "form[data-rp-form]") return el.tagName === "FORM" && el.getAttribute("data-rp-form") !== null;
+  const mAttr = s.match(/^\[([a-z-]+)\]$/);
+  if (mAttr) return el.getAttribute(mAttr[1]) !== null;
   const mTagAttr = s.match(/^([a-z]+)\[([a-z-]+)\]$/);
   if (mTagAttr) return el.tagName === mTagAttr[1].toUpperCase() && el.getAttribute(mTagAttr[2]) !== null;
   const mFormKind = s.match(/^form\[data-rp-form="([^"]+)"\]$/);
@@ -162,6 +164,14 @@ function createDomEnv({ url = "https://runpapers.com/requests/", hash = "", site
       if (child.tagName === "SCRIPT" && typeof doc._onScriptAppended === "function") {
         doc._onScriptAppended(child);
       }
+      return child;
+    }
+    insertBefore(child, ref) {
+      if (child.parentNode && child.parentNode.removeChild) child.parentNode.removeChild(child);
+      child.parentNode = this;
+      const idx = ref ? this.children.indexOf(ref) : -1;
+      if (idx < 0) this.children.push(child);
+      else this.children.splice(idx, 0, child);
       return child;
     }
     removeChild(child) {
@@ -781,7 +791,7 @@ test("4. Comment and #report-problem pre-selection submit POST /_rp/api/comment 
       turnstile_token: "ts-comment-tok",
     },
   });
-  assert.equal(fx.statusEl.textContent, "Thank you — comments appear on this page after daily review.");
+  assert.equal(fx.statusEl.textContent, "Thank you — your comment is posted below.");
   assert.equal(fx.bodyInput.value, "");
 
   // Navigating to #report-problem (or arriving with #report-problem on load) pre-selects "problem".
@@ -917,4 +927,61 @@ test("6. 'Or request on GitHub' carries the typed DOI or PMID into the issue tit
   const u2 = new URL(link.getAttribute("href"));
   assert.equal(u2.searchParams.get("title"), "Paper request: 41565813");
   assert.equal(u2.searchParams.get("why"), "Figure 2 networks");
+});
+
+test("7. New website requests and comments show the moment they are made, without a site build", async () => {
+  const doiNew = "10.1038/s41586-026-09999-1";
+  const doiPaper = "10.1016/j.cell.2026.10.012";
+  const payload = {
+    turnstile_sitekey: "0x4AAA_live",
+    votes: { [doiNew]: 1 },
+    requests: [
+      { doi: doiNew, pmid: "39990001", title: "Conserved interneuron programs", first_author: "Mei Lin", journal: "Nature", year: 2026, website_votes: 1, github_issue_url: null },
+      { doi: "10.1234/already.listed", title: "Already listed", website_votes: 3 },
+      { doi: "10.1234/no-title", title: "", website_votes: 9 },
+    ],
+    approved_comments: {
+      [doiPaper]: [
+        { id: "a1b2c3d4e5f60718", name: "Dr. Rivera", created_date: "2026-11-30", body: "Worked on my laptop <b>fine</b>." },
+        { id: "a1b2c3d4e5f60718", name: "dup", created_date: "2026-11-30", body: "same id again" },
+      ],
+      "10.9999/other": [{ id: "ffffffffffffffff", created_date: "2026-11-30", body: "other paper" }],
+    },
+  };
+  const { doc, win } = createDomEnv({
+    url: "https://runpapers.com/requests/",
+    sitekey: "",
+    fetchImpl: async () => ({ ok: true, status: 200, async json() { return payload; } }),
+  });
+  const list = doc.createElement("div");
+  list.className = "req-list";
+  doc.body.appendChild(list);
+  const high = buildRequestedRowFixture(doc, { doi: "10.1234/already.listed", websiteVotes: 7, githubVotes: 5 });
+  const low = buildRequestedRowFixture(doc, { doi: "10.1234/zero", websiteVotes: 0, githubVotes: 0 });
+  list.appendChild(high.row || high);
+  list.appendChild(low.row || low);
+  const sec = doc.createElement("section");
+  sec.setAttribute("data-comments-doi", doiPaper);
+  sec.setAttribute("hidden", "");
+  const clist = doc.createElement("div");
+  clist.className = "comment-list";
+  sec.appendChild(clist);
+  doc.body.appendChild(sec);
+
+  const ctrl = FormsUI.initFormsPage(doc, win, { skipAutoPublicCounts: true });
+  await ctrl.fetchPublicCounts();
+
+  const rows = list.children;
+  assert.deepEqual(rows.map((r) => r.getAttribute("data-doi")), ["10.1234/already.listed", doiNew, "10.1234/zero"]);
+  const added = rows[1];
+  assert.equal(added.querySelector(".paper-title").textContent, "Conserved interneuron programs");
+  assert.equal(added.querySelector(".paper-cite").textContent, "Mei Lin et al., Nature 2026 · DOI 10.1038/s41586-026-09999-1 · PMID 39990001");
+  assert.equal(added.querySelector("[data-vote-status-doi]").textContent, "Requested, 1 vote");
+  assert.ok(added.querySelector(".btn-vote"));
+
+  const cards = clist.children;
+  assert.equal(cards.length, 1);
+  assert.equal(cards[0].getAttribute("data-comment-id"), "a1b2c3d4e5f60718");
+  assert.equal(cards[0].querySelector(".comment-body").textContent, "Worked on my laptop <b>fine</b>.");
+  assert.equal(sec.getAttribute("hidden"), null);
 });

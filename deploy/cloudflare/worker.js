@@ -634,11 +634,15 @@ async function buildPublicSnapshot(db, env) {
   for (const r of (voteRows && voteRows.results) || []) {
     votesOut[r.doi] = Number(r.website_votes);
   }
+  // Comments show the moment they are posted (the PI, 2026-11-30): every reader comment that was not removed.
+  // Removing one deletes it. Problem reports stay private (they become GitHub issues); self-test rows never show.
+  // The key keeps its old name for the site build and older pages.
   const commentsOut = {};
   const commentRows = await db
     .prepare(
       "SELECT id, doi, author_name, body, created_date FROM comments " +
-      "WHERE status = 'approved' AND kind = 'comment' AND test_action = '' ORDER BY created_at ASC, id ASC",
+      "WHERE status IN ('pending', 'screened', 'approved') AND kind = 'comment' AND test_action = '' " +
+      "ORDER BY created_at ASC, id ASC",
     )
     .all();
   for (const r of (commentRows && commentRows.results) || []) {
@@ -650,7 +654,26 @@ async function buildPublicSnapshot(db, env) {
       body: r.body,
     });
   }
-  return { turnstile_sitekey: sitekey, votes: votesOut, approved_comments: commentsOut };
+  // Website requests show the moment they are made, before any site build: the paper's details only, never the
+  // visitor's reason. A paper already on the site (planned, requested on GitHub, available) never gets a row here.
+  const requestRows = await db
+    .prepare(
+      "SELECT doi, pmid, title, first_author, journal, year, github_issue_url, created_at FROM paper_requests " +
+      "WHERE status IN ('pending_issue', 'issue_opened') AND test_action = '' ORDER BY created_at DESC LIMIT 200",
+    )
+    .all();
+  const requestsOut = ((requestRows && requestRows.results) || []).map((r) => ({
+    doi: r.doi,
+    pmid: r.pmid || null,
+    title: r.title,
+    first_author: r.first_author || null,
+    journal: r.journal || null,
+    year: r.year === null || r.year === undefined ? null : Number(r.year),
+    website_votes: votesOut[r.doi] || 0,
+    github_issue_url: r.github_issue_url || null,
+    created_at: r.created_at,
+  }));
+  return { turnstile_sitekey: sitekey, votes: votesOut, approved_comments: commentsOut, requests: requestsOut };
 }
 
 function randomHexId(byteLen = 8) {
@@ -961,6 +984,9 @@ export async function handleIntake(request, env, ctx) {
       doi: resolved.doi,
       pmid: resolved.pmid || null,
       title: resolved.title,
+      first_author: resolved.first_author || null,
+      journal: resolved.journal || null,
+      year: resolved.year === undefined ? null : resolved.year,
       website_votes: voteRes.website_votes,
       ...(guard.testAction ? { isolated_test: true } : {}),
     });
@@ -1007,6 +1033,10 @@ export async function handleIntake(request, env, ctx) {
     doi,
     kind,
     status: "pending",
+    visible: kind === "comment",
+    name: authorName || null,
+    body: commentBody,
+    created_date: createdDate,
     ...(guard.testAction ? { isolated_test: true } : {}),
   });
 }

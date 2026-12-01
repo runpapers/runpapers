@@ -183,6 +183,7 @@ test("test_vote_dedup_same_day_and_turnstile_required (AC 1)", async () => {
     turnstile_sitekey: "0x4AAAAAAA_test_sitekey",
     votes: { [doi]: 3 },
     approved_comments: {},
+    requests: [],
   });
 });
 
@@ -388,83 +389,74 @@ test("test_network_rate_limit_20_per_hour (AC 3)", async () => {
   await flush();
 });
 
-test("test_unapproved_comments_never_exposed_publicly (AC 4)", async () => {
+test("test_comments_show_at_once_problem_reports_never_and_removed_comments_vanish (AC 4, the PI 2026-11-30)", async () => {
   mockNetwork();
   const { env, ctx, flush } = makeTestEnv();
   const doi = "10.1016/j.cell.2026.10.012";
+  const post = async (body) => (await worker.fetch(postJson("/_rp/api/comment", { doi, turnstile_token: "valid-ts-token", ...body }), env, ctx)).json();
 
-  // Submit two comments (one with optional name, one anonymous) and one problem report
-  const c1 = await (await worker.fetch(
-    postJson("/_rp/api/comment", {
-      doi,
-      kind: "comment",
-      name: "Dr. Rivera",
-      body: "Figure 2F donor-level proportions match our independent macaque cohort.",
-      turnstile_token: "valid-ts-token",
-    }),
-    env,
-    ctx,
-  )).json();
-  const c2 = await (await worker.fetch(
-    postJson("/_rp/api/comment", {
-      doi,
-      kind: "comment",
-      body: "Anonymous unapproved comment that must stay hidden.",
-      turnstile_token: "valid-ts-token",
-    }),
-    env,
-    ctx,
-  )).json();
-  const prob = await (await worker.fetch(
-    postJson("/_rp/api/comment", {
-      doi,
-      kind: "problem",
-      body: "Download link in data entry 2 timed out.",
-      turnstile_token: "valid-ts-token",
-    }),
-    env,
-    ctx,
-  )).json();
-  assert.equal(c1.status, "pending");
-  assert.equal(c2.status, "pending");
-  assert.equal(prob.status, "pending");
+  const c1 = await post({ kind: "comment", name: "Dr. Rivera", body: "Figure 2F donor-level proportions match our macaque cohort." });
+  const c2 = await post({ kind: "comment", body: "Anonymous note, shown right away." });
+  const prob = await post({ kind: "problem", body: "Download link in data entry 2 timed out." });
+  const st = await post({ kind: "comment", body: "self-test comment", test_action: "st-ac4" });
+  // The page can show the comment at once from the reply.
+  assert.equal(c1.visible, true);
+  assert.equal(c1.body, "Figure 2F donor-level proportions match our macaque cohort.");
+  assert.equal(c1.name, "Dr. Rivera");
+  assert.equal(prob.visible, false);
   await flush();
 
-  // 1. Before approval: public-counts exposes ZERO comments
-  const snapBefore = await (await worker.fetch(new Request("https://runpapers.com/_rp/api/public-counts"), env, ctx)).json();
-  assert.deepEqual(snapBefore.approved_comments, {});
+  // 1. Comments are public immediately with only {id, name, created_date, body}; problem reports and self-tests never.
+  const snap = async () => (await (await worker.fetch(new Request("https://runpapers.com/_rp/api/public-counts"), env, ctx)).json()).approved_comments;
+  const byId = (a, b) => a.id.localeCompare(b.id);
+  const shown = await snap();
+  assert.deepEqual(Object.keys(shown), [doi]);
+  assert.deepEqual([...shown[doi]].sort(byId), [
+    { id: c1.id, name: "Dr. Rivera", created_date: "2026-11-25", body: "Figure 2F donor-level proportions match our macaque cohort." },
+    { id: c2.id, name: null, created_date: "2026-11-25", body: "Anonymous note, shown right away." },
+  ].sort(byId));
+  assert.ok(!JSON.stringify(await snap()).includes(prob.id) && !JSON.stringify(await snap()).includes(st.id || "none"));
 
   // 2. Unauthorized admin calls are rejected (401)
   const rUnauth = await worker.fetch(new Request("https://runpapers.com/_rp/api/admin/queue"), env, ctx);
   assert.equal(rUnauth.status, 401);
 
-  // 3. Operator screens c1 -> still NOT exposed publicly while in 'screened' state
+  // 3. Screening or approving keeps it visible; removing deletes it everywhere.
   const authHdr = { Authorization: "Bearer admin-shared-secret-token" };
-  await worker.fetch(
-    postJson("/_rp/api/admin/moderate", { id: c1.id, verdict: "screen", screen_note: "Clean scientific note" }, { headers: authHdr }),
-    env,
-    ctx,
-  );
-  const snapScreened = await (await worker.fetch(new Request("https://runpapers.com/_rp/api/public-counts"), env, ctx)).json();
-  assert.deepEqual(snapScreened.approved_comments, {});
+  await worker.fetch(postJson("/_rp/api/admin/moderate", { id: c1.id, verdict: "screen", screen_note: "fine" }, { headers: authHdr }), env, ctx);
+  await worker.fetch(postJson("/_rp/api/admin/moderate", { id: c1.id, verdict: "approve" }, { headers: authHdr }), env, ctx);
+  assert.equal((await snap())[doi].length, 2);
+  await worker.fetch(postJson("/_rp/api/admin/moderate", { id: c2.id, verdict: "reject" }, { headers: authHdr }), env, ctx);
+  assert.deepEqual((await snap())[doi].map((c) => c.id), [c1.id]);
+});
 
-  // 4. Maintainer approves c1 -> ONLY c1 appears publicly, carrying strictly {id, name, created_date, body} (no screen_note, no exact timestamp)
-  await worker.fetch(
-    postJson("/_rp/api/admin/moderate", { id: c1.id, verdict: "approve" }, { headers: authHdr }),
-    env,
-    ctx,
-  );
-  const snapApproved = await (await worker.fetch(new Request("https://runpapers.com/_rp/api/public-counts"), env, ctx)).json();
-  assert.deepEqual(snapApproved.approved_comments, {
-    [doi]: [
-      {
-        id: c1.id,
-        name: "Dr. Rivera",
-        created_date: "2026-11-25",
-        body: "Figure 2F donor-level proportions match our independent macaque cohort.",
-      },
-    ],
+test("website requests are listed publicly the moment they are made, with paper details and never the reason", async () => {
+  const newDoi = "10.1038/s41586-026-09999-1";
+  mockNetwork({
+    crossrefWorks: {
+      [newDoi]: { DOI: newDoi, type: "journal-article", title: ["Conserved interneuron programs"], author: [{ given: "Mei", family: "Lin" }], "container-title": ["Nature"], issued: { "date-parts": [[2026, 9, 1]] } },
+    },
+    idconvRecords: { [newDoi]: { doi: newDoi, pmid: "39990001" } },
   });
+  const { env, ctx, flush } = makeTestEnv();
+  const r = await (await worker.fetch(postJson("/_rp/api/request", { query: newDoi, why: "private reason text", turnstile_token: "valid-ts-token" }), env, ctx)).json();
+  assert.equal(r.mode, "created");
+  assert.deepEqual([r.first_author, r.journal, r.year], ["Mei Lin", "Nature", 2026]);
+  await worker.fetch(postJson("/_rp/api/request", { query: newDoi, test_action: "st-live" }, { headers: { Authorization: "Bearer admin-shared-secret-token" } }), env, ctx);
+  await flush();
+  const snap = await (await worker.fetch(new Request("https://runpapers.com/_rp/api/public-counts"), env, ctx)).json();
+  assert.equal(snap.requests.length, 1);
+  const row = snap.requests[0];
+  assert.deepEqual(
+    { doi: row.doi, pmid: row.pmid, title: row.title, first_author: row.first_author, journal: row.journal, year: row.year, website_votes: row.website_votes, github_issue_url: row.github_issue_url },
+    { doi: newDoi, pmid: "39990001", title: "Conserved interneuron programs", first_author: "Mei Lin", journal: "Nature", year: 2026, website_votes: 1, github_issue_url: null },
+  );
+  assert.ok(!JSON.stringify(snap).includes("private reason text"));
+
+  // Marked as a duplicate (already planned or on GitHub) or rejected: no longer listed.
+  await worker.fetch(postJson("/_rp/api/admin/moderate", { doi: newDoi, target: "request", verdict: "duplicate" }, { headers: { Authorization: "Bearer admin-shared-secret-token" } }), env, ctx);
+  const snap2 = await (await worker.fetch(new Request("https://runpapers.com/_rp/api/public-counts"), env, ctx)).json();
+  assert.deepEqual(snap2.requests, []);
 });
 
 test("test_zero_ip_or_email_stored_and_48h_hash_cleanup_and_selftest_isolation (AC 5)", async () => {

@@ -447,28 +447,6 @@ def format_request_issue(req):
     year = req.get("year")
     year_int = int(year) if isinstance(year, int) or (isinstance(year, str) and year.isdigit()) else None
     why = _sanitize_issue_text(req.get("why") or "", max_len=1200)
-
-    cite_parts = []
-    if first_author:
-        cite_parts.append(f"{first_author} et al.")
-    if journal:
-        cite_parts.append(f"*{journal}*")
-    if year_int:
-        cite_parts.append(str(year_int))
-    cite_line = (", ".join(cite_parts) + "\n") if cite_parts else ""
-    pmid_line = f" · PubMed: https://pubmed.ncbi.nlm.nih.gov/{pmid}/ (PMID {pmid})" if pmid else ""
-
-    issue_title = f"Paper request: {doi}"
-    issue_body = (
-        "Requested on the website.\n\n"
-        f"### DOI or PMID\n\n{doi}\n\n"
-        f"### Paper\n\n**{title}**\n"
-        f"{cite_line}"
-        f"DOI: https://doi.org/{doi}{pmid_line}\n\n"
-        "### What would you like to do with its data?\n\n"
-        f"{why or '_No note provided._'}"
-        f"{BOT_FOOTER}\n"
-    )
     slots = {
         "doi": doi,
         "pmid": pmid or None,
@@ -478,6 +456,9 @@ def format_request_issue(req):
         "year": year_int,
         "why": why or None,
     }
+    # One source for the issue's title and body: the outbox template the auto-send checks against.
+    from . import outbox
+    issue_title, issue_body = outbox.render_template("website-request-issue", slots)
     return issue_title, issue_body, slots
 
 

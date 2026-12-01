@@ -288,7 +288,7 @@ FORMS_JS = r"""/* Self-hosted progressive enhancement for no-sign-in votes, pape
 
   const TURNSTILE_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
   const FALLBACK_PREFIX = "Verification is unavailable right now — please try again later, or ";
-  const COMMENT_OK_TEXT = "Thank you — comments appear on this page after daily review.";
+  const COMMENT_OK_TEXT = "Thank you — your comment is posted below.";
   const PROBLEM_OK_TEXT = "Thank you — our maintainers check every problem report.";
 
   function normalizeDoiKey(raw) {
@@ -431,8 +431,91 @@ FORMS_JS = r"""/* Self-hosted progressive enhancement for no-sign-in votes, pape
       }
     }
 
+    // Requests and comments show the moment they are made (the PI, 2026-11-30): added from the Worker's snapshot, or
+    // from the reply to the visitor's own submission, until the next site build lists them.
+    function mk(tag, cls, attrs, text) {
+      const n = doc.createElement(tag);
+      if (cls) n.className = cls;
+      for (const k in attrs || {}) n.setAttribute(k, attrs[k]);
+      if (text !== undefined) n.appendChild(doc.createTextNode(String(text)));
+      return n;
+    }
+
+    function insertRequestRow(r) {
+      const d = normalizeDoiKey(r && r.doi), title = String((r && r.title) || "").trim();
+      if (!d || !title) return;
+      for (const el of doc.querySelectorAll("[data-doi]")) if (normalizeDoiKey(el.getAttribute("data-doi")) === d) return;
+      let list = doc.querySelector(".req-list");
+      const empty = doc.querySelector(".empty-panel");
+      if (!list && empty && empty.parentNode) {
+        list = mk("div", "req-list");
+        empty.parentNode.insertBefore(list, empty);
+        empty.parentNode.removeChild(empty);
+      }
+      if (!list) return;
+      const wv = Math.max(0, Math.floor(Number(r.website_votes) || 0)), issue = String(r.github_issue_url || "");
+      const gh = issue.startsWith("https://github.com/"), pmid = String(r.pmid || "");
+      const art = mk("article", "paper-row paper-row-requested", { "data-doi": d, "data-status": "requested" });
+      const tl = mk("div", "paper-title-line");
+      tl.appendChild(mk("span", "paper-title", {}, title));
+      art.appendChild(tl);
+      const bits = [r.first_author && r.first_author + " et al.", [r.journal, r.year].filter(Boolean).join(" ")].filter(Boolean);
+      const cite = mk("div", "paper-cite", {}, (bits.length ? bits.join(", ") + " · " : "") + "DOI ");
+      cite.appendChild(mk("a", "", { href: "https://doi.org/" + d, rel: "noopener" }, d));
+      if (/^\d+$/.test(pmid)) {
+        cite.appendChild(doc.createTextNode(" · PMID "));
+        cite.appendChild(mk("a", "", { href: "https://pubmed.ncbi.nlm.nih.gov/" + pmid + "/", rel: "noopener" }, pmid));
+      }
+      art.appendChild(cite);
+      const line = mk("div", "paper-req-line");
+      line.appendChild(mk("span", "req-status", { "data-vote-status-doi": d, "data-status-kind": "requested",
+        "data-status-label": "Requested", "data-website-votes": wv, "data-github-votes": 0 }));
+      line.appendChild(mk("button", "btn-vote", { type: "button", "data-vote-doi": d, "data-website-votes": wv,
+        "data-github-votes": 0, "aria-label": "Vote for " + title }, "Vote"));
+      if (gh) line.appendChild(mk("a", "vote-link", { href: issue, rel: "noopener" }, "Vote on GitHub"));
+      line.appendChild(mk("span", "vote-feedback", { role: "status", "aria-live": "polite" }));
+      art.appendChild(line);
+      let before = null;
+      for (const row of list.children || []) {
+        const pill = row.querySelector && row.querySelector("[data-vote-status-doi]");
+        const v = pill ? Number(pill.getAttribute("data-website-votes") || 0) + Number(pill.getAttribute("data-github-votes") || 0) : 0;
+        if (v < wv) { before = row; break; }
+      }
+      if (before) list.insertBefore(art, before);
+      else list.appendChild(art);
+      updateRowVoteDom(d, wv, false);
+    }
+
+    function insertCommentCard(rawDoi, c) {
+      const sec = doc.querySelector("[data-comments-doi]");
+      const id = String((c && c.id) || ""), body = String((c && c.body) || "").trim();
+      if (!sec || normalizeDoiKey(sec.getAttribute("data-comments-doi")) !== normalizeDoiKey(rawDoi)) return;
+      if (!/^[0-9a-f]{6,32}$/.test(id) || !body) return;
+      for (const el of sec.querySelectorAll(".comment-card")) if (el.getAttribute("data-comment-id") === id) return;
+      const card = mk("article", "comment-card", { "data-comment-id": id });
+      const meta = mk("div", "comment-meta");
+      if (c.name) {
+        meta.appendChild(mk("b", "", {}, String(c.name)));
+        meta.appendChild(doc.createTextNode(" · "));
+      }
+      const date = String(c.created_date || "").slice(0, 10);
+      meta.appendChild(mk("time", "", { datetime: date }, date));
+      card.appendChild(meta);
+      card.appendChild(mk("p", "comment-body", {}, body));
+      sec.querySelector(".comment-list").appendChild(card);
+      sec.removeAttribute("hidden");
+    }
+
     function applyLiveCountsPayload(payload) {
       if (!payload || typeof payload !== "object") return;
+      if (Array.isArray(payload.requests)) {
+        for (const r of payload.requests) insertRequestRow(r);
+      }
+      if (payload.approved_comments && typeof payload.approved_comments === "object") {
+        for (const [rawDoi, items] of Object.entries(payload.approved_comments)) {
+          if (Array.isArray(items)) for (const c of items) insertCommentCard(rawDoi, c);
+        }
+      }
       if (typeof payload.turnstile_sitekey === "string" && payload.turnstile_sitekey.trim() && !sitekey) {
         sitekey = payload.turnstile_sitekey.trim();
       }
@@ -775,6 +858,7 @@ FORMS_JS = r"""/* Self-hosted progressive enhancement for no-sign-in votes, pape
               }
               return;
             }
+            insertRequestRow(d);
             updateRowVoteDom(d.doi, d.website_votes, true);
             if (qInput) qInput.value = "";
             if (whyInput) whyInput.value = "";
@@ -851,6 +935,7 @@ FORMS_JS = r"""/* Self-hosted progressive enhancement for no-sign-in votes, pape
           }
           if (res.ok && res.data && res.data.ok) {
             if (bodyInput) bodyInput.value = "";
+            if (res.data.visible) insertCommentCard(res.data.doi, res.data);
             setStatusText(statusEl, kind === "problem" ? PROBLEM_OK_TEXT : COMMENT_OK_TEXT);
             return;
           }
@@ -951,7 +1036,9 @@ FORMS_JS = r"""/* Self-hosted progressive enhancement for no-sign-in votes, pape
 
     // Live-refresh displayed vote counts on HTTP(S) pages that render vote rows (same-origin only, zero external scripts).
     const proto = String((win.location && win.location.protocol) || "");
-    const hasVoteSurface = Boolean(doc.querySelector("[data-vote-status-doi]") || doc.getElementById("papers-app"));
+    const hasVoteSurface = Boolean(
+      doc.querySelector("[data-vote-status-doi]") || doc.getElementById("papers-app") || doc.querySelector("[data-comments-doi]")
+    );
     if (!opts.skipAutoPublicCounts && (proto === "http:" || proto === "https:") && hasVoteSurface) {
       fetchPublicCounts();
     }
@@ -1669,10 +1756,12 @@ def _sanitize_approved_comments(raw_comments):
             continue
         raw_name = item.get("name") if "name" in item else item.get("author_name")
         clean_name = " ".join(_COMMENT_EMAIL_RX.sub("", str(raw_name or "")).split())[:80] if raw_name else ""
+        raw_id = str(item.get("id") or "")
         out.append({
             "date": date_val,
             "name": clean_name or None,
             "body": raw_body[:2000],
+            **({"id": raw_id} if re.fullmatch(r"[0-9a-f]{6,32}", raw_id) else {}),
         })
     return out
 
@@ -2417,19 +2506,21 @@ def paper_html(card, base, install, figs, results=None, repo="runpapers/runpaper
     )
 
     comments = _sanitize_approved_comments(card.get("comments"))
-    if comments:
-        c_cards = []
-        for cm in comments:
-            who_html = f'<b>{e(cm["name"])}</b> · ' if cm.get("name") else ""
-            c_cards.append(
-                f'<article class="comment-card">'
-                f'<div class="comment-meta">{who_html}<time datetime="{e(cm["date"])}">{e(cm["date"])}</time></div>'
-                f'<p class="comment-body">{e(cm["body"])}</p>'
-                f'</article>'
-            )
-        comments_section = f'<section id="comments" class="comments-section"><h2>Comments</h2><div class="comment-list">{"".join(c_cards)}</div></section>'
-    else:
-        comments_section = ""
+    c_cards = []
+    for cm in comments:
+        who_html = f'<b>{e(cm["name"])}</b> · ' if cm.get("name") else ""
+        id_attr = f' data-comment-id="{e(cm["id"])}"' if cm.get("id") else ""
+        c_cards.append(
+            f'<article class="comment-card"{id_attr}>'
+            f'<div class="comment-meta">{who_html}<time datetime="{e(cm["date"])}">{e(cm["date"])}</time></div>'
+            f'<p class="comment-body">{e(cm["body"])}</p>'
+            f'</article>'
+        )
+    # Always present (hidden while empty) so a new comment shows at once without a site build.
+    comments_section = (
+        f'<section id="comments" class="comments-section" data-comments-doi="{e(doi)}"{"" if c_cards else " hidden"}>'
+        f'<h2>Comments</h2><div class="comment-list">{"".join(c_cards)}</div></section>'
+    )
 
     # 10. Unified comment & Report a problem box (no account or email; falls back to GitHub without JS)
     problem_qs = urllib.parse.urlencode({"title": f"Pack problem: {doi}", "doi": doi})
@@ -2952,7 +3043,7 @@ and non-profit; we never see your questions and never run a model for you.</p>
 <li><b>Views by people:</b> Browser page views of HTML pages, counted at most once per visitor per page per hour using a daily-salted hash of address and browser (one-way, and it changes every day); that hash is kept for at most 2 hours to recognise a repeat visit, then deleted. No cookies are set and no IP addresses or personal identifiers are kept anywhere.</li>
 <li><b>Views by AI agents:</b> Fetches of a paper's <code>AGENT.md</code> setup instructions (which every copied prompt makes) or its plain-text <code>.md</code> twin by user-triggered AI agents and command-line clients, counted at most once per client per hour. Automated search-engine and AI-training crawlers are recorded separately for internal diagnostics and are never shown in public counts.</li>
 <li><b>Downloads:</b> Completed pack fetches via <code>rp get</code> (<code>{e(install)} get</code>) plus unique downloads on Zenodo, dataset downloads on Hugging Face, and release archive downloads on GitHub, shown as one total with the four-source breakdown on hover.</li>
-<li><b>Votes and reader comments:</b> Votes on requested papers are shown as one combined number equal to website votes on <code>runpapers.com</code> (counted at most once per browser and network per day without sign-in or cookies) plus thumbs-up reactions on the paper's GitHub request issue, with both sources kept separate internally and shown on hover (<code>N on runpapers.com, M on GitHub</code>). Reader comments require no account or email, are screened before appearing publicly, and show only the date, optional display name, and comment text.</li>
+<li><b>Votes and reader comments:</b> Votes on requested papers are shown as one combined number equal to website votes on <code>runpapers.com</code> (counted at most once per browser and network per day without sign-in or cookies) plus thumbs-up reactions on the paper's GitHub request issue, with both sources kept separate internally and shown on hover (<code>N on runpapers.com, M on GitHub</code>). Reader comments require no account or email, appear as soon as they are posted, and show only the date, optional display name, and comment text; maintainers remove spam, abuse and personal details.</li>
 <li><b>Self-tests and spike checks:</b> Automated end-to-end health checks (<code>st-*</code> self-test requests) and internal verification runs are never counted. Any day where a paper's traffic exceeds 10 times its usual daily baseline is held out of public totals for maintainer review.</li>
 </ul>
 <h2 id="cite">Open source and citing</h2>
@@ -2999,8 +3090,9 @@ def about_md(install, repo="runpapers/runpapers"):
         "- **Votes and reader comments:** Votes on requested papers are shown as one combined number equal to website votes on "
         "`runpapers.com` (counted at most once per browser and network per day without sign-in or cookies) plus thumbs-up "
         "reactions on the paper's GitHub request issue, with both sources kept separate internally and shown on hover "
-        "(`N on runpapers.com, M on GitHub`). Reader comments require no account or email, are screened before appearing "
-        "publicly, and show only the date, optional display name, and comment text.",
+        "(`N on runpapers.com, M on GitHub`). Reader comments require no account or email, appear as soon as they are "
+        "posted, and show only the date, optional display name, and comment text; maintainers remove spam, abuse and "
+        "personal details.",
         "- **Self-tests and spike checks:** Automated end-to-end health checks (`st-*` self-test requests) and internal "
         "verification runs are never counted. Any day where a paper's traffic exceeds 10 times its usual daily baseline is held "
         "out of public totals for maintainer review.", "",

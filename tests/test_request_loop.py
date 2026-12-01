@@ -458,6 +458,38 @@ class RequestLoopTests(unittest.TestCase):
         self.assertTrue(sent.exists())
         self.assertEqual([k["draft_withdrawn"] for k in pulled["known"]], [True, False])
 
+    def test_website_request_issue_opens_by_itself_once_graduated_but_only_as_the_exact_template(self):
+        # The PI (2026-11-30): website requests open their GitHub issue automatically, no AI and no approval step.
+        from runpapers import outbox
+        title, body, slots = intake.format_request_issue({
+            "doi": "10.1038/s41586-025-09997-7", "pmid": "41565813",
+            "title": "Dissecting gene regulatory networks governing human cortical cell fate",
+            "first_author": "Jingwen W. Ding", "journal": "Nature", "year": 2026,
+            "why": "Figure 2 networks, see https://spam.example/buy and www.spam.example",
+        })
+        self.assertEqual(title, "Paper request: 10.1038/s41586-025-09997-7 — Dissecting gene regulatory networks governing "
+                                "human cortical cell fate (Jingwen W. Ding et al., Nature 2026)")
+        self.assertIn("Figure 2 networks, see [link removed] and [link removed]", body)
+        self.assertNotIn("spam.example", body)
+        draft = {
+            "id": "req-10-1038-s41586-025-09997-7", "repo": "runpapers/runpapers", "action": "create_issue",
+            "category": "website-request-issue", "template_id": "website-request-issue", "labels": ["request"],
+            "title": title, "slots": slots, "rendered_body": body, "status": "pending", "edited": False,
+            "intake_source": {"target": "request", "doi": "10.1038/s41586-025-09997-7"}, "draft_mode": "drafts",
+        }
+        drafts_only = {"paused": False, "categories": {}}
+        graduated = {"paused": False, "categories": {"website-request-issue": {"mode": "template_auto", "pi_graduated": True}}}
+        self.assertFalse(outbox._is_auto_eligible(draft, drafts_only))
+        self.assertTrue(outbox._is_auto_eligible(draft, graduated))
+        self.assertTrue(outbox.validate(draft)["ok"], outbox.validate(draft))
+        # Anything but the exact template (an edited or tampered body or title) waits for the PI.
+        self.assertFalse(outbox._is_auto_eligible({**draft, "rendered_body": body.replace("Figure 2", "Visit")}, graduated))
+        self.assertFalse(outbox._is_auto_eligible({**draft, "title": title + "!"}, graduated))
+        self.assertFalse(outbox._is_auto_eligible({**draft, "edited": True}, graduated))
+        self.assertFalse(outbox._is_auto_eligible({**draft, "category": "website-problem-issue",
+                                                   "template_id": "website-problem-issue"}, graduated))
+        self.assertFalse(outbox._is_auto_eligible(draft, {**graduated, "paused": True}))
+
     def test_request_issue_template_has_no_legacy_tier_or_laptop_wording(self):
         tpl = REPO_ROOT / ".github" / "ISSUE_TEMPLATE" / "request-paper.yml"
         self.assertTrue(tpl.is_file())

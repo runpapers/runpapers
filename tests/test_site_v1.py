@@ -623,7 +623,9 @@ class SiteV1Tests(unittest.TestCase):
 
         # Deterministic clean-worktree check: even when git-ignored `build/` is absent, synthesize all 31 figure PNGs,
         # a multi-version CHANGELOG.md ("Versions" block), and dual Zenodo DOIs (version + concept) on a copy of the
-        # 31-panel pack and verify first-load weight stays comfortably below 275,000 B (< 285,000 B / < 300,000 B).
+        # 31-panel pack and verify first-load weight stays below 285,000 B (spec 002's budget is 300,000 B; the real-pack
+        # check above uses 285,000 B too). Showing requests and comments the moment they are made (2026-11-30) added
+        # ~3.4 KB of forms.js; the next saving is loading forms.js on first use of a form.
         sim_root = self.tmp / "sim-31panel-reg"
         (sim_root / "papers").mkdir(parents=True)
         (sim_root / "collections").mkdir()
@@ -711,7 +713,7 @@ class SiteV1Tests(unittest.TestCase):
         self.assertIn("<h2>Versions</h2>", sim_phtml)
         self.assertIn("https://doi.org/10.5281/zenodo.1010100", sim_phtml)
         sim_31_bytes, _ = self._first_load_bytes(sim_site, sim_phtml_path)
-        self.assertLess(sim_31_bytes, 275_000, sim_31_bytes)
+        self.assertLess(sim_31_bytes, 285_000, sim_31_bytes)
         self.assertLess(sim_31_bytes, 285_000, sim_31_bytes)
 
     # Copy prompt contains DOI, PMID, and AGENT.md URL, with zero '<' placeholders anywhere;
@@ -1544,7 +1546,8 @@ class SiteV1Tests(unittest.TestCase):
         pmd = (sdir / "papers" / rel_slug / "index.md").read_text()
 
         # Approved comments appear with date, optional name (omitted cleanly when None), and escaped body.
-        self.assertIn('<section id="comments" class="comments-section"><h2>Comments</h2>', phtml)
+        self.assertIn('class="comments-section" data-comments-doi="', phtml)
+        self.assertIn('"><h2>Comments</h2><div class="comment-list"><article class="comment-card"', phtml)
         self.assertIn("2026-11-25", phtml)
         self.assertIn("2026-11-26", phtml)
         self.assertIn("Clean donor-level replication on Linux.", phtml)

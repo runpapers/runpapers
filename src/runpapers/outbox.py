@@ -360,7 +360,8 @@ def render_template(template_id, slots, repo=DEFAULT_REPO, opener_login=None):
         cite_line = (", ".join(cite_parts) + "\n") if cite_parts else ""
         pmid = c.get("pmid")
         pmid_line = f" · PubMed: https://pubmed.ncbi.nlm.nih.gov/{pmid}/ (PMID {pmid})" if pmid else ""
-        why = c.get("why") or "_No note provided._"
+        # Visitor text can reach a public issue unreviewed once the category sends by itself, so links are dropped.
+        why = re.sub(r"(?i)\b(?:https?://|www\.)\S+", "[link removed]", str(c.get("why") or "")) or "_No note provided._"
         body = (
             "Requested on the website.\n\n"
             f"### DOI or PMID\n\n{doi}\n\n"
@@ -371,7 +372,14 @@ def render_template(template_id, slots, repo=DEFAULT_REPO, opener_login=None):
             f"{why}"
             f"{BOT_FOOTER}"
         )
-        return f"Paper request: {doi}", body
+        # "Paper request: <DOI> — <title> (<first author> et al., <journal> <year>)": the DOI first, as on requests
+        # opened on GitHub, then the paper as the website lists it.
+        byline = ", ".join(x for x in (f"{c['first_author']} et al." if c.get("first_author") else "",
+                                       " ".join(str(x) for x in (c.get("journal"), c.get("year")) if x)) if x)
+        issue_title = f"Paper request: {doi}" + (f" — {title}" if title and title != doi else "") + (f" ({byline})" if byline else "")
+        if len(issue_title) > 250:
+            issue_title = issue_title[:249].rstrip() + "…"
+        return issue_title, body
 
     if template_id == "website-problem-issue":
         doi = c["doi"]
@@ -1801,9 +1809,21 @@ def _is_auto_eligible(draft, pol):
     status = draft.get("status")
     if status == "approved":
         return True
-    if status != "pending" or draft.get("edited") or draft.get("intake_source") is not None:
+    if status != "pending" or draft.get("edited"):
         return False
     cat = str(draft.get("category") or "")
+    # Website requests open their GitHub issue by themselves once the PI graduates the category (the PI, 2026-11-30),
+    # but only when title and body are exactly the fixed template rendered from the resolved paper's details. Every
+    # other visitor-sourced draft waits for the PI.
+    if draft.get("intake_source") is not None:
+        if not (cat == "website-request-issue" and draft.get("template_id") == cat and draft.get("action") == "create_issue"):
+            return False
+        try:
+            want_title, want_body = render_template(cat, draft.get("slots") or {}, repo=draft.get("repo") or DEFAULT_REPO)
+        except OutboxError:
+            return False
+        if draft.get("title") != want_title or str(draft.get("rendered_body") or "").rstrip("\r\n") != want_body.rstrip("\r\n"):
+            return False
     if not cat or cat in LOCKED_MODE_1_CATEGORIES:
         return False
     template_id = draft.get("template_id")
