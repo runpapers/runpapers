@@ -1,0 +1,44 @@
+# Main-figure titles and non-reproduced panel inventory for DOI 10.1038/s41586-025-09997-7
+
+[titles]
+"1" = "Single-cell Perturb-seq on 44 TFs in primary human neuronal differentiation"
+"2" = "Convergent transcriptional changes reveal neuropsychiatric-disorder-enriched hub effector genes"
+"3" = "TF perturbations alter EN/IN output of human cortical RG"
+"4" = "Heterochronic RG lineage progression under TF perturbations"
+"5" = "ARX safeguards IN identity by repressing LMO1"
+
+[[not_reproduced]]
+panels = "1A"
+reason = "Experimental design schematic (BioRender) and primary culture immunocytochemistry microscopy images (DAPI, EOMES, NEUROD2 at Days 0, 3, and 7)"
+
+[[not_reproduced]]
+panels = "2A"
+reason = "Analytical workflow schematic (BioRender) illustrating differential expression, convergent network, and differential abundance analyses"
+
+[[not_reproduced]]
+panels = "3B"
+reason = "BioRender schematic illustrating radial glia fate biases and the nine-donor STICR lineage-tracing experimental design"
+
+[[not_reproduced]]
+panels = "5A pre-dKD UMAP orientation"
+reason = "GEO GSE284197_IN.h5ad stores the post-dKD integrated X_umap (matching 5D and 5G) rather than the earlier pre-dKD HM2D-only UMAP orientation"
+
+[[not_reproduced]]
+panels = "5C BioRender dish, slice and species icons"
+reason = "Decorative BioRender illustrations beside the stacked barplots (replaced with text labels)"
+
+[[not_reproduced]]
+panels = "5D BioRender dish and species icons"
+reason = "Decorative BioRender illustrations beside the UMAP panels (replaced with text labels)"
+
+[[not_reproduced]]
+panels = "5E BioRender species icons"
+reason = "Decorative BioRender human and macaque silhouettes above the heatmap columns (replaced with text labels)"
+
+[[not_reproduced]]
+panels = "5F"
+reason = "BioRender schematic illustrating ARX repression of LMO1 under NT, ARX KD, and ARX, LMO1 dKD"
+
+[[not_reproduced]]
+panels = "5J"
+reason = "Graphical summary illustration of radial glia fate trajectories under TF perturbations"

@@ -1,0 +1,69 @@
+# Held-out evaluation questions for Ding, Kim, Ostrowski et al., Nature 2026 (DOI 10.1038/s41586-025-09997-7)
+# Every answer was computed twice (recipe/helper pipeline and independent script) and excluded from targets.toml and SKILL.md.
+
+# Held-out evaluation questions for Figures 1B-I, 2B-G, and 3A of DOI 10.1038/s41586-025-09997-7
+# Each answer was computed twice: once from recipe outputs/helpers and once via independent code.
+
+[[question]]
+id = "q_screen_convergent_3tf"
+ask = "In the initial 44-TF cortical Perturb-seq screen (Supplementary Table 5, TableS5. DEG-human), how many unique differentially expressed genes are regulated by at least three distinct transcription factor perturbations?"
+answer = 77
+tolerance = { exact = true }
+kind = "number"
+level = "reproduce"
+source = "Verified twice: (1) fig2c_convergent_degs.csv unique genes with freq >= 3 (77); (2) independent openpyxl script grouping TableS5. DEG-human by genes and counting unique Target.Gene >= 3 (77)."
+public = true
+
+[[question]]
+id = "q_screen_nr2e1_donor_in_pct"
+ask = "Among Day 7 cells in GSE284197_screen.h5ad carrying active NR2E1-targeting sgRNAs (Gene_target_single == 'NR2E1', excluding the 18 inactive guides with minimum log2FC > -0.4 in Supplementary Table 4), what percentage of cells are annotated as mature inhibitory neurons (supervised_name == 'IN'), averaged equally across the four human donors?"
+answer = 50.25
+tolerance = { abs = 0.3 }
+kind = "number"
+level = "new"
+source = "Verified twice: (1) _screen_helpers.read_h5ad_meta + load_inactive_sgrnas per-donor IN fraction mean across GW16#130-F (56.38%), GW16#172-F (59.88%), GW18#140-M (33.83%), and GW18#151-F (50.90%) = 50.25% (single-guide only = 50.40%); (2) independent h5py + openpyxl script = 50.2471%."
+public = false
+
+[[question]]
+id = "q_rg_biased_nr2e1_delta"
+ask = "Across the eight human individuals with sufficient clonal coverage (excluding low-coverage donor GW17#187-M), what is the mean paired change in percentage points (NR2E1 knockdown minus non-targeting control) in the fraction of RG-biased clones?"
+answer = -9.23
+tolerance = { abs = 0.05 }
+kind = "number"
+level = "new"
+source = "Verified twice on GSE284197_clones.h5ad across the 8 paired human donors: (1) anndata/pandas donor-normalized clonal fraction table (-9.2331 pp) and (2) independent raw h5py decoding (-9.2331 pp, delta 0.0)."
+public = true
+
+[[question]]
+id = "q_macaque_rg_astro_enin_clones"
+ask = "In the rhesus macaque lineage-resolved dataset (GSE284197_merged.h5ad), after resolving the developmental naming prefix mismatch (PCD versus E) to join unique_clone to GSE284197_clones.h5ad, how many macaque RG-Astro cells belong to EN/IN-biased clones?"
+answer = 362
+tolerance = { exact = true }
+kind = "number"
+level = "new"
+source = "Verified twice on GSE284197_merged.h5ad joined to GSE284197_clones.h5ad after replacing PCD with E in macaque unique_clone: (1) anndata/pandas join filtering species=='macaque' and supervised_name=='RG-Astro' (362 cells) and (2) independent raw h5py decoding (362 cells)."
+public = false
+
+# Staged held-out evaluation questions for Figure 5 (primate IN subtypes, conservation, and ARX/LMO1 dKD rescue)
+# Canonical DOI: 10.1038/s41586-025-09997-7
+# Each answer is independently verified twice and does not appear in targets.toml or SKILL.md.
+
+[[question]]
+id = "q_macaque_arx_concordant_degs"
+ask = "In Supplementary Table 7 (TableS7. DEG-macaque), among the differentially expressed genes reported for macaque inhibitory neurons (Cell.Type == 'IN') under ARX knockdown (Target.Gene == 'ARX'), how many genes also appear in Supplementary Table 8 (TableS8. DEG-IN_LMO1RIC3, human ectopic IN cluster DEGs) with the same sign of log2FoldChange?"
+answer = 51
+tolerance = { exact = true }
+kind = "number"
+level = "new"
+source = "Verified twice on 41586_2025_9997_MOESM1_ESM.xlsx: (1) openpyxl + pandas merge of TableS7 (Target.Gene=='ARX', Cell.Type=='IN', 111 rows) with TableS8 (821 rows) yields 52 shared genes and 51 sign-concordant genes; (2) independent pure-stdlib zipfile + xml.etree.ElementTree XML parser confirms exactly 51 sign-concordant genes."
+public = true
+
+[[question]]
+id = "q_dkd_ric3_pct_reduction"
+ask = "In GSE284197_IN.h5ad, restricting to human inhibitory neurons (species == 'human') normalized to 10,000 counts per cell and log1p-transformed, what is the percentage reduction in mean RIC3 expression from ARX single knockdown (Gene_target == 'ARX', pooled across HM2D and LMO1 batches) to ARX, LMO1 double knockdown (Gene_target == 'ARX,LMO1'), computed as 100 * (mean_ARX - mean_dKD) / mean_ARX?"
+answer = 59.72
+tolerance = { abs = 0.05 }
+kind = "number"
+level = "new"
+source = "Verified twice on GSE284197_IN.h5ad: (1) from fig5i output table dkd_marker_dotplot.csv (mean_ARX=1.562836, mean_dKD=0.629433 -> 59.724972%); (2) independent raw h5py CSR streaming directly from X/indptr, X/indices, X/data without anndata or scanpy yields 59.724972% (difference 1.42e-14)."
+public = false

@@ -1,0 +1,437 @@
+spec = "runpapers/0.2"
+
+[paper]
+doi = "10.1038/s41586-025-09997-7"
+pmid = "41565813"
+pmcid = "PMC12999477"
+preprint_doi = "10.1101/2025.09.23.678137"
+title = "Dissecting gene regulatory networks governing human cortical cell fate"
+first_author = "Jingwen W. Ding"
+senior_author = "Alex A. Pollen"
+journal = "Nature"
+year = 2026
+license = "CC-BY-4.0"
+collections = []
+
+[pack]
+version = "0.1.0"
+summary = "Single-cell CRISPRi Perturb-seq across 44 cortical transcription factors in primary human radial glia, combined with STICR clonal lineage tracing in human and rhesus macaque, cortical slice culture, and ARX/LMO1 double-knockdown rescue, reproducing all 36 computational panels of Figures 1 to 5 across 32 pure-Python recipes."
+license = "CC-BY-4.0"
+code_license = "MIT"
+maintainers = [{ name = "RunPapers maintainers", orcid = "" }]
+
+[profile]
+species = ["Homo sapiens", "Macaca mulatta"]
+tissues = ["cerebral cortex", "developing cerebral cortex"]
+assays = ["single-cell RNA-seq", "Perturb-seq", "CRISPRi", "STICR clonal lineage tracing", "organotypic slice culture"]
+cell_types = ["radial glia", "dividing radial glia", "astrocyte", "excitatory intermediate progenitor", "excitatory neuron", "inhibitory intermediate progenitor", "cortical inhibitory neuron", "oligodendrocyte precursor cell"]
+key_genes = ["NR2E1", "ARX", "SOX2", "ZNF219", "NEUROD2", "PHF21A", "SOX9", "CTCF", "LMO1", "RIC3", "PTPRD", "IL1RAPL1", "HOPX", "MKI67", "DLX2", "BCAS1", "EGFR", "GLI3"]
+
+[[data]]
+id = "screen-h5ad"
+title = "Initial 44-TF human cortical Perturb-seq AnnData (Day 0 and Day 7, 137,317 cells)"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE284nnn/GSE284197/suppl/GSE284197_screen.h5ad"
+filename = "GSE284197_screen.h5ad"
+size = 4450088782
+md5 = "cd33cbc816eaccbb09f3d222802d3b7f"
+sha256 = "bafa6b781851bf5b21ed543d88f14ffa3fe8ca87b314e9a2ccbf24040e18f827"
+source = "NCBI GEO GSE284197 (updated 2026-01-23)"
+license = "NCBI GEO open access (publicly deposited processed data; cite Ding et al., Nature 2026)"
+access = "open"
+
+[[data]]
+id = "merged-h5ad"
+title = "Lineage-resolved 5-TF Perturb-seq AnnData in human and macaque 2D culture (153,384 cells)"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE284nnn/GSE284197/suppl/GSE284197_merged.h5ad"
+filename = "GSE284197_merged.h5ad"
+size = 3461186608
+md5 = "5a7ee39a1f6b90cd639cdf6bd8daa731"
+sha256 = "005f7b807a491f6ae13d69f01c717b5d465f00155b8d8a8b299f611f3f06e19f"
+source = "NCBI GEO GSE284197 (updated 2026-01-23)"
+license = "NCBI GEO open access (publicly deposited processed data; cite Ding et al., Nature 2026)"
+access = "open"
+
+[[data]]
+id = "clones-h5ad"
+title = "Multicellular clone-level AnnData with scLiTr clonal clusters (10,328 human and macaque clones)"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE284nnn/GSE284197/suppl/GSE284197_clones.h5ad"
+filename = "GSE284197_clones.h5ad"
+size = 7988248
+md5 = "54cf6dbfb943ab2d36efe2a688f017f8"
+sha256 = "3a27529fc77935f3421e000aa4388ce5e061fe62386fed2dba2f4f464cb50818"
+source = "NCBI GEO GSE284197 (updated 2026-01-23)"
+license = "NCBI GEO open access (publicly deposited processed data; cite Ding et al., Nature 2026)"
+access = "open"
+
+[[data]]
+id = "in-h5ad"
+title = "Integrated human, macaque, and ARX/LMO1 double-knockdown inhibitory neuron AnnData (31,584 cells)"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE284nnn/GSE284197/suppl/GSE284197_IN.h5ad"
+filename = "GSE284197_IN.h5ad"
+size = 716458176
+md5 = "763a1bcbfd02dfb27c9b3bb391867bdb"
+sha256 = "61043c8d41e0a8b0925a9f7b3f9cc68577fa050629c5503b30d97d1fd14e1615"
+source = "NCBI GEO GSE284197 (updated 2026-01-23)"
+license = "NCBI GEO open access (publicly deposited processed data; cite Ding et al., Nature 2026)"
+access = "open"
+
+[[data]]
+id = "slice-h5ad"
+title = "Human cortical organotypic slice culture Perturb-seq AnnData (18,082 cells)"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE284nnn/GSE284197/suppl/GSE284197_slice.h5ad"
+filename = "GSE284197_slice.h5ad"
+size = 475632910
+md5 = "7e404946cced3f394bf3c4f63094fdc9"
+sha256 = "fc1871b4e8ef6cf501f01289569fcb5eb27a7b5127faa68c863db9349049aaa8"
+source = "NCBI GEO GSE284197 (updated 2026-01-23)"
+license = "NCBI GEO open access (publicly deposited processed data; cite Ding et al., Nature 2026)"
+access = "open"
+
+[[data]]
+id = "feature-ref-10x"
+title = "10x Genomics CellRanger CRISPR guide capture feature reference (164 sgRNAs)"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE284nnn/GSE284197/suppl/GSE284197_feature_ref.csv.gz"
+filename = "GSE284197_feature_ref.csv.gz"
+size = 4227
+md5 = "76778004fee1600620a26f6401e3965f"
+sha256 = "866ee7f6ada6d3b113771dc9dc97778a5403af9ee68767b9e8bc1085deb680cc"
+source = "NCBI GEO GSE284197 (2024-12-12)"
+license = "NCBI GEO open access (publicly deposited processed data; cite Ding et al., Nature 2026)"
+access = "open"
+
+[[data]]
+id = "feature-ref-illumina"
+title = "Illumina Single Cell CRISPR direct capture feature reference for ARX and LMO1 double knockdown (11 sgRNAs)"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE284nnn/GSE284197/suppl/GSE284197_feature_ref-illumina.csv.gz"
+filename = "GSE284197_feature_ref-illumina.csv.gz"
+size = 383
+md5 = "701ec6f2e8a8272ae0bf1b0aab317d3d"
+sha256 = "bd2bad43f0c8e5936d1f0a0e8f58b2ca3eca859904dc4cb596d1c0db77449f1b"
+source = "NCBI GEO GSE284197 (2025-11-19)"
+license = "NCBI GEO open access (publicly deposited processed data; cite Ding et al., Nature 2026)"
+access = "open"
+
+[[data]]
+id = "supp-tables-xlsx"
+title = "Supplementary Tables 1 to 8 workbook (GRN metrics, sgRNAs, sequencing runs, KD efficiency, human and macaque DEGs, flow cytometry, and IN_LMO1/RIC3 DEGs)"
+url = "https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-025-09997-7/MediaObjects/41586_2025_9997_MOESM1_ESM.xlsx"
+filename = "41586_2025_9997_MOESM1_ESM.xlsx"
+size = 950312
+md5 = "699079f2a742ee7dc24e376274e0d087"
+sha256 = "5eaa430e104b3ca889a2fb93b0c4a5385eb85fd7124f19bc3af89cb2b81e30a9"
+source = "Springer Nature Electronic Supplementary Material (DOI 10.1038/s41586-025-09997-7)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "disease-gene-sets-csv"
+title = "Six neuropsychiatric and neurodegenerative disorder gene lists from the author repository (MDD, SCZ, AD, ASD SFARI score 1, BP, ADHD)"
+url = "https://raw.githubusercontent.com/Pollen-lab/perturbTF/618fa1d2f2bcca7af7465b68d7b8a387692dca16/docs/disease.csv"
+filename = "disease.csv"
+size = 6962
+md5 = "09bfb7d71af95645eae159f27e9184f6"
+sha256 = "873bdd90abcfba38ea3b00fb70411cab4985d2bab057785dfdd36904be8da126"
+source = "GitHub Pollen-lab/perturbTF commit 618fa1d2f2bcca7af7465b68d7b8a387692dca16 (docs/disease.csv)"
+license = "All rights reserved (no repository LICENSE file; publicly shared for DOI 10.1038/s41586-025-09997-7; compiled from published gene lists)"
+access = "open"
+
+[[data]]
+id = "fu2022-ndd-tables-xlsx"
+title = "Fu et al. 2022 Supplementary Tables workbook providing the 373 neurodevelopmental disorder genes (Supplementary Table 11, column NDD373)"
+url = "https://static-content.springer.com/esm/art%3A10.1038%2Fs41588-022-01104-0/MediaObjects/41588_2022_1104_MOESM3_ESM.xlsx"
+filename = "41588_2022_1104_MOESM3_ESM.xlsx"
+size = 16750972
+md5 = "11d592e6e2654b3684d39997eae2c36b"
+sha256 = "d9b422b6590def55f90a716b826c04b5e479dbf6c433990be47692db6e4ce0c4"
+source = "Springer Nature Electronic Supplementary Material for Fu et al., Nature Genetics 2022 (DOI 10.1038/s41588-022-01104-0)"
+license = "Springer Nature published supplementary material (all rights reserved; publicly hosted for research citation)"
+access = "open"
+
+[[data]]
+id = "org-hs-eg-db-3-20-0"
+title = "Bioconductor org.Hs.eg.db v3.20.0 human gene-to-GO annotation SQLite package"
+url = "https://bioconductor.org/packages/3.20/data/annotation/src/contrib/org.Hs.eg.db_3.20.0.tar.gz"
+filename = "org.Hs.eg.db_3.20.0.tar.gz"
+size = 98233708
+md5 = "191276f1fde82d731babe624c7a9063f"
+sha256 = "8c36c3cde805cae99f1d391cf00aec8983f6d0b4fabd75e71aa8ef3f5d6ed3bf"
+source = "Bioconductor 3.20 (org.Hs.eg.db v3.20.0)"
+license = "Artistic-2.0"
+access = "open"
+
+[[data]]
+id = "go-db-3-20-0"
+title = "Bioconductor GO.db v3.20.0 Gene Ontology term dictionary SQLite package"
+url = "https://bioconductor.org/packages/3.20/data/annotation/src/contrib/GO.db_3.20.0.tar.gz"
+filename = "GO.db_3.20.0.tar.gz"
+size = 26341489
+md5 = "a41513069bb1ff4a2ecfa1a538110699"
+sha256 = "ff968e338624697f33cc318de6af34d684c88ed019107aeebb071f6564e110dc"
+source = "Bioconductor 3.20 (GO.db v3.20.0)"
+license = "Artistic-2.0"
+access = "open"
+
+[[data]]
+id = "dbgap-raw-human-reads"
+title = "Raw human primary cortical Perturb-seq FASTQ sequencing reads (dbGaP phs002624)"
+url = "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs002624"
+source = "NCBI dbGaP study phs002624 (version phs002624.v5.p1)"
+license = "NIH dbGaP controlled access (Data Access Committee approval required)"
+access = "controlled"
+access_note = "Raw human sequencing reads require authorized dbGaP access under study phs002624 via an institutional Data Access Request. Not required for any main-figure recipe because processed count matrices and metadata are openly deposited under GEO GSE284197."
+
+[[recipes]]
+id = "fig1bc"
+title = "Day 0 and Day 7 UMAPs by cell class, individual, sex, and timepoint"
+panel = "Figure 1B-C"
+script = "recipes/fig1bc.py"
+data = ["screen-h5ad"]
+needs = { memory_gb = 1, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig1d"
+title = "Supervised cell-type UMAP and per-donor Day 0 and Day 7 composition barplots"
+panel = "Figure 1D"
+script = "recipes/fig1d.py"
+data = ["screen-h5ad"]
+needs = { memory_gb = 1, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig1e"
+title = "Lineage marker gene expression UMAPs (HOPX, MKI67, NEUROD2, DLX2, BCAS1)"
+panel = "Figure 1E"
+script = "recipes/fig1e.py"
+data = ["screen-h5ad"]
+needs = { memory_gb = 6, gpu = false, minutes = 2 }
+
+[[recipes]]
+id = "fig1f"
+title = "Annotated cluster marker dotplot and cell-count barplot"
+panel = "Figure 1F"
+script = "recipes/fig1f.py"
+data = ["screen-h5ad"]
+needs = { memory_gb = 6, gpu = false, minutes = 2 }
+
+[[recipes]]
+id = "fig1g"
+title = "Expression heatmap of 44 targeted TFs along Day 7 NT pseudotime and lineage tree"
+panel = "Figure 1G"
+script = "recipes/fig1g.py"
+data = ["screen-h5ad"]
+needs = { memory_gb = 3, gpu = false, minutes = 2 }
+
+[[recipes]]
+id = "fig1h"
+title = "Day 7 sgRNA distribution stacked barplot per targeted TF"
+panel = "Figure 1H"
+script = "recipes/fig1h.py"
+data = ["screen-h5ad"]
+needs = { memory_gb = 1, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig1i"
+title = "Per-sgRNA target gene knockdown efficiency dotplot from Supplementary Table 4"
+panel = "Figure 1I"
+script = "recipes/fig1i.py"
+data = ["supp-tables-xlsx"]
+needs = { memory_gb = 1, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig2b"
+title = "DCATS cell-type composition change versus DEG count pie-scatter across 44 TFs"
+panel = "Figure 2B"
+script = "recipes/fig2b.py"
+data = ["screen-h5ad", "supp-tables-xlsx"]
+needs = { memory_gb = 1, gpu = false, minutes = 2 }
+
+[[recipes]]
+id = "fig2c"
+title = "Convergent DEG volcano plot with neuropsychiatric disorder overlap and SCZ labels"
+panel = "Figure 2C"
+script = "recipes/fig2c.py"
+data = ["supp-tables-xlsx", "disease-gene-sets-csv", "fu2022-ndd-tables-xlsx"]
+needs = { memory_gb = 1, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig2d"
+title = "Gene Ontology biological process enrichment among convergent DEGs"
+panel = "Figure 2D"
+script = "recipes/fig2d.py"
+data = ["supp-tables-xlsx", "org-hs-eg-db-3-20-0", "go-db-3-20-0"]
+needs = { memory_gb = 1, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig2e"
+title = "One-sided Fisher enrichment of seven disorder gene sets in convergent DEGs"
+panel = "Figure 2E"
+script = "recipes/fig2e.py"
+data = ["supp-tables-xlsx", "disease-gene-sets-csv", "fu2022-ndd-tables-xlsx"]
+needs = { memory_gb = 1, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig2f"
+title = "Disorder enrichment odds ratios across minimum shared TF perturbation counts"
+panel = "Figure 2F"
+script = "recipes/fig2f.py"
+data = ["supp-tables-xlsx", "disease-gene-sets-csv", "fu2022-ndd-tables-xlsx"]
+needs = { memory_gb = 1, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig2g"
+title = "Convergent regulatory network of eight prioritized TFs and disease hub genes"
+panel = "Figure 2G"
+script = "recipes/fig2g.py"
+data = ["supp-tables-xlsx", "disease-gene-sets-csv", "fu2022-ndd-tables-xlsx"]
+needs = { memory_gb = 1, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig3a"
+title = "Milo neighbourhood differential abundance graphs for eight prioritized TFs on Day 7 UMAP"
+panel = "Figure 3A"
+script = "recipes/fig3a.py"
+data = ["screen-h5ad", "supp-tables-xlsx"]
+needs = { memory_gb = 1, gpu = false, minutes = 2 }
+
+[[recipes]]
+id = "fig3c"
+title = "Lineage-resolved human cortical Day 7 cell-type UMAP"
+panel = "Figure 3C"
+script = "recipes/fig3c.py"
+data = ["merged-h5ad"]
+needs = { memory_gb = 2, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig3d"
+title = "UpSet intersection plot of multi-class human multicellular clones"
+panel = "Figure 3D"
+script = "recipes/fig3d.py"
+data = ["clones-h5ad"]
+needs = { memory_gb = 1, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig3e"
+title = "CoSpar lineage coupling score heatmap across main human cell types"
+panel = "Figure 3E"
+script = "recipes/fig3e.py"
+data = ["clones-h5ad"]
+needs = { memory_gb = 1, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig3f"
+title = "Cell fate UMAP distributions of the five scLiTr clonal clusters"
+panel = "Figure 3F"
+script = "recipes/fig3f.py"
+data = ["merged-h5ad", "clones-h5ad"]
+needs = { memory_gb = 2, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig3g"
+title = "Donor-paired clonal cluster fraction boxplots under NR2E1, ARX, and ZNF219 knockdown"
+panel = "Figure 3G"
+script = "recipes/fig3g.py"
+data = ["clones-h5ad"]
+needs = { memory_gb = 1, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig4a"
+title = "Alluvial stacked barplots of clonal cluster fractions from GW16 to GW22 across perturbations"
+panel = "Figure 4A"
+script = "recipes/fig4a.py"
+data = ["clones-h5ad"]
+needs = { memory_gb = 1, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig4bcd"
+title = "Human clone UMAPs colored by clonal pseudotime, fate bias, and donor"
+panel = "Figure 4B-D"
+script = "recipes/fig4bcd.py"
+data = ["clones-h5ad"]
+needs = { memory_gb = 2, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig4e"
+title = "Ridge density plots of non-targeting clonal pseudotime from GW16 to GW22"
+panel = "Figure 4E"
+script = "recipes/fig4e.py"
+data = ["clones-h5ad"]
+needs = { memory_gb = 2, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig4f"
+title = "Donor median clonal pseudotime boxplots and paired Wilcoxon tests across perturbations"
+panel = "Figure 4F"
+script = "recipes/fig4f.py"
+data = ["clones-h5ad"]
+needs = { memory_gb = 2, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig4g"
+title = "Spline-smoothed radial glia gene expression heatmap along clonal pseudotime"
+panel = "Figure 4G"
+script = "recipes/fig4g.py"
+data = ["merged-h5ad", "clones-h5ad"]
+needs = { memory_gb = 3, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig4h"
+title = "Violin plots of lineage-dependent radial glia genes under NR2E1 and ARX knockdown"
+panel = "Figure 4H"
+script = "recipes/fig4h.py"
+data = ["merged-h5ad", "clones-h5ad"]
+needs = { memory_gb = 2, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig5a"
+title = "Integrated human and rhesus macaque inhibitory neuron subtype UMAP"
+panel = "Figure 5A"
+script = "recipes/fig5a.py"
+data = ["in-h5ad"]
+needs = { memory_gb = 1, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig5b"
+title = "Inhibitory neuron subtype marker dotplot and cell-count barplot"
+panel = "Figure 5B"
+script = "recipes/fig5b.py"
+data = ["in-h5ad"]
+needs = { memory_gb = 5, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig5c"
+title = "Inhibitory neuron subtype proportions across TF perturbations in human 2D, macaque 2D, and human slice culture"
+panel = "Figure 5C"
+script = "recipes/fig5c.py"
+data = ["in-h5ad", "slice-h5ad"]
+needs = { memory_gb = 2, gpu = false, minutes = 2 }
+
+[[recipes]]
+id = "fig5d"
+title = "Human and rhesus macaque ARX knockdown inhibitory neuron Milo differential abundance"
+panel = "Figure 5D"
+script = "recipes/fig5d.py"
+data = ["in-h5ad"]
+needs = { memory_gb = 1, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig5e"
+title = "Conserved IN_LMO1/RIC3 differentially expressed gene heatmaps in human and rhesus macaque"
+panel = "Figure 5E"
+script = "recipes/fig5e.py"
+data = ["screen-h5ad", "in-h5ad", "supp-tables-xlsx"]
+needs = { memory_gb = 4, gpu = false, minutes = 8 }
+
+[[recipes]]
+id = "fig5gh"
+title = "ARX and LMO1 double-knockdown three-contrast Milo differential abundance graphs and beeswarm plots"
+panel = "Figure 5G-H"
+script = "recipes/fig5gh.py"
+data = ["in-h5ad"]
+needs = { memory_gb = 1, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig5i"
+title = "IN_LMO1/RIC3 marker gene dotplot across ARX knockdown, ARX and LMO1 double knockdown, and non-targeting controls"
+panel = "Figure 5I"
+script = "recipes/fig5i.py"
+data = ["in-h5ad"]
+needs = { memory_gb = 2, gpu = false, minutes = 1 }

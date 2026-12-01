@@ -1,0 +1,6 @@
+# Five-group tags from vocab/*.toml (outside the pack content hash).
+species = ["Human", "Macaque"]
+tissue_cell = ["Cerebral cortex"]
+data_type = ["Single-cell RNA-seq"]
+disease = ["None (healthy donors)"]
+collection = []

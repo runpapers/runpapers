@@ -1,0 +1,3308 @@
+{
+ "level": "L1",
+ "pack_hash": "83ca6d126e7c6157f69ea49d5c080963f73d54696e2047137fbaefcf0bc7b03b",
+ "version": "0.1.0",
+ "at": "2026-12-01T09:14:01-05:00",
+ "rp_version": "0.1.0",
+ "platform": "Linux x86_64 py3.13.18",
+ "lint": [],
+ "recipes": {
+  "fig1bc": {
+   "panel": "Figure 1B-C",
+   "status": "ok",
+   "seconds": 6.0,
+   "peak_rss_mb": 239,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "day0_cells",
+     "expected": 21151,
+     "observed": 21151,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 1b caption, p. 734",
+     "kind": "tally",
+     "required": true,
+     "note": "Exact cell count collected on differentiation day 0."
+    },
+    {
+     "metric": "day0_individuals",
+     "expected": 2,
+     "observed": 2,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 1b caption, p. 734",
+     "kind": "tally",
+     "required": true,
+     "note": "Number of human individuals sampled on differentiation day 0."
+    },
+    {
+     "metric": "day7_cells",
+     "expected": 116166,
+     "observed": 116166,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 1b caption, p. 734",
+     "kind": "tally",
+     "required": true,
+     "note": "Exact cell count collected on differentiation day 7."
+    },
+    {
+     "metric": "day7_individuals",
+     "expected": 4,
+     "observed": 4,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 1b caption, p. 734",
+     "kind": "tally",
+     "required": true,
+     "note": "Number of human individuals sampled on differentiation day 7."
+    },
+    {
+     "metric": "total_cells",
+     "expected": 137317,
+     "observed": 137317,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 1b caption, p. 734 (21,151 + 116,166)",
+     "kind": "tally",
+     "required": true,
+     "note": "Total cells across Day 0 and Day 7 in the initial 44-TF Perturb-seq screen."
+    },
+    {
+     "metric": "day0_cycling_rg_pct",
+     "expected": 95.0,
+     "observed": 95.3,
+     "tolerance": {
+      "abs": 1.0
+     },
+     "ok": true,
+     "detail": "|95.3 - 95.0| = 0.3 (allowed 1.0)",
+     "source": "Main text p. 733 ('95% population of cycling RG on day 0')",
+     "kind": "figure",
+     "required": true,
+     "note": "Percentage of Day 0 cells annotated as cycling radial glia (RG_DIV); printed to nearest integer."
+    }
+   ],
+   "figures": [
+    "fig1bc.png"
+   ],
+   "code_hashes": {
+    "recipes/_screen_helpers.py": "e609f15d765316601dd3d51cb24fe0267149ffb189a8cafe9939ee4fbf484a70",
+    "recipes/fig1bc.py": "30db4ff5b65e86174bf5fb12f78884962f4fe51d414ecccde3877bbc62863d96"
+   },
+   "recipe_hash": "d19ea3120d902cb2f1b68f12efea48a5c89c4360efcf124f06bf2565431cdaca",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "83ca6d126e7c6157f69ea49d5c080963f73d54696e2047137fbaefcf0bc7b03b",
+   "at": "2026-12-01T09:14:07-05:00"
+  },
+  "fig1d": {
+   "panel": "Figure 1D",
+   "status": "ok",
+   "seconds": 4.7,
+   "peak_rss_mb": 210,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_supervised_cell_types",
+     "expected": 11,
+     "observed": 11,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 1d,f labels, p. 734",
+     "kind": "tally",
+     "required": true,
+     "note": "Eleven supervised cell-type categories in the initial 44-TF screen."
+    },
+    {
+     "metric": "day0_donor_count",
+     "expected": 2,
+     "observed": 2,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 1d barplot (GW16 172-F, GW18 140-M), p. 734",
+     "kind": "tally",
+     "required": true,
+     "note": "Two donors represented in Differentiation D0 stacked barplot."
+    },
+    {
+     "metric": "day7_donor_count",
+     "expected": 4,
+     "observed": 4,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 1d barplot (4 donors), p. 734",
+     "kind": "tally",
+     "required": true,
+     "note": "Four donors represented in Differentiation D7 stacked barplot."
+    },
+    {
+     "metric": "day0_rg_div_pct",
+     "expected": 95.0,
+     "observed": 92.88,
+     "tolerance": {
+      "abs": 1.0
+     },
+     "ok": false,
+     "detail": "|92.88 - 95.0| = 2.12 (allowed 1.0)",
+     "source": "Main text p. 733 ('95% population of cycling RG on day 0')",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "On Day 0 (n=21,151), Radial Glia class (RG_DIV + RG-Astro) is 95.30% (matches Fig. 1b/text), while the RG_DIV subtype alone is 92.88% (RG-Astro is 2.42%)."
+    }
+   ],
+   "figures": [
+    "fig1d.png"
+   ],
+   "code_hashes": {
+    "recipes/_screen_helpers.py": "e609f15d765316601dd3d51cb24fe0267149ffb189a8cafe9939ee4fbf484a70",
+    "recipes/fig1d.py": "03d25d66efb1e53765faf79596ab90418e6c5b68861fe5665ad4819fec85fb78"
+   },
+   "recipe_hash": "2018758f87f6e1decd25099d06d9b61029dcbb15fe324f0b47c162b075bdd7e0",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "83ca6d126e7c6157f69ea49d5c080963f73d54696e2047137fbaefcf0bc7b03b",
+   "at": "2026-12-01T09:14:11-05:00"
+  },
+  "fig1e": {
+   "panel": "Figure 1E",
+   "status": "ok",
+   "seconds": 23.0,
+   "peak_rss_mb": 5127,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_marker_genes_plotted",
+     "expected": 5,
+     "observed": 5,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 1e caption, p. 734",
+     "kind": "tally",
+     "required": true,
+     "note": "Five lineage markers shown: HOPX, MKI67, NEUROD2, DLX2, and BCAS1."
+    },
+    {
+     "metric": "hopx_top_class_is_rg",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Main text p. 733 (HOPX marks RG)",
+     "kind": "figure",
+     "required": true,
+     "note": "HOPX mean log-normalized expression is highest in Radial Glia."
+    },
+    {
+     "metric": "mki67_top_celltype_is_rg_div",
+     "expected": true,
+     "observed": false,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": false,
+     "detail": "False != True",
+     "source": "Main text p. 733 (MKI67 marks cycling RG)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Mean log-normalized MKI67 is highest in dividing inhibitory intermediate progenitors IPC_IN (1.495) and second-highest in RG_DIV (1.098 vs 0.043 in RG-Astro), matching both bright lobes in Fig. 1e. Co-expression of HOPX and MKI67 peaks uniquely in RG_DIV."
+    },
+    {
+     "metric": "hopx_mki67_coexpr_top_is_rg_div",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Main text p. 733 ('co-expression of HOPX and MKI67')",
+     "kind": "figure",
+     "required": true,
+     "note": "Mean HOPX * MKI67 co-expression is highest in RG_DIV across all 11 supervised cell types."
+    },
+    {
+     "metric": "neurod2_top_class_is_en",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Main text p. 733 (NEUROD2 marks EN lineage)",
+     "kind": "figure",
+     "required": true,
+     "note": "NEUROD2 mean log-normalized expression is highest in Excitatory Neurons."
+    },
+    {
+     "metric": "dlx2_top_class_is_in",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Main text p. 733 (DLX2 marks IN lineage)",
+     "kind": "figure",
+     "required": true,
+     "note": "DLX2 mean log-normalized expression is highest in Inhibitory Neurons."
+    },
+    {
+     "metric": "bcas1_top_class_is_oligo",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Main text p. 733 (BCAS1 marks oligodendrocyte lineage)",
+     "kind": "figure",
+     "required": true,
+     "note": "BCAS1 mean log-normalized expression is highest in Oligodendrocytes."
+    }
+   ],
+   "figures": [
+    "fig1e.png"
+   ],
+   "code_hashes": {
+    "recipes/_screen_helpers.py": "e609f15d765316601dd3d51cb24fe0267149ffb189a8cafe9939ee4fbf484a70",
+    "recipes/fig1e.py": "e5f00bc6caf3982bd60631e0d75571affde7cdf0957375e687ed79bbf46aacb7"
+   },
+   "recipe_hash": "4406c78ff43664af16fc02658f3990cd8090178037cc2cfe028c4ecf0d85e277",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "83ca6d126e7c6157f69ea49d5c080963f73d54696e2047137fbaefcf0bc7b03b",
+   "at": "2026-12-01T09:14:34-05:00"
+  },
+  "fig1f": {
+   "panel": "Figure 1F",
+   "status": "ok",
+   "seconds": 18.3,
+   "peak_rss_mb": 5124,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_marker_genes",
+     "expected": 12,
+     "observed": 12,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 1f x-axis labels, p. 734",
+     "kind": "tally",
+     "required": true,
+     "note": "Twelve cluster marker genes plotted: HMGB2, GLI3, HOPX, EOMES, SSTR2, NEUROD6, DLX2, ST18, SCGN, OLIG2, EBF1, AIF1."
+    },
+    {
+     "metric": "rg_div_cells",
+     "expected": 41300,
+     "observed": 41268,
+     "tolerance": {
+      "abs": 50
+     },
+     "ok": true,
+     "detail": "|41268 - 41300| = 32 (allowed 50)",
+     "source": "Fig. 1f barplot label (41,300), p. 734",
+     "kind": "tally",
+     "required": true,
+     "note": "Printed rounded to nearest 100 on Fig. 1f barplot."
+    },
+    {
+     "metric": "rg_astro_cells",
+     "expected": 10900,
+     "observed": 10937,
+     "tolerance": {
+      "abs": 50
+     },
+     "ok": true,
+     "detail": "|10937 - 10900| = 37 (allowed 50)",
+     "source": "Fig. 1f barplot label (10,900), p. 734",
+     "kind": "tally",
+     "required": true,
+     "note": "Printed rounded to nearest 100 on Fig. 1f barplot."
+    },
+    {
+     "metric": "ipc_en_cells",
+     "expected": 6000,
+     "observed": 5952,
+     "tolerance": {
+      "abs": 50
+     },
+     "ok": true,
+     "detail": "|5952 - 6000| = 48 (allowed 50)",
+     "source": "Fig. 1f barplot label (6,000), p. 734",
+     "kind": "tally",
+     "required": true,
+     "note": "Printed rounded to nearest 100 on Fig. 1f barplot."
+    },
+    {
+     "metric": "en_imn_cells",
+     "expected": 12800,
+     "observed": 12761,
+     "tolerance": {
+      "abs": 50
+     },
+     "ok": true,
+     "detail": "|12761 - 12800| = 39 (allowed 50)",
+     "source": "Fig. 1f barplot label (12,800), p. 734",
+     "kind": "tally",
+     "required": true,
+     "note": "Printed rounded to nearest 100 on Fig. 1f barplot."
+    },
+    {
+     "metric": "en_cells",
+     "expected": 12900,
+     "observed": 12942,
+     "tolerance": {
+      "abs": 50
+     },
+     "ok": true,
+     "detail": "|12942 - 12900| = 42 (allowed 50)",
+     "source": "Fig. 1f barplot label (12,900), p. 734",
+     "kind": "tally",
+     "required": true,
+     "note": "Printed rounded to nearest 100 on Fig. 1f barplot."
+    },
+    {
+     "metric": "ipc_in_cells",
+     "expected": 16100,
+     "observed": 16097,
+     "tolerance": {
+      "abs": 50
+     },
+     "ok": true,
+     "detail": "|16097 - 16100| = 3 (allowed 50)",
+     "source": "Fig. 1f barplot label (16,100), p. 734",
+     "kind": "tally",
+     "required": true,
+     "note": "Printed rounded to nearest 100 on Fig. 1f barplot."
+    },
+    {
+     "metric": "in_cells",
+     "expected": 32200,
+     "observed": 32233,
+     "tolerance": {
+      "abs": 50
+     },
+     "ok": true,
+     "detail": "|32233 - 32200| = 33 (allowed 50)",
+     "source": "Fig. 1f barplot label (32,200), p. 734",
+     "kind": "tally",
+     "required": true,
+     "note": "Printed rounded to nearest 100 on Fig. 1f barplot."
+    },
+    {
+     "metric": "opc_oligo_cells",
+     "expected": 1500,
+     "observed": 1492,
+     "tolerance": {
+      "abs": 50
+     },
+     "ok": true,
+     "detail": "|1492 - 1500| = 8 (allowed 50)",
+     "source": "Fig. 1f barplot label (1,500), p. 734",
+     "kind": "tally",
+     "required": true,
+     "note": "Printed rounded to nearest 100 on Fig. 1f barplot."
+    },
+    {
+     "metric": "vasc_cells",
+     "expected": 25,
+     "observed": 25,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 1f barplot label (25), p. 734",
+     "kind": "tally",
+     "required": true,
+     "note": "Exact cell count printed on Fig. 1f barplot."
+    },
+    {
+     "metric": "mg_cells",
+     "expected": 25,
+     "observed": 25,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 1f barplot label (25), p. 734",
+     "kind": "tally",
+     "required": true,
+     "note": "Exact cell count printed on Fig. 1f barplot."
+    },
+    {
+     "metric": "technical_cells",
+     "expected": 3600,
+     "observed": 3585,
+     "tolerance": {
+      "abs": 50
+     },
+     "ok": true,
+     "detail": "|3585 - 3600| = 15 (allowed 50)",
+     "source": "Fig. 1f barplot label (3,600), p. 734",
+     "kind": "tally",
+     "required": true,
+     "note": "Printed rounded to nearest 100 on Fig. 1f barplot."
+    }
+   ],
+   "figures": [
+    "fig1f.png"
+   ],
+   "code_hashes": {
+    "recipes/_screen_helpers.py": "e609f15d765316601dd3d51cb24fe0267149ffb189a8cafe9939ee4fbf484a70",
+    "recipes/fig1f.py": "2a84c768bfc4180a92cd90559c139ffd5dd93cd875009e4bdd31af5a783a98a8"
+   },
+   "recipe_hash": "c58fa12083a6e6f4c3f1a1619ffdc82da5b8786b312291d7f16d41f8e2b59954",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "83ca6d126e7c6157f69ea49d5c080963f73d54696e2047137fbaefcf0bc7b03b",
+   "at": "2026-12-01T09:14:53-05:00"
+  },
+  "fig1g": {
+   "panel": "Figure 1G",
+   "status": "ok",
+   "seconds": 11.0,
+   "peak_rss_mb": 2027,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_tfs_plotted",
+     "expected": 44,
+     "observed": 44,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 1g caption, p. 734",
+     "kind": "tally",
+     "required": true,
+     "note": "All 44 targeted transcription factors plotted along pseudotime."
+    },
+    {
+     "metric": "has_en_and_in_branches",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 1g caption (IN and EN branches), p. 734",
+     "kind": "figure",
+     "required": true,
+     "note": "Principal tree splits from RG_DIV root into distinct EN and IN terminal branches."
+    },
+    {
+     "metric": "neurod2_peaks_on_en_branch",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 1g heatmap (NEUROD2 high at EN terminus), p. 734",
+     "kind": "figure",
+     "required": true,
+     "note": "NEUROD2 smoothed expression peaks at the late EN branch."
+    },
+    {
+     "metric": "arx_peaks_on_in_branch",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 1g heatmap (ARX high at IN terminus), p. 734",
+     "kind": "figure",
+     "required": true,
+     "note": "ARX smoothed expression peaks along the IN branch."
+    },
+    {
+     "metric": "sox2_peaks_early_rg",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 1g heatmap (SOX2 high in early RG), p. 734",
+     "kind": "figure",
+     "required": true,
+     "note": "SOX2 smoothed expression peaks in early radial glia before neuronal bifurcation."
+    }
+   ],
+   "figures": [
+    "fig1g.png"
+   ],
+   "code_hashes": {
+    "recipes/_screen_helpers.py": "e609f15d765316601dd3d51cb24fe0267149ffb189a8cafe9939ee4fbf484a70",
+    "recipes/fig1g.py": "94b50e0b95df21344a0c1ebf940eb4df5d13c89910952593ceb8c60d32da850e"
+   },
+   "recipe_hash": "503ca68c145e6dedaeb1cd08a7005d0c5e6d3b4de7542cc9fde3dc587b5b5cfd",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "83ca6d126e7c6157f69ea49d5c080963f73d54696e2047137fbaefcf0bc7b03b",
+   "at": "2026-12-01T09:15:04-05:00"
+  },
+  "fig1h": {
+   "panel": "Figure 1H",
+   "status": "ok",
+   "seconds": 4.1,
+   "peak_rss_mb": 201,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_targeted_tfs",
+     "expected": 44,
+     "observed": 44,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 1h x-axis & main text p. 733",
+     "kind": "tally",
+     "required": true,
+     "note": "Forty-four targeted TFs shown on Day 7."
+    },
+    {
+     "metric": "assigned_sgrna_cells_all_timepoints",
+     "expected": 118456,
+     "observed": 118456,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Main text p. 733 ('assigned sgRNAs to 118,456 cells')",
+     "kind": "tally",
+     "required": true,
+     "note": "Total non-WT cells assigned at least one sgRNA across Day 0 and Day 7."
+    },
+    {
+     "metric": "mean_singly_infected_cells_per_sgrna_d7",
+     "expected": 200,
+     "observed": 192.83,
+     "tolerance": {
+      "abs": 50
+     },
+     "ok": true,
+     "detail": "|192.83 - 200| = 7.17 (allowed 50)",
+     "source": "Main text p. 733 ('mean of 200 singly infected cells per sgRNA')",
+     "kind": "tally",
+     "required": true,
+     "note": "Mean Day 7 singly infected cells per targeting sgRNA; printed rounded to nearest 100."
+    }
+   ],
+   "figures": [
+    "fig1h.png"
+   ],
+   "code_hashes": {
+    "recipes/_screen_helpers.py": "e609f15d765316601dd3d51cb24fe0267149ffb189a8cafe9939ee4fbf484a70",
+    "recipes/fig1h.py": "cc5abd93a0126b09dd818774a7dcaa34e640331c8085ad94538b31b6600eaedd"
+   },
+   "recipe_hash": "8d582871c7ba898b161a9bf13198d73e27e86358c593daee122681f8af31b4e4",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "83ca6d126e7c6157f69ea49d5c080963f73d54696e2047137fbaefcf0bc7b03b",
+   "at": "2026-12-01T09:15:08-05:00"
+  },
+  "fig1i": {
+   "panel": "Figure 1I",
+   "status": "ok",
+   "seconds": 3.6,
+   "peak_rss_mb": 159,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_tfs_evaluated",
+     "expected": 44,
+     "observed": 44,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 1i & Supplementary Table 4",
+     "kind": "tally",
+     "required": true,
+     "note": "Forty-four target TFs evaluated for knockdown efficiency."
+    },
+    {
+     "metric": "n_targeting_sgrnas_evaluated",
+     "expected": 144,
+     "observed": 144,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Supplementary Table 4 (144 targeting sgRNAs)",
+     "kind": "tally",
+     "required": true,
+     "note": "144 TF-targeting sgRNAs (plus 20 NT sgRNAs = 164 library total)."
+    },
+    {
+     "metric": "n_inactive_sgrnas",
+     "expected": 18,
+     "observed": 18,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Main text p. 733 & Methods ('18 sgRNAs with <25% KD')",
+     "kind": "tally",
+     "required": true,
+     "note": "sgRNAs with minimum log2FC > -0.4 (<25% knockdown) excluded from downstream analyses."
+    },
+    {
+     "metric": "n_active_sgrnas",
+     "expected": 126,
+     "observed": 126,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Supplementary Table 4 (144 - 18 active sgRNAs)",
+     "kind": "tally",
+     "required": true,
+     "note": "Remaining active targeting sgRNAs retained for downstream analyses."
+    },
+    {
+     "metric": "median_active_kd_pct",
+     "expected": 72.0,
+     "observed": 71.98,
+     "tolerance": {
+      "abs": 0.5
+     },
+     "ok": true,
+     "detail": "|71.98 - 72.0| = 0.02 (allowed 0.5)",
+     "source": "Main text p. 733 & Fig. 1i caption ('median 72% KD')",
+     "kind": "figure",
+     "required": true,
+     "note": "Median knockdown percentage across the 126 active sgRNAs."
+    },
+    {
+     "metric": "median_active_residual_pct",
+     "expected": 28.0,
+     "observed": 28.02,
+     "tolerance": {
+      "abs": 0.5
+     },
+     "ok": true,
+     "detail": "|28.02 - 28.0| = 0.02 (allowed 0.5)",
+     "source": "Fig. 1i caption ('28% residual expression')",
+     "kind": "figure",
+     "required": true,
+     "note": "Median residual expression percentage (2^log2FC * 100) across the 126 active sgRNAs."
+    }
+   ],
+   "figures": [
+    "fig1i.png"
+   ],
+   "code_hashes": {
+    "recipes/_screen_helpers.py": "e609f15d765316601dd3d51cb24fe0267149ffb189a8cafe9939ee4fbf484a70",
+    "recipes/fig1i.py": "dc9da6fcd7fd8e06176dcc48e004dbca9daf2150694bb0712d4f530ae6e52d10"
+   },
+   "recipe_hash": "0a868b108d92c965c7367b9ab87c48196b4d0bb824682e449dcca0e09f358277",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "83ca6d126e7c6157f69ea49d5c080963f73d54696e2047137fbaefcf0bc7b03b",
+   "at": "2026-12-01T09:15:12-05:00"
+  },
+  "fig2b": {
+   "panel": "Figure 2B",
+   "status": "ok",
+   "seconds": 17.1,
+   "peak_rss_mb": 282,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "nr2e1_upregulated_deg_pct",
+     "expected": 88.0,
+     "observed": 91.67,
+     "tolerance": {
+      "abs": 1.5
+     },
+     "ok": false,
+     "detail": "|91.67 - 88.0| = 3.67 (allowed 1.5)",
+     "source": "Main text p. 736 ('NR2E1 (88%) ... upregulated DEGs')",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Deposited Table S5 is deduplicated per (gene, TF), yielding 22/24 (91.67%) upregulated DEGs for NR2E1 across 7 EN/IN cell types; the paper's 88% used pre-deduplicated per-cell-type DESeq2 counts (unreleased logFC-DEG.csv)."
+    },
+    {
+     "metric": "arx_upregulated_deg_pct",
+     "expected": 85.0,
+     "observed": 85.85,
+     "tolerance": {
+      "abs": 1.5
+     },
+     "ok": true,
+     "detail": "|85.85 - 85.0| = 0.85 (allowed 1.5)",
+     "source": "Main text p. 736 ('ARX (85%) ... upregulated DEGs')",
+     "kind": "figure",
+     "required": true,
+     "note": "Percentage of ARX KD DEGs that are upregulated across the 7 EN/IN lineage cell types."
+    },
+    {
+     "metric": "nr2e1_sum_abs_coeff",
+     "expected": 4.3,
+     "observed": 3.475,
+     "tolerance": {
+      "abs": 0.4
+     },
+     "ok": false,
+     "detail": "|3.475 - 4.3| = 0.825 (allowed 0.4)",
+     "source": "Fig. 2b x-axis (~4.3, reading precision +/-0.4), p. 735",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Pure-Python DCATS (kNN simMat on X_scANVI + EM deconvolution + beta-binomial GLM) on deposited GSE284197_screen.h5ad gives NR2E1 sum |coeff| = 3.475 (ARX = 2.875 matches ~2.9; NEUROD2 = 2.772); residual offset reflects unreleased intermediate guide-likelihood filtering / R aod::betabin implementation."
+    },
+    {
+     "metric": "arx_sum_abs_coeff",
+     "expected": 2.9,
+     "observed": 2.875,
+     "tolerance": {
+      "abs": 0.4
+     },
+     "ok": true,
+     "detail": "|2.875 - 2.9| = 0.025 (allowed 0.4)",
+     "source": "Fig. 2b x-axis (~2.9, reading precision +/-0.4), p. 735",
+     "kind": "figure",
+     "required": true,
+     "note": "Summed |estimated coefficient| from DCATS across 7 EN/IN cell types for ARX KD."
+    },
+    {
+     "metric": "sox2_sum_degs",
+     "expected": 245,
+     "observed": 231,
+     "tolerance": {
+      "abs": 15
+     },
+     "ok": true,
+     "detail": "|231 - 245| = 14 (allowed 15)",
+     "source": "Fig. 2b y-axis (~245, reading precision +/-15), p. 735",
+     "kind": "figure",
+     "required": true,
+     "note": "DEGs in 7 EN/IN cell types from Table S5 (231 in 7 EN/IN cell types; 245 including Technical)."
+    },
+    {
+     "metric": "arx_sum_degs",
+     "expected": 235,
+     "observed": 205,
+     "tolerance": {
+      "abs": 15
+     },
+     "ok": false,
+     "detail": "|205 - 235| = 30 (allowed 15)",
+     "source": "Fig. 2b y-axis (~235, reading precision +/-15), p. 735",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Deposited Table S5 deduplicates DEGs per (gene, TF), giving ARX = 205 unique DEGs across 7 EN/IN cell types; Fig. 2b y-axis (~235) summed per-cell-type DESeq2 DEG counts before deduplication (unreleased logFC-DEG.csv)."
+    },
+    {
+     "metric": "ctcf_sum_degs",
+     "expected": 200,
+     "observed": 147,
+     "tolerance": {
+      "abs": 15
+     },
+     "ok": false,
+     "detail": "|147 - 200| = 53 (allowed 15)",
+     "source": "Fig. 2b y-axis (~200, reading precision +/-15), p. 735",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Deposited Table S5 deduplicates DEGs per (gene, TF), giving CTCF = 147 unique DEGs across 7 EN/IN cell types; Fig. 2b y-axis (~200) summed per-cell-type DESeq2 DEG counts before deduplication (unreleased logFC-DEG.csv)."
+    },
+    {
+     "metric": "positive_comp_deg_correlation",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Main text p. 733 ('positive correlation ... composition and gene expression')",
+     "kind": "figure",
+     "required": true,
+     "note": "Positive correlation between summed |DCATS coefficient| and summed DEG count across TFs."
+    }
+   ],
+   "figures": [
+    "fig2b.png"
+   ],
+   "code_hashes": {
+    "recipes/_screen_helpers.py": "e609f15d765316601dd3d51cb24fe0267149ffb189a8cafe9939ee4fbf484a70",
+    "recipes/fig2b.py": "eb1ddcafc368c2009cf5853985abd282355f45179bdbb902ce8165219628c527"
+   },
+   "recipe_hash": "cc6b5cddd39dc411af7275e096b95f5e3d5296d9c6ff65cfebef4f57f78b8929",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "83ca6d126e7c6157f69ea49d5c080963f73d54696e2047137fbaefcf0bc7b03b",
+   "at": "2026-12-01T09:15:29-05:00"
+  },
+  "fig2c": {
+   "panel": "Figure 2C",
+   "status": "ok",
+   "seconds": 6.1,
+   "peak_rss_mb": 170,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "total_unique_degs",
+     "expected": 913,
+     "observed": 913,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Supplementary Table 5 (unique DEG gene symbols)",
+     "kind": "tally",
+     "required": true,
+     "note": "Total unique DEG gene symbols across all TF perturbations in Table S5."
+    },
+    {
+     "metric": "convergent_deg_pct",
+     "expected": 25.0,
+     "observed": 23.99,
+     "tolerance": {
+      "abs": 2.0
+     },
+     "ok": true,
+     "detail": "|23.99 - 25.0| = 1.01 (allowed 2.0)",
+     "source": "Main text p. 736 ('Approximately 25% of DEGs ... more than one TF')",
+     "kind": "figure",
+     "required": true,
+     "note": "Percentage of unique DEGs affected by more than one TF perturbation (219/913 = 23.99%)."
+    },
+    {
+     "metric": "ptprd_tf_count",
+     "expected": 3,
+     "observed": 3,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Main text p. 736 ('PTPRD, modulated by ARX, SOX2 and NEUROD2')",
+     "kind": "tally",
+     "required": true,
+     "note": "Number of TF perturbations modulating PTPRD in Table S5."
+    },
+    {
+     "metric": "il1rapl1_tf_count",
+     "expected": 4,
+     "observed": 4,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Main text p. 736 ('IL1RAPL1, modulated by SOX2, ZNF219, CTCF and TBR1')",
+     "kind": "tally",
+     "required": true,
+     "note": "Number of TF perturbations modulating IL1RAPL1 in Table S5."
+    },
+    {
+     "metric": "scz_labeled_genes_freq_gt2",
+     "expected": [
+      "BCL11B",
+      "CSMD1",
+      "IL1RAPL1",
+      "MAN2A1",
+      "OPCML",
+      "PTPRD"
+     ],
+     "observed": [
+      "BCL11B",
+      "CSMD1",
+      "IL1RAPL1",
+      "MAN2A1",
+      "OPCML",
+      "PTPRD"
+     ],
+     "tolerance": {
+      "set": true
+     },
+     "ok": true,
+     "detail": "same set",
+     "source": "Fig. 2c gene labels (6 SCZ genes), p. 735",
+     "kind": "figure",
+     "required": true,
+     "note": "Six SCZ-associated convergent DEGs (frequency >= 3 TFs) labeled on Fig. 2c."
+    }
+   ],
+   "figures": [
+    "fig2c.png"
+   ],
+   "code_hashes": {
+    "recipes/_screen_helpers.py": "e609f15d765316601dd3d51cb24fe0267149ffb189a8cafe9939ee4fbf484a70",
+    "recipes/fig2c.py": "48c55f78c9b775a43f5d7c765e984b63eddd86e0bc34f6a5bdb4d27050c1e684"
+   },
+   "recipe_hash": "cb5561f6f2e459396d79362c76d8985ea54d1bad33bf09536079514548219176",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "83ca6d126e7c6157f69ea49d5c080963f73d54696e2047137fbaefcf0bc7b03b",
+   "at": "2026-12-01T09:15:35-05:00"
+  },
+  "fig2d": {
+   "panel": "Figure 2D",
+   "status": "ok",
+   "seconds": 10.0,
+   "peak_rss_mb": 555,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_sig_go_bp_terms",
+     "expected": 4,
+     "observed": 4,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 2d y-axis (4 GO BP terms), p. 735",
+     "kind": "tally",
+     "required": true,
+     "note": "Number of significantly enriched GO Biological Process terms (BH adjusted P < 0.05)."
+    },
+    {
+     "metric": "sig_go_bp_terms",
+     "expected": [
+      "cell junction organization",
+      "synapse organization",
+      "cell junction assembly",
+      "synapse assembly"
+     ],
+     "observed": [
+      "cell junction assembly",
+      "cell junction organization",
+      "synapse assembly",
+      "synapse organization"
+     ],
+     "tolerance": {
+      "set": true
+     },
+     "ok": true,
+     "detail": "same set",
+     "source": "Fig. 2d y-axis labels, p. 735",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact four enriched GO BP terms reported in Fig. 2d."
+    },
+    {
+     "metric": "top_term_gene_ratio",
+     "expected": 0.25,
+     "observed": 0.25,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|0.25 - 0.25| = 0 (allowed 0.01)",
+     "source": "Fig. 2d x-axis (Cell junction organization ~0.25), p. 735",
+     "kind": "figure",
+     "required": true,
+     "note": "Gene ratio of the top enriched GO BP term (cell junction organization)."
+    }
+   ],
+   "figures": [
+    "fig2d.png"
+   ],
+   "code_hashes": {
+    "recipes/_screen_helpers.py": "e609f15d765316601dd3d51cb24fe0267149ffb189a8cafe9939ee4fbf484a70",
+    "recipes/fig2d.py": "37df25b8175435ae832829110958569f0bd8ddfedbe930be933d35b1a2a5057d"
+   },
+   "recipe_hash": "27390c985b0c0f9044da86b59b83dafb63ef343854fa2056cfc5452cab789321",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "83ca6d126e7c6157f69ea49d5c080963f73d54696e2047137fbaefcf0bc7b03b",
+   "at": "2026-12-01T09:15:45-05:00"
+  },
+  "fig2e": {
+   "panel": "Figure 2E",
+   "status": "ok",
+   "seconds": 7.5,
+   "peak_rss_mb": 221,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_disorder_sets",
+     "expected": 7,
+     "observed": 7,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 2e caption & Methods ('seven disease-associated gene sets')",
+     "kind": "tally",
+     "required": true,
+     "note": "Seven disorder sets: SCZ, MDD, NDD, ASD, BP, ADHD, AD."
+    },
+    {
+     "metric": "scz_p_lt_0_05",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Main text p. 736 ('significant overlaps with SCZ and MDD ... P < 0.05')",
+     "kind": "figure",
+     "required": true,
+     "note": "One-sided Fisher exact test P < 0.05 for SCZ overlap with convergent DEGs."
+    },
+    {
+     "metric": "mdd_p_lt_0_05",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Main text p. 736 ('significant overlaps with SCZ and MDD ... P < 0.05')",
+     "kind": "figure",
+     "required": true,
+     "note": "One-sided Fisher exact test P < 0.05 for MDD overlap with convergent DEGs."
+    },
+    {
+     "metric": "scz_gene_ratio",
+     "expected": 0.083,
+     "observed": 0.0833,
+     "tolerance": {
+      "abs": 0.005
+     },
+     "ok": true,
+     "detail": "|0.0833 - 0.083| = 0.0003 (allowed 0.005)",
+     "source": "Fig. 2e x-axis (SCZ ~0.083, reading precision +/-0.005), p. 735",
+     "kind": "figure",
+     "required": true,
+     "note": "Fraction of SCZ disorder genes appearing among convergent DEGs."
+    },
+    {
+     "metric": "mdd_gene_ratio",
+     "expected": 0.067,
+     "observed": 0.0669,
+     "tolerance": {
+      "abs": 0.005
+     },
+     "ok": true,
+     "detail": "|0.0669 - 0.067| = 0.0001 (allowed 0.005)",
+     "source": "Fig. 2e x-axis (MDD ~0.067, reading precision +/-0.005), p. 735",
+     "kind": "figure",
+     "required": true,
+     "note": "Fraction of MDD disorder genes appearing among convergent DEGs."
+    },
+    {
+     "metric": "disorder_rank_order_by_gene_ratio",
+     "expected": [
+      "SCZ",
+      "MDD",
+      "NDD",
+      "ASD",
+      "BP",
+      "ADHD",
+      "AD"
+     ],
+     "observed": [
+      "SCZ",
+      "MDD",
+      "NDD",
+      "ASD",
+      "BP",
+      "ADHD",
+      "AD"
+     ],
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 2e y-axis order top-to-bottom, p. 735",
+     "kind": "figure",
+     "required": true,
+     "note": "Descending gene-ratio ranking of all 7 disorder sets in Fig. 2e."
+    }
+   ],
+   "figures": [
+    "fig2e.png"
+   ],
+   "code_hashes": {
+    "recipes/_screen_helpers.py": "e609f15d765316601dd3d51cb24fe0267149ffb189a8cafe9939ee4fbf484a70",
+    "recipes/fig2e.py": "5a29fc0f929a5727e58b756134b9ae752eb905bfbfce3bc3adac135dc59f1aa8"
+   },
+   "recipe_hash": "50cace7eb686affa0ae3099d5ade481c8f7cc193c1dc277daf4dce57e1b5f719",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "83ca6d126e7c6157f69ea49d5c080963f73d54696e2047137fbaefcf0bc7b03b",
+   "at": "2026-12-01T09:15:53-05:00"
+  },
+  "fig2f": {
+   "panel": "Figure 2F",
+   "status": "ok",
+   "seconds": 7.4,
+   "peak_rss_mb": 221,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_thresholds",
+     "expected": 4,
+     "observed": 4,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 2f x-axis (thresholds 2, 3, 4, 5), p. 735",
+     "kind": "tally",
+     "required": true,
+     "note": "Four minimum shared TF perturbation thresholds (2, 3, 4, 5)."
+    },
+    {
+     "metric": "scz_or_at_min5",
+     "expected": 21.0,
+     "observed": 20.797,
+     "tolerance": {
+      "abs": 2.0
+     },
+     "ok": true,
+     "detail": "|20.797 - 21.0| = 0.203 (allowed 2.0)",
+     "source": "Fig. 2f y-axis (SCZ at x=5 ~21, reading precision +/-2), p. 735",
+     "kind": "figure",
+     "required": true,
+     "note": "Odds ratio for SCZ enrichment at minimum 5 shared TF perturbations."
+    },
+    {
+     "metric": "mdd_or_at_min5",
+     "expected": 12.0,
+     "observed": 11.664,
+     "tolerance": {
+      "abs": 1.5
+     },
+     "ok": true,
+     "detail": "|11.664 - 12.0| = 0.336 (allowed 1.5)",
+     "source": "Fig. 2f y-axis (MDD at x=5 ~12, reading precision +/-1.5), p. 735",
+     "kind": "figure",
+     "required": true,
+     "note": "Odds ratio for MDD enrichment at minimum 5 shared TF perturbations."
+    },
+    {
+     "metric": "scz_or_monotonic_increase",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 2f SCZ trajectory across x=2..5, p. 735",
+     "kind": "figure",
+     "required": true,
+     "note": "SCZ odds ratio increases monotonically from min 2 to min 5 TFs."
+    }
+   ],
+   "figures": [
+    "fig2f.png"
+   ],
+   "code_hashes": {
+    "recipes/_screen_helpers.py": "e609f15d765316601dd3d51cb24fe0267149ffb189a8cafe9939ee4fbf484a70",
+    "recipes/fig2f.py": "23aed188f054c276acc1c9cbce982a7f968b7ec4e11b5dd2cb558014cf6037ee"
+   },
+   "recipe_hash": "c7cb76cc9d345302600bae569c68ae973da36d884b1a1220ec41334bf8b0b501",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "83ca6d126e7c6157f69ea49d5c080963f73d54696e2047137fbaefcf0bc7b03b",
+   "at": "2026-12-01T09:16:00-05:00"
+  },
+  "fig2g": {
+   "panel": "Figure 2G",
+   "status": "ok",
+   "seconds": 9.2,
+   "peak_rss_mb": 205,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_prioritized_tfs",
+     "expected": 8,
+     "observed": 8,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 2g caption (8 prioritized TFs), p. 735",
+     "kind": "tally",
+     "required": true,
+     "note": "Eight prioritized TFs: NR2E1, ARX, SOX2, ZNF219, NEUROD2, PHF21A, SOX9, CTCF."
+    },
+    {
+     "metric": "disease_associated_tfs_in_network",
+     "expected": [
+      "ARX",
+      "CTCF",
+      "PHF21A",
+      "SOX2",
+      "SOX9"
+     ],
+     "observed": [
+      "ARX",
+      "CTCF",
+      "PHF21A",
+      "SOX2",
+      "SOX9"
+     ],
+     "tolerance": {
+      "set": true
+     },
+     "ok": true,
+     "detail": "same set",
+     "source": "Fig. 2g pink-shaded TF labels, p. 735",
+     "kind": "figure",
+     "required": true,
+     "note": "Five prioritized TFs overlapping the 7 disorder gene sets."
+    },
+    {
+     "metric": "non_disease_tfs_in_network",
+     "expected": [
+      "NEUROD2",
+      "NR2E1",
+      "ZNF219"
+     ],
+     "observed": [
+      "NEUROD2",
+      "NR2E1",
+      "ZNF219"
+     ],
+     "tolerance": {
+      "set": true
+     },
+     "ok": true,
+     "detail": "same set",
+     "source": "Fig. 2g black-shaded TF labels, p. 735",
+     "kind": "figure",
+     "required": true,
+     "note": "Three prioritized TFs not in the 7 disorder gene sets."
+    },
+    {
+     "metric": "labeled_hub_genes",
+     "expected": [
+      "AFF2",
+      "AFF3",
+      "BCL11B",
+      "CACNA2D3",
+      "CADM2",
+      "CSMD1",
+      "EBF3",
+      "HIVEP2",
+      "IL1RAPL1",
+      "KCND3",
+      "MEF2C",
+      "NFIA",
+      "NFIX",
+      "OPCML",
+      "PDE4D",
+      "PTPRD",
+      "RELN",
+      "RUNX1T1",
+      "SLC6A1",
+      "SOX5",
+      "SOX6"
+     ],
+     "observed": [
+      "AFF2",
+      "AFF3",
+      "BCL11B",
+      "CACNA2D3",
+      "CADM2",
+      "CSMD1",
+      "EBF3",
+      "HIVEP2",
+      "IL1RAPL1",
+      "KCND3",
+      "MEF2C",
+      "NFIA",
+      "NFIX",
+      "OPCML",
+      "PDE4D",
+      "PTPRD",
+      "RELN",
+      "RUNX1T1",
+      "SLC6A1",
+      "SOX5",
+      "SOX6"
+     ],
+     "tolerance": {
+      "set": true
+     },
+     "ok": true,
+     "detail": "same set",
+     "source": "Fig. 2g hub gene box labels (21 genes), p. 735",
+     "kind": "figure",
+     "required": true,
+     "note": "Twenty-one disease-associated convergent hub genes labeled on Fig. 2g."
+    }
+   ],
+   "figures": [
+    "fig2g.png"
+   ],
+   "code_hashes": {
+    "recipes/_screen_helpers.py": "e609f15d765316601dd3d51cb24fe0267149ffb189a8cafe9939ee4fbf484a70",
+    "recipes/fig2g.py": "905170c27074b0220d2664646ee444729a8d236603d24585f34c108988718488"
+   },
+   "recipe_hash": "fc92886af93e30d188093616c5f372dd7f4cc3e951a8403170260740b72d3900",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "83ca6d126e7c6157f69ea49d5c080963f73d54696e2047137fbaefcf0bc7b03b",
+   "at": "2026-12-01T09:16:09-05:00"
+  },
+  "fig3a": {
+   "panel": "Figure 3A",
+   "status": "ok",
+   "seconds": 14.4,
+   "peak_rss_mb": 390,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_tfs_plotted",
+     "expected": 8,
+     "observed": 8,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 3a caption (8 prioritized TFs), p. 737",
+     "kind": "tally",
+     "required": true,
+     "note": "Eight prioritized TFs plotted: NR2E1, ARX, SOX2, ZNF219, NEUROD2, PHF21A, SOX9, CTCF."
+    },
+    {
+     "metric": "sox2_kd_enriches_rg",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Main text p. 736 ('SOX2 resulted in accumulation of RG')",
+     "kind": "figure",
+     "required": true,
+     "note": "Mean Milo logFC in RG neighbourhoods is positive upon SOX2 KD."
+    },
+    {
+     "metric": "neurod2_kd_depletes_mature_en",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Main text p. 736 ('NEUROD2 ... at the expense of mature ENs')",
+     "kind": "figure",
+     "required": true,
+     "note": "Mean Milo logFC in mature EN neighbourhoods is negative upon NEUROD2 KD."
+    },
+    {
+     "metric": "nr2e1_kd_enriches_in_depletes_rg",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Main text p. 736 ('NR2E1 ... enriched for INs, depleting RG')",
+     "kind": "figure",
+     "required": true,
+     "note": "NR2E1 KD produces positive mean logFC in IN neighbourhoods and negative in RG neighbourhoods."
+    },
+    {
+     "metric": "arx_kd_enriches_en_depletes_in",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Main text p. 736 ('ARX ... enriched for EN lineage at expense of INs')",
+     "kind": "figure",
+     "required": true,
+     "note": "ARX KD produces positive mean logFC in EN lineage neighbourhoods and negative in IN neighbourhoods."
+    },
+    {
+     "metric": "znf219_kd_enriches_en",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Main text p. 736 ('ZNF219 ... increasing the proportion of ENs')",
+     "kind": "figure",
+     "required": true,
+     "note": "ZNF219 KD produces positive mean logFC in EN neighbourhoods."
+    },
+    {
+     "metric": "phf21a_kd_en_over_in",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Main text p. 736 ('PHF21A ... trend towards EN over IN')",
+     "kind": "figure",
+     "required": true,
+     "note": "PHF21A KD shows higher mean Milo logFC in EN lineage than in IN lineage."
+    }
+   ],
+   "figures": [
+    "fig3a.png"
+   ],
+   "code_hashes": {
+    "recipes/_screen_helpers.py": "e609f15d765316601dd3d51cb24fe0267149ffb189a8cafe9939ee4fbf484a70",
+    "recipes/fig3a.py": "26a1e6f9ef28a58acef1e014e8772a2b8cd74109703847a8f459a1ae0c813e79"
+   },
+   "recipe_hash": "d690bd68d9f0a727fe6db583300ece35b224545c451cb01748224abab69c25c1",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "83ca6d126e7c6157f69ea49d5c080963f73d54696e2047137fbaefcf0bc7b03b",
+   "at": "2026-12-01T09:16:24-05:00"
+  },
+  "fig3c": {
+   "panel": "Figure 3C",
+   "status": "ok",
+   "seconds": 6.7,
+   "peak_rss_mb": 287,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_human_cells",
+     "expected": 129003,
+     "observed": 129003,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Main text p.736 & Fig. 3c caption p.737",
+     "kind": "tally",
+     "required": true,
+     "note": "Lineage-resolved human cells collected on differentiation day 7 with assigned sgRNAs and lineage barcodes."
+    },
+    {
+     "metric": "n_human_individuals",
+     "expected": 9,
+     "observed": 9,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Main text p.736 & Fig. 3b caption p.737",
+     "kind": "tally",
+     "required": true,
+     "note": "Nine primary human cortical donors spanning GW16 to GW22 in the targeted lineage-resolved screen."
+    },
+    {
+     "metric": "median_cells_per_tf",
+     "expected": 15469,
+     "observed": 15468.5,
+     "tolerance": {
+      "abs": 0.5
+     },
+     "ok": true,
+     "detail": "|15468.5 - 15469| = 0.5 (allowed 0.5)",
+     "source": "Fig. 3c caption p.737: median 15,469 cells per TF",
+     "kind": "tally",
+     "required": true,
+     "note": "Median across the 6 single-target conditions (5 TFs + NT) is 15,468.5, rounded half-up to 15,469; half last printed digit tolerance."
+    },
+    {
+     "metric": "n_supervised_cell_types",
+     "expected": 11,
+     "observed": 11,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 3c legend p.737",
+     "kind": "tally",
+     "required": true,
+     "note": "Eleven supervised cell-type annotations displayed on the human Day 7 UMAP."
+    }
+   ],
+   "figures": [
+    "fig3c.pdf",
+    "fig3c.png"
+   ],
+   "code_hashes": {
+    "recipes/fig3c.py": "08dc1d4f035f7118b91f53d94b41bf865e1f59cb3bf055705a2eb7e17e645f53"
+   },
+   "recipe_hash": "1cfb4722f222aca7bdc9d899038d2c06b8ea2c4158ca4773b6ba47a87bbbaf3f",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "83ca6d126e7c6157f69ea49d5c080963f73d54696e2047137fbaefcf0bc7b03b",
+   "at": "2026-12-01T09:16:30-05:00"
+  },
+  "fig3d": {
+   "panel": "Figure 3D",
+   "status": "ok",
+   "seconds": 4.7,
+   "peak_rss_mb": 201,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_human_multicellular_clones",
+     "expected": 8937,
+     "observed": 8937,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Main text p.736: recovering 8,937 clones",
+     "kind": "tally",
+     "required": true,
+     "note": "Human multicellular clones (>=3 cells with consistent sgRNA assignment) recovered across the 9 donors."
+    },
+    {
+     "metric": "n_cell_classes_plotted",
+     "expected": 4,
+     "observed": 4,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 3d y-axis p.737",
+     "kind": "tally",
+     "required": true,
+     "note": "Four major cell classes displayed in the multi-class UpSet matrix (Radial glia, Excitatory neurons, Inhibitory neurons, Oligodendrocytes)."
+    },
+    {
+     "metric": "rg_en_multiclass_pct",
+     "expected": 35.0,
+     "observed": 32.04,
+     "tolerance": {
+      "abs": 3.5
+     },
+     "ok": true,
+     "detail": "|32.04 - 35.0| = 2.96 (allowed 3.5)",
+     "source": "Main text p.736: RG and ENs (35%)",
+     "kind": "figure",
+     "required": true,
+     "note": "Percentage of multi-class clones containing RG and ENs; 10% relative tolerance around rounded integer percentage."
+    },
+    {
+     "metric": "rg_in_multiclass_pct",
+     "expected": 20.0,
+     "observed": 21.73,
+     "tolerance": {
+      "abs": 2.0
+     },
+     "ok": true,
+     "detail": "|21.73 - 20.0| = 1.73 (allowed 2.0)",
+     "source": "Main text p.736: RG and INs (20%)",
+     "kind": "figure",
+     "required": true,
+     "note": "Percentage of multi-class clones containing RG and INs; 10% relative tolerance around rounded integer percentage."
+    },
+    {
+     "metric": "en_in_multiclass_pct",
+     "expected": 15.0,
+     "observed": 13.82,
+     "tolerance": {
+      "abs": 2.0
+     },
+     "ok": true,
+     "detail": "|13.82 - 15.0| = 1.18 (allowed 2.0)",
+     "source": "Main text p.736: around 15% clones containing both ENs and INs",
+     "kind": "figure",
+     "required": true,
+     "note": "Percentage of multi-class clones containing both ENs and INs (EN+IN combinations)."
+    }
+   ],
+   "figures": [
+    "fig3d.pdf",
+    "fig3d.png"
+   ],
+   "code_hashes": {
+    "recipes/fig3d.py": "193ca89858192b71af12be1abdfc7dab391cbf7237daffcdf7a0b181f58f14d3"
+   },
+   "recipe_hash": "edee535a4375a793c9882583fa341f58e31e74d51d53af7276f158b5c665a1f1",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "83ca6d126e7c6157f69ea49d5c080963f73d54696e2047137fbaefcf0bc7b03b",
+   "at": "2026-12-01T09:16:35-05:00"
+  },
+  "fig3e": {
+   "panel": "Figure 3E",
+   "status": "ok",
+   "seconds": 4.9,
+   "peak_rss_mb": 239,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_cell_types",
+     "expected": 8,
+     "observed": 8,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 3e axes p.737",
+     "kind": "tally",
+     "required": true,
+     "note": "Eight main cell types in the CoSpar lineage coupling matrix (EN, EN_ImN, IPC_EN, OPC-Oligo, RG-Astro, RG_DIV, IPC_IN, IN)."
+    },
+    {
+     "metric": "rg_div_ipc_en_coupling",
+     "expected": 0.18,
+     "observed": 0.2064,
+     "tolerance": {
+      "range": [
+       0.08,
+       0.3
+      ]
+     },
+     "ok": true,
+     "detail": "0.2064 in [0.08, 0.3]",
+     "source": "Fig. 3e heatmap color scale & text p.736-737",
+     "kind": "figure",
+     "required": true,
+     "note": "Normalized barcode covariance (CoSpar coupling score) between RG_DIV and IPC_EN read from Fig. 3e color bar."
+    },
+    {
+     "metric": "rg_div_ipc_in_coupling",
+     "expected": 0.18,
+     "observed": 0.1594,
+     "tolerance": {
+      "range": [
+       0.08,
+       0.3
+      ]
+     },
+     "ok": true,
+     "detail": "0.1594 in [0.08, 0.3]",
+     "source": "Fig. 3e heatmap color scale & text p.736-737",
+     "kind": "figure",
+     "required": true,
+     "note": "Normalized barcode covariance (CoSpar coupling score) between RG_DIV and IPC_IN read from Fig. 3e color bar."
+    },
+    {
+     "metric": "en_en_imn_coupling",
+     "expected": 0.3,
+     "observed": 0.2534,
+     "tolerance": {
+      "range": [
+       0.2,
+       0.45
+      ]
+     },
+     "ok": true,
+     "detail": "0.2534 in [0.2, 0.45]",
+     "source": "Fig. 3e heatmap color scale p.737",
+     "kind": "figure",
+     "required": true,
+     "note": "Strong intra-lineage CoSpar coupling between EN and EN_ImN read from Fig. 3e color bar."
+    },
+    {
+     "metric": "ipc_in_in_coupling",
+     "expected": 0.3,
+     "observed": 0.3069,
+     "tolerance": {
+      "range": [
+       0.2,
+       0.45
+      ]
+     },
+     "ok": true,
+     "detail": "0.3069 in [0.2, 0.45]",
+     "source": "Fig. 3e heatmap color scale p.737",
+     "kind": "figure",
+     "required": true,
+     "note": "Strong intra-lineage CoSpar coupling between IPC_IN and IN read from Fig. 3e color bar."
+    }
+   ],
+   "figures": [
+    "fig3e.pdf",
+    "fig3e.png"
+   ],
+   "code_hashes": {
+    "recipes/fig3e.py": "031cf0c700290bd4f19e3904fc892be265734c46104d11339c1a9869afdacf3f"
+   },
+   "recipe_hash": "6e9bec7806bc8097120bbc0e973df0f85d9cddca92ad88bf266d87983bfa52c0",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "83ca6d126e7c6157f69ea49d5c080963f73d54696e2047137fbaefcf0bc7b03b",
+   "at": "2026-12-01T09:16:40-05:00"
+  },
+  "fig3f": {
+   "panel": "Figure 3F",
+   "status": "ok",
+   "seconds": 5.8,
+   "peak_rss_mb": 333,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_clonal_clusters",
+     "expected": 5,
+     "observed": 5,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Main text p.736 & Fig. 3f caption p.737",
+     "kind": "tally",
+     "required": true,
+     "note": "Five scLiTr fate-biased clonal clusters (RG-, EN-, EN/IN-, IN-, and Oligo-biased)."
+    },
+    {
+     "metric": "n_human_clones_mapped",
+     "expected": 8937,
+     "observed": 8937,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Main text p.736: recovering 8,937 clones",
+     "kind": "tally",
+     "required": true,
+     "note": "All 8,937 human multicellular clones mapped onto the human Day 7 UMAP via unique_clone."
+    },
+    {
+     "metric": "nt_mean_cells_per_clone",
+     "expected": 5.0,
+     "observed": 4.814,
+     "tolerance": {
+      "abs": 0.5
+     },
+     "ok": true,
+     "detail": "|4.814 - 5.0| = 0.186 (allowed 0.5)",
+     "source": "Main text p.736: mean of five cells in NT conditions",
+     "kind": "figure",
+     "required": true,
+     "note": "Mean cell count per multicellular clone in human NT control clones (half last printed integer digit)."
+    }
+   ],
+   "figures": [
+    "fig3f.pdf",
+    "fig3f.png"
+   ],
+   "code_hashes": {
+    "recipes/fig3f.py": "e1c29faf9dfaab5b0a840c18868e7d152b921b630fc5dcfa23f6069ac63aee33"
+   },
+   "recipe_hash": "8695f05b48c1abc5be0a3c347cfd27d9d61343f3a63b9405d1288c4ab59b4e63",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "83ca6d126e7c6157f69ea49d5c080963f73d54696e2047137fbaefcf0bc7b03b",
+   "at": "2026-12-01T09:16:46-05:00"
+  },
+  "fig3g": {
+   "panel": "Figure 3G",
+   "status": "ok",
+   "seconds": 6.4,
+   "peak_rss_mb": 251,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_paired_individuals",
+     "expected": 8,
+     "observed": 8,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 3g caption p.737: eight human individuals",
+     "kind": "tally",
+     "required": true,
+     "note": "Eight human donors with sufficient clonal coverage (excluding low-coverage donor GW17#187-M)."
+    },
+    {
+     "metric": "p_nr2e1_en_biased",
+     "expected": 0.0078,
+     "observed": 0.007812,
+     "tolerance": {
+      "abs": 0.0005
+     },
+     "ok": true,
+     "detail": "|0.007812 - 0.0078| = 1.2e-05 (allowed 0.0005)",
+     "source": "Fig. 3g caption p.737: P = 0.0078 (NR2E1 EN-biased)",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact two-sided paired Wilcoxon test P-value for NR2E1 KD vs NT in EN-biased clonal fraction (n=8)."
+    },
+    {
+     "metric": "p_nr2e1_enin_biased",
+     "expected": 0.64,
+     "observed": 0.640625,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|0.640625 - 0.64| = 0.000625 (allowed 0.01)",
+     "source": "Fig. 3g caption p.737: P = 0.64 (NR2E1 EN/IN-biased)",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact two-sided paired Wilcoxon test P-value for NR2E1 KD vs NT in EN/IN-biased clonal fraction (n=8)."
+    },
+    {
+     "metric": "p_nr2e1_in_biased",
+     "expected": 0.016,
+     "observed": 0.015625,
+     "tolerance": {
+      "abs": 0.001
+     },
+     "ok": true,
+     "detail": "|0.015625 - 0.016| = 0.000375 (allowed 0.001)",
+     "source": "Fig. 3g caption p.737: P = 0.016 (NR2E1 IN-biased)",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact two-sided paired Wilcoxon test P-value for NR2E1 KD vs NT in IN-biased clonal fraction (n=8)."
+    },
+    {
+     "metric": "p_arx_en_biased",
+     "expected": 0.0078,
+     "observed": 0.007812,
+     "tolerance": {
+      "abs": 0.0005
+     },
+     "ok": true,
+     "detail": "|0.007812 - 0.0078| = 1.2e-05 (allowed 0.0005)",
+     "source": "Fig. 3g caption p.737: P = 0.0078 (ARX EN-biased)",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact two-sided paired Wilcoxon test P-value for ARX KD vs NT in EN-biased clonal fraction (n=8)."
+    },
+    {
+     "metric": "p_arx_enin_biased",
+     "expected": 0.0078,
+     "observed": 0.007812,
+     "tolerance": {
+      "abs": 0.0005
+     },
+     "ok": true,
+     "detail": "|0.007812 - 0.0078| = 1.2e-05 (allowed 0.0005)",
+     "source": "Fig. 3g caption p.737: P = 0.0078 (ARX EN/IN-biased)",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact two-sided paired Wilcoxon test P-value for ARX KD vs NT in EN/IN-biased clonal fraction (n=8)."
+    },
+    {
+     "metric": "p_arx_in_biased",
+     "expected": 1.0,
+     "observed": 1.0,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|1.0 - 1.0| = 0 (allowed 0.01)",
+     "source": "Fig. 3g caption p.737: P = 1 (ARX IN-biased)",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact two-sided paired Wilcoxon test P-value for ARX KD vs NT in IN-biased clonal fraction (n=8)."
+    },
+    {
+     "metric": "p_znf219_en_biased",
+     "expected": 0.38,
+     "observed": 0.3125,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": false,
+     "detail": "|0.3125 - 0.38| = 0.0675 (allowed 0.01)",
+     "source": "Fig. 3g caption p.737: P = 0.38 (ZNF219 EN-biased)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Exact paired Wilcoxon on GEO GSE284197_clones.h5ad yields W=10, P=0.3125 vs published W=11, P=0.3828 (both non-significant); GW17#136-F (-0.0591) and GW18#183-M (+0.0578) differ by 0.0013 (<1 clone), swapping ranks 6 and 7 while all 8 other Fig. 3g P-values match identically."
+    },
+    {
+     "metric": "p_znf219_enin_biased",
+     "expected": 0.023,
+     "observed": 0.023438,
+     "tolerance": {
+      "abs": 0.001
+     },
+     "ok": true,
+     "detail": "|0.023438 - 0.023| = 0.000438 (allowed 0.001)",
+     "source": "Fig. 3g caption p.737: P = 0.023 (ZNF219 EN/IN-biased)",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact two-sided paired Wilcoxon test P-value for ZNF219 KD vs NT in EN/IN-biased clonal fraction (n=8). Note ZNF219 KD increases EN/IN-biased fraction (+0.087, matching Fig. 3g boxplot) whereas main text p.736 misstated decrease."
+    },
+    {
+     "metric": "p_znf219_in_biased",
+     "expected": 0.0078,
+     "observed": 0.007812,
+     "tolerance": {
+      "abs": 0.0005
+     },
+     "ok": true,
+     "detail": "|0.007812 - 0.0078| = 1.2e-05 (allowed 0.0005)",
+     "source": "Fig. 3g caption p.737: P = 0.0078 (ZNF219 IN-biased)",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact two-sided paired Wilcoxon test P-value for ZNF219 KD vs NT in IN-biased clonal fraction (n=8)."
+    }
+   ],
+   "figures": [
+    "fig3g.pdf",
+    "fig3g.png"
+   ],
+   "code_hashes": {
+    "recipes/fig3g.py": "ea50967fc571afbd8f9381a6dd42c2a513213b11b6d5c73c4308a6515682f2b0"
+   },
+   "recipe_hash": "5fc3fb6935fc54bc63031c05a3e4ba1def36248864930e50eaf2bb3d36061a82",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "83ca6d126e7c6157f69ea49d5c080963f73d54696e2047137fbaefcf0bc7b03b",
+   "at": "2026-12-01T09:16:52-05:00"
+  },
+  "fig4a": {
+   "panel": "Figure 4A",
+   "status": "ok",
+   "seconds": 5.3,
+   "peak_rss_mb": 203,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_stages",
+     "expected": 6,
+     "observed": 6,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 4a x-axis p.738 (GW16 to GW22)",
+     "kind": "tally",
+     "required": true,
+     "note": "Six developmental stages plotted along the x-axis (GW16, GW17, GW18, GW19, GW21, GW22)."
+    },
+    {
+     "metric": "n_conditions",
+     "expected": 6,
+     "observed": 6,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 4a panels & caption p.738",
+     "kind": "tally",
+     "required": true,
+     "note": "Six perturbation conditions plotted (NT, NR2E1, ARX, SOX2, ZNF219, NEUROD2)."
+    },
+    {
+     "metric": "nt_gw16_en_biased_pct",
+     "expected": 55.0,
+     "observed": 41.28,
+     "tolerance": {
+      "range": [
+       40.0,
+       70.0
+      ]
+     },
+     "ok": true,
+     "detail": "41.28 in [40.0, 70.0]",
+     "source": "Fig. 4a NT GW16 stacked bar p.738",
+     "kind": "figure",
+     "required": true,
+     "note": "EN-biased clonal percentage in NT at GW16 read from Fig. 4a stacked bar."
+    },
+    {
+     "metric": "nt_gw22_in_biased_pct",
+     "expected": 70.0,
+     "observed": 60.38,
+     "tolerance": {
+      "range": [
+       55.0,
+       85.0
+      ]
+     },
+     "ok": true,
+     "detail": "60.38 in [55.0, 85.0]",
+     "source": "Fig. 4a NT GW22 stacked bar p.738",
+     "kind": "figure",
+     "required": true,
+     "note": "IN-biased clonal percentage in NT at GW22 read from Fig. 4a stacked bar."
+    },
+    {
+     "metric": "gw19_arx_lt_nt_lt_nr2e1_in_biased",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Main text p.737 & Fig. 4a GW19 bars p.738",
+     "kind": "figure",
+     "required": true,
+     "note": "At GW19, ARX KD lowers IN-biased clone percentage relative to NT whereas NR2E1 KD elevates it."
+    },
+    {
+     "metric": "gw22_nr2e1_gt_nt_oligo_biased",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Main text p.737 & Fig. 4a GW22 bars p.738",
+     "kind": "figure",
+     "required": true,
+     "note": "At GW22, NR2E1 KD increases Oligo-biased clone percentage relative to NT."
+    }
+   ],
+   "figures": [
+    "fig4a.pdf",
+    "fig4a.png"
+   ],
+   "code_hashes": {
+    "recipes/_clonal_pseudotime.py": "6cab2ca408013624c795201468867659dff8d164123677581cb6b66ef2885694",
+    "recipes/fig4a.py": "fb9c1e4d339c94a1d7caf959a7a09f2082aa9b96c0d1569bc37c547148abdde5"
+   },
+   "recipe_hash": "b2db07c655d788447edbe6b8f1cbdc1e0cdb44cea52611ed11014287f7994210",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "83ca6d126e7c6157f69ea49d5c080963f73d54696e2047137fbaefcf0bc7b03b",
+   "at": "2026-12-01T09:16:58-05:00"
+  },
+  "fig4bcd": {
+   "panel": "Figure 4B-D",
+   "status": "ok",
+   "seconds": 10.1,
+   "peak_rss_mb": 373,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_individuals",
+     "expected": 8,
+     "observed": 8,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 4d legend p.738",
+     "kind": "tally",
+     "required": true,
+     "note": "Eight human donors shown in the clone-level UMAP (GW16 161-F through GW22 147-M, excluding GW17#187-M)."
+    },
+    {
+     "metric": "n_clonal_clusters",
+     "expected": 5,
+     "observed": 5,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 4c legend p.738",
+     "kind": "tally",
+     "required": true,
+     "note": "Five scLiTr fate-biased clonal clusters displayed on the clone UMAP."
+    },
+    {
+     "metric": "max_pseudotime",
+     "expected": 12.0,
+     "observed": 11.83,
+     "tolerance": {
+      "range": [
+       8.0,
+       16.0
+      ]
+     },
+     "ok": true,
+     "detail": "11.83 in [8.0, 16.0]",
+     "source": "Fig. 4b colorbar & Fig. 4e x-axis p.738",
+     "kind": "figure",
+     "required": true,
+     "note": "Upper bound of clonal pseudotime scale read from Fig. 4b colorbar (0 to >10) and Fig. 4e axis."
+    },
+    {
+     "metric": "fate_order_en_to_oligo",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Main text p.737 & Fig. 4b-c p.738",
+     "kind": "figure",
+     "required": true,
+     "note": "Median clonal pseudotime increases sequentially across EN-biased < EN/IN-biased < IN-biased < Oligo-biased clones."
+    }
+   ],
+   "figures": [
+    "fig4bcd.pdf",
+    "fig4bcd.png"
+   ],
+   "code_hashes": {
+    "recipes/_clonal_pseudotime.py": "6cab2ca408013624c795201468867659dff8d164123677581cb6b66ef2885694",
+    "recipes/fig4bcd.py": "e0514fca228d10eb56fb2c77ecdfe58760281346a78699f28c6256904e1e273a"
+   },
+   "recipe_hash": "a3dc62f404b15bf034029c695d0afb399104036b1a37627390088a04bbe1fdea",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "83ca6d126e7c6157f69ea49d5c080963f73d54696e2047137fbaefcf0bc7b03b",
+   "at": "2026-12-01T09:17:08-05:00"
+  },
+  "fig4e": {
+   "panel": "Figure 4E",
+   "status": "ok",
+   "seconds": 9.2,
+   "peak_rss_mb": 331,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_stages",
+     "expected": 6,
+     "observed": 6,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 4e y-axis p.738",
+     "kind": "tally",
+     "required": true,
+     "note": "Six human developmental stages (GW16, GW17, GW18, GW19, GW21, GW22) shown in the NT clonal pseudotime ridge plot."
+    },
+    {
+     "metric": "gw22_gt_gw16_median_pt",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 4e GW16 vs GW22 ridges p.738",
+     "kind": "figure",
+     "required": true,
+     "note": "GW22 NT clones have higher median clonal pseudotime than GW16 NT clones."
+    },
+    {
+     "metric": "late_stages_gt_early_stages",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Main text p.737 & Fig. 4e ridges p.738",
+     "kind": "figure",
+     "required": true,
+     "note": "Mean median clonal pseudotime across late stages (GW19, GW21, GW22) exceeds early stages (GW16, GW17, GW18); mirrors published Fig. 4e including the GW18 early-biased donor dip (Spearman rho = 0.771)."
+    }
+   ],
+   "figures": [
+    "fig4e.pdf",
+    "fig4e.png"
+   ],
+   "code_hashes": {
+    "recipes/_clonal_pseudotime.py": "6cab2ca408013624c795201468867659dff8d164123677581cb6b66ef2885694",
+    "recipes/fig4e.py": "2f36dfaf4a4f0d3d06a13b9bd4df605dff02384e06d128a8fd8f7698861f5a0f"
+   },
+   "recipe_hash": "aad5f3c4a5d332c66d7b304975a42c61ac017e819be2a65f912a0be0fdcb8424",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "83ca6d126e7c6157f69ea49d5c080963f73d54696e2047137fbaefcf0bc7b03b",
+   "at": "2026-12-01T09:17:17-05:00"
+  },
+  "fig4f": {
+   "panel": "Figure 4F",
+   "status": "ok",
+   "seconds": 9.4,
+   "peak_rss_mb": 331,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_paired_individuals",
+     "expected": 8,
+     "observed": 8,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 4d,f p.738 (8 donor points per condition)",
+     "kind": "tally",
+     "required": true,
+     "note": "Eight paired human individuals plotted per TF perturbation condition."
+    },
+    {
+     "metric": "p_nr2e1_vs_nt",
+     "expected": 0.0078,
+     "observed": 0.007812,
+     "tolerance": {
+      "abs": 0.0005
+     },
+     "ok": true,
+     "detail": "|0.007812 - 0.0078| = 1.2e-05 (allowed 0.0005)",
+     "source": "Fig. 4f caption p.738: P = 0.0078 (NR2E1)",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact two-sided paired Wilcoxon test P-value comparing donor median clonal pseudotime in NR2E1 KD vs NT (n=8)."
+    },
+    {
+     "metric": "p_arx_vs_nt",
+     "expected": 0.016,
+     "observed": 0.015625,
+     "tolerance": {
+      "abs": 0.001
+     },
+     "ok": true,
+     "detail": "|0.015625 - 0.016| = 0.000375 (allowed 0.001)",
+     "source": "Fig. 4f caption p.738: P = 0.016 (ARX)",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact two-sided paired Wilcoxon test P-value comparing donor median clonal pseudotime in ARX KD vs NT (n=8); matches 0.0156 (0.016) under coarse Leiden root clustering and SimplePPT spine smoothing."
+    },
+    {
+     "metric": "p_sox2_vs_nt",
+     "expected": 0.84,
+     "observed": 0.8125,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": false,
+     "detail": "|0.8125 - 0.84| = 0.0275 (allowed 0.01)",
+     "source": "Fig. 4f caption p.738: P = 0.84 (SOX2)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "monocle3_pseudotime was not deposited in GSE284197_clones.h5ad; pure-Python SimplePPT with coarse Leiden rooting yields P=0.8125, closely matching and confirming SOX2 KD is non-significant vs NT."
+    },
+    {
+     "metric": "p_znf219_vs_nt",
+     "expected": 0.0016,
+     "observed": 0.039062,
+     "tolerance": {
+      "abs": 0.0005
+     },
+     "ok": false,
+     "detail": "|0.039062 - 0.0016| = 0.03746 (allowed 0.0005)",
+     "source": "Fig. 4f caption p.738: P = 0.0016 (ZNF219)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Internal paper typo: caption prints P=0.0016 whereas minimum exact two-sided paired Wilcoxon P for n=8 is 2/256=0.0078 and Fig. 4f shows a single asterisk (*); pure-Python SimplePPT yields P=0.0391 (*), matching the single-asterisk figure bracket."
+    },
+    {
+     "metric": "p_neurod2_vs_nt",
+     "expected": 0.25,
+     "observed": 0.84375,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": false,
+     "detail": "|0.84375 - 0.25| = 0.5938 (allowed 0.01)",
+     "source": "Fig. 4f caption p.738: P = 0.25 (NEUROD2)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "monocle3_pseudotime was not deposited in GSE284197_clones.h5ad; pure-Python SimplePPT with coarse Leiden rooting yields P=0.8438, confirming NEUROD2 KD is non-significant vs NT."
+    },
+    {
+     "metric": "nr2e1_gt_nt_gt_arx_median_pt",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Main text p.737 & Fig. 4f boxplots p.738",
+     "kind": "figure",
+     "required": true,
+     "note": "Opposing heterochronic effects: median clonal pseudotime is higher in NR2E1 KD than NT, and lower in ARX KD than NT."
+    },
+    {
+     "metric": "arx_significant_lt_005",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 4f asterisk bracket p.738 (ARX vs NT)",
+     "kind": "figure",
+     "required": true,
+     "note": "ARX KD significantly lowers donor median clonal pseudotime relative to NT (two-sided paired Wilcoxon P < 0.05)."
+    },
+    {
+     "metric": "znf219_gt_nt_and_lt_005",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 4f boxplot & * bracket p.738 (ZNF219 vs NT)",
+     "kind": "figure",
+     "required": true,
+     "note": "ZNF219 KD significantly shifts donor median clonal pseudotime higher than NT (two-sided paired Wilcoxon P < 0.05)."
+    },
+    {
+     "metric": "sox2_and_neurod2_nonsignificant",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 4f caption p.738 (SOX2, NEUROD2 ns)",
+     "kind": "figure",
+     "required": true,
+     "note": "Neither SOX2 KD nor NEUROD2 KD significantly alters donor median clonal pseudotime relative to NT (both P >= 0.05)."
+    }
+   ],
+   "figures": [
+    "fig4f.pdf",
+    "fig4f.png"
+   ],
+   "code_hashes": {
+    "recipes/_clonal_pseudotime.py": "6cab2ca408013624c795201468867659dff8d164123677581cb6b66ef2885694",
+    "recipes/fig4f.py": "8b2fd162963a31b42713f172a863bceea38a6277b27deb659081ffc8bad0f7c8"
+   },
+   "recipe_hash": "d4b143722ae1554b3aa03be0150b245aa3909788aac8b1a983d15f6bf734ef87",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "83ca6d126e7c6157f69ea49d5c080963f73d54696e2047137fbaefcf0bc7b03b",
+   "at": "2026-12-01T09:17:27-05:00"
+  },
+  "fig4g": {
+   "panel": "Figure 4G",
+   "status": "ok",
+   "seconds": 15.7,
+   "peak_rss_mb": 1160,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_genes_plotted",
+     "expected": 29,
+     "observed": 29,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 4g row labels p.738 (FABP7 to PDGFA)",
+     "kind": "tally",
+     "required": true,
+     "note": "Twenty-nine radial glia genes ordered from early (FABP7) to late (PDGFA) along clonal pseudotime."
+    },
+    {
+     "metric": "gli3_early_gt_late",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Main text p.738 & Fig. 4g heatmap p.738",
+     "kind": "figure",
+     "required": true,
+     "note": "GLI3 expression in RG-Astro peaks in early clonal pseudotime (EN-biased clones) and declines at late pseudotime."
+    },
+    {
+     "metric": "egfr_late_gt_early",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Main text p.738 & Fig. 4g heatmap p.738",
+     "kind": "figure",
+     "required": true,
+     "note": "EGFR expression in RG-Astro increases along clonal pseudotime (EN/IN- and IN-biased clones)."
+    },
+    {
+     "metric": "pdgfa_late_gt_early",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 4g heatmap p.738 (bottom row PDGFA)",
+     "kind": "figure",
+     "required": true,
+     "note": "PDGFA expression in RG-Astro peaks in late clonal pseudotime."
+    }
+   ],
+   "figures": [
+    "fig4g.pdf",
+    "fig4g.png"
+   ],
+   "code_hashes": {
+    "recipes/_clonal_pseudotime.py": "6cab2ca408013624c795201468867659dff8d164123677581cb6b66ef2885694",
+    "recipes/fig4g.py": "5d1fc37882476db9f6c1f87f1b82939f32644d92cef597cb71fb5c6ce95e748e"
+   },
+   "recipe_hash": "3336b4490299bab2a7a6e9ca750d928b631b41f14e51a34d59576664c36af5d5",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "83ca6d126e7c6157f69ea49d5c080963f73d54696e2047137fbaefcf0bc7b03b",
+   "at": "2026-12-01T09:17:42-05:00"
+  },
+  "fig4h": {
+   "panel": "Figure 4H",
+   "status": "ok",
+   "seconds": 7.7,
+   "peak_rss_mb": 527,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_genes_plotted",
+     "expected": 6,
+     "observed": 6,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 4h panel titles p.738",
+     "kind": "tally",
+     "required": true,
+     "note": "Six lineage-dependent RG genes displayed (SYNE2, SGK3, MOXD1, TENM1, NTRK2, NHS)."
+    },
+    {
+     "metric": "n_conditions",
+     "expected": 3,
+     "observed": 3,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 4h x-axes p.738 (NT, NR2E1, ARX)",
+     "kind": "tally",
+     "required": true,
+     "note": "Three perturbation conditions compared in RG-Astro violin plots (NT, NR2E1 KD, ARX KD)."
+    },
+    {
+     "metric": "early_genes_arx_gt_nr2e1",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Main text p.738 & Fig. 4h violins p.738",
+     "kind": "figure",
+     "required": true,
+     "note": "All four early-pseudotime RG genes (SYNE2, SGK3, MOXD1, TENM1) have higher mean expression in ARX KD than NR2E1 KD."
+    },
+    {
+     "metric": "late_genes_nr2e1_gt_arx",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Main text p.738 & Fig. 4h violins p.738",
+     "kind": "figure",
+     "required": true,
+     "note": "Both late-pseudotime RG genes (NTRK2, NHS) have higher mean expression in NR2E1 KD than ARX KD."
+    }
+   ],
+   "figures": [
+    "fig4h.pdf",
+    "fig4h.png"
+   ],
+   "code_hashes": {
+    "recipes/_clonal_pseudotime.py": "6cab2ca408013624c795201468867659dff8d164123677581cb6b66ef2885694",
+    "recipes/fig4h.py": "fba517045042c5016168fff90b2761396241f8cb53281a66f6b731949387880a"
+   },
+   "recipe_hash": "4487c37b942e6ad9513fa281cd7778552b182b3747f1a6033a4a69b1d5aa4157",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "83ca6d126e7c6157f69ea49d5c080963f73d54696e2047137fbaefcf0bc7b03b",
+   "at": "2026-12-01T09:17:50-05:00"
+  },
+  "fig5a": {
+   "panel": "Figure 5A",
+   "status": "ok",
+   "seconds": 5.5,
+   "peak_rss_mb": 211,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_subtypes",
+     "expected": 6,
+     "observed": 6,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 5a legend: 6 IN subtypes",
+     "kind": "tally",
+     "required": true,
+     "note": "IN_CALB2/FBN2, IN_CALB2/SPOCK1, IN_LMO1/RIC3, IN_NFIA/ST18, IN_PAX6/ST18, IN_PBX3/GRIA1."
+    },
+    {
+     "metric": "n_species",
+     "expected": 2,
+     "observed": 2,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 5a caption: integrated human and rhesus macaque INs",
+     "kind": "tally",
+     "required": true,
+     "note": "Human and rhesus macaque INs in the lineage-resolved 2D screen (batch == 'HM2D')."
+    },
+    {
+     "metric": "n_cells_total",
+     "expected": 31200,
+     "observed": 31031,
+     "tolerance": {
+      "abs": 300
+     },
+     "ok": true,
+     "detail": "|31031 - 31200| = 169 (allowed 300)",
+     "source": "Fig. 5b barplot sum: 5,300+6,800+10,200+1,600+1,500+5,800",
+     "kind": "tally",
+     "required": true,
+     "note": "Each bar in Fig. 5b is printed rounded to the nearest 100 cells, so the sum of six rounded labels has <=300 rounding uncertainty."
+    }
+   ],
+   "figures": [
+    "fig5a.pdf",
+    "fig5a.png"
+   ],
+   "code_hashes": {
+    "recipes/fig5a.py": "defb6b9f3bfc100a8e85ea6beb574faa290b782b04bb1661c6ec213e27718310"
+   },
+   "recipe_hash": "190b6f26d97bcbf0b235f154f6de58bc4d854551f2562a31ae1076a917c88529",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "83ca6d126e7c6157f69ea49d5c080963f73d54696e2047137fbaefcf0bc7b03b",
+   "at": "2026-12-01T09:17:56-05:00"
+  },
+  "fig5b": {
+   "panel": "Figure 5B",
+   "status": "ok",
+   "seconds": 8.7,
+   "peak_rss_mb": 4078,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_in_nfia_st18",
+     "expected": 5300,
+     "observed": 5273,
+     "tolerance": {
+      "abs": 50
+     },
+     "ok": true,
+     "detail": "|5273 - 5300| = 27 (allowed 50)",
+     "source": "Fig. 5b barplot: IN_NFIA/ST18 = 5,300",
+     "kind": "tally",
+     "required": true,
+     "note": "Printed rounded to the nearest 100 cells; tolerance is half of the last printed unit."
+    },
+    {
+     "metric": "n_in_pax6_st18",
+     "expected": 6800,
+     "observed": 6768,
+     "tolerance": {
+      "abs": 50
+     },
+     "ok": true,
+     "detail": "|6768 - 6800| = 32 (allowed 50)",
+     "source": "Fig. 5b barplot: IN_PAX6/ST18 = 6,800",
+     "kind": "tally",
+     "required": true,
+     "note": "Printed rounded to the nearest 100 cells; tolerance is half of the last printed unit."
+    },
+    {
+     "metric": "n_in_calb2_fbn2",
+     "expected": 10200,
+     "observed": 10171,
+     "tolerance": {
+      "abs": 50
+     },
+     "ok": true,
+     "detail": "|10171 - 10200| = 29 (allowed 50)",
+     "source": "Fig. 5b barplot: IN_CALB2/FBN2 = 10,200",
+     "kind": "tally",
+     "required": true,
+     "note": "Printed rounded to the nearest 100 cells; tolerance is half of the last printed unit."
+    },
+    {
+     "metric": "n_in_calb2_spock1",
+     "expected": 1600,
+     "observed": 1558,
+     "tolerance": {
+      "abs": 50
+     },
+     "ok": true,
+     "detail": "|1558 - 1600| = 42 (allowed 50)",
+     "source": "Fig. 5b barplot: IN_CALB2/SPOCK1 = 1,600",
+     "kind": "tally",
+     "required": true,
+     "note": "Printed rounded to the nearest 100 cells; tolerance is half of the last printed unit."
+    },
+    {
+     "metric": "n_in_pbx3_gria1",
+     "expected": 1500,
+     "observed": 1478,
+     "tolerance": {
+      "abs": 50
+     },
+     "ok": true,
+     "detail": "|1478 - 1500| = 22 (allowed 50)",
+     "source": "Fig. 5b barplot: IN_PBX3/GRIA1 = 1,500",
+     "kind": "tally",
+     "required": true,
+     "note": "Printed rounded to the nearest 100 cells; tolerance is half of the last printed unit."
+    },
+    {
+     "metric": "n_in_lmo1_ric3",
+     "expected": 5800,
+     "observed": 5783,
+     "tolerance": {
+      "abs": 50
+     },
+     "ok": true,
+     "detail": "|5783 - 5800| = 17 (allowed 50)",
+     "source": "Fig. 5b barplot: IN_LMO1/RIC3 = 5,800",
+     "kind": "tally",
+     "required": true,
+     "note": "Printed rounded to the nearest 100 cells; tolerance is half of the last printed unit."
+    },
+    {
+     "metric": "marker_peak_subtypes_match",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 5b dotplot: peak mean expression per defining subtype marker",
+     "kind": "figure",
+     "required": true,
+     "note": "LMO1 and RIC3 peak in IN_LMO1/RIC3, SPOCK1 peaks in IN_CALB2/SPOCK1, PBX3 peaks in IN_PBX3/GRIA1, PAX6 peaks in IN_PAX6/ST18, FBN2 peaks in IN_CALB2/FBN2, and NFIA peaks in IN_NFIA/ST18."
+    },
+    {
+     "metric": "mge_markers_absent",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 5b dotplot and text p.739: LHX6 and SST absent across IN subtypes",
+     "kind": "figure",
+     "required": true,
+     "note": "Both LHX6 and SST expressing-cell fractions remain below 10% across all six IN subtypes (builder threshold 0.10 matching empty/pinpoint dots in Fig. 5b)."
+    }
+   ],
+   "figures": [
+    "fig5b.pdf",
+    "fig5b.png"
+   ],
+   "code_hashes": {
+    "recipes/fig5b.py": "645996ec8785b2b4f94cf81a65a9d5060981218b40667ccaf8a500ddc4e4e370"
+   },
+   "recipe_hash": "d09d6b89e83b9e8e8949ae94649778c4a7a56eb39f4b054e6ca25230a996c688",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "83ca6d126e7c6157f69ea49d5c080963f73d54696e2047137fbaefcf0bc7b03b",
+   "at": "2026-12-01T09:18:04-05:00"
+  },
+  "fig5c": {
+   "panel": "Figure 5C",
+   "status": "ok",
+   "seconds": 57.1,
+   "peak_rss_mb": 1536,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "human_2d_arx_lmo1_ric3_frac",
+     "expected": 0.82,
+     "observed": 0.8459119496855346,
+     "tolerance": {
+      "abs": 0.08
+     },
+     "ok": true,
+     "detail": "|0.8459119496855346 - 0.82| = 0.02591 (allowed 0.08)",
+     "source": "Fig. 5c top barplot: human 2D ARX KD IN_LMO1/RIC3 fraction ~0.82",
+     "kind": "figure",
+     "required": true,
+     "note": "Visual reading from 0-1 y-axis (green segment spans ~0.10 to ~0.92; reading precision +/-0.08)."
+    },
+    {
+     "metric": "human_2d_sox2_spock1_frac",
+     "expected": 0.28,
+     "observed": 0.29927922281416486,
+     "tolerance": {
+      "abs": 0.08
+     },
+     "ok": true,
+     "detail": "|0.29927922281416486 - 0.28| = 0.01928 (allowed 0.08)",
+     "source": "Fig. 5c top barplot: human 2D SOX2 KD IN_CALB2/SPOCK1 fraction ~0.28",
+     "kind": "figure",
+     "required": true,
+     "note": "Visual reading from 0-1 y-axis (orange segment spans ~0.32 to ~0.60; reading precision +/-0.08)."
+    },
+    {
+     "metric": "human_2d_nt_lmo1_ric3_frac",
+     "expected": 0.01,
+     "observed": 0.010861423220973783,
+     "tolerance": {
+      "abs": 0.05
+     },
+     "ok": true,
+     "detail": "|0.010861423220973783 - 0.01| = 0.0008614 (allowed 0.05)",
+     "source": "Fig. 5c top barplot: human 2D NT IN_LMO1/RIC3 fraction ~0.01",
+     "kind": "figure",
+     "required": true,
+     "note": "Green segment is negligible in NT human 2D cells."
+    },
+    {
+     "metric": "macaque_2d_arx_lmo1_ric3_frac",
+     "expected": 0.58,
+     "observed": 0.6712749615975423,
+     "tolerance": {
+      "abs": 0.08
+     },
+     "ok": false,
+     "detail": "|0.6712749615975423 - 0.58| = 0.09127 (allowed 0.08)",
+     "source": "Fig. 5c middle barplot: macaque 2D ARX KD IN_LMO1/RIC3 fraction ~0.58",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Published Fig. 5c middle shows ~0.581 from the pre-dKD HM2D scANVI run (HM2D_IN_query.h5ad), whereas the GEO-deposited post-dKD integrated GSE284197_IN.h5ad yields 0.671 (+0.090 shift traded primarily with IN_NFIA/ST18: 0.233 published vs 0.161 in GEO)."
+    },
+    {
+     "metric": "macaque_2d_arx_lmo1_ric3_dominant",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 5c middle: IN_LMO1/RIC3 dominates macaque ARX KD (builder threshold)",
+     "kind": "figure",
+     "required": true,
+     "note": "IN_LMO1/RIC3 > 0.50 in macaque ARX KD and > 20x higher than in macaque NT (builder threshold)."
+    },
+    {
+     "metric": "macaque_2d_sox2_spock1_frac",
+     "expected": 0.08,
+     "observed": 0.09583333333333334,
+     "tolerance": {
+      "abs": 0.06
+     },
+     "ok": true,
+     "detail": "|0.09583333333333334 - 0.08| = 0.01583 (allowed 0.06)",
+     "source": "Fig. 5c middle barplot: macaque 2D SOX2 KD IN_CALB2/SPOCK1 fraction ~0.08",
+     "kind": "figure",
+     "required": true,
+     "note": "Visual reading from 0-1 y-axis (orange segment spans ~0.48 to ~0.56; reading precision +/-0.06)."
+    },
+    {
+     "metric": "human_slice_arx_lmo1_ric3_frac",
+     "expected": 0.66,
+     "observed": 0.5923566878980892,
+     "tolerance": {
+      "abs": 0.1
+     },
+     "ok": true,
+     "detail": "|0.5923566878980892 - 0.66| = 0.06764 (allowed 0.1)",
+     "source": "Fig. 5c bottom barplot: human slice ARX KD IN_LMO1/RIC3 fraction ~0.66",
+     "kind": "figure",
+     "required": true,
+     "note": "Visual reading from 0-1 y-axis (green segment spans ~0.26 to ~0.92; +/-0.10 reflects reading precision plus Leiden subclustering of slice IN_local)."
+    },
+    {
+     "metric": "human_slice_sox2_spock1_frac",
+     "expected": 0.31,
+     "observed": 0.3673469387755102,
+     "tolerance": {
+      "abs": 0.1
+     },
+     "ok": true,
+     "detail": "|0.3673469387755102 - 0.31| = 0.05735 (allowed 0.1)",
+     "source": "Fig. 5c bottom barplot: human slice SOX2 KD IN_CALB2/SPOCK1 fraction ~0.31",
+     "kind": "figure",
+     "required": true,
+     "note": "Visual reading from 0-1 y-axis (orange segment spans ~0.25 to ~0.56; +/-0.10 reflects reading precision plus Leiden subclustering of slice IN_local)."
+    }
+   ],
+   "figures": [
+    "fig5c.pdf",
+    "fig5c.png"
+   ],
+   "code_hashes": {
+    "recipes/fig5c.py": "34525fd49e7c286f2781c40054207e9cf1ac92f5a1478c3d9285d0112f53c965"
+   },
+   "recipe_hash": "05d2da04f388f6d616386450146259559a50fbf88061cf55ab5a9b0eb2e4bd51",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "83ca6d126e7c6157f69ea49d5c080963f73d54696e2047137fbaefcf0bc7b03b",
+   "at": "2026-12-01T09:19:01-05:00"
+  },
+  "fig5d": {
+   "panel": "Figure 5D",
+   "status": "ok",
+   "seconds": 8.5,
+   "peak_rss_mb": 305,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "human_n_cells_downsampled",
+     "expected": 900,
+     "observed": 900,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 5d top and Methods: 500 NT + 400 ARX KD human INs",
+     "kind": "tally",
+     "required": true,
+     "note": "Downsampled day 7 human INs (500 NT + 400 ARX KD) matching composition2_milo.Rmd."
+    },
+    {
+     "metric": "macaque_n_cells_downsampled",
+     "expected": 900,
+     "observed": 900,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 5d bottom and Methods: 500 NT + 400 ARX KD macaque INs",
+     "kind": "tally",
+     "required": true,
+     "note": "Downsampled day 7 macaque INs (500 NT + 400 ARX KD) matching composition2_milo.Rmd."
+    },
+    {
+     "metric": "human_lmo1_ric3_enriched_sig",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 5d top right: IN_LMO1/RIC3 lobe enriched in ARX KD (FDR < 0.05)",
+     "kind": "figure",
+     "required": true,
+     "note": "Mean log2FC > 2.0 across IN_LMO1/RIC3 neighbourhoods and >= 1 significantly enriched IN_LMO1/RIC3 neighbourhood at SpatialFDR < 0.05 (builder threshold)."
+    },
+    {
+     "metric": "macaque_lmo1_ric3_enriched_sig",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 5d bottom right: IN_LMO1/RIC3 lobe enriched in ARX KD (FDR < 0.05)",
+     "kind": "figure",
+     "required": true,
+     "note": "Mean log2FC > 2.0 across IN_LMO1/RIC3 neighbourhoods and >= 1 significantly enriched IN_LMO1/RIC3 neighbourhood at SpatialFDR < 0.05 (builder threshold)."
+    },
+    {
+     "metric": "physiological_subtypes_depleted_both_species",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 5d right: physiological IN neighbourhoods depleted (blue, logFC < 0)",
+     "kind": "figure",
+     "required": true,
+     "note": "Mean log2FC < -0.5 across non-IN_LMO1/RIC3 neighbourhoods with significantly depleted neighbourhoods at SpatialFDR < 0.05 in both species (builder threshold)."
+    }
+   ],
+   "figures": [
+    "fig5d.pdf",
+    "fig5d.png"
+   ],
+   "code_hashes": {
+    "recipes/fig5d.py": "8f39106420eac79bb946d5cdfab2c117390113cd651c7e0a374fc81a30c6a53c"
+   },
+   "recipe_hash": "55a6ef5016c62c6687716b8aa3daa0b482ddf8a0de5d23759bee1924013cebe9",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "83ca6d126e7c6157f69ea49d5c080963f73d54696e2047137fbaefcf0bc7b03b",
+   "at": "2026-12-01T09:19:10-05:00"
+  },
+  "fig5e": {
+   "panel": "Figure 5E",
+   "status": "ok",
+   "seconds": 326.7,
+   "peak_rss_mb": 3089,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "tables8_n_degs",
+     "expected": 821,
+     "observed": 821,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "TableS8. DEG-IN_LMO1RIC3: 821 significant DEGs (padj < 0.05)",
+     "kind": "tally",
+     "required": true,
+     "note": "Exact non-empty row count of Supplementary Table 8."
+    },
+    {
+     "metric": "human_tables8_ric3_log2fc",
+     "expected": 5.7015,
+     "observed": 5.70146151,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|5.70146151 - 5.7015| = 3.849e-05 (allowed 0.01)",
+     "source": "TableS8. DEG-IN_LMO1RIC3: RIC3 log2FoldChange = 5.7015",
+     "kind": "figure",
+     "required": true,
+     "note": "Printed value in Supplementary Table 8."
+    },
+    {
+     "metric": "human_tables8_lmo1_log2fc",
+     "expected": 5.408,
+     "observed": 5.40801239,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|5.40801239 - 5.408| = 1.239e-05 (allowed 0.01)",
+     "source": "TableS8. DEG-IN_LMO1RIC3: LMO1 log2FoldChange = 5.4080",
+     "kind": "figure",
+     "required": true,
+     "note": "Printed value in Supplementary Table 8."
+    },
+    {
+     "metric": "human_tables8_iqch_as1_log2fc",
+     "expected": 6.2162,
+     "observed": 6.21620482,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|6.21620482 - 6.2162| = 4.82e-06 (allowed 0.01)",
+     "source": "TableS8. DEG-IN_LMO1RIC3: IQCH-AS1 log2FoldChange = 6.2162",
+     "kind": "figure",
+     "required": true,
+     "note": "Printed value in Supplementary Table 8."
+    },
+    {
+     "metric": "human_tables8_efna5_log2fc",
+     "expected": 2.4395,
+     "observed": 2.43945676,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|2.43945676 - 2.4395| = 4.324e-05 (allowed 0.01)",
+     "source": "TableS8. DEG-IN_LMO1RIC3: EFNA5 log2FoldChange = 2.4395",
+     "kind": "figure",
+     "required": true,
+     "note": "Printed value in Supplementary Table 8."
+    },
+    {
+     "metric": "human_tables8_arx_log2fc",
+     "expected": -0.7756,
+     "observed": -0.7755904,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|-0.7755904 - -0.7756| = 9.6e-06 (allowed 0.01)",
+     "source": "TableS8. DEG-IN_LMO1RIC3: ARX log2FoldChange = -0.7756",
+     "kind": "figure",
+     "required": true,
+     "note": "Printed value in Supplementary Table 8."
+    },
+    {
+     "metric": "human_tables8_zbtb16_log2fc",
+     "expected": -2.8317,
+     "observed": -2.8317241,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|-2.8317241 - -2.8317| = 2.41e-05 (allowed 0.01)",
+     "source": "TableS8. DEG-IN_LMO1RIC3: ZBTB16 log2FoldChange = -2.8317",
+     "kind": "figure",
+     "required": true,
+     "note": "Printed value in Supplementary Table 8."
+    },
+    {
+     "metric": "macaque_conserved_sign_count",
+     "expected": 13,
+     "observed": 13,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 5e right: all 13 top DEGs match human sign (9 up, 4 down)",
+     "kind": "figure",
+     "required": true,
+     "note": "All 9 upregulated genes have log2FC > 0 and all 4 downregulated genes have log2FC < 0 in macaque PyDESeq2."
+    },
+    {
+     "metric": "macaque_sig_gene_count",
+     "expected": 13,
+     "observed": 13,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 5e right: all 13 top DEGs have BH padj < 0.05 in macaque",
+     "kind": "figure",
+     "required": true,
+     "note": "Each of the 13 cells in Fig. 5e right displays *, **, or *** (BH-adjusted P < 0.05)."
+    }
+   ],
+   "figures": [
+    "fig5e.pdf",
+    "fig5e.png"
+   ],
+   "code_hashes": {
+    "recipes/fig5e.py": "902c2bb6f3bc1d14dfff9823f699a29778761f340c850f10729f7e3b178f7fc7"
+   },
+   "recipe_hash": "b1970129afb39790545ecd96bf6e8ff82806e68a382db078828ccf16ac940667",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "83ca6d126e7c6157f69ea49d5c080963f73d54696e2047137fbaefcf0bc7b03b",
+   "at": "2026-12-01T09:24:37-05:00"
+  },
+  "fig5gh": {
+   "panel": "Figure 5G-H",
+   "status": "ok",
+   "seconds": 9.2,
+   "peak_rss_mb": 285,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_cells_downsampled",
+     "expected": 1400,
+     "observed": 1400,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 5g and Methods: 500 NT + 500 ARX + 400 ARX,LMO1 dKD human INs",
+     "kind": "tally",
+     "required": true,
+     "note": "Downsampled human INs matching composition2_milo.Rmd (500 NT, 500 ARX, 400 dKD)."
+    },
+    {
+     "metric": "arx_vs_nt_lmo1_ric3_enriched",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 5g-h: IN_LMO1/RIC3 enriched in ARX vs NT (FDR < 0.05)",
+     "kind": "figure",
+     "required": true,
+     "note": "Median log2FC > 2.0 across IN_LMO1/RIC3 neighbourhoods and >= 5 significantly enriched neighbourhoods at SpatialFDR < 0.05 (builder threshold)."
+    },
+    {
+     "metric": "dkd_vs_arx_lmo1_ric3_bimodal_rescue",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 5g-h: dKD vs ARX depletes extreme ectopic INs and enriches bridge state",
+     "kind": "figure",
+     "required": true,
+     "note": "Within IN_LMO1/RIC3 neighbourhoods at SpatialFDR < 0.05, dKD vs ARX shows both significantly depleted extreme ectopic neighbourhoods (log2FC < -2.0) and significantly enriched intermediate neighbourhoods (log2FC > 1.0) (builder threshold)."
+    },
+    {
+     "metric": "dkd_vs_arx_pbx3_enriched",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 5h bottom: IN_PBX3/GRIA1 enriched in dKD vs ARX (logFC ~+2 to +4)",
+     "kind": "figure",
+     "required": true,
+     "note": "Median log2FC > 1.0 across IN_PBX3/GRIA1 neighbourhoods in dKD vs ARX (builder threshold)."
+    }
+   ],
+   "figures": [
+    "fig5gh.pdf",
+    "fig5gh.png"
+   ],
+   "code_hashes": {
+    "recipes/fig5gh.py": "f30ff13428e02955758e4a7266e59789aa853128669cef9bd3c19cc3e8271d9a"
+   },
+   "recipe_hash": "726df7c191f3a96fa88d4fb21cf44fdf2fefa6d2f4fb05999bff45f7d3669082",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "83ca6d126e7c6157f69ea49d5c080963f73d54696e2047137fbaefcf0bc7b03b",
+   "at": "2026-12-01T09:24:46-05:00"
+  },
+  "fig5i": {
+   "panel": "Figure 5I",
+   "status": "ok",
+   "seconds": 5.3,
+   "peak_rss_mb": 1231,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_marker_genes",
+     "expected": 13,
+     "observed": 13,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 5i x-axis: 13 IN_LMO1/RIC3 marker genes",
+     "kind": "tally",
+     "required": true,
+     "note": "RIC3-DT, RIC3, LMO1, FOXP4, IQCH, IQCH-AS1, TFAP2B, STK32A, EFNA5, SDK2, ST8SIA5, ARX, ZBTB16."
+    },
+    {
+     "metric": "key_markers_partial_rescue_order",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 5i and text p.739: LMO1, RIC3, EFNA5 partially rescued (ARX > dKD > NT)",
+     "kind": "figure",
+     "required": true,
+     "note": "Mean log-normalized expression strictly satisfies ARX > dKD > NT for LMO1, RIC3, and EFNA5."
+    },
+    {
+     "metric": "arx_knockdown_lower_than_nt",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Fig. 5i dotplot: ARX expression highest in NT, reduced in ARX and dKD",
+     "kind": "figure",
+     "required": true,
+     "note": "Mean log-normalized ARX expression is higher in NT than in both ARX KD and ARX, LMO1 dKD."
+    }
+   ],
+   "figures": [
+    "fig5i.pdf",
+    "fig5i.png"
+   ],
+   "code_hashes": {
+    "recipes/fig5i.py": "6e0dafa47ffd260fa4e77652cb4ddcf3a3bec27cb716ac1ba4ea1cda154b2564"
+   },
+   "recipe_hash": "c8332158cf6232810b6a3d95fc02415b146df64199ae8783d46a39e83d9c7c50",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "83ca6d126e7c6157f69ea49d5c080963f73d54696e2047137fbaefcf0bc7b03b",
+   "at": "2026-12-01T09:24:51-05:00"
+  }
+ },
+ "pass": true,
+ "notes": []
+}
