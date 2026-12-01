@@ -5,7 +5,7 @@ description: Use published papers' data through RunPapers packs - find a paper's
 
 # RunPapers
 
-`RP` below means `uvx runpapers` (or `rp` when `runpapers` is already installed; before PyPI release, `uvx --from git+https://github.com/runpapers/runpapers runpapers`). It requires `uv` (https://docs.astral.sh/uv/).
+`RP` below means `uvx runpapers` (or `rp` when `runpapers` is already installed). It requires `uv` (https://docs.astral.sh/uv/).
 
 1. Find the paper: run `RP search "<topic, gene, cell type or title>"` or `RP resolve <PMID|DOI|URL>`, connect the local MCP server (`RP mcp`), or read `https://runpapers.com/index.json` (title, DOI, PMID, tags, cell types, genes, recipes, resources, and data terms). Every available paper has an `agent` URL: fetch that `AGENT.md` and follow it. If no pack is available yet, `RP request <id>` prints the link to request or vote for it.
 2. Before downloading data, ask the user ONE message (unless their prompt already answers it): report the pack's data size, memory, GPU, and runtime (from `AGENT.md`, `index.json` `resources`, or `RP needs <DOI>`), ask whether to run on this computer or on their computing cluster (ask the `ssh` host and working folder if using a cluster), and ask their biological question if they gave none. Then work without further questions. Run `RP get <DOI>` to create a working folder with the latest published pack's instructions, recipes, and target numbers (no raw data is downloaded upfront; pass `<DOI>@<version>` or `--version <version>` to pin an earlier release). `cd` into the folder.

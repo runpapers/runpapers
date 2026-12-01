@@ -35,7 +35,7 @@ every checksum, reproduces the figure so you can see the numbers match, and then
 Or run it directly from a terminal:
 
 ```bash
-RP="uvx runpapers"   # or before PyPI release: uvx --from git+https://github.com/runpapers/runpapers runpapers
+RP="uvx runpapers"
 $RP get 10.1016/j.cell.2026.10.012     # or by PMID: $RP get 43020019
 cd 10-1016-j-cell-2026-10-012 && $RP needs && $RP run fig1b
 ```

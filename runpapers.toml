@@ -5,7 +5,7 @@ name = "RunPapers"
 # The website (GitHub Pages with the custom domain runpapers.com, DNS at Cloudflare). The install command switches to
 # "uvx runpapers" once the package is on PyPI.
 base_url = "https://runpapers.com"
-install_cmd = "uvx --from git+https://github.com/runpapers/runpapers runpapers"
+install_cmd = "uvx runpapers"
 
 [publish]
 github_repo = "runpapers/runpapers"

@@ -58,7 +58,7 @@ class DistributionAndRegistryTests(unittest.TestCase):
         self.assertTrue(srv_path.is_file())
         srv = json.loads(srv_path.read_text())
 
-        self.assertEqual(srv["$schema"], "https://static.modelcontextprotocol.io/schemas/2025-07-09/server.schema.json")
+        self.assertEqual(srv["$schema"], "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json")
         self.assertEqual(srv["name"], "com.runpapers/runpapers")
         self.assertIsInstance(srv["description"], str)
         self.assertGreater(len(srv["description"]), 10)
@@ -305,6 +305,11 @@ class DistributionAndRegistryTests(unittest.TestCase):
             root = Path(td)
             for name in ("pyproject.toml", "server.json", "runpapers.toml"):
                 shutil.copy2(REPO_ROOT / name, root / name)
+            # Start from the pre-PyPI install line (the live file switched when 0.1.0 went live on 2026-11-30).
+            cfg = root / "runpapers.toml"
+            cfg.write_text(re.sub(r'(?m)^install_cmd = "[^"]*"',
+                                  'install_cmd = "uvx --from git+https://github.com/runpapers/runpapers runpapers"',
+                                  cfg.read_text()))
             (root / "src" / "runpapers").mkdir(parents=True)
             shutil.copy2(REPO_ROOT / "src" / "runpapers" / "__init__.py", root / "src" / "runpapers" / "__init__.py")
             (root / "vocab").mkdir()
@@ -321,9 +326,9 @@ class DistributionAndRegistryTests(unittest.TestCase):
             self.assertTrue(switched["changed"])
             self.assertEqual(reg.config["site"]["install_cmd"], "uvx runpapers")
 
-            # Live repo's runpapers.toml remains on git+https:// until 0.1.0 is published on PyPI
+            # runpapers 0.1.0 is on PyPI (2026-11-30), so the live site shows the PyPI install line
             live_cfg = tomllib.loads((REPO_ROOT / "runpapers.toml").read_text())
-            self.assertIn("git+https://github.com/runpapers/runpapers", live_cfg["site"]["install_cmd"])
+            self.assertEqual(live_cfg["site"]["install_cmd"], "uvx runpapers")
 
             # publish_tool_tag validates sync & prepublish and creates `v0.1.0` locally without pushing when push=False
             subprocess.run(["git", "-C", str(root), "init", "-q"], check=True)

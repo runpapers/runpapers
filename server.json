@@ -1,5 +1,5 @@
 {
-  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-07-09/server.schema.json",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.runpapers/runpapers",
   "description": "Search verified paper packs, load SKILL.md guardrails, and reproduce published figures.",
   "version": "0.1.0",
