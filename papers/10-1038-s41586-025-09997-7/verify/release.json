@@ -1,0 +1,24 @@
+{
+ "releases": [
+  {
+   "version": "0.1.0",
+   "pack_hash": "64cf95f9d597f942b9513be91318351d19ddeb9fb8f77070074d5dab37e6a99c",
+   "built": "2026-12-01T13:57:51-05:00",
+   "rp_version": "0.1.0",
+   "zip": "runpapers-10-1038-s41586-025-09997-7-v0.1.0.zip",
+   "zip_sha256": "c438833b8ce735d190cf3857265f72eccf211963ef7d335e75badbf95a6484ae",
+   "zip_bytes": 29880102,
+   "figures_pdf": "runpapers-10-1038-s41586-025-09997-7-v0.1.0-figures.pdf",
+   "figures_pdf_sha256": "b4a842adcf506f9bd7beaf676362bee06fe320dbe77dd13df3a8350e7ada0c77",
+   "figures_pdf_pages": 8,
+   "figures_pdf_bytes": 11556368,
+   "questions": [
+    "In the initial 44-TF cortical Perturb-seq screen (Supplementary Table 5, TableS5. DEG-human), how many unique differentially expressed genes are regulated by at least three distinct transcription factor perturbations?",
+    "Across the eight human individuals with sufficient clonal coverage (excluding low-coverage donor GW17#187-M), what is the mean paired change in percentage points (NR2E1 knockdown minus non-targeting control) in the fraction of RG-biased clones?",
+    "In Supplementary Table 7 (TableS7. DEG-macaque), among the differentially expressed genes reported for macaque inhibitory neurons (Cell.Type == 'IN') under ARX knockdown (Target.Gene == 'ARX'), how many genes also appear in Supplementary Table 8 (TableS8. DEG-IN_LMO1RIC3, human ectopic IN cluster DEGs) with the same sign of log2FoldChange?"
+   ],
+   "published": {}
+  }
+ ],
+ "pack_hash": "64cf95f9d597f942b9513be91318351d19ddeb9fb8f77070074d5dab37e6a99c"
+}
