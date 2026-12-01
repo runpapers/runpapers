@@ -17,8 +17,33 @@
     "Across the eight human individuals with sufficient clonal coverage (excluding low-coverage donor GW17#187-M), what is the mean paired change in percentage points (NR2E1 knockdown minus non-targeting control) in the fraction of RG-biased clones?",
     "In Supplementary Table 7 (TableS7. DEG-macaque), among the differentially expressed genes reported for macaque inhibitory neurons (Cell.Type == 'IN') under ARX knockdown (Target.Gene == 'ARX'), how many genes also appear in Supplementary Table 8 (TableS8. DEG-IN_LMO1RIC3, human ectopic IN cluster DEGs) with the same sign of log2FoldChange?"
    ],
-   "published": {}
+   "published": {
+    "zenodo": {
+     "at": "2026-12-01T15:05:53-05:00",
+     "deposition_id": 24728515,
+     "doi": "10.5281/zenodo.24728515",
+     "concept_doi": "10.5281/zenodo.24728514",
+     "url": "https://zenodo.org/record/24728515",
+     "preview_file": "runpapers-10-1038-s41586-025-09997-7-v0.1.0-figures.pdf",
+     "draft": false
+    }
+   },
+   "completion_notice": {
+    "draft_id": "avail-1-a9b1643ffe0e",
+    "issue_number": 1,
+    "issue_url": "https://github.com/runpapers/runpapers/issues/1",
+    "zenodo_doi": "10.5281/zenodo.24728515",
+    "paper_url": "https://runpapers.com/papers/10-1038-s41586-025-09997-7/",
+    "ready_to_close": true,
+    "at": "2026-12-01T15:05:53-05:00"
+   }
   }
  ],
- "pack_hash": "64cf95f9d597f942b9513be91318351d19ddeb9fb8f77070074d5dab37e6a99c"
+ "pack_hash": "64cf95f9d597f942b9513be91318351d19ddeb9fb8f77070074d5dab37e6a99c",
+ "zenodo": {
+  "zenodo": {
+   "deposition_id": 24728515,
+   "concept_doi": "10.5281/zenodo.24728514"
+  }
+ }
 }
