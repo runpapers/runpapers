@@ -28,3 +28,4 @@
 {"date": "2026-12-01", "doi": "10.1016/j.xgen.2026.101423", "from": null, "to": "Requested", "reason": "listed in collection", "issue": null}
 {"date": "2026-12-01", "doi": "10.1016/j.xgen.2026.101427", "from": null, "to": "Requested", "reason": "listed in collection", "issue": null}
 {"date": "2026-12-01", "doi": "10.1038/s41586-025-09997-7", "from": null, "to": "Requested", "reason": "open paper request", "issue": "https://github.com/runpapers/runpapers/issues/1"}
+{"date": "2026-12-01", "doi": "10.1038/s41586-025-09997-7", "from": "Requested", "to": "In progress", "reason": "pack in registry", "issue": "https://github.com/runpapers/runpapers/issues/1"}
