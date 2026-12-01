@@ -217,7 +217,8 @@ def cf_api(path, body=None):
 def read_back(action, want, poll_seconds=20, settle_seconds=45, timeout_seconds=420):
     if not re.fullmatch(r"st-[0-9a-f]+", action):
         raise ValueError(f"invalid selftest action: {action!r}")
-    sql = ("SELECT blob1 AS kind, blob2 AS type, blob3 AS paper, blob5 AS path, SUM(_sample_interval) AS n "
+    sql = ("SELECT blob1 AS kind, blob2 AS type, blob3 AS paper, blob5 AS path, SUM(_sample_interval) AS n, "
+           "MAX(_sample_interval) AS si "
            f"FROM runpapers_hits WHERE blob4 = '{action}' AND timestamp > NOW() - INTERVAL '1' HOUR "
            "GROUP BY kind, type, paper, path FORMAT JSON")
     rows, deadline = None, time.time() + timeout_seconds
@@ -353,7 +354,15 @@ def main():
     rows = read_back(action, want) if has_token and has_account else []
     got = {(r["kind"], r["type"], r["paper"], r["path"]): int(float(r["n"])) for r in rows}
     judged = 0
-    for key, n in want.items():
+    sampled = any(float(r.get("si") or 1) > 1 for r in rows)
+    if sampled:
+        # Analytics Engine keeps one row with weight N for N similar writes when an index is busy, so per-page counts
+        # are estimates (2026-12-01: two pages showed 2 and two showed 0); the weighted total stays exact.
+        total, want_total = sum(got.values()), sum(want.values())
+        print("NOTE Analytics Engine sampled this run, so per-page counts are estimates; judging the total", flush=True)
+        check(total == want_total, "counted once in total (sampled run)", f"{total} counted for {want_total} visits")
+        judged = len(want)
+    for key, n in ({} if sampled else want).items():
         kind, typ, paper, path = key
         moved = visit_moved(SEEN_FROM.get((kind, path), []))
         if rows and got.get(key) == n + 1 and moved:
@@ -363,7 +372,7 @@ def main():
         judged += 1
         check(got.get(key) == n, f"counted once: {path} as {kind} ({typ})",
               f"counted {got.get(key, 0)}" + (f" ({moved})" if moved else ""))
-    if rows:
+    if rows and not sampled:
         check(judged > 0, "at least one repeat visit came from the same IP and Cloudflare location",
               "" if judged else "every repeat changed network; run the self-test again")
     for key, n in got.items():

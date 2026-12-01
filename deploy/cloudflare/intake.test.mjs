@@ -18,7 +18,11 @@ import {
 } from "./intake.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const MIGRATION_SQL = fs.readFileSync(path.join(HERE, "migrations", "0001_intake.sql"), "utf8");
+const MIGRATION_SQL = fs.readdirSync(path.join(HERE, "migrations"))
+  .filter((f) => f.endsWith(".sql"))
+  .sort()
+  .map((f) => fs.readFileSync(path.join(HERE, "migrations", f), "utf8"))
+  .join("\n");
 
 // Real in-memory SQLite adapter matching Cloudflare D1's binding API (including rejecting `undefined` binds).
 function createTestD1() {
@@ -483,7 +487,7 @@ test("test_zero_ip_or_email_stored_and_48h_hash_cleanup_and_selftest_isolation (
 
   // 1. Schema inspection: zero IP or email columns in any D1 table
   const tables = db.sqlite.prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").all().map((r) => r.name);
-  assert.deepEqual(tables, ["comments", "dedup_hashes", "paper_requests", "paper_votes", "rate_windows"]);
+  assert.deepEqual(tables, ["comments", "dedup_hashes", "page_seen", "paper_requests", "paper_votes", "rate_windows"]);
   for (const tbl of tables) {
     const cols = db.sqlite.prepare(`PRAGMA table_info(${tbl})`).all().map((c) => c.name.toLowerCase());
     for (const col of cols) {
@@ -698,4 +702,52 @@ test("test_request_resolves_to_the_paper_itself_and_known_papers_become_votes (l
   assert.equal(snap.votes[pubDoi], 2);
   assert.equal(snap.votes[plannedDoi], 1);
   assert.equal(snap.votes[preDoi], undefined);
+});
+
+test("page views are counted once per visitor and page per hour across Cloudflare machines (D1), IP never stored", async () => {
+  const points = [];
+  const { env, db, ctx, flush } = makeTestEnv({ HITS: { writeDataPoint: (p) => points.push(p) } });
+  // Every request lands on a machine whose edge cache has never seen the visitor (what missed repeats on 2026-11-30).
+  globalThis.caches = { default: { match: async () => false, put: async () => {} } };
+  globalThis.fetch = async () => new Response("<html>paper</html>", { status: 200, headers: { "Content-Type": "text/html" } });
+  const visit = (ip = "203.0.113.50", path = "/papers/10-1016-j-cell-2026-10-012/") =>
+    worker.fetch(new Request(`https://runpapers.com${path}`, { headers: { "User-Agent": "Mozilla/5.0 Chrome/131.0", "CF-Connecting-IP": ip } }), env, ctx);
+
+  await visit();
+  await visit();                                   // a repeat 0 s later on another machine
+  await visit("198.51.100.7");                     // another visitor
+  await visit(undefined, "/papers/10-1016-j-cell-2026-10-012/AGENT.md");   // another page
+  await flush();
+  assert.equal(points.length, 3);
+
+  env._NOW_MS += 59 * 60 * 1000;                   // still within the hour
+  await visit();
+  await flush();
+  assert.equal(points.length, 3);
+  env._NOW_MS += 2 * 60 * 1000;                    // 61 minutes after the first visit
+  await visit();
+  await flush();
+  assert.equal(points.length, 4);
+
+  const rows = db.sqlite.prepare("SELECT hash, created_at FROM page_seen").all();
+  assert.equal(rows.length, 3);
+  assert.ok(!JSON.stringify(rows).includes("203.0.113.50") && !JSON.stringify(rows).includes("198.51.100.7"));
+
+  // The hourly cron removes marks older than 2 hours.
+  env._NOW_MS += 3 * 3600 * 1000;
+  await worker.scheduled({}, env, ctx);
+  await flush();
+  assert.equal(db.sqlite.prepare("SELECT COUNT(*) AS n FROM page_seen").get().n, 0);
+
+  // A failing D1 never blocks the page and falls back to the edge cache.
+  const seen = new Set();
+  globalThis.caches = { default: { match: async (r) => seen.has(r.url), put: async (r) => { seen.add(r.url); } } };
+  const broken = { ...env, DB: { prepare() { throw new Error("D1 down"); } } };
+  const before = points.length;
+  for (let i = 0; i < 2; i++) {
+    const r = await worker.fetch(new Request("https://runpapers.com/", { headers: { "User-Agent": "Mozilla/5.0 Chrome/131.0", "CF-Connecting-IP": "203.0.113.60" } }), broken, ctx);
+    assert.equal(r.status, 200);
+  }
+  await flush();
+  assert.equal(points.length, before + 1);
 });

@@ -114,6 +114,35 @@ async function isMetaRefreshRedirect(responseClone) {
   }
 }
 
+const PAGE_SEEN_TTL_SECONDS = 2 * 3600;
+
+// Once per visitor and page within a rolling hour. D1 is one database for every Cloudflare location, so a repeat that
+// reaches another machine or location is still recognised; the per-location edge cache missed such repeats
+// (2026-11-30). The edge cache stays as the fallback when D1 is missing or failing: counting never blocks a page.
+async function firstVisitThisHour(env, host, seenKey) {
+  if (env.DB) {
+    try {
+      const nowSec = Math.floor(nowMs(env) / 1000);
+      const hash = await digest(`${env.SALT || ""}|pv|${seenKey}`, 16);
+      const res = await env.DB
+        .prepare(
+          "INSERT INTO page_seen (hash, created_at) VALUES (?, ?) " +
+          "ON CONFLICT(hash) DO UPDATE SET created_at = excluded.created_at WHERE page_seen.created_at <= excluded.created_at - 3600",
+        )
+        .bind(hash, nowSec)
+        .run();
+      return Boolean(res && res.meta && Number(res.meta.changes) > 0);
+    } catch {
+      // fall back to the edge cache below
+    }
+  }
+  const key = new Request(`https://${host}/__seen/${seenKey}`);
+  const cache = caches.default;
+  if (await cache.match(key)) return false;
+  await cache.put(key, new Response("1", { headers: { "Cache-Control": "max-age=3600" } }));
+  return true;
+}
+
 async function record(request, response, env) {
   if (!env || !env.HITS || !["GET", "HEAD"].includes(request.method)) return;
   if (response.status !== 200 && response.status !== 304) return;
@@ -133,10 +162,8 @@ async function record(request, response, env) {
   const day = new Date(nowMs(env)).toISOString().slice(0, 10);
   const visitor = await digest(`${env.SALT || ""}|${day}|${request.headers.get("CF-Connecting-IP") || ""}|${ua}`);
   const host = url.hostname.replace(/^www\./i, "");
-  const key = new Request(`https://${host}/__seen/${await digest(`${visitor}|${url.pathname}|${action}`)}`);
-  const cache = caches.default;
-  if (await cache.match(key)) return;   // same visitor, same page, within the hour
-  await cache.put(key, new Response("1", { headers: { "Cache-Control": "max-age=3600" } }));
+  const seenKey = await digest(`${visitor}|${url.pathname}|${action}`);
+  if (!(await firstVisitThisHour(env, host, seenKey))) return;   // same visitor, same page, within the hour
   await env.HITS.writeDataPoint({
     blobs: [kind, type, paper, action, url.pathname.slice(0, 200)],
     doubles: [1],
@@ -435,6 +462,7 @@ export async function cleanupExpiredHashes(db, nowSec) {
   const cutoff = nowSec - HASH_TTL_SECONDS;
   await db.prepare("DELETE FROM dedup_hashes WHERE created_at <= ?").bind(cutoff).run();
   await db.prepare("DELETE FROM rate_windows WHERE created_at <= ?").bind(cutoff).run();
+  await db.prepare("DELETE FROM page_seen WHERE created_at <= ?").bind(nowSec - PAGE_SEEN_TTL_SECONDS).run();
 }
 
 function scheduleCleanup(env, ctx, nowSec) {

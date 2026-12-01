@@ -43,6 +43,8 @@ class CloudflareDeployAndSelftestTests(unittest.TestCase):
         d1_uuid = "11111111-2222-3333-4444-555555555555"
         calls = []
 
+        migration_sql = []
+
         def fake_requester(method, url, body_bytes, headers):
             calls.append((method, url, body_bytes, dict(headers)))
             path = url.replace("https://api.cloudflare.com/client/v4", "")
@@ -53,9 +55,7 @@ class CloudflareDeployAndSelftestTests(unittest.TestCase):
             if method == "POST" and path == f"/accounts/{acct_id}/d1/database":
                 return 200, json.dumps({"success": True, "result": {"uuid": d1_uuid, "name": "runpapers_intake"}})
             if method == "POST" and path == f"/accounts/{acct_id}/d1/database/{d1_uuid}/query":
-                payload = json.loads(body_bytes.decode())
-                self.assertIn("CREATE TABLE IF NOT EXISTS paper_votes", payload["sql"])
-                self.assertIn("CREATE TABLE IF NOT EXISTS dedup_hashes", payload["sql"])
+                migration_sql.append(json.loads(body_bytes.decode())["sql"])
                 return 200, json.dumps({"success": True, "result": [{"success": True}]})
             if method == "GET" and path == f"/accounts/{acct_id}/challenges/widgets":
                 return 200, json.dumps({"success": True, "result": []})
@@ -105,6 +105,9 @@ class CloudflareDeployAndSelftestTests(unittest.TestCase):
             "RP_INTAKE_SECRET": "intake_shared_sec_999",
         }
         rc = cf_deploy.main(env=env, repo_root=REPO_ROOT, requester=fake_requester, out=out, err=err)
+        applied = "\n".join(migration_sql)
+        for table in ("paper_votes", "dedup_hashes", "page_seen"):
+            self.assertIn(f"CREATE TABLE IF NOT EXISTS {table}", applied)
         self.assertEqual(rc, 0, err.getvalue())
 
         stdout_text = out.getvalue()

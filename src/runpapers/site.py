@@ -2949,7 +2949,7 @@ and non-profit; we never see your questions and never run a model for you.</p>
 <p>Every available paper shows its real usage numbers from day one, including zero (<code>0 views by people, 0 by AI agents, 0 downloads</code>), updated nightly without cookies or personal data storage:</p>
 <ul>
 <li><b>Paper statuses and history:</b> Every known paper has one of four public statuses — <b>Requested</b> (an open community request, ordered by votes), <b>In progress</b> (while we build and check the pack against the published figures; internal build steps are never shown), <b>Available</b> (checked and archived, with a <b>New</b> label for 7 days after its first release), or <b>Not possible</b> (with the reason, such as closed data or restrictive terms). Every status change is appended permanently to an open history log on the repository's <code>stats</code> branch.</li>
-<li><b>Views by people:</b> Browser page views of HTML pages, counted at most once per visitor per page per hour using a daily-salted hash of address and browser that changes every day and is never stored. No cookies are set and no IP addresses or personal identifiers are kept anywhere.</li>
+<li><b>Views by people:</b> Browser page views of HTML pages, counted at most once per visitor per page per hour using a daily-salted hash of address and browser (one-way, and it changes every day); that hash is kept for at most 2 hours to recognise a repeat visit, then deleted. No cookies are set and no IP addresses or personal identifiers are kept anywhere.</li>
 <li><b>Views by AI agents:</b> Fetches of a paper's <code>AGENT.md</code> setup instructions (which every copied prompt makes) or its plain-text <code>.md</code> twin by user-triggered AI agents and command-line clients, counted at most once per client per hour. Automated search-engine and AI-training crawlers are recorded separately for internal diagnostics and are never shown in public counts.</li>
 <li><b>Downloads:</b> Completed pack fetches via <code>rp get</code> (<code>{e(install)} get</code>) plus unique downloads on Zenodo, dataset downloads on Hugging Face, and release archive downloads on GitHub, shown as one total with the four-source breakdown on hover.</li>
 <li><b>Votes and reader comments:</b> Votes on requested papers are shown as one combined number equal to website votes on <code>runpapers.com</code> (counted at most once per browser and network per day without sign-in or cookies) plus thumbs-up reactions on the paper's GitHub request issue, with both sources kept separate internally and shown on hover (<code>N on runpapers.com, M on GitHub</code>). Reader comments require no account or email, are screened before appearing publicly, and show only the date, optional display name, and comment text.</li>
@@ -2987,8 +2987,9 @@ def about_md(install, repo="runpapers/runpapers"):
         "release), or **Not possible** (with the reason, such as closed data or restrictive terms). Every status change is "
         "appended permanently to an open history log on the repository's `stats` branch.",
         "- **Views by people:** Browser page views of HTML pages, counted at most once per visitor per page per hour using a "
-        "daily-salted hash of address and browser that changes every day and is never stored. No cookies are set and no IP "
-        "addresses or personal identifiers are kept anywhere.",
+        "daily-salted hash of address and browser (one-way, and it changes every day); that hash is kept for at most 2 hours to "
+        "recognise a repeat visit, then deleted. No cookies are set and no IP addresses or personal identifiers are kept "
+        "anywhere.",
         "- **Views by AI agents:** Fetches of a paper's `AGENT.md` setup instructions (which every copied prompt makes) or its "
         "plain-text `.md` twin by user-triggered AI agents and command-line clients, counted at most once per client per hour. "
         "Automated search-engine and AI-training crawlers are recorded separately for internal diagnostics and are never shown in "
