@@ -699,7 +699,8 @@ def c_intake(a):
             res = intake.pull_intake(repo=a.repo, base_url=a.base_url, outbox=a.outbox)
             txt = (
                 f"intake pull: {len(res['staged_requests'])} staged, {len(res['already_staged'])} already staged, "
-                f"{len(res['duplicates'])} duplicate(s), {res['pending_comments']} pending comment(s) (outbox: {res['outbox']})"
+                f"{len(res['duplicates'])} duplicate(s), {len(res.get('known') or [])} already planned or available (counted as votes), "
+                f"{res['pending_comments']} pending comment(s) (outbox: {res['outbox']})"
             )
         elif a.intake_cmd == "queue":
             res = intake.fetch_queue(base_url=a.base_url)

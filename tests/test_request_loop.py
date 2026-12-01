@@ -416,6 +416,48 @@ class RequestLoopTests(unittest.TestCase):
         self.assertEqual(moderated[0]["verdict"], "duplicate")
         self.assertEqual(moderated[0]["github_issue_url"], "https://github.com/runpapers/runpapers/issues/10")
 
+    def test_website_request_for_a_planned_paper_is_a_vote_not_a_new_issue_draft(self):
+        # Live check 2026-11-30: two website requests for planned BICAN papers were staged as new-issue drafts.
+        planned = "10.1016/j.cell.2026.10.026"
+        ob_dir = self.tmp / "outbox_planned"
+        stale = ob_dir / "queue" / "req-10-1016-j-cell-2026-10-026.json"
+        stale.parent.mkdir(parents=True)
+        stale.write_text(json.dumps({"id": "req-10-1016-j-cell-2026-10-026", "status": "pending", "approved_by": None}))
+        sent = ob_dir / "queue" / "req-10-1016-j-cell-2026-10-034.json"
+        sent.write_text(json.dumps({"id": "req-10-1016-j-cell-2026-10-034", "status": "sent", "approved_by": "pi"}))
+        env = {"RUNPAPERS_HOME": str(self.root), "RUNPAPERS_OUTBOX_DIR": str(ob_dir), "RP_INTAKE_SECRET": "desk-secret"}
+        moderated = []
+
+        def fake_http(method, url, body_bytes, headers):
+            if "/_rp/api/admin/queue" in url:
+                return 200, json.dumps({
+                    "pending_requests": [
+                        {"doi": planned, "pmid": "43020022", "title": "Common variation", "year": 2026},
+                        {"doi": "10.1016/j.cell.2026.10.034", "pmid": "", "title": "From the human genome", "year": 2026},
+                    ],
+                    "pending_comments": [],
+                    "screened_comments": [],
+                })
+            if "api.github.com/repos/" in url:
+                return 200, json.dumps([])
+            if "/_rp/api/admin/moderate" in url:
+                moderated.append(json.loads(body_bytes.decode("utf-8")))
+                return 200, json.dumps({"ok": True})
+            raise AssertionError(f"unexpected {method} {url}")
+
+        pulled = intake.pull_intake(repo="runpapers/runpapers", env=env, requester=fake_http)
+        self.assertEqual(pulled["staged_requests"], [])
+        self.assertEqual([k["doi"] for k in pulled["known"]], [planned, "10.1016/j.cell.2026.10.034"])
+        self.assertEqual({m["doi"]: m["verdict"] for m in moderated}, {planned: "duplicate", "10.1016/j.cell.2026.10.034": "duplicate"})
+        self.assertTrue(all(not m.get("github_issue_url") for m in moderated))
+        # The intake's own pending draft is withdrawn (kept with the reason); a sent one is never touched.
+        self.assertFalse(stale.exists())
+        gone = json.loads((ob_dir / "withdrawn" / stale.name).read_text())
+        self.assertEqual(gone["status"], "withdrawn")
+        self.assertIn("planned paper", gone["withdrawn_reason"])
+        self.assertTrue(sent.exists())
+        self.assertEqual([k["draft_withdrawn"] for k in pulled["known"]], [True, False])
+
     def test_request_issue_template_has_no_legacy_tier_or_laptop_wording(self):
         tpl = REPO_ROOT / ".github" / "ISSUE_TEMPLATE" / "request-paper.yml"
         self.assertTrue(tpl.is_file())

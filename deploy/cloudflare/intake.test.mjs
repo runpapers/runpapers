@@ -623,3 +623,79 @@ test("ID helpers and deploy configuration stay single-file and zero-dependency",
   assert.equal(rBrokenDb.status, 503);
   assert.equal((await rBrokenDb.json()).ok, false);
 });
+
+test("test_request_resolves_to_the_paper_itself_and_known_papers_become_votes (live check 2026-11-30)", async () => {
+  const title = "Dissecting gene regulatory networks governing human cortical cell fate";
+  const pubDoi = "10.1038/s41586-025-09997-7";
+  const preDoi = "10.1101/2025.09.23.678137";
+  const reviewDoi = "10.1242/prelights.42125";
+  const plannedDoi = "10.1016/j.cell.2026.10.008";
+  const availDoi = "10.1016/j.cell.2026.10.012";
+  const availPreprint = "10.64898/2025.12.15.694496";
+  const work = (doi, type, extra = {}) => ({
+    DOI: doi,
+    type,
+    title: [title],
+    author: [{ given: "Jingwen W.", family: "Ding" }],
+    "container-title": type === "journal-article" ? ["Nature"] : [],
+    issued: { "date-parts": [[2026, 1, 21]] },
+    ...extra,
+  });
+  mockNetwork({
+    crossrefWorks: {
+      // Crossref's own order for this title: the preLights commentary, then the preprint, then the paper.
+      [reviewDoi]: work(reviewDoi, "posted-content", { subtype: "other", relation: { "is-review-of": [{ "id-type": "doi", id: preDoi }] } }),
+      [preDoi]: work(preDoi, "posted-content", { subtype: "preprint", relation: { "is-preprint-of": [{ "id-type": "doi", id: pubDoi }] } }),
+      [pubDoi]: work(pubDoi, "journal-article"),
+      [plannedDoi]: { DOI: plannedDoi, type: "journal-article", title: ["A single-cell and spatial 3D multi-omic atlas"], "container-title": ["Cell"], issued: { "date-parts": [[2026]] } },
+      [availPreprint]: { DOI: availPreprint, type: "posted-content", subtype: "preprint", title: ["Primate basal ganglia atlas (preprint)"], issued: { "date-parts": [[2025]] } },
+    },
+    idconvRecords: { [pubDoi]: { doi: pubDoi, pmid: "41565813" }, [plannedDoi]: { doi: plannedDoi, pmid: "43020031" } },
+    catalog: {
+      papers: [{ doi: availDoi, pmid: "43020019", preprint_doi: availPreprint, title: "Primate basal ganglia atlas" }],
+      requests: [],
+      planned: [{ doi: plannedDoi, pmid: "43020031", title: "A single-cell and spatial 3D multi-omic atlas" }],
+    },
+  });
+  const { env, ctx, flush } = makeTestEnv();
+  const ask = async (query, ip) => {
+    const r = await worker.fetch(postJson("/_rp/api/request", { query, turnstile_token: "valid-ts-token" }, { ip }), env, ctx);
+    assert.equal(r.status, 200);
+    return r.json();
+  };
+
+  // 1. A full title resolves to the journal article, never the commentary or the preprint.
+  const byTitle = await ask(title, "198.51.100.1");
+  assert.equal(byTitle.mode, "created");
+  assert.equal(byTitle.doi, pubDoi);
+  assert.equal(byTitle.pmid, "41565813");
+
+  // 2. The preprint DOI is the same paper: it becomes a vote on the published DOI.
+  const byPreprint = await ask(preDoi, "198.51.100.2");
+  assert.equal(byPreprint.mode, "voted_existing");
+  assert.equal(byPreprint.doi, pubDoi);
+
+  // 3. A planned paper (a collection) gets a vote, not a new request for a GitHub issue.
+  const planned = await ask(plannedDoi, "198.51.100.3");
+  assert.equal(planned.mode, "voted_existing");
+  assert.equal(planned.doi, plannedDoi);
+  assert.equal(planned.counted, true);
+
+  // 4. A pack's preprint DOI finds the pack.
+  const avail = await ask(availPreprint, "198.51.100.4");
+  assert.equal(avail.mode, "already_available");
+  assert.equal(avail.doi, availDoi);
+  assert.equal(avail.url, "/papers/10-1016-j-cell-2026-10-012/");
+  await flush();
+
+  const q = await (await worker.fetch(
+    new Request("https://runpapers.com/_rp/api/admin/queue", { headers: { Authorization: "Bearer admin-shared-secret-token" } }),
+    env,
+    ctx,
+  )).json();
+  assert.deepEqual(q.pending_requests.map((r) => r.doi), [pubDoi]);
+  const snap = await (await worker.fetch(new Request("https://runpapers.com/_rp/api/public-counts"), env, ctx)).json();
+  assert.equal(snap.votes[pubDoi], 2);
+  assert.equal(snap.votes[plannedDoi], 1);
+  assert.equal(snap.votes[preDoi], undefined);
+});

@@ -297,6 +297,40 @@ def _local_alias_maps(env=None):
     return amap, rev
 
 
+def _local_known_papers(env=None):
+    """`{canonical_doi: "available" | "planned"}` for packs and collection papers in the local registry. A website
+    request for one of these is a vote (the Worker already counted it), never a new GitHub issue."""
+    e = os.environ if env is None else env
+    start = Path(e["RUNPAPERS_HOME"]).expanduser() if e.get("RUNPAPERS_HOME") else None
+    root = find_root(start)
+    if root is None or not (Path(root) / "runpapers.toml").is_file():
+        return {}
+    from . import registry
+    reg = registry.Registry(root)
+    known = {d: "planned" for d in reg.planned()}
+    known.update({p.doi: "available" for p in reg.packs()})
+    return known
+
+
+def _withdraw_pending_draft(ob_dir, draft_id, reason):
+    """Move a still-pending draft the intake staged itself to `<outbox>/withdrawn/`, with the reason. Never touches an
+    approved or sent draft, and never counts as the PI's rejection (that resets the drafts-mode streaks)."""
+    src = Path(ob_dir) / "queue" / f"{_validate_draft_id(draft_id)}.json"
+    if not src.is_file():
+        return False
+    try:
+        draft = json.loads(src.read_text())
+    except (OSError, ValueError):
+        return False
+    if draft.get("status") != "pending" or draft.get("approved_by"):
+        return False
+    dest_dir = Path(ob_dir) / "withdrawn"
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    write_json(dest_dir / src.name, {**draft, "status": "withdrawn", "withdrawn_at": now(), "withdrawn_reason": reason})
+    src.unlink()
+    return True
+
+
 def _issue_priority(issue):
     state = issue.get("state")
     reason = issue.get("state_reason")
@@ -500,7 +534,8 @@ def pull_intake(repo=None, base_url=None, outbox=None, intake_secret=None, githu
     by_pmid = {k: u for k, (_, u) in best_pmid.items()}
     by_pmcid = {k: u for k, (_, u) in best_pmcid.items()}
 
-    staged, already_staged, duplicates, skipped = [], [], [], []
+    staged, already_staged, duplicates, skipped, known = [], [], [], [], []
+    known_local = _local_known_papers(env=env)
     seen_batch_dois = set()
     for req in raw_pending:
         if _is_selftest_item(req):
@@ -537,6 +572,22 @@ def pull_intake(repo=None, base_url=None, outbox=None, intake_secret=None, githu
                 requester=requester,
             )
             duplicates.append({"doi": doi, "submitted_doi": raw_req_doi, "github_issue_url": existing_url})
+            continue
+
+        where = known_local.get(doi)
+        if where:
+            moderate_request(
+                raw_req_doi,
+                verdict="duplicate",
+                base_url=base_url,
+                intake_secret=intake_secret,
+                env=env,
+                requester=requester,
+            )
+            reason = (f"{doi} is already {'on the website' if where == 'available' else 'a planned paper'}; "
+                      "the website request counted as a vote, so no GitHub issue is needed")
+            withdrawn = _withdraw_pending_draft(ob_dir, f"req-{ids.doi_slug(doi)}", reason)
+            known.append({"doi": doi, "submitted_doi": raw_req_doi, "where": where, "draft_withdrawn": withdrawn})
             continue
 
         if doi in seen_batch_dois:
@@ -586,6 +637,7 @@ def pull_intake(repo=None, base_url=None, outbox=None, intake_secret=None, githu
         "staged_requests": staged,
         "already_staged": already_staged,
         "duplicates": duplicates,
+        "known": known,
         "pending_comments": len(queue.get("pending_comments") or []),
         "screened_comments": len(queue.get("screened_comments") or []),
         "skipped": skipped,

@@ -75,6 +75,8 @@ function matchSimpleSelector(el, sel) {
   if (s === "[data-vote-status-doi]") return el.getAttribute("data-vote-status-doi") !== null;
   if (s === '[data-select-kind="problem"]') return el.getAttribute("data-select-kind") === "problem";
   if (s === "form[data-rp-form]") return el.tagName === "FORM" && el.getAttribute("data-rp-form") !== null;
+  const mTagAttr = s.match(/^([a-z]+)\[([a-z-]+)\]$/);
+  if (mTagAttr) return el.tagName === mTagAttr[1].toUpperCase() && el.getAttribute(mTagAttr[2]) !== null;
   const mFormKind = s.match(/^form\[data-rp-form="([^"]+)"\]$/);
   if (mFormKind) return el.tagName === "FORM" && el.getAttribute("data-rp-form") === mFormKind[1];
   const mInputName = s.match(/^(input|textarea)\[name="([^"]+)"\]$/);
@@ -893,4 +895,26 @@ test("5. Turnstile script onerror, render error, or empty sitekey displays exact
   } finally {
     process.off("unhandledRejection", onRej);
   }
+});
+
+test("6. 'Or request on GitHub' carries the typed DOI or PMID into the issue title and form", async () => {
+  const { doc, win } = createDomEnv({ url: "https://runpapers.com/requests/", sitekey: "0x4AAA_req_key", fetchImpl: async () => null });
+  const fx = buildRequestFormFixture(doc);
+  const link = doc.createElement("a");
+  link.setAttribute("data-gh-request", "");
+  link.setAttribute("href", "https://github.com/runpapers/runpapers/issues/new?template=request-paper.yml&title=Paper+request%3A");
+  fx.form.appendChild(link);
+  FormsUI.initFormsPage(doc, win, { skipAutoPublicCounts: true });
+  fx.qInput.value = "https://doi.org/10.1038/S41586-025-09997-7";
+  fx.qInput.dispatchEvent({ type: "input" });
+  const u = new URL(link.getAttribute("href"));
+  assert.equal(u.searchParams.get("title"), "Paper request: 10.1038/s41586-025-09997-7");
+  assert.equal(u.searchParams.get("doi"), "10.1038/s41586-025-09997-7");
+  assert.equal(u.searchParams.get("template"), "request-paper.yml");
+  fx.qInput.value = "41565813";
+  fx.whyInput.value = "Figure 2 networks";
+  fx.whyInput.dispatchEvent({ type: "input" });
+  const u2 = new URL(link.getAttribute("href"));
+  assert.equal(u2.searchParams.get("title"), "Paper request: 41565813");
+  assert.equal(u2.searchParams.get("why"), "Figure 2 networks");
 });

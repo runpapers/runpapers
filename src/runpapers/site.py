@@ -877,6 +877,25 @@ FORMS_JS = r"""/* Self-hosted progressive enhancement for no-sign-in votes, pape
       }
     });
 
+    // "Or request on GitHub" carries what the visitor typed, so the issue opens with the DOI in its title and form.
+    function syncGithubRequestLink(formEl) {
+      const link = formEl.querySelector("a[data-gh-request]");
+      if (!link) return;
+      const qInput = formEl.querySelector('input[name="query"], input[name="doi"]');
+      const whyInput = formEl.querySelector('textarea[name="why"]');
+      link.setAttribute("href", buildGithubRequestHref(
+        formEl.getAttribute("data-repo") || defaultRepo,
+        String((qInput && qInput.value) || "").trim(),
+        String((whyInput && whyInput.value) || "").trim(),
+      ));
+    }
+
+    rootTarget.addEventListener("input", function (ev) {
+      const t = ev.target;
+      const formEl = t && t.closest ? t.closest('form[data-rp-form="request"]') : null;
+      if (formEl) syncGithubRequestLink(formEl);
+    });
+
     rootTarget.addEventListener("change", function (ev) {
       const t = ev.target;
       if (!t || !t.closest) return;
@@ -3137,7 +3156,7 @@ def requests_html(reqs, planned, install, repo="runpapers/runpapers"):
         f'<div class="turnstile-slot" data-turnstile-slot></div>'
         f'<div class="form-actions">'
         f'<button type="submit" class="btn-primary form-submit">Request paper</button>'
-        f'<a class="btn-secondary" href="{e(new_req)}" rel="noopener">Or request on GitHub</a>'
+        f'<a class="btn-secondary" data-gh-request href="{e(new_req)}" rel="noopener">Or request on GitHub</a>'
         f'</div>'
         f'<div class="form-status" role="status" aria-live="polite"></div>'
         f'</form>'

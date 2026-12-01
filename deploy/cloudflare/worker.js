@@ -247,7 +247,44 @@ function parseCrossrefMessage(msg) {
     ? msg.issued["date-parts"][0]
     : [];
   const year = Number.isInteger(parts[0]) ? parts[0] : null;
-  return { doi, title, first_author: firstAuthor || null, journal: journal || null, year };
+  const rel = msg.relation && typeof msg.relation === "object" ? msg.relation : {};
+  const relDoi = (name) => {
+    for (const r of Array.isArray(rel[name]) ? rel[name] : []) {
+      const d = r && String(r["id-type"] || "").toLowerCase() === "doi" ? normalizeDoi(r.id) : null;
+      if (d) return d;
+    }
+    return null;
+  };
+  const out = { doi, title, first_author: firstAuthor || null, journal: journal || null, year };
+  // Kept out of JSON and D1: only the resolver below reads them.
+  Object.defineProperties(out, {
+    crType: { value: String(msg.type || "") },
+    crSubtype: { value: String(msg.subtype || "") },
+    preprintOf: { value: relDoi("is-preprint-of") },
+    isCommentary: { value: msg.type === "peer-review" || Boolean(relDoi("is-review-of") || relDoi("is-comment-on")) },
+  });
+  return out;
+}
+
+// Exact-title matches are ranked: the journal article first, a preprint last. Reviews and commentaries that reuse the
+// paper's title (preLights, F1000, peer-review records) and non-paper records are never the paper.
+const PAPER_TYPE_RANK = { "journal-article": 0, "proceedings-article": 1, "book-chapter": 2, "posted-content": 3 };
+
+function paperRank(cand) {
+  if (!cand || cand.isCommentary) return null;
+  if (!cand.crType) return 0;
+  if (!(cand.crType in PAPER_TYPE_RANK)) return null;
+  if (cand.crType === "posted-content" && cand.crSubtype && cand.crSubtype !== "preprint") return null;
+  return PAPER_TYPE_RANK[cand.crType];
+}
+
+// One name per paper (spec 012): a preprint whose published version Crossref knows resolves to the published paper,
+// keeping the preprint DOI alongside.
+async function publishedVersion(cand) {
+  if (!cand || !cand.preprintOf || cand.preprintOf === cand.doi) return { cand, upgraded: false };
+  const pub = await lookupCrossrefDoi(cand.preprintOf);
+  if (!pub || paperRank(pub) === null) return { cand, upgraded: false };
+  return { cand: { ...pub, preprint_doi: cand.doi }, upgraded: true };
 }
 
 async function lookupIdconv(idValue) {
@@ -306,8 +343,8 @@ export async function resolvePaperQuery(query) {
   if (parsed.kind === "empty") return null;
 
   if (parsed.kind === "doi") {
-    const cr = await lookupCrossrefDoi(parsed.value);
-    const ids = await lookupIdconv(parsed.value);
+    const { cand: cr, upgraded } = await publishedVersion(await lookupCrossrefDoi(parsed.value));
+    const ids = await lookupIdconv(upgraded ? cr.doi : parsed.value);
     if (cr) return { ...cr, pmid: ids.pmid || null };
     if (ids.pmid) {
       const pm = await lookupPubmedSummary(ids.pmid);
@@ -321,7 +358,8 @@ export async function resolvePaperQuery(query) {
     const ids = (!pm || !pm.doi) ? await lookupIdconv(parsed.value) : { doi: pm.doi, pmid: parsed.value };
     const doi = (pm && pm.doi) || ids.doi || null;
     if (!doi) return null;
-    const cr = await lookupCrossrefDoi(doi);
+    const { cand: cr, upgraded } = await publishedVersion(await lookupCrossrefDoi(doi));
+    if (cr && upgraded) return { ...cr, pmid: (await lookupIdconv(cr.doi)).pmid || null };
     if (cr) return { ...cr, pmid: parsed.value };
     if (pm && pm.title) return { ...pm, doi, pmid: parsed.value };
     return null;
@@ -330,7 +368,8 @@ export async function resolvePaperQuery(query) {
   if (parsed.kind === "pmcid") {
     const ids = await lookupIdconv(parsed.value);
     if (!ids.doi) return null;
-    const cr = await lookupCrossrefDoi(ids.doi);
+    const { cand: cr, upgraded } = await publishedVersion(await lookupCrossrefDoi(ids.doi));
+    if (cr && upgraded) return { ...cr, pmid: (await lookupIdconv(cr.doi)).pmid || null };
     if (cr) return { ...cr, pmid: ids.pmid || null };
     if (ids.pmid) {
       const pm = await lookupPubmedSummary(ids.pmid);
@@ -344,20 +383,23 @@ export async function resolvePaperQuery(query) {
   if (wantTitle.length < 6) return null;
   try {
     const data = await fetchJson(
-      `https://api.crossref.org/works?query.bibliographic=${encodeURIComponent(parsed.value)}&rows=5`,
+      `https://api.crossref.org/works?query.bibliographic=${encodeURIComponent(parsed.value)}&rows=10`,
     );
     const items = data && data.message && Array.isArray(data.message.items) ? data.message.items : [];
-    for (const item of items) {
+    const exact = [];
+    items.forEach((item, i) => {
       const cand = parseCrossrefMessage(item);
-      if (cand && normalizeTitleKey(cand.title) === wantTitle) {
-        const ids = await lookupIdconv(cand.doi);
-        return { ...cand, pmid: ids.pmid || null };
-      }
-    }
+      const rank = paperRank(cand);
+      if (cand && rank !== null && normalizeTitleKey(cand.title) === wantTitle) exact.push({ cand, rank, i });
+    });
+    if (!exact.length) return null;
+    exact.sort((a, b) => a.rank - b.rank || a.i - b.i);
+    const { cand } = await publishedVersion(exact[0].cand);
+    const ids = await lookupIdconv(cand.doi);
+    return { ...cand, pmid: ids.pmid || null };
   } catch {
     return null;
   }
-  return null;
 }
 
 // --------------------------------------------------------------------------- Spec 006: D1 cleanup, auth, & endpoints
@@ -535,10 +577,24 @@ async function loadSiteCatalog(env, url) {
     return {
       papers: data && Array.isArray(data.papers) ? data.papers : [],
       requests: data && Array.isArray(data.requests) ? data.requests : [],
+      planned: data && Array.isArray(data.planned) ? data.planned : [],
     };
   } catch {
-    return { papers: [], requests: [] };
+    return { papers: [], requests: [], planned: [] };
   }
+}
+
+// True when a catalog entry (pack, request or planned paper) is the resolved paper: by DOI, preprint DOI, other DOIs
+// or PMID.
+function samePaper(entry, resolved) {
+  if (!entry || !resolved) return false;
+  const keys = new Set(
+    [entry.doi, entry.preprint_doi, ...(Array.isArray(entry.other_dois) ? entry.other_dois : [])]
+      .map((d) => normalizeDoi(d || ""))
+      .filter(Boolean),
+  );
+  if ([resolved.doi, resolved.preprint_doi].some((d) => d && keys.has(d))) return true;
+  return Boolean(resolved.pmid && String(entry.pmid || "") === String(resolved.pmid));
 }
 
 async function buildPublicSnapshot(db, env) {
@@ -787,28 +843,29 @@ export async function handleIntake(request, env, ctx) {
       );
     }
     const catalog = await loadSiteCatalog(env, url);
-    const avail = catalog.papers.find(
-      (p) => (p.doi && normalizeDoi(p.doi) === resolved.doi) || (resolved.pmid && String(p.pmid || "") === resolved.pmid),
-    );
+    const avail = catalog.papers.find((p) => samePaper(p, resolved));
     if (avail && !guard.testAction) {
-      const slug = await doiSlug(resolved.doi);
+      const availDoi = normalizeDoi(avail.doi || "") || resolved.doi;
+      const slug = await doiSlug(availDoi);
       return jsonResponse({
         ok: true,
         mode: "already_available",
-        doi: resolved.doi,
-        title: resolved.title,
+        doi: availDoi,
+        title: avail.title || resolved.title,
         url: `/papers/${slug}/`,
       });
     }
+    // A paper already requested on GitHub or already planned (a collection) gets a vote, never a second request.
+    const known = guard.testAction
+      ? null
+      : catalog.requests.find((r) => samePaper(r, resolved)) || catalog.planned.find((p) => samePaper(p, resolved));
+    if (known) resolved.doi = normalizeDoi(known.doi || "") || resolved.doi;
     const reqKeyDoi = guard.testAction ? `${guard.testAction}:${resolved.doi}` : resolved.doi;
     const existingD1 = await env.DB
       .prepare("SELECT doi, status, github_issue_url FROM paper_requests WHERE doi = ?")
       .bind(reqKeyDoi)
       .first();
-    const existingGh = !guard.testAction && catalog.requests.some(
-      (r) => (r.doi && normalizeDoi(r.doi) === resolved.doi) || (resolved.pmid && String(r.pmid || "") === resolved.pmid),
-    );
-    if (existingD1 || existingGh) {
+    if (existingD1 || known) {
       const voteRes = await recordVote(env.DB, env, {
         doi: resolved.doi,
         testAction: guard.testAction,
@@ -821,8 +878,8 @@ export async function handleIntake(request, env, ctx) {
         ok: true,
         mode: "voted_existing",
         doi: resolved.doi,
-        title: resolved.title,
-        github_issue_url: (existingD1 && existingD1.github_issue_url) || null,
+        title: (known && known.title) || resolved.title,
+        github_issue_url: (existingD1 && existingD1.github_issue_url) || (known && (known.issue || known.issue_url)) || null,
         ...voteRes,
         ...(guard.testAction ? { isolated_test: true } : {}),
       });
