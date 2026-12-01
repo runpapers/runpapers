@@ -1,0 +1,365 @@
+# Pre-build factual audit for Ding, Kim, Ostrowski et al., Nature 2026.
+
+doi = "10.1038/s41586-025-09997-7"
+pmid = "41565813"
+pmcid = "PMC12999477"
+preprint_doi = "10.1101/2025.09.23.678137"
+title = "Dissecting gene regulatory networks governing human cortical cell fate"
+checked_at = "2026-12-01"
+feasible = true
+estimated_open_bytes = 9253642777
+needs_cluster = false
+needs_gpu = false
+
+[[sources]]
+name = "NCBI GEO GSE284197 processed AnnData and feature reference files"
+url = "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE284197"
+access = "open"
+terms = "NCBI GEO open public repository; unrestricted download of processed single-cell matrices and metadata with citation to Ding et al., Nature 2026."
+terms_url = "https://www.ncbi.nlm.nih.gov/home/about/policies/"
+retrieved_at = "2026-12-01"
+
+[[sources]]
+name = "Nature article and Supplementary Tables 1-8 workbook (MOESM1)"
+url = "https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-025-09997-7/MediaObjects/41586_2025_9997_MOESM1_ESM.xlsx"
+access = "open"
+terms = "Creative Commons Attribution 4.0 International License (CC BY 4.0); reuse and redistribution permitted with attribution."
+terms_url = "https://creativecommons.org/licenses/by/4.0/"
+retrieved_at = "2026-12-01"
+
+[[sources]]
+name = "Author analysis repository (Pollen-lab/perturbTF, commit 618fa1d)"
+url = "https://github.com/Pollen-lab/perturbTF"
+access = "open"
+terms = "No LICENSE file in repository (all rights reserved by default); publicly posted under Code Availability for CC BY 4.0 article DOI 10.1038/s41586-025-09997-7, hosting docs/disease.csv (six published disorder gene lists)."
+terms_url = "https://github.com/Pollen-lab/perturbTF"
+retrieved_at = "2026-12-01"
+
+[[sources]]
+name = "Fu et al. 2022 Supplementary Tables (NDD373 gene list, Table S11)"
+url = "https://static-content.springer.com/esm/art%3A10.1038%2Fs41588-022-01104-0/MediaObjects/41588_2022_1104_MOESM3_ESM.xlsx"
+access = "open"
+terms = "Springer Nature published supplementary material (subscription article, all rights reserved; publicly hosted for research citation; DOI 10.1038/s41588-022-01104-0)."
+terms_url = "https://www.nature.com/articles/s41588-022-01104-0"
+retrieved_at = "2026-12-01"
+
+[[sources]]
+name = "Bioconductor 3.20 annotation packages (org.Hs.eg.db and GO.db)"
+url = "https://bioconductor.org/packages/3.20/data/annotation/html/org.Hs.eg.db.html"
+access = "open"
+terms = "Artistic-2.0 open-source license; versioned SQLite gene-to-GO Biological Process annotation tables matching clusterProfiler enrichGO."
+terms_url = "https://bioconductor.org/packages/3.20/data/annotation/html/GO.db.html"
+retrieved_at = "2026-12-01"
+
+[[sources]]
+name = "UCSC Cell Browser (cortical-lineage-perturb-44tf)"
+url = "https://cells.ucsc.edu/?ds=cortical-lineage-perturb-44tf"
+access = "open"
+terms = "Public browser mirror of human-only subsets of GEO GSE284197 with identical UMAP coordinates and no additional metadata columns; not required for recipes."
+terms_url = "https://cells.ucsc.edu/?ds=cortical-lineage-perturb-44tf"
+retrieved_at = "2026-12-01"
+
+[[sources]]
+name = "NCBI dbGaP phs002624 raw human sequencing reads"
+url = "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs002624"
+access = "controlled"
+terms = "NIH dbGaP controlled access (phs002624.v5.p1); requires Data Access Committee authorization; not required for any main-figure panel."
+terms_url = "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs002624"
+retrieved_at = "2026-12-01"
+
+# --- Main Figure 1 (9 panels: 8 open reproducible, 1 schematic/ICC excluded) ---
+
+[[panels]]
+figure = "Figure 1A"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Experimental design schematic (BioRender) and EOMES/NEUROD2 immunocytochemistry microscopy images."
+
+[[panels]]
+figure = "Figure 1B"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "UMAPs of 137,317 cells (21,151 D0 and 116,166 D7) colored by cell class, individual, and sex from GSE284197_screen.h5ad."
+
+[[panels]]
+figure = "Figure 1C"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Timepoint UMAP highlighting Day 0 versus Day 7 cells from GSE284197_screen.h5ad."
+
+[[panels]]
+figure = "Figure 1D"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Supervised cell-type UMAP and per-donor stacked composition barplots at Day 0 and Day 7 from GSE284197_screen.h5ad."
+
+[[panels]]
+figure = "Figure 1E"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Feature UMAPs for HOPX, MKI67, NEUROD2, DLX2, and BCAS1 from GSE284197_screen.h5ad."
+
+[[panels]]
+figure = "Figure 1F"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Cluster marker dotplot and cell-count barplot across 11 annotated clusters from GSE284197_screen.h5ad."
+
+[[panels]]
+figure = "Figure 1G"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "44-TF normalized expression heatmap along Day 7 non-targeting scFates SimplePPT pseudotime and lineage tree computed from GSE284197_screen.h5ad."
+
+[[panels]]
+figure = "Figure 1H"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Per-TF sgRNA representation stacked barplot on Day 7 from GSE284197_screen.h5ad."
+
+[[panels]]
+figure = "Figure 1I"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Per-sgRNA knockdown efficiency dotplot from TableS4 (MOESM1_ESM.xlsx) showing 25% cutoff and median 72% knockdown."
+
+# --- Main Figure 2 (7 panels: 6 open reproducible, 1 schematic excluded) ---
+
+[[panels]]
+figure = "Figure 2A"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Analytical workflow schematic created in BioRender."
+
+[[panels]]
+figure = "Figure 2B"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "DCATS summed absolute composition coefficients versus DEG count pie-scatter across 7 EN/IN cell types from GSE284197_screen.h5ad and TableS5."
+
+[[panels]]
+figure = "Figure 2C"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Convergent DEG volcano plot colored by 7 disorder gene sets (disease.csv plus Fu et al. 2022 Table S11 NDD373) and TableS5."
+
+[[panels]]
+figure = "Figure 2D"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "GO Biological Process enrichment dotplot for convergent versus non-convergent DEGs using TableS5, Bioconductor 3.20 org.Hs.eg.db, and GO.db."
+
+[[panels]]
+figure = "Figure 2E"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "One-sided Fisher exact test enrichment dotplot across 7 disorder gene sets (disease.csv plus Fu et al. 2022 NDD373) on TableS5 DEGs."
+
+[[panels]]
+figure = "Figure 2F"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Odds-ratio line plot across minimum shared TF perturbation thresholds (2 to 5) across 7 disorder gene sets."
+
+[[panels]]
+figure = "Figure 2G"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Eight-TF convergent regulatory network with disorder-associated gene highlights from TableS5, disease.csv, and Fu et al. 2022 NDD373."
+
+# --- Main Figure 3 (7 panels: 6 open reproducible, 1 schematic excluded) ---
+
+[[panels]]
+figure = "Figure 3A"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Eight-TF Milo neighbourhood differential abundance graphs on Day 7 UMAP computed on X_scANVI from GSE284197_screen.h5ad."
+
+[[panels]]
+figure = "Figure 3B"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Radial glia fate-bias and 9-donor lineage-resolved screen experimental schematic (BioRender)."
+
+[[panels]]
+figure = "Figure 3C"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Supervised cell-type UMAP of 129,003 human Day 7 lineage-resolved cells from GSE284197_merged.h5ad."
+
+[[panels]]
+figure = "Figure 3D"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "UpSet plot of cell-class combinations in human multicellular clones from GSE284197_merged.h5ad joined to GSE284197_clones.h5ad."
+
+[[panels]]
+figure = "Figure 3E"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "CoSpar lineage coupling score matrix heatmap across 8 main cell types computed from human multicellular clones in GSE284197_merged.h5ad."
+
+[[panels]]
+figure = "Figure 3F"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "UMAP density projections across the 5 scLiTr clonal clusters using GSE284197_merged.h5ad joined to GSE284197_clones.h5ad."
+
+[[panels]]
+figure = "Figure 3G"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Paired Wilcoxon boxplots of EN-, EN/IN-, and IN-biased clonal fractions across 8 human donors (excluding low-coverage GW17#187-M) from GSE284197_clones.h5ad."
+
+# --- Main Figure 4 (8 panels: all 8 open reproducible) ---
+
+[[panels]]
+figure = "Figure 4A"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Gestational week (GW16 to GW22) alluvial stacked barplots across NT and 5 TF knockdowns across 8 human donors from GSE284197_clones.h5ad."
+
+[[panels]]
+figure = "Figure 4B"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Human clone UMAP colored by clonal trajectory pseudotime computed on GSE284197_clones.h5ad."
+
+[[panels]]
+figure = "Figure 4C"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Human clone UMAP colored by the 5 scLiTr clonal fate-bias clusters from GSE284197_clones.h5ad."
+
+[[panels]]
+figure = "Figure 4D"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Human clone UMAP colored by donor across 8 human individuals from GSE284197_clones.h5ad."
+
+[[panels]]
+figure = "Figure 4E"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Gestational-week and perturbation ridge plots of clonal pseudotime computed on GSE284197_clones.h5ad."
+
+[[panels]]
+figure = "Figure 4F"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Paired Wilcoxon boxplot of donor median clonal pseudotime across 8 human donors from GSE284197_clones.h5ad."
+
+[[panels]]
+figure = "Figure 4G"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Smoothed radial glia gene expression heatmap along clonal pseudotime joining GSE284197_merged.h5ad RG-Astro cells to GSE284197_clones.h5ad."
+
+[[panels]]
+figure = "Figure 4H"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Violin plots of lineage-dependent RG-Astro effector gene expression in NT, ARX, and NR2E1 knockdown from GSE284197_merged.h5ad."
+
+# --- Main Figure 5 (10 panels: 8 open reproducible, 2 schematics/illustration excluded) ---
+
+[[panels]]
+figure = "Figure 5A"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Integrated human and rhesus macaque inhibitory neuron subtype UMAP (6 subtypes) from GSE284197_IN.h5ad."
+
+[[panels]]
+figure = "Figure 5B"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Inhibitory neuron subtype marker dotplot and cell-count barplot from GSE284197_IN.h5ad."
+
+[[panels]]
+figure = "Figure 5C"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Inhibitory neuron subtype stacked barplots in human 2D, macaque 2D (GSE284197_IN.h5ad), and human organotypic slice culture (GSE284197_slice.h5ad IN_local subclustering)."
+
+[[panels]]
+figure = "Figure 5D"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Downsampled Day 7 UMAPs and Milo differential abundance graphs (FDR 0.05) for ARX knockdown in human and macaque from GSE284197_IN.h5ad."
+
+[[panels]]
+figure = "Figure 5E"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Log2FC and BH-adjusted significance heatmaps for top IN_LMO1/RIC3 DEGs in human and macaque from TableS8 and GSE284197_IN.h5ad."
+
+[[panels]]
+figure = "Figure 5F"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Regulatory model schematic comparing NT, ARX knockdown, and ARX/LMO1 double knockdown (BioRender)."
+
+[[panels]]
+figure = "Figure 5G"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Downsampled UMAP and three-contrast Milo differential abundance graphs (ARX vs NT, dKD vs ARX, dKD vs NT; FDR 0.05) using HM2D and LMO1 batches in GSE284197_IN.h5ad."
+
+[[panels]]
+figure = "Figure 5H"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Milo differential abundance beeswarm plots across inhibitory neuron subtypes for ARX vs NT and dKD vs ARX from GSE284197_IN.h5ad."
+
+[[panels]]
+figure = "Figure 5I"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "IN_LMO1/RIC3 marker dotplot across NT, ARX knockdown, and ARX/LMO1 double knockdown from GSE284197_IN.h5ad."
+
+[[panels]]
+figure = "Figure 5J"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Graphical summary illustration by H. Pinheiro."
