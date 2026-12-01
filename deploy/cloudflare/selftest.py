@@ -172,8 +172,8 @@ def send_requests(action, sleep_seconds=2, site=None, host=None, cases=None):
     SEEN_FROM.clear()
     for kind, path, status, _ in cases:
         for attempt in (1, 2):
-            ip, _ = edge_trace(site)
             code, headers, _ = get(site + path, UA[kind], action)
+            ip, _ = edge_trace(site)   # right after the counted visit, from the same machine
             SEEN_FROM.setdefault((kind, path), []).append((ip, headers.get("cf-ray", "").rpartition("-")[2]))
             if attempt == 1:
                 check(code == status, f"{path} as {kind}: HTTP {status}", f"got {code}")
