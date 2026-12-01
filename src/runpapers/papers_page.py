@@ -618,45 +618,80 @@ SEARCH_JS = r"""/* Self-hosted five-group search, filter, sort, and URL sync for
     return [a.toUpperCase(), b.toUpperCase()];
   }
 
+  function parseStructuredPanel(rawStr) {
+    const raw = String(rawStr || "").trim();
+    if (!raw) return null;
+    const mu = /^\s*(?:fig(?:ure)?\.?\s*)?(\d+)\s*$/i.exec(raw);
+    if (mu) return { figure: String(parseInt(mu[1], 10)), letters: [] };
+    const chunks = raw.split(/\s*(?:,|\band\b)\s*/i).map((c) => c.trim());
+    if (!chunks.length || chunks.some((c) => !c)) return null;
+    const rangeRx = /^(?:fig(?:ure)?\.?\s*)?(\d+)?(\s*)([A-Za-z])\s*[-\u2013]\s*(?:(?:fig(?:ure)?\.?\s*)?(\d+)\s*)?([A-Za-z])$/i;
+    const atomRx = /^(?:fig(?:ure)?\.?\s*)?(\d+)?(\s*)([A-Za-z]{1,8})$/i;
+    let figNum = null;
+    const letters = [];
+    for (const chTok of chunks) {
+      if (chTok.indexOf("-") !== -1 || chTok.indexOf("\u2013") !== -1) {
+        const mr = rangeRx.exec(chTok);
+        if (!mr) return null;
+        const f1 = mr[1] ? parseInt(mr[1], 10) : figNum;
+        if (f1 === null || (figNum !== null && f1 !== figNum)) return null;
+        const f2 = mr[4] ? parseInt(mr[4], 10) : f1;
+        if (f2 !== f1) return null;
+        const c1 = mr[3].toUpperCase();
+        const c2 = mr[5].toUpperCase();
+        if (c1.charCodeAt(0) > c2.charCodeAt(0)) return null;
+        figNum = f1;
+        for (const l of expandLetterRange(c1, c2)) {
+          if (letters.indexOf(l) === -1) letters.push(l);
+        }
+      } else {
+        const ma = atomRx.exec(chTok);
+        if (!ma) return null;
+        const f1 = ma[1] ? parseInt(ma[1], 10) : figNum;
+        if (f1 === null || (figNum !== null && f1 !== figNum)) return null;
+        const hasFig = Boolean(ma[1]);
+        const hasSpace = Boolean(ma[2]);
+        const alphaRaw = ma[3];
+        const u = alphaRaw.toUpperCase();
+        if (u.length >= 2) {
+          let isConsec = true;
+          for (let i = 0; i < u.length - 1; i += 1) {
+            if (u.charCodeAt(i + 1) - u.charCodeAt(i) !== 1) {
+              isConsec = false;
+              break;
+            }
+          }
+          if (!((hasFig && !hasSpace) || alphaRaw === u || isConsec)) return null;
+        }
+        figNum = f1;
+        for (let i = 0; i < u.length; i += 1) {
+          const l = u[i];
+          if (letters.indexOf(l) === -1) letters.push(l);
+        }
+      }
+    }
+    return figNum === null ? null : { figure: String(figNum), letters };
+  }
+
   function countFigurePanels(panels) {
     const byFig = Object.create(null);
     const unlettered = Object.create(null);
     const rawOther = Object.create(null);
-    const rx = /^\s*(?:fig(?:ure)?\.?\s*)?(\d+)\s*([A-Za-z](?:\s*(?:[-\u2013,]\s*[A-Za-z])+|\s*[-\u2013]\s*[A-Za-z])?)?\s*$/i;
     for (const item of panels || []) {
       const s = String(item || "").trim();
       if (!s) continue;
-      const m = rx.exec(s);
-      if (!m) {
+      const parsed = parseStructuredPanel(s);
+      if (!parsed) {
         rawOther[s] = true;
         continue;
       }
-      const fnum = String(parseInt(m[1], 10));
-      const rest = String(m[2] || "").trim().replace(/\u2013/g, "-");
-      if (!rest) {
+      const fnum = parsed.figure;
+      if (!parsed.letters.length) {
         unlettered[fnum] = true;
         continue;
       }
       if (!byFig[fnum]) byFig[fnum] = Object.create(null);
-      if (rest.indexOf(",") !== -1) {
-        for (const part of rest.split(",")) {
-          const p = part.trim().toUpperCase();
-          if (!p) continue;
-          if (p.indexOf("-") !== -1) {
-            const sp = p.split("-");
-            for (const ch of expandLetterRange(sp[0].trim(), sp[1].trim())) byFig[fnum][ch] = true;
-          } else {
-            byFig[fnum][p] = true;
-          }
-        }
-      } else if (rest.indexOf("-") !== -1) {
-        const sp = rest.split("-");
-        for (const ch of expandLetterRange(sp[0].trim(), sp[1].trim())) byFig[fnum][ch] = true;
-      } else {
-        const ch = rest.toUpperCase();
-        const letters = ch.length === 2 && /^[A-Z]{2}$/.test(ch) ? expandLetterRange(ch[0], ch[1]) : [ch];
-        for (const l of letters) byFig[fnum][l] = true;
-      }
+      for (const l of parsed.letters) byFig[fnum][l] = true;
     }
     let total = Object.keys(rawOther).length;
     const allFigs = Object.assign(Object.create(null), unlettered, byFig);

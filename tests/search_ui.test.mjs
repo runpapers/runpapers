@@ -649,11 +649,19 @@ test("exact zero counts, download hover breakdown, 7-day New window, and 0-usage
   assert.equal(heldPill.textContent, "12 votes");
   assert.ok(results.walk().some((n) => n.className === "status-tag" && n.textContent === "In progress"));
 
-  // Coupled multi-panel spans (e.g. Figure 1B-D, Figure 7E-I) expand accurately in countFigurePanels and .panel-count cards.
+  // Coupled multi-panel spans (including repeated figure prefixes and concatenated letters) expand accurately in countFigurePanels and .panel-count cards.
   assert.equal(
     SearchUI.countFigurePanels(["Figure 1B-D", "Figure 1E", "Figure 5N–Q", "Figure 6F", "Figure 6F", "Figure 7E-I"]),
     3 + 1 + 4 + 1 + 5,
   );
+  assert.equal(SearchUI.countFigurePanels(["Figure 1B–1D"]), 3);
+  assert.equal(SearchUI.countFigurePanels(["Figure 1B-1D"]), 3);
+  assert.equal(SearchUI.countFigurePanels(["Figure 5D, 5E"]), 2);
+  assert.equal(SearchUI.countFigurePanels(["Figure 5D and 5E"]), 2);
+  assert.equal(SearchUI.countFigurePanels(["Figure 1BC"]), 2);
+  assert.equal(SearchUI.countFigurePanels(["Figure 4BCD"]), 3);
+  assert.equal(SearchUI.countFigurePanels(["Figure 1B, 1D–1F"]), 4);
+  assert.equal(SearchUI.countFigurePanels(["Figure 1B-2D"]), 1);
   const coupledData = {
     vocab: searchData.vocab,
     entries: [

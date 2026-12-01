@@ -2129,6 +2129,8 @@ class FiguresPdfTests(unittest.TestCase):
 
         self.assertIn('<span class="panel-count"><b>9</b>figure panels</span>', papers_html)
         self.assertIn('<span class="panel-count"><b>9</b>figure panels</span>', home_html)
+        self.assertIn("for all 9 panels", paper_page_html)
+        self.assertNotIn("for all 4 panels", paper_page_html)
         self.assertIn(
             "9 of 24 main-figure panels (4 of 5 main figures), each rebuilt from the original data.",
             paper_page_html,
@@ -2146,6 +2148,205 @@ class FiguresPdfTests(unittest.TestCase):
         self.assertNotIn("1 part of this figure not reproduced</summary><ul><li><b>4A-K</b>", paper_page_html)
         self.assertIn("reproduce 9 of 24 main-figure panels from the original public data", paper_page_md)
         self.assertIn("- **Figure 4 (not reproduced):** 4A-K (", paper_page_md)
+
+        # Verify `_needs_html` uses "recipes" (not "panels") for laptop/GPU runtime counts when n_recipes != n_panels
+        needs_mixed = site._needs_html(
+            {
+                "recipes": [
+                    {"id": "fig1bcd", "panel": "Figure 1B-D", "gpu": False},
+                    {"id": "fig2ab", "panel": "Figure 2A-B", "gpu": True},
+                    {"id": "fig3a", "panel": "Figure 3A", "gpu": False},
+                ],
+                "reproduced_panels_count": 6,
+            },
+            {"disk_bytes": 1024, "memory_gb": 32, "hpc_recipes": ["fig2ab"], "recipe_minutes": 25},
+        )
+        self.assertIn("for all 6 panels", needs_mixed)
+        self.assertIn("2 of 3 recipes run on a laptop; 1 need a GPU", needs_mixed)
+
+        # 4. Spec 010 `update_in_progress` isolation: publish `v0.1.0` (9 panels), then add an unreleased
+        #    `Figure 6A-D` recipe (+4 panels) and `figures.toml` edits on `main` (`pk`). Public `site.build`
+        #    (`include_unreleased=False`) must NOT leak `main`'s 13-panel count or Figure 6 onto published `v0.1.0`.
+        rel_010 = release.build(reg, pk_pdf, version="0.1.0")
+        rel_rec = verify.record(pk_pdf, "release")
+        rel_rec["releases"][-1]["published"] = {
+            "zenodo": {
+                "at": "2026-11-29T12:00:00Z",
+                "doi": "10.5281/zenodo.9990001",
+                "url": "https://zenodo.org/records/9990001",
+            }
+        }
+        write_json(pk_pdf.dir / "verify" / "release.json", rel_rec)
+
+        # First check when `main` still matches `v0.1.0`: public build retains 9 of 24 from `figures.toml`.
+        sdir_pub_cur = self.tmp / "wholly-nr-site-pub-cur"
+        site.build(reg, out=sdir_pub_cur, base_url="https://runpapers.com", include_unreleased=False)
+        pub_cur_html = (sdir_pub_cur / "papers" / pk_pdf.slug / "index.html").read_text(encoding="utf-8")
+        self.assertIn("9 of 24 main-figure panels (4 of 5 main figures)", pub_cur_html)
+
+        # Mutate `main` (`pk_pdf.dir`) with unreleased `v0.1.1` recipe `fig6abcd` + updated `figures.toml`
+        (d_pdf / "recipes" / "fig6abcd.py").write_text(
+            'import json, os\nfrom pathlib import Path\n(Path(os.environ["RP_OUT_DIR"]) / "metrics.json").write_text(json.dumps({"n": 10}))\n',
+            encoding="utf-8",
+        )
+        (d_pdf / "pack.toml").write_text(
+            (d_pdf / "pack.toml").read_text(encoding="utf-8").replace('version = "0.1.0"', 'version = "0.1.1"')
+            + '[[recipes]]\nid = "fig6abcd"\ntitle = "Unreleased network"\npanel = "Figure 6A-D"\n'
+            'script = "recipes/fig6abcd.py"\ndata = ["counts"]\nneeds = { memory_gb = 2, gpu = false, minutes = 1 }\n',
+            encoding="utf-8",
+        )
+        (d_pdf / "targets.toml").write_text(
+            (d_pdf / "targets.toml").read_text(encoding="utf-8")
+            + '[[target]]\nrecipe = "fig6abcd"\nmetric = "n"\nexpected = 10\ntolerance = { exact = true }\nsource = "Figure 6A-D"\n',
+            encoding="utf-8",
+        )
+        (d_pdf / "CHANGELOG.md").write_text("# Changelog\n\n## 0.1.1 (2026-12-01)\n- Added Figure 6.\n", encoding="utf-8")
+        (d_pdf / "figures.toml").write_text(
+            (d_pdf / "figures.toml").read_text(encoding="utf-8").replace(
+                '[titles]\n',
+                '[titles]\n"6" = "Unreleased network module"\n',
+            )
+            + '\n[[not_reproduced]]\npanels = "6E"\nreason = "Unreleased schematic"\n',
+            encoding="utf-8",
+        )
+
+        reg_uip = Registry(reg_root)
+        sdir_uip = self.tmp / "wholly-nr-site-uip"
+        site.build(reg_uip, out=sdir_uip, base_url="https://runpapers.com", include_unreleased=False)
+        uip_html = (sdir_uip / "papers" / pk_pdf.slug / "index.html").read_text(encoding="utf-8")
+        uip_md = (sdir_uip / "papers" / pk_pdf.slug / "index.md").read_text(encoding="utf-8")
+        uip_papers_html = (sdir_uip / "papers" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("An update is being checked.", uip_html)
+        self.assertIn("for all 9 panels", uip_html)
+        self.assertIn("9 panels from 4 main figures, each rebuilt from the original data.", uip_html)
+        self.assertNotIn("13", uip_papers_html.split(pk_pdf.slug)[1][:500])
+        self.assertNotIn("Unreleased network", uip_html)
+        self.assertNotIn("Figure 6", uip_html)
+        self.assertIn("reproduce 9 published figure panels", uip_md)
+        self.assertNotIn("Figure 6", uip_md)
+        self.assertTrue(Path(rel_010["zip"]).name.endswith(".zip"))
+
+        # 5. Repeated-figure-prefix and concatenated-letter recipe `panel` strings parse identically and do not
+        #    trigger false `figures.overlap` errors when recipe `id` does not follow `fig<N><letters>`.
+        for raw_p, exp_fig, exp_letters, exp_label in (
+            ("Figure 1B-1D", 1, ["B", "C", "D"], "B-D"),
+            ("Figure 1B–1D", 1, ["B", "C", "D"], "B-D"),
+            ("Figure 5D, 5E", 5, ["D", "E"], "D, E"),
+            ("Figure 5D and 5E", 5, ["D", "E"], "D, E"),
+            ("Figure 1BC", 1, ["B", "C"], "B-C"),
+            ("Figure 4BCD", 4, ["B", "C", "D"], "B-D"),
+            ("Figure 1B, 1D–1F", 1, ["B", "D", "E", "F"], "B, D-F"),
+        ):
+            p_parsed = figures.parse_recipe_panel(raw_p, fallback_id="custom_umap")
+            self.assertEqual(p_parsed["figure"], exp_fig, raw_p)
+            self.assertEqual(p_parsed["letters"], exp_letters, raw_p)
+            self.assertEqual(p_parsed["label"], exp_label, raw_p)
+            self.assertEqual(figures.count_panel_strings([raw_p]), len(exp_letters), raw_p)
+        # Cross-figure span on a single recipe string is not expanded across figures
+        self.assertEqual(figures.count_panel_strings(["Figure 1B-2D"]), 1)
+
+        # Non-fig* recipe IDs with repeated-prefix / concatenated panel strings do NOT falsely overlap `1A`
+        doi_rep = "10.9999/repeated.prefix.2026"
+        d_rep = reg_root / "papers" / ids.doi_slug(doi_rep)
+        (d_rep / "recipes").mkdir(parents=True)
+        (d_rep / "evals").mkdir()
+        cdir_rep = data.data_dir(doi_rep)
+        cdir_rep.mkdir(parents=True, exist_ok=True)
+        (cdir_rep / "counts.csv").write_bytes(csv_b)
+        for rid in ("umap_screen", "pair_plot", "dot_summary"):
+            (d_rep / "recipes" / f"{rid}.py").write_text("pass\n", encoding="utf-8")
+        (d_rep / "pack.toml").write_text(
+            textwrap.dedent(f"""\
+                spec = "runpapers/0.2"
+                [paper]
+                doi = "{doi_rep}"
+                pmid = "38880001"
+                title = "Repeated prefix panel parsing test"
+                first_author = "Rosalind Franklin"
+                senior_author = "Maurice Wilkins"
+                journal = "Nature"
+                year = 2026
+                license = "CC-BY-4.0"
+                [pack]
+                version = "0.1.0"
+                summary = "Tests repeated-prefix recipe panel labels."
+                license = "CC-BY-4.0"
+                maintainers = [{{ name = "RunPapers" }}]
+                [[data]]
+                id = "counts"
+                url = "https://example.org/counts.csv"
+                size = {len(csv_b)}
+                md5 = "{hashlib.md5(csv_b).hexdigest()}"
+                source = "GEO"
+                license = "CC0-1.0"
+                [[recipes]]
+                id = "umap_screen"
+                title = "Screen UMAPs"
+                panel = "Figure 1B–1D"
+                script = "recipes/umap_screen.py"
+                data = ["counts"]
+                needs = {{ memory_gb = 2, gpu = false, minutes = 1 }}
+                [[recipes]]
+                id = "pair_plot"
+                title = "Pairwise comparison"
+                panel = "Figure 1BC"
+                script = "recipes/pair_plot.py"
+                data = ["counts"]
+                needs = {{ memory_gb = 2, gpu = false, minutes = 1 }}
+                [[recipes]]
+                id = "dot_summary"
+                title = "Selected dotplots"
+                panel = "Figure 5D, 5E"
+                script = "recipes/dot_summary.py"
+                data = ["counts"]
+                needs = {{ memory_gb = 2, gpu = false, minutes = 1 }}
+            """),
+            encoding="utf-8",
+        )
+        (d_rep / "targets.toml").write_text(
+            '[[target]]\nrecipe = "umap_screen"\nmetric = "x"\nexpected = 1\ntolerance = { exact = true }\nsource = "Figure 1B"\n'
+            '[[target]]\nrecipe = "pair_plot"\nmetric = "x"\nexpected = 1\ntolerance = { exact = true }\nsource = "Figure 1C"\n'
+            '[[target]]\nrecipe = "dot_summary"\nmetric = "x"\nexpected = 1\ntolerance = { exact = true }\nsource = "Figure 5D"\n',
+            encoding="utf-8",
+        )
+        (d_rep / "SKILL.md").write_text(
+            f"---\nname: {ids.skill_name(doi_rep)}\ndescription: Test\n---\n# Test\n"
+            "## What this paper did and found\nSummary.\n## Data\ncounts.csv.\n## Recipes\nAll.\n"
+            "## Guardrails\nReplicates.\n## Answering new questions\nGroup by donor.\n",
+            encoding="utf-8",
+        )
+        (d_rep / "evals" / "questions.toml").write_text(
+            "".join(
+                f'[[question]]\nid = "q{i}"\nask = "Question {i}?"\nanswer = {i}\ntolerance = {{ exact = true }}\nsource = "p.{i}"\n'
+                for i in range(1, 4)
+            ),
+            encoding="utf-8",
+        )
+        (d_rep / "tags.toml").write_text(
+            'species = ["Human"]\ntissue_cell = ["Cerebral cortex"]\ndata_type = ["Single-cell RNA-seq"]\n'
+            'disease = ["None (healthy donors)"]\n',
+            encoding="utf-8",
+        )
+        (d_rep / "figures.toml").write_text(
+            '[[not_reproduced]]\npanels = "1A"\nreason = "Schematic"\n'
+            '[[not_reproduced]]\npanels = "2A-C"\nreason = "Wholly wet-lab figure"\n'
+            '[[not_reproduced]]\npanels = "5A-C"\nreason = "Upstream schematics"\n',
+            encoding="utf-8",
+        )
+        reg_rep = Registry(reg_root)
+        pk_rep = reg_rep.pack(doi_rep)
+        self.assertEqual(spec.lint(pk_rep, expected_dir=pk_rep.dir), [])
+        inv_rep = figures.summarize_panel_inventory(pk_rep)
+        self.assertEqual(inv_rep["reproduced_panels_count"], 5)  # 1B,1C,1D + 5D,5E
+        self.assertEqual(inv_rep["total_main_panels_count"], 5 + 1 + 3 + 3)
+        # Listing overlapping `1C` MUST still trigger `figures.overlap`
+        (d_rep / "figures.toml").write_text(
+            '[[not_reproduced]]\npanels = "1C"\nreason = "Overlaps Figure 1B-1D"\n',
+            encoding="utf-8",
+        )
+        pk_rep_bad = reg_rep.pack(doi_rep)
+        bad_codes = [c for sev, c, _ in spec.lint(pk_rep_bad, expected_dir=pk_rep_bad.dir) if sev == "error"]
+        self.assertIn("figures.overlap", bad_codes)
 
 
 if __name__ == "__main__":

@@ -2710,16 +2710,21 @@ def _short_panel(panel):
 
 
 def _needs_html(card, res):
+    from . import figures as figures_mod
     recipes = card.get("recipes") or []
     if not recipes or not res:
         return ""
-    n = len(recipes)
+    n_recipes = len(recipes)
+    n_panels = card.get("reproduced_panels_count") or figures_mod.count_panel_strings(
+        [r.get("panel") or r.get("id") for r in recipes]
+    )
     hpc = set(res.get("hpc_recipes") or [])
     n_laptop = sum(1 for r in recipes if r["id"] not in hpc)
     n_gpu = sum(1 for r in recipes if _recipe_res(card, r).get("gpu"))
+    unit_pl = "recipes" if n_recipes != n_panels else "panels"
     if hpc:
         compute = "Cluster or workstation"
-        compute_sub = (f"{n_laptop} of {n} panels run on a laptop" if n_laptop else "for every panel")
+        compute_sub = (f"{n_laptop} of {n_recipes} {unit_pl} run on a laptop" if n_laptop else "for every panel")
         if n_gpu:
             compute_sub += f"; {n_gpu} need a GPU"
     else:
@@ -2737,8 +2742,8 @@ def _needs_html(card, res):
         time_sub += f"; first figure in {a}–{b} min" if a != b else f"; first figure in about {a} min"
     mem = res.get("memory_gb")
     cells = [
-        ("Disk", fmt_bytes(res.get("disk_bytes") or res.get("data_bytes") or 0), f"for all {n} panels" if n > 1 else "in total"),
-        ("Memory", f"{mem:g} GB" if mem else "—", "peak; most panels need less" if n > 1 else "peak"),
+        ("Disk", fmt_bytes(res.get("disk_bytes") or res.get("data_bytes") or 0), f"for all {n_panels} panels" if n_panels > 1 else "in total"),
+        ("Memory", f"{mem:g} GB" if mem else "—", "peak; most panels need less" if n_panels > 1 else "peak"),
         ("Runs on", compute, compute_sub),
         ("Time", time_txt, time_sub),
     ]
@@ -3516,12 +3521,42 @@ def _home_sort_key(c):
     return (c.get("published_at") or "", c.get("year") or 0, c["title"])
 
 
-def _figure_notes(pk):
-    """Main-figure titles, panel inventory totals, and non-reproduced panels (with reasons), from `figures.toml`."""
+def _figure_notes(src_pk, fallback_pk=None):
+    """Main-figure titles, panel inventory totals, and non-reproduced panels (with reasons) for `src_pk`."""
+    from types import SimpleNamespace
     from . import figures as figures_mod
+    src_has_fig = bool(getattr(src_pk, "has_figures_file", False) or getattr(src_pk, "raw_figures", None))
+    if src_has_fig or fallback_pk is None:
+        inv_pk = src_pk
+        has_fig = src_has_fig
+    else:
+        same_hash = (src_pk is fallback_pk) or (src_pk.content_hash() == fallback_pk.content_hash())
+        fb_has_fig = bool(getattr(fallback_pk, "has_figures_file", False) or getattr(fallback_pk, "raw_figures", None))
+        if same_hash and fb_has_fig:
+            has_fig = True
+            inv_pk = SimpleNamespace(
+                recipes=src_pk.recipes,
+                raw_figures=getattr(fallback_pk, "raw_figures", None) or {},
+                has_figures_file=True,
+            )
+        else:
+            try:
+                parsed_fb = figures_mod.parse_figures_toml(fallback_pk) if fb_has_fig else {"titles": {}}
+                inv = figures_mod.summarize_panel_inventory(src_pk)
+            except Exception:
+                return {"figure_titles": {}, "not_reproduced": {}}
+            valid_figs = set(inv["figure_numbers"])
+            return {
+                "figure_titles": {str(k): v for k, v in (parsed_fb.get("titles") or {}).items() if k in valid_figs},
+                "not_reproduced": {},
+                "reproduced_panels_count": inv["reproduced_panels_count"],
+                "total_main_panels_count": None,
+                "figure_numbers": inv["figure_numbers"],
+                "reproduced_figure_numbers": inv["reproduced_figure_numbers"],
+            }
     try:
-        parsed = figures_mod.parse_figures_toml(pk)
-        inv = figures_mod.summarize_panel_inventory(pk)
+        parsed = figures_mod.parse_figures_toml(inv_pk)
+        inv = figures_mod.summarize_panel_inventory(inv_pk)
     except Exception:
         return {"figure_titles": {}, "not_reproduced": {}}
     nr = {}
@@ -3535,7 +3570,6 @@ def _figure_notes(pk):
             if key not in seen:
                 seen.add(key)
                 nr.setdefault(str(fnum), []).append({"panels": it.get("panels"), "reason": it.get("reason")})
-    has_fig = bool(getattr(pk, "has_figures_file", False) or getattr(pk, "raw_figures", None))
     return {
         "figure_titles": {str(k): v for k, v in (parsed.get("titles") or {}).items() if k in valid_figs},
         "not_reproduced": nr,
@@ -4198,7 +4232,7 @@ def build(
             "release": card_rel,
             "releases": _published_releases_manifest(pk, github_repo=repo, hf_org=hf_org),
             "resources": pack_res,
-            **_figure_notes(pk if getattr(pk, "raw_figures", None) else src_pk),
+            **_figure_notes(src_pk, fallback_pk=pk),
         }
         cards.append(card)
         pdir = out / ids.page_path(src_pk.doi)

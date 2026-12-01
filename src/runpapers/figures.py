@@ -21,8 +21,13 @@ ALLOWED_FIGURE_KEYS = {"number", "title", "published", "published_data"}
 ALLOWED_NOT_REPRO_KEYS = {"panels", "reason", "figure"}
 FIGURE_EXTS_ORDER = (".pdf", ".svg", ".png", ".jpg", ".jpeg")
 
-_RECIPE_PANEL_RX = re.compile(
-    r"^\s*(?:fig(?:ure)?\.?\s*)?(\d+)\s*([A-Za-z](?:\s*(?:[-–,]\s*[A-Za-z])+|\s*[-–]\s*[A-Za-z])?)?\s*$",
+_UNLETTERED_FIG_RX = re.compile(r"^\s*(?:fig(?:ure)?\.?\s*)?(\d+)\s*$", re.I)
+_PANEL_RANGE_CHUNK_RX = re.compile(
+    r"^(?:fig(?:ure)?\.?\s*)?(\d+)?(\s*)([A-Za-z])\s*[-–]\s*(?:(?:fig(?:ure)?\.?\s*)?(\d+)\s*)?([A-Za-z])$",
+    re.I,
+)
+_PANEL_ATOM_CHUNK_RX = re.compile(
+    r"^(?:fig(?:ure)?\.?\s*)?(\d+)?(\s*)([A-Za-z]{1,8})$",
     re.I,
 )
 _FALLBACK_RID_RX = re.compile(r"^fig(?:ure)?[_-]?(\d+)([a-z]*)$", re.I)
@@ -54,57 +59,94 @@ def _expand_letter_span(start_ch, end_ch):
     return [a, b]
 
 
-def parse_recipe_panel(panel_str, fallback_id="", index=0):
-    """Parse a recipe's `panel` string (e.g. `'Figure 2D-E'`, `'Figure 1A'`, `'Figure 1'`) into figure metadata."""
+def _parse_structured_recipe_panel(panel_str):
+    """Parse structured single-figure `panel` labels (`'Figure 1B-D'`, `'Figure 1B–1D'`, `'Figure 5D, 5E'`, `'Figure 1BC'`, `'Figure 1'`).
+
+    Returns `{"figure": int, "letters": list[str], "label": str}` or `None` if unstructured or spanning multiple figures.
+    """
     raw = str(panel_str or "").strip()
+    if not raw:
+        return None
+    mu = _UNLETTERED_FIG_RX.match(raw)
+    if mu:
+        return {"figure": int(mu.group(1)), "letters": [], "label": ""}
+
+    chunks = [c.strip() for c in re.split(r"\s*(?:,|\band\b)\s*", raw, flags=re.I)]
+    if not chunks or not all(chunks):
+        return None
+
     fig_num = None
     letters = []
-    label = ""
-
-    m = _RECIPE_PANEL_RX.match(raw)
-    if m:
-        fig_num = int(m.group(1))
-        rest = (m.group(2) or "").strip()
-        if rest:
-            norm_rest = rest.replace("–", "-")
-            if "," in norm_rest:
-                parts = [p.strip().upper() for p in norm_rest.split(",") if p.strip()]
-                for p in parts:
-                    if "-" in p:
-                        s, e = [x.strip() for x in p.split("-", 1)]
-                        letters.extend(_expand_letter_span(s, e))
-                    else:
-                        letters.append(p)
-                label = ", ".join(parts)
-            elif "-" in norm_rest:
-                s, e = [x.strip().upper() for x in norm_rest.split("-", 1)]
-                letters = _expand_letter_span(s, e)
-                label = f"{s}-{e}"
+    label_parts = []
+    for ch_tok in chunks:
+        if "-" in ch_tok or "–" in ch_tok:
+            mr = _PANEL_RANGE_CHUNK_RX.match(ch_tok)
+            if not mr:
+                return None
+            f1 = int(mr.group(1)) if mr.group(1) else fig_num
+            if f1 is None or (fig_num is not None and f1 != fig_num):
+                return None
+            f2 = int(mr.group(4)) if mr.group(4) else f1
+            if f2 != f1:
+                return None
+            c1, c2 = mr.group(3).upper(), mr.group(5).upper()
+            if ord(c1) > ord(c2):
+                return None
+            fig_num = f1
+            for letter in _expand_letter_span(c1, c2):
+                if letter not in letters:
+                    letters.append(letter)
+            label_parts.append(f"{c1}-{c2}")
+        else:
+            ma = _PANEL_ATOM_CHUNK_RX.match(ch_tok)
+            if not ma:
+                return None
+            f1 = int(ma.group(1)) if ma.group(1) else fig_num
+            if f1 is None or (fig_num is not None and f1 != fig_num):
+                return None
+            has_fig = bool(ma.group(1))
+            has_space = bool(ma.group(2))
+            alpha_raw = ma.group(3)
+            u = alpha_raw.upper()
+            if len(u) >= 2:
+                is_consec = all(ord(u[i + 1]) - ord(u[i]) == 1 for i in range(len(u) - 1))
+                if not ((has_fig and not has_space) or alpha_raw == u or is_consec):
+                    return None
+                part_lbl = f"{u[0]}-{u[-1]}" if is_consec else ", ".join(list(u))
             else:
-                ch = norm_rest.upper()
-                if len(ch) == 2 and ch.isalpha():
-                    letters = _expand_letter_span(ch[0], ch[1])
-                    label = f"{ch[0]}-{ch[1]}"
-                else:
-                    letters = [ch]
-                    label = ch
+                part_lbl = u
+            fig_num = f1
+            for letter in u:
+                if letter not in letters:
+                    letters.append(letter)
+            label_parts.append(part_lbl)
 
-    if fig_num is None or (not letters and fallback_id):
+    if fig_num is None:
+        return None
+    return {"figure": fig_num, "letters": letters, "label": ", ".join(label_parts)}
+
+
+def parse_recipe_panel(panel_str, fallback_id="", index=0):
+    """Parse a recipe's `panel` string (e.g. `'Figure 2D-E'`, `'Figure 1B–1D'`, `'Figure 1BC'`, `'Figure 1'`) into figure metadata."""
+    raw = str(panel_str or "").strip()
+    parsed = _parse_structured_recipe_panel(raw)
+    fig_num = parsed["figure"] if parsed is not None else None
+    letters = list(parsed["letters"]) if parsed is not None else []
+    label = parsed["label"] if parsed is not None else ""
+    explicit_unlettered = bool(parsed is not None and not letters and raw)
+
+    if fig_num is None or (not letters and not explicit_unlettered and fallback_id):
         mf = _FALLBACK_RID_RX.match(str(fallback_id or "").strip())
         if mf:
             if fig_num is None:
                 fig_num = int(mf.group(1))
             tail = (mf.group(2) or "").upper()
             if not letters and tail:
-                if len(tail) == 1:
-                    letters = [tail]
-                    label = tail
-                elif len(tail) == 2 and ord(tail[1]) == ord(tail[0]) + 1:
-                    letters = [tail[0], tail[1]]
-                    label = f"{tail[0]}-{tail[1]}"
-                else:
-                    letters = list(tail)
-                    label = "-".join([tail[0], tail[-1]]) if len(tail) >= 2 else tail
+                is_consec = len(tail) >= 2 and all(ord(tail[i + 1]) - ord(tail[i]) == 1 for i in range(len(tail) - 1))
+                letters = list(tail)
+                label = tail if len(tail) == 1 else (f"{tail[0]}-{tail[-1]}" if is_consec else ", ".join(list(tail)))
+            elif not letters and not raw:
+                explicit_unlettered = True
 
     if fig_num is None:
         nums = re.findall(r"\d+", raw or str(fallback_id or ""))
@@ -125,6 +167,7 @@ def parse_recipe_panel(panel_str, fallback_id="", index=0):
         "figure": fig_num,
         "label": label,
         "letters": clean_letters,
+        "unlettered_whole": explicit_unlettered and not clean_letters,
         "panel_display": f"Figure {fig_num}{label}" if label else f"Figure {fig_num}",
         "sort_key": sort_key,
     }
@@ -248,7 +291,7 @@ def _pack_figure_inventory(pack):
         if info["letters"]:
             for ch in info["letters"]:
                 reproduced_by_panel.setdefault((fnum, ch), (r.get("id", "?"), info["panel_display"]))
-        else:
+        elif info.get("unlettered_whole"):
             reproduced_by_panel.setdefault((fnum, ""), (r.get("id", "?"), info["panel_display"]))
     return pack_figs, reproduced_by_panel
 
@@ -262,13 +305,13 @@ def count_panel_strings(panels):
         s = str(item or "").strip()
         if not s:
             continue
-        if not _RECIPE_PANEL_RX.match(s):
+        parsed = _parse_structured_recipe_panel(s)
+        if parsed is None:
             raw_other.add(s)
             continue
-        info = parse_recipe_panel(s)
-        fnum = info["figure"]
-        if info["letters"]:
-            lettered_by_fig.setdefault(fnum, set()).update(info["letters"])
+        fnum = parsed["figure"]
+        if parsed["letters"]:
+            lettered_by_fig.setdefault(fnum, set()).update(parsed["letters"])
         else:
             unlettered_figs.add(fnum)
     total = len(raw_other)
