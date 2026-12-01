@@ -416,6 +416,18 @@ def _evaluate_partition(row_slices: list[list[dict]], assets: AssetCache, fonts:
 def solve_figure_pages(fig: dict, assets: AssetCache, fonts: dict, content_w: float, page_h: float):
     """Partition `fig['panels']` onto one page (or `continued` pages only when panels would get too small to read)."""
     panels = list(fig["panels"])
+    if not panels:
+        return [{
+            "heading": fig["heading"],
+            "title": fig.get("title", ""),
+            "compare_label": fig["compare_label"],
+            "compare_url": fig["compare_url"],
+            "wholly_not_reproduced": True,
+            "not_reproduced": list(fig.get("not_reproduced") or []),
+            "nr_h": 0.0,
+            "nr_lines": [],
+            "layout": None,
+        }]
     header_h = 46.0 if fig.get("title") else 34.0
     footer_base_h = 20.0
     nr_h, nr_lines = _not_reproduced_height(fig.get("not_reproduced") or [], fonts, content_w)
@@ -704,11 +716,12 @@ def render_public_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
             c.drawString(MARGIN_X, y_top - 14.0, f"{fig['heading']} (published in the paper)")
             c.setFont(fonts["sans"], 8.0)
             c.setFillColor(C_MUTED)
-            c.drawString(
-                MARGIN_X,
-                y_top - 27.0,
-                f"Published figure included under {manifest['paper_license']}; RunPapers reproduction follows on the next page.",
+            pub_sub = (
+                f"Published figure included under {manifest['paper_license']}; RunPapers reproduction follows on the next page."
+                if fig.get("panels")
+                else f"Published figure included under {manifest['paper_license']}; see the next page for why this figure is not reproduced here."
             )
+            c.drawString(MARGIN_X, y_top - 27.0, pub_sub)
             c.setStrokeColor(C_RULE)
             c.setLineWidth(0.6)
             c.line(MARGIN_X, y_top - 33.0, pw - MARGIN_X, y_top - 33.0)
@@ -741,39 +754,83 @@ def render_public_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
             c.line(MARGIN_X, rule_y, pw - MARGIN_X, rule_y)
 
             cur_y = rule_y - 9.0
-            lay = fp["layout"]
-            for ri in lay["rows"]:
-                x_col = MARGIN_X
-                ih = ri["img_h"]
-                row_total_h = ri["fixed_h"] + ih
-                for idx_p, panel in enumerate(ri["panels"]):
-                    cw = ri["widths"][idx_p]
-                    # 1. Bold journal panel letter on left + runtime on right
-                    p_letter = panel["label"] or panel["panel_display"]
-                    c.setFont(fonts["bold"], 10.5)
-                    c.setFillColor(C_INK)
-                    c.drawString(x_col, cur_y - 10.0, p_letter)
-                    c.setFont(fonts["sans"], 6.6)
-                    c.setFillColor(C_MUTED)
-                    c.drawRightString(x_col + cw, cur_y - 9.5, panel["runtime"])
+            if fp.get("wholly_not_reproduced"):
+                nr_entries = fp.get("not_reproduced") or []
+                item_blocks = []
+                for it in nr_entries:
+                    bullet_txt = f"• {it['panels']}: {it['reason']}"
+                    item_blocks.append(wrap_lines(bullet_txt, fonts["sans"], 8.6, content_w - 28.0))
+                total_item_lines = sum(len(b) for b in item_blocks)
+                card_h = min(cur_y - (MARGIN_BOT + 26.0), max(68.0, 44.0 + total_item_lines * 12.6 + max(0, len(item_blocks) - 1) * 4.0))
+                card_top = cur_y - 7.0
+                card_bot = card_top - card_h
+                c.saveState()
+                c.setFillColor(C_SLIDE)
+                c.setStrokeColor(C_RULE)
+                c.setLineWidth(0.6)
+                c.roundRect(MARGIN_X, card_bot, content_w, card_h, 5.0, stroke=1, fill=1)
+                c.setFont(fonts["bold"], 9.8)
+                c.setFillColor(C_INK)
+                c.drawString(MARGIN_X + 14.0, card_top - 18.0, "Panels not reproduced in this pack")
+                c.setFont(fonts["sans"], 8.2)
+                c.setFillColor(C_MUTED)
+                c.drawString(MARGIN_X + 14.0, card_top - 31.0, "All main-figure panels of this figure are accounted for below:")
+                iy = card_top - 47.0
+                for b_lines in item_blocks:
+                    for b_i, bln in enumerate(b_lines):
+                        if iy < card_bot + 10.0:
+                            break
+                        if b_i == 0 and ":" in bln:
+                            head_part, tail_part = bln.split(":", 1)
+                            head_lbl = head_part + ":"
+                            c.setFont(fonts["bold"], 8.6)
+                            c.setFillColor(C_INK)
+                            c.drawString(MARGIN_X + 14.0, iy, head_lbl)
+                            hw = pdfmetrics.stringWidth(head_lbl, fonts["bold"], 8.6)
+                            c.setFont(fonts["sans"], 8.6)
+                            c.setFillColor(C_MUTED)
+                            c.drawString(MARGIN_X + 14.0 + hw, iy, tail_part)
+                        else:
+                            c.setFont(fonts["sans"], 8.6)
+                            c.setFillColor(C_MUTED)
+                            c.drawString(MARGIN_X + 22.0, iy, bln)
+                        iy -= 12.6
+                    iy -= 4.0
+                c.restoreState()
+            else:
+                lay = fp["layout"]
+                for ri in lay["rows"]:
+                    x_col = MARGIN_X
+                    ih = ri["img_h"]
+                    row_total_h = ri["fixed_h"] + ih
+                    for idx_p, panel in enumerate(ri["panels"]):
+                        cw = ri["widths"][idx_p]
+                        # 1. Bold journal panel letter on left + runtime on right
+                        p_letter = panel["label"] or panel["panel_display"]
+                        c.setFont(fonts["bold"], 10.5)
+                        c.setFillColor(C_INK)
+                        c.drawString(x_col, cur_y - 10.0, p_letter)
+                        c.setFont(fonts["sans"], 6.6)
+                        c.setFillColor(C_MUTED)
+                        c.drawRightString(x_col + cw, cur_y - 9.5, panel["runtime"])
 
-                    # 2. Aspect-ratio-preserved panel image/vector
-                    img_top = cur_y - lay["top_bar_h"]
-                    img_bot = img_top - ih
-                    p_asset = assets.get(panel["image_path"])
-                    draw_asset_in_box(c, p_asset, x_col, img_bot, cw, ih, p_idx, pdf_overlays)
+                        # 2. Aspect-ratio-preserved panel image/vector
+                        img_top = cur_y - lay["top_bar_h"]
+                        img_bot = img_top - ih
+                        p_asset = assets.get(panel["image_path"])
+                        draw_asset_in_box(c, p_asset, x_col, img_bot, cw, ih, p_idx, pdf_overlays)
 
-                    # 3. Plain-language summary caption below panel
-                    cap_y = img_bot - 9.2
-                    c.setFont(fonts["sans"], lay["cap_fs"])
-                    c.setFillColor(C_INK)
-                    for cln in ri["captions"][idx_p]:
-                        c.drawString(x_col, cap_y, cln)
-                        cap_y -= lay["cap_lead"]
+                        # 3. Plain-language summary caption below panel
+                        cap_y = img_bot - 9.2
+                        c.setFont(fonts["sans"], lay["cap_fs"])
+                        c.setFillColor(C_INK)
+                        for cln in ri["captions"][idx_p]:
+                            c.drawString(x_col, cap_y, cln)
+                            cap_y -= lay["cap_lead"]
 
-                    x_col += cw + lay["col_gap"]
+                        x_col += cw + lay["col_gap"]
 
-                cur_y -= (row_total_h + lay["row_gap"])
+                    cur_y -= (row_total_h + lay["row_gap"])
 
             # Optional "Panels not reproduced" block anchored cleanly above footer
             if fp["nr_lines"]:

@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from runpapers import catalog, cli, data, figures, ids, mcp_server, ops, release, site, spec, verify  # noqa: E402
+from runpapers import catalog, cli, data, figures, ids, mcp_server, ops, papers_page, release, site, spec, verify  # noqa: E402
 from runpapers.registry import Pack, Registry, sha256_file, write_json  # noqa: E402
 
 CELL_DOI = "10.1016/j.cell.2026.10.012"
@@ -1780,6 +1780,372 @@ class FiguresPdfTests(unittest.TestCase):
         finally:
             httpd.shutdown()
             httpd.server_close()
+
+    def test_wholly_not_reproduced_main_figures_lint_pdf_and_site_cards(self):
+        # 1. Verify exact 41-of-62 accounting across 28 coupled multi-panel recipes (Figures 1-3, 5-7)
+        #    plus wholly wet-lab Figure 4 (4A-K, 11 panels) and wide letter spans.
+        reg_root = self.tmp / "wholly-nr-reg"
+        (reg_root / "papers").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / "runpapers.toml", reg_root / "runpapers.toml")
+        shutil.copytree(ROOT / "vocab", reg_root / "vocab")
+        shutil.copytree(ROOT / "collections", reg_root / "collections")
+        shutil.copytree(ROOT / "brand", reg_root / "brand")
+        os.environ["RUNPAPERS_HOME"] = str(reg_root)
+
+        doi_62 = "10.9999/atlas.62panels.2023"
+        d62 = reg_root / "papers" / ids.doi_slug(doi_62)
+        (d62 / "recipes").mkdir(parents=True)
+        (d62 / "evals").mkdir()
+        csv_b = b"donor,val\nd1,1\nd2,2\n"
+        cdir62 = data.data_dir(doi_62)
+        cdir62.mkdir(parents=True, exist_ok=True)
+        (cdir62 / "counts.csv").write_bytes(csv_b)
+
+        coupled_panels = [
+            ("fig1bcd", "Figure 1B-D"), ("fig1e", "Figure 1E"), ("fig1fg", "Figure 1F-G"), ("fig1h", "Figure 1H"),
+            ("fig2a", "Figure 2A"), ("fig2bc", "Figure 2B-C"), ("fig2d", "Figure 2D"),
+            ("fig3ab", "Figure 3A-B"), ("fig3cd", "Figure 3C-D"),
+            ("fig5b", "Figure 5B"), ("fig5de", "Figure 5D-E"), ("fig5f", "Figure 5F"), ("fig5gh", "Figure 5G-H"),
+            ("fig5i", "Figure 5I"), ("fig5j", "Figure 5J"), ("fig5k", "Figure 5K"), ("fig5l", "Figure 5L"), ("fig5m", "Figure 5M"),
+            ("fig6a", "Figure 6A"), ("fig6b", "Figure 6B"), ("fig6c", "Figure 6C"), ("fig6d", "Figure 6D"), ("fig6f", "Figure 6F"),
+            ("fig7a", "Figure 7A"), ("fig7bc", "Figure 7B-C"), ("fig7d", "Figure 7D"), ("fig7efghi", "Figure 7E-I"), ("fig7j", "Figure 7J"),
+        ]
+        self.assertEqual(len(coupled_panels), 28)
+
+        rec_blocks = []
+        tgt_blocks = []
+        for rid, p_lbl in coupled_panels:
+            (d62 / "recipes" / f"{rid}.py").write_text(
+                'import json, os\nfrom pathlib import Path\n(Path(os.environ["RP_OUT_DIR"]) / "metrics.json").write_text(json.dumps({"ok": 1}))\n',
+                encoding="utf-8",
+            )
+            rec_blocks.append(
+                f'[[recipes]]\nid = "{rid}"\ntitle = "Panel {p_lbl}"\npanel = "{p_lbl}"\n'
+                f'script = "recipes/{rid}.py"\ndata = ["counts"]\nneeds = {{ memory_gb = 2, gpu = false, minutes = 1 }}\n'
+            )
+            tgt_blocks.append(
+                f'[[target]]\nrecipe = "{rid}"\nmetric = "ok"\nexpected = 1\ntolerance = {{ exact = true }}\nsource = "{p_lbl}"\n'
+            )
+
+        (d62 / "pack.toml").write_text(
+            textwrap.dedent(f"""\
+                spec = "runpapers/0.2"
+                [paper]
+                doi = "{doi_62}"
+                pmid = "36608654"
+                pmcid = "PMC10344468"
+                title = "Directed differentiation transcription factor atlas"
+                first_author = "Julia Joung"
+                senior_author = "Feng Zhang"
+                journal = "Cell"
+                year = 2023
+                license = "CC-BY-4.0"
+                [pack]
+                version = "0.1.0"
+                summary = "Synthetic 62-panel layout pack."
+                license = "CC-BY-4.0"
+                maintainers = [{{ name = "RunPapers" }}]
+                [[data]]
+                id = "counts"
+                url = "https://example.org/counts.csv"
+                size = {len(csv_b)}
+                md5 = "{hashlib.md5(csv_b).hexdigest()}"
+                source = "GEO"
+                license = "CC0-1.0"
+            """)
+            + "".join(rec_blocks),
+            encoding="utf-8",
+        )
+        (d62 / "targets.toml").write_text("".join(tgt_blocks), encoding="utf-8")
+        (d62 / "SKILL.md").write_text(
+            f"---\nname: {ids.skill_name(doi_62)}\ndescription: Test\n---\n# Test\n"
+            "## What this paper did and found\nSummary.\n## Data\ncounts.csv.\n## Recipes\nAll.\n"
+            "## Guardrails\nReplicates.\n## Answering new questions\nGroup by donor.\n",
+            encoding="utf-8",
+        )
+        (d62 / "evals" / "questions.toml").write_text(
+            "".join(
+                f'[[question]]\nid = "q{i}"\nask = "Question {i}?"\nanswer = {i}\ntolerance = {{ exact = true }}\nsource = "p.{i}"\n'
+                for i in range(1, 4)
+            ),
+            encoding="utf-8",
+        )
+        (d62 / "tags.toml").write_text(
+            'species = ["Human"]\ntissue_cell = ["Cerebral cortex"]\ndata_type = ["Single-cell RNA-seq"]\n'
+            'disease = ["None (healthy donors)"]\n',
+            encoding="utf-8",
+        )
+        valid_figures_62 = textwrap.dedent("""\
+            [titles]
+            "1" = "Single-cell screening across transcription factor isoforms"
+            "2" = "Gene program modules across perturbations"
+            "3" = "Reference mapping of differentiated states"
+            "4" = "Experimental qPCR and immunostaining characterization"
+            "5" = "Targeted neural progenitor screen and chromatin binding"
+            "6" = "Joint chromatin accessibility and expression regulatory networks"
+            "7" = "Combinatorial transcription factor modeling"
+
+            [[not_reproduced]]
+            panels = "1A"
+            reason = "Schematic illustration of screening library design"
+
+            [[not_reproduced]]
+            panels = "4A–4K"
+            reason = "All 11 panels of Figure 4 are wet-lab qPCR and immunostaining microscopy without deposited raw measurements"
+
+            [[not_reproduced]]
+            panels = "5A"
+            reason = "Experimental schematic of targeted progenitor screening"
+
+            [[not_reproduced]]
+            panels = "5C"
+            reason = "Fluorescence immunostaining microscopy image"
+
+            [[not_reproduced]]
+            panels = "5N–Q"
+            reason = "Wet-lab flow cytometry and immunostaining validation"
+
+            [[not_reproduced]]
+            panels = "6E"
+            reason = "Conceptual overlap diagram"
+
+            [[not_reproduced]]
+            panels = "7K-L"
+            reason = "Wet-lab qPCR and immunostaining validation"
+        """)
+        (d62 / "figures.toml").write_text(valid_figures_62, encoding="utf-8")
+
+        reg = Registry(reg_root)
+        pk62 = reg.pack(doi_62)
+        self.assertEqual(spec.lint(pk62, expected_dir=pk62.dir), [])
+        inv62 = figures.summarize_panel_inventory(pk62)
+        self.assertEqual(inv62["figure_numbers"], [1, 2, 3, 4, 5, 6, 7])
+        self.assertEqual(inv62["reproduced_figure_numbers"], [1, 2, 3, 5, 6, 7])
+        self.assertEqual(inv62["reproduced_panels_count"], 41)
+        self.assertEqual(inv62["total_main_panels_count"], 62)
+        self.assertEqual(inv62["per_figure"][4], {"reproduced": 0, "total": 11})
+        self.assertEqual(
+            papers_page._panel_count({"panels": [p for _, p in coupled_panels]}),
+            41,
+        )
+
+        # Wide 16-letter span (4A-P) and consecutive trailing wholly non-reproduced Figure 8 also lint cleanly
+        trailing_fig8 = valid_figures_62.replace('panels = "4A–4K"', 'panels = "4A-P"') + (
+            '\n[[figure]]\nnumber = 8\ntitle = "In vivo validation"\n'
+            '[[not_reproduced]]\npanels = "8A-D"\nreason = "Wet-lab histology"\n'
+        )
+        (d62 / "figures.toml").write_text(trailing_fig8, encoding="utf-8")
+        pk62_8 = reg.pack(doi_62)
+        self.assertEqual(spec.lint(pk62_8, expected_dir=pk62_8.dir), [])
+        inv62_8 = figures.summarize_panel_inventory(pk62_8)
+        self.assertEqual(inv62_8["figure_numbers"], [1, 2, 3, 4, 5, 6, 7, 8])
+        self.assertEqual(inv62_8["total_main_panels_count"], 62 - 11 + 16 + 4)
+
+        # Invalid wholly-non-reproduced cases remain caught by `rp lint`
+        invalid_cases = [
+            # Title for Figure 4 with no [[not_reproduced]] whole panels
+            ('[titles]\n"4" = "Unaccounted missing figure"\n', "figures.unknown_figure"),
+            # Qualified sub-panel callout on a figure with 0 recipes
+            ('[[not_reproduced]]\npanels = "4A top inset"\nreason = "Schematic"\n', "figures.unknown_figure"),
+            # Trailing Figure 8 without [titles] / [[figure]] declaration
+            ('[[not_reproduced]]\npanels = "8A-C"\nreason = "Wet-lab"\n', "figures.unknown_figure"),
+            # Non-contiguous Figure 99 even with [titles] + [[not_reproduced]]
+            ('[titles]\n"99" = "Ghost"\n[[not_reproduced]]\npanels = "99A"\nreason = "Wet-lab"\n', "figures.unknown_figure"),
+            # Cross-figure span 4A-5C
+            ('[[not_reproduced]]\npanels = "4A-5C"\nreason = "Invalid span"\n', "figures.panels"),
+        ]
+        for bad_toml, expected_code in invalid_cases:
+            with self.subTest(bad_toml=bad_toml):
+                (d62 / "figures.toml").write_text(bad_toml, encoding="utf-8")
+                bad_pk = reg.pack(doi_62)
+                codes = [c for sev, c, _ in spec.lint(bad_pk, expected_dir=bad_pk.dir) if sev == "error"]
+                self.assertIn(expected_code, codes, bad_toml)
+        shutil.rmtree(d62)
+
+        # 2. Build public `figures.pdf`, private `review.pdf`, and full `site.build` for a verified pack with
+        #    coupled multi-panel recipes (Figures 1, 2, 3, 5 = 9 panels across 4 recipes) and wholly non-reproduced
+        #    Figure 4 (4A-K = 11 wet-lab panels; total 24 main-figure panels across 5 main figures).
+        doi_pdf = "10.9999/wholly.nr.pdf.2026"
+        d_pdf = reg_root / "papers" / ids.doi_slug(doi_pdf)
+        (d_pdf / "recipes").mkdir(parents=True)
+        (d_pdf / "evals").mkdir()
+        cdir_pdf = data.data_dir(doi_pdf)
+        cdir_pdf.mkdir(parents=True, exist_ok=True)
+        (cdir_pdf / "counts.csv").write_bytes(csv_b)
+
+        png_hex = make_valid_png(320, 200, (48, 56, 128)).hex()
+        pdf_recipes = [
+            ("fig1bcd", "Figure 1B-D", "Screening UMAPs"),
+            ("fig2ab", "Figure 2A-B", "Module heatmaps"),
+            ("fig3a", "Figure 3A", "Reference projection"),
+            ("fig5abc", "Figure 5A-C", "Chromatin tracks"),
+        ]
+        r_toml = []
+        t_toml = []
+        for rid, p_lbl, r_title in pdf_recipes:
+            (d_pdf / "recipes" / f"{rid}.py").write_text(
+                textwrap.dedent(f"""\
+                    import json, os
+                    from pathlib import Path
+                    out = Path(os.environ["RP_OUT_DIR"])
+                    (out / "metrics.json").write_text(json.dumps({{"n": 10}}))
+                    (out / "{rid}.png").write_bytes(bytes.fromhex("{png_hex}"))
+                """),
+                encoding="utf-8",
+            )
+            r_toml.append(
+                f'[[recipes]]\nid = "{rid}"\ntitle = "{r_title}"\npanel = "{p_lbl}"\n'
+                f'script = "recipes/{rid}.py"\ndata = ["counts"]\nneeds = {{ memory_gb = 2, gpu = false, minutes = 1 }}\n'
+            )
+            t_toml.append(
+                f'[[target]]\nrecipe = "{rid}"\nmetric = "n"\nexpected = 10\ntolerance = {{ exact = true }}\nsource = "{p_lbl}"\n'
+            )
+
+        (d_pdf / "pack.toml").write_text(
+            textwrap.dedent(f"""\
+                spec = "runpapers/0.2"
+                [paper]
+                doi = "{doi_pdf}"
+                pmid = "39990001"
+                pmcid = "PMC9990001"
+                title = "Multi-panel pack with a wholly wet-lab main figure"
+                first_author = "Clara Barton"
+                senior_author = "Oswald Avery"
+                journal = "Cell"
+                year = 2026
+                license = "CC-BY-4.0"
+                [pack]
+                version = "0.1.0"
+                summary = "Tests wholly non-reproduced Figure 4 across PDF and website."
+                license = "CC-BY-4.0"
+                maintainers = [{{ name = "RunPapers" }}]
+                [[data]]
+                id = "counts"
+                url = "https://example.org/counts.csv"
+                size = {len(csv_b)}
+                md5 = "{hashlib.md5(csv_b).hexdigest()}"
+                source = "GEO"
+                license = "CC0-1.0"
+            """)
+            + "".join(r_toml),
+            encoding="utf-8",
+        )
+        (d_pdf / "targets.toml").write_text("".join(t_toml), encoding="utf-8")
+        (d_pdf / "SKILL.md").write_text(
+            f"---\nname: {ids.skill_name(doi_pdf)}\ndescription: Test\n---\n# Test\n"
+            "## What this paper did and found\nSummary.\n## Data\ncounts.csv.\n## Recipes\nAll.\n"
+            "## Guardrails\nReplicates.\n## Answering new questions\nGroup by donor.\n",
+            encoding="utf-8",
+        )
+        (d_pdf / "evals" / "questions.toml").write_text(
+            "".join(
+                f'[[question]]\nid = "q{i}"\nask = "Question {i}?"\nanswer = {i}\ntolerance = {{ exact = true }}\nsource = "p.{i}"\n'
+                for i in range(1, 4)
+            ),
+            encoding="utf-8",
+        )
+        (d_pdf / "tags.toml").write_text(
+            'species = ["Human"]\ntissue_cell = ["Cerebral cortex"]\ndata_type = ["Single-cell RNA-seq"]\n'
+            'disease = ["None (healthy donors)"]\n',
+            encoding="utf-8",
+        )
+        (d_pdf / "figures.toml").write_text(
+            textwrap.dedent("""\
+                [titles]
+                "1" = "Perturbation screen overview"
+                "2" = "Transcriptional module programs"
+                "3" = "Differentiated cell states"
+                "4" = "Wet-lab qPCR and immunostaining validation"
+                "5" = "Chromatin binding profiles"
+
+                [[not_reproduced]]
+                panels = "1A"
+                reason = "Experimental workflow schematic"
+
+                [[not_reproduced]]
+                panels = "4A-K"
+                reason = "All 11 panels of Figure 4 are wet-lab qPCR and immunostaining microscopy; raw measurements not deposited"
+
+                [[not_reproduced]]
+                panels = "5D-F"
+                reason = "Wet-lab EdU flow cytometry and microscopy"
+            """),
+            encoding="utf-8",
+        )
+
+        reg = Registry(reg_root)
+        pk_pdf = reg.pack(doi_pdf)
+        self.assertEqual(spec.lint(pk_pdf, expected_dir=pk_pdf.dir), [])
+        l1_res = verify.run_l1(pk_pdf, ci=False, quiet=True, keep_out=ops.l1_out(reg, pk_pdf))
+        self.assertTrue(l1_res["pass"], l1_res)
+        verify.record_review(pk_pdf, "pass", "reviewer")
+        verify.record_signoff(pk_pdf, "approve", "RunPapers")
+        h_pdf = pk_pdf.content_hash()
+        write_json(d_pdf / "verify" / "usertest.json", {
+            "runs": [
+                {"agent": "claude", "family": "anthropic", "pass": True, "pack_hash": h_pdf, "at": "2026-11-28T10:00:00Z"},
+                {"agent": "agy", "family": "google", "pass": True, "pack_hash": h_pdf, "at": "2026-11-28T10:05:00Z"},
+            ]
+        })
+        pk_pdf = reg.pack(doi_pdf)
+
+        out_pub_1 = self.tmp / "wholly-nr-1.pdf"
+        out_pub_2 = self.tmp / "wholly-nr-2.pdf"
+        res_pub_1 = figures.build_pdf(reg, pk_pdf, out=out_pub_1)
+        res_pub_2 = figures.build_pdf(reg, pk_pdf, out=out_pub_2)
+        self.assertEqual(res_pub_1["sha256"], res_pub_2["sha256"])
+        # Cover + Figures 1, 2, 3, 4, 5 + Closing = 7 pages
+        self.assertEqual(res_pub_1["pages"], 7)
+
+        pub_info = inspect_pdf(out_pub_1)
+        cover_txt = pub_info["pages"][0]["text"]
+        self.assertIn("9 of 24 main-figure panels reproduced", cover_txt)
+        self.assertIn("Figure 4", cover_txt)
+        self.assertIn("4A-K", cover_txt)
+        self.assertNotIn("0 of 0 checks", cover_txt)
+
+        fig4_page = pub_info["pages"][4]
+        self.assertIn("Figure 4", fig4_page["text"])
+        self.assertIn("Panels not reproduced in this pack", fig4_page["text"])
+        self.assertIn("4A-K", fig4_page["text"])
+        self.assertIn("wet-lab qPCR", fig4_page["text"])
+        self.assertIn("https://pmc.ncbi.nlm.nih.gov/articles/PMC9990001/#fig4", fig4_page["uris"])
+
+        out_rev = self.tmp / "wholly-nr-review.pdf"
+        res_rev = figures.build_pdf(reg, pk_pdf, out=out_rev, review=True)
+        rev_info = inspect_pdf(out_rev)
+        self.assertEqual(res_rev["pages"], 1 + 2)  # 1 overview + 2 pages for 4 recipes (2 per page)
+        self.assertIn("9 of 24 main-figure panels reproduced", rev_info["pages"][0]["text"])
+        self.assertIn("Figure 4: reproduced [—]", rev_info["pages"][0]["text"])
+
+        # 3. Verify site build: `/papers/` + `/` site cards show `9` figure panels (not `4` recipes),
+        #    and `/papers/<slug>/` renders `Figure 4` in order with "All panels of this figure not reproduced".
+        sdir = self.tmp / "wholly-nr-site"
+        site.build(reg, out=sdir, base_url="https://runpapers.com", include_unreleased=True)
+        papers_html = (sdir / "papers" / "index.html").read_text(encoding="utf-8")
+        home_html = (sdir / "index.html").read_text(encoding="utf-8")
+        paper_page_html = (sdir / "papers" / pk_pdf.slug / "index.html").read_text(encoding="utf-8")
+        paper_page_md = (sdir / "papers" / pk_pdf.slug / "index.md").read_text(encoding="utf-8")
+
+        self.assertIn('<span class="panel-count"><b>9</b>figure panels</span>', papers_html)
+        self.assertIn('<span class="panel-count"><b>9</b>figure panels</span>', home_html)
+        self.assertIn(
+            "9 of 24 main-figure panels (4 of 5 main figures), each rebuilt from the original data.",
+            paper_page_html,
+        )
+        self.assertIn("4 recipes (9 panels), shared files counted once", paper_page_html)
+        pos_f3 = paper_page_html.index("<b>Figure 3</b>")
+        pos_f4 = paper_page_html.index("<b>Figure 4</b>Wet-lab qPCR and immunostaining validation")
+        pos_f5 = paper_page_html.index("<b>Figure 5</b>")
+        self.assertLess(pos_f3, pos_f4)
+        self.assertLess(pos_f4, pos_f5)
+        self.assertIn(
+            '<details class="not-repro" open><summary>All panels of this figure not reproduced</summary>',
+            paper_page_html,
+        )
+        self.assertNotIn("1 part of this figure not reproduced</summary><ul><li><b>4A-K</b>", paper_page_html)
+        self.assertIn("reproduce 9 of 24 main-figure panels from the original public data", paper_page_md)
+        self.assertIn("- **Figure 4 (not reproduced):** 4A-K (", paper_page_md)
 
 
 if __name__ == "__main__":

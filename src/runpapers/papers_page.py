@@ -607,6 +607,66 @@ SEARCH_JS = r"""/* Self-hosted five-group search, filter, sort, and URL sync for
     return params.toString();
   }
 
+  function expandLetterRange(a, b) {
+    const ca = a.toUpperCase().charCodeAt(0);
+    const cb = b.toUpperCase().charCodeAt(0);
+    if (a.length === 1 && b.length === 1 && ca >= 65 && ca <= 90 && cb >= ca && cb <= 90) {
+      const out = [];
+      for (let c = ca; c <= cb; c += 1) out.push(String.fromCharCode(c));
+      return out;
+    }
+    return [a.toUpperCase(), b.toUpperCase()];
+  }
+
+  function countFigurePanels(panels) {
+    const byFig = Object.create(null);
+    const unlettered = Object.create(null);
+    const rawOther = Object.create(null);
+    const rx = /^\s*(?:fig(?:ure)?\.?\s*)?(\d+)\s*([A-Za-z](?:\s*(?:[-\u2013,]\s*[A-Za-z])+|\s*[-\u2013]\s*[A-Za-z])?)?\s*$/i;
+    for (const item of panels || []) {
+      const s = String(item || "").trim();
+      if (!s) continue;
+      const m = rx.exec(s);
+      if (!m) {
+        rawOther[s] = true;
+        continue;
+      }
+      const fnum = String(parseInt(m[1], 10));
+      const rest = String(m[2] || "").trim().replace(/\u2013/g, "-");
+      if (!rest) {
+        unlettered[fnum] = true;
+        continue;
+      }
+      if (!byFig[fnum]) byFig[fnum] = Object.create(null);
+      if (rest.indexOf(",") !== -1) {
+        for (const part of rest.split(",")) {
+          const p = part.trim().toUpperCase();
+          if (!p) continue;
+          if (p.indexOf("-") !== -1) {
+            const sp = p.split("-");
+            for (const ch of expandLetterRange(sp[0].trim(), sp[1].trim())) byFig[fnum][ch] = true;
+          } else {
+            byFig[fnum][p] = true;
+          }
+        }
+      } else if (rest.indexOf("-") !== -1) {
+        const sp = rest.split("-");
+        for (const ch of expandLetterRange(sp[0].trim(), sp[1].trim())) byFig[fnum][ch] = true;
+      } else {
+        const ch = rest.toUpperCase();
+        const letters = ch.length === 2 && /^[A-Z]{2}$/.test(ch) ? expandLetterRange(ch[0], ch[1]) : [ch];
+        for (const l of letters) byFig[fnum][l] = true;
+      }
+    }
+    let total = Object.keys(rawOther).length;
+    const allFigs = Object.assign(Object.create(null), unlettered, byFig);
+    for (const fnum of Object.keys(allFigs)) {
+      const nLet = byFig[fnum] ? Object.keys(byFig[fnum]).length : 0;
+      total += nLet > 0 ? nLet : 1;
+    }
+    return total;
+  }
+
   function formatPanelsSentence(panels) {
     const clean = (panels || []).map((p) => String(p || "").trim()).filter(Boolean);
     if (!clean.length) return "";
@@ -739,7 +799,7 @@ SEARCH_JS = r"""/* Self-hosted five-group search, filter, sort, and URL sync for
     const tagsEl = buildTagChips(doc, entry.tags, vocIdx);
     if (tagsEl) row.appendChild(tagsEl);
 
-    const n = (entry.panels || []).filter(Boolean).length;
+    const n = countFigurePanels(entry.panels);
     if (n) {
       const side = el(doc, "div", "paper-side");
       const pc = el(doc, "span", "panel-count");
@@ -1134,6 +1194,7 @@ SEARCH_JS = r"""/* Self-hosted five-group search, filter, sort, and URL sync for
     filterSearchIndex,
     parseSearchParams,
     buildSearchParams,
+    countFigurePanels,
     formatPanelsSentence,
     isEntryNew,
     downloadsHoverTitle,
@@ -1299,8 +1360,8 @@ def _tags_html(tags, prefix="./", limit=ROW_TAG_LIMIT, voc=None):
 
 
 def _panel_count(entry):
-    panels = [p for p in (entry.get("panels") or []) if p]
-    return len(panels)
+    from . import figures as figures_mod
+    return figures_mod.count_panel_strings(entry.get("panels") or [])
 
 
 def _available_row_html(entry, href_prefix="./", about_prefix="../about/", tag_prefix="./"):

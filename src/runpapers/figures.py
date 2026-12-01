@@ -27,7 +27,7 @@ _RECIPE_PANEL_RX = re.compile(
 )
 _FALLBACK_RID_RX = re.compile(r"^fig(?:ure)?[_-]?(\d+)([a-z]*)$", re.I)
 _WHOLE_TOKEN_RX = re.compile(
-    r"^(?:fig(?:ure)?\.?\s*)?(\d+)?\s*([A-Za-z])(?:\s*[-–]\s*(?:\d+\s*)?([A-Za-z]))?$",
+    r"^(?:fig(?:ure)?\.?\s*)?(\d+)?\s*([A-Za-z])(?:\s*[-–]\s*(?:(\d+)\s*)?([A-Za-z]))?$",
     re.I,
 )
 _EMBEDDED_PANEL_RX = re.compile(r"\b(?:[Ff]ig(?:ure)?\.?\s*)?(\d{1,2})([A-Z])\b")
@@ -49,7 +49,7 @@ def is_open_figure_license(license_str):
 
 def _expand_letter_span(start_ch, end_ch):
     a, b = start_ch.upper(), end_ch.upper()
-    if len(a) == 1 and len(b) == 1 and "A" <= a <= "Z" and "A" <= b <= "Z" and ord(a) <= ord(b) and (ord(b) - ord(a)) <= 12:
+    if len(a) == 1 and len(b) == 1 and "A" <= a <= "Z" and "A" <= b <= "Z" and ord(a) <= ord(b):
         return [chr(c) for c in range(ord(a), ord(b) + 1)]
     return [a, b]
 
@@ -146,6 +146,7 @@ def classify_not_reproduced_panels(panels_str, explicit_fig=None):
         cur_fig = explicit_fig if (isinstance(explicit_fig, int) and not isinstance(explicit_fig, bool)) else None
         all_matched = True
         fig_conflict = False
+        span_conflict = None
         for ch_tok in chunks:
             mt = _WHOLE_TOKEN_RX.match(ch_tok)
             if not mt:
@@ -155,16 +156,28 @@ def classify_not_reproduced_panels(panels_str, explicit_fig=None):
             if tok_fig is None:
                 all_matched = False
                 break
+            end_fig = int(mt.group(3)) if mt.group(3) else None
+            if end_fig is not None and end_fig != tok_fig:
+                span_conflict = (tok_fig, end_fig)
+                break
             if explicit_fig is not None and tok_fig != explicit_fig:
                 fig_conflict = True
                 break
             cur_fig = tok_fig
             c1 = mt.group(2).upper()
-            c2 = mt.group(3).upper() if mt.group(3) else None
+            c2 = mt.group(4).upper() if mt.group(4) else None
             span = _expand_letter_span(c1, c2) if c2 else [c1]
             for letter in span:
                 if (tok_fig, letter) not in whole:
                     whole.append((tok_fig, letter))
+        if span_conflict is not None:
+            return {
+                "ok": False,
+                "error": f"panels {raw!r} spans Figure {span_conflict[0]} to Figure {span_conflict[1]}; list each figure separately",
+                "is_qualified": False,
+                "figures": [],
+                "whole_panels": [],
+            }
         if fig_conflict:
             return {
                 "ok": False,
@@ -240,10 +253,51 @@ def _pack_figure_inventory(pack):
     return pack_figs, reproduced_by_panel
 
 
+def count_panel_strings(panels):
+    """Count unique figure panels represented by a sequence of recipe `panel` labels (expanding ranges like `'Figure 1B-D'`)."""
+    lettered_by_fig = {}
+    unlettered_figs = set()
+    raw_other = set()
+    for item in panels or ():
+        s = str(item or "").strip()
+        if not s:
+            continue
+        if not _RECIPE_PANEL_RX.match(s):
+            raw_other.add(s)
+            continue
+        info = parse_recipe_panel(s)
+        fnum = info["figure"]
+        if info["letters"]:
+            lettered_by_fig.setdefault(fnum, set()).update(info["letters"])
+        else:
+            unlettered_figs.add(fnum)
+    total = len(raw_other)
+    for fnum in set(lettered_by_fig) | unlettered_figs:
+        letters = lettered_by_fig.get(fnum)
+        total += len(letters) if letters else 1
+    return total
+
+
+def _valid_figure_set(pack_figs, declared_figs, whole_nr_figs):
+    """Figures allowed in `figures.toml`: recipe figures, interior figures with whole-panel `[[not_reproduced]]`
+    entries, and consecutive trailing figures declared in `[titles]`/`[[figure]]` with whole-panel entries."""
+    valid = set(pack_figs)
+    max_pack_fig = max(pack_figs, default=0)
+    for fnum in whole_nr_figs:
+        if 1 <= fnum < max_pack_fig:
+            valid.add(fnum)
+    nxt = max_pack_fig + 1
+    while nxt in declared_figs and nxt in whole_nr_figs:
+        valid.add(nxt)
+        nxt += 1
+    return valid
+
+
 def parse_figures_toml(pack):
-    """Return normalized `{titles, figure_published, not_reproduced_by_fig, whole_not_reproduced_by_fig}`."""
+    """Return normalized `{titles, figure_blocks, figure_published, not_reproduced_by_fig, whole_not_reproduced_by_fig}`."""
     raw = getattr(pack, "raw_figures", None) or {}
     titles = {}
+    figure_blocks = set()
     figure_published = {}
     not_repro_by_fig = {}
     whole_not_repro_by_fig = {}
@@ -251,6 +305,7 @@ def parse_figures_toml(pack):
     if not isinstance(raw, dict):
         return {
             "titles": titles,
+            "figure_blocks": figure_blocks,
             "figure_published": figure_published,
             "not_reproduced_by_fig": not_repro_by_fig,
             "whole_not_reproduced_by_fig": whole_not_repro_by_fig,
@@ -259,7 +314,7 @@ def parse_figures_toml(pack):
     raw_titles = raw.get("titles")
     if isinstance(raw_titles, dict):
         for k, v in raw_titles.items():
-            if str(k).strip().isdigit() and isinstance(v, str) and v.strip():
+            if str(k).strip().isdigit() and int(str(k).strip()) >= 1 and isinstance(v, str) and v.strip():
                 titles[int(str(k).strip())] = " ".join(v.split())
 
     raw_figs = raw.get("figure")
@@ -269,6 +324,7 @@ def parse_figures_toml(pack):
                 continue
             num = entry.get("number")
             if isinstance(num, int) and not isinstance(num, bool) and num >= 1:
+                figure_blocks.add(num)
                 if isinstance(entry.get("title"), str) and entry["title"].strip():
                     titles[num] = " ".join(entry["title"].split())
                 if isinstance(entry.get("published"), str) and entry["published"].strip():
@@ -300,9 +356,61 @@ def parse_figures_toml(pack):
 
     return {
         "titles": titles,
+        "figure_blocks": figure_blocks,
         "figure_published": figure_published,
         "not_reproduced_by_fig": not_repro_by_fig,
         "whole_not_reproduced_by_fig": whole_not_repro_by_fig,
+    }
+
+
+def summarize_panel_inventory(pack):
+    """Compute canonical reproduced and total main-figure panel counts across recipes and `figures.toml`."""
+    fig_meta = parse_figures_toml(pack)
+    has_figures = bool(getattr(pack, "has_figures_file", False) or getattr(pack, "raw_figures", None))
+    repro_letters_by_fig = {}
+    unlettered_figs = set()
+    pack_figs = set()
+    for idx, r in enumerate(pack.recipes):
+        info = parse_recipe_panel(r.get("panel"), fallback_id=r.get("id", ""), index=idx)
+        fnum = info["figure"]
+        pack_figs.add(fnum)
+        if info["letters"]:
+            repro_letters_by_fig.setdefault(fnum, set()).update(info["letters"])
+        else:
+            unlettered_figs.add(fnum)
+
+    declared_figs = set(fig_meta["titles"]) | set(fig_meta["figure_blocks"])
+    whole_nr_figs = set(fig_meta["whole_not_reproduced_by_fig"])
+    all_fnums = sorted(_valid_figure_set(pack_figs, declared_figs, whole_nr_figs))
+
+    total_repro = 0
+    total_main = 0
+    per_figure = {}
+    for fnum in all_fnums:
+        repro_letters = repro_letters_by_fig.get(fnum, set())
+        has_unlettered = fnum in unlettered_figs
+        n_repro_fig = len(repro_letters) + (1 if has_unlettered and not repro_letters else 0)
+        whole_unrepro = fig_meta["whole_not_reproduced_by_fig"].get(fnum, set())
+        if has_figures:
+            all_letters = repro_letters | whole_unrepro
+            n_total_fig = len(all_letters) if all_letters else max(1, n_repro_fig)
+        else:
+            alpha = [c for c in repro_letters if len(c) == 1 and "A" <= c <= "Z"]
+            if alpha:
+                inferred_span = ord(max(alpha)) - ord("A") + 1
+                n_total_fig = max(n_repro_fig, inferred_span)
+            else:
+                n_total_fig = max(1, n_repro_fig)
+        total_repro += n_repro_fig
+        total_main += n_total_fig
+        per_figure[fnum] = {"reproduced": n_repro_fig, "total": n_total_fig}
+
+    return {
+        "figure_numbers": all_fnums,
+        "reproduced_figure_numbers": sorted(pack_figs),
+        "reproduced_panels_count": total_repro,
+        "total_main_panels_count": total_main,
+        "per_figure": per_figure,
     }
 
 
@@ -347,18 +455,16 @@ def lint_figures(pack, add, where=FIGURES_FILE):
                     add("error", "figures.format", f"{where}: [titles] key {k!r} must be a positive figure number string (e.g. '1')")
                     continue
                 fnum = int(ks)
-                if fnum not in pack_figs:
-                    add("error", "figures.unknown_figure", f"{where}: Figure {fnum} in [titles] does not exist in pack recipes (have: {figs_disp})")
                 if not isinstance(v, str) or not v.strip():
                     add("error", "figures.title", f"{where}: [titles] entry for Figure {fnum} must be a non-empty string")
                 seen_title_figs.add(fnum)
 
+    seen_fig_blocks = set()
     if "figure" in raw:
         f_list = raw["figure"]
         if not isinstance(f_list, list) or any(not isinstance(x, dict) for x in f_list):
             add("error", "figures.format", f"{where}: [[figure]] must be an array of tables")
         else:
-            seen_fig_blocks = set()
             for idx, entry in enumerate(f_list, 1):
                 extra = sorted(set(entry) - ALLOWED_FIGURE_KEYS)
                 if extra:
@@ -370,8 +476,6 @@ def lint_figures(pack, add, where=FIGURES_FILE):
                 if num in seen_fig_blocks or (num in seen_title_figs and "title" in entry):
                     add("error", "figures.duplicate", f"{where}: duplicate title/entry for Figure {num}")
                 seen_fig_blocks.add(num)
-                if num not in pack_figs:
-                    add("error", "figures.unknown_figure", f"{where}: Figure {num} in [[figure]] does not exist in pack recipes (have: {figs_disp})")
                 if "title" in entry and (not isinstance(entry["title"], str) or not entry["title"].strip()):
                     add("error", "figures.title", f"{where}: [[figure]] Figure {num} title must be a non-empty string")
                 if "published" in entry or "published_data" in entry:
@@ -391,12 +495,13 @@ def lint_figures(pack, add, where=FIGURES_FILE):
                         if not isinstance(did, str) or did not in open_data_ids:
                             add("error", "figures.published", f"{where}: Figure {num} 'published_data' must name an open [[data]] id")
 
+    parsed_nr_entries = []
+    whole_nr_figs = set()
     if "not_reproduced" in raw:
         nr_list = raw["not_reproduced"]
         if not isinstance(nr_list, list) or any(not isinstance(x, dict) for x in nr_list):
             add("error", "figures.format", f"{where}: [[not_reproduced]] must be an array of tables")
         else:
-            seen_whole_unrepro = {}
             for idx, entry in enumerate(nr_list, 1):
                 extra = sorted(set(entry) - ALLOWED_NOT_REPRO_KEYS)
                 if extra:
@@ -416,31 +521,61 @@ def lint_figures(pack, add, where=FIGURES_FILE):
                 if not cls["ok"]:
                     add("error", "figures.panels", f"{where}: [[not_reproduced]] #{idx}: {cls['error']}")
                     continue
-                for fnum in cls["figures"]:
-                    if fnum not in pack_figs:
-                        add(
-                            "error",
-                            "figures.unknown_figure",
-                            f"{where}: Figure {fnum} in [[not_reproduced]] ({raw_panels.strip()!r}) does not exist in pack recipes (have: {figs_disp})",
-                        )
-                for fnum, ch in cls["whole_panels"]:
-                    owner = reproduced_by_panel.get((fnum, ch)) or reproduced_by_panel.get((fnum, ""))
-                    if owner is not None:
-                        owner_rid, owner_disp = owner
-                        add(
-                            "error",
-                            "figures.overlap",
-                            f"{where}: panel {fnum}{ch} in [[not_reproduced]] is already reproduced by recipe "
-                            f"{owner_rid!r} ({owner_disp}); qualify sub-panels if only part was excluded (e.g. '{fnum}{ch} top artwork')",
-                        )
-                    elif (fnum, ch) in seen_whole_unrepro:
-                        add(
-                            "error",
-                            "figures.duplicate",
-                            f"{where}: panel {fnum}{ch} is listed more than once in [[not_reproduced]]",
-                        )
-                    else:
-                        seen_whole_unrepro[(fnum, ch)] = raw_panels.strip()
+                parsed_nr_entries.append((idx, raw_panels.strip(), cls))
+                for fnum, _ in cls["whole_panels"]:
+                    whole_nr_figs.add(fnum)
+
+    declared_figs = seen_title_figs | seen_fig_blocks
+    valid_figs = _valid_figure_set(pack_figs, declared_figs, whole_nr_figs)
+
+    for fnum in sorted(seen_title_figs):
+        if fnum not in valid_figs:
+            add(
+                "error",
+                "figures.unknown_figure",
+                f"{where}: Figure {fnum} in [titles] does not exist in pack recipes (have: {figs_disp}) and has no whole-panel [[not_reproduced]] entries",
+            )
+    for num in sorted(seen_fig_blocks):
+        if num not in valid_figs:
+            add(
+                "error",
+                "figures.unknown_figure",
+                f"{where}: Figure {num} in [[figure]] does not exist in pack recipes (have: {figs_disp}) and has no whole-panel [[not_reproduced]] entries",
+            )
+
+    seen_whole_unrepro = {}
+    for idx, panels_clean, cls in parsed_nr_entries:
+        for fnum in cls["figures"]:
+            if fnum not in valid_figs:
+                add(
+                    "error",
+                    "figures.unknown_figure",
+                    f"{where}: Figure {fnum} in [[not_reproduced]] ({panels_clean!r}) does not exist in pack recipes (have: {figs_disp})",
+                )
+            elif fnum not in pack_figs and cls["is_qualified"]:
+                add(
+                    "error",
+                    "figures.panels",
+                    f"{where}: [[not_reproduced]] #{idx} ({panels_clean!r}): Figure {fnum} has no reproduced recipes, so list whole panels (e.g. '{fnum}A' or '{fnum}A-D') rather than sub-panel callouts",
+                )
+        for fnum, ch in cls["whole_panels"]:
+            owner = reproduced_by_panel.get((fnum, ch)) or reproduced_by_panel.get((fnum, ""))
+            if owner is not None:
+                owner_rid, owner_disp = owner
+                add(
+                    "error",
+                    "figures.overlap",
+                    f"{where}: panel {fnum}{ch} in [[not_reproduced]] is already reproduced by recipe "
+                    f"{owner_rid!r} ({owner_disp}); qualify sub-panels if only part was excluded (e.g. '{fnum}{ch} top artwork')",
+                )
+            elif (fnum, ch) in seen_whole_unrepro:
+                add(
+                    "error",
+                    "figures.duplicate",
+                    f"{where}: panel {fnum}{ch} is listed more than once in [[not_reproduced]]",
+                )
+            else:
+                seen_whole_unrepro[(fnum, ch)] = panels_clean
 
 
 def _is_plain_filename(name):
@@ -898,64 +1033,59 @@ def build_manifest(
     pmid = str(paper.get("pmid") or "").strip()
     open_lic = is_open_figure_license(paper.get("license"))
 
+    inv = summarize_panel_inventory(pack)
+    has_figures = bool(getattr(pack, "has_figures_file", False) or getattr(pack, "raw_figures", None))
     figures_list = []
-    total_repro_panels = 0
-    total_main_panels = 0
+    total_repro_panels = inv["reproduced_panels_count"]
+    total_main_panels = inv["total_main_panels_count"]
 
-    for fnum in sorted(grouped):
-        panels = sorted(grouped[fnum], key=lambda x: x["sort_key"])
+    for fnum in inv["figure_numbers"]:
+        panels = sorted(grouped.get(fnum, []), key=lambda x: x["sort_key"])
         for p in panels:
             p.pop("sort_key", None)
 
         repro_letters = set()
-        has_unlettered = False
         for p in panels:
             if p["letters"]:
                 repro_letters.update(p["letters"])
-            else:
-                has_unlettered = True
 
-        n_repro_fig = len(repro_letters) + (1 if has_unlettered and not repro_letters else 0)
+        fig_counts = inv["per_figure"][fnum]
+        n_repro_fig = fig_counts["reproduced"]
+        n_total_fig = fig_counts["total"]
         unrepro_entries = fig_meta["not_reproduced_by_fig"].get(fnum, [])
-        whole_unrepro = fig_meta["whole_not_reproduced_by_fig"].get(fnum, set())
 
-        if getattr(pack, "has_figures_file", False):
-            all_letters = repro_letters | whole_unrepro
-            n_total_fig = len(all_letters) if all_letters else max(1, n_repro_fig)
-        else:
-            alpha = [c for c in repro_letters if len(c) == 1 and "A" <= c <= "Z"]
-            if alpha:
-                inferred_span = ord(max(alpha)) - ord("A") + 1
-                n_total_fig = max(n_repro_fig, inferred_span)
-            else:
-                n_total_fig = max(1, n_repro_fig)
-
-        total_repro_panels += n_repro_fig
-        total_main_panels += n_total_fig
-
-        repro_labels_str = ", ".join(p["label"] or f"Fig {fnum}" for p in panels)
+        repro_labels_str = ", ".join(p["label"] or f"Fig {fnum}" for p in panels) if panels else "—"
         if unrepro_entries:
             not_repro_short = ", ".join(e["panels"] for e in unrepro_entries)
-        elif not getattr(pack, "has_figures_file", False) and n_total_fig > n_repro_fig:
+        elif not has_figures and n_total_fig > n_repro_fig:
             alpha = [c for c in repro_letters if len(c) == 1 and "A" <= c <= "Z"]
             gaps = [chr(c) for c in range(ord("A"), ord(max(alpha)) + 1) if chr(c) not in repro_letters] if alpha else []
             not_repro_short = ", ".join(f"{fnum}{g}" for g in gaps) if gaps else "—"
         else:
             not_repro_short = "—"
 
-        fig_req_ok = sum(p["req_ok"] for p in panels)
-        fig_req_tot = sum(p["req_total"] for p in panels)
-        fig_opt_ok = sum(p["opt_ok"] for p in panels)
-        fig_opt_diff = sum(p["opt_diff"] for p in panels)
-        if fig_opt_diff == 0:
-            tot_c = fig_req_tot + fig_opt_ok
-            tot_ok = fig_req_ok + fig_opt_ok
-            c_word = "check" if tot_c == 1 else "checks"
-            fig_match_summary = f"Matches the paper: {tot_ok} of {tot_c} {c_word}"
+        if not panels:
+            reasons = [_trim_clause(e["reason"], limit=68) for e in unrepro_entries if e.get("reason")]
+            if len(reasons) == 1:
+                fig_match_summary = f"Not reproduced ({reasons[0]})"
+            elif reasons:
+                fig_match_summary = f"Not reproduced ({reasons[0]}; +{len(reasons) - 1} more)"
+            else:
+                fig_match_summary = "Not reproduced"
         else:
-            d_word = "discrepancy" if fig_opt_diff == 1 else "discrepancies"
-            r_word = "check" if fig_req_tot == 1 else "checks"
-            fig_match_summary = f"Matches {fig_req_ok} of {fig_req_tot} required {r_word} ({fig_opt_diff} known {d_word})"
+            fig_req_ok = sum(p["req_ok"] for p in panels)
+            fig_req_tot = sum(p["req_total"] for p in panels)
+            fig_opt_ok = sum(p["opt_ok"] for p in panels)
+            fig_opt_diff = sum(p["opt_diff"] for p in panels)
+            if fig_opt_diff == 0:
+                tot_c = fig_req_tot + fig_opt_ok
+                tot_ok = fig_req_ok + fig_opt_ok
+                c_word = "check" if tot_c == 1 else "checks"
+                fig_match_summary = f"Matches the paper: {tot_ok} of {tot_c} {c_word}"
+            else:
+                d_word = "discrepancy" if fig_opt_diff == 1 else "discrepancies"
+                r_word = "check" if fig_req_tot == 1 else "checks"
+                fig_match_summary = f"Matches {fig_req_ok} of {fig_req_tot} required {r_word} ({fig_opt_diff} known {d_word})"
 
         compare_url = (
             f"https://pmc.ncbi.nlm.nih.gov/articles/{pmcid}/#fig{fnum}"

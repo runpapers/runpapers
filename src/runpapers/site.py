@@ -2226,8 +2226,15 @@ def paper_md(card, base, install="uvx runpapers", results=None, repo="runpapers/
     problem_url = f"https://github.com/{repo}/issues/new?template=pack-problem.yml&" + urllib.parse.urlencode(
         {"title": f"Pack problem: {doi}", "doi": doi}
     )
-    n_panels = len(card.get("recipes") or [])
-    panel_word = "1 published figure panel" if n_panels == 1 else f"{n_panels} published figure panels"
+    from . import figures as figures_mod
+    n_panels = card.get("reproduced_panels_count") or figures_mod.count_panel_strings(
+        [r.get("panel") or r.get("id") for r in (card.get("recipes") or [])]
+    )
+    n_tot_panels = card.get("total_main_panels_count")
+    if n_tot_panels and n_tot_panels >= n_panels:
+        panel_word = f"{n_panels} of {n_tot_panels} main-figure panels"
+    else:
+        panel_word = "1 published figure panel" if n_panels == 1 else f"{n_panels} published figure panels"
     u = _public_usage(card.get("usage"), is_new=_card_is_new(card))
     new_prefix = "New · " if u["is_new"] else ""
     rel_meta = card.get("release") or {}
@@ -2258,6 +2265,18 @@ def paper_md(card, base, install="uvx runpapers", results=None, repo="runpapers/
         match_words = _plain_match_summary(pr)
         m_suffix = f" — {match_words}" if match_words else ""
         lines.append(f"- `{r['id']}` ({r['panel']}): {r['title']} ({fmt_needs(rr)}){m_suffix}")
+    recipe_figs = {
+        str(figures_mod.parse_recipe_panel(r.get("panel"), fallback_id=r["id"], index=i).get("figure"))
+        for i, r in enumerate(card.get("recipes") or [])
+    }
+    not_repro_md = card.get("not_reproduced") or {}
+    for fk in sorted((k for k in not_repro_md if str(k).isdigit() and str(k) not in recipe_figs), key=lambda k: int(k)):
+        nr_parts = "; ".join(
+            f"{_escape_md_comment(it['panels'])} ({_escape_md_comment(it['reason'])})"
+            for it in (not_repro_md.get(fk) or [])
+        )
+        if nr_parts:
+            lines.append(f"- **Figure {fk} (not reproduced):** {nr_parts}")
     if card["recipes"]:
         lines.append(f"- **Totals across all panels:** {fmt_bytes(res.get('data_bytes', card.get('data_bytes', 0)))} unique data, "
                      f"{res.get('memory_gb', 0):g} GB peak RAM, {'GPU' if res.get('gpu') else 'CPU'}, {fmt_minutes(res.get('recipe_minutes', 0))}")
@@ -2835,9 +2854,13 @@ def _figures_section_html(card, figs, results, rec_by_id):
         nr_html = ""
         if nr_items:
             lis = "".join(f'<li><b>{e(it["panels"])}</b>: {e(it["reason"])}</li>' for it in nr_items)
-            word = "part" if len(nr_items) == 1 else "parts"
-            nr_html = (f'<details class="not-repro"><summary>{len(nr_items)} {word} of this figure not reproduced</summary>'
-                       f'<ul>{lis}</ul></details>')
+            if cards_html:
+                word = "part" if len(nr_items) == 1 else "parts"
+                nr_html = (f'<details class="not-repro"><summary>{len(nr_items)} {word} of this figure not reproduced</summary>'
+                           f'<ul>{lis}</ul></details>')
+            else:
+                nr_html = (f'<details class="not-repro" open><summary>All panels of this figure not reproduced</summary>'
+                           f'<ul>{lis}</ul></details>')
         grid = f'<div class="fig-grid">{"".join(cards_html)}</div>' if cards_html else ""
         out.append(f'<div class="fig-group">{head}{grid}{nr_html}</div>')
     return "".join(out)
@@ -2946,13 +2969,35 @@ def paper_html(card, base, install, figs, results=None, repo="runpapers/runpaper
     )
 
     # Figures
+    from . import figures as figures_mod
     rec_by_id = {r["id"]: _recipe_res(card, r) for r in card["recipes"]}
     n_ok, n_req, n_disc = _check_totals(results)
-    n_panels = len(card.get("recipes") or [])
-    n_main = len({k for k in ((card.get("figure_titles") or {}).keys())}) or None
-    lead = f'{n_panels} {"panel" if n_panels == 1 else "panels"}'
-    if n_main:
-        lead += f' from {n_main} main {"figure" if n_main == 1 else "figures"}'
+    n_recipes = len(card.get("recipes") or [])
+    n_panels = card.get("reproduced_panels_count") or figures_mod.count_panel_strings(
+        [r.get("panel") or r.get("id") for r in (card.get("recipes") or [])]
+    )
+    n_tot_panels = card.get("total_main_panels_count")
+    fig_nums = card.get("figure_numbers") or sorted(
+        {int(k) for k in ((card.get("figure_titles") or {}).keys()) if str(k).isdigit()}
+    )
+    repro_fig_nums = card.get("reproduced_figure_numbers") or sorted({
+        figures_mod.parse_recipe_panel(r.get("panel"), fallback_id=r["id"], index=i)["figure"]
+        for i, r in enumerate(card.get("recipes") or [])
+    })
+    if n_tot_panels and n_tot_panels >= n_panels:
+        n_f_tot = len(fig_nums)
+        n_f_rep = len(repro_fig_nums)
+        if n_f_tot and n_f_rep < n_f_tot:
+            lead = f'{n_panels} of {n_tot_panels} main-figure panels ({n_f_rep} of {n_f_tot} main figures)'
+        elif n_f_tot:
+            lead = f'{n_panels} of {n_tot_panels} panels from {n_f_tot} main {"figure" if n_f_tot == 1 else "figures"}'
+        else:
+            lead = f'{n_panels} of {n_tot_panels} main-figure panels'
+    else:
+        n_main = len(fig_nums) or None
+        lead = f'{n_panels} {"panel" if n_panels == 1 else "panels"}'
+        if n_main:
+            lead += f' from {n_main} main {"figure" if n_main == 1 else "figures"}'
     lead += ", each rebuilt from the original data."
     if n_req:
         lead += f" {n_ok} of {n_req} numbers checked match the paper"
@@ -2971,8 +3016,13 @@ def paper_html(card, base, install, figs, results=None, repo="runpapers/runpaper
         )
     tot_mem = f"{res.get('memory_gb', 0):g} GB peak"
     tot_compute = '<span class="pill hpc">GPU · Cluster</span>' if res.get("gpu") else '<span class="pill">Laptop / CPU</span>'
+    tot_desc = (
+        f'{n_recipes} {"recipe" if n_recipes == 1 else "recipes"} ({n_panels} panels), shared files counted once'
+        if n_recipes != n_panels
+        else f'{n_panels} {"panel" if n_panels == 1 else "panels"}, shared files counted once'
+    )
     tot_row = (
-        f'<tr class="total"><td>Total</td><td>{n_panels} panels, shared files counted once</td>'
+        f'<tr class="total"><td>Total</td><td>{e(tot_desc)}</td>'
         f'<td class=num>{e(fmt_bytes(res.get("data_bytes", card.get("data_bytes", 0))))}</td>'
         f'<td class=num>{e(tot_mem)}</td>'
         f'<td>{tot_compute}</td>'
@@ -3467,23 +3517,32 @@ def _home_sort_key(c):
 
 
 def _figure_notes(pk):
-    """Main-figure titles and the panels a pack does not reproduce (with reasons), from its figures.toml."""
+    """Main-figure titles, panel inventory totals, and non-reproduced panels (with reasons), from `figures.toml`."""
     from . import figures as figures_mod
     try:
         parsed = figures_mod.parse_figures_toml(pk)
+        inv = figures_mod.summarize_panel_inventory(pk)
     except Exception:
         return {"figure_titles": {}, "not_reproduced": {}}
     nr = {}
+    valid_figs = set(inv["figure_numbers"])
     for fnum, items in (parsed.get("not_reproduced_by_fig") or {}).items():
+        if fnum not in valid_figs:
+            continue
         seen = set()
         for it in items:
             key = (it.get("panels"), it.get("reason"))
             if key not in seen:
                 seen.add(key)
                 nr.setdefault(str(fnum), []).append({"panels": it.get("panels"), "reason": it.get("reason")})
+    has_fig = bool(getattr(pk, "has_figures_file", False) or getattr(pk, "raw_figures", None))
     return {
-        "figure_titles": {str(k): v for k, v in (parsed.get("titles") or {}).items()},
+        "figure_titles": {str(k): v for k, v in (parsed.get("titles") or {}).items() if k in valid_figs},
         "not_reproduced": nr,
+        "reproduced_panels_count": inv["reproduced_panels_count"],
+        "total_main_panels_count": inv["total_main_panels_count"] if has_fig else None,
+        "figure_numbers": inv["figure_numbers"],
+        "reproduced_figure_numbers": inv["reproduced_figure_numbers"],
     }
 
 

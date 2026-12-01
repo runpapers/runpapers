@@ -648,6 +648,39 @@ test("exact zero counts, download hover breakdown, 7-day New window, and 0-usage
   assert.equal(heldPill.getAttribute("data-status-label"), "In progress");
   assert.equal(heldPill.textContent, "12 votes");
   assert.ok(results.walk().some((n) => n.className === "status-tag" && n.textContent === "In progress"));
+
+  // Coupled multi-panel spans (e.g. Figure 1B-D, Figure 7E-I) expand accurately in countFigurePanels and .panel-count cards.
+  assert.equal(
+    SearchUI.countFigurePanels(["Figure 1B-D", "Figure 1E", "Figure 5N–Q", "Figure 6F", "Figure 6F", "Figure 7E-I"]),
+    3 + 1 + 4 + 1 + 5,
+  );
+  const coupledData = {
+    vocab: searchData.vocab,
+    entries: [
+      {
+        doi: "10.1234/coupled.panels",
+        pmid: "36608654",
+        slug: "10-1234-coupled-panels",
+        url: "/papers/10-1234-coupled-panels/",
+        title: "Coupled multi-panel differentiation atlas",
+        first_author: "Julia Joung",
+        journal: "Cell",
+        year: 2023,
+        panels: ["Figure 1B-D", "Figure 2B-C", "Figure 7E-I"],
+        status: "available",
+        votes: 0,
+        tags: { species: ["Human"], tissue_cell: ["Cerebral cortex"], data_type: ["Single-cell RNA-seq"], disease: [], collection: [] },
+        tag_slugs: { species: ["human"], tissue_cell: ["cerebral-cortex"], data_type: ["scrna-seq"], disease: [], collection: [] },
+        search_text: "coupled multi-panel differentiation atlas human 10.1234/coupled.panels",
+        published_at: "2026-12-01T00:00:00Z",
+        usage: { people_views: 5, agent_views: 2, downloads: 1, downloads_breakdown: { rp_get: 1, zenodo: 0, huggingface: 0, github: 0 }, is_new: false },
+      },
+    ],
+  };
+  SearchUI.renderResults(doc, results, summaryEl, clearBtn, coupledData, { query: "", sort: "most_used" }, vocIdx, "runpapers/runpapers");
+  const pcSpan = results.walk().find((n) => n.className === "panel-count");
+  assert.ok(pcSpan);
+  assert.equal(pcSpan.textContent, "10figure panels");
 });
 
 import "./forms_ui.test.mjs";
