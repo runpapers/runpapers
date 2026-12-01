@@ -583,7 +583,7 @@ class SiteAndWorkspace(Base):
         self.assertIn('url=http://x/papers/10-9999-test-2026-001/', old)   # the old address redirects
         listing = json.loads((pdir / "pack.json").read_text())
         self.assertFalse(any(f["path"].startswith("evals/") for f in listing["files"]))  # held-out questions stay out
-        self.assertIn("Pack v0.1.0", (pdir / "index.html").read_text())
+        self.assertIn("Version 0.1.0", (pdir / "index.html").read_text())
         idx = json.loads((out / "index.json").read_text())
         self.assertEqual(idx["papers"][0]["pmid"], "99999999")
         self.assertEqual(idx["papers"][0]["data_terms"], ["CC0"])
@@ -1066,7 +1066,7 @@ source = "Fig 6B interval"
         pdir = sdir / "papers" / "10-9999-test-2026-001"
         self.assertTrue((pdir / "figures" / "fig6b-tracks.png").is_file())
         self.assertIn("fig6b-tracks.png", (pdir / "index.html").read_text())
-        self.assertIn("[1.8, 2.2]", (pdir / "index.html").read_text())
+        self.assertIn("[1.8, 2.2]", (pdir / "checks" / "index.html").read_text())   # every checked number: /checks/
 
         # 4. SKILL.md edit marks runs stale and rejects recording old-pack_hash outputs, while run_l1 reuses unchanged fig6b;
         #    modifying fig6b.py itself invalidates the HPC record.

@@ -105,126 +105,390 @@ FONT_FACES_CSS = f"""
 
 CSS = """
 :root{
+  --bg:#FFFFFF;
+  --tint:var(--rp-slide);
+  --ink:var(--rp-hematoxylin);
+  --ink-2:var(--rp-counterstain);
+  --rule:var(--rp-coverslip);
+  --accent:var(--rp-eosin-ink);
+  --accent-wash:var(--rp-eosin-wash);
   --rp-surface:#FFFFFF;
   --rp-btn-bg:var(--rp-eosin-ink);
   --rp-btn-fg:#FFFFFF;
-  --rp-tab-bg:var(--rp-hematoxylin);
-  --rp-tab-fg:#FFFFFF;
+  --panel:#2A2C6B;
+  --panel-ink:#F3F2FB;
+  --panel-mut:#BDBBE0;
+  --panel-line:#45478A;
+  --wrap:1120px;
 }
 @media (prefers-color-scheme: dark){
   :root{
+    --bg:#14152E;
     --rp-surface:#1B1D3C;
-    --rp-btn-bg:var(--rp-eosin-ink);
     --rp-btn-fg:#14152E;
-    --rp-tab-bg:var(--rp-hematoxylin);
-    --rp-tab-fg:#14152E;
+    --panel:#0C0D22;
+    --panel-line:#2E3066;
   }
 }
 *{box-sizing:border-box}
-html{max-width:100%}
-body{margin:0;max-width:100%;background:var(--rp-slide);color:var(--rp-hematoxylin);font:400 17px/1.6 var(--rp-font-sans);overflow-wrap:break-word}
-a{color:var(--rp-eosin-ink);text-decoration:none}
-a:hover{text-decoration:underline}
-a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--rp-eosin);outline-offset:2px}
-.wrap{max-width:1000px;margin:0 auto;padding:0 20px}
-header.site-header{background:var(--rp-surface);border-bottom:1px solid var(--rp-coverslip)}
-header.site-header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;min-height:64px;padding-top:10px;padding-bottom:10px}
-.brand-link{display:inline-flex;align-items:center;padding:4px 0;text-decoration:none}
+html{max-width:100%;-webkit-text-size-adjust:100%}
+body{margin:0;max-width:100%;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--rp-font-sans);overflow-wrap:break-word;font-variant-numeric:lining-nums}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:2px}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--rp-eosin);outline-offset:2px;border-radius:4px}
+img{max-width:100%}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
+.skip{position:absolute;left:-9999px;top:8px;background:var(--bg);padding:8px 12px;z-index:10}
+.skip:focus{left:12px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* Header and footer */
+header.site-header{border-bottom:1px solid var(--rule);background:var(--bg)}
+.hdr{display:flex;align-items:center;gap:12px 28px;min-height:64px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.brand-link{display:inline-flex;align-items:center;padding:4px 0}
 .brand-link:hover{text-decoration:none}
-.brand-pic{display:inline-flex;align-items:center}
-.brand-logo{display:block;height:30px;width:auto}
-nav.site-nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
-nav.site-nav a{color:var(--rp-counterstain);font-size:15.5px;font-weight:500;padding:4px 0}
-nav.site-nav a:hover,nav.site-nav a[aria-current="page"]{color:var(--rp-hematoxylin);text-decoration:none}
-nav.site-nav a[aria-current="page"]{font-weight:700;border-bottom:2px solid var(--rp-eosin)}
-main.wrap{padding-top:28px;padding-bottom:44px}
-h1{font:700 2.15rem/1.18 var(--rp-font-sans);letter-spacing:-.015em;margin:8px 0 12px;color:var(--rp-hematoxylin)}
-h1.paper-h1{font:400 2.05rem/1.24 var(--rp-font-serif);font-optical-sizing:auto;letter-spacing:-.005em;margin:6px 0 10px}
-h2{font:700 1.32rem/1.3 var(--rp-font-sans);margin:34px 0 10px;padding-top:16px;border-top:1px solid var(--rp-coverslip);color:var(--rp-hematoxylin)}
-h2.no-rule{border-top:0;padding-top:0}
-h3{font:700 1.08rem/1.35 var(--rp-font-sans);margin:20px 0 6px;color:var(--rp-hematoxylin)}
+.brand-pic{display:inline-flex}
+.brand-logo{display:block;height:28px;width:auto}
+.hdr-search{flex:0 1 320px;margin-left:auto}
+.hdr-search input{width:100%;padding:8px 12px 8px 34px;border:1px solid var(--rule);border-radius:8px;background:var(--tint) no-repeat 11px 50%/15px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%235D5A85' stroke-width='1.8'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='M11 11l3.5 3.5'/%3E%3C/svg%3E");color:var(--ink);font:400 14.5px/1.3 var(--rp-font-sans)}
+.hdr-search input:focus{background-color:var(--bg)}
+nav.site-nav{display:flex;align-items:center;gap:4px 22px;flex-wrap:wrap}
+.hdr .site-nav:first-of-type{margin-left:auto}
+.hdr-search+nav.site-nav{margin-left:0}
+nav.site-nav a{color:var(--ink-2);font-size:15px;font-weight:500;padding:6px 0;border-bottom:2px solid transparent}
+nav.site-nav a:hover{color:var(--ink);text-decoration:none}
+nav.site-nav a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--rp-eosin)}
+main.wrap{padding-top:36px;padding-bottom:64px;min-height:60vh}
+footer.site-footer{border-top:1px solid var(--rule);color:var(--ink-2);font-size:13.5px;line-height:1.6}
+footer.site-footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 32px;padding-top:24px;padding-bottom:32px}
+footer.site-footer p{margin:0;max-width:56ch}
+.footer-links{display:flex;flex-wrap:wrap;gap:4px 16px}
+.footer-links a,.footer-agents a{color:var(--ink-2)}
+.footer-links a:hover,.footer-agents a:hover{color:var(--accent)}
+.footer-agents{flex-basis:100%;font-size:12.5px}
+
+/* Type */
+h1{font:400 2.25rem/1.15 var(--rp-font-serif);font-optical-sizing:auto;letter-spacing:-.012em;margin:0 0 12px;color:var(--ink)}
+h2{font:600 1.2rem/1.3 var(--rp-font-sans);margin:0 0 14px;color:var(--ink)}
+h3{font:600 1rem/1.4 var(--rp-font-sans);margin:0 0 8px;color:var(--ink)}
 p,ul,ol{max-width:72ch}
 p{margin:0 0 14px}
 ul,ol{margin:0 0 16px;padding-left:22px}
 li{margin:0 0 6px}
-.mut{color:var(--rp-counterstain)}
-.small{font-size:.88rem;line-height:1.5}
-.hero{padding:14px 0 8px}
-.hero h1{font-size:clamp(1.85rem,4.2vw,2.65rem);line-height:1.14;margin:0 0 12px;max-width:24ch}
-.hero-lead{font-size:1.08rem;line-height:1.55;color:var(--rp-counterstain);max-width:64ch;margin:0 0 20px}
-.home-search{display:flex;flex-wrap:wrap;gap:10px;max-width:720px;margin:0 0 26px}
-.home-search input{flex:1 1 240px;min-width:0;padding:12px 14px;border:1px solid var(--rp-coverslip);border-radius:10px;background:var(--rp-surface);color:var(--rp-hematoxylin);font:400 16px/1.35 var(--rp-font-sans)}
-.btn-primary{display:inline-flex;align-items:center;justify-content:center;background:var(--rp-btn-bg);color:var(--rp-btn-fg);border:0;border-radius:9px;padding:10px 16px;font:700 15px/1.3 var(--rp-font-sans);cursor:pointer;text-decoration:none}
-.btn-primary:hover{text-decoration:none;opacity:.92;color:var(--rp-btn-fg)}
-.btn-secondary{display:inline-flex;align-items:center;justify-content:center;background:var(--rp-surface);color:var(--rp-eosin-ink);border:1px solid var(--rp-coverslip);border-radius:9px;padding:9px 15px;font:600 14.5px/1.3 var(--rp-font-sans);text-decoration:none}
-.btn-secondary:hover{text-decoration:none;border-color:var(--rp-eosin-ink)}
-ol.steps{list-style:none;padding:0;margin:18px 0 12px;max-width:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-ol.steps li{margin:0;background:var(--rp-surface);border:1px solid var(--rp-coverslip);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
-.step-num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:999px;background:var(--rp-eosin-wash);color:var(--rp-hematoxylin);font:700 13.5px/1 var(--rp-font-sans)}
-.step-body{font-size:15.5px;line-height:1.48;color:var(--rp-hematoxylin)}
-.cards-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0;max-width:none}
-.info-card{background:var(--rp-surface);border:1px solid var(--rp-coverslip);border-radius:12px;padding:16px 18px;font-size:15px;line-height:1.5}
-.info-card b{display:block;margin-bottom:4px;color:var(--rp-hematoxylin)}
-.callout{background:var(--rp-eosin-wash);border:1px solid var(--rp-coverslip);border-radius:12px;padding:18px 20px;margin:28px 0 8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px}
-.callout p{margin:0;color:var(--rp-hematoxylin);font-size:15.5px;max-width:56ch}
-.callout-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.empty-panel{background:var(--rp-surface);border:1px solid var(--rp-coverslip);border-radius:12px;padding:20px 22px;margin:12px 0;max-width:760px}
-.empty-panel p{margin:0 0 8px}
-.empty-panel p:last-child{margin-bottom:0}
-.note{background:var(--rp-eosin-wash);border-left:3px solid var(--rp-eosin);border-radius:8px;padding:12px 15px;margin:12px 0;font-size:15px;max-width:76ch}
-.paper-meta{font-size:15px;color:var(--rp-counterstain);margin:0 0 8px;max-width:none}
-.authors-collapse{display:inline-block;margin:0 0 6px}
-.authors-collapse summary{cursor:pointer;color:var(--rp-counterstain);font-size:15px}
-.prompt-wrap{background:var(--rp-eosin-wash);border:1px solid var(--rp-coverslip);border-radius:12px;padding:16px 18px;margin:12px 0;max-width:820px}
-.prompt-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:0 0 10px}
-.tabs{display:flex;flex-wrap:wrap;gap:6px}
-.tabs button{border:1px solid var(--rp-coverslip);background:var(--rp-surface);color:var(--rp-hematoxylin);border-radius:8px;padding:5px 11px;font:600 13.5px/1.3 var(--rp-font-sans);cursor:pointer}
-.tabs button.on{background:var(--rp-tab-bg);color:var(--rp-tab-fg);border-color:var(--rp-tab-bg)}
-.copy{background:var(--rp-btn-bg);color:var(--rp-btn-fg);border:0;border-radius:8px;padding:7px 14px;font:700 13.5px/1.3 var(--rp-font-sans);cursor:pointer}
-.prompt-how{font-size:13.5px;color:var(--rp-counterstain);margin:0 0 10px;max-width:none}
-.prompt{margin:0;background:var(--rp-surface);color:var(--rp-hematoxylin);border:1px solid var(--rp-coverslip);border-radius:9px;padding:14px 16px;font:400 15px/1.55 var(--rp-font-sans);white-space:pre-wrap;overflow-wrap:anywhere}
-.tscroll{overflow-x:auto;max-width:100%;margin:10px 0;background:var(--rp-surface);border:1px solid var(--rp-coverslip);border-radius:10px}
-table{border-collapse:collapse;width:100%;font-size:14.5px}
-td,th{border-bottom:1px solid var(--rp-coverslip);padding:9px 11px;text-align:left;vertical-align:top}
-tr:last-child td{border-bottom:0}
-th{font-weight:700;color:var(--rp-hematoxylin);background:var(--rp-slide);font-size:13.5px}
-tr.data-src th{background:var(--rp-eosin-wash);font-size:13px}
-table.t-tbl td:first-child{font:500 .88em/1.4 var(--rp-font-mono);overflow-wrap:anywhere;word-break:break-word}
-.figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px;margin:12px 0}
-.figs figure{margin:0}
-.figs figcaption{font-size:.88rem;line-height:1.5;color:var(--rp-counterstain)}
-.figs img{width:100%;height:auto;border:1px solid var(--rp-coverslip);border-radius:8px;background:#FFFFFF}
-.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--rp-slide);color:var(--rp-hematoxylin);border:1px solid var(--rp-coverslip);white-space:nowrap}
-.pill.hpc{background:var(--rp-eosin-wash)}
-details.targets{background:var(--rp-surface);border:1px solid var(--rp-coverslip);border-radius:10px;padding:9px 13px;margin:8px 0}
-details.targets summary{cursor:pointer;font-size:14.5px}
-.q-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:12px 0}
-.q-box{background:var(--rp-surface);border:1px solid var(--rp-coverslip);border-radius:12px;padding:16px 18px;min-width:0}
-.q-box h3{margin:0 0 8px}
-.q-box ul{margin:0;padding-left:20px}
-.tag-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px 16px;margin:10px 0}
-.tag-group-row{font-size:14px}
-.tag-group-row b{display:block;font-size:12.5px;color:var(--rp-counterstain);margin-bottom:4px}
-code{font:500 .88em/1.4 var(--rp-font-mono);background:var(--rp-surface);border:1px solid var(--rp-coverslip);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere;word-break:break-word}
-.status-legend{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 18px;max-width:none;padding:0;list-style:none}
-.status-legend li{margin:0;font-size:13px;padding:3px 10px;border-radius:999px;background:var(--rp-surface);border:1px solid var(--rp-coverslip);color:var(--rp-counterstain)}
-.req-list{display:flex;flex-direction:column;gap:10px;margin:14px 0}
-.comments-section{margin:24px 0 12px}
-.comment-list{display:flex;flex-direction:column;gap:10px;margin:12px 0;max-width:76ch}
-.comment-card{background:var(--rp-surface);border:1px solid var(--rp-coverslip);border-radius:10px;padding:12px 15px}
-.comment-meta{font-size:13px;color:var(--rp-counterstain);margin:0 0 6px}
-.comment-body{font-size:15px;line-height:1.55;color:var(--rp-hematoxylin);margin:0;white-space:pre-line;overflow-wrap:anywhere}
-footer.site-footer{margin-top:44px;border-top:1px solid var(--rp-coverslip);background:var(--rp-surface);color:var(--rp-counterstain);font-size:13.5px;line-height:1.55}
-footer.site-footer .wrap{padding-top:22px;padding-bottom:28px;display:flex;flex-direction:column;gap:6px}
-footer.site-footer p{margin:0;max-width:none}
-.footer-links{display:flex;flex-wrap:wrap;gap:4px 14px}
-@media(max-width:760px){
-  ol.steps,.cards-grid,.q-grid{grid-template-columns:1fr}
-  .wrap{padding:0 16px}
-  main.wrap{padding-top:20px;padding-bottom:32px}
-  h1{font-size:1.75rem}
-  h1.paper-h1{font-size:1.65rem}
+.mut{color:var(--ink-2)}
+.small{font-size:.875rem;line-height:1.55}
+.lead{font-size:1.075rem;line-height:1.6;color:var(--ink-2);max-width:62ch}
+code{font:500 .88em/1.4 var(--rp-font-mono);background:var(--tint);border:1px solid var(--rule);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.page-head{margin:0 0 28px}
+.page-head p{margin:0}
+
+/* Controls */
+.btn-primary,.btn-secondary{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;border-radius:8px;padding:9px 18px;font:600 15px/1.25 var(--rp-font-sans);cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn-primary{background:var(--rp-btn-bg);color:var(--rp-btn-fg);border:1px solid var(--rp-btn-bg)}
+.btn-primary:hover{text-decoration:none;filter:brightness(1.08);color:var(--rp-btn-fg)}
+.btn-secondary{background:transparent;color:var(--ink);border:1px solid var(--rule)}
+.btn-secondary:hover{text-decoration:none;border-color:var(--ink)}
+.btn-request{display:inline-flex;align-items:center;min-height:42px;color:var(--accent);font-weight:600;font-size:14.5px}
+.text-btn{background:none;border:0;padding:0;color:var(--accent);font:600 14px/1.4 var(--rp-font-sans);cursor:pointer}
+.text-btn:hover{text-decoration:underline}
+
+/* Tags */
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none;max-width:none}
+.tags li{margin:0}
+.tag{display:inline-block;font-size:13px;line-height:1.4;padding:3px 10px;border-radius:999px;background:var(--tint);border:1px solid var(--rule);color:var(--ink);white-space:nowrap}
+a.tag:hover{text-decoration:none;border-color:var(--accent);color:var(--accent);background:var(--accent-wash)}
+.tag-more{font-size:13px;color:var(--ink-2);align-self:center}
+.flag-new{display:inline-block;font:600 11.5px/1.5 var(--rp-font-sans);padding:1px 8px;border-radius:999px;background:var(--accent-wash);color:var(--accent);vertical-align:middle}
+.status-tag{display:inline-block;font:600 12px/1.5 var(--rp-font-sans);padding:1px 8px;border-radius:999px;background:var(--tint);color:var(--ink-2);border:1px solid var(--rule)}
+
+/* Home */
+.home-hero{padding:32px 0 8px;display:grid;grid-template-columns:minmax(0,1fr);gap:48px;align-items:center}
+.home-hero.has-fig{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr)}
+.home-hero h1{font-size:clamp(2rem,3.7vw,2.85rem);line-height:1.1;margin:0 0 16px}
+.hero-fig{margin:0}
+.hero-fig .fig-img{aspect-ratio:auto;padding:14px}
+.hero-fig .fig-img img{height:auto}
+.hero-fig figcaption{font-size:13.5px;line-height:1.5;color:var(--ink-2);margin:10px 0 0}
+.hero-fig figcaption b{color:var(--ink);font-weight:600}
+.home-hero .lead{margin:0 0 28px}
+.home-search{display:flex;gap:0;max-width:680px;border:1.5px solid var(--ink);border-radius:10px;background:var(--rp-surface);overflow:hidden}
+.home-search:focus-within{outline:3px solid var(--rp-eosin);outline-offset:2px}
+.home-search input{flex:1 1 auto;min-width:0;border:0;padding:14px 16px;background:transparent;color:var(--ink);font:400 17px/1.3 var(--rp-font-sans)}
+.home-search input:focus{outline:none}
+.home-search .btn-primary{border-radius:0;min-height:auto;padding:0 24px}
+.browse{display:flex;flex-wrap:wrap;align-items:center;gap:6px 6px;margin:16px 0 0;font-size:14px;color:var(--ink-2);max-width:680px}
+.browse span{margin-right:4px}
+.home-sec{margin:64px 0 0}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid var(--ink);padding-bottom:8px;margin:0 0 4px}
+.sec-head h2{margin:0;font-size:1.05rem}
+.sec-head a{font-size:14px;font-weight:500}
+.req-cta{margin:18px 0 0;font-size:15px;color:var(--ink-2)}
+
+/* Paper lists (home, papers, requests) */
+.plist{list-style:none;margin:0;padding:0;max-width:none}
+.paper-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;padding:20px 0;border-bottom:1px solid var(--rule);margin:0}
+.paper-row>*{grid-column:1}
+.paper-title{font:500 1.2rem/1.32 var(--rp-font-serif);font-optical-sizing:auto;margin:0;color:var(--ink);max-width:62ch}
+.paper-title a{color:var(--ink)}
+.paper-title a:hover{color:var(--accent)}
+.paper-cite{font-size:14px;color:var(--ink-2);margin:0;max-width:none}
+.paper-cite a{color:var(--ink-2);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:2px}
+.paper-cite a:hover{color:var(--accent);text-decoration-color:currentColor}
+.paper-row .tags{margin-top:8px}
+.paper-side{grid-column:2;grid-row:1/span 4;display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-start;gap:6px;text-align:right;padding-top:3px;min-width:96px}
+.panel-count{font-size:14px;color:var(--ink-2);white-space:nowrap}
+.panel-count b{display:block;font:500 1.5rem/1.1 var(--rp-font-serif);color:var(--ink)}
+.paper-note{font-size:14px;color:var(--ink-2);margin:4px 0 0}
+.req-status{font-size:14px;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.req-status[title]{cursor:help}
+.vote-link{font-size:13.5px;font-weight:600;color:var(--accent);white-space:nowrap}
+.js-forms .vote-link{display:none}
+.js-forms .vote-link.details-link{display:inline}
+.btn-vote{display:none}
+.js-forms .btn-vote{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:6px 14px;border-radius:8px;border:1px solid var(--accent);background:transparent;color:var(--accent);font:600 14px/1.2 var(--rp-font-sans);cursor:pointer}
+.js-forms .btn-vote::before{content:"";width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:7px solid currentColor}
+.js-forms .btn-vote:hover:not(:disabled){background:var(--accent-wash)}
+.js-forms .btn-vote:disabled,.js-forms .btn-vote.voted{border-color:var(--rule);color:var(--ink-2);cursor:default}
+.js-forms .btn-vote.voted::before{display:none}
+.vote-feedback{grid-column:1/-1;font-size:13.5px;color:var(--ink)}
+.vote-feedback a,.form-status a{color:var(--accent);text-decoration:underline;font-weight:600}
+.vote-feedback:empty,.form-status:empty,.turnstile-slot:empty{display:none;margin:0}
+.paper-row .turnstile-slot{grid-column:1/-1}
+
+/* Requests page */
+.req-filter{display:flex;flex-wrap:wrap;gap:6px;margin:28px 0 4px;padding:0;list-style:none;max-width:none}
+.req-filter li{margin:0}
+.req-filter button{border:1px solid var(--rule);background:transparent;color:var(--ink-2);border-radius:999px;padding:5px 14px;font:500 14px/1.3 var(--rp-font-sans);cursor:pointer}
+.req-filter button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.req-filter button span{font-variant-numeric:tabular-nums;opacity:.75;margin-left:4px}
+.req-list{list-style:none;margin:0;padding:0;max-width:none}
+.req-list .paper-row[hidden]{display:none}
+.empty-panel{border:1px dashed var(--rule);border-radius:10px;padding:20px 22px;margin:12px 0;color:var(--ink-2)}
+.empty-panel p{margin:0}
+
+/* Forms */
+.intake-box{margin:0;max-width:720px;min-width:0}
+.intake-box h2{margin:0 0 6px}
+.intake-lead{margin:0 0 14px;color:var(--ink-2);font-size:15px}
+.rp-intake-form{display:flex;flex-direction:column;gap:12px;max-width:100%;min-width:0;margin:0}
+.form-field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.form-field label{font:600 14px/1.35 var(--rp-font-sans);color:var(--ink)}
+.rp-intake-form input[type="text"],.rp-intake-form textarea{width:100%;max-width:100%;min-width:0;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--rp-surface);color:var(--ink);font:400 16px/1.45 var(--rp-font-sans)}
+.rp-intake-form input[type="text"]:focus,.rp-intake-form textarea:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 3px var(--accent-wash)}
+.rp-intake-form textarea{resize:vertical;min-height:72px}
+.form-help{margin:0;color:var(--ink-2);font-size:13.5px;line-height:1.45}
+.intake-kind-group{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.kind-pill{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:7px 14px;border:1px solid var(--rule);border-radius:8px;color:var(--ink);font:500 14.5px/1.25 var(--rp-font-sans);cursor:pointer}
+.kind-pill input[type="radio"]{margin:0;width:16px;height:16px;accent-color:var(--accent)}
+.kind-pill.on,.kind-pill:has(input:checked){border-color:var(--ink);background:var(--tint)}
+.kind-pill:focus-within{outline:3px solid var(--rp-eosin);outline-offset:2px}
+.turnstile-slot{max-width:100%;overflow-x:auto;margin:2px 0}
+.form-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.form-gh-fallback{font-size:14px;font-weight:600;color:var(--accent)}
+.form-status{padding:11px 14px;border-radius:8px;background:var(--accent-wash);color:var(--ink);font-size:14.5px;line-height:1.5;overflow-wrap:anywhere}
+.request-row{display:flex;gap:10px;align-items:stretch}
+.request-row input[type="text"]{flex:1 1 auto}
+.request-row .btn-primary{min-height:46px}
+.request-box{border:1px solid var(--rule);border-radius:12px;padding:20px 22px;background:var(--tint);max-width:760px;margin:0 0 48px}
+.req-head{margin-top:0}
+.request-box .form-field label{font-weight:600}
+details.why{font-size:14px}
+details.why summary{cursor:pointer;color:var(--ink-2);list-style:none}
+details.why summary::-webkit-details-marker{display:none}
+details.why summary::before{content:"+ "}
+details.why[open] summary::before{content:"− "}
+details.why textarea{margin-top:8px}
+
+/* Paper page */
+.crumbs{font-size:14px;color:var(--ink-2);margin:0 0 18px}
+.crumbs a{color:var(--ink-2)}
+.crumbs a:hover{color:var(--accent)}
+.crumbs span{margin:0 6px;color:var(--rule)}
+.paper-head{margin:0 0 32px}
+.paper-h1{font-size:clamp(1.9rem,3.6vw,2.75rem);line-height:1.12;margin:0 0 16px;max-width:30ch}
+.paper-authors{font-size:16px;margin:0 0 4px;color:var(--ink)}
+.paper-authors details{display:inline}
+.paper-authors summary{cursor:pointer;display:inline;list-style:none}
+.paper-authors summary::-webkit-details-marker{display:none}
+.paper-authors summary .more{color:var(--accent);font-size:14px;margin-left:4px}
+.paper-src{font-size:15px;color:var(--ink-2);margin:0 0 22px;display:flex;flex-wrap:wrap;gap:4px 18px;max-width:none}
+.paper-src a{color:var(--ink-2);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:2px}
+.paper-src a:hover{color:var(--accent);text-decoration-color:currentColor}
+.paper-src i{color:var(--ink)}
+.tag-table{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 18px;margin:0;max-width:none;align-items:baseline}
+.tag-table dt{font-size:13.5px;color:var(--ink-2);margin:0;padding-top:4px}
+.tag-table dd{margin:0}
+.paper-grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:56px;align-items:start}
+.paper-main{min-width:0}
+.paper-main>section{padding:36px 0 0;margin:36px 0 0;border-top:1px solid var(--rule)}
+.paper-main>section:first-of-type{padding-top:0;margin-top:0;border-top:0}
+.paper-main>section>h2{font-size:1.25rem;margin:0 0 6px}
+.sec-lead{color:var(--ink-2);margin:0 0 20px;max-width:68ch}
+.paper-summary-text{font-size:1.05rem;line-height:1.65;margin:0 0 24px;max-width:68ch}
+
+/* The run panel: the one bold element on a paper page */
+.run-panel{background:var(--panel);color:var(--panel-ink);border-radius:14px;padding:4px 20px 20px;margin:0}
+.run-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--panel-line);margin:0 0 14px}
+.tabs{display:flex;flex-wrap:wrap;gap:0 20px}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--panel-mut);padding:14px 0 11px;font:500 14.5px/1.2 var(--rp-font-sans);cursor:pointer;margin-bottom:-1px}
+.tabs button:hover{color:var(--panel-ink)}
+.tabs button.on{color:var(--panel-ink);border-bottom-color:var(--rp-eosin-bright)}
+.tabs button:focus-visible{outline-color:var(--rp-eosin-bright)}
+.copy{display:inline-flex;align-items:center;gap:8px;background:var(--rp-btn-bg);color:var(--rp-btn-fg);border:0;border-radius:8px;padding:9px 16px;font:600 14.5px/1.2 var(--rp-font-sans);cursor:pointer;margin:8px 0}
+.copy:hover{filter:brightness(1.1)}
+.copy:focus-visible{outline-color:var(--rp-eosin-bright)}
+.prompt-how{font-size:14px;color:var(--panel-mut);margin:0 0 12px;max-width:none}
+.prompt{margin:0;color:var(--panel-ink);font:400 15.5px/1.65 var(--rp-font-sans);white-space:pre-wrap;overflow-wrap:anywhere;max-width:72ch}
+.run-alt{font-size:14px;color:var(--ink-2);margin:14px 0 0}
+.needs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:20px 0 0;border:1px solid var(--rule);border-radius:10px;max-width:none}
+.needs div{padding:12px 16px;border-left:1px solid var(--rule);min-width:0}
+.needs div:first-child{border-left:0}
+.needs dt{font-size:13px;color:var(--ink-2);margin:0 0 2px}
+.needs dd{margin:0;font-size:15px;font-weight:600;line-height:1.35}
+.needs dd span{display:block;font-weight:400;font-size:13px;color:var(--ink-2)}
+
+/* Figures */
+.fig-group{margin:0 0 32px}
+.fig-group:last-of-type{margin-bottom:12px}
+.fig-group>h3{font:400 1.1rem/1.35 var(--rp-font-serif);margin:0 0 12px;max-width:62ch}
+.fig-group>h3 b{font-family:var(--rp-font-sans);font-weight:600;font-size:.95rem;margin-right:8px}
+.fig-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:20px 16px}
+.fig{margin:0;min-width:0}
+.fig-img{display:block;aspect-ratio:4/3;background:#FFFFFF;border:1px solid var(--rule);border-radius:8px;overflow:hidden;padding:6px}
+.fig-img:hover{border-color:var(--ink-2)}
+.fig-img img{display:block;width:100%;height:100%;object-fit:contain}
+.fig figcaption{font-size:13.5px;line-height:1.45;margin:8px 0 0;color:var(--ink)}
+.fig figcaption b{font-weight:600;margin-right:4px}
+.fig-meta{display:block;color:var(--ink-2);font-size:12.5px;margin-top:3px}
+.fig-meta .ok{color:var(--ink)}
+.not-repro{font-size:13.5px;color:var(--ink-2);margin:12px 0 0}
+.not-repro summary{cursor:pointer}
+.not-repro ul{margin:8px 0 0;padding-left:18px}
+details.more{border-top:1px solid var(--rule);padding:12px 0 0;margin:16px 0 0}
+details.more>summary{cursor:pointer;font-weight:600;font-size:14.5px;color:var(--ink)}
+details.more>summary span{font-weight:400;color:var(--ink-2)}
+.tscroll{overflow-x:auto;max-width:100%;margin:12px 0 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border-bottom:1px solid var(--rule);padding:8px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--ink-2);font-size:13px;border-bottom-color:var(--ink-2)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.data-src th{color:var(--ink);background:var(--tint);border-bottom-color:var(--rule)}
+tr.total td{font-weight:600;border-bottom:0;border-top:1px solid var(--ink-2)}
+table.t-tbl td:first-child{font:500 .9em/1.4 var(--rp-font-mono);overflow-wrap:anywhere}
+
+.more-link{font-size:14.5px;margin:16px 0 0}
+.pdf-line{font-size:14.5px;margin:-8px 0 24px}
+.check-block{margin:0 0 36px}
+.check-block h2{font-size:1.05rem}
+.check-block table{table-layout:fixed}
+.check-block th:first-child{width:34%}
+.check-block h2 span{font-weight:400;font-size:.9rem;margin-left:6px}
+.fig-meta a{color:inherit;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:2px}
+.fig-meta a:hover{color:var(--accent)}
+
+/* Questions */
+.q-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+.q-cols h3{font-size:.95rem;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.q-cols h3::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ink)}
+.q-cols .cannot h3::before{background:transparent;border:1.5px solid var(--ink-2)}
+.q-list{margin:0;padding:0;list-style:none}
+.q-list li{padding:10px 0;border-top:1px solid var(--rule);margin:0;font-size:15px;line-height:1.55}
+.q-cols details summary{cursor:pointer;color:var(--accent);font-size:14px;font-weight:600;padding:10px 0 0;border-top:1px solid var(--rule)}
+
+/* Data, cite */
+.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px 24px;margin:0 0 8px;max-width:none}
+.facts dt{color:var(--ink-2);font-size:14px;margin:0}
+.facts dd{margin:0;font-size:15px}
+.cite-block{position:relative;border:1px solid var(--rule);border-radius:10px;padding:14px 16px;margin:0 0 12px;font-size:14.5px;line-height:1.55}
+.cite-block h3{font-size:13.5px;color:var(--ink-2);font-weight:500;margin:0 0 4px}
+.cite-block p{margin:0;padding-right:72px}
+.cite-copy{position:absolute;top:12px;right:12px;background:transparent;border:1px solid var(--rule);border-radius:6px;padding:4px 10px;font:500 13px/1.3 var(--rp-font-sans);color:var(--ink);cursor:pointer}
+.cite-copy:hover{border-color:var(--ink)}
+.versions{list-style:none;padding:0;margin:0;font-size:14.5px}
+.versions li{padding:6px 0;margin:0}
+
+/* Comments */
+.comment-list{display:flex;flex-direction:column;gap:0;margin:0 0 20px;max-width:72ch}
+.comment-card{padding:14px 0;border-bottom:1px solid var(--rule)}
+.comment-meta{font-size:13px;color:var(--ink-2);margin:0 0 4px}
+.comment-body{font-size:15px;line-height:1.55;margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.pack-feedback{display:none}
+.js-forms .pack-feedback{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 20px;padding:12px 14px;border:1px solid var(--rule);border-radius:10px;max-width:72ch}
+.fb-q{font-weight:600;font-size:15px;margin-right:4px}
+.btn-fb{min-height:40px;min-width:64px;padding:6px 12px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:600 14px/1.2 var(--rp-font-sans);cursor:pointer}
+.btn-fb:hover:not(:disabled){border-color:var(--accent)}
+.btn-fb[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-wash)}
+.btn-fb:disabled{cursor:default}
+.fb-status{font-size:13.5px;color:var(--ink-2)}
+.fb-status:empty{display:none}
+details.feedback>summary{display:inline-flex;list-style:none}
+details.feedback>summary::-webkit-details-marker{display:none}
+details.feedback[open]>summary{margin-bottom:18px}
+.feedback-links{font-size:13.5px;color:var(--ink-2);margin:20px 0 0}
+
+/* Rail */
+.rail{position:sticky;top:20px;margin-top:38px;display:flex;flex-direction:column;gap:24px;font-size:14.5px}
+.rail-box{border:1px solid var(--rule);border-radius:12px;padding:18px}
+.rail-status{display:flex;align-items:center;gap:8px;font-weight:600;margin:0 0 2px}
+.rail-status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--rp-eosin)}
+.rail-sub{color:var(--ink-2);font-size:13.5px;margin:0 0 14px}
+.rail-links{list-style:none;margin:0;padding:0}
+.rail-links li{margin:0;border-top:1px solid var(--rule)}
+.rail-links a{display:flex;justify-content:space-between;gap:8px;padding:9px 0;color:var(--ink)}
+.rail-links a:hover{color:var(--accent);text-decoration:none}
+.rail-links a span{color:var(--ink-2);font-size:13px;white-space:nowrap}
+.rail h2{font-size:13px;font-weight:600;color:var(--ink-2);margin:0 0 8px}
+.rail-usage{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:0 0 6px;text-align:left}
+.rail-usage b{display:block;font:500 1.35rem/1.15 var(--rp-font-serif);color:var(--ink);font-variant-numeric:tabular-nums}
+.rail-usage span{font-size:12.5px;color:var(--ink-2)}
+.toc{list-style:none;margin:0;padding:0;border-left:1px solid var(--rule)}
+.toc li{margin:0}
+.toc a{display:block;padding:4px 0 4px 14px;color:var(--ink-2);margin-left:-1px;border-left:2px solid transparent}
+.toc a:hover{color:var(--ink);border-left-color:var(--ink);text-decoration:none}
+.rail-agents{font-size:13px;color:var(--ink-2);margin:0}
+.rail-agents a{color:var(--ink-2);text-decoration:underline;text-decoration-color:var(--rule)}
+
+/* Long-form pages (guide, about) */
+main.wrap>h2{margin:44px 0 12px;font-size:1.3rem}
+main.wrap>h3{margin:28px 0 8px}
+.cards-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin:32px 0 8px;max-width:none}
+.info-card{border-top:2px solid var(--ink);padding-top:12px;font-size:15px;line-height:1.55}
+.info-card b{display:block;margin-bottom:4px}
+.prose{max-width:72ch}
+.prose h1{margin-bottom:20px}
+.prose h2{margin:40px 0 12px;font-size:1.3rem}
+.prose h3{margin:24px 0 8px}
+.note{background:var(--tint);border-left:3px solid var(--rp-eosin);border-radius:6px;padding:12px 15px;margin:12px 0;font-size:15px;max-width:72ch}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--tint);color:var(--ink);border:1px solid var(--rule);white-space:nowrap}
+.pill.hpc{background:var(--accent-wash);border-color:transparent}
+
+@media(max-width:980px){
+  .home-hero.has-fig{grid-template-columns:1fr;gap:32px}
+  .hero-fig{max-width:520px}
+  .paper-grid{grid-template-columns:1fr;gap:0}
+  .rail{position:static;margin:48px 0 0}
+  .rail .toc-box{display:none}
+  .needs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .needs div:nth-child(3){border-left:0}
+  .needs div:nth-child(n+3){border-top:1px solid var(--rule)}
 }
+@media(max-width:720px){
+  .wrap{padding:0 18px}
+  main.wrap{padding-top:24px}
+  .hdr-search{order:3;flex:1 1 100%;margin-left:0}
+  .hdr .site-nav{margin-left:auto}
+  h1{font-size:1.85rem}
+  .q-cols,.cards-grid{grid-template-columns:1fr;gap:24px}
+  .paper-row{grid-template-columns:1fr}
+  .paper-side{grid-column:1;grid-row:auto;flex-direction:row;align-items:center;justify-content:flex-start;text-align:left;padding-top:8px}
+  .panel-count b{display:inline;font-size:1rem;margin-right:4px}
+  .request-row{flex-direction:column}
+  .tag-table{grid-template-columns:1fr;gap:2px}
+  .tag-table dd{margin-bottom:8px}
+  .facts{grid-template-columns:1fr;gap:2px}
+  .facts dd{margin-bottom:10px}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 """
 
 SITE_JS = """/* Minimal progressive enhancement for prompt copying and agent-tab instructions. */
@@ -246,50 +510,34 @@ function tab(btn) {
   var how = document.getElementById("how");
   if (how) how.textContent = btn.dataset.how || "";
 }
+(function () {
+  function openFeedback() {
+    if (location.hash !== "#report-problem") return;
+    var d = document.getElementById("report-problem");
+    if (d && !d.open) d.open = true;
+  }
+  function filterRequests(kind) {
+    document.querySelectorAll("[data-req-filter]").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-req-filter") === kind ? "true" : "false");
+    });
+    document.querySelectorAll("#req-list > .paper-row").forEach(function (row) {
+      row.hidden = kind !== "all" && row.getAttribute("data-status") !== kind;
+    });
+  }
+  document.addEventListener("click", function (ev) {
+    var t = ev.target;
+    var f = t && t.closest ? t.closest("[data-req-filter]") : null;
+    if (f) filterRequests(f.getAttribute("data-req-filter"));
+    var k = t && t.closest ? t.closest('a[href="#report-problem"]') : null;
+    if (k) setTimeout(openFeedback, 0);
+  });
+  window.addEventListener("hashchange", openFeedback);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", openFeedback);
+  else openFeedback();
+})();
 """
 
 FORMS_CSS = """
-.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.btn-vote{display:none}
-.js-forms .btn-vote{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:72px;padding:8px 14px;border-radius:9px;border:1px solid var(--rp-eosin-ink);background:var(--rp-surface);color:var(--rp-eosin-ink);font:700 14px/1.2 var(--rp-font-sans);cursor:pointer}
-.js-forms .btn-vote:hover:not(:disabled){background:var(--rp-eosin-wash)}
-.js-forms .btn-vote:disabled,.js-forms .btn-vote.voted{background:var(--rp-eosin-wash);color:var(--rp-hematoxylin);border-color:var(--rp-coverslip);cursor:default}
-.vote-feedback{font-size:13.5px;color:var(--rp-hematoxylin);line-height:1.45}
-.pack-feedback{display:none}
-.js-forms .pack-feedback{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:20px 0 6px}
-.fb-q{font-weight:600}
-.btn-fb{min-height:44px;min-width:64px;padding:8px 12px;border-radius:9px;border:1px solid var(--rp-coverslip);background:var(--rp-surface);color:inherit;font:600 14px/1.2 var(--rp-font-sans);cursor:pointer}
-.btn-fb:hover:not(:disabled){border-color:var(--rp-eosin-ink)}
-.btn-fb[aria-pressed="true"]{border-color:var(--rp-eosin-ink);background:var(--rp-eosin-wash)}
-.btn-fb:disabled{cursor:default}
-.fb-status{font-size:13.5px;color:var(--rp-hematoxylin)}
-.fb-status:empty{display:none}
-.vote-feedback a,.form-status a{color:var(--rp-eosin-ink);text-decoration:underline;font-weight:600}
-.vote-feedback:empty,.form-status:empty,.turnstile-slot:empty{display:none;margin:0}
-.intake-box{background:var(--rp-surface);border:1px solid var(--rp-coverslip);border-radius:12px;padding:18px 20px;margin:18px 0 22px;max-width:760px;min-width:0}
-.intake-box h2{margin:0 0 6px;padding-top:0;border-top:0;font-size:1.2rem}
-.intake-lead{margin:0 0 14px;color:var(--rp-counterstain);font-size:15px}
-.rp-intake-form{display:flex;flex-direction:column;gap:12px;max-width:100%;min-width:0;margin:0}
-.zero-box .rp-intake-form{margin-top:12px}
-.form-field{display:flex;flex-direction:column;gap:5px;min-width:0}
-.form-field label{font:600 14.5px/1.35 var(--rp-font-sans);color:var(--rp-hematoxylin)}
-.rp-intake-form input[type="text"],.rp-intake-form textarea{width:100%;max-width:100%;min-width:0;padding:10px 12px;border:1px solid var(--rp-coverslip);border-radius:9px;background:var(--rp-slide);color:var(--rp-hematoxylin);font:400 16px/1.45 var(--rp-font-sans)}
-.rp-intake-form textarea{resize:vertical;min-height:84px}
-.form-help{margin:0;color:var(--rp-counterstain);font-size:13.5px;line-height:1.45}
-.intake-kind-group{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px;min-width:0}
-.kind-pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid var(--rp-coverslip);border-radius:9px;background:var(--rp-slide);color:var(--rp-hematoxylin);font:600 14.5px/1.25 var(--rp-font-sans);cursor:pointer}
-.kind-pill input[type="radio"]{margin:0;width:16px;height:16px;accent-color:var(--rp-eosin-ink);flex:0 0 auto}
-.kind-pill.on,.kind-pill:has(input:checked){background:var(--rp-eosin-wash);border-color:var(--rp-eosin-ink)}
-.kind-pill:focus-within{outline:3px solid var(--rp-eosin);outline-offset:2px}
-.turnstile-slot{max-width:100%;overflow-x:auto;margin:2px 0}
-.form-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:2px}
-.rp-intake-form .form-submit{min-height:44px;padding:10px 18px;font-size:15px}
-.form-actions .btn-request,.form-actions .btn-secondary,.form-gh-fallback{min-height:44px;display:inline-flex;align-items:center}
-.form-gh-fallback{font-size:14px;font-weight:600;color:var(--rp-eosin-ink)}
-.form-status{padding:11px 14px;border-radius:9px;background:var(--rp-eosin-wash);border-left:3px solid var(--rp-eosin);color:var(--rp-hematoxylin);font-size:14.5px;line-height:1.5;overflow-wrap:anywhere}
-@media(max-width:760px){
-  .intake-box,.zero-box{padding:16px}
-}
 """
 
 FORMS_JS = r"""/* Self-hosted progressive enhancement for no-sign-in votes, paper requests, comments, and problem reports. */
@@ -323,9 +571,8 @@ FORMS_JS = r"""/* Self-hosted progressive enhancement for no-sign-in votes, pape
     const voteWord = v === 1 ? "1 vote" : v.toLocaleString("en-US") + " votes";
     const kind = String(statusKind || "requested");
     const lbl = String(statusLabel || "Requested");
-    if (kind === "not_possible" || kind === "available") return lbl;
-    if (kind === "requested" || kind === "planned") return "Requested, " + voteWord;
-    return v > 0 ? lbl + ", " + voteWord : lbl;
+    if (kind === "not_possible" || kind === "available") return lbl.indexOf("Not possible") === 0 ? "Not possible" : lbl;
+    return voteWord;
   }
 
   function buildGithubRequestHref(repo, rawQuery, rawWhy) {
@@ -466,25 +713,23 @@ FORMS_JS = r"""/* Self-hosted progressive enhancement for no-sign-in votes, pape
       const wv = Math.max(0, Math.floor(Number(r.website_votes) || 0)), issue = String(r.github_issue_url || "");
       const gh = issue.startsWith("https://github.com/"), pmid = String(r.pmid || "");
       const art = mk("article", "paper-row paper-row-requested", { "data-doi": d, "data-status": "requested" });
-      const tl = mk("div", "paper-title-line");
-      tl.appendChild(mk("span", "paper-title", {}, title));
-      art.appendChild(tl);
+      art.appendChild(mk("h3", "paper-title", {}, title));
       const bits = [r.first_author && r.first_author + " et al.", [r.journal, r.year].filter(Boolean).join(" ")].filter(Boolean);
-      const cite = mk("div", "paper-cite", {}, (bits.length ? bits.join(", ") + " · " : "") + "DOI ");
-      cite.appendChild(mk("a", "", { href: "https://doi.org/" + d, rel: "noopener" }, d));
+      const cite = mk("p", "paper-cite", {}, bits.length ? bits.join(", ") + " · " : "");
+      cite.appendChild(mk("a", "", { href: "https://doi.org/" + d, rel: "noopener" }, "DOI"));
       if (/^\d+$/.test(pmid)) {
-        cite.appendChild(doc.createTextNode(" · PMID "));
-        cite.appendChild(mk("a", "", { href: "https://pubmed.ncbi.nlm.nih.gov/" + pmid + "/", rel: "noopener" }, pmid));
+        cite.appendChild(doc.createTextNode(" · "));
+        cite.appendChild(mk("a", "", { href: "https://pubmed.ncbi.nlm.nih.gov/" + pmid + "/", rel: "noopener" }, "PubMed"));
       }
       art.appendChild(cite);
-      const line = mk("div", "paper-req-line");
-      line.appendChild(mk("span", "req-status", { "data-vote-status-doi": d, "data-status-kind": "requested",
+      const side = mk("div", "paper-side");
+      side.appendChild(mk("span", "req-status", { "data-vote-status-doi": d, "data-status-kind": "requested",
         "data-status-label": "Requested", "data-website-votes": wv, "data-github-votes": 0 }));
-      line.appendChild(mk("button", "btn-vote", { type: "button", "data-vote-doi": d, "data-website-votes": wv,
+      side.appendChild(mk("button", "btn-vote", { type: "button", "data-vote-doi": d, "data-website-votes": wv,
         "data-github-votes": 0, "aria-label": "Vote for " + title }, "Vote"));
-      if (gh) line.appendChild(mk("a", "vote-link", { href: issue, rel: "noopener" }, "Vote on GitHub"));
-      line.appendChild(mk("span", "vote-feedback", { role: "status", "aria-live": "polite" }));
-      art.appendChild(line);
+      if (gh) side.appendChild(mk("a", "vote-link", { href: issue, rel: "noopener" }, "Vote on GitHub"));
+      art.appendChild(side);
+      art.appendChild(mk("span", "vote-feedback", { role: "status", "aria-live": "polite" }));
       let before = null;
       for (const row of list.children || []) {
         const pill = row.querySelector && row.querySelector("[data-vote-status-doi]");
@@ -514,6 +759,8 @@ FORMS_JS = r"""/* Self-hosted progressive enhancement for no-sign-in votes, pape
       card.appendChild(mk("p", "comment-body", {}, body));
       sec.querySelector(".comment-list").appendChild(card);
       sec.removeAttribute("hidden");
+      const none = doc.querySelector(".no-comments");
+      if (none) none.setAttribute("hidden", "");
     }
 
     function setFeedbackCounts(rawDoi, counts) {
@@ -555,6 +802,8 @@ FORMS_JS = r"""/* Self-hosted progressive enhancement for no-sign-in votes, pape
             const form = doc.querySelector('form[data-rp-form="comment"]');
             if (form) {
               syncCommentKindUi(form, "problem");
+              const det = form.closest ? form.closest("details") : null;
+              if (det) det.open = true;
               const box = form.querySelector('textarea[name="body"]');
               if (box && typeof box.focus === "function") box.focus();
             }
@@ -1408,20 +1657,22 @@ def page(
     repo="runpapers/runpapers",
     extra_head="",
     turnstile_sitekey="",
+    header_search=True,
 ):
     up = "../" * depth
     home_href = up if up else "./"
     use_desc = desc or ONE_SENTENCE
     alt = f'<link rel="alternate" type="text/markdown" href="{e(md_twin)}">' if md_twin else ""
-    twin_link = f'<a href="{e(md_twin)}">This page in plain text ({e(md_twin)})</a> · ' if md_twin else ""
+    twin_link = f'<a href="{e(md_twin)}">this page as Markdown</a> · ' if md_twin else ""
     nav_items = [
         ("papers", f"{up}papers/", "Papers"),
         ("requests", f"{up}requests/", "Requests"),
         ("guide", f"{up}guide/", "Guide"),
         ("about", f"{up}about/", "About"),
     ]
+    cur = ' aria-current="page"'
     nav_html = "".join(
-        f'<a href="{href}"{" aria-current=\"page\"" if key == active else ""}>{label}</a>'
+        f'<a href="{href}"{cur if key == active else ""}>{label}</a>'
         for key, href, label in nav_items
     )
     scripts = (f"{up}site.js", *extra_scripts)
@@ -1430,6 +1681,11 @@ def page(
     head_extra = f"\n{extra_head}" if extra_head else ""
     sk_attr = f' data-turnstile-sitekey="{e(turnstile_sitekey)}"' if turnstile_sitekey else ""
     body_attrs = f' data-repo="{e(repo)}"{sk_attr}'
+    search_html = (
+        f'<form class="hdr-search" role="search" action="{up}papers/" method="get">'
+        f'<input type="search" name="q" placeholder="Search papers" aria-label="Search papers"></form>\n'
+        if header_search else ""
+    )
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -1449,27 +1705,25 @@ def page(
 <link rel="stylesheet" href="{up}style.css">{head_extra}
 </head>
 <body{body_attrs}>
-<header class="site-header"><div class="wrap">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap hdr">
 <a class="brand-link" href="{home_href}">
 <picture class="brand-pic">
 <source srcset="{up}assets/logo/runpapers-logo-reverse.svg" media="(prefers-color-scheme: dark)">
 <img class="brand-logo" src="{up}assets/logo/runpapers-logo.svg" width="148" height="30" alt="RunPapers">
 </picture>
 </a>
-<nav class="site-nav" aria-label="Primary">{nav_html}</nav>
+{search_html}<nav class="site-nav" aria-label="Primary">{nav_html}</nav>
 </div></header>
-<main class="wrap">{body}</main>
+<main id="main" class="wrap">{body}</main>
 <footer class="site-footer"><div class="wrap">
 <p>RunPapers is free, open source and non-profit. We never see your questions and never run a model for you.</p>
 <div class="footer-links">
-<a href="{up}papers/">Papers</a>
-<a href="{up}requests/">Requests</a>
-<a href="{up}guide/">Guide</a>
-<a href="{up}about/">About</a>
 <a href="{up}about/#how-we-count">How we count</a>
+<a href="{up}guide/">Guide</a>
 <a href="https://github.com/{e(repo)}" rel="noopener">GitHub</a>
 </div>
-<p class="small">For AI agents: {twin_link}<a href="{up}llms.txt">llms.txt</a> · <a href="{up}index.json">index.json</a> · <a href="{up}papers/search.json">papers/search.json</a></p>
+<p class="footer-agents">For AI agents: {twin_link}<a href="{up}llms.txt">llms.txt</a> · <a href="{up}index.json">index.json</a> · <a href="{up}papers/search.json">papers/search.json</a></p>
 </div></footer>
 {scripts_html}</body></html>
 """
@@ -1519,7 +1773,7 @@ def copy_prompt(card, base):
         f"I want to work with the data from this paper using RunPapers:\n"
         f"  \"{title}\"{cite_paren} DOI {doi}{pmid_part}\n"
         f"Setup for you, the AI agent: fetch {agent_url} and follow it exactly.\n"
-        f"Ask me everything you need in one message first. Then reproduce {panel} and show it to me with a table of\n"
+        f"Ask me everything you need in one message first. Then reproduce {panel} and show it to me with a table of "
         f"the paper's numbers next to yours, and then help me explore the data with my own questions."
     )
 
@@ -1930,7 +2184,7 @@ def _figures_pdf_html(card):
     label = _figures_pdf_label(fpdf)
     mirror = fpdf.get("mirror_url") or (fpdf.get("hf_url") if fpdf.get("hf_url") != fpdf.get("url") else None)
     mirror_bit = f' · <a href="{e(mirror)}" rel="noopener">Hugging Face mirror</a>' if mirror else ""
-    return f'<p class="small"><a href="{e(fpdf["url"])}" rel="noopener"><b>{e(label)}</b></a>{mirror_bit}</p>\n'
+    return f'<p class="pdf-line"><a href="{e(fpdf["url"])}" rel="noopener"><b>{e(label)}</b></a>{mirror_bit}</p>\n'
 
 
 def _figures_pdf_md_lines(card):
@@ -1992,9 +2246,9 @@ def paper_md(card, base, install="uvx runpapers", results=None, repo="runpapers/
         lines.append(f"- **Totals across all panels:** {fmt_bytes(res.get('data_bytes', card.get('data_bytes', 0)))} unique data, "
                      f"{res.get('memory_gb', 0):g} GB peak RAM, {'GPU' if res.get('gpu') else 'CPU'}, {fmt_minutes(res.get('recipe_minutes', 0))}")
     if card.get("questions"):
-        lines += ["", "## Questions this data can answer", ""] + [f"- {q}" for q in card["questions"]]
+        lines += ["", "## Example questions this pack can answer", ""] + [f"- {q}" for q in card["questions"]]
     if card.get("unsupported_questions"):
-        lines += ["", "## Questions it can't answer", ""] + [f"- {q}" for q in card["unsupported_questions"]]
+        lines += ["", "## Example questions this pack cannot answer", ""] + [f"- {q}" for q in card["unsupported_questions"]]
     lines += [
         "", "## Data and terms", "",
         f"Data stay in their original archive ({sources}); your agent downloads files directly with checksum verification.",
@@ -2356,18 +2610,258 @@ def _compute_pill(rr):
     return '<span class="pill">Laptop</span>'
 
 
-def _grouped_tags_html(tags):
-    groups_out = []
+def _runs_on_word(rr):
+    hpc = rr.get("where") == "hpc" or rr.get("gpu") or float(rr.get("memory_gb", 8)) > 14 or float(rr.get("minutes", 20)) >= 60
+    if rr.get("gpu"):
+        return "GPU cluster"
+    return "Cluster" if hpc else "Laptop"
+
+
+def _grouped_tags_html(tags, prefix="../../papers/"):
+    """Typed tag rows (Species, Tissue/cell, ...); every tag opens the papers list filtered to it."""
+    rows = []
+    norm = vocab.normalize_tags(tags)
     for g in vocab.GROUPS:
-        vals = (tags or {}).get(g) or []
+        vals = norm.get(g) or []
         if not vals:
             continue
-        chips = "".join(f'<span class="tag-chip">{e(v)}</span>' for v in vals)
-        groups_out.append(
-            f'<div class="tag-group-row"><b>{e(vocab.GROUP_TITLES[g])}</b>'
-            f'<div class="paper-tags">{chips}</div></div>'
+        chips = "".join(
+            f'<li><a class="tag" href="{papers_page.tag_href(g, v, prefix)}">{e(v)}</a></li>' for v in vals
         )
-    return f'<div class="tag-groups">{"".join(groups_out)}</div>' if groups_out else ""
+        rows.append(f'<dt>{e(vocab.GROUP_TITLES[g])}</dt><dd><ul class="tags">{chips}</ul></dd>')
+    return f'<dl class="tag-table tag-groups">{"".join(rows)}</dl>' if rows else ""
+
+
+def _authors_line_html(card):
+    """Authors for the paper header: the full list folds behind its first three and the last author."""
+    raw = card.get("authors")
+    authors = [str(a).strip() for a in raw if str(a).strip()] if isinstance(raw, list) else (
+        [a.strip() for a in str(raw).split(",") if a.strip()] if isinstance(raw, str) and raw.strip() else []
+    )
+    if len(authors) > 6:
+        short = ", ".join(authors[:3]) + ", …, " + authors[-1]
+        return (
+            f'<details class="authors-collapse"><summary>{e(short)}<span class="more">'
+            f'Show all {len(authors)} authors</span></summary><span>{e(", ".join(authors))}</span></details>'
+        )
+    if authors:
+        return e(", ".join(authors))
+    fa = (card.get("first_author") or "").strip()
+    sa = (card.get("senior_author") or "").strip()
+    if fa and sa and fa != sa:
+        return f'{e(fa)}, …, {e(sa)}'
+    return e(fa)
+
+
+def _check_totals(results):
+    req = [c for pr in (results or {}).values() if pr and pr.get("pass") for c in pr.get("checks") or [] if c.get("required", True)]
+    disc = [c for pr in (results or {}).values() if pr and pr.get("pass") for c in pr.get("checks") or [] if not c.get("required", True)]
+    return sum(1 for c in req if c.get("ok")), len(req), len(disc)
+
+
+def _fig_match_words(pr):
+    if not pr or not pr.get("pass") or not pr.get("checks"):
+        return ""
+    req = [c for c in pr["checks"] if c.get("required", True)]
+    disc = [c for c in pr["checks"] if not c.get("required", True)]
+    txt = f'{sum(1 for c in req if c.get("ok"))} of {len(req)} numbers match' if req else "Checked against the paper"
+    if disc:
+        txt += f', {len(disc)} paper {"discrepancy" if len(disc) == 1 else "discrepancies"} noted'
+    return txt
+
+
+def _short_panel(panel):
+    return re.sub(r"^\s*fig(?:ure)?\.?\s*", "", str(panel or ""), flags=re.I).strip() or str(panel or "")
+
+
+def _needs_html(card, res):
+    recipes = card.get("recipes") or []
+    if not recipes or not res:
+        return ""
+    n = len(recipes)
+    hpc = set(res.get("hpc_recipes") or [])
+    n_laptop = sum(1 for r in recipes if r["id"] not in hpc)
+    n_gpu = sum(1 for r in recipes if _recipe_res(card, r).get("gpu"))
+    if hpc:
+        compute = "Cluster or workstation"
+        compute_sub = (f"{n_laptop} of {n} panels run on a laptop" if n_laptop else "for every panel")
+        if n_gpu:
+            compute_sub += f"; {n_gpu} need a GPU"
+    else:
+        compute, compute_sub = "Laptop", "every panel"
+    mins = res.get("recipe_minutes")
+    if mins is None:
+        time_txt = "—"
+    elif mins >= 90:
+        time_txt = f"~{mins / 60:.1f} h"
+    else:
+        time_txt = fmt_minutes(mins)
+    time_sub = "all panels"
+    if res.get("agent_minutes"):
+        a, b = res["agent_minutes"]
+        time_sub += f"; first figure in {a}–{b} min" if a != b else f"; first figure in about {a} min"
+    mem = res.get("memory_gb")
+    cells = [
+        ("Disk", fmt_bytes(res.get("disk_bytes") or res.get("data_bytes") or 0), f"for all {n} panels" if n > 1 else "in total"),
+        ("Memory", f"{mem:g} GB" if mem else "—", "peak; most panels need less" if n > 1 else "peak"),
+        ("Runs on", compute, compute_sub),
+        ("Time", time_txt, time_sub),
+    ]
+    return '<dl class="needs">' + "".join(
+        f"<div><dt>{e(a)}</dt><dd>{e(b)}<span>{e(c)}</span></dd></div>" for a, b, c in cells
+    ) + "</dl>"
+
+
+def _usage_html(card, up):
+    u = _public_usage(card.get("usage"), is_new=_card_is_new(card))
+    hover = _downloads_hover_text(u)
+    return (
+        f'<div class="rail-usage usage-counts" title="{e(hover)}" role="group" '
+        f'aria-label="{u["people_views"]:,} views by people, {u["agent_views"]:,} by AI agents, {u["downloads"]:,} downloads">'
+        f'<div><b>{u["people_views"]:,}</b><span>views by people</span></div>'
+        f'<div><b>{u["agent_views"]:,}</b><span>by AI agents</span></div>'
+        f'<div><b>{u["downloads"]:,}</b><span>downloads</span></div></div>'
+        f'<p class="rail-agents"><a href="{up}about/#how-we-count">How we count</a></p>'
+    )
+
+
+def _rail_html(card, up, problem_url, toc):
+    r = card.get("release") or {}
+    ver = r.get("version") or card.get("version")
+    date = str(card.get("published_at") or "")[:10]
+    date_txt = ""
+    if date:
+        try:
+            date_txt = datetime.date.fromisoformat(date).strftime("%-d %b %Y")
+        except ValueError:
+            date_txt = date
+    new_html = ' <span class="flag-new">New</span>' if _card_is_new(card) else ""
+    sub = f"Version {e(ver)}" + (f", released {e(date_txt)}" if date_txt else "")
+    if r.get("update_in_progress"):
+        sub += ". An update is being checked."
+    links = []
+    fpdf = card.get("figures_pdf")
+    if isinstance(fpdf, dict) and fpdf.get("url"):
+        from .release import fmt_pdf_mb
+        size = fmt_pdf_mb(fpdf.get("bytes"))
+        links.append((fpdf["url"], "Reproduced figures (PDF)", size or "PDF"))
+    if r.get("doi"):
+        links.append((f"https://doi.org/{r['doi']}", "Archive on Zenodo", "DOI"))
+    if r.get("huggingface"):
+        links.append((r["huggingface"], "Hugging Face dataset", ""))
+    if r.get("github"):
+        links.append((r["github"], "Source on GitHub", ""))
+    links_html = "".join(
+        f'<li><a href="{e(href)}" rel="noopener">{e(label)}<span>{e(note)}</span></a></li>' for href, label, note in links
+    )
+    toc_html = "".join(f'<li><a href="#{e(i)}">{e(t)}</a></li>' for i, t in toc)
+    return (
+        f'<aside class="rail" aria-label="About this pack">'
+        f'<div class="rail-box"><p class="rail-status">Available{new_html}</p><p class="rail-sub">{sub}</p>'
+        f'<ul class="rail-links">{links_html}</ul></div>'
+        f'<div><h2>Usage</h2>{_usage_html(card, up)}</div>'
+        f'<nav class="toc-box" aria-label="On this page"><h2>On this page</h2><ul class="toc">{toc_html}</ul></nav>'
+        f'<p class="rail-agents">Something wrong? <a href="#report-problem" data-select-kind="problem">Report a problem</a>.'
+        f'<br>For AI agents: <a href="AGENT.md">AGENT.md</a> · <a href="index.md">index.md</a> · <a href="pack.json">pack.json</a></p>'
+        f'</aside>'
+    )
+
+
+def _figures_section_html(card, figs, results, rec_by_id):
+    from . import figures as figures_mod
+    titles = card.get("figure_titles") or {}
+    not_repro = card.get("not_reproduced") or {}
+    fname_by_rid = {}
+    for fname, rid in figs:
+        fname_by_rid.setdefault(rid, fname)
+    groups = {}
+    order = []
+    for i, r in enumerate(card.get("recipes") or []):
+        fnum = figures_mod.parse_recipe_panel(r.get("panel"), fallback_id=r["id"], index=i).get("figure")
+        key = str(fnum) if fnum else "other"
+        if key not in groups:
+            groups[key] = []
+            order.append(key)
+        groups[key].append(r)
+    for key in not_repro:
+        if key not in groups:
+            groups[key] = []
+            order.append(key)
+    order.sort(key=lambda k: (k == "other", int(k) if k.isdigit() else 0))
+    out = []
+    for key in order:
+        cards_html = []
+        for r in groups[key]:
+            rr = rec_by_id.get(r["id"], r)
+            fname = fname_by_rid.get(r["id"])
+            title = re.sub(r"\s*(\.\.\.|\u2026)$", "", figures_mod._clean_recipe_title(r.get("title") or ""))
+            match = _fig_match_words((results or {}).get(r["id"]))
+            match_html = f'<a href="checks/#{e(r["id"])}">{e(match)}</a>' if match else ""
+            meta_bits = [x for x in (match_html, e(_runs_on_word(rr)), e(fmt_minutes(rr.get("minutes", 20)))) if x]
+            img = (
+                f'<a class="fig-img" href="figures/{e(fname)}"><img src="figures/{e(fname)}" alt="{e(r.get("panel") or r["id"])}: {e(title)}" loading="lazy"></a>'
+                if fname else ""
+            )
+            cards_html.append(
+                f'<figure class="fig" id="panel-{e(r["id"])}">{img}<figcaption><b>{e(_short_panel(r.get("panel") or r["id"]))}</b>'
+                f'{e(title)}<span class="fig-meta">{" · ".join(meta_bits)}</span></figcaption></figure>'
+            )
+        if key.isdigit():
+            head = f'<h3><b>Figure {e(key)}</b>{e(titles.get(key, ""))}</h3>'
+        else:
+            head = '<h3><b>Other panels</b></h3>' if cards_html else ""
+        nr_items = not_repro.get(key) or []
+        nr_html = ""
+        if nr_items:
+            lis = "".join(f'<li><b>{e(it["panels"])}</b>: {e(it["reason"])}</li>' for it in nr_items)
+            word = "part" if len(nr_items) == 1 else "parts"
+            nr_html = (f'<details class="not-repro"><summary>{len(nr_items)} {word} of this figure not reproduced</summary>'
+                       f'<ul>{lis}</ul></details>')
+        grid = f'<div class="fig-grid">{"".join(cards_html)}</div>' if cards_html else ""
+        out.append(f'<div class="fig-group">{head}{grid}{nr_html}</div>')
+    return "".join(out)
+
+
+def checks_html(card, base, results, repo="runpapers/runpapers"):
+    """`/papers/<DOI as a name>/checks/`: every number checked against the paper, grouped by panel."""
+    depth = len(ids.page_path(card["doi"]).split("/")) + 1
+    n_ok, n_req, n_disc = _check_totals(results)
+    blocks = []
+    for r in card.get("recipes") or []:
+        pr = (results or {}).get(r["id"])
+        if not pr or not pr.get("pass") or not pr.get("checks"):
+            continue
+        rows = "".join(
+            f"<tr><td>{e(c['metric'])}</td><td>{e(c.get('paper_display', c.get('expected')))}</td>"
+            f"<td>{e(c.get('observed'))}</td>"
+            f"<td>{'match' if c.get('ok') else ('paper discrepancy' if not c.get('required', True) else 'mismatch')}</td>"
+            f"<td>{e(c.get('source', ''))}</td></tr>"
+            for c in pr["checks"]
+        )
+        blocks.append(
+            f'<section id="{e(r["id"])}" class="check-block"><h2>{e(r.get("panel") or r["id"])} '
+            f'<span class="mut">{e(_plain_match_summary(pr))}</span></h2>'
+            f'<div class="tscroll"><table class="t-tbl"><tr><th>Measurement</th><th>Paper</th><th>Ours</th><th>Check</th><th>Source</th></tr>'
+            f'{rows}</table></div></section>'
+        )
+    disc = f" {n_disc} discrepancies within the paper itself are marked; they are not counted as failures." if n_disc else ""
+    body = (
+        f'<nav class="crumbs" aria-label="Breadcrumb"><a href="../../../papers/">Papers</a><span>/</span>'
+        f'<a href="../">{e(card["title"])}</a></nav>'
+        f'<header class="page-head"><h1>Checked numbers</h1>'
+        f'<p class="lead">{n_ok} of {n_req} numbers from the paper match the reproduced figures.{e(disc)}</p></header>'
+        f'{"".join(blocks)}'
+    )
+    return page(
+        f"Checked numbers: {card['title']} · RunPapers",
+        body,
+        depth=depth,
+        desc=f"Every number RunPapers checks against the paper for {card['doi']}.",
+        md_twin="",
+        active="papers",
+        base=base,
+        repo=repo,
+    )
 
 
 def paper_html(card, base, install, figs, results=None, repo="runpapers/runpapers", turnstile_sitekey=""):
@@ -2382,199 +2876,175 @@ def paper_html(card, base, install, figs, results=None, repo="runpapers/runpaper
         f'class="{"on" if i == 0 else ""}" data-how="{e(v)}" onclick="tab(this)">{e(k)}</button>'
         for i, (k, v) in enumerate(HOW.items())
     )
+    papers_prefix = f"{up}papers/"
 
-    # 1. Authors, journal, year, DOI & PMID side by side
-    authors_plain, authors_html = _authors_display(card)
-    jn_yr = " ".join(str(x) for x in (card.get("journal"), card.get("year")) if x)
-    ids_line = f'DOI <a href="{ids.doi_url(doi)}" rel="noopener">{e(doi)}</a>' + (
-        f' · PMID <a href="{ids.pubmed_url(card["pmid"])}" rel="noopener">{e(card["pmid"])}</a>' if card.get("pmid") else ""
+    # Header: breadcrumb, title, authors, source, tags
+    cols = card.get("collections") or []
+    voc = papers_page._voc()
+    crumb_bits = [f'<a href="{papers_prefix}">Papers</a>']
+    for c in cols[:1]:
+        t = voc.resolve("collection", c)
+        if t:
+            crumb_bits.append(f'<a href="{papers_prefix}?collection={e(t["slug"])}">{e(t["label"])}</a>')
+    crumbs = f'<nav class="crumbs" aria-label="Breadcrumb">{"<span>/</span>".join(crumb_bits)}</nav>'
+    src_bits = []
+    if card.get("journal"):
+        yr = f' ({e(card["year"])})' if card.get("year") else ""
+        src_bits.append(f'<span><i>{e(card["journal"])}</i>{yr}</span>')
+    elif card.get("year"):
+        src_bits.append(f'<span>{e(card["year"])}</span>')
+    src_bits.append(f'<span>DOI <a href="{ids.doi_url(doi)}" rel="noopener">{e(doi)}</a></span>')
+    if card.get("pmid"):
+        src_bits.append(f'<span>PMID <a href="{ids.pubmed_url(card["pmid"])}" rel="noopener">{e(card["pmid"])}</a></span>')
+    authors_html = _authors_line_html(card)
+    authors_p = f'<p class="paper-authors">{authors_html}</p>' if authors_html else ""
+    head = (
+        f'<header class="paper-head">{crumbs}'
+        f'<h1 class="paper-h1">{e(card["title"])}</h1>'
+        f'{authors_p}'
+        f'<p class="paper-src">{"".join(src_bits)}</p>'
+        f'{_grouped_tags_html(card.get("tags"), papers_prefix)}'
+        f'</header>'
     )
-    meta_parts = [x for x in (e(jn_yr) if jn_yr else "", ids_line) if x]
-    authors_block = f'<div class="paper-meta">{authors_html}</div>' if authors_html else ""
-    journal_ids_block = f'<p class="paper-meta">{" · ".join(meta_parts)}</p>'
 
-    # 2. Two to three plain sentences on what you can do with this pack
-    n_panels = len(card.get("recipes") or [])
-    panel_phrase = "1 published figure panel" if n_panels == 1 else f"{n_panels} published figure panels"
-    what_sentences = (
-        f'<p>{e(card.get("summary") or ONE_SENTENCE)}</p>'
-        f'<p class="mut">Paste the prompt below into your own AI agent to reproduce {panel_phrase} straight from '
-        f'the original public data, compare our numbers against the numbers printed in the paper, and ask new '
-        f'biological questions about the same dataset. Pack v{e(card["version"])} (<a href="{up}about/">how packs are checked</a>).</p>'
+    # Run: summary, copy prompt, what it needs
+    run_section = (
+        f'<section id="run" aria-labelledby="run-h">'
+        f'<p class="paper-summary-text">{e(card.get("summary") or ONE_SENTENCE)}</p>'
+        f'<h2 id="run-h" class="sr-only">Copy this into your AI agent</h2>'
+        f'<div class="run-panel">'
+        f'<div class="run-bar"><div class="tabs" role="tablist" aria-label="AI agent">{tabs}</div>'
+        f'<button type="button" class="copy" data-label="Copy prompt" onclick="cp(\'{pid}\',this)">Copy prompt</button></div>'
+        f'<p class="prompt-how" id="how">{e(next(iter(HOW.values())))}</p>'
+        f'<pre class="prompt" id="{pid}">{e(copy_prompt(card, base))}</pre>'
+        f'</div>'
+        f'{_needs_html(card, res)}'
+        f'<p class="run-alt">Your agent asks once whether to run on your computer or on a computing cluster, and downloads only the files each figure needs. '
+        f'From a terminal instead: <code>{e(install)} get {e(doi)}{e(src_arg)}</code></p>'
+        f'</section>'
     )
 
-    # 5. Figures it reproduces (figures + plain-words closeness + collapsible numbers table)
+    # Figures
     rec_by_id = {r["id"]: _recipe_res(card, r) for r in card["recipes"]}
-    figs_by_rid = {}
-    for fname, rid in figs:
-        figs_by_rid.setdefault(rid, []).append(fname)
+    n_ok, n_req, n_disc = _check_totals(results)
+    n_panels = len(card.get("recipes") or [])
+    n_main = len({k for k in ((card.get("figure_titles") or {}).keys())}) or None
+    lead = f'{n_panels} {"panel" if n_panels == 1 else "panels"}'
+    if n_main:
+        lead += f' from {n_main} main {"figure" if n_main == 1 else "figures"}'
+    lead += ", each rebuilt from the original data."
+    if n_req:
+        lead += f" {n_ok} of {n_req} numbers checked match the paper"
+        lead += f" ({n_disc} discrepancies within the paper itself are noted)." if n_disc else "."
 
-    checked_panels = []
-    total_target_checks = 0
-    for r in card["recipes"]:
-        pr = (results or {}).get(r["id"])
-        if not pr or not pr.get("pass") or not pr.get("checks"):
-            continue
-        total_target_checks += len(pr["checks"])
-        checked_panels.append((r, pr))
-    compact_multi = len(checked_panels) > 8 and bool(figs)
-
-    rec_rows_list = []
+    rec_rows = []
     for r in card["recipes"]:
         rr = rec_by_id[r["id"]]
-        pr = (results or {}).get(r["id"])
         mem_cell = f"{rr.get('memory_gb', 8):g} GB"
-        match_words = _plain_match_summary(pr) or "Checked on release"
-        desc_cell = e(r["title"]) if compact_multi else f'{e(r["title"])}<div class="small mut">{e(match_words)}</div>'
-        rec_rows_list.append(
+        rec_rows.append(
             f"<tr><td>{e(r['id'])}</td><td>{e(r['panel'])}</td>"
-            f"<td>{desc_cell}</td>"
-            f"<td>{e(fmt_bytes(rr.get('data_bytes', 0)))}</td>"
-            f"<td>{e(mem_cell)}</td>"
+            f"<td class=num>{e(fmt_bytes(rr.get('data_bytes', 0)))}</td>"
+            f"<td class=num>{e(mem_cell)}</td>"
             f"<td>{_compute_pill(rr)}</td>"
-            f"<td>{e(fmt_minutes(rr.get('minutes', 20)))}</td></tr>"
+            f"<td class=num>{e(fmt_minutes(rr.get('minutes', 20)))}</td></tr>"
         )
-    rec_rows = "".join(rec_rows_list)
-    tot_compute = '<span class="pill hpc">GPU · Cluster</span>' if res.get("gpu") else '<span class="pill">Laptop / CPU</span>'
     tot_mem = f"{res.get('memory_gb', 0):g} GB peak"
+    tot_compute = '<span class="pill hpc">GPU · Cluster</span>' if res.get("gpu") else '<span class="pill">Laptop / CPU</span>'
     tot_row = (
-        f'<tr style="font-weight:700"><td>Total</td><td colspan="2">{len(card["recipes"])} panel(s) (shared files counted once)</td>'
-        f'<td>{e(fmt_bytes(res.get("data_bytes", card.get("data_bytes", 0))))}</td>'
-        f'<td>{e(tot_mem)}</td>'
+        f'<tr class="total"><td>Total</td><td>{n_panels} panels, shared files counted once</td>'
+        f'<td class=num>{e(fmt_bytes(res.get("data_bytes", card.get("data_bytes", 0))))}</td>'
+        f'<td class=num>{e(tot_mem)}</td>'
         f'<td>{tot_compute}</td>'
-        f'<td>{e(fmt_minutes(res.get("recipe_minutes", 0)))}</td></tr>'
+        f'<td class=num>{e(fmt_minutes(res.get("recipe_minutes", 0)))}</td></tr>'
         if card["recipes"] else ""
     )
+    needs_table = (
+        f'<details class="more"><summary>What each panel needs <span>(data, memory, where it runs, time)</span></summary>'
+        f'<div class="tscroll"><table class="t-tbl"><tr><th>Recipe</th><th>Panel</th><th class=num>Data</th><th class=num>Memory</th>'
+        f'<th>Runs on</th><th class=num>Time</th></tr>{"".join(rec_rows)}{tot_row}</table></div></details>'
+    )
+    checks_link = (
+        f'<p class="more-link"><a href="checks/">All {n_req + n_disc} checked numbers</a>, the paper’s value next to ours, with where each comes from.</p>'
+        if n_req + n_disc else ""
+    )
+    figures_section = (
+        f'<section id="figures" aria-labelledby="figures-h"><h2 id="figures-h">Reproduced figures</h2>'
+        f'<p class="sec-lead">{e(lead)}</p>\n{_figures_pdf_html(card)}'
+        f'{_figures_section_html(card, figs, results, rec_by_id)}'
+        f'{needs_table}{checks_link}</section>'
+    )
 
-    if len(checked_panels) > 8:
-        combined_trows = []
-        for r, pr in checked_panels:
-            match_words = _plain_match_summary(pr)
-            combined_trows.append(
-                f'<tr class="data-src"><th colspan="5">{e(r.get("panel") or r["id"])} (<code>{e(r["id"])}</code>) — {e(match_words)}</th></tr>'
-            )
-            for c in pr["checks"]:
-                combined_trows.append(
-                    f"<tr><td>{e(c['metric'])}</td><td>{e(c.get('paper_display', c.get('expected')))}</td>"
-                    f"<td>{e(c.get('observed'))}</td>"
-                    f"<td>{'match' if c.get('ok') else ('paper discrepancy' if not c.get('required', True) else 'mismatch')}</td>"
-                    f"<td>{e(c.get('source', ''))}</td></tr>"
-                )
-        targets_html = (
-            f'<details class="targets"><summary><b>All {total_target_checks} checked numbers across {len(checked_panels)} panels</b> '
-            f'(paper vs. reproduced)</summary>'
-            f'<div class="tscroll"><table class="t-tbl"><tr><th>Measurement</th><th>Paper</th><th>Ours</th><th>Check</th><th>Source</th></tr>'
-            f'{"".join(combined_trows)}</table></div></details>'
+    # Questions
+    def q_col(items, cls, title):
+        shown, rest = items[:4], items[4:]
+        lis = "".join(f"<li>{e(q)}</li>" for q in shown)
+        more = (
+            f'<details><summary>Show {len(rest)} more</summary><ul class="q-list">{"".join(f"<li>{e(q)}</li>" for q in rest)}</ul></details>'
+            if rest else ""
         )
-    else:
-        target_blocks = []
-        for r, pr in checked_panels:
-            match_words = _plain_match_summary(pr)
-            trows = "".join(
-                f"<tr><td>{e(c['metric'])}</td><td>{e(c.get('paper_display', c.get('expected')))}</td>"
-                f"<td>{e(c.get('observed'))}</td>"
-                f"<td>{'match' if c.get('ok') else ('paper discrepancy' if not c.get('required', True) else 'mismatch')}</td>"
-                f"<td>{e(c.get('source', ''))}</td></tr>"
-                for c in pr["checks"]
-            )
-            target_blocks.append(
-                f'<details class="targets"><summary><b>{e(r.get("panel") or r["id"])}: {e(r.get("title", ""))}</b> '
-                f'— {e(match_words)}</summary>'
-                f'<div class="tscroll"><table class="t-tbl"><tr><th>Measurement</th><th>Paper</th><th>Ours</th><th>Check</th><th>Source</th></tr>'
-                f'{trows}</table></div></details>'
-            )
-        targets_html = "".join(target_blocks)
+        return f'<div class="{cls}"><h3>{e(title)}</h3><ul class="q-list">{lis}</ul>{more}</div>'
 
-    fig_items = []
-    for fname, rid in figs:
-        rr = rec_by_id.get(rid, {})
-        pr = (results or {}).get(rid)
-        panel_lbl = rr.get("panel") or rid
-        cap = f"{panel_lbl}: {rr.get('title', fname)}" if rr else fname
-        match_words = _plain_match_summary(pr)
-        match_bit = f" — {e(match_words)}" if match_words else ""
-        fig_items.append(
-            f'<figure><img src="figures/{e(fname)}" alt="{e(panel_lbl)}" loading="lazy">'
-            f'<figcaption>{e(cap)}{match_bit}</figcaption></figure>'
-        )
-    fig_html = f'<div class="figs">{"".join(fig_items)}</div>' if fig_items else ""
-
-    # 6. Questions this data can answer & Questions it can't answer
-    qs_can = "".join(f"<li>{e(q)}</li>" for q in (card.get("questions") or ["Reproduce the published figures and summarize donor-level measurements."]))
-    qs_cant = "".join(f"<li>{e(q)}</li>" for q in (card.get("unsupported_questions") or ["Questions requiring unmeasured modalities or raw reads not included in this pack."]))
+    qs_can = list(card.get("questions") or ["Reproduce the published figures and summarize donor-level measurements."])
+    qs_cant = list(card.get("unsupported_questions") or ["Questions requiring unmeasured modalities or raw reads not included in this pack."])
     questions_section = (
-        f'<h2>Questions this data can and cannot answer</h2>'
-        f'<div class="q-grid">'
-        f'<div class="q-box"><h3>Questions this data can answer</h3><ul>{qs_can}</ul></div>'
-        f'<div class="q-box"><h3>Questions it can\'t answer</h3><ul>{qs_cant}</ul></div>'
-        f'</div>'
+        f'<section id="questions" aria-labelledby="questions-h">'
+        f'<h2 id="questions-h">Examples of questions this pack can and cannot answer</h2>'
+        f'<p class="sec-lead">Ask your agent anything the data can answer; these show the range.</p>'
+        f'<div class="q-cols">{q_col(qs_can, "can", "Can answer")}{q_col(qs_cant, "cannot", "Cannot answer")}</div>'
+        f'</section>'
     )
 
-    # 7. Data and terms
+    # Data and terms
     sources = _data_sources(card)
-    sources_txt = "; ".join(sources[:3]) + (f" (+{len(sources) - 3} more)" if len(sources) > 3 else "") if sources else "the original public repository"
     terms = _data_terms(card)
-    terms_inline = "; ".join(linkify(t) for t in terms) if terms else "see the original repository"
     data_items = card.get("data") or []
-    if len(data_items) > 8:
-        lic_index = {}
-        lic_legend = []
-        grouped_data = {}
-        for d in data_items:
-            src_val = (d.get("source") or "original repository").strip()
-            lic_val = (d.get("license") or "not recorded").strip()
-            if lic_val not in lic_index:
-                lic_index[lic_val] = len(lic_index) + 1
-                lic_legend.append(f"<li><b>[T{lic_index[lic_val]}]</b> {linkify(lic_val)}</li>")
-            grouped_data.setdefault((src_val, lic_val), []).append(d)
-        grp_rows = []
-        for (src_val, lic_val), grp in grouped_data.items():
-            t_num = lic_index[lic_val]
-            grp_rows.append(
-                f'<tr class="data-src"><th colspan="2">{e(src_val)} · Terms [T{t_num}]</th></tr>'
-            )
-            for d in grp:
-                sz = "controlled" if d.get("access") == "controlled" else fmt_bytes(d.get("size", 0))
-                grp_rows.append(
-                    f"<tr><td>{e(d.get('title') or d['id'])}</td><td>{e(sz)}</td></tr>"
-                )
-        legend_html = f'<ul class="small" style="list-style:none;padding-left:0;margin:8px 0">{"".join(lic_legend)}</ul>'
-        data_table_inner = (
-            f'{legend_html}<div class="tscroll"><table><tr><th>File</th><th>Size</th></tr>'
-            f'{"".join(grp_rows)}</table></div>'
-        )
-        data_files_block = (
-            f'<details class="targets"><summary><b>All {len(data_items)} source data files</b> '
-            f'(downloaded on demand by figure)</summary>{data_table_inner}</details>'
-        )
-    else:
-        data_rows = "".join(
-            f"<tr><td>{e(d.get('title') or d['id'])}</td>"
-            f"<td>{e('controlled' if d.get('access') == 'controlled' else fmt_bytes(d.get('size', 0)))}</td>"
-            f"<td>{e(d.get('source', ''))}</td><td>{linkify(d.get('license', 'not recorded'))}</td></tr>"
-            for d in data_items
-        )
-        data_files_block = f'<div class="tscroll"><table><tr><th>File</th><th>Size</th><th>Source</th><th>Terms</th></tr>{data_rows}</table></div>'
-
-    # 8. Cite (paper first, pack archive DOI second)
-    cite_paper_prefix = ", ".join(x for x in (e(authors_plain) if authors_plain else "", e(jn_yr) if jn_yr else "") if x)
-    cite_paper_line = (f"{cite_paper_prefix}. " if cite_paper_prefix else "") + f'"{e(card["title"])}." {ids_line}'
-
-    # 9. Tags & usage counts (exact counts shown from day one, including 0)
-    grouped_tags = _grouped_tags_html(card.get("tags"))
-    u = _public_usage(card.get("usage"), is_new=_card_is_new(card))
-    hover_txt = _downloads_hover_text(u)
-    usage_section = (
-        f'<p class="small mut"><span class="usage-counts" title="{e(hover_txt)}">'
-        f'{u["people_views"]:,} views by people, '
-        f'{u["agent_views"]:,} by AI agents, {u["downloads"]:,} downloads</span> · '
-        f'<a href="{up}about/#how-we-count">How we count</a></p>'
+    total_bytes = sum(int(d.get("size") or 0) for d in data_items if d.get("access") != "controlled")
+    src_li = "; ".join(e(s_) for s_ in sources) or "the original public repository"
+    terms_li = "; ".join(linkify(t) for t in terms) or "see the original repository"
+    lic_index = {}
+    grouped = {}
+    for d in data_items:
+        src_val = (d.get("source") or "original repository").strip()
+        lic_val = (d.get("license") or "not recorded").strip()
+        lic_index.setdefault(lic_val, len(lic_index) + 1)
+        grouped.setdefault((src_val, lic_val), []).append(d)
+    file_rows = []
+    for (src_val, lic_val), grp in grouped.items():
+        file_rows.append(f'<tr class="data-src"><th colspan="2">{e(src_val)} · {linkify(lic_val)}</th></tr>')
+        for d in grp:
+            sz = "controlled" if d.get("access") == "controlled" else fmt_bytes(d.get("size", 0))
+            file_rows.append(f"<tr><td>{e(d.get('title') or d['id'])}</td><td class=num>{e(sz)}</td></tr>")
+    files_block = (
+        f'<details class="more"><summary>All {len(data_items)} source files <span>(each downloaded only when a figure needs it)</span></summary>'
+        f'<div class="tscroll"><table><tr><th>File</th><th class=num>Size</th></tr>{"".join(file_rows)}</table></div></details>'
+        if data_items else ""
     )
-    tags_and_counts = (
-        f'<h2>Tags</h2>{grouped_tags}{usage_section}'
-        if grouped_tags else f'<h2>Usage</h2>{usage_section}'
+    data_section = (
+        f'<section id="data" aria-labelledby="data-h"><h2 id="data-h">Data and terms</h2>'
+        f'<p class="sec-lead">RunPapers never re-hosts raw data. Your agent downloads files straight from their source and checks every checksum.</p>'
+        f'<dl class="facts"><dt>Sources</dt><dd>{src_li}</dd>'
+        f'<dt>Terms</dt><dd>{terms_li}<br><span class="mut small">Check these before commercial use or publication.</span></dd>'
+        f'<dt>Size</dt><dd>{e(fmt_bytes(total_bytes))} in {len(data_items)} files</dd></dl>'
+        f'{files_block}</section>'
     )
 
+    # Cite
+    authors_plain, _ = _authors_display(card)
+    jn_yr = " ".join(str(x) for x in (card.get("journal"), card.get("year")) if x)
+    cite_paper = ", ".join(x for x in (authors_plain, jn_yr) if x)
+    cite_paper = (cite_paper + ". " if cite_paper else "") + f'"{card["title"]}." DOI {doi}' + (f", PMID {card['pmid']}" if card.get("pmid") else "")
+    cite_section = (
+        f'<section id="cite" aria-labelledby="cite-h"><h2 id="cite-h">Cite</h2>'
+        f'<p class="sec-lead">If you use this pack, please cite the paper and the pack.</p>'
+        f'<div class="cite-block"><h3>Paper</h3><p id="cite-paper">{linkify(cite_paper)}</p>'
+        f'<button type="button" class="cite-copy" data-label="Copy" onclick="cp(\'cite-paper\',this)">Copy</button></div>'
+        f'<div class="cite-block"><h3>Pack</h3><p id="cite-pack">{_pack_cite_html(card, base)}</p>'
+        f'<button type="button" class="cite-copy" data-label="Copy" onclick="cp(\'cite-pack\',this)">Copy</button></div>'
+        f'{_versions_html(card)}'
+        f'</section>'
+    )
+
+    # Comments and feedback (no account or email; falls back to GitHub without JS)
     comments = _sanitize_approved_comments(card.get("comments"))
     c_cards = []
     for cm in comments:
@@ -2597,20 +3067,12 @@ def paper_html(card, base, install, figs, results=None, repo="runpapers/runpaper
         f'<span class="fb-status" role="status" aria-live="polite"></span>'
         f'<div class="turnstile-slot" data-turnstile-slot></div></section>'
     )
-    # Always present (hidden while empty) so a new comment shows at once without a site build.
-    comments_section = (
-        f'<section id="comments" class="comments-section" data-comments-doi="{e(doi)}"{"" if c_cards else " hidden"}>'
-        f'<h2>Comments</h2><div class="comment-list">{"".join(c_cards)}</div></section>'
-    )
-
-    # 10. Unified comment & Report a problem box (no account or email; falls back to GitHub without JS)
     problem_qs = urllib.parse.urlencode({"title": f"Pack problem: {doi}", "doi": doi})
     problem_url = f"https://github.com/{repo}/issues/new?template=pack-problem.yml&{problem_qs}"
     gh_new_issue = f"https://github.com/{repo}/issues/new"
-    feedback_section = (
-        f'<section id="report-problem" class="intake-box">'
-        f'<h2>Leave a comment or report a problem</h2>'
-        f'<p class="intake-lead">Share how this pack worked on your data, or tell us if a figure, command, or number looks wrong.</p>'
+    form_html = (
+        f'<details class="feedback" id="report-problem"><summary class="btn-secondary">Leave a comment or report a problem</summary>'
+        f'<div class="intake-box">'
         f'<form class="rp-intake-form" data-rp-form="comment" data-doi="{e(doi)}" data-repo="{e(repo)}" '
         f'data-fallback-href="{e(problem_url)}" action="{e(gh_new_issue)}" method="get">'
         f'<input type="hidden" name="template" value="pack-problem.yml">'
@@ -2623,25 +3085,34 @@ def paper_html(card, base, install, figs, results=None, repo="runpapers/runpaper
         f'</fieldset>'
         f'<div class="form-field">'
         f'<label for="comment-name">Name <span class="mut small">(optional)</span></label>'
-        f'<input id="comment-name" name="name" type="text" maxlength="80" autocomplete="off" placeholder="Optional display name">'
+        f'<input id="comment-name" name="name" type="text" maxlength="80" autocomplete="off" placeholder="Shown with your comment">'
         f'</div>'
         f'<div class="form-field">'
         f'<label for="comment-body">Message</label>'
         f'<textarea id="comment-body" name="body" rows="4" maxlength="2000" required '
         f'placeholder="What did you run or find, or which figure or command had a problem?"></textarea>'
         f'</div>'
-        f'<p class="form-help">No account or email needed — please don\'t include email addresses.</p>'
+        f'<p class="form-help">No account or email needed. Please don\'t include email addresses.</p>'
         f'<div class="turnstile-slot" data-turnstile-slot></div>'
         f'<div class="form-actions">'
         f'<button type="submit" class="btn-primary form-submit">Post comment</button>'
         f'<a class="form-gh-fallback" href="{e(problem_url)}" rel="noopener">Open on GitHub instead</a>'
         f'</div>'
         f'<div class="form-status" role="status" aria-live="polite"></div>'
-        f'</form>'
-        f'</section>'
+        f'</form></div></details>'
+    )
+    no_comments = "" if c_cards else '<p class="no-comments mut">No comments yet. Tell others how this pack worked for you.</p>'
+    comments_section = (
+        f'<section id="comments" aria-labelledby="comments-h"><h2 id="comments-h">Comments</h2>{pack_feedback_html}'
+        f'<div class="comments-section" data-comments-doi="{e(doi)}"{"" if c_cards else " hidden"}>'
+        f'<div class="comment-list">{"".join(c_cards)}</div></div>'
+        f'{no_comments}'
+        f'{form_html}</section>'
     )
 
-    # Schema.org Dataset JSON-LD in <head>
+    toc = [("run", "Run it"), ("figures", "Reproduced figures"), ("questions", "Example questions"),
+           ("data", "Data and terms"), ("cite", "Cite"), ("comments", "Comments")]
+
     ld_str = (
         json.dumps(paper_jsonld(card, base), separators=(",", ":"))
         .replace("&", "\\u0026")
@@ -2650,43 +3121,11 @@ def paper_html(card, base, install, figs, results=None, repo="runpapers/runpaper
     )
     ld_head = f'<script type="application/ld+json">{ld_str}</script>'
 
-    body = f"""
-<h1 class="paper-h1">{e(card['title'])}</h1>
-{authors_block}
-{journal_ids_block}
-{_release_html(card)}
-<h2>What you can do with this pack</h2>
-{what_sentences}
-<h2>Copy this into your AI agent</h2>
-<div class="prompt-wrap">
-<div class="prompt-bar">
-<div class="tabs" role="tablist" aria-label="AI agent">{tabs}</div>
-<button type="button" class="copy" data-label="Copy prompt" onclick="cp('{pid}',this)">Copy prompt</button>
-</div>
-<p class="prompt-how" id="how">{e(next(iter(HOW.values())))}</p>
-<pre class="prompt" id="{pid}">{e(copy_prompt(card, base))}</pre>
-</div>
-<p class="small mut">Run it in an empty folder. {e(cost_text(res))} Your agent asks you once whether to run on your computer or on a computing cluster. Or from a terminal: <code>{e(install)} get {e(doi)}{e(src_arg)}</code></p>
-<h2>Figures it reproduces</h2>
-{_figures_pdf_html(card)}{fig_html}
-<div class="tscroll"><table class="t-tbl"><tr><th>Recipe</th><th>Panel</th><th>What it shows and how close our numbers are</th><th>Data</th><th>Memory</th><th>Runs on</th><th>Time</th></tr>{rec_rows}{tot_row}</table></div>
-{targets_html}
-{questions_section}
-<h2>Data and terms</h2>
-<div class="note"><b>Where the data stay:</b> RunPapers never re-hosts raw data. Your agent downloads only the files a figure needs straight from {e(sources_txt)} and verifies every checksum locally.<br><b>Terms:</b> {terms_inline}. Check these terms before commercial use or publication.</div>
-{data_files_block}
-<h2>Cite</h2>
-<ol class="small">
-<li><b>Paper:</b> {cite_paper_line}</li>
-<li><b>Pack:</b> {_pack_cite_html(card, base)}</li>
-</ol>
-{_versions_html(card)}
-{tags_and_counts}
-{pack_feedback_html}
-{comments_section}
-{feedback_section}
-<p class="small mut">Something wrong? <a href="#report-problem" data-select-kind="problem">Report a problem</a> (<a href="{e(problem_url)}" rel="noopener">or on GitHub</a>) · For AI agents: <a href="index.md">index.md</a> · <a href="AGENT.md">AGENT.md</a> · <a href="pack.json">pack.json</a></p>
-"""
+    body = (
+        f'<div class="paper-grid"><div class="paper-main">{head}'
+        f'{run_section}{figures_section}{questions_section}{data_section}{cite_section}{comments_section}'
+        f'</div>{_rail_html(card, up, problem_url, toc)}</div>'
+    )
     return page(
         f"{card['title']} · RunPapers",
         body,
@@ -3006,8 +3445,65 @@ def _home_sort_key(c):
     return (c.get("published_at") or "", c.get("year") or 0, c["title"])
 
 
-def home_html(cards, new_req):
-    sorted_cards = sorted(cards, key=_home_sort_key, reverse=True)[:10]
+def _figure_notes(pk):
+    """Main-figure titles and the panels a pack does not reproduce (with reasons), from its figures.toml."""
+    from . import figures as figures_mod
+    try:
+        parsed = figures_mod.parse_figures_toml(pk)
+    except Exception:
+        return {"figure_titles": {}, "not_reproduced": {}}
+    nr = {}
+    for fnum, items in (parsed.get("not_reproduced_by_fig") or {}).items():
+        seen = set()
+        for it in items:
+            key = (it.get("panels"), it.get("reason"))
+            if key not in seen:
+                seen.add(key)
+                nr.setdefault(str(fnum), []).append({"panels": it.get("panels"), "reason": it.get("reason")})
+    return {
+        "figure_titles": {str(k): v for k, v in (parsed.get("titles") or {}).items()},
+        "not_reproduced": nr,
+    }
+
+
+def _prompt_recipe(card):
+    """The panel the copy prompt asks for first: the first one that runs on a laptop."""
+    return next((r for r in card.get("recipes") or [] if not r.get("gpu") and (r.get("memory_gb") or 8) <= 14),
+                (card.get("recipes") or [{}])[0])
+
+
+def _hero_figure(card, figs, results):
+    """The reproduced figure the home page shows: the one the copy prompt reproduces first."""
+    if not figs:
+        return None
+    first = _prompt_recipe(card)
+    by_rid = {rid: fname for fname, rid in figs}
+    rid = first.get("id") if first.get("id") in by_rid else figs[0][1]
+    rec = next((r for r in card.get("recipes") or [] if r.get("id") == rid), {})
+    pr = (results or {}).get(rid)
+    req = [c for c in (pr or {}).get("checks") or [] if c.get("required", True)]
+    return {
+        "src": f"{ids.page_path(card['doi'])}/figures/{by_rid[rid]}",
+        "panel": rec.get("panel") or rid,
+        "n_ok": sum(1 for c in req if c.get("ok")),
+        "n": len(req),
+    }
+
+
+def home_browse_links(search_index, per_group=(("species", 2), ("tissue_cell", 1), ("data_type", 3))):
+    """[(group, slug, label, count)]: the most-tagged values across every listed paper, for the home page."""
+    counts = search.filter_search_index(search_index)["counts"] if search_index else {}
+    labels = {g: {t["slug"]: t["label"] for t in (search_index or {}).get("vocab", {}).get(g) or []} for g in vocab.GROUPS}
+    out = []
+    for g, n in per_group:
+        ranked = sorted(((c, sl) for sl, c in (counts.get(g) or {}).items() if c > 0 and sl in labels[g] and sl != "none"),
+                        key=lambda x: (-x[0], x[1]))
+        out.extend((g, sl, labels[g][sl], c) for c, sl in ranked[:n])
+    return out
+
+
+def home_html(cards, new_req, top_requests=(), n_requests=0, browse=(), repo="runpapers/runpapers"):
+    sorted_cards = sorted(cards, key=_home_sort_key, reverse=True)[:8]
     if sorted_cards:
         rows = []
         for c in sorted_cards:
@@ -3019,46 +3515,62 @@ def home_html(cards, new_req):
                 "first_author": c.get("first_author"),
                 "journal": c.get("journal"),
                 "year": c.get("year"),
-                "summary": c.get("summary"),
                 "tags": c.get("tags"),
                 "panels": [r.get("panel") for r in c.get("recipes", []) if r.get("panel")],
                 "published_at": c.get("published_at"),
                 "usage": c.get("usage"),
             }
-            rows.append(papers_page._available_row_html(entry, href_prefix="papers/", about_prefix="about/"))
-        papers_block = "".join(rows)
-        if len(cards) > len(sorted_cards):
-            papers_block += f'<p class="small"><a href="papers/">Browse all {len(cards)} available papers</a></p>'
+            rows.append(papers_page._available_row_html(entry, href_prefix="papers/", about_prefix="about/", tag_prefix="papers/"))
+        papers_block = f'<div class="plist">{"".join(rows)}</div>'
     else:
         papers_block = (
-            '<div class="empty-panel">'
-            '<p><b>No packs are available yet.</b> The first packs are in final checks against their published figures.</p>'
-            '<p class="small mut">See what is being built on <a href="papers/">Papers</a> or vote for what comes next on <a href="requests/">Requests</a>.</p>'
-            '</div>'
+            '<div class="empty-panel"><p>No packs are available yet. The first ones are in final checks against '
+            'their published figures. <a href="requests/">Vote for what comes next.</a></p></div>'
         )
-    return f"""<section class="hero">
+    all_link = f'<a href="papers/">All papers</a>' if cards else ""
+    req_rows = "".join(papers_page._requested_row_html(r, repo, tag_prefix="papers/", show_tags=False) for r in top_requests)
+    req_block = (
+        f'<section class="home-sec" aria-labelledby="home-req"><div class="sec-head"><h2 id="home-req">Most requested</h2>'
+        f'<a href="requests/">All {n_requests} requests</a></div><div class="plist req-list">{req_rows}</div>'
+        f'<p class="req-cta">Not listed? <a href="requests/#request-paper">Request a paper</a>. No account needed, and '
+        f'the papers with the most votes are built first.</p></section>'
+        if top_requests else
+        '<p class="req-cta">Not listed? <a href="requests/#request-paper">Request a paper</a>. No account needed.</p>'
+    )
+    browse_html = ""
+    if browse:
+        links = "".join(
+            f'<a class="tag" href="papers/?{e(g)}={e(sl)}">{e(lbl)}</a>' for g, sl, lbl, _c in browse
+        )
+        browse_html = f'<p class="browse"><span>Browse</span>{links}</p>'
+    hero = next((c for c in sorted_cards if c.get("hero_fig")), None)
+    hero_fig = ""
+    if hero:
+        hf = hero["hero_fig"]
+        match = (f'{hf["n_ok"]} of {hf["n"]} numbers match the paper.' if hf.get("n") else "Checked against the paper.")
+        hero_fig = (
+            f'<figure class="hero-fig"><a class="fig-img" href="{e(ids.page_path(hero["doi"]))}/">'
+            f'<img src="{e(hf["src"])}" alt="{e(hf["panel"])} of {e(hero["title"])}, reproduced from the original data" width="640" height="480"></a>'
+            f'<figcaption><b>{e(hf["panel"])}</b>, rebuilt by an AI agent from the original data. {e(match)} '
+            f'<a href="{e(ids.page_path(hero["doi"]))}/">{e(papers_page._byline_text(hero))}</a></figcaption></figure>'
+        )
+    return f"""<section class="home-hero{' has-fig' if hero_fig else ''}">
+<div class="hero-text">
 <h1>Reproduce the paper. Then ask your own question.</h1>
-<p class="hero-lead">Pick a paper, copy one prompt into your AI agent, and watch it reproduce a figure from the original data. Then ask it anything the data can answer.</p>
-<form class="home-search" action="papers/" method="get">
-<input type="search" name="q" placeholder="Search by title, DOI, PMID, gene, cell type or species" aria-label="Search papers">
+<p class="lead">Copy one prompt into your AI agent. It rebuilds the paper's figures from the original data, checks them against the published numbers, and then answers your own questions about that data.</p>
+<form class="home-search" action="papers/" method="get" role="search">
+<input type="search" name="q" placeholder="Title, DOI, PMID, species or tissue" aria-label="Search papers">
 <button type="submit" class="btn-primary">Search</button>
 </form>
-</section>
-<ol class="steps">
-<li><span class="step-num">1</span><span class="step-body">Find a paper.</span></li>
-<li><span class="step-num">2</span><span class="step-body">Copy its prompt into your AI agent, in an empty folder.</span></li>
-<li><span class="step-num">3</span><span class="step-body">See the figure and the paper's numbers next to your agent's. Then ask your own question.</span></li>
-</ol>
-<p class="small mut">New to AI agents? Read the <a href="guide/">step-by-step guide</a> or see <a href="about/">how every pack is checked</a>.</p>
-<h2>Newest available papers</h2>
-{papers_block}
-<div class="callout">
-<p><b>Can't find your paper?</b> Request it — no account needed. Papers with the most votes are built first.</p>
-<div class="callout-actions">
-<a class="btn-primary" href="requests/#request-paper">Request a paper</a>
-<a class="btn-secondary" href="requests/">See requested papers</a>
+{browse_html}
 </div>
-</div>"""
+{hero_fig}
+</section>
+<section class="home-sec" aria-labelledby="home-avail">
+<div class="sec-head"><h2 id="home-avail">Available papers</h2>{all_link}</div>
+{papers_block}
+</section>
+{req_block}"""
 
 
 def index_md(cards, base, install, repo="runpapers/runpapers"):
@@ -3200,7 +3712,7 @@ def _human_request_status(status_key, reason=None):
 def _request_details(r, planned_entry=None):
     """One request row's paper details: the collection entry where there is one, else what `rp requests --sync`
     looked up (requests/meta.json via requests_log.summary). Same fields for every row on /requests/."""
-    p = {k: r.get(k) for k in requests_log.META_KEYS if r.get(k)}
+    p = {k: r.get(k) for k in (*requests_log.META_KEYS, "tags") if r.get(k)}
     p.update({k: v for k, v in (planned_entry or {}).items() if v})
     if r.get("title") and r.get("title") != r.get("doi"):
         p.setdefault("title", r["title"])
@@ -3259,97 +3771,68 @@ def requests_html(reqs, planned, install, repo="runpapers/runpapers"):
         })
     items.sort(key=lambda x: (-x["votes"], -(int(x["year"] or 0)), str(x["title"]).lower(), x["doi"]))
 
+    status_counts = {}
     if items:
         cards_out = []
         for item in items:
             st = normalize_public_status_key(item["status"])
-            wv = item["website_votes"]
-            gv = item["github_votes"]
-            votes = item["votes"]
-            vote_hover = _votes_hover_text(wv, gv)
-            vote_word = "1 vote" if votes == 1 else f"{votes:,} votes"
-            status_lbl = _human_request_status(st, item.get("status_reason"))
-            pill_txt = f"{status_lbl}, {vote_word}" if st not in ("available", "not_possible") and votes > 0 else (
-                f"Requested, {vote_word}" if st == "requested" else status_lbl
-            )
-            action_txt = "Details on GitHub" if st == "not_possible" else (
-                "View pack" if st == "available" else "Vote on GitHub"
-            )
-            action_href = f"../{ids.page_path(item['doi'])}/" if st == "available" else item["issue_url"]
-            action_rel = "" if st == "available" else ' rel="noopener"'
-            vote_btn_html = (
-                f'<button type="button" class="btn-vote" data-vote-doi="{e(item["doi"])}" '
-                f'data-website-votes="{wv}" data-github-votes="{gv}" '
-                f'data-fallback-href="{e(action_href)}" aria-label="Vote for {e(item["title"])}">Vote</button>'
-                if st not in ("available", "not_possible")
-                else ""
-            )
-            feedback_html = '<span class="vote-feedback" role="status" aria-live="polite"></span>' if st not in ("available", "not_possible") else ""
-            status_data_attrs = (
-                f' data-vote-status-doi="{e(item["doi"])}" data-status-kind="{e(st)}" '
-                f'data-status-label="{e(status_lbl)}" data-website-votes="{wv}" data-github-votes="{gv}"'
-            )
-            hold_note_html = (
-                f'<p class="paper-summary">{e(item["status_reason"])}</p>'
-                if st == "in_progress" and item.get("status_reason")
-                else ""
-            )
-            cards_out.append(
-                f'<article class="paper-row paper-row-requested" data-doi="{e(item["doi"])}" data-status="{e(st)}">'
-                f'<div class="paper-title-line"><span class="paper-title">{e(item["title"])}</span></div>'
-                f'{papers_page._citation_html(item)}'
-                f'{hold_note_html}'
-                f'<div class="paper-req-line"><span class="req-status"{status_data_attrs} title="{e(vote_hover)}">{e(pill_txt)}</span>'
-                f'{vote_btn_html}'
-                f'<a class="vote-link" href="{e(action_href)}"{action_rel}>{e(action_txt)}</a>'
-                f'{feedback_html}</div>'
-                f'{papers_page._tags_html(item.get("tags"))}'
-                f'</article>'
-            )
-        list_html = f'<div class="req-list">{"".join(cards_out)}</div>'
+            status_counts[st] = status_counts.get(st, 0) + 1
+            if st == "available":
+                item["page_href"] = f"../{ids.page_path(item['doi'])}/"
+            cards_out.append(papers_page._requested_row_html(item, repo, tag_prefix="../papers/"))
+        list_html = f'<div class="req-list plist" id="req-list">{"".join(cards_out)}</div>'
     else:
         list_html = '<div class="empty-panel"><p>No paper requests yet. Use the form above to suggest the first one.</p></div>'
 
+    filters = [("all", "All", len(items))] + [
+        (k, REQUEST_STATUS_LABELS[k], status_counts[k])
+        for k in ("requested", "in_progress", "available", "not_possible") if status_counts.get(k)
+    ]
+    filter_html = (
+        '<ul class="req-filter" aria-label="Show requests by status">' + "".join(
+            f'<li><button type="button" data-req-filter="{k}" aria-pressed="{"true" if k == "all" else "false"}">'
+            f'{e(lbl)}<span>{n}</span></button></li>' for k, lbl, n in filters
+        ) + "</ul>"
+        if len(filters) > 2 else ""
+    )
+
     gh_new_issue = f"https://github.com/{repo}/issues/new"
     request_box = (
-        f'<section id="request-paper" class="intake-box">'
+        f'<section id="request-paper" class="intake-box request-box">'
         f'<h2>Request a paper</h2>'
-        f'<p class="intake-lead">Enter a DOI, PMID, or paper title — if it is already requested, we add your vote instead of creating a duplicate.</p>'
         f'<form class="rp-intake-form" data-rp-form="request" data-repo="{e(repo)}" '
         f'data-fallback-href="{e(new_req)}" action="{e(gh_new_issue)}" method="get">'
         f'<input type="hidden" name="template" value="request-paper.yml">'
         f'<input type="hidden" name="labels" value="request">'
         f'<input type="hidden" name="title" value="Paper request:">'
         f'<div class="form-field">'
-        f'<label for="req-query">DOI, PMID, or paper title</label>'
+        f'<label for="req-query">DOI, PMID or paper title</label>'
+        f'<div class="request-row">'
         f'<input id="req-query" name="doi" type="text" maxlength="300" required autocomplete="off" '
-        f'placeholder="10.1038/... or PMID or paper title">'
-        f'</div>'
-        f'<div class="form-field">'
-        f'<label for="req-why">Why this paper? <span class="mut small">(optional)</span></label>'
-        f'<textarea id="req-why" name="why" rows="2" maxlength="500" '
-        f'placeholder="Which figure or biological question do you want to explore?"></textarea>'
-        f'</div>'
-        f'<p class="form-help">No account or email needed — please don\'t include email addresses.</p>'
-        f'<div class="turnstile-slot" data-turnstile-slot></div>'
-        f'<div class="form-actions">'
+        f'placeholder="10.1038/… or 41565813 or a title">'
         f'<button type="submit" class="btn-primary form-submit">Request paper</button>'
-        f'<a class="btn-secondary" data-gh-request href="{e(new_req)}" rel="noopener">Or request on GitHub</a>'
-        f'</div>'
+        f'</div></div>'
+        f'<details class="why"><summary>Say why you want it (optional)</summary>'
+        f'<div class="form-field"><label for="req-why" class="sr-only">Why this paper?</label>'
+        f'<textarea id="req-why" name="why" rows="2" maxlength="500" '
+        f'placeholder="Which figure or biological question do you want to explore?"></textarea></div></details>'
+        f'<p class="form-help">If someone already asked for it, your request counts as a vote. No account or email needed. Please don\'t include email addresses. '
+        f'<a data-gh-request href="{e(new_req)}" rel="noopener">Request on GitHub instead</a></p>'
+        f'<div class="turnstile-slot" data-turnstile-slot></div>'
         f'<div class="form-status" role="status" aria-live="polite"></div>'
         f'</form>'
         f'</section>'
     )
 
-    return f"""<h1>Requested papers</h1>
-<p class="mut">Ask for a paper you want to use with your agent, or vote on an existing request — no account needed.
-Website votes and GitHub thumbs-up count together, and papers with the most votes are built first. We check every request
-for open data and data terms before building.</p>
+    list_head = (
+        f'<div class="sec-head req-head"><h2>{len(items)} requested {"paper" if len(items) == 1 else "papers"}</h2>'
+        f'<span class="mut small">Most votes first</span></div>' if items else ""
+    )
+    return f"""<header class="page-head"><h1>Requested papers</h1>
+<p class="lead">Vote for the papers you want next, or ask for a new one. The papers with the most votes are built first, once we have checked their data are open.</p></header>
 {request_box}
-<ul class="status-legend" aria-label="Request statuses">
-<li>Requested</li><li>In progress</li><li>Available</li><li>Not possible</li>
-</ul>
-<p class="small mut">You can also filter requested papers by species, tissue or cell, data type and disease on <a href="../papers/">Papers</a>, or print a request link from your agent with <code>{e(install)} request &lt;DOI or PMID&gt;</code>.</p>
+{list_head}
+{filter_html}
 {list_html}"""
 
 
@@ -3633,6 +4116,7 @@ def build(
             "release": card_rel,
             "releases": _published_releases_manifest(pk, github_repo=repo, hf_org=hf_org),
             "resources": pack_res,
+            **_figure_notes(pk if getattr(pk, "raw_figures", None) else src_pk),
         }
         cards.append(card)
         pdir = out / ids.page_path(src_pk.doi)
@@ -3688,6 +4172,10 @@ def build(
         (pdir / "index.html").write_text(
             paper_html(card, base, install, figs, panel_results, repo=repo, turnstile_sitekey=turnstile_sitekey)
         )
+        card["hero_fig"] = _hero_figure(card, figs, panel_results)
+        if panel_results:
+            (pdir / "checks").mkdir(parents=True, exist_ok=True)
+            (pdir / "checks" / "index.html").write_text(checks_html(card, base, panel_results, repo=repo))
         (pdir / "index.md").write_text(paper_md(card, base, install, panel_results, repo=repo))
         (pdir / "AGENT.md").write_text(agent_md(card, base, install))
         canon_page_url = f"{base}/{ids.page_path(src_pk.doi)}/"
@@ -3823,6 +4311,7 @@ def build(
             repo=repo,
             extra_head=f"<style>{minify_css(papers_page.PAPERS_FILTER_CSS).strip()}</style>",
             turnstile_sitekey=turnstile_sitekey,
+            header_search=False,
         )
     )
     (out / "papers" / "index.md").write_text(papers_page.papers_md(search_index, base, install=install, repo=repo))
@@ -3831,12 +4320,25 @@ def build(
     (out / "index.html").write_text(
         page(
             "RunPapers · Reproduce the paper. Then ask your own question.",
-            home_html(cards, new_req),
+            home_html(
+                cards,
+                new_req,
+                top_requests=sorted(
+                    (x for x in search_index["entries"] if x.get("status") == "requested"),
+                    key=lambda x: (-int(x.get("votes") or 0), str(x.get("title") or "").lower()),
+                )[:5],
+                n_requests=sum(1 for x in search_index["entries"] if x.get("status") != "available"),
+                browse=home_browse_links(search_index),
+                repo=repo,
+            ),
             depth=0,
             desc=ONE_SENTENCE,
             md_twin="index.md",
+            extra_scripts=("forms.js",),
             base=base,
             repo=repo,
+            turnstile_sitekey=turnstile_sitekey,
+            header_search=False,
         )
     )
     (out / "index.md").write_text(index_md(cards, base, install, repo))

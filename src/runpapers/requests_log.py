@@ -443,10 +443,18 @@ def _online_meta(doi):
     return out
 
 
-def resolve_meta(dois, lookup=None, cache_path=None):
-    """Paper details for requested DOIs in the collection entries' format (META_KEYS): from the cache, else looked up
-    online and cached once complete (title and PMID). A paper that can't be looked up now is tried again next time."""
+def _online_tags(pmid, title):
+    from . import autotag
+    return autotag.tags_for(pmid=pmid, title=title)
+
+
+def resolve_meta(dois, lookup=None, cache_path=None, tagger=None):
+    """Paper details for requested DOIs in the collection entries' format (META_KEYS, plus `tags`): from the cache,
+    else looked up online and cached once complete (title and PMID). A paper that can't be looked up now is tried
+    again next time. Tags come from the paper's PubMed record matched against the vocabulary (autotag), once per
+    paper with a PMID; curated collection tags replace them wherever a paper has both."""
     lookup = lookup or _online_meta
+    tagger = tagger or _online_tags
     cp = Path(cache_path) if cache_path else _meta_cache_path()
     cache = read_json(cp, {}) or {}
     out, changed = {}, False
@@ -461,7 +469,18 @@ def resolve_meta(dois, lookup=None, cache_path=None):
             if m.get("title") and m != cache.get(d):
                 cache[d] = m
                 changed = True
+        if m.get("pmid") and "tags" not in m:
+            try:
+                m["tags"] = {g: list(v) for g, v in (tagger(m["pmid"], m.get("title") or "") or {}).items() if v}
+            except Exception:  # offline: tag next time
+                m.pop("tags", None)
+            if "tags" in m:
+                cache[d] = m
+                changed = True
+        tags = m.get("tags") or {}
         m = {k: m[k] for k in META_KEYS if m.get(k)}
+        if tags:
+            m["tags"] = tags
         if m:
             out[d] = m
     if changed:
@@ -739,6 +758,7 @@ def summary(reg, website_votes=None, intake_path=None):
             details["title"] = packs[d].title
         row_out = {
             **{k: details[k] for k in META_KEYS if details.get(k) and k != "title"},
+            **({"tags": details["tags"]} if details.get("tags") and d not in planned and d not in packs else {}),
             "doi": d,
             "title": a["title"] or fallback_title or details.get("title"),
             "website_votes": web_v,

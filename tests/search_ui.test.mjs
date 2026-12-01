@@ -257,7 +257,9 @@ test("built /papers/ files contain zero tier, stage, or badge words and self-hos
   }
   assert.ok(papersHtmlRaw.includes("Cross-species multiomic atlas of the primate basal ganglia"));
   assert.ok(papersHtmlRaw.includes("PMID"));
-  assert.match(papersHtmlRaw, /<div class="paper-panels">Reproduces [^<]+\.<\/div>/);
+  assert.match(papersHtmlRaw, /<span class="panel-count"><b>\d+<\/b>figure panels<\/span>/);
+  // Every tag on a row is a link to the list filtered by that tag.
+  assert.match(papersHtmlRaw, /<a class="tag" href="\.\/\?species=human"/);
   assert.equal(SearchUI.formatPanelsSentence(["Figure 1B", "Figure 2F"]), "Reproduces Figure 1B and Figure 2F.");
 });
 
@@ -421,7 +423,7 @@ test("requested papers with high votes always appear after available packs, with
   const { doc, results, summaryEl, clearBtn } = createMiniDom();
   const vocIdx = SearchUI.buildVocabIndex(customData.vocab);
   SearchUI.renderResults(doc, results, summaryEl, clearBtn, customData, { query: "", sort: "most_used" }, vocIdx, "runpapers/runpapers");
-  assert.ok(results.textContent.includes("Requested, 42 votes"));
+  assert.ok(results.textContent.includes("42 votes"));
   assert.ok(results.textContent.includes("<img src=x onerror=alert(1)>"));
   assert.equal(results.walk().some((n) => n.tagName === "IMG"), false);
 
@@ -517,8 +519,8 @@ print(json.dumps([m["doi"] for m in res["structuredContent"]["matches"]]))
 test("exact zero counts, download hover breakdown, 7-day New window, and 0-usage tie-breaking work in search.js", () => {
   // Server-rendered /papers/index.html defaults sort to Most used and shows exact zero counts + hover breakdown.
   assert.ok(papersHtmlRaw.includes('<option value="most_used" selected>Most used</option>'));
-  assert.ok(papersHtmlRaw.includes("0 views by people, 0 by AI agents, 0 downloads"));
-  assert.ok(papersHtmlRaw.includes('title="Downloads: 0 via rp get, 0 on Zenodo, 0 on Hugging Face, 0 on GitHub releases"'));
+  // Usage counts live on each paper page; list rows stay minimal (redesign 2026-11-30).
+  assert.ok(!papersHtmlRaw.includes("views by people"));
 
   // 7-day New label: days 0 and 7 are true, day 8 is false, and boolean usage.is_new overrides wall clock.
   assert.equal(SearchUI.isEntryNew({ published_at: "2026-11-25T12:00:00Z" }, Date.UTC(2026, 10, 25, 18, 0, 0)), true);
@@ -559,12 +561,8 @@ test("exact zero counts, download hover breakdown, 7-day New window, and 0-usage
   const vocIdx = SearchUI.buildVocabIndex(zeroData.vocab);
   const res = SearchUI.renderResults(doc, results, summaryEl, clearBtn, zeroData, { query: "", sort: "most_used" }, vocIdx, "runpapers/runpapers");
   assert.equal(res.entries[0].doi, "10.9999/newer.zero");
-  const spans = results.walk().filter((n) => n.className === "usage-counts");
-  assert.equal(spans.length, 2);
-  for (const sp of spans) {
-    assert.equal(sp.textContent, "0 views by people, 0 by AI agents, 0 downloads");
-    assert.equal(sp.getAttribute("title"), "Downloads: 0 via rp get, 0 on Zenodo, 0 on Hugging Face, 0 on GitHub releases");
-  }
+  assert.equal(results.walk().filter((n) => n.className === "usage-counts").length, 0);
+  assert.equal(results.walk().filter((n) => n.className === "paper-row").length, 2);
 
   // Combined website + GitHub vote counts and hover breakdown on requested rows.
   assert.deepEqual(SearchUI.entryVoteCounts({ website_votes: 7, github_votes: 5 }), { website_votes: 7, github_votes: 5, votes: 12 });
@@ -600,7 +598,7 @@ test("exact zero counts, download hover breakdown, 7-day New window, and 0-usage
   SearchUI.renderResults(doc, results, summaryEl, clearBtn, reqVoteData, { query: "", sort: "most_used" }, vocIdx, "runpapers/runpapers");
   const reqPill = results.walk().find((n) => n.className === "req-status");
   assert.ok(reqPill);
-  assert.equal(reqPill.textContent, "Requested, 12 votes");
+  assert.equal(reqPill.textContent, "12 votes");
   assert.equal(reqPill.getAttribute("title"), "7 on runpapers.com, 5 on GitHub");
 
   // In-progress held rows render plain-sentence status_reason safely via textContent while keeping data-status-label="In progress".
@@ -616,12 +614,13 @@ test("exact zero counts, download hover breakdown, 7-day New window, and 0-usage
     ],
   };
   SearchUI.renderResults(doc, results, summaryEl, clearBtn, heldData, { query: "", sort: "most_used" }, vocIdx, "runpapers/runpapers");
-  const heldSummary = results.walk().find((n) => n.className === "paper-summary");
+  const heldSummary = results.walk().find((n) => n.className === "paper-note");
   const heldPill = results.walk().find((n) => n.className === "req-status");
   assert.ok(heldSummary);
   assert.equal(heldSummary.textContent, "Temporarily held while checking Table 1 & <donor> metadata.");
   assert.equal(heldPill.getAttribute("data-status-label"), "In progress");
-  assert.equal(heldPill.textContent, "In progress, 12 votes");
+  assert.equal(heldPill.textContent, "12 votes");
+  assert.ok(results.walk().some((n) => n.className === "status-tag" && n.textContent === "In progress"));
 });
 
 import "./forms_ui.test.mjs";

@@ -1153,8 +1153,8 @@ class FiguresPdfTests(unittest.TestCase):
         expected_hf_pdf = f"https://huggingface.co/datasets/RunPapers/{pk.slug}/resolve/v0.1.0/{pdf_name}"
         expected_label = f"All reproduced figures (PDF, {pdf_pages} pages, {pdf_mb})"
 
-        # "Figures it reproduces" opens directly with "All reproduced figures (PDF, N pages, X MB)" -> Zenodo + HF mirror
-        m_sec = re.search(r"<h2>Figures it reproduces</h2>\s*(<p[^>]*>.*?</p>)", phtml, re.S)
+        # "Reproduced figures" opens with its one-line summary, then "All reproduced figures (PDF, N pages, X MB)" -> Zenodo + HF mirror
+        m_sec = re.search(r'<h2 id="figures-h">Reproduced figures</h2>\s*<p class="sec-lead">.*?</p>\s*(<p[^>]*>.*?</p>)', phtml, re.S)
         self.assertIsNotNone(m_sec, phtml)
         opening_p = m_sec.group(1)
         self.assertIn(expected_label, opening_p)

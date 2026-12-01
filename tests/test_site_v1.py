@@ -531,13 +531,16 @@ class SiteV1Tests(unittest.TestCase):
         # Biologist copy checks on /, /requests/, /guide/, and /about/#how-we-count.
         home_txt = (sdir / "index.html").read_text()
         self.assertIn("Reproduce the paper. Then ask your own question.", home_txt)
-        self.assertIn('<form class="home-search" action="papers/" method="get">', home_txt)
-        self.assertIn("Copy its prompt into your AI agent, in an empty folder.", home_txt)
+        self.assertIn('<form class="home-search" action="papers/" method="get" role="search">', home_txt)
+        self.assertIn("Copy one prompt into your AI agent.", home_txt)
         self.assertIn("Request a paper", home_txt)
         self.assertIn('id="how-we-count"', (sdir / "about" / "index.html").read_text())
         req_txt = (sdir / "requests" / "index.html").read_text()
+        # /requests/ shows the statuses its papers have; the four public statuses are explained on About.
+        self.assertIn("Requested", req_txt)
+        about_txt = (sdir / "about" / "index.html").read_text()
         for st_word in ("Requested", "In progress", "Available", "Not possible"):
-            self.assertIn(st_word, req_txt)
+            self.assertIn(st_word, about_txt)
         for legacy_st in ("Checking the data", "Being built", "Being checked"):
             self.assertNotIn(legacy_st, req_txt)
 
@@ -705,11 +708,13 @@ class SiteV1Tests(unittest.TestCase):
         sim_phtml_path = sim_site / "papers" / "10-1016-j-cell-2026-10-012" / "index.html"
         sim_phtml = sim_phtml_path.read_text()
         self.assertGreaterEqual(sim_phtml.count('<img src="figures/'), 31)
-        self.assertGreaterEqual(sim_phtml.count("<tr><td>"), 31 + 165 + 60)
+        sim_checks = (sim_phtml_path.parent / "checks" / "index.html").read_text()
+        self.assertGreaterEqual(sim_phtml.count("<tr><td>") + sim_checks.count("<tr><td>"), 31 + 165 + 60)
         self.assertIn("All reproduced figures (PDF, 9 pages, 16.3 MB)", sim_phtml)
         self.assertIn("Hugging Face mirror", sim_phtml)
         self.assertEqual(list(sim_site.rglob("*.pdf")), [])
-        self.assertIn("n_nuclei_total", sim_phtml)
+        self.assertIn("n_nuclei_total", sim_checks)
+        self.assertIn('href="checks/"', sim_phtml)
         self.assertIn("<h2>Versions</h2>", sim_phtml)
         self.assertIn("https://doi.org/10.5281/zenodo.1010100", sim_phtml)
         sim_31_bytes, _ = self._first_load_bytes(sim_site, sim_phtml_path)
@@ -762,14 +767,14 @@ class SiteV1Tests(unittest.TestCase):
 
         # Paper page top-to-bottom sections, hidden usage counts when stats.json is absent, and pre-filled Report a problem link.
         for heading in (
-            "What you can do with this pack",
             "Copy this into your AI agent",
-            "Figures it reproduces",
-            "Questions this data can answer",
-            "Questions it can't answer",
+            "Reproduced figures",
+            "Examples of questions this pack can and cannot answer",
+            "Can answer",
+            "Cannot answer",
             "Data and terms",
             "Cite",
-            "Tags",
+            'class="tag-table tag-groups"',
         ):
             self.assertIn(heading, phtml, heading)
         self.assertIn("0 views by people, 0 by AI agents, 0 downloads", phtml)
@@ -796,7 +801,8 @@ class SiteV1Tests(unittest.TestCase):
             {},
         )
         self.assertIn('<details class="authors-collapse">', long_html)
-        self.assertIn("Author 1 … Author 9 (9 authors)", long_html)
+        self.assertIn("Author 1, Author 2, Author 3, …, Author 9", long_html)
+        self.assertIn("Show all 9 authors", long_html)
         self.assertIn("Author 5", long_html)
 
     # Paper page JSON-LD parses cleanly and has @type Dataset, paper ScholarlyArticle DOI & PMID, license, and archive DOI.
@@ -890,11 +896,8 @@ class SiteV1Tests(unittest.TestCase):
 
         # 1. Without stats.json on disk
         sdir_no_stats, _ = site.build(self.reg, out=self.tmp / "site-zero-nostats", base_url="https://runpapers.com")
-        for rel_file in (
-            Path("index.html"),
-            Path("papers/index.html"),
-            Path("papers") / rel_slug / "index.html",
-        ):
+        # Counts live on the paper page only; list rows stay minimal (redesign 2026-11-30).
+        for rel_file in (Path("papers") / rel_slug / "index.html",):
             txt = (sdir_no_stats / rel_file).read_text()
             self.assertIn(want_line, txt, rel_file)
             self.assertIn(f'title="{want_hover}"', txt, rel_file)
@@ -1076,9 +1079,11 @@ class SiteV1Tests(unittest.TestCase):
         papers_html = (sdir / "papers" / "index.html").read_text()
         home_html_txt = (sdir / "index.html").read_text()
 
-        for txt in (phtml, papers_html, home_html_txt):
+        for txt in (phtml,):
             self.assertIn(want_counts, txt)
             self.assertIn(f'title="{want_hover}"', txt)
+        for txt in (papers_html, home_html_txt):
+            self.assertNotIn("views by people", txt)
         self.assertIn(want_counts, pmd)
         self.assertIn(want_counts, (sdir / "index.md").read_text())
         self.assertIn("rp get: 7, Zenodo: 12, Hugging Face: 5, GitHub releases: 3", pmd)
@@ -1448,10 +1453,10 @@ class SiteV1Tests(unittest.TestCase):
         papers_html = (sdir / "papers" / "index.html").read_text()
         closed_new_issue_qs = urllib.parse.quote(closed_np_doi, safe="")
         for html_txt in (req_html, papers_html):
-            self.assertIn("Requested, 12 votes", html_txt)
+            self.assertIn(">12 votes<", html_txt)
             self.assertIn('title="7 on runpapers.com, 5 on GitHub"', html_txt)
             self.assertIn('title="4 on runpapers.com, 2 on GitHub"', html_txt)
-            self.assertIn("Requested, 3 votes", html_txt)
+            self.assertIn(">3 votes<", html_txt)
             self.assertIn('title="3 on runpapers.com, 0 on GitHub"', html_txt)
             self.assertIn("Not possible: controlled-access cohort", html_txt)
             self.assertIn('href="https://github.com/runpapers/runpapers/issues/42"', html_txt)
@@ -1550,7 +1555,8 @@ class SiteV1Tests(unittest.TestCase):
 
         # Approved comments appear with date, optional name (omitted cleanly when None), and escaped body.
         self.assertIn('class="comments-section" data-comments-doi="', phtml)
-        self.assertIn('"><h2>Comments</h2><div class="comment-list"><article class="comment-card"', phtml)
+        self.assertIn('<h2 id="comments-h">Comments</h2><div class="comments-section" data-comments-doi=', phtml)
+        self.assertIn('<div class="comment-list"><article class="comment-card"', phtml)
         self.assertIn("2026-11-25", phtml)
         self.assertIn("2026-11-26", phtml)
         self.assertIn("Clean donor-level replication on Linux.", phtml)
@@ -1662,17 +1668,17 @@ class SiteV1Tests(unittest.TestCase):
             self.assertIn(f'class="btn-vote" data-vote-doi="{self.DOI_PLANNED}"', html_txt)
             self.assertNotIn(f'data-vote-doi="{closed_np_doi}"', html_txt)
 
-        self.assertIn('<section id="request-paper" class="intake-box">', req_html)
+        self.assertIn('<section id="request-paper" class="intake-box request-box">', req_html)
         self.assertIn('data-rp-form="request"', req_html)
         self.assertIn('maxlength="500"', req_html)
 
         # /papers/<slug>/ includes forms.js, unified comment & problem box (#report-problem), and no-JS GitHub fallback.
         self.assertRegex(paper_html_txt, r'src="\.\./\.\./forms\.js\?v=[0-9a-f]{10}"')
-        self.assertIn('<section id="report-problem" class="intake-box">', paper_html_txt)
+        self.assertIn('<details class="feedback" id="report-problem">', paper_html_txt)
         self.assertIn('data-rp-form="comment"', paper_html_txt)
         self.assertIn('maxlength="80"', paper_html_txt)
         self.assertIn('maxlength="2000"', paper_html_txt)
-        self.assertIn("No account or email needed — please don't include email addresses.", paper_html_txt)
+        self.assertIn("No account or email needed. Please don't include email addresses.", paper_html_txt)
         self.assertIn('href="#report-problem"', paper_html_txt)
 
         # First-load transfer stays well under 300 KB across /, /requests/, /papers/, and /papers/<slug>/.
@@ -1916,8 +1922,9 @@ class SiteV1Tests(unittest.TestCase):
             for dl in re.findall(r'data-status-label="([^"]+)"', html_doc):
                 self.assertTrue(dl.startswith(allowed_labels), dl)
 
-        self.assertIn("In progress, 5 votes", req_html)
-        self.assertIn("In progress, 5 votes", papers_html)
+        for html_txt in (req_html, papers_html):
+            self.assertIn('<span class="status-tag">In progress</span>', html_txt)
+            self.assertIn(">5 votes<", html_txt)
         self.assertIn("In progress (5 votes)", req_md)
         self.assertIn("Not possible: The raw sequencing files are controlled-access in dbGaP.", req_html)
         self.assertIn("Not possible: The raw sequencing files are controlled-access in dbGaP.", papers_html)

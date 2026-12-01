@@ -477,8 +477,8 @@ test("1. Passive load injects zero external scripts or Turnstile tags and built 
     assert.equal(/name=["']email["']/i.test(html), false, `email field name in ${label}`);
     assert.ok(html.includes("forms.js"), `forms.js script missing in ${label}`);
   }
-  assert.ok(paperDetailHtmlRaw.includes("No account or email needed — please don't include email addresses."));
-  assert.ok(requestsHtmlRaw.includes("No account or email needed — please don't include email addresses."));
+  assert.ok(paperDetailHtmlRaw.includes("No account or email needed. Please don't include email addresses."));
+  assert.ok(requestsHtmlRaw.includes("No account or email needed. Please don't include email addresses."));
 
   // Passive load on a paper page: zero script injections and zero network calls of any kind.
   const paperFetches = [];
@@ -521,7 +521,7 @@ test("1. Passive load injects zero external scripts or Turnstile tags and built 
   assert.equal(reqDoc.querySelectorAll("script").length, 0, "passive load must never inject Turnstile <script>");
   assert.deepEqual(reqFetches, ["/_rp/api/public-counts"]);
   assert.equal(ctrl.getSitekey(), "0x4AAA_live_key");
-  assert.equal(pill.textContent, "Requested, 15 votes");
+  assert.equal(pill.textContent, "15 votes");
   assert.equal(pill.getAttribute("title"), "10 on runpapers.com, 5 on GitHub");
 });
 
@@ -584,7 +584,7 @@ test("2. Vote click lazy-loads Turnstile, submits POST /_rp/api/vote, and update
 
   const voteCall = calls.find((c) => c.url === "/_rp/api/vote");
   assert.deepEqual(voteCall.body, { doi: "10.1234/req.paper", turnstile_token: "ts-vote-token-123" });
-  assert.equal(row1.pill.textContent, "Requested, 13 votes");
+  assert.equal(row1.pill.textContent, "13 votes");
   assert.equal(row1.pill.getAttribute("title"), "8 on runpapers.com, 5 on GitHub");
   assert.equal(row1.btn.disabled, true);
   assert.equal(row1.btn.textContent, "Voted today");
@@ -593,7 +593,7 @@ test("2. Vote click lazy-loads Turnstile, submits POST /_rp/api/vote, and update
 
   // Second row where visitor already voted earlier today: marks Voted today without error.
   await ctrl.handleVoteClick(row2.btn);
-  assert.equal(row2.pill.textContent, "Requested, 6 votes");
+  assert.equal(row2.pill.textContent, "6 votes");
   assert.equal(row2.btn.disabled, true);
   assert.equal(row2.btn.textContent, "Voted today");
   assert.equal(row2.fb.textContent, "Already counted today.");
@@ -684,7 +684,7 @@ test("3. Request submit handles created, voted_existing, already_available, 422 
   await ctrl.handleRequestSubmit(fx.form);
   assert.ok(fx.statusEl.textContent.includes("already requested — we added your vote"));
   assert.equal(fx.statusEl.querySelector("a").getAttribute("href"), "https://github.com/runpapers/runpapers/issues/77");
-  assert.equal(existingRow.pill.textContent, "Requested, 6 votes");
+  assert.equal(existingRow.pill.textContent, "6 votes");
   assert.equal(existingRow.pill.getAttribute("title"), "3 on runpapers.com, 3 on GitHub");
 
   // (c) mode: "already_available" links directly to /papers/<slug>/
@@ -975,8 +975,8 @@ test("7. New website requests and comments show the moment they are made, withou
   assert.deepEqual(rows.map((r) => r.getAttribute("data-doi")), ["10.1234/already.listed", doiNew, "10.1234/zero"]);
   const added = rows[1];
   assert.equal(added.querySelector(".paper-title").textContent, "Conserved interneuron programs");
-  assert.equal(added.querySelector(".paper-cite").textContent, "Mei Lin et al., Nature 2026 · DOI 10.1038/s41586-026-09999-1 · PMID 39990001");
-  assert.equal(added.querySelector("[data-vote-status-doi]").textContent, "Requested, 1 vote");
+  assert.equal(added.querySelector(".paper-cite").textContent, "Mei Lin et al., Nature 2026 · DOI · PubMed");
+  assert.equal(added.querySelector("[data-vote-status-doi]").textContent, "1 vote");
   assert.ok(added.querySelector(".btn-vote"));
 
   const cards = clist.children;

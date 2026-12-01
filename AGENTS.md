@@ -7,7 +7,7 @@ papers (`collections/`), requests (`requests/`), the spec (`spec/pack-spec.md`) 
 - `src/runpapers/`: ids (DOI identity), registry (packs, content hash), spec (lint + security scan), data (fetch +
   checksums), recipes (run + compare with targets), verify (badges, stages, records), workspace (`rp get`),
   site (static site + agent pages), usertest (naive-user tests with claude/agy/codex), ops (board, gallery, nightly),
-  requests_log, newpack (scaffold, online resolve), cli.
+  requests_log, autotag (tags for requested papers from PubMed + vocab, no AI), newpack (scaffold, online resolve), cli.
 - `papers/<DOI as a name>/`: one pack per paper (e.g. `papers/10-1016-j-cell-2026-10-012/`). Build packs with `skills/runpapers-builder/SKILL.md`.
 - `build/` (git-ignored): site, L1 outputs, galleries, nightly report. `refs/` (git-ignored, private): published
   figure images used only for review; never commit them.

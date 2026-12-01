@@ -11,74 +11,43 @@ import re
 from . import ids, requests_log, search, vocab
 
 PAPERS_FILTER_CSS = """
-.papers-head{padding:8px 0 8px}
-.papers-head h1{color:var(--rp-hematoxylin);margin:0 0 6px}
-.papers-sub{color:var(--rp-counterstain);font-size:16px;margin:0 0 16px;max-width:720px}
-.papers-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
-.papers-q{flex:1 1 240px;min-width:0;padding:10px 13px;border:1px solid var(--rp-coverslip);border-radius:9px;
-font:16px/1.3 var(--rp-font-sans);color:var(--rp-hematoxylin);background:var(--rp-surface)}
-.papers-q:focus,.papers-sort:focus{outline:3px solid var(--rp-eosin);outline-offset:2px}
-.papers-sort-wrap{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--rp-counterstain)}
-.papers-sort{padding:9px 10px;border:1px solid var(--rp-coverslip);border-radius:9px;background:var(--rp-surface);
-color:var(--rp-hematoxylin);font:14px/1.3 var(--rp-font-sans)}
-.papers-submit{padding:9px 14px;border:0;border-radius:9px;background:var(--rp-btn-bg);color:var(--rp-btn-fg);
-font:700 14px/1.3 var(--rp-font-sans);cursor:pointer}
+.papers-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 8px}
+.papers-q{flex:1 1 280px;min-width:0;padding:11px 14px;border:1.5px solid var(--ink);border-radius:9px;
+font:16px/1.3 var(--rp-font-sans);color:var(--ink);background:var(--rp-surface)}
+.papers-sort-wrap{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink-2)}
+.papers-sort{padding:9px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--rp-surface);color:var(--ink);font:14px/1.3 var(--rp-font-sans)}
+.papers-submit{padding:10px 16px;border:0;border-radius:8px;background:var(--rp-btn-bg);color:var(--rp-btn-fg);font:600 14px/1.3 var(--rp-font-sans);cursor:pointer}
 .js-ready .papers-submit{display:none}
-.papers-meta-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
-margin:0 0 14px;font-size:14px;color:var(--rp-counterstain)}
-.papers-clear{border:1px solid var(--rp-coverslip);background:var(--rp-surface);color:var(--rp-eosin-ink);border-radius:7px;
-padding:4px 10px;font:600 13px/1.3 var(--rp-font-sans);cursor:pointer}
-.papers-layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:24px;align-items:start}
-.papers-filters{background:var(--rp-surface);border:1px solid var(--rp-coverslip);border-radius:12px;padding:14px}
-.filter-group{border:0;margin:0 0 14px;padding:0;min-width:0}
-.filter-group:last-child{margin-bottom:0}
-.filter-legend{font-weight:700;font-size:13px;letter-spacing:.01em;color:var(--rp-hematoxylin);margin:0 0 6px;padding:0}
-.filter-list{display:flex;flex-direction:column;gap:4px;max-height:220px;overflow-y:auto;padding-right:2px}
-.filter-opt{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13.5px;
-line-height:1.35;color:var(--rp-hematoxylin);cursor:pointer;padding:2px 0}
-.filter-opt-left{display:flex;align-items:baseline;gap:7px;min-width:0}
-.filter-opt input{margin:0;accent-color:var(--rp-eosin-ink);flex:0 0 auto}
-.filter-opt.zero{color:var(--rp-counterstain)}
-.filter-count{font-size:12px;color:var(--rp-counterstain);font-variant-numeric:tabular-nums;flex:0 0 auto}
+.papers-meta-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 8px;font-size:14px;color:var(--ink-2);min-height:30px}
+.papers-clear{border:0;background:none;color:var(--accent);padding:0;font:600 14px/1.3 var(--rp-font-sans);cursor:pointer}
+.papers-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;align-items:start;margin-top:16px}
+.papers-filters{position:sticky;top:16px}
+.filters-summary{display:none}
+.filter-group{border:0;margin:0 0 22px;padding:0;min-width:0}
+.filter-legend{font-weight:600;font-size:13.5px;color:var(--ink);margin:0 0 6px;padding:0}
+.filter-list{display:flex;flex-direction:column;gap:1px}
+.filter-opt{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:14px;line-height:1.35;color:var(--ink);cursor:pointer;padding:3px 0}
+.filter-opt:hover{color:var(--accent)}
+.filter-opt-left{display:flex;align-items:baseline;gap:8px;min-width:0}
+.filter-opt input{margin:0;accent-color:var(--accent);flex:0 0 auto;transform:translateY(1px)}
+.filter-opt.zero{display:none}
+.filter-count{font-size:12.5px;color:var(--ink-2);font-variant-numeric:tabular-nums;flex:0 0 auto}
+.filter-more>summary{cursor:pointer;color:var(--accent);font-size:13.5px;font-weight:600;padding:4px 0;list-style:none}
+.filter-more>summary::-webkit-details-marker{display:none}
+.filter-more[open]>summary{display:none}
 .papers-main{min-width:0}
-.papers-section-title{font-size:15px;font-weight:700;color:var(--rp-counterstain);margin:24px 0 10px;
-padding-top:14px;border-top:1px solid var(--rp-coverslip)}
-@media(max-width:820px){
-  .papers-layout{grid-template-columns:1fr;gap:14px}
-  .filter-list{max-height:170px}
+.papers-section-title{font-size:1.05rem;margin:40px 0 0;padding-bottom:8px;border-bottom:1px solid var(--ink)}
+.papers-main>.papers-section-title:first-child{margin-top:0}
+.zero-box{border:1px dashed var(--rule);border-radius:12px;padding:22px;margin:8px 0}
+.zero-msg{margin:0 0 12px;font-size:15px}
+@media(max-width:860px){
+  .papers-layout{grid-template-columns:1fr;gap:8px}
+  .papers-filters{position:static;border:1px solid var(--rule);border-radius:10px;padding:4px 14px}
+  .filters-summary{display:block;cursor:pointer;font-weight:600;padding:10px 0}
 }
 """
 
-PAPERS_SHARED_CSS = """
-.paper-row{border:1px solid var(--rp-coverslip);border-radius:12px;padding:16px 18px;margin:0 0 12px;background:var(--rp-surface);
-overflow-wrap:anywhere}
-.paper-row-requested{background:var(--rp-slide)}
-.paper-title-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin:0 0 4px}
-.paper-title{font:600 19px/1.32 var(--rp-font-serif);font-optical-sizing:auto;color:var(--rp-hematoxylin)}
-a.paper-title:hover{color:var(--rp-eosin-ink);text-decoration:underline}
-.flag-new{display:inline-block;font:700 11px/1.4 var(--rp-font-sans);padding:1px 7px;border-radius:10px;
-background:var(--rp-eosin-wash);color:var(--rp-hematoxylin);border:1px solid var(--rp-coverslip)}
-.paper-cite{font-size:13.5px;color:var(--rp-counterstain);margin:0 0 7px;max-width:none}
-.paper-cite a{color:var(--rp-eosin-ink)}
-.paper-summary{font-size:15px;color:var(--rp-hematoxylin);margin:0 0 8px}
-.paper-tags{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
-.tag-chip{display:inline-block;font-size:12px;line-height:1.35;padding:2px 8px;border-radius:999px;
-background:var(--rp-slide);border:1px solid var(--rp-coverslip);color:var(--rp-hematoxylin)}
-.paper-row-requested .tag-chip{background:var(--rp-surface)}
-.paper-panels{font-size:13.5px;color:var(--rp-hematoxylin);margin:6px 0 0;font-weight:500}
-.paper-usage{font-size:12.5px;color:var(--rp-counterstain);margin:6px 0 0}
-.usage-counts[title]{text-decoration:underline dotted var(--rp-coverslip);text-underline-offset:3px;cursor:help}
-.paper-req-line{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:6px 0 4px;font-size:13.5px}
-.req-status{display:inline-block;font-weight:600;padding:2px 9px;border-radius:999px;
-background:var(--rp-eosin-wash);color:var(--rp-hematoxylin)}
-.req-status[title]{cursor:help}
-.vote-link{font-weight:600;color:var(--rp-eosin-ink)}
-.zero-box{border:1px solid var(--rp-coverslip);background:var(--rp-surface);border-radius:12px;padding:22px 20px;margin:8px 0}
-.zero-msg{margin:0 0 12px;color:var(--rp-hematoxylin);font-size:15px}
-.btn-request{display:inline-block;background:var(--rp-btn-bg);color:var(--rp-btn-fg);font-weight:700;font-size:14px;
-padding:8px 14px;border-radius:8px;text-decoration:none}
-.btn-request:hover{text-decoration:none;opacity:.92;color:var(--rp-btn-fg)}
-"""
+PAPERS_SHARED_CSS = ""
 
 PAPERS_CSS = PAPERS_FILTER_CSS + PAPERS_SHARED_CSS
 
@@ -692,89 +661,101 @@ SEARCH_JS = r"""/* Self-hosted five-group search, filter, sort, and URL sync for
     return node;
   }
 
-  function buildCitationLine(doc, entry) {
-    const line = el(doc, "div", "paper-cite");
-    const bits = [];
-    if (entry.first_author) bits.push(entry.first_author + " et al.");
-    if (entry.journal) bits.push(entry.journal + (entry.year ? " " + entry.year : ""));
-    else if (entry.year) bits.push(String(entry.year));
-    if (bits.length) {
-      line.appendChild(doc.createTextNode(bits.join(", ") + " · "));
-    }
-    line.appendChild(doc.createTextNode("DOI "));
-    const doiLink = el(doc, "a", null, entry.doi);
-    doiLink.setAttribute("href", "https://doi.org/" + encodeURIComponent(entry.doi).replace(/%2F/gi, "/"));
-    doiLink.setAttribute("rel", "noopener");
-    line.appendChild(doiLink);
-    if (entry.pmid && /^\d+$/.test(String(entry.pmid))) {
-      line.appendChild(doc.createTextNode(" · PMID "));
-      const pmLink = el(doc, "a", null, String(entry.pmid));
-      pmLink.setAttribute("href", "https://pubmed.ncbi.nlm.nih.gov/" + encodeURIComponent(String(entry.pmid)) + "/");
-      pmLink.setAttribute("rel", "noopener");
-      line.appendChild(pmLink);
+  function bylineText(entry) {
+    const who = String(entry.first_author || "").trim();
+    const where = [entry.journal, entry.year].filter(Boolean).join(" ");
+    return [who ? who + " et al." : "", where].filter(Boolean).join(", ");
+  }
+
+  function buildCitationLine(doc, entry, withLinks) {
+    const bits = bylineText(entry);
+    if (!bits && !withLinks) return null;
+    const line = el(doc, "p", "paper-cite");
+    if (bits) line.appendChild(doc.createTextNode(bits));
+    if (withLinks) {
+      const doiLink = el(doc, "a", null, "DOI");
+      doiLink.setAttribute("href", "https://doi.org/" + encodeURIComponent(entry.doi).replace(/%2F/gi, "/"));
+      doiLink.setAttribute("rel", "noopener");
+      if (bits) line.appendChild(doc.createTextNode(" · "));
+      line.appendChild(doiLink);
+      if (entry.pmid && /^\d+$/.test(String(entry.pmid))) {
+        line.appendChild(doc.createTextNode(" · "));
+        const pmLink = el(doc, "a", null, "PubMed");
+        pmLink.setAttribute("href", "https://pubmed.ncbi.nlm.nih.gov/" + encodeURIComponent(String(entry.pmid)) + "/");
+        pmLink.setAttribute("rel", "noopener");
+        line.appendChild(pmLink);
+      }
     }
     return line;
   }
 
-  function buildTagChips(doc, tags) {
-    const chips = [];
-    for (const g of GROUPS) {
+  const ROW_TAG_GROUPS = ["species", "data_type", "tissue_cell", "disease"];
+  const ROW_TAG_LIMIT = 5;
+
+  function buildTagChips(doc, tags, vocIdx) {
+    const items = [];
+    for (const g of ROW_TAG_GROUPS) {
       for (const lbl of (tags && tags[g]) || []) {
-        chips.push(lbl);
+        if (g === "disease" && String(lbl).indexOf("None") === 0) continue;
+        items.push([g, lbl]);
       }
     }
-    if (!chips.length) return null;
-    const wrap = el(doc, "div", "paper-tags");
-    for (const lbl of chips) {
-      wrap.appendChild(el(doc, "span", "tag-chip", lbl));
+    if (!items.length) return null;
+    const wrap = el(doc, "ul", "tags");
+    wrap.setAttribute("aria-label", "Tags");
+    for (const [g, lbl] of items.slice(0, ROW_TAG_LIMIT)) {
+      const li = el(doc, "li");
+      const a = el(doc, "a", "tag", lbl);
+      const slug = (vocIdx && vocIdx.resolveSlug(g, lbl)) || String(lbl).trim().toLowerCase();
+      a.setAttribute("href", "./?" + g + "=" + encodeURIComponent(slug));
+      a.setAttribute("data-tag-group", g);
+      a.setAttribute("data-tag-slug", slug);
+      li.appendChild(a);
+      wrap.appendChild(li);
+    }
+    if (items.length > ROW_TAG_LIMIT) {
+      wrap.appendChild(el(doc, "li", "tag-more", "+" + (items.length - ROW_TAG_LIMIT) + " more"));
     }
     return wrap;
   }
 
-  function buildAvailableRow(doc, entry) {
+  function buildAvailableRow(doc, entry, vocIdx) {
     const row = el(doc, "article", "paper-row");
     row.setAttribute("data-doi", entry.doi);
     row.setAttribute("data-status", "available");
 
-    const titleLine = el(doc, "div", "paper-title-line");
+    const h = el(doc, "h3", "paper-title");
     const slug = String(entry.slug || "").replace(/[^a-z0-9-]/g, "");
-    const link = el(doc, "a", "paper-title", entry.title || entry.doi);
+    const link = el(doc, "a", null, entry.title || entry.doi);
     link.setAttribute("href", "./" + slug + "/");
-    titleLine.appendChild(link);
+    h.appendChild(link);
     if (isEntryNew(entry)) {
-      titleLine.appendChild(el(doc, "span", "flag-new", "New"));
+      h.appendChild(doc.createTextNode(" "));
+      h.appendChild(el(doc, "span", "flag-new", "New"));
     }
-    row.appendChild(titleLine);
-    row.appendChild(buildCitationLine(doc, entry));
-
-    if (entry.summary) {
-      row.appendChild(el(doc, "p", "paper-summary", entry.summary));
-    }
-    const tagsEl = buildTagChips(doc, entry.tags);
+    row.appendChild(h);
+    const cite = buildCitationLine(doc, entry, false);
+    if (cite) row.appendChild(cite);
+    const tagsEl = buildTagChips(doc, entry.tags, vocIdx);
     if (tagsEl) row.appendChild(tagsEl);
 
-    const panelsTxt = formatPanelsSentence(entry.panels);
-    if (panelsTxt) {
-      row.appendChild(el(doc, "div", "paper-panels", panelsTxt));
+    const n = (entry.panels || []).filter(Boolean).length;
+    if (n) {
+      const side = el(doc, "div", "paper-side");
+      const pc = el(doc, "span", "panel-count");
+      pc.appendChild(el(doc, "b", null, String(n)));
+      pc.appendChild(doc.createTextNode(n === 1 ? "figure panel" : "figure panels"));
+      side.appendChild(pc);
+      row.appendChild(side);
     }
-    const u = (entry.usage && typeof entry.usage === "object") ? entry.usage : {};
-    const pvRaw = typeof u.people_views === "number" ? u.people_views : Number(u.human_views || 0);
-    const hv = Number(pvRaw || 0).toLocaleString("en-US");
-    const av = Number(u.agent_views || 0).toLocaleString("en-US");
-    const dl = Number(u.downloads || 0).toLocaleString("en-US");
-    const usageLine = el(doc, "div", "paper-usage");
-    const countsSpan = el(doc, "span", "usage-counts", hv + " views by people, " + av + " by AI agents, " + dl + " downloads");
-    countsSpan.setAttribute("title", downloadsHoverTitle(u));
-    usageLine.appendChild(countsSpan);
-    usageLine.appendChild(doc.createTextNode(" · "));
-    const howLink = el(doc, "a", null, "How we count");
-    howLink.setAttribute("href", "../about/#how-we-count");
-    usageLine.appendChild(howLink);
-    row.appendChild(usageLine);
     return row;
   }
 
-  function buildRequestedRow(doc, entry, repo) {
+  function voteWordJs(votes) {
+    return votes === 1 ? "1 vote" : votes.toLocaleString("en-US") + " votes";
+  }
+
+  function buildRequestedRow(doc, entry, repo, vocIdx) {
     const rawSt = String(entry.status || "requested");
     const st = (rawSt === "in_progress" || rawSt === "checking_data" || rawSt === "checking" || rawSt === "building")
       ? "in_progress"
@@ -783,30 +764,28 @@ SEARCH_JS = r"""/* Self-hosted five-group search, filter, sort, and URL sync for
     row.setAttribute("data-doi", entry.doi);
     row.setAttribute("data-status", st);
 
-    const titleLine = el(doc, "div", "paper-title-line");
-    titleLine.appendChild(el(doc, "span", "paper-title", entry.title || entry.doi));
-    row.appendChild(titleLine);
-    row.appendChild(buildCitationLine(doc, entry));
-    if (st === "in_progress" && entry.status_reason) {
-      row.appendChild(el(doc, "p", "paper-summary", String(entry.status_reason)));
-    }
+    row.appendChild(el(doc, "h3", "paper-title", entry.title || entry.doi));
+    row.appendChild(buildCitationLine(doc, entry, true));
 
-    const reqLine = el(doc, "div", "paper-req-line");
     const vc = entryVoteCounts(entry, doc);
     const votes = vc.votes;
-    const voteWord = votes === 1 ? "1 vote" : votes.toLocaleString("en-US") + " votes";
     let statusLabel = "Requested";
-    let statusTxt = "Requested, " + voteWord;
-    let actionTxt = "Vote on GitHub";
+    let statusTxt = voteWordJs(votes);
+    let note = "";
     if (st === "in_progress") {
       statusLabel = "In progress";
-      statusTxt = votes > 0 ? "In progress, " + voteWord : "In progress";
-      actionTxt = "Follow or vote on GitHub";
+      note = entry.status_reason ? String(entry.status_reason) : "";
     } else if (st === "not_possible") {
       statusLabel = entry.status_reason ? "Not possible: " + entry.status_reason : "Not possible";
-      statusTxt = statusLabel;
-      actionTxt = "Details on GitHub";
+      statusTxt = "Not possible";
+      note = entry.status_reason ? "Not possible: " + entry.status_reason : "";
     }
+    if (note) row.appendChild(el(doc, "p", "paper-note", note));
+    const tagsEl = buildTagChips(doc, entry.tags, vocIdx);
+    if (tagsEl) row.appendChild(tagsEl);
+
+    const side = el(doc, "div", "paper-side");
+    if (st === "in_progress") side.appendChild(el(doc, "span", "status-tag", "In progress"));
     const statusSpan = el(doc, "span", "req-status", statusTxt);
     statusSpan.setAttribute("data-vote-status-doi", entry.doi);
     statusSpan.setAttribute("data-status-kind", st);
@@ -814,12 +793,12 @@ SEARCH_JS = r"""/* Self-hosted five-group search, filter, sort, and URL sync for
     statusSpan.setAttribute("data-website-votes", String(vc.website_votes));
     statusSpan.setAttribute("data-github-votes", String(vc.github_votes));
     statusSpan.setAttribute("title", votesHoverTitle(entry, doc));
-    reqLine.appendChild(statusSpan);
+    side.appendChild(statusSpan);
 
     const rawIssue = String(entry.issue_url || "");
     const safeIssue = rawIssue.startsWith("https://github.com/") ? rawIssue : requestIssueUrl(repo, entry.doi);
-
-    if (st !== "not_possible" && st !== "available") {
+    const votable = st !== "not_possible" && st !== "available";
+    if (votable) {
       const doiLow = String(entry.doi || "").trim().toLowerCase();
       const alreadyVoted = Boolean(doc && doc.__rpFormsState && doc.__rpFormsState.votedToday && doc.__rpFormsState.votedToday.has(doiLow));
       const voteBtn = el(doc, "button", alreadyVoted ? "btn-vote voted" : "btn-vote", alreadyVoted ? "Voted today" : "Vote");
@@ -830,24 +809,20 @@ SEARCH_JS = r"""/* Self-hosted five-group search, filter, sort, and URL sync for
       voteBtn.setAttribute("data-fallback-href", safeIssue);
       voteBtn.setAttribute("aria-label", "Vote for " + (entry.title || entry.doi));
       if (alreadyVoted) voteBtn.disabled = true;
-      reqLine.appendChild(voteBtn);
+      side.appendChild(voteBtn);
     }
-
-    const act = el(doc, "a", "vote-link", actionTxt);
+    const act = el(doc, "a", votable ? "vote-link" : "vote-link details-link", votable ? "Vote on GitHub" : "Details");
     act.setAttribute("href", safeIssue);
     act.setAttribute("rel", "noopener");
-    reqLine.appendChild(act);
+    side.appendChild(act);
+    row.appendChild(side);
 
-    if (st !== "not_possible" && st !== "available") {
+    if (votable) {
       const fb = el(doc, "span", "vote-feedback");
       fb.setAttribute("role", "status");
       fb.setAttribute("aria-live", "polite");
-      reqLine.appendChild(fb);
+      row.appendChild(fb);
     }
-    row.appendChild(reqLine);
-
-    const tagsEl = buildTagChips(doc, entry.tags);
-    if (tagsEl) row.appendChild(tagsEl);
     return row;
   }
 
@@ -953,9 +928,9 @@ SEARCH_JS = r"""/* Self-hosted five-group search, filter, sort, and URL sync for
     const rest = visible.filter((e) => e.status !== "available");
 
     if (summaryEl) {
-      const aPart = avail.length === 1 ? "1 available pack" : avail.length + " available packs";
+      const aPart = avail.length === 1 ? "1 available paper" : avail.length + " available papers";
       const rPart = rest.length === 1 ? "1 requested paper" : rest.length + " requested papers";
-      summaryEl.textContent = aPart + " · " + rPart;
+      summaryEl.textContent = aPart + ", " + rPart;
     }
 
     const hasActive = Boolean(String(state.query || "").trim()) || GROUPS.some((g) => asList(state[g]).length > 0);
@@ -968,13 +943,19 @@ SEARCH_JS = r"""/* Self-hosted five-group search, filter, sort, and URL sync for
       return res;
     }
 
+    function sectionTitle(label, n) {
+      const h = el(doc, "h2", "papers-section-title", label + " ");
+      h.appendChild(el(doc, "span", "mut", String(n)));
+      return h;
+    }
+    if (avail.length) container.appendChild(sectionTitle("Available", avail.length));
     for (const e of avail) {
-      container.appendChild(buildAvailableRow(doc, e));
+      container.appendChild(buildAvailableRow(doc, e, vocIdx));
     }
     if (rest.length) {
-      container.appendChild(el(doc, "h2", "papers-section-title", "Requested and upcoming papers"));
+      container.appendChild(sectionTitle("Requested", rest.length));
       for (const e of rest) {
-        container.appendChild(buildRequestedRow(doc, e, repo));
+        container.appendChild(buildRequestedRow(doc, e, repo, vocIdx));
       }
     }
     return res;
@@ -1014,6 +995,8 @@ SEARCH_JS = r"""/* Self-hosted five-group search, filter, sort, and URL sync for
         const boxes = doc.querySelectorAll('input[type="checkbox"][data-group="' + g + '"]');
         for (const box of boxes) {
           box.checked = selected.has(box.getAttribute("data-slug"));
+          const more = box.checked && box.closest ? box.closest("details.filter-more") : null;
+          if (more) more.setAttribute("open", "");
         }
       }
     }
@@ -1106,6 +1089,33 @@ SEARCH_JS = r"""/* Self-hosted five-group search, filter, sort, and URL sync for
       syncControlsFromState();
       applyAndSyncUrl(false);
     });
+    // A tag on a row filters the list in place (its href works without the script too).
+    rootEl.addEventListener("click", function (ev) {
+      const a = ev.target && ev.target.closest ? ev.target.closest("a.tag[data-tag-group]") : null;
+      if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button) return;
+      const g = a.getAttribute("data-tag-group");
+      const slug = a.getAttribute("data-tag-slug");
+      if (!g || !slug || GROUPS.indexOf(g) < 0) return;
+      ev.preventDefault();
+      const next = {};
+      next[g] = asList(state[g]).indexOf(slug) >= 0 ? asList(state[g]) : asList(state[g]).concat([slug]);
+      state = Object.assign({}, state, next);
+      syncControlsFromState();
+      applyAndSyncUrl(true);
+      if (typeof win.scrollTo === "function") win.scrollTo(0, 0);
+    });
+    // Filters start folded on narrow screens; a checked value inside "Show more" stays visible.
+    const filterBox = doc.getElementById("papers-filter-box");
+    if (filterBox && typeof win.matchMedia === "function" && win.matchMedia("(max-width: 860px)").matches) {
+      const anyChecked = GROUPS.some((g) => asList(state[g]).length > 0);
+      if (!anyChecked) filterBox.removeAttribute("open");
+    }
+    for (const inp of rootEl.querySelectorAll('.filter-more input[type="checkbox"]')) {
+      if (inp.checked && inp.closest) {
+        const d = inp.closest("details");
+        if (d) d.setAttribute("open", "");
+      }
+    }
 
     return {
       getState: function () { return state; },
@@ -1223,52 +1233,89 @@ def _downloads_hover_text(u):
     )
 
 
-def _citation_html(entry):
-    bits = []
-    if entry.get("first_author"):
-        bits.append(f"{_esc(entry['first_author'])} et al.")
-    if entry.get("journal"):
-        jn = f"{_esc(entry['journal'])}" + (f" {_esc(entry['year'])}" if entry.get("year") else "")
-        bits.append(jn)
-    elif entry.get("year"):
-        bits.append(_esc(entry["year"]))
-    prefix = (", ".join(bits) + " · ") if bits else ""
-    doi = entry["doi"]
-    pmid_part = (
-        f' · PMID <a href="{_esc(ids.pubmed_url(entry["pmid"]))}" rel="noopener">{_esc(entry["pmid"])}</a>'
-        if entry.get("pmid") else ""
-    )
-    return f'<div class="paper-cite">{prefix}DOI <a href="{_esc(ids.doi_url(doi))}" rel="noopener">{_esc(doi)}</a>{pmid_part}</div>'
+_VOCAB_CACHE = {}
 
 
-def _tags_html(tags):
-    chips = [lbl for g in vocab.GROUPS for lbl in (tags or {}).get(g, [])]
-    if not chips:
+def _voc(voc=None):
+    if voc is not None:
+        return voc
+    if "v" not in _VOCAB_CACHE:
+        _VOCAB_CACHE["v"] = vocab.load()
+    return _VOCAB_CACHE["v"]
+
+
+# Order tags are shown in on compact rows: what was studied, how, then where.
+ROW_TAG_GROUPS = ("species", "data_type", "tissue_cell", "disease")
+ROW_TAG_LIMIT = 5
+FILTER_SHOWN = 6
+
+
+def tag_href(group, label, prefix="./", voc=None):
+    """Link for one tag: the papers list filtered to it (available and requested papers alike)."""
+    slug = _voc(voc).resolve_slug(group, label) or str(label).strip().lower()
+    return f"{prefix}?{group}={_esc(slug)}"
+
+
+def _byline_text(entry):
+    who = (entry.get("first_author") or "").strip()
+    where = " ".join(str(x) for x in (entry.get("journal"), entry.get("year")) if x)
+    return ", ".join(x for x in ((who + " et al.") if who else "", where) if x)
+
+
+def _citation_html(entry, links=False):
+    """`First author et al., Journal Year`, plus short DOI and PubMed links on rows that have no page of their own."""
+    parts = [_esc(_byline_text(entry))] if _byline_text(entry) else []
+    if links:
+        parts.append(f'<a href="{_esc(ids.doi_url(entry["doi"]))}" rel="noopener">DOI</a>')
+        if entry.get("pmid"):
+            parts.append(f'<a href="{_esc(ids.pubmed_url(entry["pmid"]))}" rel="noopener">PubMed</a>')
+    return f'<p class="paper-cite">{" · ".join(parts)}</p>' if parts else ""
+
+
+def row_tags(tags):
+    """[(group, label)] for a compact row: no Collection, no "None (healthy donors)"."""
+    tags = vocab.normalize_tags(tags)
+    out = []
+    for g in ROW_TAG_GROUPS:
+        for lbl in tags.get(g) or []:
+            if g == "disease" and lbl.startswith("None"):
+                continue
+            out.append((g, lbl))
+    return out
+
+
+def _tags_html(tags, prefix="./", limit=ROW_TAG_LIMIT, voc=None):
+    items = row_tags(tags)
+    if not items:
         return ""
-    return '<div class="paper-tags">' + "".join(f'<span class="tag-chip">{_esc(c)}</span>' for c in chips) + "</div>"
+    shown = items[:limit] if limit else items
+    lis = "".join(
+        f'<li><a class="tag" href="{tag_href(g, lbl, prefix, voc)}" title="{_esc(vocab.GROUP_TITLES[g])}: {_esc(lbl)}">{_esc(lbl)}</a></li>'
+        for g, lbl in shown
+    )
+    extra = len(items) - len(shown)
+    more = f'<li class="tag-more">+{extra} more</li>' if extra > 0 else ""
+    return f'<ul class="tags" aria-label="Tags">{lis}{more}</ul>'
 
 
-def _available_row_html(entry, href_prefix="./", about_prefix="../about/"):
-    new_flag = '<span class="flag-new">New</span>' if _entry_is_new(entry) else ""
-    summary_html = f'<p class="paper-summary">{_esc(entry["summary"])}</p>' if entry.get("summary") else ""
-    panels_txt = _format_panels_sentence(entry.get("panels"))
-    panels_html = f'<div class="paper-panels">{_esc(panels_txt)}</div>' if panels_txt else ""
-    u = _entry_public_usage(entry)
-    hover_txt = _downloads_hover_text(u)
-    usage_html = (
-        f'<div class="paper-usage"><span class="usage-counts" title="{_esc(hover_txt)}">'
-        f'{u["people_views"]:,} views by people, '
-        f'{u["agent_views"]:,} by AI agents, {u["downloads"]:,} downloads</span> · '
-        f'<a href="{_esc(about_prefix)}#how-we-count">How we count</a></div>'
+def _panel_count(entry):
+    panels = [p for p in (entry.get("panels") or []) if p]
+    return len(panels)
+
+
+def _available_row_html(entry, href_prefix="./", about_prefix="../about/", tag_prefix="./"):
+    new_flag = ' <span class="flag-new">New</span>' if _entry_is_new(entry) else ""
+    n = _panel_count(entry)
+    side = (
+        f'<div class="paper-side"><span class="panel-count"><b>{n}</b>{"figure panel" if n == 1 else "figure panels"}</span></div>'
+        if n else ""
     )
     return (
         f'<article class="paper-row" data-doi="{_esc(entry["doi"])}" data-status="available">'
-        f'<div class="paper-title-line"><a class="paper-title" href="{_esc(href_prefix)}{_esc(entry["slug"])}/">{_esc(entry["title"])}</a>{new_flag}</div>'
+        f'<h3 class="paper-title"><a href="{_esc(href_prefix)}{_esc(entry["slug"])}/">{_esc(entry["title"])}</a>{new_flag}</h3>'
         f'{_citation_html(entry)}'
-        f'{summary_html}'
-        f'{_tags_html(entry.get("tags"))}'
-        f'{panels_html}'
-        f'{usage_html}'
+        f'{_tags_html(entry.get("tags"), tag_prefix)}'
+        f'{side}'
         f'</article>'
     )
 
@@ -1288,26 +1335,46 @@ def _votes_hover_text(wv, gv):
     return f"{int(wv):,} on runpapers.com, {int(gv):,} on GitHub"
 
 
-def _requested_row_html(entry, repo):
+def vote_word(votes):
+    return "1 vote" if votes == 1 else f"{votes:,} votes"
+
+
+def _requested_row_html(entry, repo, tag_prefix="./", show_tags=True):
+    """One requested paper: title, byline with DOI/PubMed links, tags, and the vote count with a Vote button.
+    Without JavaScript the button is hidden and "Vote on GitHub" shows instead."""
     wv, gv, votes = _entry_vote_counts(entry)
     vote_hover = _votes_hover_text(wv, gv)
-    vote_word = "1 vote" if votes == 1 else f"{votes:,} votes"
     st = requests_log.normalize_public_status_key(entry.get("status"))
+    if st == "available":
+        href = entry.get("page_href") or f"/{ids.page_path(entry['doi'])}/"
+        return (
+            f'<article class="paper-row paper-row-requested" data-doi="{_esc(entry["doi"])}" data-status="available">'
+            f'<h3 class="paper-title"><a href="{_esc(href)}">{_esc(entry["title"])}</a></h3>'
+            f'{_citation_html(entry)}'
+            f'{_tags_html(entry.get("tags"), tag_prefix) if show_tags else ""}'
+            f'<div class="paper-side"><span class="status-tag">Available</span>'
+            f'<span class="req-status" title="{_esc(vote_hover)}">{_esc(vote_word(votes))}</span></div>'
+            f'</article>'
+        )
     if st == "in_progress":
         status_lbl = "In progress"
-        status_txt = f"In progress, {vote_word}" if votes > 0 else "In progress"
-        action_txt = "Follow or vote on GitHub"
+        status_txt = vote_word(votes)
+        note = entry.get("status_reason") or ""
+        badge = '<span class="status-tag">In progress</span>'
     elif st == "not_possible":
         reason = entry.get("status_reason")
         status_lbl = f"Not possible: {reason}" if reason else "Not possible"
-        status_txt = status_lbl
-        action_txt = "Details on GitHub"
+        status_txt = "Not possible"
+        note = f"Not possible: {reason}" if reason else ""
+        badge = ""
     else:
         st = "requested"
         status_lbl = "Requested"
-        status_txt = f"Requested, {vote_word}"
-        action_txt = "Vote on GitHub"
+        status_txt = vote_word(votes)
+        note = ""
+        badge = ""
     issue = entry.get("issue_url") or requests_log.issue_url(repo, entry["doi"])
+    votable = st not in ("available", "not_possible")
     status_attrs = (
         f' data-vote-status-doi="{_esc(entry["doi"])}" data-status-kind="{_esc(st)}" '
         f'data-status-label="{_esc(status_lbl)}" data-website-votes="{wv}" data-github-votes="{gv}"'
@@ -1316,25 +1383,23 @@ def _requested_row_html(entry, repo):
         f'<button type="button" class="btn-vote" data-vote-doi="{_esc(entry["doi"])}" '
         f'data-website-votes="{wv}" data-github-votes="{gv}" data-fallback-href="{_esc(issue)}" '
         f'aria-label="Vote for {_esc(entry["title"])}">Vote</button>'
-        if st not in ("available", "not_possible")
-        else ""
+        if votable else ""
     )
-    feedback_html = '<span class="vote-feedback" role="status" aria-live="polite"></span>' if st not in ("available", "not_possible") else ""
-    hold_note_html = (
-        f'<p class="paper-summary">{_esc(entry["status_reason"])}</p>'
-        if st == "in_progress" and entry.get("status_reason")
-        else ""
+    action = (
+        f'<a class="vote-link" href="{_esc(issue)}" rel="noopener">Vote on GitHub</a>' if votable
+        else f'<a class="vote-link details-link" href="{_esc(issue)}" rel="noopener">Details</a>'
     )
+    feedback_html = '<span class="vote-feedback" role="status" aria-live="polite"></span>' if votable else ""
+    note_html = f'<p class="paper-note">{_esc(note)}</p>' if note else ""
     return (
         f'<article class="paper-row paper-row-requested" data-doi="{_esc(entry["doi"])}" data-status="{_esc(st)}">'
-        f'<div class="paper-title-line"><span class="paper-title">{_esc(entry["title"])}</span></div>'
-        f'{_citation_html(entry)}'
-        f'{hold_note_html}'
-        f'<div class="paper-req-line"><span class="req-status"{status_attrs} title="{_esc(vote_hover)}">{_esc(status_txt)}</span>'
-        f'{vote_btn_html}'
-        f'<a class="vote-link" href="{_esc(issue)}" rel="noopener">{_esc(action_txt)}</a>'
-        f'{feedback_html}</div>'
-        f'{_tags_html(entry.get("tags"))}'
+        f'<h3 class="paper-title">{_esc(entry["title"])}</h3>'
+        f'{_citation_html(entry, links=True)}'
+        f'{note_html}'
+        f'{_tags_html(entry.get("tags"), tag_prefix) if show_tags else ""}'
+        f'<div class="paper-side">{badge}<span class="req-status"{status_attrs} title="{_esc(vote_hover)}">{_esc(status_txt)}</span>'
+        f'{vote_btn_html}{action}</div>'
+        f'{feedback_html}'
         f'</article>'
     )
 
@@ -1352,8 +1417,10 @@ def papers_body_html(search_index, repo="runpapers/runpapers"):
     filter_groups_html = []
     for g in vocab.GROUPS:
         terms = vocab_map.get(g) or []
+        # Most-used values first; values no paper has yet stay in the page (for the script) but hidden.
+        ranked = sorted(terms, key=lambda t: (-counts.get(g, {}).get(t["slug"], 0), t["label"].lower()))
         opts = []
-        for t in terms:
+        for t in ranked:
             slug = t["slug"]
             lbl = t["label"]
             cnt = counts.get(g, {}).get(slug, 0)
@@ -1366,10 +1433,19 @@ def papers_body_html(search_index, repo="runpapers/runpapers"):
                 f'<span class="filter-count" data-count-for="{_esc(g)}:{_esc(slug)}">{cnt}</span>'
                 f'</label>'
             )
+        nonzero = sum(1 for t in ranked if counts.get(g, {}).get(t["slug"], 0))
+        if not nonzero:
+            continue
+        head, tail = opts[:FILTER_SHOWN], opts[FILTER_SHOWN:]
+        n_more = max(0, nonzero - FILTER_SHOWN)
+        more_html = (
+            f'<details class="filter-more"><summary>Show {n_more} more</summary>{"".join(tail)}</details>'
+            if n_more else "".join(tail)
+        )
         filter_groups_html.append(
             f'<fieldset class="filter-group">'
             f'<legend class="filter-legend">{_esc(vocab.GROUP_TITLES[g])}</legend>'
-            f'<div class="filter-list">{"".join(opts)}</div>'
+            f'<div class="filter-list">{"".join(head)}{more_html}</div>'
             f'</fieldset>'
         )
 
@@ -1406,16 +1482,18 @@ def papers_body_html(search_index, repo="runpapers/runpapers"):
             f'</div>'
         )
     else:
+        if avail:
+            rows_html.append(f'<h2 class="papers-section-title">Available <span class="mut">{len(avail)}</span></h2>')
         for e in avail:
             rows_html.append(_available_row_html(e))
         if rest:
-            rows_html.append('<h2 class="papers-section-title">Requested and upcoming papers</h2>')
+            rows_html.append(f'<h2 class="papers-section-title">Requested <span class="mut">{len(rest)}</span></h2>')
             for e in rest:
                 rows_html.append(_requested_row_html(e, repo))
 
-    a_part = "1 available pack" if len(avail) == 1 else f"{len(avail)} available packs"
+    a_part = "1 available paper" if len(avail) == 1 else f"{len(avail)} available papers"
     r_part = "1 requested paper" if len(rest) == 1 else f"{len(rest)} requested papers"
-    summary_txt = f"{a_part} · {r_part}"
+    summary_txt = f"{a_part}, {r_part}"
 
     safe_json = (
         json.dumps(search_index, separators=(",", ":"))
@@ -1426,25 +1504,26 @@ def papers_body_html(search_index, repo="runpapers/runpapers"):
 
     return (
         f'<div id="papers-app" data-repo="{_esc(repo)}">'
-        f'<div class="papers-head"><h1>Papers</h1>'
-        f'<p class="papers-sub">Published papers your own AI agent can run: reproduce the figures from the original data, then ask your own question.</p></div>'
-        f'<form id="papers-form" class="papers-bar" method="get" action="">'
+        f'<header class="page-head"><h1>Papers</h1>'
+        f'<p class="lead">Papers your AI agent can reproduce from the original data, and papers people have asked for.</p></header>'
+        f'<form id="papers-form" class="papers-bar" method="get" action="" role="search">'
         f'<input id="papers-q" class="papers-q" type="search" name="q" '
-        f'placeholder="Search by title, DOI, PMID, gene, cell type or species" aria-label="Search papers">'
+        f'placeholder="Title, author, DOI, PMID, species, tissue or data type" aria-label="Search papers">'
         f'<label class="papers-sort-wrap" for="papers-sort">Sort '
         f'<select id="papers-sort" class="papers-sort" name="sort">'
         f'<option value="most_used" selected>Most used</option>'
         f'<option value="newest">Newest</option>'
         f'<option value="title">Title</option>'
         f'</select></label>'
-        f'<button type="submit" class="papers-submit">Filter</button>'
+        f'<button type="submit" class="papers-submit">Search</button>'
         f'</form>'
         f'<div class="papers-meta-bar">'
         f'<span id="papers-summary" aria-live="polite">{_esc(summary_txt)}</span>'
-        f'<button type="button" id="papers-clear" class="papers-clear" hidden>Clear filters</button>'
+        f'<button type="button" id="papers-clear" class="papers-clear" hidden>Clear search and filters</button>'
         f'</div>'
         f'<div class="papers-layout">'
-        f'<aside class="papers-filters" aria-label="Filter papers by tag">{"".join(filter_groups_html)}</aside>'
+        f'<aside class="papers-filters" aria-label="Filter papers by tag"><details id="papers-filter-box" open>'
+        f'<summary class="filters-summary">Filters</summary>{"".join(filter_groups_html)}</details></aside>'
         f'<section id="papers-results" class="papers-main" aria-label="Matching papers">{"".join(rows_html)}</section>'
         f'</div>'
         f'<script id="rp-search-data" type="application/json">{safe_json}</script>'

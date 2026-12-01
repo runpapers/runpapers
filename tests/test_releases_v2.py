@@ -334,9 +334,10 @@ class ReleasesV2SnapshotTests(unittest.TestCase):
 
         self.assertIn("10.5281/zenodo.1010101", phtml)
         self.assertIn("10.5281/zenodo.1010101", pmd)
-        self.assertIn("Version v0.1.0 (an update is being checked).", phtml)
+        self.assertIn("Version 0.1.0", phtml)
+        self.assertIn("An update is being checked.", phtml)
         self.assertIn("Version v0.1.0 (an update is being checked).", pmd)
-        self.assertIn("Matches 1 of 1 number checked from the paper.", phtml)
+        self.assertIn("Matches 1 of 1 number checked from the paper.", (pdir / "checks" / "index.html").read_text())
         self.assertIn("Published v0.1.0 question 1?", phtml)
         self.assertIn("version 0.1.0", agent_md)
 
@@ -437,8 +438,9 @@ class ReleasesV2SnapshotTests(unittest.TestCase):
         self.assertEqual((pdir_ci / "figures" / "fig1-figure.png").read_bytes(), PNG_V010)
         self.assertEqual((pdir_ci / "figures" / "fig_hpc-hpc_umap.png").read_bytes(), PNG_HPC_V010)
         phtml_ci = (pdir_ci / "index.html").read_text()
-        self.assertIn("cluster_score", phtml_ci)
-        self.assertIn("Matches 1 of 1 number checked from the paper.", phtml_ci)
+        checks_ci = (pdir_ci / "checks" / "index.html").read_text()
+        self.assertIn("cluster_score", checks_ci)
+        self.assertIn("Matches 1 of 1 number checked from the paper.", checks_ci)
         # Because is_current is True (no unpublished edits on main), the update-in-progress banner is NOT shown.
         self.assertNotIn("an update is being checked", phtml_ci)
 
@@ -1305,7 +1307,7 @@ class ReleasesV2SnapshotTests(unittest.TestCase):
         self.assertEqual([" ".join(n.split()) for n in parsed_kac[1]["notes"]], ["Updated donor covariate note (#42)."])
 
         # 2. Cite displays BOTH the exact version Zenodo DOI and the concept DOI.
-        cite_html_slice = phtml.split("<h2>Cite</h2>", 1)[1].split("</ol>", 1)[0]
+        cite_html_slice = phtml.split('<h2 id="cite-h">Cite</h2>', 1)[1].split("</section>", 1)[0]
         self.assertIn("https://doi.org/10.5281/zenodo.1010102", cite_html_slice)
         self.assertIn("https://doi.org/10.5281/zenodo.1010100", cite_html_slice)
         cite_md_slice = pmd.split("## Cite", 1)[1].split("## Versions", 1)[0]
