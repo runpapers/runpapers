@@ -184,6 +184,14 @@ class CloudflareDeployAndSelftestTests(unittest.TestCase):
         wrangler_cfg = (REPO_ROOT / "deploy" / "cloudflare" / "wrangler.toml").read_text()
         self.assertIn("[observability]\nenabled = false", wrangler_cfg)
 
+    def test_selftest_tells_a_network_change_from_a_counting_fault(self):
+        selftest = _load_module("rp_cf_selftest_moved", "deploy/cloudflare/selftest.py")
+        self.assertEqual(selftest.visit_moved([("203.0.113.5", "IAD"), ("203.0.113.5", "IAD")]), "")
+        self.assertEqual(selftest.visit_moved([("203.0.113.5", "IAD"), ("203.0.113.9", "IAD")]), "the public IP changed")
+        self.assertIn("(IAD to EWR)", selftest.visit_moved([("203.0.113.5", "IAD"), ("203.0.113.5", "EWR")]))
+        self.assertEqual(selftest.visit_moved([("", ""), ("203.0.113.5", "IAD")]), "")
+        self.assertNotIn("203.0.113", selftest.visit_moved([("203.0.113.5", "IAD"), ("203.0.113.9", "EWR")]))
+
     def test_selftest_dynamic_index_discovery_and_zero_packs_fallback_matches_worker(self):
         selftest = _load_module("rp_cf_selftest", "deploy/cloudflare/selftest.py")
 

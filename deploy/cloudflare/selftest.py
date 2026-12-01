@@ -137,13 +137,44 @@ def get(url, ua, action):
         return e.code, {k.lower(): v for k, v in e.headers.items()}, e.read()
 
 
+SEEN_FROM = {}   # (kind, path) -> [(public IP, Cloudflare location) of the first visit, of the repeat]
+
+
+def edge_trace(site):
+    """The public IP and Cloudflare location this machine reaches the site from (`/cdn-cgi/trace`, never counted)."""
+    try:
+        req = urllib.request.Request(site + "/cdn-cgi/trace", headers={"User-Agent": UA["script"]})
+        with OPENER.open(req, timeout=15) as r:
+            kv = dict(ln.split("=", 1) for ln in r.read().decode(errors="replace").splitlines() if "=" in ln)
+        return kv.get("ip", ""), kv.get("colo", "")
+    except Exception:  # noqa: BLE001 - diagnostics only
+        return "", ""
+
+
+def visit_moved(seen):
+    """Why a repeat visit was a different visitor to the counter ("" when it was not): GitHub's runners can leave
+    through another public IP or reach another Cloudflare location between two requests. IPs are never printed."""
+    if len(seen) != 2:
+        return ""
+    (ip1, colo1), (ip2, colo2) = seen
+    why = []
+    if ip1 and ip2 and ip1 != ip2:
+        why.append("the public IP changed")
+    if colo1 and colo2 and colo1 != colo2:
+        why.append(f"the Cloudflare location changed ({colo1} to {colo2})")
+    return " and ".join(why)
+
+
 def send_requests(action, sleep_seconds=2, site=None, host=None, cases=None):
     site = SITE if site is None else site.rstrip("/")
     host = HOST if host is None else host
     cases = CASES if cases is None else cases
+    SEEN_FROM.clear()
     for kind, path, status, _ in cases:
         for attempt in (1, 2):
+            ip, _ = edge_trace(site)
             code, headers, _ = get(site + path, UA[kind], action)
+            SEEN_FROM.setdefault((kind, path), []).append((ip, headers.get("cf-ray", "").rpartition("-")[2]))
             if attempt == 1:
                 check(code == status, f"{path} as {kind}: HTTP {status}", f"got {code}")
                 check("cf-ray" in headers, f"{path} ({kind}): served through Cloudflare")
@@ -321,9 +352,20 @@ def main():
     want = {(kind, typ, paper, path): 1 for kind, path, _, exp in cases if exp for (typ, paper) in [exp]}
     rows = read_back(action, want) if has_token and has_account else []
     got = {(r["kind"], r["type"], r["paper"], r["path"]): int(float(r["n"])) for r in rows}
+    judged = 0
     for key, n in want.items():
         kind, typ, paper, path = key
-        check(got.get(key) == n, f"counted once: {path} as {kind} ({typ})", f"counted {got.get(key, 0)}")
+        moved = visit_moved(SEEN_FROM.get((kind, path), []))
+        if rows and got.get(key) == n + 1 and moved:
+            print(f"NOTE counted twice: {path} as {kind}: between the visit and its repeat {moved}, so the counter "
+                  "rightly saw two visitors; not judged", flush=True)
+            continue
+        judged += 1
+        check(got.get(key) == n, f"counted once: {path} as {kind} ({typ})",
+              f"counted {got.get(key, 0)}" + (f" ({moved})" if moved else ""))
+    if rows:
+        check(judged > 0, "at least one repeat visit came from the same IP and Cloudflare location",
+              "" if judged else "every repeat changed network; run the self-test again")
     for key, n in got.items():
         if key not in want:
             check(False, "nothing else counted", f"unexpected {key} x{n}")
