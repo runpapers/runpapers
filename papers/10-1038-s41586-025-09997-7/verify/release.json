@@ -26,6 +26,20 @@
      "url": "https://zenodo.org/record/24728515",
      "preview_file": "runpapers-10-1038-s41586-025-09997-7-v0.1.0-figures.pdf",
      "draft": false
+    },
+    "github": {
+     "at": "2026-12-01T15:05:58-05:00",
+     "tag": "pack/10-1038-s41586-025-09997-7/v0.1.0",
+     "url": "https://github.com/runpapers/runpapers/tree/pack/10-1038-s41586-025-09997-7/v0.1.0"
+    },
+    "huggingface": {
+     "at": "2026-12-01T15:06:11-05:00",
+     "repo": "RunPapers/10-1038-s41586-025-09997-7",
+     "url": "https://huggingface.co/datasets/RunPapers/10-1038-s41586-025-09997-7",
+     "figures_pdf": "runpapers-10-1038-s41586-025-09997-7-v0.1.0-figures.pdf",
+     "private": false,
+     "commit": "https://huggingface.co/datasets/RunPapers/10-1038-s41586-025-09997-7/commit/55aaf03179afa30b3b028c0b4cc91a1601b9780e",
+     "tag": "v0.1.0"
     }
    },
    "completion_notice": {
