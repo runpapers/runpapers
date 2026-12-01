@@ -2,6 +2,7 @@
 `index.json`, `robots.txt`, `sitemap.xml`, and a per-paper `AGENT.md` that a user's agent follows. No server code:
 any static host works."""
 import datetime
+import hashlib
 import html
 import http.server
 import json
@@ -3916,7 +3917,32 @@ def build(
         "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
         "skills": agent_skills,
     }, indent=1))
+    version_assets(out)
     return out, len(cards)
+
+
+VERSIONED_ASSETS = ("style.css", "site.js", "search.js", "forms.js")
+
+
+def version_assets(out):
+    """Point every page at `<asset>?v=<content hash>` (the PI, 2026-11-30). Cloudflare tells browsers to keep scripts for
+    4 hours, so a visitor kept an old forms.js that could not show new requests and comments; a page now always loads
+    the scripts it was built with, and the Worker caches versioned files for a year and revalidates pages each visit."""
+    out = Path(out)
+    tags = {}
+    for name in VERSIONED_ASSETS:
+        f = out / name
+        if f.is_file():
+            tags[name] = hashlib.sha256(f.read_bytes()).hexdigest()[:10]
+    if not tags:
+        return {}
+    rx = re.compile(r'((?:src|href)="(?:\.\./)*)(' + "|".join(re.escape(n) for n in tags) + r')"')
+    for html_file in out.rglob("*.html"):
+        text = html_file.read_text()
+        new = rx.sub(lambda m: f'{m.group(1)}{m.group(2)}?v={tags[m.group(2)]}"', text)
+        if new != text:
+            html_file.write_text(new)
+    return tags
 
 
 class _Quiet(http.server.SimpleHTTPRequestHandler):

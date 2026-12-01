@@ -244,5 +244,27 @@ test("fails open when Analytics Engine or cache is missing or throws, and ignore
   assert.equal(points.length, 2);
 });
 
+test("caching: versioned scripts kept a year, pages and data revalidated each visit, images untouched", async () => {
+  globalThis.caches = { default: { match: async () => false, put: async () => {} } };
+  globalThis.fetch = async () => new Response("x", { status: 200, headers: { "Cache-Control": "max-age=14400", Expires: "Tue, 01 Dec 2026 04:23:36 GMT" } });
+  const env = { SALT: "s", HITS: { writeDataPoint: () => {} } };
+  const cc = async (path) => {
+    const r = await worker.fetch(new Request(`https://runpapers.com${path}`, { headers: { "User-Agent": "Mozilla/5.0 Chrome/131.0" } }), env, { waitUntil() {} });
+    assert.equal(await r.text(), "x");
+    return [r.headers.get("cache-control"), r.headers.get("expires")];
+  };
+  assert.deepEqual(await cc("/forms.js?v=62ff4589b2"), ["public, max-age=31536000, immutable", null]);
+  assert.deepEqual(await cc("/style.css?v=470e6a7e11"), ["public, max-age=31536000, immutable", null]);
+  assert.deepEqual(await cc("/forms.js"), ["no-cache", null]);
+  assert.deepEqual(await cc("/requests/"), ["no-cache", null]);
+  assert.deepEqual(await cc("/papers/10-1016-j-cell-2026-10-012/index.md"), ["no-cache", null]);
+  assert.deepEqual(await cc("/index.json"), ["no-cache", null]);
+  assert.deepEqual(await cc("/papers/10-1016-j-cell-2026-10-012/figures/fig1b.png"), ["max-age=14400", "Tue, 01 Dec 2026 04:23:36 GMT"]);
+  globalThis.fetch = async () => new Response("gone", { status: 404, headers: { "Cache-Control": "max-age=600" } });
+  const r404 = await worker.fetch(new Request("https://runpapers.com/nope/"), env, { waitUntil() {} });
+  assert.equal(r404.status, 404);
+  assert.equal(r404.headers.get("cache-control"), "max-age=600");
+});
+
 // Include the full D1 intake test suite whenever `node --test deploy/cloudflare/worker.test.mjs` runs.
 await import("./intake.test.mjs");

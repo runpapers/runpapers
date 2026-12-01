@@ -1041,6 +1041,28 @@ export async function handleIntake(request, env, ctx) {
   });
 }
 
+// Browsers keep what they are told to: the zone's Browser Cache TTL (4 hours) kept an old forms.js that could not show
+// new requests and comments (2026-11-30). Pages point at `<asset>?v=<content hash>` (site build), and a versioned file
+// never changes, so it is kept for a year; pages, agent files, data and unversioned scripts are revalidated on every
+// visit (a cheap 304 when nothing changed). Images and fonts keep their defaults.
+const REVALIDATE_RE = /(\/|\.(?:html?|md|json|txt|xml|js|css))$/i;
+
+export function withCacheHeaders(url, response) {
+  if (!response || (response.status !== 200 && response.status !== 304)) return response;
+  let cc = "";
+  if (url.searchParams.has("v") && /\.(?:js|css)$/i.test(url.pathname)) cc = "public, max-age=31536000, immutable";
+  else if (REVALIDATE_RE.test(url.pathname)) cc = "no-cache";
+  if (!cc) return response;
+  try {
+    const out = new Response(response.body, response);
+    out.headers.set("Cache-Control", cc);
+    out.headers.delete("Expires");
+    return out;
+  } catch {
+    return response;   // caching advice must never break the site
+  }
+}
+
 // --------------------------------------------------------------------------- Worker entrypoints
 
 export default {
@@ -1056,7 +1078,7 @@ export default {
         );
       }
     }
-    const response = await fetch(request);
+    const response = withCacheHeaders(url, await fetch(request));
     try {
       const p = record(request, response, env).catch(() => {});
       if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(p);

@@ -1657,7 +1657,7 @@ class SiteV1Tests(unittest.TestCase):
 
         # /requests/ and /papers/ include forms.js, sitekey, Vote buttons on open requests, and NO Vote button on not_possible.
         for html_txt in (req_html, papers_html):
-            self.assertIn('src="../forms.js"', html_txt)
+            self.assertRegex(html_txt, r'src="\.\./forms\.js\?v=[0-9a-f]{10}"')
             self.assertIn('data-turnstile-sitekey="0x4AAA_forms_sitekey"', html_txt)
             self.assertIn(f'class="btn-vote" data-vote-doi="{self.DOI_PLANNED}"', html_txt)
             self.assertNotIn(f'data-vote-doi="{closed_np_doi}"', html_txt)
@@ -1667,7 +1667,7 @@ class SiteV1Tests(unittest.TestCase):
         self.assertIn('maxlength="500"', req_html)
 
         # /papers/<slug>/ includes forms.js, unified comment & problem box (#report-problem), and no-JS GitHub fallback.
-        self.assertIn('src="../../forms.js"', paper_html_txt)
+        self.assertRegex(paper_html_txt, r'src="\.\./\.\./forms\.js\?v=[0-9a-f]{10}"')
         self.assertIn('<section id="report-problem" class="intake-box">', paper_html_txt)
         self.assertIn('data-rp-form="comment"', paper_html_txt)
         self.assertIn('maxlength="80"', paper_html_txt)
