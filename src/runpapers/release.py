@@ -5,12 +5,14 @@ Zenodo (a citable DOI) and Hugging Face (the agent-ready dataset). Credentials a
 
 Nothing here runs without a passing sign-off and passing naive-user tests on the exact content being released."""
 import hashlib
+import http.client
 import json
 import os
 import re
 import shutil
 import subprocess
 import tempfile
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -1159,22 +1161,126 @@ def zenodo_metadata(reg, pack, version):
 
 
 RDM_JSON = "application/vnd.inveniordm.v1+json"
+_HTTP_RETRY_METHODS = frozenset({"GET", "PUT", "DELETE"})
+_HTTP_RETRY_CODES = frozenset({500, 502, 503, 504})
+_HTTP_RETRY_DELAYS = (1, 3, 7)
 
 
-def _http(method, url, tok, data=None, ctype="application/json", raw=None):
+def _redact_token(text, tok):
+    out = str(text or "")
+    for secret in (tok, str(tok or "").strip()):
+        if secret and len(secret) >= 4:
+            out = out.replace(secret, "[REDACTED]")
+            esc = secret.encode("unicode_escape").decode("ascii")
+            if len(esc) >= 4:
+                out = out.replace(esc, "[REDACTED]")
+    return re.sub(r"(?i)(Bearer\s+)\S+", r"\1[REDACTED]", out)
+
+
+def _redact_token_bytes(raw_bytes, tok):
+    b = bytes(raw_bytes or b"")
+    for secret in (tok, str(tok or "").strip()):
+        if secret and len(secret) >= 4:
+            sb = secret.encode("utf-8", errors="ignore")
+            if len(sb) >= 4:
+                b = b.replace(sb, b"[REDACTED]")
+    return re.sub(rb"(?i)(Bearer\s+)\S+", rb"\1[REDACTED]", b)
+
+
+def _zenodo_err_text(err, tok):
+    if isinstance(err, urllib.error.HTTPError):
+        try:
+            raw_err = err.read()
+        except (ValueError, OSError, http.client.HTTPException):
+            raw_err = b""
+        finally:
+            try:
+                err.close()
+            except Exception:
+                pass
+        snippet = _redact_token_bytes(raw_err, tok)[:400]
+        url_part = _redact_token(str(getattr(err, "url", "") or "").split("?")[0], tok)
+        prefix = f"{url_part}: " if url_part else ""
+        return f"{prefix}HTTP {err.code} {snippet!r}"
+    return _redact_token(str(err), tok)[:400]
+
+
+def _http(method, url, tok, data=None, ctype="application/json", raw=None, sleep_fn=None):
+    if raw is not None and not isinstance(raw, (bytes, bytearray, memoryview)):
+        raw = raw.read()
     body = raw if raw is not None else (json.dumps(data).encode() if data is not None else None)
     headers = {"Authorization": f"Bearer {tok}", "Content-Type": ctype, "User-Agent": f"runpapers/{__version__}"}
     if "/api/records/" in url or "/api/communities/" in url:
         # Zenodo answers `/api/records/...` in its legacy deposit format unless asked for InvenioRDM's own: reading
         # that and writing it back replaced the draft's metadata (creators, license, resource type, community gone).
         headers["Accept"] = RDM_JSON
-    req = urllib.request.Request(url, data=body, method=method, headers=headers)
-    try:
-        with urllib.request.urlopen(req, timeout=300) as r:
-            txt = r.read()
+    can_retry = str(method or "").upper() in _HTTP_RETRY_METHODS
+    delays = _HTTP_RETRY_DELAYS if can_retry else ()
+    sleeper = time.sleep if sleep_fn is None else sleep_fn
+    for attempt in range(len(delays) + 1):
+        req = urllib.request.Request(url, data=body, method=method, headers=dict(headers))
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r:
+                txt = r.read()
             return json.loads(txt) if txt else {}
-    except urllib.error.HTTPError as e:
-        raise SystemExit(f"{method} {url.split('?')[0]}: HTTP {e.code} {e.read()[:400]!r}")
+        except urllib.error.HTTPError as e:
+            try:
+                err_body = e.read()
+            except (ValueError, OSError, http.client.HTTPException):
+                err_body = b""
+            finally:
+                try:
+                    e.close()
+                except Exception:
+                    pass
+            if can_retry and e.code in _HTTP_RETRY_CODES and attempt < len(delays):
+                sleeper(delays[attempt])
+                continue
+            clean_url = _redact_token(url.split("?")[0], tok)
+            snippet = _redact_token_bytes(err_body, tok)[:400]
+            raise SystemExit(f"{method} {clean_url}: HTTP {e.code} {snippet!r}") from None
+        except (urllib.error.URLError, TimeoutError, OSError, http.client.HTTPException) as e:
+            if can_retry and attempt < len(delays):
+                sleeper(delays[attempt])
+                continue
+            clean_url = _redact_token(url.split("?")[0], tok)
+            reason = _redact_token(str(getattr(e, "reason", None) or e), tok)[:400]
+            raise SystemExit(f"{method} {clean_url}: network error ({type(e).__name__}: {reason})") from None
+        except ValueError as e:
+            clean_url = _redact_token(url.split("?")[0], tok)
+            detail = _redact_token(str(e), tok)[:400]
+            raise SystemExit(f"{method} {clean_url}: invalid response or request ({type(e).__name__}: {detail})") from None
+
+
+def _persist_zenodo_draft_slot(pack, kind, draft_id, reserved_doi=None, prior_concept_doi=None):
+    rel = record(pack, "release") or {"releases": []}
+    z_slot = rel.setdefault("zenodo", {}).setdefault(kind, {})
+    if prior_concept_doi and not z_slot.get("concept_doi"):
+        z_slot["concept_doi"] = prior_concept_doi
+    z_slot["draft_id"] = draft_id
+    if reserved_doi is not None or "reserved_doi" not in z_slot:
+        z_slot["reserved_doi"] = reserved_doi
+    write_json(vdir(pack) / "release.json", rel)
+    return rel
+
+
+def _zenodo_set_default_preview(use_http, api, tok, rec_id, pdf_name, zip_name):
+    draft = use_http("GET", f"{api}/api/records/{rec_id}/draft", tok) or {}
+    legacy = {"conceptrecid", "owners", "submitted", "state"} & set(draft) or \
+        {"upload_type", "access_right"} & set(draft.get("metadata") or {})
+    if legacy:   # a PUT of this would replace the InvenioRDM metadata with the legacy subset
+        raise SystemExit(f"Zenodo returned draft {rec_id} in its legacy format, so the preview file was not set "
+                         "(the draft's metadata is intact); report this to the engineer")
+    draft_payload = {k: draft[k] for k in ("pids", "metadata", "custom_fields", "access") if k in draft}
+    draft_payload["files"] = {
+        "enabled": True,
+        "default_preview": pdf_name,
+        "order": [pdf_name, zip_name],
+    }
+    put = use_http("PUT", f"{api}/api/records/{rec_id}/draft", tok, draft_payload) or {}
+    if isinstance(put.get("metadata"), dict) and not put["metadata"].get("creators"):
+        raise SystemExit(f"Zenodo draft {rec_id} lost its creators while setting the preview file; run again")
+    return pdf_name
 
 
 def _zenodo_attach_community(use_http, api, tok, rec_id, slug):
@@ -1231,9 +1337,15 @@ def _entry_pdf_label(entry, pdf_path=None):
     return f"All reproduced figures ({', '.join(bits)})"
 
 
-def publish_zenodo(reg, pack, sandbox=False, publish=True, api=None, http_fn=None):
+def publish_zenodo(reg, pack, sandbox=False, publish=True, api=None, http_fn=None, sleep_fn=None):
     """Create (or add a new version to) the pack's Zenodo record, upload the figures PDF (preview) + zip, and publish."""
-    use_http = http_fn or _http
+    if http_fn is not None:
+        use_http = http_fn
+    elif sleep_fn is None:
+        use_http = _http
+    else:
+        def use_http(method, url, tok, data=None, ctype="application/json", raw=None):
+            return _http(method, url, tok, data=data, ctype=ctype, raw=raw, sleep_fn=sleep_fn)
     entry = current(pack)
     if not entry:
         raise SystemExit("build the release first (`rp release build`)")
@@ -1251,12 +1363,17 @@ def publish_zenodo(reg, pack, sandbox=False, publish=True, api=None, http_fn=Non
         try:
             dep = use_http("GET", f"{api}/api/deposit/depositions/{draft_id}", tok)
         except urllib.error.HTTPError as e:
-            if e.code in (403, 404):
+            code = e.code
+            try:
+                e.close()
+            except Exception:
+                pass
+            if code in (403, 404):
                 drop_zenodo_draft(pack, sandbox=sandbox)
                 raise SystemExit(
                     f"the recorded Zenodo draft {draft_id} is not in this account; it was dropped, run again"
                 ) from None
-            raise SystemExit(f"GET {api}/api/deposit/depositions/{draft_id}: HTTP {e.code}") from None
+            raise SystemExit(f"GET {api}/api/deposit/depositions/{draft_id}: HTTP {code}") from None
         except SystemExit as e:
             if re.search(r"\bHTTP\s+40[34]\b", str(e)):
                 drop_zenodo_draft(pack, sandbox=sandbox)
@@ -1266,65 +1383,83 @@ def publish_zenodo(reg, pack, sandbox=False, publish=True, api=None, http_fn=Non
             raise
         if dep.get("submitted"):   # published by hand on zenodo.org meanwhile
             return _zenodo_done(reg, pack, entry, kind, dep, sandbox, prior_concept_doi=prior_concept_doi)
-    elif z.get("deposition_id"):   # already published once: a new version of the same record (same concept DOI)
-        dep = use_http("POST", f"{api}/api/deposit/depositions/{z['deposition_id']}/actions/newversion", tok)
-        if not prior_concept_doi and dep.get("conceptdoi"):
-            prior_concept_doi = dep.get("conceptdoi")
-        dep = use_http("GET", dep["links"]["latest_draft"], tok)
-    else:
-        dep = use_http("POST", f"{api}/api/deposit/depositions", tok, {})
-    if not prior_concept_doi and dep.get("conceptdoi"):
-        prior_concept_doi = dep.get("conceptdoi")
-    for f in dep.get("files", []):
-        use_http("DELETE", f"{api}/api/deposit/depositions/{dep['id']}/files/{f['id']}", tok)
     d = release_dir(reg, pack, entry["version"])
     zpath = d / entry["zip"]
     pdf_name = entry.get("figures_pdf") or f"runpapers-{pack.slug}-v{entry['version']}-figures.pdf"
     pdf_path = d / pdf_name
     if not pdf_path.is_file():
         raise SystemExit(f"missing figures PDF {pdf_path.name}; rebuild with `rp release build`")
+    if dep is None:
+        if z.get("deposition_id"):   # already published once: a new version of the same record (same concept DOI)
+            nv = use_http("POST", f"{api}/api/deposit/depositions/{z['deposition_id']}/actions/newversion", tok)
+            if not prior_concept_doi and nv.get("conceptdoi"):
+                prior_concept_doi = nv.get("conceptdoi")
+            latest_url = nv["links"]["latest_draft"]
+            m_draft = re.search(r"/depositions/(\d+)(?:$|[/?#])", str(latest_url))
+            if m_draft:
+                _persist_zenodo_draft_slot(
+                    pack, kind, int(m_draft.group(1)), prior_concept_doi=prior_concept_doi
+                )
+            dep = use_http("GET", latest_url, tok)
+        else:
+            dep = use_http("POST", f"{api}/api/deposit/depositions", tok, {})
+    if not prior_concept_doi and dep.get("conceptdoi"):
+        prior_concept_doi = dep.get("conceptdoi")
+    init_reserved = ((dep.get("metadata") or {}).get("prereserve_doi") or {}).get("doi") or z.get("reserved_doi")
+    init_url = (dep.get("links") or {}).get("html")
+    _persist_zenodo_draft_slot(
+        pack, kind, dep["id"], reserved_doi=init_reserved, prior_concept_doi=prior_concept_doi
+    )
+    for f in dep.get("files", []):
+        use_http("DELETE", f"{api}/api/deposit/depositions/{dep['id']}/files/{f['id']}", tok)
     # Upload the figures PDF first (first file + default_preview -> Zenodo opens directly on the figures).
     use_http("PUT", f"{dep['links']['bucket']}/{pdf_path.name}", tok, raw=pdf_path.read_bytes(), ctype="application/octet-stream")
     use_http("PUT", f"{dep['links']['bucket']}/{zpath.name}", tok, raw=zpath.read_bytes(), ctype="application/octet-stream")
     meta = json.loads((d / "zenodo.json").read_text())
     dep = use_http("PUT", f"{api}/api/deposit/depositions/{dep['id']}", tok, {"metadata": meta}) or dep
-    draft = use_http("GET", f"{api}/api/records/{dep['id']}/draft", tok) or {}
-    legacy = {"conceptrecid", "owners", "submitted", "state"} & set(draft) or \
-        {"upload_type", "access_right"} & set(draft.get("metadata") or {})
-    if legacy:   # a PUT of this would replace the InvenioRDM metadata with the legacy subset
-        raise SystemExit(f"Zenodo returned draft {dep['id']} in its legacy format, so the preview file was not set "
-                         "(the draft's metadata is intact); report this to the engineer")
-    draft_payload = {k: draft[k] for k in ("pids", "metadata", "custom_fields", "access") if k in draft}
-    draft_payload["files"] = {
-        "enabled": True,
-        "default_preview": pdf_path.name,
-        "order": [pdf_path.name, zpath.name],
-    }
-    put = use_http("PUT", f"{api}/api/records/{dep['id']}/draft", tok, draft_payload) or {}
-    if isinstance(put.get("metadata"), dict) and not put["metadata"].get("creators"):
-        raise SystemExit(f"Zenodo draft {dep['id']} lost its creators while setting the preview file; run again")
+    reserved = ((dep.get("metadata") or {}).get("prereserve_doi") or {}).get("doi") or init_reserved
+    draft_url = (dep.get("links") or {}).get("html") or init_url or f"{api}/uploads/{dep['id']}"
+    if reserved != init_reserved:
+        _persist_zenodo_draft_slot(
+            pack, kind, dep["id"], reserved_doi=reserved, prior_concept_doi=prior_concept_doi
+        )
     if not publish:
-        reserved = ((dep.get("metadata") or {}).get("prereserve_doi") or {}).get("doi")
+        warnings = []
+        preview_file = None
+        try:
+            preview_file = _zenodo_set_default_preview(use_http, api, tok, dep["id"], pdf_path.name, zpath.name)
+        except (SystemExit, urllib.error.HTTPError, urllib.error.URLError, TimeoutError, OSError, http.client.HTTPException) as e:
+            warnings.append(
+                f"Zenodo draft {dep['id']} uploaded, but setting default_preview ({pdf_path.name}) failed: "
+                f"{_zenodo_err_text(e, tok)}"
+            )
         community = reg.config.get("publish", {}).get("zenodo_community")
-        if community:   # the PI publishes by hand: zenodo.org then offers "Publish to community"
-            _zenodo_attach_community(use_http, api, tok, dep["id"], community)
+        attached_community = None
+        if community:   # zenodo.org then offers "Publish to community" when publishing the draft
+            try:
+                _zenodo_attach_community(use_http, api, tok, dep["id"], community)
+                attached_community = community
+            except (SystemExit, urllib.error.HTTPError, urllib.error.URLError, TimeoutError, OSError, http.client.HTTPException) as e:
+                warnings.append(
+                    f"Zenodo draft {dep['id']} uploaded, but attaching community '{community}' failed: "
+                    f"{_zenodo_err_text(e, tok)}"
+                )
         out = {
             "draft_id": dep["id"],
             "reserved_doi": reserved,
-            "url": (dep.get("links") or {}).get("html"),
-            "preview_file": pdf_path.name,
+            "url": draft_url,
+            "preview_file": preview_file,
             "files": [pdf_path.name, zpath.name],
             "draft": True,
-            **({"community": community} if community else {}),
+            **({"community": attached_community} if attached_community else {}),
+            **({"warnings": warnings} if warnings else {}),
         }
-        rel = record(pack, "release") or {"releases": []}
-        z_slot = rel.setdefault("zenodo", {}).setdefault(kind, {})
-        if prior_concept_doi and not z_slot.get("concept_doi"):
-            z_slot["concept_doi"] = prior_concept_doi
-        z_slot.update({"draft_id": dep["id"], "reserved_doi": reserved})
-        write_json(vdir(pack) / "release.json", rel)
+        _persist_zenodo_draft_slot(
+            pack, kind, dep["id"], reserved_doi=reserved, prior_concept_doi=prior_concept_doi
+        )
         _mark(pack, entry["version"], ("zenodo-sandbox" if sandbox else "zenodo") + "-draft", out)
         return out
+    _zenodo_set_default_preview(use_http, api, tok, dep["id"], pdf_path.name, zpath.name)
     res = use_http("POST", f"{api}/api/deposit/depositions/{dep['id']}/actions/publish", tok)
     return _zenodo_done(
         reg,

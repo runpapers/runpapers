@@ -889,10 +889,28 @@ class FiguresPdfTests(unittest.TestCase):
             raise AssertionError(f"unexpected call {method} {url}")
 
         with mock.patch.object(release, "CONFIG", cfg_dir):
-            with self.assertRaises(SystemExit) as cm:
-                release.publish_zenodo(reg, pk, publish=False, http_fn=legacy_draft_http)
-        self.assertIn("legacy format", str(cm.exception))
+            legacy_out = release.publish_zenodo(reg, pk, publish=False, http_fn=legacy_draft_http)
+        self.assertTrue(legacy_out["draft"])
+        self.assertEqual(legacy_out["draft_id"], 330011)
+        self.assertEqual(legacy_out["reserved_doi"], "10.5281/zenodo.330011")
+        self.assertEqual(legacy_out["url"], "https://zenodo.org/deposit/330011")
+        self.assertIsNone(legacy_out["preview_file"])
+        self.assertEqual(len(legacy_out.get("warnings") or []), 1)
+        self.assertIn("legacy format", legacy_out["warnings"][0])
         self.assertNotIn(("PUT", "https://zenodo.org/api/records/330011/draft"), legacy_calls)
+
+        legacy_pub_calls = []
+
+        def legacy_publish_http(method, url, tok, data=None, ctype="application/json", raw=None):
+            legacy_pub_calls.append((method, url))
+            return legacy_draft_http(method, url, tok, data=data, ctype=ctype, raw=raw)
+
+        with mock.patch.object(release, "CONFIG", cfg_dir):
+            with self.assertRaises(SystemExit) as cm:
+                release.publish_zenodo(reg, pk, publish=True, http_fn=legacy_publish_http)
+        self.assertIn("legacy format", str(cm.exception))
+        self.assertNotIn(("PUT", "https://zenodo.org/api/records/330011/draft"), legacy_pub_calls)
+        self.assertNotIn(("POST", "https://zenodo.org/api/deposit/depositions/330011/actions/publish"), legacy_pub_calls)
 
         # The real HTTP client asks Zenodo's records API for InvenioRDM JSON, and only that API.
         seen = {}
@@ -972,6 +990,498 @@ class FiguresPdfTests(unittest.TestCase):
         with self.assertRaises(SystemExit) as cm:
             release._zenodo_attach_community(http, "https://zenodo.org", "t", 42, "missing")
         self.assertIn("pick the community", str(cm.exception))
+
+    def test_zenodo_early_draft_id_persistence_reuse_and_submitted_recovery(self):
+        reg_root = self.tmp / "zen-early-reg"
+        reg_root.mkdir(parents=True, exist_ok=True)
+        (reg_root / "runpapers.toml").write_text(
+            'name = "test"\n[publish]\nzenodo_community = "runpapers"\n',
+            encoding="utf-8",
+        )
+        reg, pk = self._create_mini_pack(reg_root, "10.9999/zen.early.2026.01", paper_license="CC-BY-4.0")
+        entry = release.build(reg, pk)
+        pdf_name = entry["figures_pdf"]
+        zip_name = entry["zip"]
+
+        cfg_dir = self.tmp / "zen-early-cfg"
+        cfg_dir.mkdir(parents=True)
+        (cfg_dir / "zenodo_token").write_text("zen-early-token\n", encoding="utf-8")
+
+        # 1. Initial POST creates deposition 440001; draft_id + reserved_doi must be persisted BEFORE upload starts.
+        calls_fail = []
+        persisted_during_upload = {}
+
+        def fail_on_upload_http(method, url, tok, data=None, ctype="application/json", raw=None):
+            calls_fail.append((method, url))
+            if method == "POST" and url == "https://zenodo.org/api/deposit/depositions":
+                return {
+                    "id": 440001,
+                    "files": [],
+                    "links": {
+                        "bucket": "https://zenodo.org/api/files/bucket-440001",
+                        "html": "https://zenodo.org/deposit/440001",
+                    },
+                    "metadata": {"prereserve_doi": {"doi": "10.5281/zenodo.440001"}},
+                }
+            if method == "PUT" and url.startswith("https://zenodo.org/api/files/bucket-440001/"):
+                persisted_during_upload["rel"] = verify.record(pk, "release")
+                raise SystemExit("simulated upload failure")
+            raise AssertionError(f"unexpected call {method} {url}")
+
+        with mock.patch.object(release, "CONFIG", cfg_dir):
+            with self.assertRaises(SystemExit) as cm:
+                release.publish_zenodo(reg, pk, publish=False, http_fn=fail_on_upload_http)
+        self.assertIn("simulated upload failure", str(cm.exception))
+        self.assertEqual(
+            persisted_during_upload["rel"]["zenodo"]["zenodo"],
+            {"draft_id": 440001, "reserved_doi": "10.5281/zenodo.440001"},
+        )
+        self.assertEqual(
+            verify.record(pk, "release")["zenodo"]["zenodo"],
+            {"draft_id": 440001, "reserved_doi": "10.5281/zenodo.440001"},
+        )
+
+        # 2. Retry reuses draft_id 440001 instead of calling POST /api/deposit/depositions again.
+        calls_retry = []
+
+        def retry_reuse_http(method, url, tok, data=None, ctype="application/json", raw=None):
+            calls_retry.append((method, url))
+            if method == "GET" and url == "https://zenodo.org/api/deposit/depositions/440001":
+                return {
+                    "id": 440001,
+                    "submitted": False,
+                    "files": [{"id": "partial-pdf"}],
+                    "links": {
+                        "bucket": "https://zenodo.org/api/files/bucket-440001",
+                        "html": "https://zenodo.org/deposit/440001",
+                    },
+                    "metadata": {"prereserve_doi": {"doi": "10.5281/zenodo.440001"}},
+                }
+            if method == "DELETE" and url == "https://zenodo.org/api/deposit/depositions/440001/files/partial-pdf":
+                return {}
+            if method == "PUT" and url.startswith("https://zenodo.org/api/files/bucket-440001/"):
+                return {"key": url.rsplit("/", 1)[-1]}
+            if method == "PUT" and url == "https://zenodo.org/api/deposit/depositions/440001":
+                return {"id": 440001, "metadata": data["metadata"]}
+            if method == "GET" and url == "https://zenodo.org/api/records/440001/draft":
+                return {"id": "440001", "pids": {}, "metadata": {"title": "Draft"}, "access": {}}
+            if method == "PUT" and url == "https://zenodo.org/api/records/440001/draft":
+                return {"id": "440001", "files": data["files"]}
+            if method == "GET" and url == "https://zenodo.org/api/communities/runpapers":
+                return {"id": "com-uuid-rp", "slug": "runpapers"}
+            if method == "PUT" and url == "https://zenodo.org/api/records/440001/draft/review":
+                return {"receiver": data["receiver"]}
+            raise AssertionError(f"unexpected call {method} {url}")
+
+        with mock.patch.object(release, "CONFIG", cfg_dir):
+            retry_out = release.publish_zenodo(reg, pk, publish=False, http_fn=retry_reuse_http)
+        self.assertNotIn(("POST", "https://zenodo.org/api/deposit/depositions"), calls_retry)
+        self.assertEqual(calls_retry[0], ("GET", "https://zenodo.org/api/deposit/depositions/440001"))
+        self.assertEqual(calls_retry[1], ("DELETE", "https://zenodo.org/api/deposit/depositions/440001/files/partial-pdf"))
+        self.assertTrue(retry_out["draft"])
+        self.assertEqual(retry_out["draft_id"], 440001)
+        self.assertEqual(retry_out["reserved_doi"], "10.5281/zenodo.440001")
+        self.assertEqual(retry_out["url"], "https://zenodo.org/deposit/440001")
+        self.assertEqual(retry_out["preview_file"], pdf_name)
+        self.assertEqual(retry_out["files"], [pdf_name, zip_name])
+        self.assertEqual(retry_out["community"], "runpapers")
+        self.assertNotIn("warnings", retry_out)
+
+        # 3. Newversion -> GET latest_draft persists draft_id + reserved_doi + prior_concept_doi before DELETE/PUT,
+        # and if published on zenodo.org meanwhile (`submitted: True`), retry completes via `_zenodo_done`.
+        rel_pub = verify.record(pk, "release")
+        rel_pub["zenodo"] = {
+            "zenodo": {"deposition_id": 440001, "concept_doi": "10.5281/zenodo.440000"}
+        }
+        rel_pub["releases"][-1]["published"] = {
+            "zenodo": {
+                "deposition_id": 440001,
+                "doi": "10.5281/zenodo.440001",
+                "concept_doi": "10.5281/zenodo.440000",
+                "draft": False,
+            }
+        }
+        write_json(pk.dir / "verify" / "release.json", rel_pub)
+
+        pack_toml = pk.dir / "pack.toml"
+        pack_toml.write_text(
+            pack_toml.read_text(encoding="utf-8").replace('version = "0.1.0"', 'version = "0.1.1"'),
+            encoding="utf-8",
+        )
+        (pk.dir / "CHANGELOG.md").write_text(
+            "# Changelog\n\n## 0.1.1 (2026-11-28)\n- Clarified donor grouping note.\n",
+            encoding="utf-8",
+        )
+        pk_011 = reg.pack(pk.doi)
+        l1_011 = verify.run_l1(pk_011, ci=False, quiet=True, keep_out=ops.l1_out(reg, pk_011))
+        self.assertTrue(l1_011["pass"])
+        verify.record_review(pk_011, "pass", "reviewer")
+        verify.record_signoff(pk_011, "approve", "RunPapers")
+        h_011 = pk_011.content_hash()
+        write_json(pk_011.dir / "verify" / "usertest.json", {
+            "runs": [
+                {"agent": "claude", "family": "anthropic", "pass": True, "pack_hash": h_011, "at": "2026-11-28T11:00:00Z"},
+                {"agent": "agy", "family": "google", "pass": True, "pack_hash": h_011, "at": "2026-11-28T11:05:00Z"},
+            ]
+        })
+        pk_011 = reg.pack(pk.doi)
+        release.build(reg, pk_011)
+
+        nv_persisted = {}
+
+        def newversion_fail_midway_http(method, url, tok, data=None, ctype="application/json", raw=None):
+            if method == "POST" and url == "https://zenodo.org/api/deposit/depositions/440001/actions/newversion":
+                return {
+                    "id": 440001,
+                    "conceptdoi": "10.5281/zenodo.440000",
+                    "links": {"latest_draft": "https://zenodo.org/api/deposit/depositions/440002"},
+                }
+            if method == "GET" and url == "https://zenodo.org/api/deposit/depositions/440002":
+                return {
+                    "id": 440002,
+                    "files": [{"id": "old-file-1"}],
+                    "links": {
+                        "bucket": "https://zenodo.org/api/files/bucket-440002",
+                        "html": "https://zenodo.org/deposit/440002",
+                    },
+                    "metadata": {"prereserve_doi": {"doi": "10.5281/zenodo.440002"}},
+                }
+            if method == "DELETE" and url == "https://zenodo.org/api/deposit/depositions/440002/files/old-file-1":
+                nv_persisted["before_delete"] = verify.record(pk_011, "release")["zenodo"]["zenodo"]
+                return {}
+            if method == "PUT" and url.startswith("https://zenodo.org/api/files/bucket-440002/"):
+                return {"key": url.rsplit("/", 1)[-1]}
+            if method == "PUT" and url == "https://zenodo.org/api/deposit/depositions/440002":
+                raise SystemExit("simulated metadata PUT failure")
+            raise AssertionError(f"unexpected call {method} {url}")
+
+        with mock.patch.object(release, "CONFIG", cfg_dir):
+            with self.assertRaises(SystemExit):
+                release.publish_zenodo(reg, pk_011, publish=False, http_fn=newversion_fail_midway_http)
+
+        self.assertEqual(
+            nv_persisted["before_delete"],
+            {
+                "deposition_id": 440001,
+                "concept_doi": "10.5281/zenodo.440000",
+                "draft_id": 440002,
+                "reserved_doi": "10.5281/zenodo.440002",
+            },
+        )
+
+        # User publishes 440002 on zenodo.org meanwhile (`submitted: True`); retry completes via `_zenodo_done`.
+        submitted_calls = []
+
+        def submitted_meanwhile_http(method, url, tok, data=None, ctype="application/json", raw=None):
+            submitted_calls.append((method, url))
+            if method == "GET" and url == "https://zenodo.org/api/deposit/depositions/440002":
+                return {
+                    "id": 440002,
+                    "submitted": True,
+                    "doi": "10.5281/zenodo.440002",
+                    "links": {"record_html": "https://zenodo.org/records/440002"},
+                }
+            raise AssertionError(f"unexpected call when draft already submitted: {method} {url}")
+
+        with mock.patch.object(release, "CONFIG", cfg_dir):
+            done_011 = release.publish_zenodo(reg, pk_011, publish=False, http_fn=submitted_meanwhile_http)
+
+        self.assertEqual(submitted_calls, [("GET", "https://zenodo.org/api/deposit/depositions/440002")])
+        self.assertFalse(done_011["draft"])
+        self.assertEqual(done_011["deposition_id"], 440002)
+        self.assertEqual(done_011["doi"], "10.5281/zenodo.440002")
+        self.assertEqual(done_011["concept_doi"], "10.5281/zenodo.440000")
+        self.assertEqual(
+            verify.record(pk_011, "release")["zenodo"]["zenodo"],
+            {"deposition_id": 440002, "concept_doi": "10.5281/zenodo.440000"},
+        )
+
+    def test_zenodo_http_bounded_retries_and_token_redaction(self):
+        class _JsonResp:
+            def __init__(self, payload: bytes):
+                self._payload = payload
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self):
+                return self._payload
+
+        def _http_err(url: str, code: int, body: bytes = b"upstream error"):
+            return urllib.error.HTTPError(url, code, f"HTTP {code}", {}, io.BytesIO(body))
+
+        # 1. Transient HTTP 500 -> 502 -> 200 on GET /api/records/{id}/draft succeeds with [1, 3] backoff.
+        sleeps = []
+        get_attempts = []
+        seq_get = [
+            _http_err("https://zenodo.org/api/records/24728515/draft", 500, b'{"status":500}'),
+            _http_err("https://zenodo.org/api/records/24728515/draft", 502, b"Bad Gateway"),
+            _JsonResp(b'{"id":"24728515","metadata":{"title":"Recovered"}}'),
+        ]
+
+        def urlopen_get(req, timeout=None):
+            get_attempts.append((req.get_method(), req.full_url, req.get_header("Accept")))
+            nxt = seq_get.pop(0)
+            if isinstance(nxt, Exception):
+                raise nxt
+            return nxt
+
+        with mock.patch.object(release.urllib.request, "urlopen", urlopen_get):
+            res = release._http(
+                "GET",
+                "https://zenodo.org/api/records/24728515/draft",
+                "zen-secret-token-alpha",
+                sleep_fn=sleeps.append,
+            )
+        self.assertEqual(res["id"], "24728515")
+        self.assertEqual(sleeps, [1, 3])
+        self.assertEqual(len(get_attempts), 3)
+        self.assertTrue(all(a[2] == release.RDM_JSON for a in get_attempts))
+
+        # 2. PUT (with binary raw payload) retries URLError -> TimeoutError -> HTTP 503 -> 200 with [1, 3, 7];
+        # DELETE retries HTTP 504 -> 200 with [1].
+        sleeps.clear()
+        put_bodies = []
+        seq_put = [
+            urllib.error.URLError("temporary DNS failure"),
+            TimeoutError("socket read timed out"),
+            _http_err("https://zenodo.org/api/files/b/file.pdf", 503, b"Service Unavailable"),
+            _JsonResp(b'{"key":"file.pdf"}'),
+        ]
+
+        def urlopen_put(req, timeout=None):
+            put_bodies.append(bytes(req.data or b""))
+            nxt = seq_put.pop(0)
+            if isinstance(nxt, Exception):
+                raise nxt
+            return nxt
+
+        with mock.patch.object(release.urllib.request, "urlopen", urlopen_put):
+            put_res = release._http(
+                "PUT",
+                "https://zenodo.org/api/files/b/file.pdf",
+                "zen-secret-token-alpha",
+                ctype="application/octet-stream",
+                raw=b"PDF-BYTES-123",
+                sleep_fn=sleeps.append,
+            )
+        self.assertEqual(put_res, {"key": "file.pdf"})
+        self.assertEqual(sleeps, [1, 3, 7])
+        self.assertEqual(put_bodies, [b"PDF-BYTES-123"] * 4)
+
+        sleeps.clear()
+        seq_del = [
+            _http_err("https://zenodo.org/api/deposit/depositions/1/files/f1", 504, b"Gateway Timeout"),
+            _JsonResp(b""),
+        ]
+
+        def urlopen_del(req, timeout=None):
+            nxt = seq_del.pop(0)
+            if isinstance(nxt, Exception):
+                raise nxt
+            return nxt
+
+        with mock.patch.object(release.urllib.request, "urlopen", urlopen_del):
+            self.assertEqual(
+                release._http(
+                    "DELETE",
+                    "https://zenodo.org/api/deposit/depositions/1/files/f1",
+                    "zen-secret-token-alpha",
+                    sleep_fn=sleeps.append,
+                ),
+                {},
+            )
+        self.assertEqual(sleeps, [1])
+
+        # 3. Exhausting all 3 retries on persistent HTTP 500 raises SystemExit after [1, 3, 7], and redacts token
+        # BEFORE 400-byte slicing so boundary-straddling secrets never leak.
+        sleeps.clear()
+        secret_tok = "zen-secret-token-boundary-98765"
+        boundary_body = b"x" * 388 + secret_tok.encode("utf-8") + b"-tail"
+
+        def urlopen_always_500(req, timeout=None):
+            raise _http_err(req.full_url, 500, boundary_body)
+
+        with mock.patch.object(release.urllib.request, "urlopen", urlopen_always_500):
+            with self.assertRaises(SystemExit) as cm_500:
+                release._http(
+                    "GET",
+                    "https://zenodo.org/api/records/24728515/draft",
+                    secret_tok,
+                    sleep_fn=sleeps.append,
+                )
+        self.assertEqual(sleeps, [1, 3, 7])
+        self.assertIn("HTTP 500", str(cm_500.exception))
+        self.assertNotIn("zen-secret", str(cm_500.exception))
+        self.assertIn("[REDACTED]", str(cm_500.exception))
+
+        # 4. Non-idempotent POST is NEVER retried on HTTP 5xx or URLError/TimeoutError; HTTP 404 on GET is NEVER retried.
+        for method, url, err_factory in (
+            ("POST", "https://zenodo.org/api/deposit/depositions", lambda u: _http_err(u, 500, b"err")),
+            ("POST", "https://zenodo.org/api/deposit/depositions", lambda u: urllib.error.URLError("reset")),
+            ("POST", "https://zenodo.org/api/deposit/depositions/1/actions/publish", lambda u: TimeoutError("timed out")),
+            ("GET", "https://zenodo.org/api/deposit/depositions/99", lambda u: _http_err(u, 404, b"not found")),
+        ):
+            sleeps.clear()
+            attempts = 0
+
+            def urlopen_no_retry(req, timeout=None):
+                nonlocal attempts
+                attempts += 1
+                raise err_factory(req.full_url)
+
+            with mock.patch.object(release.urllib.request, "urlopen", urlopen_no_retry):
+                with self.assertRaises(SystemExit):
+                    release._http(method, url, secret_tok, data={} if method == "POST" else None, sleep_fn=sleeps.append)
+            self.assertEqual(attempts, 1)
+            self.assertEqual(sleeps, [])
+
+        # Invalid header credentials (embedded newline) are caught without retry and redacted.
+        bad_tok = "zen-bad-secret\ninjected"
+        with self.assertRaises(SystemExit) as cm_val:
+            release._http("GET", "https://zenodo.org/api/records/1/draft", bad_tok, sleep_fn=sleeps.append)
+        self.assertNotIn("zen-bad-secret", str(cm_val.exception))
+
+    def test_zenodo_draft_persistent_rdm_500_attaches_community_and_exits_zero(self):
+        reg_root = self.tmp / "zen-rdm500-reg"
+        reg_root.mkdir(parents=True, exist_ok=True)
+        (reg_root / "runpapers.toml").write_text(
+            'name = "test"\n[publish]\nzenodo_community = "runpapers"\n',
+            encoding="utf-8",
+        )
+        reg, pk = self._create_mini_pack(reg_root, "10.9999/zen.rdm500.2026.01", paper_license="CC-BY-4.0")
+        entry = release.build(reg, pk)
+        pdf_name = entry["figures_pdf"]
+        zip_name = entry["zip"]
+
+        cfg_dir = self.tmp / "zen-rdm500-cfg"
+        cfg_dir.mkdir(parents=True)
+        (cfg_dir / "zenodo_token").write_text("zen-rdm500-token\n", encoding="utf-8")
+
+        class _JsonResp:
+            def __init__(self, payload_obj):
+                self._raw = json.dumps(payload_obj).encode("utf-8")
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self):
+                return self._raw
+
+        seen_requests = []
+        sleeps = []
+
+        def urlopen_persistent_draft_500(req, timeout=None):
+            method = req.get_method()
+            url = req.full_url
+            seen_requests.append((method, url))
+            if method == "POST" and url == "https://zenodo.org/api/deposit/depositions":
+                return _JsonResp({
+                    "id": 24728515,
+                    "files": [],
+                    "links": {
+                        "bucket": "https://zenodo.org/api/files/bucket-24728515",
+                        "html": "https://zenodo.org/deposit/24728515",
+                    },
+                    "metadata": {"prereserve_doi": {"doi": "10.5281/zenodo.24728515"}},
+                })
+            if method == "PUT" and url.startswith("https://zenodo.org/api/files/bucket-24728515/"):
+                return _JsonResp({"key": url.rsplit("/", 1)[-1]})
+            if method == "PUT" and url == "https://zenodo.org/api/deposit/depositions/24728515":
+                body = json.loads((req.data or b"{}").decode("utf-8"))
+                return _JsonResp({"id": 24728515, "metadata": body.get("metadata") or {}})
+            if method == "GET" and url == "https://zenodo.org/api/records/24728515/draft":
+                raise urllib.error.HTTPError(
+                    url, 500, "Internal Server Error", {}, io.BytesIO(b'{"status": 500, "message": "Internal Server Error"}')
+                )
+            if method == "GET" and url == "https://zenodo.org/api/communities/runpapers":
+                return _JsonResp({"id": "com-runpapers-id", "slug": "runpapers"})
+            if method == "PUT" and url == "https://zenodo.org/api/records/24728515/draft/review":
+                return _JsonResp({"status": "created"})
+            raise AssertionError(f"unexpected urlopen {method} {url}")
+
+        # Invoke via CLI (`rp publish zenodo <doi> --draft --json`) to verify exit 0 and clean JSON stdout for callers.
+        stdout_buf = io.StringIO()
+        cwd_before = Path.cwd()
+        try:
+            os.chdir(reg_root)
+            with (
+                mock.patch.object(release, "CONFIG", cfg_dir),
+                mock.patch.object(release.urllib.request, "urlopen", urlopen_persistent_draft_500),
+                mock.patch.object(release.time, "sleep", sleeps.append),
+                contextlib.redirect_stdout(stdout_buf),
+            ):
+                cli.main(["publish", "zenodo", pk.doi, "--draft", "--json"])
+        finally:
+            os.chdir(cwd_before)
+
+        cli_out = json.loads(stdout_buf.getvalue())
+        self.assertTrue(cli_out["draft"])
+        self.assertEqual(cli_out["draft_id"], 24728515)
+        self.assertEqual(cli_out["reserved_doi"], "10.5281/zenodo.24728515")
+        self.assertEqual(cli_out["url"], "https://zenodo.org/deposit/24728515")
+        self.assertIsNone(cli_out["preview_file"])
+        self.assertEqual(cli_out["files"], [pdf_name, zip_name])
+        self.assertEqual(cli_out["community"], "runpapers")
+        self.assertEqual(len(cli_out.get("warnings") or []), 1)
+        self.assertIn("HTTP 500", cli_out["warnings"][0])
+        self.assertIn("default_preview", cli_out["warnings"][0])
+
+        # Verify GET /api/records/24728515/draft was attempted 4 times (initial + 3 retries: 1s, 3s, 7s),
+        # PUT /api/records/24728515/draft was skipped, and community submission still ran independently.
+        self.assertEqual(sleeps, [1, 3, 7])
+        self.assertEqual(
+            seen_requests.count(("GET", "https://zenodo.org/api/records/24728515/draft")),
+            4,
+        )
+        self.assertNotIn(("PUT", "https://zenodo.org/api/records/24728515/draft"), seen_requests)
+        self.assertIn(("GET", "https://zenodo.org/api/communities/runpapers"), seen_requests)
+        self.assertIn(("PUT", "https://zenodo.org/api/records/24728515/draft/review"), seen_requests)
+
+        rel_saved = verify.record(pk, "release")
+        self.assertEqual(
+            rel_saved["zenodo"]["zenodo"],
+            {"draft_id": 24728515, "reserved_doi": "10.5281/zenodo.24728515"},
+        )
+        draft_mark = rel_saved["releases"][-1]["published"]["zenodo-draft"]
+        self.assertEqual(draft_mark["draft_id"], 24728515)
+        self.assertEqual(draft_mark["reserved_doi"], "10.5281/zenodo.24728515")
+        self.assertTrue(draft_mark["draft"])
+        self.assertEqual(draft_mark["community"], "runpapers")
+        self.assertEqual(len(draft_mark["warnings"]), 1)
+
+        # Also verify that if BOTH `default_preview` AND `_zenodo_attach_community` fail on RDM endpoints in `--draft`
+        # mode, `publish_zenodo` still returns `draft_id` + both warnings cleanly without claiming community attachment.
+        def both_rdm_fail_http(method, url, tok, data=None, ctype="application/json", raw=None):
+            if method == "GET" and url == "https://zenodo.org/api/deposit/depositions/24728515":
+                return {
+                    "id": 24728515,
+                    "submitted": False,
+                    "files": [],
+                    "links": {
+                        "bucket": "https://zenodo.org/api/files/bucket-24728515",
+                        "html": "https://zenodo.org/deposit/24728515",
+                    },
+                    "metadata": {"prereserve_doi": {"doi": "10.5281/zenodo.24728515"}},
+                }
+            if method == "PUT" and "/api/records/" not in url:
+                return {"id": 24728515, "metadata": (data or {}).get("metadata") or {}}
+            if "/api/records/" in url or "/api/communities/" in url:
+                raise SystemExit(f"{method} {url}: HTTP 500 b'RDM down'")
+            raise AssertionError(f"unexpected call {method} {url}")
+
+        with mock.patch.object(release, "CONFIG", cfg_dir):
+            both_out = release.publish_zenodo(reg, pk, publish=False, http_fn=both_rdm_fail_http)
+        self.assertTrue(both_out["draft"])
+        self.assertEqual(both_out["draft_id"], 24728515)
+        self.assertNotIn("community", both_out)
+        self.assertEqual(len(both_out["warnings"]), 2)
 
     def test_check_6_github_assets_and_huggingface_card_and_main_cleanup(self):
         reg, pk = self._create_mini_pack(self.tmp / "gh-hf-reg", "10.9999/ghhf.2026.01", paper_license="CC-BY-NC-ND-4.0")
