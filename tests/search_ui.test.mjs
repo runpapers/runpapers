@@ -342,15 +342,29 @@ test("Species = Marmoset AND Data type = Patch-seq intersects groups, ORs within
 });
 
 test("requested papers with high votes always appear after available packs, with vote counts, sort modes, and XSS-safe zero-results prefill", () => {
+  const repoAvail = searchData.entries.filter((e) => e.status === "available");
+  assert.ok(repoAvail.length >= 1, "expected at least one available pack");
+  const anchorDoi = "10.1016/j.cell.2026.10.012";
+  const anchorTemplate = repoAvail.find((e) => e.doi === anchorDoi) || repoAvail[0];
+
   const customData = {
     vocab: searchData.vocab,
     entries: [
-      ...searchData.entries.filter((e) => e.status === "available").map((e) => ({
-        ...e,
-        usage: { human_views: 120, agent_views: 45, downloads: 12 },
-      })),
+      ...repoAvail.map((e) => (
+        e.doi === anchorTemplate.doi
+          ? {
+              ...e,
+              published_at: "2026-11-30T12:00:00Z",
+              usage: { human_views: 120, agent_views: 45, downloads: 12 },
+            }
+          : {
+              ...e,
+              published_at: "2026-06-01T00:00:00Z",
+              usage: { human_views: 60, agent_views: 20, downloads: 5 },
+            }
+      )),
       {
-        ...searchData.entries[0],
+        ...anchorTemplate,
         doi: "10.9999/avail.more.used",
         pmid: "49999999",
         slug: "10-9999-avail-more-used",
@@ -405,19 +419,32 @@ test("requested papers with high votes always appear after available packs, with
     ],
   };
 
-  // Default "most_used" sorts available packs by usage descending, then requested papers by votes descending.
-  const mostUsed = SearchUI.filterSearchIndex(customData, { sort: "most_used" }).entries;
-  assert.equal(mostUsed[0].doi, "10.9999/avail.more.used");
-  assert.equal(mostUsed[1].doi, "10.1016/j.cell.2026.10.012");
-  assert.equal(mostUsed[2].doi, "10.1234/req.top.votes");
-  assert.equal(mostUsed[2].votes, 42);
-  assert.equal(mostUsed[3].doi, "10.1234/req.low.votes");
+  const totalAvail = repoAvail.length + 1;
 
-  // "newest" sorts available packs by published_at descending while keeping requested papers after available.
+  // Default "most_used" places all available packs (by usage descending) ahead of all requested papers (by votes descending).
+  const mostUsed = SearchUI.filterSearchIndex(customData, { sort: "most_used" }).entries;
+  assert.equal(mostUsed.length, totalAvail + 2);
+  assert.ok(mostUsed.slice(0, totalAvail).every((e) => e.status === "available"));
+  assert.equal(mostUsed[0].doi, "10.9999/avail.more.used");
+  assert.equal(mostUsed[1].doi, anchorTemplate.doi);
+  assert.deepEqual(
+    mostUsed.slice(totalAvail).map((e) => [e.doi, e.votes]),
+    [
+      ["10.1234/req.top.votes", 42],
+      ["10.1234/req.low.votes", 3],
+    ],
+  );
+
+  // "newest" sorts available packs by published_at descending while keeping requested papers after all available packs.
   const newest = SearchUI.filterSearchIndex(customData, { sort: "newest" }).entries;
-  assert.equal(newest[0].doi, "10.1016/j.cell.2026.10.012");
-  assert.equal(newest[1].doi, "10.9999/avail.more.used");
-  assert.equal(newest[2].doi, "10.1234/req.top.votes");
+  assert.equal(newest.length, totalAvail + 2);
+  assert.ok(newest.slice(0, totalAvail).every((e) => e.status === "available"));
+  assert.equal(newest[0].doi, anchorTemplate.doi);
+  assert.equal(newest[totalAvail - 1].doi, "10.9999/avail.more.used");
+  assert.deepEqual(
+    newest.slice(totalAvail).map((e) => e.doi),
+    ["10.1234/req.top.votes", "10.1234/req.low.votes"],
+  );
 
   // DOM rendering escapes HTML tags via textContent and renders zero-results DOI/PMID request links.
   const { doc, results, summaryEl, clearBtn } = createMiniDom();
