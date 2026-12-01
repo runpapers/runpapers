@@ -362,6 +362,7 @@ class IntakePullOutboxAndModerationTests(unittest.TestCase):
                         },
                     ]
                 },
+                "feedback": {},
             },
         )
 

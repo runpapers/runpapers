@@ -255,6 +255,15 @@ FORMS_CSS = """
 .js-forms .btn-vote:hover:not(:disabled){background:var(--rp-eosin-wash)}
 .js-forms .btn-vote:disabled,.js-forms .btn-vote.voted{background:var(--rp-eosin-wash);color:var(--rp-hematoxylin);border-color:var(--rp-coverslip);cursor:default}
 .vote-feedback{font-size:13.5px;color:var(--rp-hematoxylin);line-height:1.45}
+.pack-feedback{display:none}
+.js-forms .pack-feedback{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:20px 0 6px}
+.fb-q{font-weight:600}
+.btn-fb{min-height:44px;min-width:64px;padding:8px 12px;border-radius:9px;border:1px solid var(--rp-coverslip);background:var(--rp-surface);color:inherit;font:600 14px/1.2 var(--rp-font-sans);cursor:pointer}
+.btn-fb:hover:not(:disabled){border-color:var(--rp-eosin-ink)}
+.btn-fb[aria-pressed="true"]{border-color:var(--rp-eosin-ink);background:var(--rp-eosin-wash)}
+.btn-fb:disabled{cursor:default}
+.fb-status{font-size:13.5px;color:var(--rp-hematoxylin)}
+.fb-status:empty{display:none}
 .vote-feedback a,.form-status a{color:var(--rp-eosin-ink);text-decoration:underline;font-weight:600}
 .vote-feedback:empty,.form-status:empty,.turnstile-slot:empty{display:none;margin:0}
 .intake-box{background:var(--rp-surface);border:1px solid var(--rp-coverslip);border-radius:12px;padding:18px 20px;margin:18px 0 22px;max-width:760px;min-width:0}
@@ -507,8 +516,61 @@ FORMS_JS = r"""/* Self-hosted progressive enhancement for no-sign-in votes, pape
       sec.removeAttribute("hidden");
     }
 
+    function setFeedbackCounts(rawDoi, counts) {
+      const sec = doc.querySelector("[data-feedback-doi]");
+      if (!sec || !counts || normalizeDoiKey(sec.getAttribute("data-feedback-doi")) !== normalizeDoiKey(rawDoi)) return;
+      for (const n of sec.querySelectorAll("[data-fb-count]")) {
+        const v = Math.floor(Number(counts[n.getAttribute("data-fb-count")]));
+        if (v >= 0) n.textContent = String(v);
+      }
+    }
+
+    // "Did this pack work for you?": one thumbs up or down per reader per paper per day; a thumbs down opens the
+    // problem box below so the reader can say what went wrong.
+    function handleFeedbackClick(btn) {
+      const sec = btn.closest ? btn.closest("[data-feedback-doi]") : null;
+      if (!sec || btn.disabled) return Promise.resolve();
+      const doi = normalizeDoiKey(sec.getAttribute("data-feedback-doi"));
+      const value = btn.getAttribute("data-feedback-value") === "down" ? "down" : "up";
+      const status = sec.querySelector(".fb-status");
+      const btns = sec.querySelectorAll(".btn-fb");
+      for (const b of btns) b.disabled = true;
+      setStatusText(status, "");
+      return acquireTurnstileToken(sec.querySelector("[data-turnstile-slot]")).then(function (tokRes) {
+        if (!tokRes.ok) {
+          for (const b of btns) b.disabled = false;
+          setStatusText(status, "Could not check that you are a person right now — please try again.");
+          return;
+        }
+        return postJson("/_rp/api/feedback", { doi, value, turnstile_token: tokRes.token }).then(function (res) {
+          const d = res.data || {};
+          if (!(res.ok && d.ok)) {
+            for (const b of btns) b.disabled = false;
+            setStatusText(status, d.error || "Could not record that right now — please try again.");
+            return;
+          }
+          setFeedbackCounts(doi, d);
+          btn.setAttribute("aria-pressed", "true");
+          if (value === "down") {
+            const form = doc.querySelector('form[data-rp-form="comment"]');
+            if (form) {
+              syncCommentKindUi(form, "problem");
+              const box = form.querySelector('textarea[name="body"]');
+              if (box && typeof box.focus === "function") box.focus();
+            }
+          }
+          setStatusText(status, d.counted
+            ? (value === "up" ? "Thank you." : "Thank you — please tell us below what went wrong.")
+            : "Already counted today.");
+        });
+      });
+    }
+
     function applyLiveCountsPayload(payload) {
       if (!payload || typeof payload !== "object") return;
+      if (payload.feedback && typeof payload.feedback === "object") {
+        for (const [rawDoi, counts] of Object.entries(payload.feedback)) setFeedbackCounts(rawDoi, counts);
+      }
       if (Array.isArray(payload.requests)) {
         for (const r of payload.requests) insertRequestRow(r);
       }
@@ -958,7 +1020,7 @@ FORMS_JS = r"""/* Self-hosted progressive enhancement for no-sign-in votes, pape
     rootTarget.addEventListener("focusin", function (ev) {
       const t = ev.target;
       if (!t || !t.closest) return;
-      if (t.closest("[data-rp-form]") || t.closest(".btn-vote")) {
+      if (t.closest("[data-rp-form]") || t.closest(".btn-vote") || t.closest(".btn-fb")) {
         preloadTurnstile();
       }
     });
@@ -1002,6 +1064,12 @@ FORMS_JS = r"""/* Self-hosted progressive enhancement for no-sign-in votes, pape
           const msgBox = formEl.querySelector('textarea[name="body"]');
           if (msgBox && typeof msgBox.focus === "function") msgBox.focus();
         }
+        return;
+      }
+      const fbBtn = t.closest(".btn-fb");
+      if (fbBtn) {
+        if (typeof ev.preventDefault === "function") ev.preventDefault();
+        handleFeedbackClick(fbBtn);
         return;
       }
       const voteBtn = t.closest(".btn-vote");
@@ -1050,6 +1118,7 @@ FORMS_JS = r"""/* Self-hosted progressive enhancement for no-sign-in votes, pape
       fetchPublicCounts,
       preloadTurnstile,
       handleVoteClick,
+      handleFeedbackClick,
       handleRequestSubmit,
       handleCommentSubmit,
       syncFromHash
@@ -2517,6 +2586,17 @@ def paper_html(card, base, install, figs, results=None, repo="runpapers/runpaper
             f'<p class="comment-body">{e(cm["body"])}</p>'
             f'</article>'
         )
+    # "Did this pack work for you?" (the PI, 2026-11-30): live counts; a thumbs down opens the problem box.
+    fb = card.get("feedback") or {}
+    pack_feedback_html = (
+        f'<section class="pack-feedback" data-feedback-doi="{e(doi)}"><span class="fb-q">Did this pack work for you?</span>'
+        f'<button type="button" class="btn-fb" data-feedback-value="up" aria-label="Yes, it worked">👍 '
+        f'<span class="fb-n" data-fb-count="up">{int(fb.get("up") or 0)}</span></button>'
+        f'<button type="button" class="btn-fb" data-feedback-value="down" aria-label="No, something went wrong">👎 '
+        f'<span class="fb-n" data-fb-count="down">{int(fb.get("down") or 0)}</span></button>'
+        f'<span class="fb-status" role="status" aria-live="polite"></span>'
+        f'<div class="turnstile-slot" data-turnstile-slot></div></section>'
+    )
     # Always present (hidden while empty) so a new comment shows at once without a site build.
     comments_section = (
         f'<section id="comments" class="comments-section" data-comments-doi="{e(doi)}"{"" if c_cards else " hidden"}>'
@@ -2602,6 +2682,7 @@ def paper_html(card, base, install, figs, results=None, repo="runpapers/runpaper
 </ol>
 {_versions_html(card)}
 {tags_and_counts}
+{pack_feedback_html}
 {comments_section}
 {feedback_section}
 <p class="small mut">Something wrong? <a href="#report-problem" data-select-kind="problem">Report a problem</a> (<a href="{e(problem_url)}" rel="noopener">or on GitHub</a>) · For AI agents: <a href="index.md">index.md</a> · <a href="AGENT.md">AGENT.md</a> · <a href="pack.json">pack.json</a></p>
@@ -2771,7 +2852,8 @@ def _release_html(card):
         return f'<p class="small">{new_html}</p>' if new_html else ""
     links = [f'archived on Zenodo: <a href="https://doi.org/{e(r["doi"])}" rel="noopener">doi:{e(r["doi"])}</a>' if r.get("doi") else "",
              f'<a href="{e(r["huggingface"])}" rel="noopener">Hugging Face dataset</a>' if r.get("huggingface") else "",
-             f'<a href="{e(r["github"])}" rel="noopener">GitHub release</a>' if r.get("github") else ""]
+             (f'<a href="{e(r["github"])}" rel="noopener">'
+              f'{"GitHub release" if "/releases/" in str(r["github"]) else "Source on GitHub"}</a>') if r.get("github") else ""]
     prefix = f"{new_html} " if new_html else ""
     link_part = f": {' · '.join(x for x in links if x)}" if any(links) else ""
     rel_line = f'<p class="small">{prefix}Released v{e(r["version"])}{link_part}</p>'
@@ -2781,7 +2863,7 @@ def _release_html(card):
 
 
 def _published_releases_manifest(pk, github_repo="runpapers/runpapers", hf_org="RunPapers"):
-    from .release import figures_pdf_meta
+    from .release import figures_pdf_meta, zip_urls
     rel_rec = record(pk, "release") or {}
     if isinstance(rel_rec.get("hold"), dict) and rel_rec["hold"].get("active"):
         return []
@@ -2802,6 +2884,7 @@ def _published_releases_manifest(pk, github_repo="runpapers/runpapers", hf_org="
             "pack_hash": x.get("pack_hash"),
             "zip": x.get("zip"),
             "zip_sha256": x.get("zip_sha256"),
+            "zip_urls": zip_urls(x, slug=pk.slug, github_repo=github_repo),
             "figures_pdf": figures_pdf_meta(x, slug=pk.slug, github_repo=github_repo, hf_org=hf_org),
             "doi": z.get("doi"),
             "concept_doi": z.get("concept_doi"),
@@ -3044,7 +3127,7 @@ and non-profit; we never see your questions and never run a model for you.</p>
 <li><b>Views by people:</b> Browser page views of HTML pages, counted at most once per visitor per page per hour using a daily-salted hash of address and browser (one-way, and it changes every day); that hash is kept for at most 2 hours to recognise a repeat visit, then deleted. No cookies are set and no IP addresses or personal identifiers are kept anywhere.</li>
 <li><b>Views by AI agents:</b> Fetches of a paper's <code>AGENT.md</code> setup instructions (which every copied prompt makes) or its plain-text <code>.md</code> twin by user-triggered AI agents and command-line clients, counted at most once per client per hour. Automated search-engine and AI-training crawlers are recorded separately for internal diagnostics and are never shown in public counts.</li>
 <li><b>Downloads:</b> Completed pack fetches via <code>rp get</code> (<code>{e(install)} get</code>) plus unique downloads on Zenodo, dataset downloads on Hugging Face, and release archive downloads on GitHub, shown as one total with the four-source breakdown on hover.</li>
-<li><b>Votes and reader comments:</b> Votes on requested papers are shown as one combined number equal to website votes on <code>runpapers.com</code> (counted at most once per browser and network per day without sign-in or cookies) plus thumbs-up reactions on the paper's GitHub request issue, with both sources kept separate internally and shown on hover (<code>N on runpapers.com, M on GitHub</code>). Reader comments require no account or email, appear as soon as they are posted, and show only the date, optional display name, and comment text; maintainers remove spam, abuse and personal details.</li>
+<li><b>Votes and reader comments:</b> Votes on requested papers are shown as one combined number equal to website votes on <code>runpapers.com</code> (counted at most once per browser and network per day without sign-in or cookies) plus thumbs-up reactions on the paper's GitHub request issue, with both sources kept separate internally and shown on hover (<code>N on runpapers.com, M on GitHub</code>). Reader comments require no account or email, appear as soon as they are posted, and show only the date, optional display name, and comment text; maintainers remove spam, abuse and personal details. Each paper page also asks “Did this pack work for you?”: a thumbs up or down counts once per browser and network per paper per day.</li>
 <li><b>Self-tests and spike checks:</b> Automated end-to-end health checks (<code>st-*</code> self-test requests) and internal verification runs are never counted. Any day where a paper's traffic exceeds 10 times its usual daily baseline is held out of public totals for maintainer review.</li>
 </ul>
 <h2 id="cite">Open source and citing</h2>
@@ -3093,7 +3176,8 @@ def about_md(install, repo="runpapers/runpapers"):
         "reactions on the paper's GitHub request issue, with both sources kept separate internally and shown on hover "
         "(`N on runpapers.com, M on GitHub`). Reader comments require no account or email, appear as soon as they are "
         "posted, and show only the date, optional display name, and comment text; maintainers remove spam, abuse and "
-        "personal details.",
+        "personal details. Each paper page also asks \"Did this pack work for you?\": a thumbs up or down counts once per "
+        "browser and network per paper per day.",
         "- **Self-tests and spike checks:** Automated end-to-end health checks (`st-*` self-test requests) and internal "
         "verification runs are never counted. Any day where a paper's traffic exceeds 10 times its usual daily baseline is held "
         "out of public totals for maintainer review.", "",
@@ -3354,9 +3438,18 @@ def build(
     intake_data = read_json(inp) if inp.is_file() else None
     web_votes_map = {}
     approved_comments_map = {}
+    feedback_map = {}
     turnstile_sitekey = ""
     if isinstance(intake_data, dict):
         turnstile_sitekey = str(intake_data.get("turnstile_sitekey") or "").strip()
+        for raw_d, counts in (intake_data.get("feedback") or {}).items():
+            if str(raw_d).startswith("st-") or not isinstance(counts, dict):
+                continue
+            try:
+                nd = reg.resolve(raw_d) or ids.normalize_doi(raw_d)
+            except ids.IdError:
+                continue
+            feedback_map[nd] = {k: max(0, int(counts.get(k) or 0)) for k in ("up", "down")}
         web_votes_map = normalize_votes_map(intake_data.get("votes"), reg=reg)
         for raw_d, items in (intake_data.get("approved_comments") or {}).items():
             if str(raw_d).startswith("st-") or not isinstance(items, list):
@@ -3533,6 +3626,7 @@ def build(
             "is_new": pack_is_new,
             "usage": card_usage,
             "comments": approved_comments_map.get(pk.doi, []),
+            "feedback": feedback_map.get(pk.doi) or {"up": 0, "down": 0},
             "changelog": cl_sections,
             "data": src_pk.data,
             "figures_pdf": card_fpdf,
@@ -3824,6 +3918,7 @@ def build(
             | {
                 "is_new": bool(c.get("is_new")),
                 "usage": c.get("usage"),
+                "feedback": c.get("feedback") or {"up": 0, "down": 0},
                 "data_terms": _data_terms(c),
                 "figures_pdf": c.get("figures_pdf"),
                 "release": (

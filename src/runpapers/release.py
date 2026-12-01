@@ -40,6 +40,45 @@ def fmt_pdf_mb(n_bytes):
     return f"{max(0.01, mb):.2f} MB"
 
 
+def _zenodo_record_id(z):
+    """The Zenodo record number from a `published.zenodo` record (its deposition id, or the version DOI's suffix)."""
+    if not isinstance(z, dict):
+        return None
+    rid = z.get("deposition_id") or z.get("record_id")
+    if not rid:
+        m = re.search(r"zenodo\.(\d+)$", str(z.get("doi") or ""))
+        rid = m.group(1) if m else None
+    return str(rid) if rid and str(rid).isdigit() else None
+
+
+def has_github_release(g, name=None, entry=None):
+    """True for versions published with a GitHub release (its assets, or a `/releases/` link); since 2026-11-30 a
+    version on GitHub is only its git tag."""
+    g = g if isinstance(g, dict) else {}
+    link = str(g.get("url") or ((entry or {}).get("github") if isinstance(entry, dict) else "") or "")
+    return bool((name and name in (g.get("assets") or [])) or "/releases/" in link)
+
+
+def zip_urls(entry, *, slug=None, github_repo="runpapers/runpapers"):
+    """Where a published version's zip can be downloaded, fastest first. Packs no longer get a GitHub release (the PI,
+    2026-11-30: a version is a git tag; Zenodo is the archive, Hugging Face the browsable copy), so Zenodo is the zip's
+    source; a GitHub release asset is listed only for versions that have one (BG-03 0.1.0)."""
+    pub = entry.get("published") if isinstance(entry, dict) and isinstance(entry.get("published"), dict) else {}
+    name = entry.get("zip") if isinstance(entry, dict) else None
+    if not name:
+        return []
+    out = []
+    g = pub.get("github") if isinstance(pub.get("github"), dict) else {}
+    if has_github_release(g, name, entry):
+        tag = g.get("tag") or entry.get("github_tag") or (f"pack/{slug}/v{entry.get('version')}" if slug else None)
+        if tag:
+            out.append(f"https://github.com/{github_repo}/releases/download/{urllib.parse.quote(tag, safe='/')}/{urllib.parse.quote(name)}")
+    rid = _zenodo_record_id(pub.get("zenodo"))
+    if rid:
+        out.append(f"https://zenodo.org/records/{rid}/files/{urllib.parse.quote(name)}?download=1")
+    return out
+
+
 def figures_pdf_meta(entry, *, slug=None, github_repo="runpapers/runpapers", hf_org="RunPapers"):
     """Build structured `{filename, url, mirror_url, hf_url, zenodo_url, github_url, pages, bytes, sha256}` metadata."""
     if not isinstance(entry, dict):
@@ -84,7 +123,9 @@ def figures_pdf_meta(entry, *, slug=None, github_repo="runpapers/runpapers", hf_
     m_gh = re.match(r"^https://github\.com/([^/]+/[^/]+)/", gh_cand)
     if m_gh:
         gh_repo = m_gh.group(1)
-    github_url = f"https://github.com/{gh_repo}/releases/download/{gh_tag}/{q_name}" if (gh_tag and gh_repo) else None
+    # Only versions published with a GitHub release have the PDF there (packs get a git tag only since 2026-11-30).
+    has_release = has_github_release(g, pdf_name, entry)
+    github_url = f"https://github.com/{gh_repo}/releases/download/{gh_tag}/{q_name}" if (gh_tag and gh_repo and has_release) else None
 
     url = zenodo_url or hf_url or github_url
     mirror_url = hf_url if (hf_url and hf_url != url) else None
@@ -540,6 +581,7 @@ def _published_summary(e, cur_hash):
         "zip": e.get("zip"),
         "zip_sha256": e.get("zip_sha256"),
         "zip_bytes": e.get("zip_bytes"),
+        "zip_urls": zip_urls(e),
         "figures_pdf": e.get("figures_pdf"),
         "figures_pdf_sha256": e.get("figures_pdf_sha256"),
         "figures_pdf_pages": e.get("figures_pdf_pages"),
@@ -811,8 +853,14 @@ def materialize_published(reg, pack, version=None, *, cache_dir=None, l1_dir=Non
         candidate_urls = []
         if pub_gh.get("asset_url"):
             candidate_urls.append(str(pub_gh["asset_url"]))
-        for encoded_tag in (urllib.parse.quote(tag, safe="/"), urllib.parse.quote(tag, safe="")):
-            u = f"https://github.com/{repo}/releases/download/{encoded_tag}/{urllib.parse.quote(zip_name)}"
+        # A GitHub release exists only for versions published before 2026-11-30 (or records without a Zenodo copy);
+        # newer versions download from Zenodo. The git tag fallback below covers both.
+        if has_github_release(pub_gh, zip_name) or not _zenodo_record_id((e.get("published") or {}).get("zenodo")):
+            for encoded_tag in (urllib.parse.quote(tag, safe="/"), urllib.parse.quote(tag, safe="")):
+                u = f"https://github.com/{repo}/releases/download/{encoded_tag}/{urllib.parse.quote(zip_name)}"
+                if u not in candidate_urls:
+                    candidate_urls.append(u)
+        for u in zip_urls(e, slug=pack.slug, github_repo=repo):
             if u not in candidate_urls:
                 candidate_urls.append(u)
         for u in candidate_urls:
@@ -1475,32 +1523,11 @@ def publish_github(reg, pack, run_fn=None):
     p = use_run(["git", "-C", root, "push", "-q", "origin", "main", tag], capture_output=True, text=True)
     if p.returncode != 0:
         raise SystemExit(f"git push failed: {p.stderr[-400:]}")
+    # The PI (2026-11-30): a pack version on GitHub is its git tag, the exact source that built it. No GitHub release:
+    # Zenodo keeps the zip and the figures PDF (the citable archive), Hugging Face the browsable copy.
     repo = reg.config.get("publish", {}).get("github_repo") or "runpapers/runpapers"
-    pdf_url = f"https://github.com/{repo}/releases/download/{tag}/{urllib.parse.quote(pdf_path.name)}"
-    pdf_label = _entry_pdf_label(entry, pdf_path=pdf_path)
-    notes = (
-        f"**[{pdf_label}]({pdf_url})**\n\n"
-        f"RunPapers pack for {pack.title} (DOI {pack.doi}{_pm(pack.paper, ', PMID ')}), version {entry['version']}."
-    )
-    r = use_run(
-        ["gh", "release", "create", tag, str(pdf_path), str(zpath),
-         "--title", f"{pack.doi} v{entry['version']}: {pack.title}"[:250], "--notes", notes],
-        cwd=root,
-        capture_output=True,
-        text=True,
-    )
-    if r.returncode != 0:
-        if "already exists" not in (r.stderr or ""):
-            raise SystemExit(f"gh release failed: {(r.stderr or '')[-400:]}")
-        up = use_run(
-            ["gh", "release", "upload", tag, str(pdf_path), str(zpath), "--clobber"],
-            cwd=root,
-            capture_output=True,
-            text=True,
-        )
-        if up.returncode != 0:
-            raise SystemExit(f"gh release upload failed: {(up.stderr or '')[-400:]}")
-    out = {"tag": tag, "url": (r.stdout.strip() or None), "assets": [pdf_path.name, zpath.name]}
+    out = {"tag": tag, "url": f"https://github.com/{repo}/tree/{urllib.parse.quote(tag, safe='/')}"}
+
     _mark(pack, entry["version"], "github", out)
     notice = queue_completion_notice(reg, pack)
     if notice.get("queued") or notice.get("already_queued") or notice.get("reason") == "outbox_error":

@@ -102,7 +102,7 @@ Data files live in the shared cache: {data_dir}
 """
 
 
-def _copy_pinned_from_github_release(repo, doi, ver, dest, *, expected_sha256, zip_name=None, github_tag=None):
+def _copy_pinned_from_github_release(repo, doi, ver, dest, *, expected_sha256, zip_name=None, github_tag=None, zip_urls=None):
     if not expected_sha256:
         raise SystemExit(f"{doi} v{ver}: missing expected zip_sha256; refusing unverified archive download")
     slug = ids.doi_slug(doi)
@@ -116,8 +116,9 @@ def _copy_pinned_from_github_release(repo, doi, ver, dest, *, expected_sha256, z
         else:
             cache_zip.unlink(missing_ok=True)
     if raw is None:
-        candidate_urls = []
-        for tag in tags:
+        # index.json lists where each version's zip lives (Zenodo; a GitHub release only for BG-03 0.1.0).
+        candidate_urls = [u for u in (zip_urls or []) if isinstance(u, str) and u.startswith("https://")]
+        for tag in tags if not candidate_urls else ():
             for enc_tag in (urllib.parse.quote(tag, safe="/"), urllib.parse.quote(tag, safe="")):
                 u = f"https://github.com/{repo}/releases/download/{enc_tag}/{urllib.parse.quote(zname)}"
                 if u not in candidate_urls:
@@ -135,7 +136,7 @@ def _copy_pinned_from_github_release(repo, doi, ver, dest, *, expected_sha256, z
                         pass
                 continue
         if not raw:
-            raise SystemExit(f"{doi} v{ver}: release archive {zname} not found on GitHub ({repo})")
+            raise SystemExit(f"{doi} v{ver}: release archive {zname} not found (tried {len(candidate_urls)} source(s))")
         got_sha = hashlib.sha256(raw).hexdigest()
         if got_sha != expected_sha256:
             raise SystemExit(
@@ -246,6 +247,7 @@ def get(ident, dest=None, source=None, fetch_data=False, rp_cmd=None, quiet=Fals
                         expected_sha256=str(rel_entry.get("zip_sha256") or "").strip(),
                         zip_name=rel_entry.get("zip"),
                         github_tag=rel_entry.get("github_tag"),
+                        zip_urls=rel_entry.get("zip_urls"),
                     )
                     canonical_pack_hash = rel_entry.get("pack_hash")
             else:

@@ -184,6 +184,7 @@ test("test_vote_dedup_same_day_and_turnstile_required (AC 1)", async () => {
     votes: { [doi]: 3 },
     approved_comments: {},
     requests: [],
+    feedback: {},
   });
 });
 
@@ -479,7 +480,7 @@ test("test_zero_ip_or_email_stored_and_48h_hash_cleanup_and_selftest_isolation (
 
   // 1. Schema inspection: zero IP or email columns in any D1 table
   const tables = db.sqlite.prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").all().map((r) => r.name);
-  assert.deepEqual(tables, ["comments", "dedup_hashes", "page_seen", "paper_requests", "paper_votes", "rate_windows"]);
+  assert.deepEqual(tables, ["comments", "dedup_hashes", "pack_feedback", "page_seen", "paper_requests", "paper_votes", "rate_windows"]);
   for (const tbl of tables) {
     const cols = db.sqlite.prepare(`PRAGMA table_info(${tbl})`).all().map((c) => c.name.toLowerCase());
     for (const col of cols) {
@@ -742,4 +743,35 @@ test("page views are counted once per visitor and page per hour across Cloudflar
   }
   await flush();
   assert.equal(points.length, before + 1);
+});
+
+test("thumbs up / down on an available pack: once per reader per day, public counts, never on other papers", async () => {
+  const pack = "10.1016/j.cell.2026.10.012";
+  mockNetwork({ catalog: { papers: [{ doi: pack, title: "Primate basal ganglia atlas" }], requests: [], planned: [] } });
+  const { env, ctx, flush } = makeTestEnv();
+  const fb = async (body, ip = "203.0.113.70") => {
+    const r = await worker.fetch(postJson("/_rp/api/feedback", { turnstile_token: "valid-ts-token", ...body }, { ip }), env, ctx);
+    return [r.status, await r.json()];
+  };
+  let [st, j] = await fb({ doi: pack, value: "up" });
+  assert.equal(st, 200);
+  assert.deepEqual([j.counted, j.up, j.down], [true, 1, 0]);
+  [st, j] = await fb({ doi: pack, value: "down" });               // same reader, same day: not counted again
+  assert.deepEqual([j.counted, j.already_counted, j.up, j.down], [false, true, 1, 0]);
+  [st, j] = await fb({ doi: pack, value: "down" }, "198.51.100.71");
+  assert.deepEqual([j.counted, j.up, j.down], [true, 1, 1]);
+  [st, j] = await fb({ doi: "10.1038/s41586-026-00001-1", value: "up" });   // not an available pack
+  assert.equal(st, 404);
+  [st, j] = await fb({ doi: pack, value: "maybe" });
+  assert.equal(st, 400);
+  const noTs = await worker.fetch(postJson("/_rp/api/feedback", { doi: pack, value: "up" }), env, ctx);
+  assert.equal(noTs.status, 403);
+  await worker.fetch(postJson("/_rp/api/feedback", { doi: pack, value: "up", test_action: "st-fb" }, { headers: { Authorization: "Bearer admin-shared-secret-token" } }), env, ctx);
+  await flush();
+  const snap = await (await worker.fetch(new Request("https://runpapers.com/_rp/api/public-counts"), env, ctx)).json();
+  assert.deepEqual(snap.feedback, { [pack]: { up: 1, down: 1 } });
+  const { db } = { db: env.DB };
+  assert.equal(db.sqlite.prepare("SELECT COUNT(*) AS n FROM pack_feedback WHERE doi LIKE 'st-fb:%'").get().n, 1);
+  await worker.fetch(postJson("/_rp/api/admin/moderate", { verdict: "cleanup_selftest", test_action: "st-fb" }, { headers: { Authorization: "Bearer admin-shared-secret-token" } }), env, ctx);
+  assert.equal(db.sqlite.prepare("SELECT COUNT(*) AS n FROM pack_feedback WHERE doi LIKE 'st-fb:%'").get().n, 0);
 });

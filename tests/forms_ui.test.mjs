@@ -985,3 +985,70 @@ test("7. New website requests and comments show the moment they are made, withou
   assert.equal(cards[0].querySelector(".comment-body").textContent, "Worked on my laptop <b>fine</b>.");
   assert.equal(sec.getAttribute("hidden"), null);
 });
+
+test("8. Thumbs up / down on a pack: counts update, a thumbs down opens the problem box, live counts apply", async () => {
+  const doi = "10.1016/j.cell.2026.10.012";
+  const calls = [];
+  const { doc, win } = createDomEnv({
+    url: "https://runpapers.com/papers/10-1016-j-cell-2026-10-012/",
+    sitekey: "0x4AAA_fb_key",
+    fetchImpl: async (u, init) => {
+      calls.push({ url: u, body: init && init.body ? JSON.parse(init.body) : null });
+      if (u === "/_rp/api/public-counts") {
+        return { ok: true, status: 200, async json() { return { feedback: { [doi]: { up: 5, down: 1 } } }; } };
+      }
+      const b = JSON.parse(init.body);
+      return { ok: true, status: 200, async json() {
+        return b.value === "up" ? { ok: true, doi, value: "up", counted: true, up: 6, down: 1 }
+                                : { ok: true, doi, value: "down", counted: true, up: 6, down: 2 };
+      } };
+    },
+  });
+  doc._onScriptAppended = (scriptEl) => {
+    win.turnstile = { render(_c, opts) { opts.callback("ts-fb-token"); return "w"; }, remove() {} };
+    if (scriptEl.onload) scriptEl.onload();
+  };
+  const sec = doc.createElement("section");
+  sec.className = "pack-feedback";
+  sec.setAttribute("data-feedback-doi", doi);
+  const mkBtn = (value) => {
+    const b = doc.createElement("button");
+    b.className = "btn-fb";
+    b.setAttribute("data-feedback-value", value);
+    const n = doc.createElement("span");
+    n.setAttribute("data-fb-count", value);
+    n.textContent = "0";
+    b.appendChild(n);
+    sec.appendChild(b);
+    return [b, n];
+  };
+  const [upBtn, upN] = mkBtn("up");
+  const [downBtn, downN] = mkBtn("down");
+  const status = doc.createElement("span");
+  status.className = "fb-status";
+  sec.appendChild(status);
+  const slot = doc.createElement("div");
+  slot.setAttribute("data-turnstile-slot", "");
+  sec.appendChild(slot);
+  doc.body.appendChild(sec);
+  const cf = buildCommentFormFixture(doc, doi);
+
+  const ctrl = FormsUI.initFormsPage(doc, win, { skipAutoPublicCounts: true });
+  await ctrl.fetchPublicCounts();
+  assert.deepEqual([upN.textContent, downN.textContent], ["5", "1"]);
+
+  await ctrl.handleFeedbackClick(upBtn);
+  assert.deepEqual(calls.find((c) => c.url === "/_rp/api/feedback").body, { doi, value: "up", turnstile_token: "ts-fb-token" });
+  assert.deepEqual([upN.textContent, downN.textContent], ["6", "1"]);
+  assert.equal(upBtn.getAttribute("aria-pressed"), "true");
+  assert.equal(status.textContent, "Thank you.");
+  assert.equal(upBtn.disabled, true);
+
+  // A second page view the same day: thumbs down opens "Something is wrong" in the comment form.
+  upBtn.disabled = false; downBtn.disabled = false;
+  await ctrl.handleFeedbackClick(downBtn);
+  assert.equal(downN.textContent, "2");
+  assert.equal(status.textContent, "Thank you — please tell us below what went wrong.");
+  const checked = cf.form.querySelectorAll('input[type="radio"][name="kind"]').find((r) => r.checked);
+  assert.equal(checked.value, "problem");
+});

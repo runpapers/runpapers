@@ -875,10 +875,23 @@ def fetch_public_snapshot(base_url=None, intake_secret=None, env=None, requester
         if clean_items:
             approved_comments[doi] = clean_items
 
+    feedback = {}   # "Did this pack work for you?" counts per available pack (the PI, 2026-11-30)
+    for raw_doi, counts in (raw.get("feedback") or {}).items():
+        if str(raw_doi).startswith("st-") or not isinstance(counts, dict):
+            continue
+        try:
+            doi = ids.normalize_doi(raw_doi)
+        except ids.IdError:
+            continue
+        up, down = (max(0, int(counts.get(k) or 0)) for k in ("up", "down"))
+        if up or down:
+            feedback[doi] = {"up": up, "down": down}
+
     return {
         "turnstile_sitekey": str(raw.get("turnstile_sitekey") or ""),
         "votes": votes,
         "approved_comments": approved_comments,
+        "feedback": feedback,
     }
 
 

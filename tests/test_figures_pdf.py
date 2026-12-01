@@ -1007,19 +1007,26 @@ class FiguresPdfTests(unittest.TestCase):
         finally:
             os.environ.pop("CI", None)
 
-        self.assertEqual(len(gh_cmds), 1)
-        gh_cmd = gh_cmds[0]
-        rdir_010 = release.release_dir(reg, pk, "0.1.0")
-        # Both assets uploaded (PDF and zip)
-        self.assertEqual(gh_cmd[:5], ["gh", "release", "create", f"pack/{pk.slug}/v0.1.0", str(rdir_010 / pdf_010)])
-        self.assertEqual(gh_cmd[5], str(rdir_010 / zip_010))
-        self.assertEqual(gh_out["assets"], [pdf_010, zip_010])
-        # Figures PDF is linked FIRST in release notes
-        notes_arg = gh_cmd[gh_cmd.index("--notes") + 1]
-        md_links_gh = re.findall(r"\[([^\]]+)\]\(([^)]+)\)", notes_arg)
-        self.assertGreaterEqual(len(md_links_gh), 1)
-        self.assertIn("All reproduced figures (PDF, 3 pages,", md_links_gh[0][0])
-        self.assertTrue(md_links_gh[0][1].endswith(f"/pack/{pk.slug}/v0.1.0/{pdf_010}"))
+        # The PI (2026-11-30): a pack version on GitHub is its git tag only, never a release with assets.
+        self.assertEqual(gh_cmds, [])
+        tag = f"pack/{pk.slug}/v0.1.0"
+        self.assertEqual(gh_out["tag"], tag)
+        self.assertEqual(gh_out["url"], f"https://github.com/runpapers/runpapers/tree/{tag}")
+        self.assertNotIn("assets", gh_out)
+        remote_tags = subprocess.run(["git", "-C", str(bare_origin), "tag"], capture_output=True, text=True, check=True).stdout.split()
+        self.assertIn(tag, remote_tags)
+        # A tag-only version downloads its zip from Zenodo, and its figures PDF has no GitHub copy.
+        tag_only = {"version": "0.1.0", "zip": zip_010, "figures_pdf": pdf_010,
+                    "published": {"github": {"tag": tag, "url": gh_out["url"]},
+                                  "zenodo": {"deposition_id": 4242, "doi": "10.5281/zenodo.4242"}}}
+        self.assertEqual(release.zip_urls(tag_only, slug=pk.slug),
+                         [f"https://zenodo.org/records/4242/files/{zip_010}?download=1"])
+        self.assertIsNone(release.figures_pdf_meta(tag_only, slug=pk.slug)["github_url"])
+        legacy = {**tag_only, "published": {**tag_only["published"],
+                                            "github": {"tag": tag, "assets": [pdf_010, zip_010],
+                                                       "url": f"https://github.com/runpapers/runpapers/releases/tag/{tag}"}}}
+        self.assertEqual(len(release.zip_urls(legacy, slug=pk.slug)), 2)
+        self.assertIn("/releases/download/", release.zip_urls(legacy, slug=pk.slug)[0])
         # Never committed to git
         tracked = subprocess.run(
             ["git", "-C", str(reg.root), "ls-files"], capture_output=True, text=True, check=True

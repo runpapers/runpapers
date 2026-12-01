@@ -115,7 +115,7 @@ Every outside pack pull request follows the same seven-step verification pipelin
      so private prompts and answers never enter git or release archives.
 7. **Merge, freeze, and publish**:
    - Merge the verified pull request to `main`, build the versioned archive (`rp release build 10.xxxx/yyyy`), and
-     publish to GitHub Releases, Zenodo, and Hugging Face (`rp publish github|zenodo|huggingface 10.xxxx/yyyy`),
+     publish to Zenodo and Hugging Face and tag the version on GitHub (`rp publish github|zenodo|huggingface 10.xxxx/yyyy`),
      crediting the contributor in `[pack] maintainers` (with ORCID) and release metadata.
 
 ---

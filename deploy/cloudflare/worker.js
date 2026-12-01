@@ -673,7 +673,18 @@ async function buildPublicSnapshot(db, env) {
     github_issue_url: r.github_issue_url || null,
     created_at: r.created_at,
   }));
-  return { turnstile_sitekey: sitekey, votes: votesOut, approved_comments: commentsOut, requests: requestsOut };
+  const feedbackOut = {};
+  const fbRows = await db
+    .prepare("SELECT doi, up, down FROM pack_feedback WHERE doi NOT LIKE 'st-%' AND (up > 0 OR down > 0) ORDER BY doi ASC")
+    .all();
+  for (const r of (fbRows && fbRows.results) || []) feedbackOut[r.doi] = { up: Number(r.up), down: Number(r.down) };
+  return {
+    turnstile_sitekey: sitekey,
+    votes: votesOut,
+    approved_comments: commentsOut,
+    requests: requestsOut,
+    feedback: feedbackOut,
+  };
 }
 
 function randomHexId(byteLen = 8) {
@@ -760,10 +771,12 @@ export async function handleIntake(request, env, ctx) {
         if (ta) {
           if (!SELFTEST_ACTION_RE.test(ta)) return jsonResponse({ ok: false, error: "Invalid test_action." }, 400);
           await env.DB.prepare("DELETE FROM paper_votes WHERE doi LIKE ?").bind(`${ta}:%`).run();
+          await env.DB.prepare("DELETE FROM pack_feedback WHERE doi LIKE ?").bind(`${ta}:%`).run();
           await env.DB.prepare("DELETE FROM paper_requests WHERE test_action = ? OR doi LIKE ?").bind(ta, `${ta}:%`).run();
           await env.DB.prepare("DELETE FROM comments WHERE test_action = ?").bind(ta).run();
         } else {
           await env.DB.prepare("DELETE FROM paper_votes WHERE doi LIKE 'st-%'").run();
+          await env.DB.prepare("DELETE FROM pack_feedback WHERE doi LIKE 'st-%'").run();
           await env.DB.prepare("DELETE FROM paper_requests WHERE test_action LIKE 'st-%' OR doi LIKE 'st-%'").run();
           await env.DB.prepare("DELETE FROM comments WHERE test_action LIKE 'st-%'").run();
         }
@@ -829,7 +842,7 @@ export async function handleIntake(request, env, ctx) {
   }
 
   // Public submission endpoints (POST only, same-origin check, Turnstile, 20/hr rate limit, 48h hash cleanup).
-  if (!["/_rp/api/vote", "/_rp/api/request", "/_rp/api/comment"].includes(path)) {
+  if (!["/_rp/api/vote", "/_rp/api/request", "/_rp/api/comment", "/_rp/api/feedback"].includes(path)) {
     return jsonResponse({ ok: false, error: "Not found." }, 404);
   }
   if (request.method !== "POST") return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
@@ -988,6 +1001,47 @@ export async function handleIntake(request, env, ctx) {
       journal: resolved.journal || null,
       year: resolved.year === undefined ? null : resolved.year,
       website_votes: voteRes.website_votes,
+      ...(guard.testAction ? { isolated_test: true } : {}),
+    });
+  }
+
+  // "Did this pack work for you?" (the PI, 2026-11-30): 👍 / 👎 on an available pack, once per reader per paper per day.
+  if (path === "/_rp/api/feedback") {
+    const fbDoi = normalizeDoi(body.doi);
+    const value = String(body.value || "").trim();
+    if (!fbDoi || (value !== "up" && value !== "down")) {
+      return jsonResponse({ ok: false, error: "Please choose thumbs up or thumbs down for a paper." }, 400);
+    }
+    const tsErr = await guardTurnstile(guard, env);
+    if (tsErr) return tsErr;
+    if (!guard.testAction) {
+      const catalog = await loadSiteCatalog(env, url);
+      if (!catalog.papers.some((p) => samePaper(p, { doi: fbDoi }))) {
+        return jsonResponse({ ok: false, error: "Feedback is for papers available on RunPapers." }, 404);
+      }
+    }
+    const key = guard.testAction ? `${guard.testAction}:${fbDoi}` : fbDoi;
+    const fbHash = await digest(`${env.SALT || ""}|${isoNow.slice(0, 10)}|feedback|${key}|${guard.ip}|${guard.ua}`, 16);
+    const ins = await env.DB.prepare("INSERT OR IGNORE INTO dedup_hashes (hash, created_at) VALUES (?, ?)").bind(fbHash, nowSec).run();
+    const counted = Boolean(ins && ins.meta && Number(ins.meta.changes) > 0);
+    if (counted) {
+      await env.DB
+        .prepare(
+          `INSERT INTO pack_feedback (doi, up, down, updated_at) VALUES (?, ?, ?, ?) ` +
+          `ON CONFLICT(doi) DO UPDATE SET ${value} = ${value} + 1, updated_at = excluded.updated_at`,
+        )
+        .bind(key, value === "up" ? 1 : 0, value === "down" ? 1 : 0, isoNow)
+        .run();
+    }
+    const row = await env.DB.prepare("SELECT up, down FROM pack_feedback WHERE doi = ?").bind(key).first();
+    return jsonResponse({
+      ok: true,
+      doi: fbDoi,
+      value,
+      counted,
+      already_counted: !counted,
+      up: Number((row && row.up) || 0),
+      down: Number((row && row.down) || 0),
       ...(guard.testAction ? { isolated_test: true } : {}),
     });
   }
