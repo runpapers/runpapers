@@ -1,0 +1,491 @@
+# Pre-build factual audit for Joung, Ma, Tay et al. (Feng Zhang lab), Cell 2023.
+
+doi = "10.1016/j.cell.2022.11.026"
+pmid = "36608654"
+pmcid = "PMC10344468"
+title = "A transcription factor atlas of directed differentiation"
+checked_at = "2026-12-01"
+feasible = true
+estimated_open_bytes = 48527297352
+needs_cluster = true
+needs_gpu = false
+
+[[sources]]
+name = "NCBI GEO SuperSeries GSE216481 (15 open SubSeries: SHARE-seq TF Atlas, combinatorial screen, joint ATAC+RNA, 10x scRNA-seq, bulk RNA-seq, ChIP-seq peaks, and barcode count screens)"
+url = "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE216481"
+access = "open"
+terms = "NCBI GEO open public repository; unrestricted download of processed AnnData, RDS, fragment, TPM, BED, and count files (48.53 GB across all processed SubSeries files) plus raw SRA reads (BioProject PRJNA893678) with citation to Joung et al., Cell 2023."
+terms_url = "https://www.ncbi.nlm.nih.gov/home/about/policies/"
+retrieved_at = "2026-12-01"
+
+[[sources]]
+name = "Cell article and Supplemental Data S1-S22 (PMC10344468)"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC10344468/"
+access = "open"
+terms = "Creative Commons Attribution 4.0 International License (CC BY 4.0); reuse and redistribution permitted with attribution (note 2024 published erratum DOI 10.1016/j.cell.2024.04.038)."
+terms_url = "https://creativecommons.org/licenses/by/4.0/"
+retrieved_at = "2026-12-01"
+
+[[sources]]
+name = "Author GitHub repository (fengzhanglab/Joung_TFAtlas_Manuscript)"
+url = "https://github.com/fengzhanglab/Joung_TFAtlas_Manuscript"
+access = "open"
+terms = "No LICENSE file in repository (all rights reserved by default); publicly posted under Data and code availability with 9 FASTQ/BAM barcode-mapping scripts (no downstream figure-plotting notebooks)."
+terms_url = "https://github.com/fengzhanglab/Joung_TFAtlas_Manuscript"
+retrieved_at = "2026-12-01"
+
+[[sources]]
+name = "Human Fetal Cell Atlas reference dataset (Cao et al., Science 2020, GEO GSE156793)"
+url = "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE156793"
+access = "open"
+terms = "NCBI GEO open public repository; used for reference cell-type mapping in Figures 3 and 7 (46 MB cell-type expression and marker tables; 12 GB loom count matrix optional)."
+terms_url = "https://www.ncbi.nlm.nih.gov/home/about/policies/"
+retrieved_at = "2026-12-01"
+
+# --- Figure 1 (8 panels: 7 open reproducible, 1 schematic excluded) ---
+
+[[panels]]
+figure = "Figure 1A"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Experimental schematic of the MORF library and TF Atlas SHARE-seq setup."
+
+[[panels]]
+figure = "Figure 1B"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Louvain cluster UMAP of 671,453 TF Atlas cells (3,266 TF isoforms) from GSE217460 (12.33 GB gzipped h5ad)."
+
+[[panels]]
+figure = "Figure 1C"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Marker gene expression UMAP across 671,453 TF Atlas cells from GSE217460."
+
+[[panels]]
+figure = "Figure 1D"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Diffusion pseudotime UMAP across 671,453 TF Atlas cells from GSE217460."
+
+[[panels]]
+figure = "Figure 1E"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Smoothened heatmap of the top 1,000 upregulated and downregulated genes along diffusion pseudotime from GSE217460 and Data S4."
+
+[[panels]]
+figure = "Figure 1F"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Enriched pathways among the top 100 upregulated pseudotime genes from GSE217460 and Data S4."
+
+[[panels]]
+figure = "Figure 1G"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Enriched pathways among the top 100 downregulated pseudotime genes from GSE217460 and Data S4."
+
+[[panels]]
+figure = "Figure 1H"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Pseudotime significance heatmap across 320 multi-isoform TF genes versus controls from GSE217460."
+
+# --- Figure 2 (4 panels: all 4 open reproducible) ---
+
+[[panels]]
+figure = "Figure 2A"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Pairwise Pearson correlation and 100-program NMF enrichment heatmaps across 3,266 TF ORFs from GSE217460."
+
+[[panels]]
+figure = "Figure 2B"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Zoomed subset of Figure 2A NMF gene programs with top enriched pathways from GSE217460."
+
+[[panels]]
+figure = "Figure 2C"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Second zoomed subset of Figure 2A NMF gene programs with top enriched pathways from GSE217460."
+
+[[panels]]
+figure = "Figure 2D"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "TF Atlas UMAP highlighting NMF gene program enrichment across 671,453 cells from GSE217460."
+
+# --- Figure 3 (4 panels: all 4 open reproducible) ---
+
+[[panels]]
+figure = "Figure 3A"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Louvain cluster UMAP of 28,825 differentiated cells (clusters 6-8) from GSE217460_210322_TFAtlas_differentiated.h5ad.gz (665 MB)."
+
+[[panels]]
+figure = "Figure 3B"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Differentiated cell UMAP colored by nominated Cao et al. 2020 reference cell types (score > 0.3) from GSE217460 and GSE156793."
+
+[[panels]]
+figure = "Figure 3C"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Heatmap of normalized TF ORF cell percentages across differentiated clusters from GSE217460."
+
+[[panels]]
+figure = "Figure 3D"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Heatmap of normalized TF ORF cell percentages across nominated reference cell types from GSE217460 and GSE156793."
+
+# --- Figure 4 (11 panels: all wet-lab qPCR and immunostaining) ---
+
+[[panels]]
+figure = "Figure 4A"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Wet-lab qPCR marker validation in H1 hESCs; raw qPCR replicate measurements are not deposited."
+
+[[panels]]
+figure = "Figure 4B"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Wet-lab qPCR scatterplot comparing H1 and H9 hESCs; raw qPCR measurements are not deposited."
+
+[[panels]]
+figure = "Figure 4C"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Wet-lab qPCR scatterplot comparing H1 hESCs and 11a iPSCs; raw qPCR measurements are not deposited."
+
+[[panels]]
+figure = "Figure 4D"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Wet-lab neuron immunostaining microscopy images and fluorescence intensity quantification (not deposited)."
+
+[[panels]]
+figure = "Figure 4E"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Wet-lab EMT smooth muscle immunostaining microscopy images and fluorescence quantification (not deposited)."
+
+[[panels]]
+figure = "Figure 4F"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Wet-lab endothelial immunostaining microscopy images and fluorescence quantification (not deposited)."
+
+[[panels]]
+figure = "Figure 4G"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Wet-lab smooth muscle immunostaining microscopy images and fluorescence quantification (not deposited)."
+
+[[panels]]
+figure = "Figure 4H"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Wet-lab metanephric immunostaining microscopy images and fluorescence quantification (not deposited)."
+
+[[panels]]
+figure = "Figure 4I"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Wet-lab intestinal epithelial immunostaining microscopy images and fluorescence quantification (not deposited)."
+
+[[panels]]
+figure = "Figure 4J"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Wet-lab lung ciliated epithelial immunostaining microscopy images and fluorescence quantification (not deposited)."
+
+[[panels]]
+figure = "Figure 4K"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Wet-lab trophoblast immunostaining microscopy images and fluorescence quantification (not deposited)."
+
+# --- Figure 5 (17 panels: 11 open reproducible, 6 schematic/wet-lab excluded) ---
+
+[[panels]]
+figure = "Figure 5A"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Experimental schematic of the targeted TF overexpression screening platform."
+
+[[panels]]
+figure = "Figure 5B"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Comparison of TF ranks across 5 iNP differentiation screens from Data S12 and GSE218506/GSE218562/GSE216595."
+
+[[panels]]
+figure = "Figure 5C"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Immunostaining microscopy of MAP2, GFAP, and PDGFRA in differentiated RFX4-iNPs."
+
+[[panels]]
+figure = "Figure 5D"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Louvain cluster UMAP of iNPs differentiated via RFX4-DS, EB, and DS methods from GSE216463 (586 MB)."
+
+[[panels]]
+figure = "Figure 5E"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Batch replicate UMAP of RFX4-DS, EB, and DS iNPs from GSE216463."
+
+[[panels]]
+figure = "Figure 5F"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Cluster composition heatmap across iNP differentiation methods and replicates from GSE216463."
+
+[[panels]]
+figure = "Figure 5G"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Intra-batch Euclidean distance boxplots across iNP differentiation methods from GSE216463."
+
+[[panels]]
+figure = "Figure 5H"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Inter-batch Euclidean distance boxplots across iNP differentiation methods from GSE216463."
+
+[[panels]]
+figure = "Figure 5I"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Louvain cluster UMAP of 26,111 cells spontaneously differentiated from RFX4-DS-iNPs (4 and 8 weeks) from GSE216457 (231 MB)."
+
+[[panels]]
+figure = "Figure 5J"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Cluster marker dotplot of spontaneously differentiated RFX4-DS-iNP cells from GSE216457."
+
+[[panels]]
+figure = "Figure 5K"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Cell-type proportion distribution per biological replicate at 4 and 8 weeks from GSE216457."
+
+[[panels]]
+figure = "Figure 5L"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "RFX4 ChIP-seq signal tracks at NR2F1 and NR2F2 promoters from open SRA reads (SRX18009371/SRX18009372) and GSE216477 peak calls."
+
+[[panels]]
+figure = "Figure 5M"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Bulk RNA-seq expression of NR2F1 and NR2F2 after RFX4 versus GFP overexpression from GSE216479_TF_RSEM_TPM.csv.gz (2.2 MB)."
+
+[[panels]]
+figure = "Figure 5N"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Wet-lab EdU proliferation assay for DYRK1A knockout in RFX4-iNPs (raw counts not deposited)."
+
+[[panels]]
+figure = "Figure 5O"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Wet-lab EdU proliferation assay for DYRK1A overexpression in RFX4-iNPs (raw counts not deposited)."
+
+[[panels]]
+figure = "Figure 5P"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Wet-lab MAP2 immunostaining intensity for DYRK1A knockout in RFX4-iNPs (images/intensities not deposited)."
+
+[[panels]]
+figure = "Figure 5Q"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Wet-lab MAP2 immunostaining intensity for DYRK1A overexpression in RFX4-iNPs (images/intensities not deposited)."
+
+# --- Figure 6 (6 panels: 5 open reproducible, 1 schematic excluded) ---
+
+[[panels]]
+figure = "Figure 6A"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "WNN UMAP of joint SHARE-seq chromatin accessibility and RNA profiles (69,085 cells, 198 TFs) from GSE217215 (508 MB h5ad, 4.15 GB RDS, 11.93 GB fragments)."
+
+[[panels]]
+figure = "Figure 6B"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Cluster marker dotplot integrating RNA expression and chromatin accessibility from GSE217215."
+
+[[panels]]
+figure = "Figure 6C"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "GRN heatmaps linking top TF ORFs and downstream motif/expression AUC TFs per cluster from GSE217215."
+
+[[panels]]
+figure = "Figure 6D"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Directed GRN subgraphs showing upstream TF ORFs, downstream TFs, and promoter chromatin accessibility from GSE217215."
+
+[[panels]]
+figure = "Figure 6E"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Conceptual schematic illustrating DEG overlap between upstream and downstream TFs."
+
+[[panels]]
+figure = "Figure 6F"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Heatmaps of downstream-versus-upstream TF DEG overlap percentages from GSE217460 and GSE217215."
+
+# --- Figure 7 (12 panels: 10 open reproducible, 2 wet-lab excluded) ---
+
+[[panels]]
+figure = "Figure 7A"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "UMAP of mean expression profiles for 10 single, 44 double, and 3 triple TF combinations from GSE217066 (5.83 GB gzipped h5ad)."
+
+[[panels]]
+figure = "Figure 7B"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Prediction accuracy comparison across linear and baseline models for double TF combinations from GSE217066."
+
+[[panels]]
+figure = "Figure 7C"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Prediction accuracy comparison across models for triple TF combinations from GSE217066."
+
+[[panels]]
+figure = "Figure 7D"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Cell-type prediction ranks for known double TF combinations from GSE217460, GSE156793, and Data S21."
+
+[[panels]]
+figure = "Figure 7E"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Predicted double TF combinations for hepatoblasts from GSE217460, GSE156793, and Data S21."
+
+[[panels]]
+figure = "Figure 7F"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Predicted double TF combinations for bronchiolar and alveolar epithelial cells from GSE217460, GSE156793, and Data S21."
+
+[[panels]]
+figure = "Figure 7G"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Predicted double TF combinations for metanephric cells from GSE217460, GSE156793, and Data S21."
+
+[[panels]]
+figure = "Figure 7H"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Predicted double TF combinations for vascular endothelial cells from GSE217460, GSE156793, and Data S21."
+
+[[panels]]
+figure = "Figure 7I"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Predicted double TF combinations for trophoblast giant cells from GSE217460, GSE156793, and Data S21."
+
+[[panels]]
+figure = "Figure 7J"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Cell-type prediction ranks for known triple TF combinations from GSE217460, GSE156793, and Data S21."
+
+[[panels]]
+figure = "Figure 7K"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Wet-lab qPCR validation of predicted TF combinations (raw qPCR measurements not deposited)."
+
+[[panels]]
+figure = "Figure 7L"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Wet-lab immunostaining validation of predicted TF combinations (microscopy images and intensities not deposited)."
