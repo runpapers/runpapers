@@ -251,11 +251,18 @@ class UsageCounterAndHeadersTests(unittest.TestCase):
     def test_selftest_helpers_and_workflow_offline(self):
         selftest = _load_selftest()
 
-        # 1. selftest.get sends X-RunPapers-Action: st-<hex> WITHOUT X-RunPapers-Internal even inside CI
-        seen_headers = []
+        # 1. selftest.get sends X-RunPapers-Action: st-<hex> WITHOUT X-RunPapers-Internal even inside CI,
+        #    while /cdn-cgi/trace probes carry no X-RunPapers-* headers at all.
+        seen_requests = []
 
         def fake_open(req, timeout=30):
-            seen_headers.append({k.lower(): v for k, v in req.header_items()})
+            seen_requests.append((req.full_url, {k.lower(): v for k, v in req.header_items()}))
+            if req.full_url.endswith("/cdn-cgi/trace"):
+                return _FakeHTTPResponse(
+                    b"ip=203.0.113.5\ncolo=IAD\n",
+                    status=200,
+                    headers={"CF-Ray": "8899aabb-IAD"},
+                )
             if req.full_url.startswith("https://www."):
                 return _FakeHTTPResponse(b"", status=301, headers={"Location": "https://runpapers.com/", "CF-Ray": "abc"})
             status = 404 if "no-such-page" in req.full_url else 200
@@ -268,9 +275,41 @@ class UsageCounterAndHeadersTests(unittest.TestCase):
             selftest.send_requests("st-deadbeef", sleep_seconds=0, site="https://runpapers.com", host="runpapers.com")
 
         self.assertTrue(all(ok for ok, _, _ in selftest.results), selftest.results)
-        self.assertEqual(seen_headers[0].get("x-runpapers-action"), "st-deadbeef")
-        self.assertNotIn("x-runpapers-internal", seen_headers[0])
-        self.assertNotIn("x-runpapers-nocount", seen_headers[0])
+        self.assertFalse(seen_requests[0][0].endswith("/cdn-cgi/trace"))
+        self.assertTrue(seen_requests[1][0].endswith("/cdn-cgi/trace"))
+        trace_reqs = [(url, hdrs) for url, hdrs in seen_requests if url.endswith("/cdn-cgi/trace")]
+        visit_reqs = [
+            (url, hdrs)
+            for url, hdrs in seen_requests
+            if not url.endswith("/cdn-cgi/trace") and not url.startswith("https://www.")
+        ]
+        www_reqs = [(url, hdrs) for url, hdrs in seen_requests if url.startswith("https://www.")]
+
+        self.assertEqual(len(trace_reqs), len(selftest.CASES) * 2)
+        for url, hdrs in trace_reqs:
+            self.assertNotIn("x-runpapers-action", hdrs, url)
+            self.assertNotIn("x-runpapers-internal", hdrs, url)
+            self.assertNotIn("x-runpapers-nocount", hdrs, url)
+
+        self.assertEqual(len(visit_reqs), len(selftest.CASES) * 2)
+        for url, hdrs in visit_reqs:
+            self.assertEqual(hdrs.get("x-runpapers-action"), "st-deadbeef", url)
+            self.assertNotIn("x-runpapers-internal", hdrs, url)
+            self.assertNotIn("x-runpapers-nocount", hdrs, url)
+
+        self.assertEqual(len(www_reqs), 1)
+        self.assertEqual(www_reqs[0][1].get("x-runpapers-action"), "st-deadbeef")
+        self.assertNotIn("x-runpapers-internal", www_reqs[0][1])
+        self.assertNotIn("x-runpapers-nocount", www_reqs[0][1])
+
+        for kind, path, _, _ in selftest.CASES:
+            self.assertEqual(selftest.SEEN_FROM[(kind, path)], [("203.0.113.5", "IAD"), ("203.0.113.5", "IAD")])
+        self.assertEqual(selftest.visit_moved([("203.0.113.5", "IAD"), ("203.0.113.5", "IAD")]), "")
+        moved_msg = selftest.visit_moved([("203.0.113.5", "IAD"), ("198.51.100.9", "ORD")])
+        self.assertIn("the public IP changed", moved_msg)
+        self.assertIn("IAD to ORD", moved_msg)
+        self.assertNotIn("203.0.113.5", moved_msg)
+        self.assertNotIn("198.51.100.9", moved_msg)
 
         # 2. cert_days parses peer certificate expiry and issuer deterministically
         fake_cert = {
