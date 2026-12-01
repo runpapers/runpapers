@@ -125,6 +125,9 @@ class RowAndTagTests(unittest.TestCase):
         self.assertIn('href="papers/?species=human"', html)
         self.assertIn("No packs are available yet.", html)
         self.assertNotIn('class="tags"', html.split("Most requested", 1)[1])
+        # A request made after the build is added live: the short list keeps 5 rows and the count goes up.
+        self.assertIn('class="plist req-list" data-max="5"', html)
+        self.assertIn('data-req-count="7" data-one="All {n} request" data-many="All {n} requests"', html)
 
 
 if __name__ == "__main__":

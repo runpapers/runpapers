@@ -1555,7 +1555,8 @@ class SiteV1Tests(unittest.TestCase):
 
         # Approved comments appear with date, optional name (omitted cleanly when None), and escaped body.
         self.assertIn('class="comments-section" data-comments-doi="', phtml)
-        self.assertIn('<h2 id="comments-h">Comments</h2><div class="comments-section" data-comments-doi=', phtml)
+        self.assertIn('<h2 id="comments-h">Comments</h2><section class="pack-feedback" data-feedback-doi=', phtml)
+        self.assertIn('</section><div class="comments-section" data-comments-doi=', phtml)
         self.assertIn('<div class="comment-list"><article class="comment-card"', phtml)
         self.assertIn("2026-11-25", phtml)
         self.assertIn("2026-11-26", phtml)

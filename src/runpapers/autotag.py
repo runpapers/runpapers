@@ -6,6 +6,7 @@ Matching is deliberately strict: short or generic synonyms that name many things
 "spatial", "control") are skipped, species come from MeSH when PubMed has indexed the paper, and "None (healthy
 donors)" and Collection are never guessed. Curated collection tags always win over these."""
 import re
+import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -42,15 +43,32 @@ def _ua():
     return UA
 
 
-def fetch_pubmed(pmid, timeout=30):
-    """One PubMed record as plain fields: title, abstract, mesh (descriptor names), keywords. {} when unavailable."""
+_last_call = [0.0]
+
+
+def fetch_pubmed(pmid, timeout=30, tries=3):
+    """One PubMed record as plain fields: title, abstract, mesh (descriptor names), keywords; {} when PubMed has no
+    such record. Stays under NCBI's 3 requests a second and retries a busy or failed call; raises OSError when PubMed
+    can't be reached, so the paper is tagged again at the next sync instead of from its title alone."""
     url = EFETCH + urllib.parse.urlencode({"db": "pubmed", "id": str(pmid), "retmode": "xml"})
     req = urllib.request.Request(url, headers={"User-Agent": _ua()})
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            return parse_pubmed_xml(r.read())
-    except (OSError, ET.ParseError):
-        return {}
+    err = None
+    for i in range(tries):
+        wait = _last_call[0] + 0.4 - time.monotonic()
+        if wait > 0:
+            time.sleep(wait)
+        _last_call[0] = time.monotonic()
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                raw = r.read()
+            try:
+                return parse_pubmed_xml(raw)
+            except ET.ParseError:
+                return {}
+        except OSError as ex:   # includes HTTP 429 / 5xx and timeouts
+            err = ex
+            time.sleep(1.5 * (i + 1))
+    raise OSError(f"PubMed unavailable for PMID {pmid}: {err}")
 
 
 def parse_pubmed_xml(raw):

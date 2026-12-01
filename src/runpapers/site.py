@@ -412,6 +412,11 @@ table.t-tbl td:first-child{font:500 .9em/1.4 var(--rp-font-mono);overflow-wrap:a
 .comment-card{padding:14px 0;border-bottom:1px solid var(--rule)}
 .comment-meta{font-size:13px;color:var(--ink-2);margin:0 0 4px}
 .comment-body{font-size:15px;line-height:1.55;margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.rail-fb{margin:8px 0 14px;font-size:13.5px}
+.rail-fb a{color:var(--ink-2);text-decoration:none}
+.rail-fb a:hover{color:var(--accent)}
+.rail-fb span{margin-left:6px;white-space:nowrap}
+.rail-fb b{font-weight:600;color:var(--ink)}
 .pack-feedback{display:none}
 .js-forms .pack-feedback{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 20px;padding:12px 14px;border:1px solid var(--rule);border-radius:10px;max-width:72ch}
 .fb-q{font-weight:600;font-size:15px;margin-right:4px}
@@ -703,9 +708,9 @@ FORMS_JS = r"""/* Self-hosted progressive enhancement for no-sign-in votes, pape
       if (!d || !title) return;
       for (const el of doc.querySelectorAll("[data-doi]")) if (normalizeDoiKey(el.getAttribute("data-doi")) === d) return;
       let list = doc.querySelector(".req-list");
-      const empty = doc.querySelector(".empty-panel");
+      const empty = doc.querySelector("[data-req-empty]");
       if (!list && empty && empty.parentNode) {
-        list = mk("div", "req-list");
+        list = mk("div", "plist req-list", { id: "req-list" });
         empty.parentNode.insertBefore(list, empty);
         empty.parentNode.removeChild(empty);
       }
@@ -739,6 +744,15 @@ FORMS_JS = r"""/* Self-hosted progressive enhancement for no-sign-in votes, pape
       if (before) list.insertBefore(art, before);
       else list.appendChild(art);
       updateRowVoteDom(d, wv, false);
+      // A short list (the home page's "Most requested") keeps its length; every request count on the page goes up.
+      const max = Number(list.getAttribute("data-max") || 0);
+      while (max > 0 && list.children.length > max) list.removeChild(list.children[list.children.length - 1]);
+      for (const c of doc.querySelectorAll("[data-req-count]")) {
+        const n = (Math.floor(Number(c.getAttribute("data-req-count"))) || 0) + 1;
+        c.setAttribute("data-req-count", String(n));
+        const tpl = c.getAttribute(n === 1 ? "data-one" : "data-many");
+        if (tpl) c.textContent = tpl.replace("{n}", String(n));
+      }
     }
 
     function insertCommentCard(rawDoi, c) {
@@ -764,11 +778,13 @@ FORMS_JS = r"""/* Self-hosted progressive enhancement for no-sign-in votes, pape
     }
 
     function setFeedbackCounts(rawDoi, counts) {
-      const sec = doc.querySelector("[data-feedback-doi]");
-      if (!sec || !counts || normalizeDoiKey(sec.getAttribute("data-feedback-doi")) !== normalizeDoiKey(rawDoi)) return;
-      for (const n of sec.querySelectorAll("[data-fb-count]")) {
-        const v = Math.floor(Number(counts[n.getAttribute("data-fb-count")]));
-        if (v >= 0) n.textContent = String(v);
+      if (!counts) return;
+      for (const sec of doc.querySelectorAll("[data-feedback-doi]")) {
+        if (normalizeDoiKey(sec.getAttribute("data-feedback-doi")) !== normalizeDoiKey(rawDoi)) continue;
+        for (const n of sec.querySelectorAll("[data-fb-count]")) {
+          const v = Math.floor(Number(counts[n.getAttribute("data-fb-count")]));
+          if (v >= 0) n.textContent = String(v);
+        }
       }
     }
 
@@ -2736,6 +2752,7 @@ def _rail_html(card, up, problem_url, toc):
         except ValueError:
             date_txt = date
     new_html = ' <span class="flag-new">New</span>' if _card_is_new(card) else ""
+    fb = card.get("feedback") or {}
     sub = f"Version {e(ver)}" + (f", released {e(date_txt)}" if date_txt else "")
     if r.get("update_in_progress"):
         sub += ". An update is being checked."
@@ -2758,6 +2775,10 @@ def _rail_html(card, up, problem_url, toc):
     return (
         f'<aside class="rail" aria-label="About this pack">'
         f'<div class="rail-box"><p class="rail-status">Available{new_html}</p><p class="rail-sub">{sub}</p>'
+        f'<p class="rail-fb" data-feedback-doi="{e(card["doi"])}"><a href="#comments" '
+        f'title="Readers who said this pack worked, or did not">Did it work? '
+        f'<span aria-label="yes">👍 <b data-fb-count="up">{int(fb.get("up") or 0)}</b></span> '
+        f'<span aria-label="no">👎 <b data-fb-count="down">{int(fb.get("down") or 0)}</b></span></a></p>'
         f'<ul class="rail-links">{links_html}</ul></div>'
         f'<div><h2>Usage</h2>{_usage_html(card, up)}</div>'
         f'<nav class="toc-box" aria-label="On this page"><h2>On this page</h2><ul class="toc">{toc_html}</ul></nav>'
@@ -3274,9 +3295,9 @@ def _pack_cite(card, base):
     v_doi = str(r.get("doi") or "").strip()
     c_doi = str(r.get("concept_doi") or "").strip()
     where = f"https://doi.org/{v_doi}" if v_doi else f"{base}/{ids.page_path(card['doi'])}/"
-    cite = f"RunPapers pack for {card['doi']}, version {ver}, {where}"
+    cite = f"RunPapers pack for {card['doi']}, version {ver}. {'Zenodo. ' if v_doi else ''}{where}"
     if c_doi and c_doi != v_doi:
-        cite += f" (concept DOI for all versions, resolves to latest: https://doi.org/{c_doi})"
+        cite += f" (all versions: https://doi.org/{c_doi})"
     return cite
 
 
@@ -3531,7 +3552,8 @@ def home_html(cards, new_req, top_requests=(), n_requests=0, browse=(), repo="ru
     req_rows = "".join(papers_page._requested_row_html(r, repo, tag_prefix="papers/", show_tags=False) for r in top_requests)
     req_block = (
         f'<section class="home-sec" aria-labelledby="home-req"><div class="sec-head"><h2 id="home-req">Most requested</h2>'
-        f'<a href="requests/">All {n_requests} requests</a></div><div class="plist req-list">{req_rows}</div>'
+        f'<a href="requests/" data-req-count="{n_requests}" data-one="All {{n}} request" data-many="All {{n}} requests">'
+        f'All {n_requests} requests</a></div><div class="plist req-list" data-max="5">{req_rows}</div>'
         f'<p class="req-cta">Not listed? <a href="requests/#request-paper">Request a paper</a>. No account needed, and '
         f'the papers with the most votes are built first.</p></section>'
         if top_requests else
@@ -3782,7 +3804,7 @@ def requests_html(reqs, planned, install, repo="runpapers/runpapers"):
             cards_out.append(papers_page._requested_row_html(item, repo, tag_prefix="../papers/"))
         list_html = f'<div class="req-list plist" id="req-list">{"".join(cards_out)}</div>'
     else:
-        list_html = '<div class="empty-panel"><p>No paper requests yet. Use the form above to suggest the first one.</p></div>'
+        list_html = '<div class="empty-panel" data-req-empty><p>No paper requests yet. Use the form above to suggest the first one.</p></div>'
 
     filters = [("all", "All", len(items))] + [
         (k, REQUEST_STATUS_LABELS[k], status_counts[k])
@@ -3825,7 +3847,8 @@ def requests_html(reqs, planned, install, repo="runpapers/runpapers"):
     )
 
     list_head = (
-        f'<div class="sec-head req-head"><h2>{len(items)} requested {"paper" if len(items) == 1 else "papers"}</h2>'
+        f'<div class="sec-head req-head"><h2 data-req-count="{len(items)}" data-one="{{n}} requested paper" '
+        f'data-many="{{n}} requested papers">{len(items)} requested {"paper" if len(items) == 1 else "papers"}</h2>'
         f'<span class="mut small">Most votes first</span></div>' if items else ""
     )
     return f"""<header class="page-head"><h1>Requested papers</h1>
