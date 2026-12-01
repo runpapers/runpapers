@@ -1231,7 +1231,7 @@ class SiteV1Tests(unittest.TestCase):
             f"def fake_http(url, method='GET', headers=None, body=None):\n"
             f"    if 'analytics_engine/sql' in url:\n"
             f"        for day, hits in state.items():\n"
-            f"            if f\"timestamp >= '{{day}} 00:00:00'\" in (body or ''):\n"
+            f"            if f\"timestamp >= toDateTime('{{day}} 00:00:00')\" in (body or ''):\n"
             f"                return 200, json.dumps({{'data': [{{'kind': 'person', 'type': 'html', 'paper': {rel_slug!r}, 'action': 'view', 'n': hits}}] if hits else []}})\n"
             f"        return 200, json.dumps({{'data': []}})\n"
             f"    if 'api.github.com/repos/' in url:\n"
@@ -1315,6 +1315,154 @@ class SiteV1Tests(unittest.TestCase):
         self.assertIn("stats/daily/2026-11-27.json", ls_day4)
         self.assertIn("stats/daily/2026-11-28.json", ls_day4)
         self.assertNotIn("stats/daily/2026-11-29.json", ls_day4)
+
+    # Two-phase WAE fail -> recover test on site.yml:
+    # Phase 1 (2026-12-01, WAE HTTP 502): archive downloads (96) populate build/stats.json and index.json,
+    # origin/stats is created with events.jsonl, ::warning is emitted, and closed 2026-11-30.json is NOT locked at 0.
+    # Phase 2 (2026-12-02, WAE recovers): EARLIEST falls back to earliest event date minus 1 day (2026-11-30),
+    # backfilling both 2026-11-30 and 2026-12-01 with real edge views + rp_get without backfilling pre-launch days.
+    def test_site_workflow_preserves_archive_downloads_and_creates_stats_branch_when_wae_fails(self):
+        wf_txt = (ROOT / ".github" / "workflows" / "site.yml").read_text()
+        marker = "- name: Pull usage numbers and update the orphan stats branch\n"
+        run_part = wf_txt.split(marker, 1)[1].split("        run: |\n", 1)[1].split("\n      - name: Build the site", 1)[0]
+        script = textwrap.dedent(run_part)
+
+        rel_slug = ids.doi_slug(self.DOI_RELEASED)
+        mode_file = self.tmp / "wae-mode.json"
+        fake_rp = self.tmp / "fake-rp-wae-fail"
+        fake_rp.write_text(
+            f"#!{sys.executable}\n"
+            f"import json, sys\n"
+            f"sys.path.insert(0, {str(ROOT / 'src')!r})\n"
+            f"from runpapers import cli, stats\n"
+            f"cfg = json.loads(open({str(mode_file)!r}).read())\n"
+            f"def fake_http(url, method='GET', headers=None, body=None, timeout=60):\n"
+            f"    if 'analytics_engine/sql' in url:\n"
+            f"        if cfg.get('fail_wae'):\n"
+            f"            return 502, 'Bad Gateway'\n"
+            f"        for day, counts in (cfg.get('days') or {{}}).items():\n"
+            f"            if f\"timestamp >= toDateTime('{{day}} 00:00:00')\" in (body or ''):\n"
+            f"                pv, av, rg = counts\n"
+            f"                return 200, json.dumps({{'data': [\n"
+            f"                    {{'kind': 'person', 'type': 'html', 'paper': {rel_slug!r}, 'action': '', 'n': pv}},\n"
+            f"                    {{'kind': 'agent', 'type': 'agent', 'paper': {rel_slug!r}, 'action': '', 'n': av}},\n"
+            f"                    {{'kind': 'script', 'type': 'pack', 'paper': {rel_slug!r}, 'action': 'get', 'n': rg}},\n"
+            f"                ]}})\n"
+            f"        return 200, json.dumps({{'data': []}})\n"
+            f"    if 'zenodo.org/api/records/' in url:\n"
+            f"        return 200, json.dumps({{'stats': {{'unique_downloads': 7}}}})\n"
+            f"    if 'huggingface.co/api/datasets/' in url:\n"
+            f"        return 200, json.dumps({{'downloadsAllTime': 39}})\n"
+            f"    if 'api.github.com/repos/' in url:\n"
+            f"        return 200, json.dumps([{{'tag_name': 'pack/{rel_slug}/v0.1.0', 'draft': False, 'assets': [{{'name': 'pack.zip', 'download_count': 50}}]}}])\n"
+            f"    return 200, '{{}}'\n"
+            f"stats.default_http = fake_http\n"
+            f"cli.main(sys.argv[1:])\n"
+        )
+        fake_rp.chmod(0o755)
+
+        origin_bare = self.tmp / "origin-wae-fail.git"
+        subprocess.run(["git", "init", "--bare", str(origin_bare)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run(["git", "-C", str(self.root), "init", "-b", "main"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run(["git", "-C", str(self.root), "config", "user.name", "Test"], check=True)
+        subprocess.run(["git", "-C", str(self.root), "config", "user.email", "test@example.org"], check=True)
+        subprocess.run(["git", "-C", str(self.root), "add", "runpapers.toml"], check=True)
+        subprocess.run(["git", "-C", str(self.root), "commit", "-m", "init"], check=True, stdout=subprocess.DEVNULL)
+        subprocess.run(["git", "-C", str(self.root), "remote", "add", "origin", str(origin_bare)], check=True)
+        subprocess.run(["git", "-C", str(self.root), "push", "origin", "main"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+        wf_env = {
+            **os.environ,
+            "RUNPAPERS_HOME": str(self.root),
+            "CLOUDFLARE_API_TOKEN": "cf-test-token",
+            "CLOUDFLARE_ACCOUNT_ID": "0123456789abcdef0123456789abcdef",
+            "RP_GITHUB_ANNOTATE": "1",
+            "EVENT_NAME": "push",
+            "REF_NAME": "refs/heads/main",
+            "RUNNER_TEMP": str(self.tmp / "runner-temp-fail"),
+            "RP_STATS_CMD": str(fake_rp),
+        }
+
+        # Phase 1: WAE fails with HTTP 502 on 2026-12-01.
+        mode_file.write_text(json.dumps({"fail_wae": True}))
+        proc1 = subprocess.run(
+            ["bash", "-c", script],
+            cwd=self.root,
+            env={**wf_env, "RP_STATS_TODAY": "2026-12-01"},
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        self.assertIn("::warning title=RunPapers usage stats::Cloudflare Analytics Engine query failed", proc1.stderr)
+
+        compiled1 = json.loads((self.root / "build" / "stats.json").read_text())
+        p_out1 = compiled1["papers"][self.DOI_RELEASED]
+        self.assertEqual(p_out1["downloads"], 96)
+        self.assertEqual(p_out1["downloads_breakdown"], {"rp_get": 0, "zenodo": 7, "huggingface": 39, "github": 50})
+        self.assertEqual((p_out1["people_views"], p_out1["agent_views"]), (0, 0))
+
+        ls_phase1 = subprocess.run(
+            ["git", "--git-dir", str(origin_bare), "ls-tree", "-r", "--name-only", "refs/heads/stats"],
+            check=True, capture_output=True, text=True,
+        ).stdout.splitlines()
+        self.assertIn("stats/events.jsonl", ls_phase1)
+        self.assertNotIn("stats/daily/2026-11-30.json", ls_phase1)
+        self.assertNotIn("stats/daily/2026-12-01.json", ls_phase1)
+
+        sdir_out1, _ = site.build(
+            self.reg,
+            out=self.tmp / "site-wae-fail",
+            base_url="https://runpapers.com",
+            stats_path=self.root / "build" / "stats.json",
+        )
+        idx_json1 = json.loads((sdir_out1 / "index.json").read_text())
+        self.assertEqual(idx_json1["papers"][0]["usage"]["downloads"], 96)
+
+        # Phase 2: WAE recovers on 2026-12-02 -> backfills both 2026-11-30 and 2026-12-01 with real counts,
+        # without touching pre-launch 2026-11-29 or committing open 2026-12-02.
+        mode_file.write_text(json.dumps({
+            "fail_wae": False,
+            "days": {
+                "2026-11-29": [999, 999, 999],
+                "2026-11-30": [500, 120, 15],
+                "2026-12-01": [300, 80, 10],
+                "2026-12-02": [40, 12, 3],
+            },
+        }))
+        proc2 = subprocess.run(
+            ["bash", "-c", script],
+            cwd=self.root,
+            env={**wf_env, "RP_STATS_TODAY": "2026-12-02"},
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        self.assertNotIn("::warning", proc2.stderr)
+
+        ls_phase2 = subprocess.run(
+            ["git", "--git-dir", str(origin_bare), "ls-tree", "-r", "--name-only", "refs/heads/stats"],
+            check=True, capture_output=True, text=True,
+        ).stdout.splitlines()
+        self.assertIn("stats/events.jsonl", ls_phase2)
+        self.assertNotIn("stats/daily/2026-11-29.json", ls_phase2)
+        self.assertIn("stats/daily/2026-11-30.json", ls_phase2)
+        self.assertIn("stats/daily/2026-12-01.json", ls_phase2)
+        self.assertNotIn("stats/daily/2026-12-02.json", ls_phase2)
+
+        snap_nov30 = json.loads(subprocess.run(
+            ["git", "--git-dir", str(origin_bare), "show", "refs/heads/stats:stats/daily/2026-11-30.json"],
+            check=True, capture_output=True, text=True,
+        ).stdout)["papers"][self.DOI_RELEASED]
+        self.assertEqual(snap_nov30["people_views"], 500)
+        self.assertEqual(snap_nov30["agent_views"], 120)
+        self.assertEqual(snap_nov30["downloads"]["rp_get"], 15)
+
+        compiled2 = json.loads((self.root / "build" / "stats.json").read_text())
+        p_out2 = compiled2["papers"][self.DOI_RELEASED]
+        self.assertEqual(p_out2["people_views"], 840)
+        self.assertEqual(p_out2["agent_views"], 212)
+        self.assertEqual(p_out2["downloads_breakdown"], {"rp_get": 28, "zenodo": 7, "huggingface": 39, "github": 50})
+        self.assertEqual(p_out2["downloads"], 124)
 
     # website_votes and github_votes stay separate in stats/daily, index.json, and
     # papers/search.json while displaying their sum as one vote count with hover breakdown ("N on runpapers.com, M on GitHub").

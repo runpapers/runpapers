@@ -5,6 +5,7 @@ Reads daily visitor/agent/download counts from Cloudflare Workers Analytics Engi
 known paper to one of four public statuses (`Requested`, `In progress`, `Available`, `Not possible`) without exposing
 internal verification stages or crawler counts publicly."""
 import datetime as dt
+import http.client
 import json
 import os
 import re
@@ -29,6 +30,53 @@ def _clean_secret(val):
     return "".join(str(val or "").split())
 
 
+def _redact_secrets(text, *secrets):
+    cleaned = " ".join(str(text or "").split())
+    candidates = []
+    for secret in secrets:
+        raw_s = " ".join(str(secret or "").split())
+        s = _clean_secret(secret)
+        for cand in (raw_s, s):
+            if cand and cand not in candidates:
+                candidates.append(cand)
+        for part in re.findall(r"[A-Za-z0-9_-]{6,}", s):
+            if part not in candidates:
+                candidates.append(part)
+    for cand in sorted(candidates, key=len, reverse=True):
+        cleaned = cleaned.replace(cand, "[redacted]")
+    return cleaned
+
+
+def _summarize_wae_error(body, *secrets, limit=240):
+    raw = str(body or "").strip()
+    if not raw:
+        return "empty response body"
+    try:
+        obj = json.loads(raw)
+    except ValueError:
+        obj = None
+    extracted = raw
+    if isinstance(obj, dict):
+        errs = obj.get("errors")
+        if isinstance(errs, list) and errs:
+            parts = []
+            for item in errs:
+                if isinstance(item, dict):
+                    code = item.get("code")
+                    msg = str(item.get("message") or "").strip()
+                    if code is not None and msg:
+                        parts.append(f"[{code}] {msg}")
+                    elif msg:
+                        parts.append(msg)
+                elif item:
+                    parts.append(str(item))
+            if parts:
+                extracted = "; ".join(parts)
+        elif isinstance(obj.get("error"), str) and obj["error"].strip():
+            extracted = obj["error"].strip()
+    return _redact_secrets(extracted, *secrets)[:limit]
+
+
 def default_http(url, *, method="GET", headers=None, body=None, timeout=60):
     """Default stdlib HTTP client returning `(status_code, text)`. Sends the generic RunPapers User-Agent."""
     hdrs = {"User-Agent": data_mod.UA, **(headers or {})}
@@ -38,7 +86,8 @@ def default_http(url, *, method="GET", headers=None, body=None, timeout=60):
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return resp.status, resp.read().decode("utf-8", errors="replace")
     except urllib.error.HTTPError as exc:
-        return exc.code, exc.read().decode("utf-8", errors="replace")
+        with exc:
+            return exc.code, exc.read().decode("utf-8", errors="replace")
 
 
 def build_wae_sql(date_str):
@@ -50,7 +99,8 @@ def build_wae_sql(date_str):
     return (
         "SELECT blob1 AS kind, blob2 AS type, blob3 AS paper, blob4 AS action, SUM(_sample_interval) AS n "
         "FROM runpapers_hits "
-        f"WHERE timestamp >= '{day.isoformat()} 00:00:00' AND timestamp < '{next_day} 00:00:00' "
+        f"WHERE timestamp >= toDateTime('{day.isoformat()} 00:00:00') "
+        f"AND timestamp < toDateTime('{next_day} 00:00:00') "
         "AND blob3 != '' "
         "AND blob4 NOT LIKE 'st-%' "
         "GROUP BY kind, type, paper, action "
@@ -91,21 +141,44 @@ def classify_wae_rows(rows, slug_to_doi):
     return out
 
 
+_WAE_UNCONFIGURED_NOTE = "cloudflare analytics credentials not set; daily edge counts defaulted to 0"
+
+
 def fetch_wae_counts(date_str, slug_to_doi, *, env=None, http_fn=None):
-    """Query Cloudflare Workers Analytics Engine for `date_str` and classify rows by DOI."""
+    """Query Cloudflare Workers Analytics Engine for `date_str` and classify rows by DOI.
+
+    Edge-analytics errors degrade cleanly to `{}` with a redacted diagnostic note so archive download counts and
+    orphan `stats` branch updates still proceed.
+    """
     use_http = http_fn or default_http
     e = os.environ if env is None else env
     token = _clean_secret(e.get("CLOUDFLARE_API_TOKEN", ""))
     account = _clean_secret(e.get("CLOUDFLARE_ACCOUNT_ID", ""))
     if not token or not account:
-        return {}, ["cloudflare analytics credentials not set; daily edge counts defaulted to 0"]
+        return {}, [_WAE_UNCONFIGURED_NOTE]
     sql = build_wae_sql(date_str)
     url = f"https://api.cloudflare.com/client/v4/accounts/{account}/analytics_engine/sql"
-    code, body = use_http(url, method="POST", headers={"Authorization": f"Bearer {token}"}, body=sql)
+    try:
+        code, body = use_http(url, method="POST", headers={"Authorization": f"Bearer {token}"}, body=sql)
+    except (OSError, ValueError, RuntimeError, http.client.HTTPException) as exc:
+        detail = _redact_secrets(exc, token, account)[:240]
+        return {}, [f"Cloudflare Analytics Engine request failed for {date_str}: {detail}; daily edge counts defaulted to 0"]
     if code != 200:
-        raise RuntimeError(f"Cloudflare Analytics Engine query failed (HTTP {code}): {body[:240]}")
-    payload = json.loads(body) if body.strip() else {}
-    rows = payload.get("data") if isinstance(payload, dict) else []
+        detail = _summarize_wae_error(body, token, account)
+        return {}, [f"Cloudflare Analytics Engine query failed for {date_str} (HTTP {code}): {detail}; daily edge counts defaulted to 0"]
+    try:
+        payload = json.loads(body) if str(body or "").strip() else {}
+    except ValueError as exc:
+        redacted_exc = _redact_secrets(exc, token, account)
+        redacted_body = _redact_secrets(body, token, account)[:160]
+        detail = f"{redacted_exc}: {redacted_body}" if redacted_body else redacted_exc
+        return {}, [f"Cloudflare Analytics Engine returned invalid JSON for {date_str}: {detail}; daily edge counts defaulted to 0"]
+    if not isinstance(payload, dict) or (payload.get("success") is False and "data" not in payload):
+        detail = _summarize_wae_error(body, token, account)
+        return {}, [f"Cloudflare Analytics Engine returned unexpected payload for {date_str}: {detail}; daily edge counts defaulted to 0"]
+    rows = payload.get("data")
+    if rows is not None and not isinstance(rows, list):
+        return {}, [f"Cloudflare Analytics Engine returned non-list data for {date_str}; daily edge counts defaulted to 0"]
     return classify_wae_rows(rows, slug_to_doi), []
 
 
@@ -195,8 +268,8 @@ def fetch_archive_downloads(reg, available_packs, *, prior_snapshots=(), env=Non
                     if code not in (200, 404):
                         notes.append(f"GitHub releases HTTP {code}")
                     break
-        except (OSError, ValueError) as exc:
-            notes.append(f"GitHub releases error: {exc}")
+        except (OSError, ValueError, RuntimeError, http.client.HTTPException) as exc:
+            notes.append(f"GitHub releases error: {_redact_secrets(exc, gh_token)[:240]}")
 
     totals = {}
     for pk, rel in available_packs:
@@ -211,8 +284,8 @@ def fetch_archive_downloads(reg, available_packs, *, prior_snapshots=(), env=Non
                     z_total = int(z_stats.get("unique_downloads", z_stats.get("downloads", 0)) or 0)
                 elif z_code not in (200, 404):
                     notes.append(f"Zenodo {zid} HTTP {z_code}")
-            except (OSError, ValueError) as exc:
-                notes.append(f"Zenodo {zid} error: {exc}")
+            except (OSError, ValueError, RuntimeError, http.client.HTTPException) as exc:
+                notes.append(f"Zenodo {zid} error: {_redact_secrets(exc, gh_token)[:240]}")
 
         hf_org = reg.config.get("publish", {}).get("hf_org", "RunPapers")
         primary_hf_repo = _hf_repo_id(reg, pk, rel)
@@ -227,9 +300,9 @@ def fetch_archive_downloads(reg, available_packs, *, prior_snapshots=(), env=Non
                         return int(h_obj.get("downloadsAllTime", h_obj.get("downloads", 0)) or 0)
                 elif h_code not in (200, 404) and report_errors:
                     notes.append(f"Hugging Face {repo_name} HTTP {h_code}")
-            except (OSError, ValueError) as exc:
+            except (OSError, ValueError, RuntimeError, http.client.HTTPException) as exc:
                 if report_errors:
-                    notes.append(f"Hugging Face {repo_name} error: {exc}")
+                    notes.append(f"Hugging Face {repo_name} error: {_redact_secrets(exc, gh_token)[:240]}")
             return 0
 
         hf_primary = _query_hf_repo(primary_hf_repo, report_errors=True) if primary_hf_repo else 0
@@ -523,6 +596,8 @@ def evaluate_spike_holdout(doi, today_counts, prior_snapshots, alias_dois=()):
     keys = list(dict.fromkeys([doi, *(alias_dois or ())]))
     non_held_days = []
     for _, snap in prior_snapshots:
+        if snap.get("wae_degraded"):
+            continue
         papers_map = snap.get("papers") or {}
         day_entries = [papers_map.get(k) for k in keys if isinstance(papers_map.get(k), dict)]
         if not day_entries or any(p.get("held") for p in day_entries):
@@ -718,6 +793,7 @@ def pull(
     stats_dir=None,
     out_path=None,
     force_backfill=False,
+    skip_degraded_daily=False,
     sync_requests=False,
     website_votes=None,
     intake_path=None,
@@ -728,7 +804,8 @@ def pull(
     and compile public `stats.json`.
 
     If `stats/daily/<date_str>.json` already exists and `force_backfill` is False, the daily snapshot is never
-    overwritten (AC 1).
+    overwritten (AC 1). When `skip_degraded_daily` is True and edge analytics fail (`wae_ok is False`), `daily_file`
+    is not written so closed-day backfills never lock zeroed edge counts onto `origin/stats`.
     """
     use_date = date_str or dt.datetime.now(dt.timezone.utc).date().isoformat()
     if not DATE_RE.fullmatch(use_date):
@@ -747,6 +824,8 @@ def pull(
     all_events, appended_events = append_status_events(events_file, use_date, status_map, alias_to_canonical=alias_to_canonical)
 
     notes = []
+    warnings = []
+    wae_ok = None
     if daily_file.is_file() and not force_backfill:
         daily_written = False
         notes.append(f"daily snapshot {daily_file.name} already exists; preserved unchanged")
@@ -761,69 +840,81 @@ def pull(
 
         wae_by_doi, wae_notes = fetch_wae_counts(use_date, slug_to_doi, env=env, http_fn=http_fn)
         notes.extend(wae_notes)
+        if not wae_notes:
+            wae_ok = True
+        elif wae_notes != [_WAE_UNCONFIGURED_NOTE]:
+            wae_ok = False
+            warnings.extend(w for w in wae_notes if w != _WAE_UNCONFIGURED_NOTE)
 
-        prior_snaps = load_daily_snapshots(sdir / "daily", before_date=use_date)
-        avail_packs = []
-        for pk in packs:
-            rel = release.latest_published(pk)
-            if rel is not None:
-                avail_packs.append((pk, rel))
-        arch_by_doi, arch_notes = fetch_archive_downloads(
-            reg,
-            avail_packs,
-            prior_snapshots=prior_snaps,
-            env=env,
-            http_fn=http_fn,
-        )
-        notes.extend(arch_notes)
-        summary_counts = {"available": 0, "in_progress": 0, "requested": 0, "not_possible": 0}
-        status_key_map = {
-            "Available": "available",
-            "In progress": "in_progress",
-            "Requested": "requested",
-            "Not possible": "not_possible",
-        }
-        daily_papers = {}
-        for doi in sorted(status_map):
-            st_info = status_map[doi]
-            st_label = st_info["status"]
-            summary_counts[status_key_map[st_label]] += 1
-            w = wae_by_doi.get(doi) or {"people_views": 0, "agent_views": 0, "crawlers": 0, "rp_get": 0}
-            a = arch_by_doi.get(doi) or {"zenodo_total": 0, "huggingface_total": 0, "github_total": 0}
-            held, hold_reason = evaluate_spike_holdout(
-                doi,
-                w,
-                prior_snaps,
-                alias_dois=canonical_to_aliases.get(doi, ()),
+        if skip_degraded_daily and wae_ok is False:
+            daily_written = False
+            notes.append(f"daily snapshot {daily_file.name} skipped because edge analytics failed")
+        else:
+            prior_snaps = load_daily_snapshots(sdir / "daily", before_date=use_date)
+            avail_packs = []
+            for pk in packs:
+                rel = release.latest_published(pk)
+                if rel is not None:
+                    avail_packs.append((pk, rel))
+            arch_by_doi, arch_notes = fetch_archive_downloads(
+                reg,
+                avail_packs,
+                prior_snapshots=prior_snaps,
+                env=env,
+                http_fn=http_fn,
             )
-            dl_entry = {
-                "rp_get": int(w["rp_get"]),
-                "zenodo_total": int(a["zenodo_total"]),
-                "huggingface_total": int(a["huggingface_total"]),
-                "github_total": int(a["github_total"]),
+            notes.extend(arch_notes)
+            warnings.extend(arch_notes)
+            summary_counts = {"available": 0, "in_progress": 0, "requested": 0, "not_possible": 0}
+            status_key_map = {
+                "Available": "available",
+                "In progress": "in_progress",
+                "Requested": "requested",
+                "Not possible": "not_possible",
             }
-            if a.get("includes_aliases"):
-                dl_entry["includes_aliases"] = True
-            daily_papers[doi] = {
-                "status": st_label,
-                "website_votes": int(st_info["website_votes"]),
-                "github_votes": int(st_info["github_votes"]),
-                "votes": int(st_info["votes"]),
-                "people_views": int(w["people_views"]),
-                "agent_views": int(w["agent_views"]),
-                "crawlers": int(w["crawlers"]),
-                "downloads": dl_entry,
-                "held": held,
-                "hold_reason": hold_reason,
-            }
+            daily_papers = {}
+            for doi in sorted(status_map):
+                st_info = status_map[doi]
+                st_label = st_info["status"]
+                summary_counts[status_key_map[st_label]] += 1
+                w = wae_by_doi.get(doi) or {"people_views": 0, "agent_views": 0, "crawlers": 0, "rp_get": 0}
+                a = arch_by_doi.get(doi) or {"zenodo_total": 0, "huggingface_total": 0, "github_total": 0}
+                held, hold_reason = evaluate_spike_holdout(
+                    doi,
+                    w,
+                    prior_snaps,
+                    alias_dois=canonical_to_aliases.get(doi, ()),
+                )
+                dl_entry = {
+                    "rp_get": int(w["rp_get"]),
+                    "zenodo_total": int(a["zenodo_total"]),
+                    "huggingface_total": int(a["huggingface_total"]),
+                    "github_total": int(a["github_total"]),
+                }
+                if a.get("includes_aliases"):
+                    dl_entry["includes_aliases"] = True
+                daily_papers[doi] = {
+                    "status": st_label,
+                    "website_votes": int(st_info["website_votes"]),
+                    "github_votes": int(st_info["github_votes"]),
+                    "votes": int(st_info["votes"]),
+                    "people_views": int(w["people_views"]),
+                    "agent_views": int(w["agent_views"]),
+                    "crawlers": int(w["crawlers"]),
+                    "downloads": dl_entry,
+                    "held": held,
+                    "hold_reason": hold_reason,
+                }
 
-        snapshot = {
-            "date": use_date,
-            "summary": summary_counts,
-            "papers": daily_papers,
-        }
-        write_json(daily_file, snapshot)
-        daily_written = True
+            snapshot = {
+                "date": use_date,
+                "summary": summary_counts,
+                "papers": daily_papers,
+            }
+            if wae_ok is False:
+                snapshot["wae_degraded"] = True
+            write_json(daily_file, snapshot)
+            daily_written = True
 
     public_stats = compile_public_stats(reg, sdir, use_date, status_map=status_map, all_events=all_events)
     if daily_written or appended_events or force_backfill or not out_file.is_file():
@@ -836,6 +927,8 @@ def pull(
         "events_file": str(events_file),
         "events_appended": len(appended_events),
         "stats_file": str(out_file),
+        "wae_ok": wae_ok,
         "held_spikes": public_stats["held_spikes"],
+        "warnings": warnings,
         "notes": notes,
     }

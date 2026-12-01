@@ -4,6 +4,7 @@ and deploy/cloudflare/selftest.py helpers."""
 import contextlib
 import datetime as dt
 import hashlib
+import http.client
 import importlib.util
 import io
 import json
@@ -614,10 +615,13 @@ class StatsPipelineAndCertTests(unittest.TestCase):
         self.assertEqual(appended[1]["reason"], "released v0.1.0")
         self.assertEqual(appended[0]["issue"], issue_url)
 
-    # Self-test `st-*` rows are excluded in both WAE SQL and Python row classification.
+    # Self-test `st-*` rows are excluded in both WAE SQL and Python row classification, and UTC bounds use toDateTime().
     def test_selftest_st_rows_excluded(self):
         sql = stats.build_wae_sql("2026-11-26")
         self.assertIn("AND blob4 NOT LIKE 'st-%'", sql)
+        self.assertIn("WHERE timestamp >= toDateTime('2026-11-26 00:00:00')", sql)
+        self.assertIn("AND timestamp < toDateTime('2026-11-27 00:00:00')", sql)
+        self.assertNotIn("timestamp >= '2026-11-26 00:00:00'", sql)
         with self.assertRaises(ValueError):
             stats.build_wae_sql("2026-11-26' OR 1=1--")
 
@@ -841,6 +845,173 @@ class StatsPipelineAndCertTests(unittest.TestCase):
         self.assertEqual(ctx_warn.exception.code, 1)
         self.assertIn("WARN GitHub Pages origin", buf_warn.getvalue())
         self.assertIn("DNS only", buf_warn.getvalue())
+
+    def test_wae_failure_degrades_cleanly_preserving_archive_downloads_and_redacting_secrets(self):
+        pk = self._scaffold_pack(self.DOI_AVAIL, publish_at="2026-11-30T12:00:00Z", zenodo_id="24697861")
+        cf_tok = "cf_tok_secret_" + ("k9q2" * 6) + "ab"   # 40 chars
+        cf_acct = "a1b2c3d4e5f60718" * 2                   # 32 chars
+        cf_env = {
+            "CLOUDFLARE_API_TOKEN": cf_tok,
+            "CLOUDFLARE_ACCOUNT_ID": cf_acct,
+            "RP_GITHUB_ANNOTATE": "1",
+        }
+
+        def make_archive_http(wae_handler, *, gh_handler=None):
+            def fake_http(url, *, method="GET", headers=None, body=None, timeout=60):
+                for h_val in (headers or {}).values():
+                    str(h_val).encode("latin-1")
+                if "analytics_engine/sql" in url:
+                    return wae_handler(url, body)
+                if url == "https://zenodo.org/api/records/24697861":
+                    return 200, json.dumps({"stats": {"unique_downloads": 7}})
+                if f"datasets/RunPapers/{pk.slug}" in url:
+                    return 200, json.dumps({"downloadsAllTime": 39})
+                if "api.github.com/repos/runpapers/runpapers/releases" in url:
+                    if gh_handler is not None:
+                        return gh_handler(url)
+                    return 200, json.dumps([
+                        {
+                            "tag_name": f"pack/{pk.slug}/v0.1.0",
+                            "draft": False,
+                            "assets": [{"name": f"runpapers-{pk.slug}-v0.1.0.zip", "download_count": 50}],
+                        }
+                    ])
+                raise AssertionError(f"unexpected URL {url}")
+            return fake_http
+
+        # 1. HTTP 422 JSON where cf_tok straddles the 240-char truncation boundary (offset 225) degrades cleanly,
+        #    preserves 96 archive downloads, logs warning + GitHub annotation to stderr, and leaks zero token prefixes.
+        msg_straddle_240 = ("x" * 218) + cf_tok + " 100% on " + cf_acct
+        self.assertGreater(len("[7003] ") + 218 + len(cf_tok), 240)
+        http_422 = make_archive_http(
+            lambda url, body: (
+                422,
+                json.dumps({"success": False, "errors": [{"code": 7003, "message": msg_straddle_240}]}),
+            )
+        )
+        out_buf = io.StringIO()
+        err_buf = io.StringIO()
+        with mock.patch.dict(os.environ, cf_env, clear=False), \
+             mock.patch("runpapers.stats.default_http", side_effect=http_422), \
+             contextlib.redirect_stdout(out_buf), \
+             contextlib.redirect_stderr(err_buf):
+            cli.main(["stats", "pull", "--date", "2026-12-01", "--json"])
+
+        res_422 = json.loads(out_buf.getvalue())
+        stderr_txt = err_buf.getvalue()
+        self.assertTrue(res_422["daily_written"])
+        self.assertIs(res_422["wae_ok"], False)
+        self.assertEqual(res_422["events_appended"], 1)
+        self.assertEqual(len(res_422["warnings"]), 1)
+        self.assertIn("HTTP 422", res_422["warnings"][0])
+        self.assertIn("warning: Cloudflare Analytics Engine query failed for 2026-12-01 (HTTP 422)", stderr_txt)
+        self.assertIn("::warning title=RunPapers usage stats::", stderr_txt)
+        for leak in (cf_tok, cf_tok[:8], cf_acct, cf_acct[:8]):
+            self.assertNotIn(leak, out_buf.getvalue())
+            self.assertNotIn(leak, stderr_txt)
+
+        snap_422 = json.loads((self.root / "stats" / "daily" / "2026-12-01.json").read_text())
+        self.assertIs(snap_422.get("wae_degraded"), True)
+        pub_422 = json.loads((self.root / "build" / "stats.json").read_text())["papers"][self.DOI_AVAIL]
+        self.assertEqual(pub_422["status"], "Available")
+        self.assertEqual(pub_422["people_views"], 0)
+        self.assertEqual(pub_422["agent_views"], 0)
+        self.assertEqual(pub_422["downloads"], 96)
+        self.assertEqual(
+            pub_422["downloads_breakdown"],
+            {"rp_get": 0, "zenodo": 7, "huggingface": 39, "github": 50},
+        )
+
+        # 2. Invalid JSON body with cf_tok straddling the 160-char cut (offset 145) redacts before slicing.
+        html_straddle_160 = "<html>" + ("y" * 139) + cf_tok + "</html>"
+        res_bad_json = stats.pull(
+            self.reg,
+            date_str="2026-12-02",
+            env=cf_env,
+            http_fn=make_archive_http(lambda url, body: (200, html_straddle_160)),
+        )
+        self.assertIs(res_bad_json["wae_ok"], False)
+        self.assertIn("invalid JSON", res_bad_json["warnings"][0])
+        self.assertNotIn(cf_tok[:8], res_bad_json["warnings"][0])
+
+        # 3. http.client.IncompleteRead and non-ASCII credential UnicodeEncodeError are caught and redacted cleanly.
+        def raise_incomplete(url, body=None):
+            raise http.client.IncompleteRead(b"partial", 100)
+
+        res_http_exc = stats.pull(
+            self.reg,
+            date_str="2026-12-03",
+            env=cf_env,
+            http_fn=make_archive_http(raise_incomplete, gh_handler=lambda u: raise_incomplete(u)),
+        )
+        self.assertIs(res_http_exc["wae_ok"], False)
+        self.assertTrue(any("IncompleteRead" in w for w in res_http_exc["warnings"]))
+        self.assertTrue(any("GitHub releases error" in w for w in res_http_exc["warnings"]))
+
+        smart_tok = "\u201ccf_unicode_secret_778899\u201d"
+        res_unicode = stats.pull(
+            self.reg,
+            date_str="2026-12-04",
+            env={**cf_env, "CLOUDFLARE_API_TOKEN": smart_tok},
+            http_fn=make_archive_http(lambda url, body: (200, '{"data": []}')),
+        )
+        self.assertIs(res_unicode["wae_ok"], False)
+        self.assertEqual(len(res_unicode["warnings"]), 1)
+        self.assertNotIn("cf_unicode_secret_778899", res_unicode["warnings"][0])
+        self.assertNotIn(smart_tok, res_unicode["warnings"][0])
+        pub_unicode = json.loads((self.root / "build" / "stats.json").read_text())["papers"][self.DOI_AVAIL]
+        self.assertEqual(pub_unicode["downloads"], 96)
+
+        # 4. --skip-degraded-daily omits writing daily/YYYY-MM-DD.json when WAE fails, and evaluate_spike_holdout
+        #    ignores wae_degraded snapshots so 28 degraded days cannot evict active baseline days.
+        skip_out = io.StringIO()
+        skip_err = io.StringIO()
+        with mock.patch.dict(os.environ, cf_env, clear=False), \
+             mock.patch("runpapers.stats.default_http", side_effect=http_422), \
+             contextlib.redirect_stdout(skip_out), \
+             contextlib.redirect_stderr(skip_err):
+            cli.main(["stats", "pull", "--date", "2026-12-05", "--skip-degraded-daily", "--json"])
+        res_skip = json.loads(skip_out.getvalue())
+        self.assertFalse(res_skip["daily_written"])
+        self.assertIs(res_skip["wae_ok"], False)
+        self.assertFalse((self.root / "stats" / "daily" / "2026-12-05.json").exists())
+
+        prior_mixed = [
+            *(
+                (f"2026-10-{10 + i:02d}", {"papers": {self.DOI_AVAIL: {"people_views": 100, "agent_views": 10, "downloads": {"rp_get": 5}}}})
+                for i in range(4)
+            ),
+            *(
+                (f"2026-11-{1 + i:02d}", {"wae_degraded": True, "papers": {self.DOI_AVAIL: {"people_views": 0, "agent_views": 0, "downloads": {"rp_get": 0}}}})
+                for i in range(28)
+            ),
+        ]
+        held_ok, _ = stats.evaluate_spike_holdout(
+            self.DOI_AVAIL,
+            {"people_views": 300, "agent_views": 10, "rp_get": 5},
+            prior_mixed,
+        )
+        self.assertFalse(held_ok)
+        held_spike, spike_reason = stats.evaluate_spike_holdout(
+            self.DOI_AVAIL,
+            {"people_views": 5000, "agent_views": 10, "rp_get": 5},
+            prior_mixed,
+        )
+        self.assertTrue(held_spike)
+        self.assertIn("people_views=5000", spike_reason)
+
+        # 5. Local run without Cloudflare credentials emits zero warnings to stderr while preserving archive counts.
+        local_out = io.StringIO()
+        local_err = io.StringIO()
+        with mock.patch.dict(os.environ, {"CLOUDFLARE_API_TOKEN": "", "CLOUDFLARE_ACCOUNT_ID": "", "RP_GITHUB_ANNOTATE": ""}, clear=False), \
+             mock.patch("runpapers.stats.default_http", side_effect=make_archive_http(raise_incomplete)), \
+             contextlib.redirect_stdout(local_out), \
+             contextlib.redirect_stderr(local_err):
+            cli.main(["stats", "pull", "--date", "2026-12-06", "--json"])
+        res_local = json.loads(local_out.getvalue())
+        self.assertIsNone(res_local["wae_ok"])
+        self.assertEqual(res_local["warnings"], [])
+        self.assertEqual(local_err.getvalue(), "")
 
 
 if __name__ == "__main__":

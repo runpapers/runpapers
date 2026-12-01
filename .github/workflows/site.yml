@@ -54,14 +54,19 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           RUNPAPERS_INTAKE: build/intake.json
+          RP_GITHUB_ANNOTATE: "1"
           EVENT_NAME: ${{ github.event_name }}
           REF_NAME: ${{ github.ref }}
         run: |
           set -euo pipefail
+          if [ -n "${CLOUDFLARE_ACCOUNT_ID:-}" ] && [ "${GITHUB_ACTIONS:-}" = "true" ]; then
+            echo "::add-mask::$CLOUDFLARE_ACCOUNT_ID"
+          fi
           TODAY="${RP_STATS_TODAY:-$(date -u +%Y-%m-%d)}"
           YESTERDAY="$(date -u -d "$TODAY - 1 day" +%Y-%m-%d)"
           STATS_WT="${RUNNER_TEMP:-/tmp}/runpapers-stats"
-          rm -rf "$STATS_WT"
+          BACKFILL_TMP="${RUNNER_TEMP:-/tmp}/runpapers-stats-backfill.json"
+          rm -rf "$STATS_WT" "$BACKFILL_TMP"
           git worktree prune
           if git ls-remote --exit-code --heads origin stats >/dev/null 2>&1; then
             git fetch --no-tags origin +refs/heads/stats:refs/remotes/origin/stats
@@ -73,6 +78,12 @@ jobs:
             git -C "$STATS_WT" clean -fdq
           fi
           mkdir -p "$STATS_WT/stats/daily" build
+          warn_ci() {
+            echo "warning: $1" >&2
+            if [ "${RP_GITHUB_ANNOTATE:-}" = "1" ]; then
+              echo "::warning title=RunPapers usage stats::$1" >&2
+            fi
+          }
           rp_cmd() {
             if [ -n "${RP_STATS_CMD:-}" ]; then
               "$RP_STATS_CMD" "$@"
@@ -82,33 +93,42 @@ jobs:
           }
           # 1. Append any status transitions dated $TODAY and compile initial build/stats.json.
           if ! rp_cmd stats pull --date "$TODAY" --stats-dir "$STATS_WT/stats" --out build/stats.json; then
-            echo "stats pull failed; continuing site build without fresh stats"
+            warn_ci "stats pull failed for $TODAY; continuing site build without fresh stats"
             rm -f "$STATS_WT/stats/daily/$TODAY.json"
           elif [ -n "${CLOUDFLARE_API_TOKEN:-}" ] && [ -n "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
             # 2. Never lock the open UTC day ($TODAY) onto origin/stats; backfill closed UTC days (<= $YESTERDAY).
             rm -f "$STATS_WT/stats/daily/$TODAY.json"
-            EARLIEST="$(ls "$STATS_WT/stats/daily" 2>/dev/null | LC_ALL=C sort | sed -n '1s/\.json$//p' || true)"
+            EARLIEST_DAILY="$(ls "$STATS_WT/stats/daily" 2>/dev/null | LC_ALL=C sort | sed -n '1s/\.json$//p' || true)"
+            EARLIEST_EV=""
+            if [ -f "$STATS_WT/stats/events.jsonl" ]; then
+              FIRST_EV="$({ grep -oE '"date":[[:space:]]*"[0-9]{4}-[0-9]{2}-[0-9]{2}"' "$STATS_WT/stats/events.jsonl" || true; } | { grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}' || true; } | LC_ALL=C sort | head -n 1)"
+              if [ -n "$FIRST_EV" ]; then
+                EARLIEST_EV="$(date -u -d "$FIRST_EV - 1 day" +%Y-%m-%d)"
+              fi
+            fi
+            EARLIEST="$(printf '%s\n%s\n' "$EARLIEST_DAILY" "$EARLIEST_EV" | { grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' || true; } | LC_ALL=C sort | head -n 1)"
             for OFFSET in 7 6 5 4 3 2 1; do
               DAY="$(date -u -d "$TODAY - $OFFSET days" +%Y-%m-%d)"
-              if [ "$OFFSET" -eq 1 ] || { [ -n "$EARLIEST" ] && [[ "$EARLIEST" < "$DAY" ]]; }; then
+              if [ "$OFFSET" -eq 1 ] || { [ -n "$EARLIEST" ] && [[ ! "$DAY" < "$EARLIEST" ]]; }; then
                 if [ ! -f "$STATS_WT/stats/daily/$DAY.json" ]; then
-                  rp_cmd stats pull --date "$DAY" --stats-dir "$STATS_WT/stats" --out build/stats.json || echo "backfill for $DAY skipped"
+                  rp_cmd stats pull --date "$DAY" --stats-dir "$STATS_WT/stats" --out "$BACKFILL_TMP" --skip-degraded-daily || warn_ci "backfill for $DAY skipped"
                 fi
               fi
             done
             # 3. Re-compile build/stats.json including live $TODAY counts, then remove open $TODAY.json before staging.
-            rp_cmd stats pull --date "$TODAY" --stats-dir "$STATS_WT/stats" --out build/stats.json || true
-            rm -f "$STATS_WT/stats/daily/$TODAY.json"
+            rp_cmd stats pull --date "$TODAY" --stats-dir "$STATS_WT/stats" --out build/stats.json || warn_ci "live stats recompile for $TODAY failed"
+            rm -f "$STATS_WT/stats/daily/$TODAY.json" "$BACKFILL_TMP"
             if [ "$EVENT_NAME" = "schedule" ] || [ "$EVENT_NAME" = "workflow_dispatch" ] || { [ "$EVENT_NAME" = "push" ] && [ "$REF_NAME" = "refs/heads/main" ]; }; then
               git -C "$STATS_WT" add stats/
               if ! git -C "$STATS_WT" diff --cached --quiet; then
                 git -C "$STATS_WT" config user.name "github-actions[bot]"
                 git -C "$STATS_WT" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
                 git -C "$STATS_WT" commit -m "Update closed daily usage snapshot through $YESTERDAY"
-                git -C "$STATS_WT" push origin HEAD:refs/heads/stats || echo "stats branch push skipped after concurrent update"
+                git -C "$STATS_WT" push origin HEAD:refs/heads/stats || warn_ci "stats branch push skipped after concurrent update"
               fi
             fi
           else
+            warn_ci "Cloudflare analytics credentials are not set; edge view counts defaulted to 0 and stats branch push skipped"
             rm -f "$STATS_WT/stats/daily/$TODAY.json"
           fi
           git worktree remove --force "$STATS_WT" || rm -rf "$STATS_WT"

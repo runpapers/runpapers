@@ -681,9 +681,17 @@ def c_stats(a):
         stats_dir=a.stats_dir,
         out_path=a.out,
         force_backfill=bool(a.force_backfill),
+        skip_degraded_daily=bool(getattr(a, "skip_degraded_daily", False)),
         sync_requests=bool(a.sync_requests),
         intake_path=getattr(a, "intake", None),
     )
+    annotate_gh = os.environ.get("RP_GITHUB_ANNOTATE", "").strip() == "1"
+    for w in res.get("warnings") or ():
+        clean_w = " ".join(str(w).split())
+        print(f"warning: {clean_w}", file=sys.stderr)
+        if annotate_gh:
+            esc_w = clean_w.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+            print(f"::warning title=RunPapers usage stats::{esc_w}", file=sys.stderr)
     spikes_note = f"  ({len(res['held_spikes'])} held spike(s))" if res["held_spikes"] else ""
     txt = (
         f"stats {res['date']}: {'wrote' if res['daily_written'] else 'kept'} {res['daily_file']} · "
@@ -1041,6 +1049,7 @@ def main(argv=None):
     s.add_argument("--intake", help="path to exported public intake JSON (default: <root>/build/intake.json)")
     s.add_argument("--sync-requests", action="store_true", help="sync GitHub request issues before pulling")
     s.add_argument("--force-backfill", action="store_true", help="overwrite an existing daily snapshot for --date")
+    s.add_argument("--skip-degraded-daily", action="store_true", help="skip writing daily/YYYY-MM-DD.json when edge analytics fail")
     s_in = cmd("intake", c_intake, "Website requests, combined votes, and comment moderation (pull, queue, screen, approve, reject, export).")
     in_sub = s_in.add_subparsers(dest="intake_cmd", required=True)
     for in_name in ("pull", "sync"):
