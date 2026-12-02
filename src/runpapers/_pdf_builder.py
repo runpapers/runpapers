@@ -516,24 +516,88 @@ def _evaluate_partition(row_slices: list[list[dict]], assets: AssetCache, fonts:
     }
 
 
-def solve_figure_pages(fig: dict, assets: AssetCache, fonts: dict, content_w: float, page_h: float):
-    panels = list(fig["panels"])
-    if not panels:
-        return [{
-            "heading": fig["heading"],
-            "title": fig.get("title", ""),
+def _paginate_unreproduced_cards(
+    fig: dict,
+    fonts: dict,
+    content_w: float,
+    page_h: float,
+    *,
+    start_continued: bool = False,
+) -> list[dict]:
+    title_str = fig.get("title", "")
+    t_lines = wrap_lines(title_str, fonts["sans"], 8.3, content_w) if title_str else []
+    rule_y = (page_h - MARGIN_TOP) - (32.5 + (len(t_lines) - 1) * 10.0) if t_lines else (page_h - MARGIN_TOP) - 21.5
+    cur_y = rule_y - 9.0
+    max_card_h = max(96.0, cur_y - (MARGIN_BOT + 26.0))
+    max_span = max(12.6, max_card_h - 59.0)
+    max_lines_single = max(1, int(max_span // 12.6) + 1)
+
+    blocks: list[tuple[str, str, list[str]]] = []
+    for it in (fig.get("not_reproduced") or []):
+        head_lbl, first_tail, cont = _wrap_wholly_unreproduced_bullet(
+            it.get("panels", ""), it.get("reason", ""), fonts, content_w
+        )
+        if 1 + len(cont) <= max_lines_single:
+            blocks.append((head_lbl, first_tail, cont))
+        else:
+            take0 = max_lines_single - 1
+            blocks.append((head_lbl, first_tail, cont[:take0]))
+            rem = cont[take0:]
+            while rem:
+                seg = rem[:max_lines_single]
+                blocks.append(("", seg[0], seg[1:]))
+                rem = rem[max_lines_single:]
+
+    page_slices: list[list[tuple[str, str, list[str]]]] = []
+    cur_blocks: list[tuple[str, str, list[str]]] = []
+    cur_lines = 0
+    for blk in blocks:
+        b_lines = 1 + len(blk[2])
+        cand_lines = cur_lines + b_lines
+        cand_count = len(cur_blocks) + 1
+        cand_span = (cand_lines - 1) * 12.6 + (cand_count - 1) * 4.0
+        if cur_blocks and cand_span > max_span:
+            page_slices.append(cur_blocks)
+            cur_blocks = [blk]
+            cur_lines = b_lines
+        else:
+            cur_blocks.append(blk)
+            cur_lines = cand_lines
+    if cur_blocks or not page_slices:
+        page_slices.append(cur_blocks)
+
+    out_pages = []
+    for p_idx, p_blocks in enumerate(page_slices):
+        is_cont = start_continued or (p_idx > 0)
+        out_pages.append({
+            "heading": f"{fig['heading']} (continued)" if is_cont else fig["heading"],
+            "title": title_str,
+            "title_lines": t_lines,
             "compare_label": fig["compare_label"],
             "compare_url": fig["compare_url"],
             "wholly_not_reproduced": True,
-            "not_reproduced": list(fig.get("not_reproduced") or []),
+            "card_continued": p_idx > 0,
+            "spilled_from_panels": start_continued,
+            "item_blocks": p_blocks,
             "nr_h": 0.0,
             "nr_lines": [],
             "layout": None,
-        }]
-    header_h = 46.0 if fig.get("title") else 34.0
+        })
+    return out_pages
+
+
+def solve_figure_pages(fig: dict, assets: AssetCache, fonts: dict, content_w: float, page_h: float):
+    panels = list(fig["panels"])
+    if not panels:
+        return _paginate_unreproduced_cards(fig, fonts, content_w, page_h, start_continued=False)
+    title_str = fig.get("title", "")
+    t_lines = wrap_lines(title_str, fonts["sans"], 8.3, content_w) if title_str else []
+    header_h = (46.0 + (len(t_lines) - 1) * 10.0) if t_lines else 34.0
     footer_base_h = 20.0
-    nr_h, nr_lines = _not_reproduced_height(fig.get("not_reproduced") or [], fonts, content_w)
+    nr_list = list(fig.get("not_reproduced") or [])
+    nr_h, nr_lines = _not_reproduced_height(nr_list, fonts, content_w)
     base_avail_h = page_h - MARGIN_TOP - MARGIN_BOT - header_h - footer_base_h
+    inline_nr_ok = (not nr_list) or (nr_h <= 0.42 * base_avail_h)
 
     def best_layout_for_slice(sub_panels: list[dict], include_nr: bool):
         avail = base_avail_h - ((nr_h + 8.0) if (include_nr and nr_h > 0) else 0.0)
@@ -557,35 +621,45 @@ def solve_figure_pages(fig: dict, assets: AssetCache, fonts: dict, content_w: fl
             backtrack(0, [])
         return best
 
-    single = best_layout_for_slice(panels, include_nr=True)
-    if single is not None and (len(panels) <= 6 or single["min_h"] >= 78.0) and single["min_h"] >= 68.0:
-        return [{
-            "heading": fig["heading"],
-            "title": fig.get("title", ""),
-            "compare_label": fig["compare_label"],
-            "compare_url": fig["compare_url"],
-            "nr_h": nr_h,
-            "nr_lines": nr_lines,
-            "layout": single,
-        }]
+    if inline_nr_ok:
+        single = best_layout_for_slice(panels, include_nr=True)
+        if single is not None and (len(panels) <= 6 or single["min_h"] >= 78.0) and single["min_h"] >= 68.0:
+            return [{
+                "heading": fig["heading"],
+                "title": title_str,
+                "title_lines": t_lines,
+                "compare_label": fig["compare_label"],
+                "compare_url": fig["compare_url"],
+                "nr_h": nr_h,
+                "nr_lines": nr_lines,
+                "layout": single,
+            }]
 
     pages_out = []
     chunk_size = 5 if len(panels) > 8 else 4
     chunks = [panels[i:i + chunk_size] for i in range(0, len(panels), chunk_size)]
+    spill_nr_to_card = not inline_nr_ok
+    if not spill_nr_to_card and nr_list:
+        if best_layout_for_slice(chunks[-1], include_nr=True) is None:
+            spill_nr_to_card = True
+
     for c_idx, ch_panels in enumerate(chunks):
-        is_last = c_idx == len(chunks) - 1
+        is_last = (c_idx == len(chunks) - 1) and not spill_nr_to_card
         lay = best_layout_for_slice(ch_panels, include_nr=is_last)
         if lay is None:
             lay = _evaluate_partition([[p] for p in ch_panels], assets, fonts, content_w, base_avail_h)
         pages_out.append({
             "heading": fig["heading"] if c_idx == 0 else f"{fig['heading']} (continued)",
-            "title": fig.get("title", ""),
+            "title": title_str,
+            "title_lines": t_lines,
             "compare_label": fig["compare_label"],
             "compare_url": fig["compare_url"],
             "nr_h": nr_h if is_last else 0.0,
             "nr_lines": nr_lines if is_last else [],
             "layout": lay,
         })
+    if spill_nr_to_card and nr_list:
+        pages_out.extend(_paginate_unreproduced_cards(fig, fonts, content_w, page_h, start_continued=True))
     return pages_out
 
 
@@ -618,23 +692,120 @@ def _prepare_cover_rows(manifest: dict, fonts: dict, content_w: float):
     }
 
 
+def _prepare_closing_pages(manifest: dict, fonts: dict, content_w: float, ph: float) -> list[tuple[str, dict]]:
+    y_top = ph - MARGIN_TOP
+    p_lines = wrap_lines(manifest["copy_prompt"], fonts["medium"], 8.8, content_w - 24.0)
+    paper_cit_lines = wrap_lines(manifest["paper_citation"], fonts["sans"], 8.3, content_w)
+    pack_cit_lines = wrap_lines(manifest["pack_citation"]["text"], fonts["sans"], 8.3, content_w)
+    lic_note = (
+        f"Pack instructions and targets: {manifest['pack_license']} · Recipe code: {manifest['code_license']}. "
+        f"Paper license: {manifest['paper_license']} "
+        + (
+            "(open license permits showing published figures with attribution)."
+            if manifest["open_figure_license"]
+            else "(published figure images are not redistributed here; use the paper links on each figure page)."
+        )
+    )
+    lic_lines = wrap_lines(lic_note, fonts["sans"], 8.2, content_w)
+
+    p_box_h = 14.0 + len(p_lines) * 12.0
+    y_after_lic = (
+        (y_top - 44.0)
+        - 24.0 - 14.0 - 10.0
+        - (p_box_h + 12.0)
+        - (10.0 + 24.0 + 24.0)
+        - (15.0 + 12.0 + len(paper_cit_lines) * 11.2 + 18.0)
+        - (12.0 + len(pack_cit_lines) * 11.2 + 24.0)
+        - (15.0 + len(lic_lines) * 11.2 + 6.0)
+    )
+
+    min_y = MARGIN_BOT + 22.0
+    cont_start_y = (y_top - 44.0) - 22.0 - 14.0
+    max_cont_lines = max(1, int((cont_start_y - min_y) // 9.8) + 1)
+
+    raw_ds: list[list[str]] = []
+    for ds in (manifest.get("data_sources") or []):
+        bullet = f"• {ds['source']} — {ds['license']} ({ds['access']})"
+        wrapped = wrap_lines(bullet, fonts["sans"], 7.6, content_w - 8.0) or [bullet]
+        while len(wrapped) > max_cont_lines:
+            raw_ds.append(wrapped[:max_cont_lines])
+            wrapped = wrapped[max_cont_lines:]
+        raw_ds.append(wrapped)
+
+    page1_ds: list[list[str]] = []
+    rem_idx = 0
+    y_cur = y_after_lic - 12.0
+    if not raw_ds or y_cur - (len(raw_ds[0]) - 1) * 9.8 >= min_y:
+        while rem_idx < len(raw_ds):
+            b_lines = raw_ds[rem_idx]
+            if y_cur - (len(b_lines) - 1) * 9.8 < min_y:
+                break
+            page1_ds.append(b_lines)
+            y_cur -= len(b_lines) * 9.8
+            rem_idx += 1
+
+    jobs: list[tuple[str, dict]] = [(
+        "closing",
+        {
+            "p_lines": p_lines,
+            "paper_cit_lines": paper_cit_lines,
+            "pack_cit_lines": pack_cit_lines,
+            "lic_lines": lic_lines,
+            "ds_bullets": page1_ds,
+            "show_ds_hdr": bool(page1_ds or not raw_ds),
+        },
+    )]
+
+    while rem_idx < len(raw_ds):
+        ch: list[list[str]] = []
+        y_c = cont_start_y
+        while rem_idx < len(raw_ds):
+            b_lines = raw_ds[rem_idx]
+            if ch and y_c - (len(b_lines) - 1) * 9.8 < min_y:
+                break
+            ch.append(b_lines)
+            y_c -= len(b_lines) * 9.8
+            rem_idx += 1
+        jobs.append(("closing_cont", {"ds_bullets": ch}))
+    return jobs
+
+
 def render_public_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
     pw, ph = PORTRAIT_SIZE
     content_w = pw - 2 * MARGIN_X
     fonts = register_brand_fonts(manifest.get("fonts_dir"))
     assets = AssetCache()
 
+    title_fs = 16.5
+    cov_t_lines = wrap_lines(manifest["title"], fonts["serif"], title_fs, content_w)
+    if len(cov_t_lines) > 4:
+        title_fs = 14.2
+        cov_t_lines = wrap_lines(manifest["title"], fonts["serif"], title_fs, content_w)
+    meta_j = " · ".join(x for x in [manifest["authors"], f"{manifest['journal']} ({manifest['year']})".strip()] if x)
+    cov_meta_lines = wrap_lines(meta_j, fonts["sans"], 9.2, content_w)
+    cov_y_rows = (
+        (ph - MARGIN_TOP - 42.0)
+        - len(cov_t_lines) * (title_fs * 1.28)
+        - 2.0
+        - len(cov_meta_lines) * 12.5
+        - 18.0
+        - 62.0
+        - 18.0
+    )
+    first_cov_budget = max(80.0, cov_y_rows - (MARGIN_BOT + 18.0))
+    cont_cov_budget = max(120.0, (ph - MARGIN_TOP - 42.0 - 20.0 - 18.0) - (MARGIN_BOT + 18.0))
+
     cover_spec = _prepare_cover_rows(manifest, fonts, content_w)
     cover_chunks = []
     cur_chunk = []
     cur_h = 0.0
-    budget = 430.0
+    budget = first_cov_budget
     for r in cover_spec["rows"]:
         if cur_chunk and cur_h + r["h"] > budget:
             cover_chunks.append(cur_chunk)
             cur_chunk = [r]
             cur_h = r["h"]
-            budget = 640.0
+            budget = cont_cov_budget
         else:
             cur_chunk.append(r)
             cur_h += r["h"]
@@ -651,7 +822,7 @@ def render_public_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
         for fpage in solve_figure_pages(fig, assets, fonts, content_w, ph):
             page_jobs.append(("reproduced_fig", fpage))
 
-    page_jobs.append(("closing", {}))
+    page_jobs.extend(_prepare_closing_pages(manifest, fonts, content_w, ph))
     total_pages = len(page_jobs)
 
     raw_buf = io.BytesIO()
@@ -831,12 +1002,15 @@ def render_public_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
             c.setFillColor(C_MUTED)
             c.drawRightString(pw - MARGIN_X, y_top - 13.0, f"DOI {manifest['doi']}")
 
-            if fp.get("title"):
-                t_line = wrap_lines(fp["title"], fonts["sans"], 8.3, content_w)[0]
+            t_lines = fp.get("title_lines") or (wrap_lines(fp["title"], fonts["sans"], 8.3, content_w) if fp.get("title") else [])
+            if t_lines:
                 c.setFont(fonts["sans"], 8.3)
                 c.setFillColor(C_MUTED)
-                c.drawString(MARGIN_X, y_top - 26.5, t_line)
-                rule_y = y_top - 32.5
+                ty_sub = y_top - 26.5
+                for t_line in t_lines:
+                    c.drawString(MARGIN_X, ty_sub, t_line)
+                    ty_sub -= 10.0
+                rule_y = y_top - (32.5 + (len(t_lines) - 1) * 10.0)
             else:
                 rule_y = y_top - 21.5
 
@@ -846,10 +1020,12 @@ def render_public_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
 
             cur_y = rule_y - 9.0
             if fp.get("wholly_not_reproduced"):
-                item_blocks = [
-                    _wrap_wholly_unreproduced_bullet(it.get("panels", ""), it.get("reason", ""), fonts, content_w)
-                    for it in (fp.get("not_reproduced") or [])
-                ]
+                item_blocks = fp.get("item_blocks")
+                if item_blocks is None:
+                    item_blocks = [
+                        _wrap_wholly_unreproduced_bullet(it.get("panels", ""), it.get("reason", ""), fonts, content_w)
+                        for it in (fp.get("not_reproduced") or [])
+                    ]
                 total_item_lines = sum(1 + len(cont) for _, _, cont in item_blocks)
                 card_h = min(
                     cur_y - (MARGIN_BOT + 26.0),
@@ -864,14 +1040,26 @@ def render_public_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
                 c.roundRect(MARGIN_X, card_bot, content_w, card_h, 5.0, stroke=1, fill=1)
                 c.setFont(fonts["bold"], 9.8)
                 c.setFillColor(C_INK)
-                c.drawString(MARGIN_X + 14.0, card_top - 18.0, "Panels not reproduced in this pack")
+                card_hdr = (
+                    "Panels not reproduced in this pack (continued)"
+                    if fp.get("card_continued")
+                    else "Panels not reproduced in this pack"
+                )
+                c.drawString(MARGIN_X + 14.0, card_top - 18.0, card_hdr)
                 c.setFont(fonts["sans"], 8.2)
                 c.setFillColor(C_MUTED)
-                c.drawString(MARGIN_X + 14.0, card_top - 31.0, "All main-figure panels of this figure are accounted for below:")
+                card_sub = (
+                    "Continued from the previous page:"
+                    if fp.get("card_continued")
+                    else (
+                        "Remaining panels of this figure not reproduced in this pack:"
+                        if fp.get("spilled_from_panels")
+                        else "All main-figure panels of this figure are accounted for below:"
+                    )
+                )
+                c.drawString(MARGIN_X + 14.0, card_top - 31.0, card_sub)
                 iy = card_top - 47.0
                 for head_lbl, first_tail, cont_lines in item_blocks:
-                    if iy < card_bot + 10.0:
-                        break
                     hw = 0.0
                     if head_lbl:
                         c.setFont(fonts["bold"], 8.6)
@@ -881,11 +1069,9 @@ def render_public_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
                     if first_tail:
                         c.setFont(fonts["sans"], 8.6)
                         c.setFillColor(C_MUTED)
-                        c.drawString(MARGIN_X + 14.0 + hw, iy, first_tail)
+                        c.drawString((MARGIN_X + 14.0 + hw) if head_lbl else (MARGIN_X + 22.0), iy, first_tail)
                     iy -= 12.6
                     for cln in cont_lines:
-                        if iy < card_bot + 10.0:
-                            break
                         c.setFont(fonts["sans"], 8.6)
                         c.setFillColor(C_MUTED)
                         c.drawString(MARGIN_X + 22.0, iy, cln)
@@ -976,7 +1162,7 @@ def render_public_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
             c.drawString(MARGIN_X, y, "Paste this copy-prompt into Claude Code, Codex, Antigravity, or Gemini CLI:")
             y -= 10.0
 
-            p_lines = wrap_lines(manifest["copy_prompt"], fonts["medium"], 8.8, content_w - 24.0)
+            p_lines = payload["p_lines"]
             p_box_h = 14.0 + len(p_lines) * 12.0
             c.saveState()
             c.setFillColor(C_WASH)
@@ -1019,7 +1205,7 @@ def render_public_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
             c.setFillColor(C_INK)
             c.drawString(MARGIN_X, y, "Original paper:")
             y -= 12.0
-            for cln in wrap_lines(manifest["paper_citation"], fonts["sans"], 8.3, content_w):
+            for cln in payload["paper_cit_lines"]:
                 c.setFont(fonts["sans"], 8.3)
                 c.setFillColor(C_MUTED)
                 c.drawString(MARGIN_X, y, cln)
@@ -1032,7 +1218,7 @@ def render_public_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
             c.drawString(MARGIN_X, y, "RunPapers pack version:")
             y -= 12.0
             pk_cit = manifest["pack_citation"]
-            for cln in wrap_lines(pk_cit["text"], fonts["sans"], 8.3, content_w):
+            for cln in payload["pack_cit_lines"]:
                 c.setFont(fonts["sans"], 8.3)
                 c.setFillColor(C_MUTED)
                 c.drawString(MARGIN_X, y, cln)
@@ -1045,47 +1231,51 @@ def render_public_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
             c.drawString(MARGIN_X, y, "3. Data terms and licenses")
             y -= 15.0
 
-            lic_note = (
-                f"Pack instructions and targets: {manifest['pack_license']} · Recipe code: {manifest['code_license']}. "
-                f"Paper license: {manifest['paper_license']} "
-                + (
-                    "(open license permits showing published figures with attribution)."
-                    if manifest["open_figure_license"]
-                    else "(published figure images are not redistributed here; use the paper links on each figure page)."
-                )
-            )
-            for lln in wrap_lines(lic_note, fonts["sans"], 8.2, content_w):
+            for lln in payload["lic_lines"]:
                 c.setFont(fonts["sans"], 8.2)
                 c.setFillColor(C_INK)
                 c.drawString(MARGIN_X, y, lln)
                 y -= 11.2
             y -= 6.0
 
+            if payload["show_ds_hdr"]:
+                c.setFont(fonts["sans"], 8.1)
+                c.setFillColor(C_MUTED)
+                c.drawString(MARGIN_X, y, "Original data repositories (fetched directly by recipes, never re-hosted):")
+                y -= 12.0
+                for b_lines in payload["ds_bullets"]:
+                    for bln in b_lines:
+                        c.setFont(fonts["sans"], 7.6)
+                        c.setFillColor(C_MUTED)
+                        c.drawString(MARGIN_X + 4.0, y, bln)
+                        y -= 9.8
+
+            draw_page_footer(page_num)
+
+        elif kind == "closing_cont":
+            draw_brand_mark(c, MARGIN_X, y_top - 14.0, size=14.0)
+            c.setFont(fonts["bold"], 10.5)
+            c.setFillColor(C_INK)
+            c.drawString(MARGIN_X + 19.0, y_top - 11.0, "RunPapers")
+            c.setStrokeColor(C_EOSIN)
+            c.setLineWidth(1.2)
+            c.line(MARGIN_X, y_top - 20.0, pw - MARGIN_X, y_top - 20.0)
+
+            y = y_top - 44.0
+            c.setFont(fonts["serif"], 16.0)
+            c.setFillColor(C_INK)
+            c.drawString(MARGIN_X, y, "How to reproduce, cite, and reuse (continued)")
+            y -= 22.0
             c.setFont(fonts["sans"], 8.1)
             c.setFillColor(C_MUTED)
-            c.drawString(MARGIN_X, y, "Original data repositories (fetched directly by recipes, never re-hosted):")
-            y -= 12.0
-            all_ds = list(manifest.get("data_sources") or [])
-            shown_ds = 0
-            for ds_i, ds in enumerate(all_ds):
-                rem_after = len(all_ds) - (ds_i + 1)
-                reserve_bot = MARGIN_BOT + (36.0 if rem_after > 0 else 24.0)
-                if y < reserve_bot:
-                    break
-                bullet = f"• {ds['source']} — {ds['license']} ({ds['access']})"
-                b_lines = wrap_lines(bullet, fonts["sans"], 7.6, content_w - 8.0)[:2]
-                if y - (len(b_lines) - 1) * 9.8 < reserve_bot:
-                    break
+            c.drawString(MARGIN_X, y, "Original data repositories (continued):")
+            y -= 14.0
+            for b_lines in payload["ds_bullets"]:
                 for bln in b_lines:
                     c.setFont(fonts["sans"], 7.6)
                     c.setFillColor(C_MUTED)
                     c.drawString(MARGIN_X + 4.0, y, bln)
                     y -= 9.8
-                shown_ds += 1
-            if shown_ds < len(all_ds):
-                c.setFont(fonts["sans"], 7.5)
-                c.setFillColor(C_MUTED)
-                c.drawString(MARGIN_X + 4.0, y, f"+ {len(all_ds) - shown_ds} more repository source(s) listed in pack.toml.")
 
             draw_page_footer(page_num)
 
@@ -1093,6 +1283,54 @@ def render_public_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
 
     c.save()
     _finalize_deterministic_pdf(raw_buf.getvalue(), out_pdf, manifest, pdf_overlays, total_pages, meta_out)
+
+
+def _paginate_review_overview(manifest: dict, fonts: dict, content_w: float, ph: float) -> list[dict]:
+    y_start = ph - MARGIN_TOP - 38.0
+    min_y = MARGIN_BOT + 14.0
+    title_lines = wrap_lines(manifest["title"], fonts["serif"], 15.5, content_w)
+    y_first = y_start - len(title_lines) * 19.5 - 22.0
+    y_cont = y_start - 22.0
+    max_cont_lines = max(1, int((y_cont - min_y) // 11.0) + 1)
+
+    fig_blocks: list[list[str]] = []
+    for fig in manifest["figures"]:
+        line = (
+            f"{fig['heading']}: reproduced [{fig['reproduced_labels']}] · "
+            f"not reproduced [{fig['not_reproduced_short']}] · {fig['match_summary']}"
+        )
+        wrapped = wrap_lines(line, fonts["sans"], 8.0, content_w) or [line]
+        while len(wrapped) > max_cont_lines:
+            fig_blocks.append(wrapped[:max_cont_lines])
+            wrapped = wrapped[max_cont_lines:]
+        fig_blocks.append(wrapped)
+
+    pages: list[dict] = []
+    cur_blocks: list[list[str]] = []
+    y_cur = y_first
+    continued = False
+    for blk in fig_blocks:
+        needed_bot = y_cur - (len(blk) - 1) * 11.0
+        if needed_bot < min_y and (cur_blocks or not continued):
+            pages.append({
+                "continued": continued,
+                "title_lines": title_lines if not continued else [],
+                "blocks": cur_blocks,
+            })
+            continued = True
+            cur_blocks = [blk]
+            y_cur = y_cont - len(blk) * 11.0 - 3.0
+        else:
+            cur_blocks.append(blk)
+            y_cur -= len(blk) * 11.0 + 3.0
+
+    if cur_blocks or not pages:
+        pages.append({
+            "continued": continued,
+            "title_lines": title_lines if not continued else [],
+            "blocks": cur_blocks,
+        })
+    return pages
 
 
 def render_review_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
@@ -1106,9 +1344,25 @@ def render_review_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
         for p in fig["panels"]:
             all_panels.append((fig, p))
 
-    pairs_per_page = 2
-    pair_chunks = [all_panels[i:i + pairs_per_page] for i in range(0, len(all_panels), pairs_per_page)]
-    total_pages = 1 + len(pair_chunks)
+    overview_pages = _paginate_review_overview(manifest, fonts, content_w, ph)
+    pair_chunks = []
+    pending_pair = []
+    for fig, p in all_panels:
+        hdr_probe = wrap_lines(f"{p['panel_display']} ({p['id']}) — {p['title']}", fonts["bold"], 8.3, content_w - 20.0)
+        sub_probe = wrap_lines(_panel_caption_text({**p, "title": p["runtime"]}), fonts["sans"], 7.0, content_w - 20.0)
+        if len(hdr_probe) + len(sub_probe) > 6:
+            if pending_pair:
+                pair_chunks.append((False, pending_pair))
+                pending_pair = []
+            pair_chunks.append((True, [(fig, p)]))
+        else:
+            pending_pair.append((fig, p))
+            if len(pending_pair) == 2:
+                pair_chunks.append((False, pending_pair))
+                pending_pair = []
+    if pending_pair:
+        pair_chunks.append((False, pending_pair))
+    total_pages = len(overview_pages) + len(pair_chunks)
 
     raw_buf = io.BytesIO()
     c = canvas.Canvas(raw_buf, pagesize=LANDSCAPE_SIZE, invariant=1, pageCompression=1)
@@ -1130,42 +1384,46 @@ def render_review_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
         c.restoreState()
         return by - 10.0
 
-    y = draw_review_banner(1) - 10.0
-    c.setFont(fonts["serif"], 15.5)
-    c.setFillColor(C_INK)
-    for tln in wrap_lines(manifest["title"], fonts["serif"], 15.5, content_w)[:3]:
-        c.drawString(MARGIN_X, y, tln)
-        y -= 19.5
-    c.setFont(fonts["bold"], 10.5)
-    c.setFillColor(C_INK)
-    c.drawString(
-        MARGIN_X,
-        y - 4.0,
-        f"{manifest['panels_headline']}  ·  DOI {manifest['doi']}  ·  v{manifest['pack_version']} ({manifest['pack_hash_short']})",
-    )
-    y -= 22.0
-
-    for fig in manifest["figures"]:
-        if y < MARGIN_BOT + 18.0:
-            break
-        line = f"{fig['heading']}: reproduced [{fig['reproduced_labels']}] · not reproduced [{fig['not_reproduced_short']}] · {fig['match_summary']}"
-        for wl in wrap_lines(line, fonts["sans"], 8.0, content_w)[:2]:
-            c.setFont(fonts["sans"], 8.0)
+    for ov_idx, ov in enumerate(overview_pages):
+        y = draw_review_banner(ov_idx + 1) - 10.0
+        if not ov["continued"]:
+            c.setFont(fonts["serif"], 15.5)
             c.setFillColor(C_INK)
-            c.drawString(MARGIN_X, y, wl)
-            y -= 11.0
-        y -= 3.0
-    c.showPage()
+            for tln in ov["title_lines"]:
+                c.drawString(MARGIN_X, y, tln)
+                y -= 19.5
+            c.setFont(fonts["bold"], 10.5)
+            c.setFillColor(C_INK)
+            c.drawString(
+                MARGIN_X,
+                y - 4.0,
+                f"{manifest['panels_headline']}  ·  DOI {manifest['doi']}  ·  v{manifest['pack_version']} ({manifest['pack_hash_short']})",
+            )
+            y -= 22.0
+        else:
+            c.setFont(fonts["serif"], 14.0)
+            c.setFillColor(C_INK)
+            c.drawString(MARGIN_X, y, "Overview (continued)")
+            y -= 22.0
+
+        for blk in ov["blocks"]:
+            for wl in blk:
+                c.setFont(fonts["sans"], 8.0)
+                c.setFillColor(C_INK)
+                c.drawString(MARGIN_X, y, wl)
+                y -= 11.0
+            y -= 3.0
+        c.showPage()
 
     slot_gap = 12.0
     col_gap = 16.0
     half_w = (content_w - col_gap) / 2.0
 
-    for ch_idx, chunk in enumerate(pair_chunks):
-        page_idx = ch_idx + 1
+    for ch_idx, (tall_single, chunk) in enumerate(pair_chunks):
+        page_idx = len(overview_pages) + ch_idx
         y_cursor = draw_review_banner(page_idx + 1)
         usable_h = y_cursor - MARGIN_BOT
-        slot_h = (usable_h - slot_gap) / 2.0
+        slot_h = usable_h if tall_single else (usable_h - slot_gap) / 2.0
 
         for s_i, (fig, panel) in enumerate(chunk):
             top_y = y_cursor - s_i * (slot_h + slot_gap)
@@ -1178,25 +1436,24 @@ def render_review_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
             c.roundRect(MARGIN_X, bot_y, content_w, slot_h, 4.0, stroke=1, fill=1)
 
             hdr = f"{panel['panel_display']} ({panel['id']}) — {panel['title']}"
-            hdr_line = wrap_lines(hdr, fonts["bold"], 8.3, content_w - 20.0)[0]
+            hdr_lines = wrap_lines(hdr, fonts["bold"], 8.3, content_w - 20.0) or [hdr]
             c.setFont(fonts["bold"], 8.3)
             c.setFillColor(C_INK)
-            c.drawString(MARGIN_X + 8.0, top_y - 12.5, hdr_line)
+            hy = top_y - 12.5
+            for hln in hdr_lines:
+                c.drawString(MARGIN_X + 8.0, hy, hln)
+                hy -= 9.5
 
             sub = _panel_caption_text({**panel, "title": panel["runtime"]})
-            sub_wrapped = wrap_lines(sub, fonts["sans"], 7.0, content_w - 20.0)
-            if len(sub_wrapped) > 2:
-                sub_lines = [sub_wrapped[0], sub_wrapped[1].rstrip(" .,;:") + "..."]
-            else:
-                sub_lines = sub_wrapped or [""]
+            sub_lines = wrap_lines(sub, fonts["sans"], 7.0, content_w - 20.0) or [""]
             c.setFont(fonts["sans"], 7.0)
             c.setFillColor(C_MUTED)
-            sy_line = top_y - 22.0
+            sy_line = hy - 0.5
             for sln in sub_lines:
                 c.drawString(MARGIN_X + 8.0, sy_line, sln)
                 sy_line -= 8.4
 
-            img_top = top_y - (44.0 if len(sub_lines) >= 2 else 36.0)
+            img_top = min(top_y - 36.0, sy_line - 8.0)
             img_h = max(40.0, img_top - (bot_y + 6.0))
 
             lx = MARGIN_X + 8.0

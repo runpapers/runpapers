@@ -2577,6 +2577,247 @@ class FiguresPdfTests(unittest.TestCase):
         self.assertEqual(len(fb_lineage_spans), 1, fb_spans)
         self.assertEqual(fb_lineage_spans[0]["x"], 54.0)
 
+    def test_18_overflow_continuation_pages_preserve_final_words_across_public_and_review_pdfs(self):
+        """Overflowing non-reproduced figure cards, closing-page repository lists, and review-PDF overview pages
+        emit continuation pages with exact page totals and preserve every final word (zero silent `break` truncation)."""
+        script_path = ROOT / "src" / "runpapers" / "_pdf_builder.py"
+        uv_bin = shutil.which("uv")
+        if not uv_bin:
+            self.skipTest("uv not installed")
+
+        img_p = self.tmp / "overflow-panel.png"
+        img_p.write_bytes(make_valid_png(320, 200))
+        fonts_dir = str(ROOT / "brand" / "fonts" / "src") if (ROOT / "brand" / "fonts" / "src").is_dir() else None
+
+        # 1. Public PDF with:
+        #    - Figure 1: 1 reproduced panel + 32 verbose not_reproduced items (spills to Figure 1 (continued) card)
+        #    - Figure 2: wholly non-reproduced with 36 bullets (including an 80-line mega-bullet + 35 multi-line bullets)
+        #    - Closing page: 38 multi-line data_sources entries (spills to How to reproduce, cite, and reuse (continued))
+        partial_nr = [
+            {
+                "panels": f"1{chr(66 + (i % 20))}{i}",
+                "reason": (
+                    f"Fluorescence z-stack confocal image series and manual segmentation overlay for developmental cohort {i} "
+                    f"not deposited in open tabular form PARTIAL_END_{i:02d}"
+                ),
+            }
+            for i in range(1, 33)
+        ]
+        partial_nr[-1]["reason"] += " PARTIALFIG_FINAL_WORD_SIGMA"
+
+        mega_reason = " ".join(f"unarchived cryogenic tomogram subvolume slice {k}" for k in range(1, 95)) + " MEGABULLET_FINAL_WORD_OMEGA"
+        wholly_nr = [{"panels": "2A", "reason": mega_reason}] + [
+            {
+                "panels": f"2B-{i}",
+                "reason": (
+                    f"Whole-mount clearing light-sheet microscopy volume and manual axon-tracing annotation for specimen {i} "
+                    f"were archived only as rendered movie frames WHOLLY_END_{i:02d}"
+                ),
+            }
+            for i in range(1, 36)
+        ]
+        wholly_nr[-1]["reason"] += " WHOLLYCARD_FINAL_WORD_ZETA"
+
+        data_sources = [
+            {
+                "source": (
+                    f"Gene Expression Omnibus SuperSeries GSE900{i:02d} multi-modal single-nucleus chromatin and transcriptomic "
+                    f"archive cohort {i} REPO_END_{i:02d}"
+                    + (" DATASOURCE_FINAL_WORD_UPSILON" if i == 38 else "")
+                ),
+                "license": "CC-BY-4.0",
+                "access": "open",
+            }
+            for i in range(1, 39)
+        ]
+
+        pub_manifest = {
+            "mode": "public",
+            "doi": "10.1234/overflow.test",
+            "doi_url": "https://doi.org/10.1234/overflow.test",
+            "pmid": "39999999",
+            "pmid_url": "https://pubmed.ncbi.nlm.nih.gov/39999999/",
+            "pmcid": "PMC9999999",
+            "pmcid_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9999999/",
+            "title": (
+                "Comprehensive multi-species cellular and regulatory atlas across thirty-eight developmental "
+                "stages and anatomical subdivisions PUBLICTITLE_FINAL_WORD_ALPHA"
+            ),
+            "authors": "Ada Lovelace, Grace Hopper, Barbara Liskov, Frances Allen",
+            "journal": "Cell",
+            "year": 2026,
+            "paper_license": "CC-BY-4.0",
+            "open_figure_license": False,
+            "pack_license": "CC-BY-4.0",
+            "code_license": "MIT",
+            "pack_version": "0.1.0",
+            "pack_hash": "a" * 64,
+            "pack_hash_short": "aaaaaaaaaaaa",
+            "build_date": "2026-12-02",
+            "pdf_date": "D:20261202000000Z",
+            "panels_headline": "1 of 69 main-figure panels reproduced across 1 of 2 main figures",
+            "copy_prompt": "Use https://runpapers.com/papers/10-1234-overflow-test/AGENT.md to reproduce Figure 1A.",
+            "get_command": "uvx runpapers get 10.1234/overflow.test",
+            "paper_citation": "Lovelace et al. (2026). Comprehensive atlas. Cell.",
+            "pack_citation": {"text": "RunPapers pack v0.1.0 for 10.1234/overflow.test.", "url": "https://runpapers.com/papers/10-1234-overflow-test/"},
+            "fonts_dir": fonts_dir,
+            "data_sources": data_sources,
+            "figures": [
+                {
+                    "number": "1",
+                    "heading": "Figure 1",
+                    "title": (
+                        "Long multi-clause figure subtitle describing cross-species transcriptomic integration and "
+                        "lineage trajectories across cortical and subcortical zones FIG1SUBTITLE_FINAL_WORD_BETA"
+                    ),
+                    "compare_label": "Compare with Figure 1 in the paper",
+                    "compare_url": "https://doi.org/10.1234/overflow.test",
+                    "reproduced_labels": "1A",
+                    "not_reproduced_short": "1B1–1V32 (32 sub-panels)",
+                    "match_summary": "3/3 targets matched",
+                    "panels": [
+                        {
+                            "id": "fig1a",
+                            "label": "1A",
+                            "panel_display": "Figure 1A",
+                            "title": "Taxonomy UMAP across donors",
+                            "runtime": "CPU · 2 GB · 1 min",
+                            "match_short": "3/3 paper numbers matched",
+                            "discrepancy": "",
+                            "image_path": str(img_p),
+                        }
+                    ],
+                    "not_reproduced": partial_nr,
+                },
+                {
+                    "number": "2",
+                    "heading": "Figure 2",
+                    "title": "Wholly wet-lab imaging and electrophysiology validation panels",
+                    "compare_label": "Compare with Figure 2 in the paper",
+                    "compare_url": "https://doi.org/10.1234/overflow.test",
+                    "reproduced_labels": "none",
+                    "not_reproduced_short": "2A, 2B-1..2B-35",
+                    "match_summary": "wet-lab microscopy",
+                    "panels": [],
+                    "not_reproduced": wholly_nr,
+                },
+            ],
+        }
+
+        pub_manifest_p = self.tmp / "overflow-pub-manifest.json"
+        pub_pdf_p = self.tmp / "overflow-pub.pdf"
+        pub_meta_p = self.tmp / "overflow-pub-meta.json"
+        pub_manifest_p.write_text(json.dumps(pub_manifest, indent=1), encoding="utf-8")
+
+        cmd = [uv_bin, "run", "--quiet", "--offline", "--script", str(script_path), str(pub_manifest_p), str(pub_pdf_p), str(pub_meta_p)]
+        r_pub = subprocess.run(cmd, capture_output=True, text=True)
+        if r_pub.returncode != 0:
+            subprocess.run([uv_bin, "run", "--quiet", "--script", str(script_path), str(pub_manifest_p), str(pub_pdf_p), str(pub_meta_p)], check=True)
+
+        pub_meta = json.loads(pub_meta_p.read_text(encoding="utf-8"))
+        self.assertEqual(pub_meta["pages"], pub_meta["expected_pages"])
+        pub_info = inspect_pdf(pub_pdf_p)
+        self.assertEqual(len(pub_info["pages"]), pub_meta["pages"])
+        full_pub_txt = " ".join(" ".join(pg["text"].split()) for pg in pub_info["pages"])
+
+        for sentinel in (
+            "PUBLICTITLE_FINAL_WORD_ALPHA",
+            "FIG1SUBTITLE_FINAL_WORD_BETA",
+            "PARTIALFIG_FINAL_WORD_SIGMA",
+            "MEGABULLET_FINAL_WORD_OMEGA",
+            "WHOLLYCARD_FINAL_WORD_ZETA",
+            "DATASOURCE_FINAL_WORD_UPSILON",
+            "Figure 2 (continued)",
+            "Panels not reproduced in this pack (continued)",
+            "How to reproduce, cite, and reuse (continued)",
+            f"Page {pub_meta['pages']} of {pub_meta['pages']}",
+        ):
+            self.assertIn(sentinel, full_pub_txt, f"missing sentinel {sentinel!r} in public PDF")
+        self.assertNotIn("more repository source(s) listed in pack.toml", full_pub_txt)
+        for i in range(1, 36):
+            self.assertIn(f"WHOLLY_END_{i:02d}", full_pub_txt)
+        for i in range(1, 39):
+            self.assertIn(f"REPO_END_{i:02d}", full_pub_txt)
+
+        # 2. Review PDF with 34 figures (including a 4-line title, 4-line figure summary, and long slot discrepancy)
+        rev_figures = []
+        for idx_f in range(1, 35):
+            long_sum = (
+                "12/12 targets matched; documented upstream threshold sensitivity across batches one through eight "
+                "with full donor-level concordance LONGSUMMARY_FINAL_WORD_KAPPA"
+                if idx_f == 1
+                else f"4/4 targets matched for figure {idx_f}" + (" OVERVIEW_FIG34_FINAL_WORD_THETA" if idx_f == 34 else "")
+            )
+            rev_figures.append({
+                "number": str(idx_f),
+                "heading": f"Figure {idx_f}",
+                "title": f"Overview test figure {idx_f}",
+                "compare_label": f"Compare with Figure {idx_f}",
+                "compare_url": "https://doi.org/10.1234/overflow.test",
+                "reproduced_labels": f"{idx_f}A, {idx_f}B, {idx_f}C",
+                "not_reproduced_short": f"{idx_f}D schematic illustration",
+                "match_summary": long_sum,
+                "panels": (
+                    [{
+                        "id": "fig1a",
+                        "label": "1A",
+                        "panel_display": "Figure 1A",
+                        "title": (
+                            "Extended multi-line panel header verifying cross-donor reproducibility across twelve "
+                            "independent biological replicates PANELHDR_FINAL_WORD_GAMMA"
+                        ),
+                        "runtime": "CPU · 4 GB · 3 min",
+                        "match_short": "12/12 targets matched",
+                        "discrepancy": (
+                            "documented minor upstream rounding difference in supplementary table column four across "
+                            "three held-out validation donors SLOTDISC_FINAL_WORD_LAMBDA"
+                        ),
+                        "image_path": str(img_p),
+                        "ref_crop_path": str(img_p),
+                    }]
+                    if idx_f == 1
+                    else []
+                ),
+                "not_reproduced": [],
+            })
+
+        rev_manifest = {
+            **pub_manifest,
+            "mode": "review",
+            "title": (
+                "Extremely long four-line manuscript title for private sign-off review testing across heterogeneous "
+                "single-cell transcriptomic, chromatin accessibility, spatial transcriptomic, and perturbation cohorts "
+                "spanning thirty-four main and supplemental figure groups REVIEWTITLE_FINAL_WORD_DELTA"
+            ),
+            "figures": rev_figures,
+        }
+        rev_manifest_p = self.tmp / "overflow-rev-manifest.json"
+        rev_pdf_p = self.tmp / "overflow-rev.pdf"
+        rev_meta_p = self.tmp / "overflow-rev-meta.json"
+        rev_manifest_p.write_text(json.dumps(rev_manifest, indent=1), encoding="utf-8")
+
+        cmd_rev = [uv_bin, "run", "--quiet", "--offline", "--script", str(script_path), str(rev_manifest_p), str(rev_pdf_p), str(rev_meta_p)]
+        r_rev = subprocess.run(cmd_rev, capture_output=True, text=True)
+        if r_rev.returncode != 0:
+            subprocess.run([uv_bin, "run", "--quiet", "--script", str(script_path), str(rev_manifest_p), str(rev_pdf_p), str(rev_meta_p)], check=True)
+
+        rev_meta = json.loads(rev_meta_p.read_text(encoding="utf-8"))
+        self.assertEqual(rev_meta["pages"], rev_meta["expected_pages"])
+        self.assertGreaterEqual(rev_meta["pages"], 3)
+        rev_info = inspect_pdf(rev_pdf_p)
+        full_rev_txt = " ".join(" ".join(pg["text"].split()) for pg in rev_info["pages"])
+
+        for sentinel in (
+            "REVIEWTITLE_FINAL_WORD_DELTA",
+            "LONGSUMMARY_FINAL_WORD_KAPPA",
+            "OVERVIEW_FIG34_FINAL_WORD_THETA",
+            "PANELHDR_FINAL_WORD_GAMMA",
+            "SLOTDISC_FINAL_WORD_LAMBDA",
+            "Overview (continued)",
+            f"Page {rev_meta['pages']} of {rev_meta['pages']}",
+        ):
+            self.assertIn(sentinel, full_rev_txt, f"missing sentinel {sentinel!r} in review PDF")
+
 
 if __name__ == "__main__":
     unittest.main()

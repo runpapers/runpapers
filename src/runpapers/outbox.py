@@ -1217,12 +1217,143 @@ def _clean_prose_fragment(text, max_len=140):
     return sanitize_inbox_prose(text, max_len=max_len)
 
 
-def build_draft_lab_ask(draft, clean_streak=0):
+ISSUE_TARGET_ACTIONS = frozenset({"comment", "add_labels", "close_duplicate", "close_completed"})
+
+
+def _load_local_issue_states(reg_root=None, env=None):
+    e = os.environ if env is None else env
+    if reg_root is not None:
+        roots = [Path(reg_root)]
+    else:
+        roots = []
+        found = find_root()
+        if found is not None:
+            roots.append(found)
+        if e.get("RUNPAPERS_HOME"):
+            rp_home = Path(e["RUNPAPERS_HOME"]).expanduser()
+            roots.append(find_root(rp_home) or rp_home)
+
+    states = {}
+    seen_roots = set()
+    for r in roots:
+        try:
+            rr = r.resolve()
+        except OSError:
+            continue
+        if rr in seen_roots:
+            continue
+        seen_roots.add(rr)
+        gh_file = rr / "requests" / "github.json"
+        if not gh_file.is_file():
+            continue
+        doc = read_json(gh_file)
+        if not isinstance(doc, dict):
+            continue
+        def_repo = str(doc.get("repo") or DEFAULT_REPO).strip()
+        for it in (doc.get("issues") or []):
+            if not isinstance(it, dict):
+                continue
+            num = it.get("number")
+            if isinstance(num, int) and not isinstance(num, bool) and num >= 1:
+                irepo = str(it.get("repo") or def_repo).strip()
+                st = str(it.get("state") or "").strip().lower() or None
+                states.setdefault((irepo, num), {"state": st, "state_reason": it.get("state_reason")})
+    return states
+
+
+def _fetch_live_issue_state(repo, number, *, env=None, requester=None):
+    del env
+    repo_s = str(repo or "").strip()
+    if not re.fullmatch(r"runpapers/[A-Za-z0-9_.-]+", repo_s) or not isinstance(number, int) or isinstance(number, bool) or number < 1:
+        return None
+    req_fn = requester or _default_requester
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": data.UA,
+    }
+    try:
+        code, text = req_fn("GET", f"{GITHUB_API}/repos/{repo_s}/issues/{number}", None, headers)
+    except (OutboxError, OSError):
+        return None
+    if code < 200 or code >= 300 or not text:
+        return None
+    try:
+        parsed = json.loads(text)
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(parsed, dict):
+        return None
+    st = str(parsed.get("state") or "").strip().lower() or None
+    return {"state": st, "state_reason": parsed.get("state_reason")}
+
+
+def resolve_target_issue_states(
+    drafts,
+    *,
+    reg_root=None,
+    issue_states=None,
+    check_github=False,
+    env=None,
+    requester=None,
+):
+    resolved = _load_local_issue_states(reg_root=reg_root, env=env)
+    if isinstance(issue_states, dict):
+        for k, val in issue_states.items():
+            entry = val if isinstance(val, dict) else {"state": str(val or "").strip().lower() or None, "state_reason": None}
+            if isinstance(k, tuple) and len(k) == 2:
+                resolved[(str(k[0]), int(k[1]))] = entry
+            elif isinstance(k, int) and not isinstance(k, bool):
+                resolved[(DEFAULT_REPO, k)] = entry
+            elif isinstance(k, str) and "#" in k:
+                rp_s, num_s = k.rsplit("#", 1)
+                if num_s.isdigit():
+                    resolved[(rp_s.strip() or DEFAULT_REPO, int(num_s))] = entry
+    if check_github:
+        queried = set()
+        for d in drafts or ():
+            if not isinstance(d, dict):
+                continue
+            if d.get("status") not in ("pending", "approved") or d.get("action") not in ISSUE_TARGET_ACTIONS:
+                continue
+            num = d.get("number")
+            if not isinstance(num, int) or isinstance(num, bool) or num < 1:
+                continue
+            key = (str(d.get("repo") or DEFAULT_REPO).strip(), num)
+            if key in queried:
+                continue
+            queried.add(key)
+            live = _fetch_live_issue_state(key[0], key[1], env=env, requester=requester)
+            if live is not None and live.get("state"):
+                resolved[key] = live
+    return resolved
+
+
+def build_draft_lab_ask(draft, clean_streak=0, *, stale_target=False):
     action = str(draft.get("action") or "comment")
     cat = str(draft.get("category") or "operational-reply")
     slots = draft.get("slots") if isinstance(draft.get("slots"), dict) else {}
     paper_label = sanitize_inbox_prose(slots.get("paper_title") or draft.get("title") or "this paper", max_len=95, fallback="this paper")
     excerpt = sanitize_inbox_prose(draft.get("rendered_body") or "", max_len=160)
+
+    if stale_target:
+        options = [
+            "Reject stale draft",
+            "Approve and send anyway",
+            "Edit text before sending",
+        ]
+        return {
+            "question": "This GitHub issue is already closed; should we reject the stale outbox draft?",
+            "context": (
+                f"The target GitHub thread for {paper_label} is already closed, so sending this queued draft would "
+                "post a duplicate automated update. Rejecting clears the stale draft cleanly from the outbox."
+            ),
+            "options": options,
+            "options_str": "|".join(options),
+            "rec": options[0],
+            "why": "The target GitHub issue is already closed, so rejecting avoids posting a duplicate automated comment.",
+            "meanwhile": "Keeping the stale draft held in the local outbox without posting publicly until you decide.",
+        }
 
     if action == "create_issue" and cat == "website-request-issue":
         question = "Should we open this public paper request issue on GitHub?"
@@ -1278,32 +1409,60 @@ def build_draft_lab_ask(draft, clean_streak=0):
     }
 
 
-def enrich_inbox_item(draft, clean_streak=0):
+def enrich_inbox_item(draft, clean_streak=0, *, target_issue=None):
     did = str(draft.get("id") or "")
     num = draft.get("number")
     repo = draft.get("repo") or DEFAULT_REPO
+    has_num = isinstance(num, int) and not isinstance(num, bool) and num >= 1
     issue_url = draft.get("github_issue_url") or (
-        f"https://github.com/{repo}/issues/{num}" if isinstance(num, int) and not isinstance(num, bool) and num >= 1 else None
+        f"https://github.com/{repo}/issues/{num}" if has_num else None
     )
     streak_int = int(clean_streak or 0)
+    t_state = (target_issue or {}).get("state") if isinstance(target_issue, dict) else None
+    t_reason = (target_issue or {}).get("state_reason") if isinstance(target_issue, dict) else None
+    is_stale = bool(
+        has_num
+        and t_state == "closed"
+        and draft.get("status") in ("pending", "approved")
+        and draft.get("action") in ISSUE_TARGET_ACTIONS
+    )
+    stale_reason = (
+        f"Target GitHub issue {repo}#{num} is already closed" + (f" ({t_reason})" if t_reason else "") + "."
+        if is_stale
+        else None
+    )
     return {
         **draft,
         "issue_url": issue_url,
         "clean_streak": streak_int,
+        "target_issue_state": t_state,
+        "target_issue_state_reason": t_reason,
+        "stale_target": is_stale,
+        "stale_reason": stale_reason,
         "approve_cmd": f"rp outbox approve {did}",
         "edit_cmd": f'rp outbox edit {did} --body "..." --send',
         "reject_cmd": f'rp outbox reject {did} --reason "..."',
-        "lab_ask": build_draft_lab_ask(draft, clean_streak=streak_int),
+        "lab_ask": build_draft_lab_ask(draft, clean_streak=streak_int, stale_target=is_stale),
     }
 
 
-def list_drafts(status=None, category=None, outbox=None, env=None):
+def list_drafts(
+    status=None,
+    category=None,
+    outbox=None,
+    env=None,
+    *,
+    reg_root=None,
+    issue_states=None,
+    check_github=False,
+    requester=None,
+):
     ob = outbox_dir(outbox, env=env)
     pol = load_policy(outbox=ob, env=env)
     qdir = ob / "queue"
     if not qdir.is_dir():
         return []
-    out = []
+    raw_drafts = []
     for qf in sorted(qdir.glob("*.json")):
         d = read_json(qf)
         if not isinstance(d, dict):
@@ -1312,15 +1471,90 @@ def list_drafts(status=None, category=None, outbox=None, env=None):
             continue
         if category and d.get("category") != category:
             continue
+        raw_drafts.append(d)
+    states_map = resolve_target_issue_states(
+        raw_drafts,
+        reg_root=reg_root,
+        issue_states=issue_states,
+        check_github=check_github,
+        env=env,
+        requester=requester,
+    )
+    out = []
+    for d in raw_drafts:
         cat = str(d.get("category") or "")
         cstate = pol["categories"].get(cat) or _default_category_state(cat)
-        out.append(enrich_inbox_item(d, clean_streak=cstate["clean_streak"]))
+        num = d.get("number")
+        key = (str(d.get("repo") or DEFAULT_REPO).strip(), num) if isinstance(num, int) and not isinstance(num, bool) else None
+        out.append(enrich_inbox_item(d, clean_streak=cstate["clean_streak"], target_issue=states_map.get(key)))
     out.sort(key=lambda item: (str(item.get("created_at") or ""), str(item.get("id") or "")))
     return out
 
 
-def inbox_items(*, category=None, outbox=None, env=None):
-    return list_drafts(status="pending", category=category, outbox=outbox, env=env)
+def inbox_items(
+    *,
+    category=None,
+    outbox=None,
+    env=None,
+    reg_root=None,
+    issue_states=None,
+    check_github=False,
+    requester=None,
+):
+    return list_drafts(
+        status="pending",
+        category=category,
+        outbox=outbox,
+        env=env,
+        reg_root=reg_root,
+        issue_states=issue_states,
+        check_github=check_github,
+        requester=requester,
+    )
+
+
+def summary(*, reg_root=None, outbox=None, check_github=False, issue_states=None, env=None, requester=None):
+    try:
+        items = list_drafts(
+            outbox=outbox,
+            env=env,
+            reg_root=reg_root,
+            issue_states=issue_states,
+            check_github=check_github,
+            requester=requester,
+        )
+    except OutboxError as exc:
+        return {
+            "pending_count": 0,
+            "approved_count": 0,
+            "stale_count": 0,
+            "stale_drafts": [],
+            "error": str(exc),
+        }
+    active = [d for d in items if d.get("status") in ("pending", "approved")]
+    stale = [d for d in active if d.get("stale_target")]
+    return {
+        "pending_count": sum(1 for d in active if d.get("status") == "pending"),
+        "approved_count": sum(1 for d in active if d.get("status") == "approved"),
+        "stale_count": len(stale),
+        "stale_drafts": [
+            {
+                "id": d["id"],
+                "status": d["status"],
+                "action": d["action"],
+                "category": d["category"],
+                "repo": d.get("repo"),
+                "number": d.get("number"),
+                "issue_url": d.get("issue_url"),
+                "target_issue_state": d.get("target_issue_state"),
+                "target_issue_state_reason": d.get("target_issue_state_reason"),
+                "stale_reason": d.get("stale_reason"),
+                "reject_cmd": d.get("reject_cmd"),
+            }
+            for d in stale
+        ],
+        "error": None,
+    }
 
 
 def approve(draft_id, approved_by="maintainer", *, approved_at=None, outbox=None, env=None):
@@ -1806,6 +2040,9 @@ def send(
     outbox=None,
     env=None,
     requester=None,
+    reg_root=None,
+    issue_states=None,
+    check_github=False,
 ):
     e = os.environ if env is None else env
     ob = outbox_dir(outbox, env=e)
@@ -1838,9 +2075,42 @@ def send(
                 elif d.get("status") == "approved":
                     candidates.append(d)
         candidates.sort(key=lambda item: (str(item.get("created_at") or ""), str(item.get("id") or "")))
+        if auto and candidates:
+            states_map = resolve_target_issue_states(
+                candidates,
+                reg_root=reg_root,
+                issue_states=issue_states,
+                check_github=check_github,
+                env=e,
+                requester=requester,
+            )
+            filtered = []
+            skipped_closed = []
+            for cand in candidates:
+                num = cand.get("number")
+                has_num = isinstance(num, int) and not isinstance(num, bool) and num >= 1
+                key = (str(cand.get("repo") or DEFAULT_REPO).strip(), num) if has_num else None
+                t_st = (states_map.get(key) or {}).get("state") if key else None
+                if cand.get("status") == "pending" and cand.get("action") in ISSUE_TARGET_ACTIONS and t_st == "closed":
+                    skipped_closed.append({"id": cand["id"], "repo": key[0], "number": num, "reason": "target issue already closed"})
+                else:
+                    filtered.append(cand)
+            candidates = filtered
+        else:
+            skipped_closed = []
+    if draft_id is not None:
+        skipped_closed = []
 
     if not candidates:
-        return {"ok": True, "paused": bool(pol.get("paused")), "configured": None, "sent": [], "rate_limited": [], "kept": []}
+        return {
+            "ok": True,
+            "paused": bool(pol.get("paused")),
+            "configured": None,
+            "sent": [],
+            "rate_limited": [],
+            "skipped_closed": skipped_closed,
+            "kept": [s["id"] for s in skipped_closed],
+        }
 
     for cand in candidates:
         require_valid(cand)
@@ -1853,7 +2123,8 @@ def send(
             "note": "GitHub App not configured yet; approved draft kept in outbox",
             "sent": [],
             "rate_limited": [],
-            "kept": [c["id"] for c in candidates],
+            "skipped_closed": skipped_closed,
+            "kept": [c["id"] for c in candidates] + [s["id"] for s in skipped_closed],
         }
 
     if check_pem_mode:
@@ -1985,7 +2256,8 @@ def send(
         "configured": True,
         "sent": sent_items,
         "rate_limited": rate_limited,
-        "kept": [r["id"] for r in rate_limited],
+        "skipped_closed": skipped_closed,
+        "kept": [r["id"] for r in rate_limited] + [s["id"] for s in skipped_closed],
     }
 
 
@@ -2045,11 +2317,13 @@ def main(argv=None, env=None, requester=None, out=None, err=None):
     s_ls = sub.add_parser("list", help="List queued outbox drafts.")
     s_ls.add_argument("--status", choices=("pending", "approved", "rejected", "sent"))
     s_ls.add_argument("--category")
+    s_ls.add_argument("--check-github", action="store_true", help="Query GitHub API for live target issue states.")
     s_ls.add_argument("--outbox")
     s_ls.add_argument("--json", action="store_true")
 
     s_ib = sub.add_parser("inbox", help="List pending outbox drafts with one-click Inbox prompts.")
     s_ib.add_argument("--category")
+    s_ib.add_argument("--check-github", action="store_true", help="Query GitHub API for live target issue states.")
     s_ib.add_argument("--outbox")
     s_ib.add_argument("--json", action="store_true")
 
@@ -2096,6 +2370,7 @@ def main(argv=None, env=None, requester=None, out=None, err=None):
     s_send = sub.add_parser("send", help="Validate, rate-limit, and send approved (or graduated --auto) outbox items.")
     s_send.add_argument("--id", dest="draft_id")
     s_send.add_argument("--auto", action="store_true")
+    s_send.add_argument("--check-github", action="store_true", help="Query GitHub API before auto-sending issue updates.")
     s_send.add_argument("--outbox")
     s_send.add_argument("--json", action="store_true")
 
@@ -2127,10 +2402,23 @@ def main(argv=None, env=None, requester=None, out=None, err=None):
             res = validate(tgt, outbox=args.outbox, env=env)
             exit_code = 0 if res["ok"] else 1
         elif args.cmd == "list":
-            res = list_drafts(status=args.status, category=args.category, outbox=args.outbox, env=env)
+            res = list_drafts(
+                status=args.status,
+                category=args.category,
+                outbox=args.outbox,
+                env=env,
+                check_github=bool(args.check_github),
+                requester=requester,
+            )
             exit_code = 0
         elif args.cmd == "inbox":
-            res = inbox_items(category=args.category, outbox=args.outbox, env=env)
+            res = inbox_items(
+                category=args.category,
+                outbox=args.outbox,
+                env=env,
+                check_github=bool(args.check_github),
+                requester=requester,
+            )
             exit_code = 0
         elif args.cmd == "approve":
             if args.no_send:
@@ -2181,6 +2469,7 @@ def main(argv=None, env=None, requester=None, out=None, err=None):
                 outbox=args.outbox,
                 env=env,
                 requester=requester,
+                check_github=bool(args.check_github),
             )
             exit_code = 0 if res.get("ok") else 1
         else:

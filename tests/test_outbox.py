@@ -1446,17 +1446,195 @@ class OutboxTests(unittest.TestCase):
             },
         ]
         for adv in adversarial_drafts:
-            ask_adv = outbox.build_draft_lab_ask(adv, clean_streak=3)
-            combined_q = " ".join([ask_adv["context"], ask_adv["question"], ask_adv["why"]])
-            words_q = re.findall(r"[A-Za-z][A-Za-z'-]*", combined_q)
-            nums_q = num_rx.findall(combined_q)
-            self.assertLessEqual(len(ask_adv["question"]) + len(ask_adv["context"]), 1200)
-            self.assertLessEqual(len(nums_q), max(4, len(words_q) // 18), f"too many numbers {nums_q} in {combined_q!r}")
-            self.assertIsNone(flattery_rx.search(combined_q), f"flattery matched in {combined_q!r}")
-            self.assertIsNone(hype_rx.search(combined_q), f"hype matched in {combined_q!r}")
-            self.assertNotIn("`", combined_q)
-            self.assertNotIn("_", combined_q)
-            self.assertGreaterEqual(len(re.findall(r"[A-Za-z)\]][.!?](?:\s|$)", combined_q)), 2)
+            for stale_flag in (False, True):
+                ask_adv = outbox.build_draft_lab_ask(adv, clean_streak=3, stale_target=stale_flag)
+                combined_q = " ".join([ask_adv["context"], ask_adv["question"], ask_adv["why"]])
+                words_q = re.findall(r"[A-Za-z][A-Za-z'-]*", combined_q)
+                nums_q = num_rx.findall(combined_q)
+                self.assertLessEqual(len(ask_adv["question"]) + len(ask_adv["context"]), 1200)
+                self.assertLessEqual(len(nums_q), max(4, len(words_q) // 18), f"too many numbers {nums_q} in {combined_q!r}")
+                self.assertIsNone(flattery_rx.search(combined_q), f"flattery matched in {combined_q!r}")
+                self.assertIsNone(hype_rx.search(combined_q), f"hype matched in {combined_q!r}")
+                self.assertNotIn("`", combined_q)
+                self.assertNotIn("_", combined_q)
+                self.assertGreaterEqual(len(re.findall(r"[A-Za-z)\]][.!?](?:\s|$)", combined_q)), 2)
+
+    def test_closed_issue_drafts_flagged_stale_in_outbox_and_ops_and_skipped_by_auto_send(self):
+        from runpapers import ops
+
+        repo_dir = self.tmp_path / "ops_repo"
+        (repo_dir / "requests").mkdir(parents=True)
+        (repo_dir / "vocab").mkdir(parents=True)
+        for vf in (REPO_ROOT / "vocab").glob("*.toml"):
+            shutil.copy2(vf, repo_dir / "vocab" / vf.name)
+        (repo_dir / "runpapers.toml").write_text('[site]\nbase_url = "https://runpapers.com"\n', encoding="utf-8")
+        (repo_dir / "requests" / "github.json").write_text(
+            json.dumps({
+                "repo": "runpapers/runpapers",
+                "synced": "2026-12-02T12:00:00Z",
+                "issues": [
+                    {
+                        "number": 1,
+                        "url": "https://github.com/runpapers/runpapers/issues/1",
+                        "doi": "10.1038/s41586-025-09997-7",
+                        "state": "closed",
+                        "state_reason": "completed",
+                        "votes": 1,
+                    },
+                    {
+                        "number": 2,
+                        "url": "https://github.com/runpapers/runpapers/issues/2",
+                        "doi": "10.1016/j.cell.2022.11.026",
+                        "state": "open",
+                        "state_reason": None,
+                        "votes": 2,
+                    },
+                ],
+            }),
+            encoding="utf-8",
+        )
+
+        # Queue 3 pending drafts: #1 (already closed), #2 (open), and a create_issue draft (no issue number yet)
+        d_closed = outbox.propose(
+            "close_completed",
+            number=1,
+            opener_login="scientist-one",
+            template_id="pack-available",
+            slots={
+                "doi": "10.1038/s41586-025-09997-7",
+                "paper_title": "Cortical cell fate atlas",
+                "paper_url": "https://runpapers.com/papers/10-1038-s41586-025-09997-7/",
+                "zenodo_doi": "10.5281/zenodo.24728515",
+            },
+            draft_id="avail-1-stale",
+            env=self.env,
+        )
+        d_open = outbox.propose(
+            "close_completed",
+            number=2,
+            opener_login="scientist-two",
+            template_id="pack-available",
+            slots={
+                "doi": "10.1016/j.cell.2022.11.026",
+                "paper_title": "Transcription factor atlas",
+                "paper_url": "https://runpapers.com/papers/10-1016-j-cell-2022-11-026/",
+                "zenodo_doi": "10.5281/zenodo.24761332",
+            },
+            draft_id="avail-2-open",
+            env=self.env,
+        )
+        d_new = outbox.propose(
+            "create_issue",
+            template_id="website-request-issue",
+            slots={"doi": "10.1016/j.cell.2026.10.008", "paper_title": "New request paper"},
+            draft_id="req-new",
+            env=self.env,
+        )
+
+        # 1. Offline detection via requests/github.json (zero HTTP requests)
+        env_with_home = {**self.env, "RUNPAPERS_HOME": str(repo_dir)}
+        items = {d["id"]: d for d in outbox.inbox_items(env=env_with_home)}
+        self.assertTrue(items[d_closed["id"]]["stale_target"])
+        self.assertEqual(items[d_closed["id"]]["target_issue_state"], "closed")
+        self.assertEqual(items[d_closed["id"]]["target_issue_state_reason"], "completed")
+        self.assertEqual(items[d_closed["id"]]["lab_ask"]["rec"], "Reject stale draft")
+        self.assertIn("already closed", items[d_closed["id"]]["stale_reason"])
+
+        self.assertFalse(items[d_open["id"]]["stale_target"])
+        self.assertEqual(items[d_open["id"]]["target_issue_state"], "open")
+        self.assertEqual(items[d_open["id"]]["lab_ask"]["rec"], "Approve and send as drafted")
+
+        self.assertFalse(items[d_new["id"]]["stale_target"])
+        self.assertIsNone(items[d_new["id"]]["target_issue_state"])
+
+        # 2. Live --check-github detects closed non-request issues (e.g. Issue #99 not in requests/github.json)
+        d_prob_reply = outbox.propose(
+            "comment",
+            number=99,
+            body="Fixed in pack release.",
+            category="operational-reply",
+            draft_id="reply-99-closed",
+            env=env_with_home,
+        )
+
+        def fake_gh_check(method, url, body_bytes, headers):
+            self.assertNotIn("Authorization", headers)
+            self.assertIn("User-Agent", headers)
+            if method == "GET" and url.endswith("/issues/99"):
+                return 200, json.dumps({"number": 99, "state": "closed", "state_reason": "completed"})
+            if method == "GET" and url.endswith("/issues/1"):
+                return 200, json.dumps({"number": 1, "state": "closed", "state_reason": "completed"})
+            if method == "GET" and url.endswith("/issues/2"):
+                return 200, json.dumps({"number": 2, "state": "open", "state_reason": None})
+            raise AssertionError(f"unexpected HTTP call: {method} {url}")
+
+        live_items = {
+            d["id"]: d
+            for d in outbox.inbox_items(
+                env={**env_with_home, "GITHUB_TOKEN": "ghp_never_send_ambient_token"},
+                check_github=True,
+                requester=fake_gh_check,
+            )
+        }
+        self.assertIsNone(outbox._fetch_live_issue_state("evil/repo", 99, requester=fake_gh_check))
+        self.assertTrue(live_items[d_prob_reply["id"]]["stale_target"])
+        self.assertEqual(live_items[d_prob_reply["id"]]["target_issue_state"], "closed")
+        outbox.reject(d_prob_reply["id"], reason="issue 99 already closed", env=env_with_home)
+
+        # 3. `ops.board(reg)` and `rp ops outbox` / `rp outbox inbox` surface stale drafts cleanly
+        reg = registry.Registry(repo_dir)
+        b = ops.board(reg, env=env_with_home)
+        self.assertEqual(b["outbox"]["pending_count"], 3)
+        self.assertEqual(b["outbox"]["stale_count"], 1)
+        self.assertEqual(b["outbox"]["stale_drafts"][0]["id"], "avail-1-stale")
+
+        cli_env = {**os.environ, **env_with_home, "PYTHONPATH": str(REPO_ROOT / "src")}
+        inbox_txt = subprocess.check_output(
+            [sys.executable, "-m", "runpapers.cli", "outbox", "inbox"],
+            cwd=repo_dir,
+            env=cli_env,
+            text=True,
+        )
+        self.assertIn("avail-1-stale  [pack-available · STALE: issue closed]", inbox_txt)
+        self.assertIn("rp outbox reject avail-1-stale", inbox_txt)
+
+        ops_ob = json.loads(subprocess.check_output(
+            [sys.executable, "-m", "runpapers.cli", "ops", "outbox", "--json"],
+            cwd=repo_dir,
+            env=cli_env,
+            text=True,
+        ))
+        self.assertEqual(ops_ob["stale_count"], 1)
+        self.assertEqual(ops_ob["stale_drafts"][0]["number"], 1)
+
+        # 4. Graduated `outbox.send(auto=True)` skips stale closed-issue drafts (`avail-1-stale`) while sending open `#2`
+        cfg_path, pem_path, _ = self._create_temp_app_creds(mode=0o600)
+        auto_env = {
+            **env_with_home,
+            "RUNPAPERS_GITHUB_APP_CONFIG": str(cfg_path),
+            "RUNPAPERS_GITHUB_APP_PEM": str(pem_path),
+        }
+        outbox.set_category_mode("pack-available", "auto", pi_graduated=True, env=auto_env)
+        posted_urls = []
+
+        def fake_auto_send_http(method, url, body_bytes, headers):
+            if url.endswith("/access_tokens"):
+                return 201, json.dumps({"token": "ghs_test_auto"})
+            posted_urls.append((method, url))
+            return 200, json.dumps({"html_url": "https://github.com/runpapers/runpapers/issues/2"})
+
+        send_res = outbox.send(
+            auto=True,
+            now_epoch=1_795_800_000,
+            env=auto_env,
+            reg_root=repo_dir,
+            requester=fake_auto_send_http,
+        )
+        self.assertEqual([s["id"] for s in send_res["sent"]], ["avail-2-open"])
+        self.assertEqual([s["id"] for s in send_res["skipped_closed"]], ["avail-1-stale"])
+        self.assertTrue(all("/issues/1" not in u for _, u in posted_urls), posted_urls)
+        self.assertEqual(outbox.get_draft("avail-1-stale", env=auto_env)["status"], "pending")
+        self.assertEqual(outbox.get_draft("avail-2-open", env=auto_env)["status"], "sent")
 
 
 if __name__ == "__main__":

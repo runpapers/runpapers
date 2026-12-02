@@ -21,6 +21,7 @@ jobs:
       - name: node unit tests
         run: |
           node --test deploy/cloudflare/worker.test.mjs
+          node --test deploy/cloudflare/intake.test.mjs
           node --test tests/search_ui.test.mjs
           node --test tests/forms_ui.test.mjs
 

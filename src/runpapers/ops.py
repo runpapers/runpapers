@@ -25,7 +25,8 @@ GREY_CLOUD_FALLBACK = (
 )
 
 
-def board(reg):
+def board(reg, *, outbox=None, check_github=False, issue_states=None, env=None, requester=None):
+    from . import outbox as outbox_mod
     from . import triage
 
     packs = {p.doi: p for p in reg.packs()}
@@ -80,9 +81,18 @@ def board(reg):
             continue
         tst = triage.triage_status(reg.root, r["doi"])
         req_rows.append({**r, "triage": tst["state"], "triage_ready": tst["ready"]})
+    ob_sum = outbox_mod.summary(
+        reg_root=reg.root,
+        outbox=outbox,
+        check_github=check_github,
+        issue_states=issue_states,
+        env=env,
+        requester=requester,
+    )
     return {"generated": now(), "rp_version": __version__, "repo": str(reg.root), "counts": counts, "papers": rows,
             "signoff_queue": [{"doi": r["doi"], "title": r["title"], "review": r.get("review")} for r in signoff],
             "requests": req_rows[:30],
+            "outbox": ob_sum,
             "site": {"built": site_dir.is_dir(), "built_at": _mtime(site_dir / "index.json")},
             "nightly": nightly, "git": git}
 

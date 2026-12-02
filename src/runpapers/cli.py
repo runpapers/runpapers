@@ -780,16 +780,28 @@ def c_outbox(a):
             txt = "ok" if res["ok"] else "\n".join(f"error: {m}" for m in errs)
             exit_code = 0 if res["ok"] else 1
         elif cmd_name == "list":
-            res = outbox.list_drafts(status=a.status, category=a.category, outbox=a.outbox)
+            res = outbox.list_drafts(
+                status=a.status,
+                category=a.category,
+                outbox=a.outbox,
+                check_github=bool(getattr(a, "check_github", False)),
+            )
             txt = "\n".join(
-                f"{d['id']}  {d['status']:8}  {d['action']:15}  {d['category']:22}  {d.get('issue_url') or d.get('title') or ''}"
+                f"{d['id']}  {d['status']:8}  {d['action']:15}  {d['category']:22}  "
+                f"{d.get('issue_url') or d.get('title') or ''}"
+                + ("  [STALE: issue already closed]" if d.get("stale_target") else "")
                 for d in res
             ) or "no outbox drafts"
             exit_code = 0
         elif cmd_name == "inbox":
-            res = outbox.inbox_items(category=a.category, outbox=a.outbox)
+            res = outbox.inbox_items(
+                category=a.category,
+                outbox=a.outbox,
+                check_github=bool(getattr(a, "check_github", False)),
+            )
             txt = "\n".join(
-                f"{d['id']}  [{d['category']}]  {d['lab_ask']['question']}  ({d['approve_cmd']})"
+                f"{d['id']}  [{d['category']}" + (" · STALE: issue closed" if d.get("stale_target") else "") + f"]  "
+                f"{d['lab_ask']['question']}  ({d['reject_cmd'] if d.get('stale_target') else d['approve_cmd']})"
                 for d in res
             ) or "no pending outbox drafts"
             exit_code = 0
@@ -827,7 +839,12 @@ def c_outbox(a):
             txt = f"graduated {a.category} to auto mode"
             exit_code = 0
         elif cmd_name == "send":
-            res = outbox.send(draft_id=a.draft_id, auto=bool(a.auto), outbox=a.outbox)
+            res = outbox.send(
+                draft_id=a.draft_id,
+                auto=bool(a.auto),
+                outbox=a.outbox,
+                check_github=bool(getattr(a, "check_github", False)),
+            )
             if res.get("configured") is False:
                 txt = res.get("note") or "GitHub App not configured yet; approved draft kept in outbox"
             else:
@@ -878,9 +895,38 @@ def c_ops(a):
         return
     reg = reg_()
     if a.action == "board":
-        b = ops.board(reg)
+        b = ops.board(
+            reg,
+            outbox=getattr(a, "outbox", None),
+            check_github=bool(getattr(a, "check_github", False)),
+        )
+        ob = b.get("outbox") or {}
+        ob_lines = []
+        if ob.get("stale_count"):
+            stale_ids = ", ".join(
+                f"{s['id']} ({s.get('repo') or 'runpapers/runpapers'}#{s.get('number')} closed)"
+                for s in (ob.get("stale_drafts") or [])
+            )
+            ob_lines.append(f"  WARN outbox: {ob['stale_count']} stale draft(s) targeting already-closed issue(s): {stale_ids}")
+        elif ob.get("pending_count") or ob.get("approved_count"):
+            ob_lines.append(f"  outbox: {ob.get('pending_count', 0)} pending, {ob.get('approved_count', 0)} approved")
         out(b, a.json, "\n".join([f"RunPapers board  {b['generated']}", "  " + "  ".join(f"{k}:{v}" for k, v in b["counts"].items() if v)] +
-                                 [f"  {r['stage']:13} {(r.get('short') or '')[:26]:26} {r['doi']}  -> {r.get('next', '')}" for r in b["papers"]]))
+                                 [f"  {r['stage']:13} {(r.get('short') or '')[:26]:26} {r['doi']}  -> {r['next']}" if 'next' in r else f"  {r['stage']:13} {(r.get('short') or '')[:26]:26} {r['doi']}  -> " for r in b["papers"]] + ob_lines))
+    elif a.action == "outbox":
+        from . import outbox as outbox_mod
+        ob = outbox_mod.summary(
+            reg_root=reg.root,
+            outbox=getattr(a, "outbox", None),
+            check_github=bool(getattr(a, "check_github", False)),
+        )
+        if ob.get("stale_count"):
+            lines = [f"WARN outbox: {ob['stale_count']} stale draft(s) targeting already-closed GitHub issue(s):"] + [
+                f"  {s['id']}  {s['status']}  {s['action']}  {s.get('issue_url') or ''}  -> {s['reject_cmd']}"
+                for s in (ob.get("stale_drafts") or [])
+            ]
+        else:
+            lines = [f"OK outbox: {ob.get('pending_count', 0)} pending, {ob.get('approved_count', 0)} approved, 0 stale closed-issue drafts"]
+        out(ob, a.json, "\n".join(lines))
     elif a.action == "nightly":
         out(ops.nightly(reg), a.json)
     elif a.action == "targets":
@@ -1092,10 +1138,10 @@ def main(argv=None):
     sp.add_argument("--outbox"); sp.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
     sp = ob_sub.add_parser("list", help="List queued outbox drafts enriched with Inbox metadata.")
     sp.add_argument("--status", choices=("pending", "approved", "rejected", "sent"))
-    sp.add_argument("--category"); sp.add_argument("--outbox")
+    sp.add_argument("--category"); sp.add_argument("--check-github", action="store_true"); sp.add_argument("--outbox")
     sp.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
     sp = ob_sub.add_parser("inbox", help="List pending outbox drafts with one-click Inbox choice payloads.")
-    sp.add_argument("--category"); sp.add_argument("--outbox")
+    sp.add_argument("--category"); sp.add_argument("--check-github", action="store_true"); sp.add_argument("--outbox")
     sp.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
     sp = ob_sub.add_parser("approve", help="Approve a queued draft and send it if GitHub App credentials are configured.")
     sp.add_argument("id"); sp.add_argument("--by", default="maintainer")
@@ -1121,10 +1167,13 @@ def main(argv=None):
     sp.add_argument("--outbox"); sp.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
     sp = ob_sub.add_parser("send", help="Validate, rate-limit, and send approved (or graduated --auto) outbox items.")
     sp.add_argument("--id", dest="draft_id"); sp.add_argument("--auto", action="store_true")
+    sp.add_argument("--check-github", action="store_true")
     sp.add_argument("--outbox"); sp.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
-    s = cmd("ops", c_ops, "Maintainer: board, nightly, targets, prepublish, fresh-history, github-setup, interaction-limits, cert-check.")
-    s.add_argument("action", choices=["board", "nightly", "targets", "prepublish", "fresh-history", "github-setup", "interaction-limits", "cert-check"])
+    s = cmd("ops", c_ops, "Maintainer: board, outbox, nightly, targets, prepublish, fresh-history, github-setup, interaction-limits, cert-check.")
+    s.add_argument("action", choices=["board", "outbox", "nightly", "targets", "prepublish", "fresh-history", "github-setup", "interaction-limits", "cert-check"])
     s.add_argument("--repo")
+    s.add_argument("--outbox", help="optional outbox directory override for board / outbox checks")
+    s.add_argument("--check-github", action="store_true", help="query live GitHub issue states when checking outbox drafts")
     s.add_argument("--maintainer", help="GitHub login for @<org>/pi team membership in github-setup (default: authenticated user)")
     s.add_argument("--governance-only", action="store_true", help="configure GitHub team, fork approval, and PR ruleset without pushing git")
     s.add_argument("--limit", dest="limit_group", default="collaborators_only",

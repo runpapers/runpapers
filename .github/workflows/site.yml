@@ -1,5 +1,6 @@
-# The public website on GitHub Pages. Every deploy re-runs CI-eligible recipes from the original data, pulls public
-# website votes and approved comments, updates closed daily snapshots on the orphan `stats` branch, and builds the site.
+# The public website on GitHub Pages (< 2 min deploy): pulls public website votes and approved comments, updates
+# closed daily snapshots on the orphan `stats` branch, and builds static pages from verified release snapshots.
+# Full CI-eligible recipe verification runs on pull requests (`validate.yml`) and weekly in `pack-drift.yml`.
 name: site
 on:
   push:
@@ -7,7 +8,7 @@ on:
   issues:
     types: [opened, edited, closed, reopened, labeled]
   schedule:
-    - cron: "17 7 * * *"          # daily: refresh usage numbers, status events, and request vote counts
+    - cron: "23 6 * * *"          # daily off-peak UTC: refresh usage numbers, status events, and request vote counts
   workflow_dispatch:
 permissions:
   contents: write                 # used strictly to append closed snapshots to the orphan `stats` branch, never `main`
@@ -20,21 +21,15 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - uses: actions/cache@v4
         with:
-          path: ~/.cache/runpapers/data
-          key: rp-data-${{ hashFiles('papers/**/pack.toml') }}
-          restore-keys: rp-data-
-      - uses: actions/cache@v4
-        with:
           path: ~/.cache/runpapers/releases
           key: rp-releases-${{ hashFiles('papers/**/verify/release.json') }}
           restore-keys: rp-releases-
-      - name: Re-run CI-eligible pack recipes from the original data
-        run: uvx --from . rp verify --all --no-cap || echo "some packs did not pass"
       - name: Snapshot public website votes and approved comments
         run: |
           mkdir -p build

@@ -351,6 +351,7 @@ class OutsideContributionsTests(unittest.TestCase):
         for required_step in (
             "unittest discover -s tests",
             "node --test",
+            "deploy/cloudflare/intake.test.mjs",
             "rp lint --all",
             "runpapers.spec --pr",
             "HEAD_SHA: ${{ github.event.pull_request.head.sha }}",
@@ -373,6 +374,52 @@ class OutsideContributionsTests(unittest.TestCase):
         self.assertNotIn("pull_request.title", cap_text)
         self.assertNotIn("pull_request.body", cap_text)
         self.assertIn("python3 -m runpapers.pr_guard --from-event", cap_text)
+
+        # 3. `site.yml` is decoupled from full recipe re-execution (< 2 min deploy) while `pack-drift.yml` runs loudly weekly
+        site_path = REPO_ROOT / ".github" / "workflows" / "site.yml"
+        drift_path = REPO_ROOT / ".github" / "workflows" / "pack-drift.yml"
+        self.assertTrue(site_path.is_file())
+        self.assertTrue(drift_path.is_file())
+
+        site_text = site_path.read_text(encoding="utf-8")
+        self.assertNotIn("rp verify", site_text)
+        self.assertNotIn("~/.cache/runpapers/data", site_text)
+        self.assertIn("timeout-minutes: 10", site_text)
+        self.assertIn("~/.cache/runpapers/releases", site_text)
+        self.assertIn("rp site build --out _site", site_text)
+
+        drift_text = drift_path.read_text(encoding="utf-8")
+        self.assertIn("schedule:", drift_text)
+        self.assertIn("workflow_dispatch:", drift_text)
+        self.assertRegex(drift_text, r"(?m)^permissions:\s*\n\s+contents:\s*read\b")
+        self.assertNotIn("pull_request_target", drift_text)
+        self.assertNotIn("secrets.", drift_text)
+        self.assertNotIn("|| echo", drift_text)
+        self.assertNotIn("|| true", drift_text)
+        self.assertNotIn("continue-on-error: true", drift_text)
+        self.assertIn("fail-fast: false", drift_text)
+        self.assertIn("verify.run_l1(pk, ci=False", drift_text)
+        self.assertIn("sys.exit(1)", drift_text)
+
+        # Execute the `pack-drift.yml` discover snippet offline to confirm matrix JSON generation
+        discover_py = drift_text.split("PYTHONPATH=src python3 - <<'PY'\n", 1)[1].split("\n          PY", 1)[0]
+        import textwrap
+        with tempfile.TemporaryDirectory() as td:
+            gh_out = Path(td) / "gh_output.txt"
+            proc_all = subprocess.run(
+                [sys.executable, "-c", textwrap.dedent(discover_py)],
+                cwd=REPO_ROOT,
+                env={**os.environ, "PYTHONPATH": str(REPO_ROOT / "src"), "GITHUB_OUTPUT": str(gh_out), "TARGET_PACK": ""},
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            self.assertIn("Selected", proc_all.stdout)
+            out_lines = dict(ln.split("=", 1) for ln in gh_out.read_text(encoding="utf-8").splitlines() if "=" in ln)
+            self.assertEqual(out_lines["has_packs"], "true")
+            discovered_dois = json.loads(out_lines["packs"])
+            self.assertIn("10.1016/j.cell.2026.10.012", discovered_dois)
+            self.assertGreaterEqual(len(discovered_dois), 3)
 
     def test_pr_cap_closes_third_open_external_pr_and_allows_collaborators(self):
         open_prs = []
