@@ -14,7 +14,12 @@ import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(REPO_ROOT / "src"))
+for _p in (REPO_ROOT / "src", REPO_ROOT / "tests"):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
+import _tmp  # noqa: E402
+_tmp.ensure_roomy_tmpdir()
 
 from runpapers import cli, ids, intake, newpack, ops, outbox, registry, release, requests_log, stats, triage  # noqa: E402
 
@@ -66,7 +71,10 @@ VALID_NOT_POSSIBLE_TOML = textwrap.dedent("""\
 
 class RequestLoopTests(unittest.TestCase):
     def setUp(self):
+        self._saved_home = os.environ.get("RUNPAPERS_HOME")
+        self.addCleanup(self._restore_env)
         self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
         self.tmp = Path(self._tmp.name)
         self.root = self.tmp / "reg"
         (self.root / "papers").mkdir(parents=True)
@@ -89,15 +97,17 @@ class RequestLoopTests(unittest.TestCase):
             pmid = "43020015"
             title = "From the human genome to the human brain cell atlas"
         """))
-        self._saved_home = os.environ.get("RUNPAPERS_HOME")
         os.environ["RUNPAPERS_HOME"] = str(self.root)
         self.reg = registry.Registry(self.root)
 
-    def tearDown(self):
+    def _restore_env(self):
         if self._saved_home is None:
             os.environ.pop("RUNPAPERS_HOME", None)
         else:
             os.environ["RUNPAPERS_HOME"] = self._saved_home
+
+    def tearDown(self):
+        self._restore_env()
         self._tmp.cleanup()
 
     def test_requested_papers_show_title_authors_journal_year_and_pmid_like_collection_papers(self):

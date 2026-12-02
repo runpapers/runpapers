@@ -18,7 +18,12 @@ from pathlib import Path
 from unittest import mock
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(REPO_ROOT / "src"))
+for _p in (REPO_ROOT / "src", REPO_ROOT / "tests"):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
+import _tmp  # noqa: E402
+_tmp.ensure_roomy_tmpdir()
 
 from runpapers import cli, data, ids, ops, registry, release, requests_log, stats, usertest, verify, workspace  # noqa: E402
 
@@ -379,7 +384,9 @@ class StatsPipelineAndCertTests(unittest.TestCase):
 
     def setUp(self):
         self._saved = {k: os.environ.get(k) for k in ("RUNPAPERS_HOME", "RUNPAPERS_CACHE", "RUNPAPERS_NO_CAP")}
+        self.addCleanup(self._restore_env)
         self.tmp = Path(tempfile.mkdtemp(prefix="rp-stats-test-"))
+        self.addCleanup(shutil.rmtree, self.tmp, True)
         self.root = self.tmp / "reg"
         (self.root / "papers").mkdir(parents=True)
         (self.root / "collections").mkdir()
@@ -392,13 +399,16 @@ class StatsPipelineAndCertTests(unittest.TestCase):
         os.environ["RUNPAPERS_NO_CAP"] = "1"
         self.reg = registry.Registry(self.root)
 
-    def tearDown(self):
-        shutil.rmtree(self.tmp, ignore_errors=True)
+    def _restore_env(self):
         for k, v in self._saved.items():
             if v is None:
                 os.environ.pop(k, None)
             else:
                 os.environ[k] = v
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+        self._restore_env()
 
     def _scaffold_pack(self, doi, *, title="Stats test paper", publish_at=None, zenodo_id="9999999"):
         d = self.reg.pack_dir(doi)

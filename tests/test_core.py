@@ -11,7 +11,12 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+for _p in (ROOT / "src", ROOT / "tests"):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
+import _tmp  # noqa: E402
+_tmp.ensure_roomy_tmpdir()
 
 from runpapers import ids, ops, recipes, requests_log, site, spec, verify, workspace  # noqa: E402
 from runpapers.registry import Registry  # noqa: E402
@@ -110,7 +115,10 @@ QS = "".join(f'[[question]]\nid = "q{i}"\nask = "q{i}?"\nanswer = {i}\ntolerance
 
 class Base(unittest.TestCase):
     def setUp(self):
+        self._saved_env = {k: os.environ.get(k) for k in ("RUNPAPERS_HOME", "RUNPAPERS_CACHE", "RUNPAPERS_NO_CAP")}
+        self.addCleanup(self._restore_env)
         self.tmp = Path(tempfile.mkdtemp(prefix="rp-test-"))
+        self.addCleanup(shutil.rmtree, self.tmp, True)
         self.root = self.tmp / "reg"
         (self.root / "papers").mkdir(parents=True)
         (self.root / "runpapers.toml").write_text('name = "t"\n')
@@ -138,10 +146,16 @@ class Base(unittest.TestCase):
         (cache / "counts.csv").write_bytes(CSV)
         self.dir = d
 
+    def _restore_env(self):
+        for k, v in self._saved_env.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
-        for k in ("RUNPAPERS_HOME", "RUNPAPERS_CACHE", "RUNPAPERS_NO_CAP"):
-            os.environ.pop(k, None)
+        self._restore_env()
 
     def pack(self):
         return self.reg.pack(DOI)

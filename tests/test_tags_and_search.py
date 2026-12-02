@@ -14,9 +14,15 @@ import threading
 import tomllib
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+for _p in (ROOT / "src", ROOT / "tests"):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
+import _tmp  # noqa: E402
+_tmp.ensure_roomy_tmpdir()
 
 from runpapers import catalog, cli, ids, mcp_server, ops, requests_log, search, site, spec, verify, vocab, workspace  # noqa: E402
 from runpapers.registry import Pack, Registry  # noqa: E402
@@ -113,7 +119,9 @@ collection = ["BICAN basal ganglia 2026"]
 class TagsAndVocabTests(unittest.TestCase):
     def setUp(self):
         self._saved = {k: os.environ.get(k) for k in ("RUNPAPERS_HOME", "RUNPAPERS_CACHE", "RUNPAPERS_NO_CAP")}
+        self.addCleanup(self._restore_env)
         self.tmp = Path(tempfile.mkdtemp(prefix="rp-tags-test-"))
+        self.addCleanup(shutil.rmtree, self.tmp, True)
         self.root = self.tmp / "reg"
         (self.root / "papers").mkdir(parents=True)
         (self.root / "collections").mkdir()
@@ -140,13 +148,16 @@ class TagsAndVocabTests(unittest.TestCase):
         (cache / "counts.csv").write_bytes(CSV)
         self.dir = d
 
-    def tearDown(self):
-        shutil.rmtree(self.tmp, ignore_errors=True)
+    def _restore_env(self):
         for k, v in self._saved.items():
             if v is None:
                 os.environ.pop(k, None)
             else:
                 os.environ[k] = v
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+        self._restore_env()
 
     # `rp lint` fails on a `tags.toml` label not in `vocab/` and passes when it is.
     def test_lint_rejects_unknown_vocab_label_and_accepts_known(self):
@@ -761,7 +772,14 @@ class TagsAndVocabTests(unittest.TestCase):
         self.assertEqual(spec.lint_collections(real_reg), {})
         self.assertEqual(len(real_reg.planned()), 28)
 
-        sdir, _ = site.build(real_reg, out=self.tmp / "real-site", base_url="https://runpapers.com")
+        with mock.patch("urllib.request.urlopen", side_effect=AssertionError("real-repo unit test must stay offline")):
+            sdir, _ = site.build(
+                real_reg,
+                out=self.tmp / "real-site",
+                base_url="https://runpapers.com",
+                include_unreleased=True,
+                l1_dir=self.tmp / "empty-l1",
+            )
         for rel in ("papers/index.html", "papers/index.md", "papers/search.json", "search.js"):
             p = sdir / rel
             self.assertTrue(p.is_file(), rel)

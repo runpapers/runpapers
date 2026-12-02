@@ -7,7 +7,12 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+for _p in (ROOT / "src", ROOT / "tests"):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
+import _tmp  # noqa: E402
+_tmp.ensure_roomy_tmpdir()
 
 from runpapers import autotag, papers_page, requests_log, site, vocab  # noqa: E402
 

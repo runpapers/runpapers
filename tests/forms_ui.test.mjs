@@ -9,6 +9,8 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { makeTestTmpDir } from "./_tmp.mjs";
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, "..");
@@ -16,34 +18,42 @@ const VENV_PY = path.join(ROOT, ".venv", "bin", "python");
 const PYTHON = fs.existsSync(VENV_PY) ? VENV_PY : "python3";
 const require = createRequire(import.meta.url);
 
-const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "rp-forms-ui-"));
+const { tmpRoot, cleanup: cleanupTmpRoot } = makeTestTmpDir("rp-forms-ui-");
 const siteDir = path.join(tmpRoot, "site");
+const emptyL1Dir = path.join(tmpRoot, "empty-l1");
 const intakeFixture = path.join(tmpRoot, "intake.json");
 
-fs.writeFileSync(
-  intakeFixture,
-  JSON.stringify({
-    turnstile_sitekey: "0x4AAA_built_key",
-    votes: { "10.1016/j.cell.2026.09.014": 4 },
-    approved_comments: {},
-  }),
-);
+try {
+  fs.writeFileSync(
+    intakeFixture,
+    JSON.stringify({
+      turnstile_sitekey: "0x4AAA_built_key",
+      votes: { "10.1016/j.cell.2026.09.014": 4 },
+      approved_comments: {},
+    }),
+  );
 
-execFileSync(
-  PYTHON,
-  [
-    "-m", "runpapers.cli", "site", "build",
-    "--out", siteDir,
-    "--base-url", "https://runpapers.com",
-    "--include-unreleased",
-    "--intake", intakeFixture,
-  ],
-  {
-    cwd: ROOT,
-    env: { ...process.env, RUNPAPERS_HOME: ROOT, PYTHONPATH: path.join(ROOT, "src") },
-    stdio: "pipe",
-  },
-);
+  execFileSync(
+    PYTHON,
+    [
+      "-c",
+      "import sys; from pathlib import Path; from runpapers import registry, site; " +
+        "site.build(registry.Registry(Path(sys.argv[1])), out=Path(sys.argv[2]), base_url='https://runpapers.com', include_unreleased=True, intake_path=Path(sys.argv[3]), l1_dir=Path(sys.argv[4]))",
+      ROOT,
+      siteDir,
+      intakeFixture,
+      emptyL1Dir,
+    ],
+    {
+      cwd: ROOT,
+      env: { ...process.env, RUNPAPERS_HOME: ROOT, PYTHONPATH: path.join(ROOT, "src") },
+      stdio: "pipe",
+    },
+  );
+} catch (err) {
+  cleanupTmpRoot();
+  throw err;
+}
 
 const FormsUI = require(path.join(siteDir, "forms.js"));
 const SearchUI = require(path.join(siteDir, "search.js"));
@@ -57,7 +67,7 @@ const paperDetailHtmlRaw = fs.readFileSync(
 const searchData = JSON.parse(fs.readFileSync(path.join(siteDir, "papers", "search.json"), "utf8"));
 
 test.after(() => {
-  fs.rmSync(tmpRoot, { recursive: true, force: true });
+  cleanupTmpRoot();
 });
 
 function matchSimpleSelector(el, sel) {

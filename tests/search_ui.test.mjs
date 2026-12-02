@@ -8,6 +8,8 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { makeTestTmpDir } from "./_tmp.mjs";
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, "..");
@@ -15,14 +17,31 @@ const VENV_PY = path.join(ROOT, ".venv", "bin", "python");
 const PYTHON = fs.existsSync(VENV_PY) ? VENV_PY : "python3";
 const require = createRequire(import.meta.url);
 
-const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "rp-search-ui-"));
+const { tmpRoot, cleanup: cleanupTmpRoot } = makeTestTmpDir("rp-search-ui-");
 const siteDir = path.join(tmpRoot, "site");
+const emptyL1Dir = path.join(tmpRoot, "empty-l1");
 
-execFileSync(PYTHON, ["-m", "runpapers.cli", "site", "build", "--out", siteDir, "--base-url", "https://runpapers.com", "--include-unreleased"], {
-  cwd: ROOT,
-  env: { ...process.env, RUNPAPERS_HOME: ROOT, PYTHONPATH: path.join(ROOT, "src") },
-  stdio: "pipe",
-});
+try {
+  execFileSync(
+    PYTHON,
+    [
+      "-c",
+      "import sys; from pathlib import Path; from runpapers import registry, site; " +
+        "site.build(registry.Registry(Path(sys.argv[1])), out=Path(sys.argv[2]), base_url='https://runpapers.com', include_unreleased=True, l1_dir=Path(sys.argv[3]))",
+      ROOT,
+      siteDir,
+      emptyL1Dir,
+    ],
+    {
+      cwd: ROOT,
+      env: { ...process.env, RUNPAPERS_HOME: ROOT, PYTHONPATH: path.join(ROOT, "src") },
+      stdio: "pipe",
+    },
+  );
+} catch (err) {
+  cleanupTmpRoot();
+  throw err;
+}
 
 const SearchUI = require(path.join(siteDir, "search.js"));
 const searchJsonRaw = fs.readFileSync(path.join(siteDir, "papers", "search.json"), "utf8");
@@ -32,7 +51,7 @@ const searchJsRaw = fs.readFileSync(path.join(siteDir, "search.js"), "utf8");
 const searchData = JSON.parse(searchJsonRaw);
 
 test.after(() => {
-  fs.rmSync(tmpRoot, { recursive: true, force: true });
+  cleanupTmpRoot();
 });
 
 // Minimal DOM harness sufficient to exercise renderResults() and initPapersPage() without external libraries.

@@ -20,7 +20,12 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+for _p in (ROOT / "src", ROOT / "tests"):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
+import _tmp  # noqa: E402
+_tmp.ensure_roomy_tmpdir()
 
 from runpapers import catalog, cli, ids, mcp_server, ops, release, requests_log, site, stats, usertest, verify  # noqa: E402
 from runpapers.registry import Registry, write_json  # noqa: E402
@@ -69,9 +74,11 @@ class SiteV1Tests(unittest.TestCase):
                 "RUNPAPERS_INTAKE",
             )
         }
+        self.addCleanup(self._restore_env)
         os.environ.pop("RUNPAPERS_STATS", None)
         os.environ.pop("RUNPAPERS_INTAKE", None)
         self.tmp = Path(tempfile.mkdtemp(prefix="rp-site-v1-"))
+        self.addCleanup(shutil.rmtree, self.tmp, True)
         self.root = self.tmp / "reg"
         (self.root / "papers").mkdir(parents=True)
         (self.root / "collections").mkdir()
@@ -102,13 +109,16 @@ class SiteV1Tests(unittest.TestCase):
             publish=False,
         )
 
-    def tearDown(self):
-        shutil.rmtree(self.tmp, ignore_errors=True)
+    def _restore_env(self):
         for k, v in self._saved.items():
             if v is None:
                 os.environ.pop(k, None)
             else:
                 os.environ[k] = v
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+        self._restore_env()
 
     def _create_pack(self, doi, *, pmid, title, first_author, publish):
         d = self.reg.pack_dir(doi)
@@ -615,7 +625,14 @@ class SiteV1Tests(unittest.TestCase):
 
         # Also verify against the real repository's 31-recipe pack (10.1016/j.cell.2026.10.012) in preview mode.
         real_reg = Registry(ROOT)
-        real_site, _ = site.build(real_reg, out=self.tmp / "real-ac9", base_url="https://runpapers.com", include_unreleased=True)
+        with mock.patch("urllib.request.urlopen", side_effect=AssertionError("real-repo unit test must stay offline")):
+            real_site, _ = site.build(
+                real_reg,
+                out=self.tmp / "real-ac9",
+                base_url="https://runpapers.com",
+                include_unreleased=True,
+                l1_dir=self.tmp / "empty-l1",
+            )
         real_home_bytes, _ = self._first_load_bytes(real_site, real_site / "index.html")
         real_paper_bytes, _ = self._first_load_bytes(
             real_site,

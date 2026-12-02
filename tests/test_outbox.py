@@ -11,9 +11,15 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest import mock
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(REPO_ROOT / "src"))
+for _p in (REPO_ROOT / "src", REPO_ROOT / "tests"):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
+import _tmp  # noqa: E402
+_tmp.ensure_roomy_tmpdir()
 
 from runpapers import cli, intake, outbox, registry, site  # noqa: E402
 
@@ -21,6 +27,7 @@ from runpapers import cli, intake, outbox, registry, site  # noqa: E402
 class OutboxTests(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
         self.tmp_path = Path(self._tmp.name)
         self.ob_dir = self.tmp_path / "ext_outbox"
         self.env = {"RUNPAPERS_OUTBOX_DIR": str(self.ob_dir)}
@@ -608,7 +615,8 @@ class OutboxTests(unittest.TestCase):
         os.environ["RUNPAPERS_OUTBOX_DIR"] = str(self.ob_dir)
         try:
             reg = registry.Registry(REPO_ROOT)
-            site.build(reg, out=site_out)
+            with mock.patch("urllib.request.urlopen", side_effect=AssertionError("real-repo unit test must stay offline")):
+                site.build(reg, out=site_out, include_unreleased=True, l1_dir=self.tmp_path / "empty_l1")
         finally:
             if prev_ob is None:
                 os.environ.pop("RUNPAPERS_OUTBOX_DIR", None)

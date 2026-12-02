@@ -13,7 +13,12 @@ import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(REPO_ROOT / "src"))
+for _p in (REPO_ROOT / "src", REPO_ROOT / "tests"):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
+import _tmp  # noqa: E402
+_tmp.ensure_roomy_tmpdir()
 
 from runpapers import data, ids, ops, recipes, registry, spec, verify  # noqa: E402
 
@@ -23,7 +28,14 @@ TEST_DOI = "10.9999/prov.2026.001"
 
 class VerifyProvenanceTests(unittest.TestCase):
     def setUp(self):
+        self._saved_env = {
+            "RUNPAPERS_HOME": os.environ.get("RUNPAPERS_HOME"),
+            "RUNPAPERS_CACHE": os.environ.get("RUNPAPERS_CACHE"),
+            "RUNPAPERS_NO_CAP": os.environ.get("RUNPAPERS_NO_CAP"),
+        }
+        self.addCleanup(self._restore_env)
         self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
         self.tmp = Path(self._tmp.name)
         self.root = self.tmp / "reg"
         self.cache = self.tmp / "cache"
@@ -32,11 +44,6 @@ class VerifyProvenanceTests(unittest.TestCase):
         shutil.copytree(REPO_ROOT / "vocab", self.root / "vocab")
         (self.root / "runpapers.toml").write_text('name = "prov-test"\n')
 
-        self._saved_env = {
-            "RUNPAPERS_HOME": os.environ.get("RUNPAPERS_HOME"),
-            "RUNPAPERS_CACHE": os.environ.get("RUNPAPERS_CACHE"),
-            "RUNPAPERS_NO_CAP": os.environ.get("RUNPAPERS_NO_CAP"),
-        }
         os.environ["RUNPAPERS_HOME"] = str(self.root)
         os.environ["RUNPAPERS_CACHE"] = str(self.cache)
         os.environ["RUNPAPERS_NO_CAP"] = "1"
@@ -55,12 +62,15 @@ class VerifyProvenanceTests(unittest.TestCase):
 
         self._write_pack_files()
 
-    def tearDown(self):
+    def _restore_env(self):
         for k, v in self._saved_env.items():
             if v is None:
                 os.environ.pop(k, None)
             else:
                 os.environ[k] = v
+
+    def tearDown(self):
+        self._restore_env()
         self._tmp.cleanup()
 
     def _write_pack_files(self, *, d1_md5=None, d2_md5=None, d2_size=None, fig1_expected=6.0):

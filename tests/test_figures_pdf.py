@@ -21,7 +21,12 @@ import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+for _p in (ROOT / "src", ROOT / "tests"):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
+import _tmp  # noqa: E402
+_tmp.ensure_roomy_tmpdir()
 
 from runpapers import catalog, cli, data, figures, ids, mcp_server, ops, papers_page, release, site, spec, verify  # noqa: E402
 from runpapers.registry import Pack, Registry, sha256_file, write_json  # noqa: E402
@@ -138,23 +143,28 @@ def inspect_pdf(pdf_path: Path) -> dict:
 
 class FiguresPdfTests(unittest.TestCase):
     def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory(prefix="rp-fig-test-")
-        self.tmp = Path(self._tmp.name)
         self.saved_env = {
             k: os.environ.get(k)
             for k in ("RUNPAPERS_HOME", "RUNPAPERS_CACHE", "RUNPAPERS_REFS", "RUNPAPERS_NO_CAP", "RUNPAPERS_FONT_CACHE")
         }
+        self.addCleanup(self._restore_env)
+        self._tmp = tempfile.TemporaryDirectory(prefix="rp-fig-test-")
+        self.addCleanup(self._tmp.cleanup)
+        self.tmp = Path(self._tmp.name)
         os.environ["RUNPAPERS_CACHE"] = str(self.tmp / "cache")
         os.environ["RUNPAPERS_NO_CAP"] = "1"
         os.environ.pop("RUNPAPERS_REFS", None)
         os.environ.pop("RUNPAPERS_FONT_CACHE", None)
 
-    def tearDown(self):
+    def _restore_env(self):
         for k, v in self.saved_env.items():
             if v is None:
                 os.environ.pop(k, None)
             else:
                 os.environ[k] = v
+
+    def tearDown(self):
+        self._restore_env()
         self._tmp.cleanup()
 
     def _setup_registry_with_cell_pack(self) -> tuple[Registry, Pack]:

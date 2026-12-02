@@ -16,7 +16,12 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+for _p in (ROOT / "src", ROOT / "tests"):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
+import _tmp  # noqa: E402
+_tmp.ensure_roomy_tmpdir()
 
 from runpapers import cli, ids, ops, release, site, spec, stats, usertest, verify, workspace  # noqa: E402
 from runpapers.registry import Registry, write_json  # noqa: E402
@@ -65,10 +70,12 @@ class ReleasesV2SnapshotTests(unittest.TestCase):
                 self._agent_env_key,
             )
         }
+        self.addCleanup(self._restore_env)
         for k in ("RUNPAPERS_STATS", "RUNPAPERS_INTAKE", "RUNPAPERS_BASE", "RUNPAPERS_RP_CMD", self._agent_env_key):
             os.environ.pop(k, None)
 
         self.tmp = Path(tempfile.mkdtemp(prefix="rp-rel-v2-"))
+        self.addCleanup(shutil.rmtree, self.tmp, True)
         self.root = self.tmp / "reg"
         (self.root / "papers").mkdir(parents=True)
         (self.root / "collections").mkdir()
@@ -96,13 +103,16 @@ class ReleasesV2SnapshotTests(unittest.TestCase):
             publish=False,
         )
 
-    def tearDown(self):
-        shutil.rmtree(self.tmp, ignore_errors=True)
+    def _restore_env(self):
         for k, v in self._saved.items():
             if v is None:
                 os.environ.pop(k, None)
             else:
                 os.environ[k] = v
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+        self._restore_env()
 
     def _pack_toml_text(self, doi, pmid, title, version="0.1.0", summary=None, extra_recipes=""):
         use_sum = summary or f"Published summary v{version} for {title}"

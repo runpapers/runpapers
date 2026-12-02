@@ -13,7 +13,12 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+for _p in (ROOT / "src", ROOT / "tests"):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
+import _tmp  # noqa: E402
+_tmp.ensure_roomy_tmpdir()
 
 from runpapers import catalog, ids, mcp_server, meeting, release, search, site, verify  # noqa: E402
 from runpapers.registry import Registry  # noqa: E402
@@ -128,7 +133,9 @@ class McpAndMeetingTests(unittest.TestCase):
 
     def setUp(self):
         self._saved_env = {k: os.environ.get(k) for k in ("RUNPAPERS_HOME", "RUNPAPERS_CACHE", "RUNPAPERS_CONFIG", "RUNPAPERS_NO_CAP", "RUNPAPERS_BASE")}
+        self.addCleanup(self._restore_env)
         self.tmp = Path(tempfile.mkdtemp(prefix="rp-mcp-test-"))
+        self.addCleanup(shutil.rmtree, self.tmp, True)
         self.root = self.tmp / "reg"
         self.cache = self.tmp / "cache"
         self.cfg = self.tmp / "config"
@@ -197,13 +204,16 @@ class McpAndMeetingTests(unittest.TestCase):
         )
         self.cat = catalog.LocalCatalog(self.reg)
 
-    def tearDown(self):
-        shutil.rmtree(self.tmp, ignore_errors=True)
+    def _restore_env(self):
         for k, v in self._saved_env.items():
             if v is None:
                 os.environ.pop(k, None)
             else:
                 os.environ[k] = v
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+        self._restore_env()
 
     # 1. Profile ranking, biological synonyms, multi-facet AND filtering, min_stage, and CLI search
     def test_search_profile_ranking_and_facets(self):
