@@ -1224,14 +1224,18 @@ def _load_local_issue_states(reg_root=None, env=None):
     e = os.environ if env is None else env
     if reg_root is not None:
         roots = [Path(reg_root)]
+    elif e.get("RUNPAPERS_HOME"):
+        rp_home = Path(e["RUNPAPERS_HOME"]).expanduser()
+        roots = [rp_home]
+        for anc in rp_home.resolve().parents:
+            if (anc / "runpapers.toml").is_file():
+                roots.append(anc)
+                break
+    elif env is None:
+        found = find_root()
+        roots = [found] if found is not None else []
     else:
         roots = []
-        found = find_root()
-        if found is not None:
-            roots.append(found)
-        if e.get("RUNPAPERS_HOME"):
-            rp_home = Path(e["RUNPAPERS_HOME"]).expanduser()
-            roots.append(find_root(rp_home) or rp_home)
 
     states = {}
     seen_roots = set()

@@ -756,6 +756,7 @@ def _prepare_closing_pages(manifest: dict, fonts: dict, content_w: float, ph: fl
         },
     )]
 
+    had_prior_ds = bool(page1_ds)
     while rem_idx < len(raw_ds):
         ch: list[list[str]] = []
         y_c = cont_start_y
@@ -766,7 +767,8 @@ def _prepare_closing_pages(manifest: dict, fonts: dict, content_w: float, ph: fl
             ch.append(b_lines)
             y_c -= len(b_lines) * 9.8
             rem_idx += 1
-        jobs.append(("closing_cont", {"ds_bullets": ch}))
+        jobs.append(("closing_cont", {"ds_bullets": ch, "had_prior_ds": had_prior_ds}))
+        had_prior_ds = True
     return jobs
 
 
@@ -1268,7 +1270,12 @@ def render_public_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
             y -= 22.0
             c.setFont(fonts["sans"], 8.1)
             c.setFillColor(C_MUTED)
-            c.drawString(MARGIN_X, y, "Original data repositories (continued):")
+            ds_cont_hdr = (
+                "Original data repositories (continued):"
+                if payload.get("had_prior_ds", True)
+                else "Original data repositories:"
+            )
+            c.drawString(MARGIN_X, y, ds_cont_hdr)
             y -= 14.0
             for b_lines in payload["ds_bullets"]:
                 for bln in b_lines:

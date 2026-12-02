@@ -2587,7 +2587,7 @@ class FiguresPdfTests(unittest.TestCase):
 
         img_p = self.tmp / "overflow-panel.png"
         img_p.write_bytes(make_valid_png(320, 200))
-        fonts_dir = str(ROOT / "brand" / "fonts" / "src") if (ROOT / "brand" / "fonts" / "src").is_dir() else None
+        fonts_dir = str(ROOT / "brand" / "fonts") if (ROOT / "brand" / "fonts").is_dir() else None
 
         # 1. Public PDF with:
         #    - Figure 1: 1 reproduced panel + 32 verbose not_reproduced items (spills to Figure 1 (continued) card)

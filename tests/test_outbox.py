@@ -1531,9 +1531,31 @@ class OutboxTests(unittest.TestCase):
             env=self.env,
         )
 
-        # 1. Offline detection via requests/github.json (zero HTTP requests)
-        env_with_home = {**self.env, "RUNPAPERS_HOME": str(repo_dir)}
-        items = {d["id"]: d for d in outbox.inbox_items(env=env_with_home)}
+        # 1. Offline detection via requests/github.json (zero HTTP requests), even when CWD holds a stale/conflicting requests/github.json
+        decoy_cwd = self.tmp_path / "decoy_cwd"
+        (decoy_cwd / "requests").mkdir(parents=True)
+        (decoy_cwd / "runpapers.toml").write_text('[site]\nbase_url = "https://runpapers.com"\n', encoding="utf-8")
+        (decoy_cwd / "requests" / "github.json").write_text(
+            json.dumps({
+                "repo": "runpapers/runpapers",
+                "issues": [
+                    {"number": 1, "state": "open", "state_reason": None},
+                    {"number": 2, "state": "closed", "state_reason": "completed"},
+                ],
+            }),
+            encoding="utf-8",
+        )
+        saved_cwd = Path.cwd()
+        try:
+            os.chdir(decoy_cwd)
+            isolated_items = {d["id"]: d for d in outbox.inbox_items(env=self.env)}
+            self.assertIsNone(isolated_items[d_closed["id"]]["target_issue_state"])
+            self.assertFalse(isolated_items[d_open["id"]]["stale_target"])
+
+            env_with_home = {**self.env, "RUNPAPERS_HOME": str(repo_dir)}
+            items = {d["id"]: d for d in outbox.inbox_items(env=env_with_home)}
+        finally:
+            os.chdir(saved_cwd)
         self.assertTrue(items[d_closed["id"]]["stale_target"])
         self.assertEqual(items[d_closed["id"]]["target_issue_state"], "closed")
         self.assertEqual(items[d_closed["id"]]["target_issue_state_reason"], "completed")
