@@ -53,17 +53,29 @@ C_RULE = HexColor("#E3E2EE")
 C_WHITE = HexColor("#FFFFFF")
 
 
+_PROBE_CACHE: dict[tuple[str, int, int], bool] = {}
+
+
 def _cache_root() -> Path:
     return Path(os.environ.get("RUNPAPERS_CACHE", "~/.cache/runpapers")).expanduser()
 
 
 def _probe_writable_mb(dir_path: Path, min_mb: int = 64) -> bool:
+    d = Path(dir_path)
+    try:
+        st_mode = d.stat().st_mode if d.exists() else -1
+        cache_key = (str(d.resolve()), st_mode, int(min_mb))
+    except OSError:
+        cache_key = None
+    if cache_key is not None and cache_key in _PROBE_CACHE:
+        return _PROBE_CACHE[cache_key]
     probe = None
     chunk = b"\0" * (4 * 1024 * 1024)
     rem = max(1, int(min_mb)) * 1024 * 1024
+    ok = False
     try:
-        Path(dir_path).mkdir(parents=True, exist_ok=True)
-        fd, raw = tempfile.mkstemp(prefix=".rp-pdf-probe-", dir=str(dir_path))
+        d.mkdir(parents=True, exist_ok=True)
+        fd, raw = tempfile.mkstemp(prefix=".rp-pdf-probe-", dir=str(d))
         probe = Path(raw)
         try:
             while rem > 0:
@@ -72,13 +84,19 @@ def _probe_writable_mb(dir_path: Path, min_mb: int = 64) -> bool:
                 rem -= len(step)
         finally:
             os.close(fd)
-        return True
+        ok = True
     except OSError:
-        return False
+        ok = False
     finally:
         if probe is not None:
             with contextlib.suppress(OSError):
                 probe.unlink()
+    if cache_key is not None:
+        _PROBE_CACHE[cache_key] = ok
+    if d.exists():
+        with contextlib.suppress(OSError):
+            _PROBE_CACHE[(str(d.resolve()), d.stat().st_mode, int(min_mb))] = ok
+    return ok
 
 
 def _default_tmp_candidate() -> Path:
@@ -117,7 +135,9 @@ def _quota_safe_tmpdir(min_mb: int = 64):
                 os.environ[k] = v
         shutil.rmtree(run_tmp, ignore_errors=True)
         with contextlib.suppress(OSError):
-            fb.rmdir()
+            active_prev = {Path(v).expanduser().resolve() for v in (*saved_env.values(), saved_py_tmp) if v}
+            if fb not in active_prev:
+                fb.rmdir()
 
 
 def _font_cache_dir() -> Path:
@@ -130,8 +150,8 @@ def _font_cache_dir() -> Path:
     return _cache_root() / "fonts-static-v2"
 
 
-def _instantiate_static_ttf(ttf_path: Path, axes: dict) -> bytes:
-    cache_dir = _font_cache_dir()
+def _instantiate_static_ttf(ttf_path: Path, axes: dict, *, cache_dir: Path | None = None) -> bytes:
+    cache_dir = cache_dir if cache_dir is not None else _font_cache_dir()
     use_cache = os.environ.get("RUNPAPERS_NO_FONT_CACHE") != "1"
     src_bytes = ttf_path.read_bytes()
     key_raw = hashlib.sha256(src_bytes + b"\0" + json.dumps(axes, sort_keys=True).encode("utf-8")).hexdigest()[:24]
@@ -174,8 +194,9 @@ def register_brand_fonts(fonts_dir):
             ("RPSans-Bold", plex_p, {"wght": 700, "wdth": 100}),
             ("RPSerif", serif_p, {"wght": 600, "opsz": 36}),
         ]
+        shared_cache = _font_cache_dir()
         for name, path, axes in specs:
-            ttf_bytes = _instantiate_static_ttf(path, axes)
+            ttf_bytes = _instantiate_static_ttf(path, axes, cache_dir=shared_cache)
             pdfmetrics.registerFont(TTFont(name, io.BytesIO(ttf_bytes)))
         return {
             "sans": "RPSans",

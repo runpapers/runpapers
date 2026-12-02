@@ -235,7 +235,7 @@ def agent_env(base_env=None, *, created_dirs=None):
     env["RUNPAPERS_INTERNAL"] = "1"
     _, used_fb = data.temp_parent(env=env)
     if used_fb:
-        run_tmp = data.mkdtemp(prefix="rp-agent-tmp-", force_cache=True)
+        run_tmp = data.mkdtemp(prefix="rp-agent-tmp-", env=env, force_cache=True)
         t = str(run_tmp)
         env["TMPDIR"] = t
         env["TEMP"] = t
@@ -243,7 +243,7 @@ def agent_env(base_env=None, *, created_dirs=None):
         if created_dirs is not None:
             created_dirs.append(run_tmp)
         else:
-            atexit.register(data.cleanup_temp_dir, run_tmp)
+            atexit.register(data.cleanup_temp_dir, run_tmp, env=dict(src))
     return env
 
 

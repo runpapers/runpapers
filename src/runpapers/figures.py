@@ -1236,23 +1236,24 @@ def build_pdf(
         raise SystemExit(f"PDF builder script missing: {script_path}")
     uv_bin, script_str = _pdf_builder_cmd(script_path)
 
-    tmp_dir = data.mkdtemp(prefix="rp-figpdf-")
+    run_env = dict(os.environ)
+    run_env["PYTHONHASHSEED"] = "0"
+    run_env["TZ"] = "UTC"
+    tmp_dir, used_fb = data.mkdtemp(prefix="rp-figpdf-", env=run_env, with_status=True)
     try:
         manifest_path = tmp_dir / "manifest.json"
         tmp_pdf = tmp_dir / "out.pdf"
         meta_out = tmp_dir / "meta.json"
         manifest_path.write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n", encoding="utf-8")
 
-        run_env = dict(os.environ)
-        run_env["PYTHONHASHSEED"] = "0"
-        run_env["TZ"] = "UTC"
-        _, used_fb = data.temp_parent(env=run_env)
         if used_fb:
             sub_tmp = tmp_dir / "tmp"
             sub_tmp.mkdir(parents=True, exist_ok=True)
             for k in ("TMPDIR", "TEMP", "TMP"):
                 run_env[k] = str(sub_tmp)
-            run_env.setdefault("RUNPAPERS_FONT_CACHE", str(data.cache_root() / "fonts-static-v2"))
+            run_env.setdefault("RUNPAPERS_FONT_CACHE", str(data.cache_root(run_env) / "fonts-static-v2"))
+        else:
+            run_env.setdefault("RUNPAPERS_FONT_CACHE", str(tmp_dir.parent / "rp-static-fonts-v2"))
 
         cmd_offline = [uv_bin, "run", "--quiet", "--offline", "--script", script_str, str(manifest_path), str(tmp_pdf), str(meta_out)]
         proc = subprocess.run(cmd_offline, env=run_env, capture_output=True, text=True)

@@ -69,12 +69,13 @@ def request_headers(action=None, extra=None, env=None):
     return headers
 
 
-def cache_root():
-    return Path(os.environ.get("RUNPAPERS_CACHE", "~/.cache/runpapers")).expanduser()
+def cache_root(env=None):
+    e = os.environ if env is None else env
+    return Path(e.get("RUNPAPERS_CACHE", "~/.cache/runpapers")).expanduser()
 
 
 MIN_TMP_MB = 64
-_DEAD_PID_TMP_RX = re.compile(r"^rp-[a-z0-9-]+-(\d+)-")
+_DEAD_PID_TMP_RX = re.compile(r"^rp-(?:[a-z0-9-]+-)?(\d+)-")
 
 
 def _pid_alive(pid):
@@ -150,28 +151,39 @@ def temp_parent(*, min_mb=MIN_TMP_MB, env=None, force_cache=False):
         cand = _default_tmp_candidate(env)
         if probe_writable_mb(cand, min_mb):
             return cand, False
-    fb = (cache_root() / "tmp").resolve()
+    fb = (cache_root(env) / "tmp").resolve()
     fb.mkdir(parents=True, exist_ok=True)
     sweep_dead_temp_dirs(fb)
     return fb, True
 
 
-def mkdtemp(prefix="rp-", *, min_mb=MIN_TMP_MB, env=None, force_cache=False):
+def mkdtemp(prefix="rp-", *, min_mb=MIN_TMP_MB, env=None, force_cache=False, with_status=False):
     """Create a quota-safe temporary directory, falling back to `cache_root() / "tmp"` when `/tmp` is constrained."""
     parent, used_fb = temp_parent(min_mb=min_mb, env=env, force_cache=force_cache)
     full_prefix = f"{prefix.rstrip('-')}-{os.getpid()}-" if used_fb else prefix
-    return Path(tempfile.mkdtemp(prefix=full_prefix, dir=str(parent)))
+    created = Path(tempfile.mkdtemp(prefix=full_prefix, dir=str(parent)))
+    return (created, used_fb) if with_status else created
 
 
-def cleanup_temp_dir(path):
-    """Remove a temporary directory created by `mkdtemp` and prune an empty `cache_root() / "tmp"` parent."""
+def cleanup_temp_dir(path, *, env=None):
+    """Remove a temporary directory created by `mkdtemp` and prune an empty `cache_root(env) / "tmp"` parent."""
     if path is None:
         return
     p = Path(path)
     parent = p.parent
     shutil.rmtree(p, ignore_errors=True)
-    if parent.name == "tmp":
-        with contextlib.suppress(OSError):
+    e = os.environ if env is None else env
+    with contextlib.suppress(OSError):
+        fb = (cache_root(e) / "tmp").resolve()
+        par_res = parent.resolve()
+        if par_res != fb:
+            return
+        active = {
+            Path(v).expanduser().resolve()
+            for v in (e.get("TMPDIR"), e.get("TEMP"), e.get("TMP"), tempfile.tempdir if env is None else None)
+            if v
+        }
+        if par_res not in active:
             parent.rmdir()
 
 

@@ -192,10 +192,55 @@ class TestTmpHygiene(unittest.TestCase):
             fb_tmp = cache_dir / "tmp"
             fb_tmp.mkdir(parents=True)
 
+            # Both stem-prefixed ("rp-site-<pid>-*") and default-prefixed ("rp-<pid>-*") dead-PID dirs must be swept
             dead_orphan = fb_tmp / "rp-site-999999999-dead"
             dead_orphan.mkdir()
             (dead_orphan / "stale.txt").write_text("stale", encoding="utf-8")
+            dead_default_orphan = fb_tmp / "rp-999999999-default"
+            dead_default_orphan.mkdir()
             live_sibling = fb_tmp / f"rp-site-{os.getpid()}-live"
+            live_sibling.mkdir()
+
+            # Caller-owned writable directory named ".../tmp" (e.g. HPC $SCRATCH/$SLURM_JOB_ID/tmp) must NEVER be deleted
+            caller_job_tmp = td_path / "slurm_job_42" / "tmp"
+            caller_job_tmp.mkdir(parents=True)
+            with mock.patch.dict(
+                os.environ,
+                {
+                    "TMPDIR": str(caller_job_tmp),
+                    "TEMP": str(caller_job_tmp),
+                    "TMP": str(caller_job_tmp),
+                    "RUNPAPERS_CACHE": str(cache_dir),
+                },
+                clear=False,
+            ):
+                d_caller, used_fb = data.mkdtemp(prefix="rp-site-", with_status=True)
+                self.assertFalse(used_fb)
+                self.assertEqual(d_caller.parent.resolve(), caller_job_tmp.resolve())
+                data.cleanup_temp_dir(d_caller)
+                self.assertFalse(d_caller.exists())
+                self.assertTrue(caller_job_tmp.is_dir(), "cleanup_temp_dir must never unlink caller-owned $TMPDIR named tmp")
+                fd_chk, raw_chk = tempfile.mkstemp(dir=str(caller_job_tmp))
+                os.close(fd_chk)
+                Path(raw_chk).unlink()
+
+            # Even if caller explicitly sets TMPDIR to cache_root()/tmp itself, active TMPDIR must not be unlinked
+            with mock.patch.dict(
+                os.environ,
+                {"TMPDIR": str(fb_tmp), "TEMP": str(fb_tmp), "TMP": str(fb_tmp), "RUNPAPERS_CACHE": str(cache_dir)},
+                clear=False,
+            ):
+                shutil.rmtree(dead_orphan, ignore_errors=True)
+                shutil.rmtree(dead_default_orphan, ignore_errors=True)
+                shutil.rmtree(live_sibling, ignore_errors=True)
+                d_explicit = data.mkdtemp()
+                data.cleanup_temp_dir(d_explicit)
+                self.assertTrue(fb_tmp.is_dir(), "active TMPDIR pointing to cache_root()/tmp must not be unlinked")
+
+            # Re-seed dead & live siblings for fallback test
+            dead_orphan.mkdir()
+            (dead_orphan / "stale.txt").write_text("stale", encoding="utf-8")
+            dead_default_orphan.mkdir()
             live_sibling.mkdir()
 
             ro_tmp.chmod(0o555)
@@ -205,10 +250,11 @@ class TestTmpHygiene(unittest.TestCase):
                     {"TMPDIR": str(ro_tmp), "TEMP": str(ro_tmp), "TMP": str(ro_tmp), "RUNPAPERS_CACHE": str(cache_dir)},
                     clear=False,
                 ):
-                    d = data.mkdtemp(prefix="rp-site-")
+                    d = data.mkdtemp()  # default prefix="rp-"
                     self.assertEqual(d.parent.resolve(), fb_tmp.resolve())
-                    self.assertTrue(d.name.startswith(f"rp-site-{os.getpid()}-"))
+                    self.assertTrue(d.name.startswith(f"rp-{os.getpid()}-"))
                     self.assertFalse(dead_orphan.exists())
+                    self.assertFalse(dead_default_orphan.exists())
                     self.assertTrue(live_sibling.is_dir())
 
                     data.cleanup_temp_dir(d)
@@ -235,7 +281,7 @@ class TestTmpHygiene(unittest.TestCase):
                     {"TMPDIR": str(ro_tmp), "TEMP": str(ro_tmp), "TMP": str(ro_tmp), "RUNPAPERS_CACHE": str(cache_dir)},
                     clear=False,
                 ):
-                    # 1. Standalone agent_env() allocates a clean directory under cache_root()/tmp
+                    # 1. Standalone agent_env() allocates a clean directory under cache_root()/tmp (honoring base_env RUNPAPERS_CACHE)
                     standalone_dirs: list[Path] = []
                     aenv = usertest.agent_env(created_dirs=standalone_dirs)
                     self.assertEqual(len(standalone_dirs), 1)
@@ -245,6 +291,20 @@ class TestTmpHygiene(unittest.TestCase):
                     self.assertEqual(standalone_dirs[0].parent.resolve(), (cache_dir / "tmp").resolve())
                     data.cleanup_temp_dir(standalone_dirs[0])
                     self.assertFalse(standalone_dirs[0].exists())
+
+                    alt_cache = td_path / "alt_base_env_cache"
+                    alt_dirs: list[Path] = []
+                    alt_env = usertest.agent_env(
+                        {"PATH": "/usr/bin", "TMPDIR": str(ro_tmp), "RUNPAPERS_CACHE": str(alt_cache)},
+                        created_dirs=alt_dirs,
+                    )
+                    self.assertEqual(len(alt_dirs), 1)
+                    self.assertEqual(alt_dirs[0].parent.resolve(), (alt_cache / "tmp").resolve())
+                    self.assertEqual(alt_env["TMPDIR"], str(alt_dirs[0]))
+                    self.assertFalse((cache_dir / "tmp").exists())
+                    data.cleanup_temp_dir(alt_dirs[0], env={"RUNPAPERS_CACHE": str(alt_cache)})
+                    self.assertFalse(alt_dirs[0].exists())
+                    self.assertFalse((alt_cache / "tmp").exists())
 
                     # 2. If site.build fails before serve_forever starts, usertest.run cleans rp-site-* without hanging
                     seen_build_outs: list[Path] = []
