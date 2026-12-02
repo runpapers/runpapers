@@ -1,0 +1,149 @@
+{
+ "runs": [
+  {
+   "agent": "claude",
+   "family": "anthropic",
+   "model": "claude-sonnet-5-5",
+   "effort": "high",
+   "at": "2026-12-02T14:36:21-05:00",
+   "pack_hash": "a51d179f2bba428ba98b31004af879f05347dd466448ae1ec5f52d5d220245c5",
+   "version": "0.1.0",
+   "recipe": "fig3ab",
+   "recipe_pass": true,
+   "answers": {
+    "q_tfatlas_cl7_dpt_gt005_cells": {
+     "ok": true,
+     "answer": 5575.0,
+     "detail": "exact match"
+    },
+    "q_tfatlas_cl7_nmf4_gt02_cells": {
+     "ok": true,
+     "answer": 4543.0,
+     "detail": "exact match"
+    },
+    "q_ds_cnc_median_umi": {
+     "ok": true,
+     "answer": 16140.5,
+     "detail": "|16140.5 - 16140.5| = 0 (allowed 1.0)"
+    },
+    "q_rfx4_d12_10x_up_genes": {
+     "ok": true,
+     "answer": 81.0,
+     "detail": "exact match"
+    },
+    "q_diff_tf_orfs_ge20_cells": {
+     "ok": true,
+     "answer": 481.0,
+     "detail": "exact match"
+    },
+    "q_cao_metanephric_strong_de_genes": {
+     "ok": true,
+     "answer": 175.0,
+     "detail": "exact match"
+    }
+   },
+   "score": "6/6",
+   "public_evals_passed": "6/6",
+   "pass": true,
+   "seconds": 1942,
+   "error": null,
+   "run_id": "usertest/10-1016-j-cell-2022-11-026/claude-20261202-140359"
+  },
+  {
+   "agent": "agy",
+   "family": "google",
+   "model": "gemini-4-neon-high",
+   "at": "2026-12-02T14:54:10-05:00",
+   "pack_hash": "a51d179f2bba428ba98b31004af879f05347dd466448ae1ec5f52d5d220245c5",
+   "version": "0.1.0",
+   "recipe": "fig3ab",
+   "recipe_pass": true,
+   "answers": {
+    "q_tfatlas_cl7_dpt_gt005_cells": {
+     "ok": true,
+     "answer": 5575.0,
+     "detail": "exact match"
+    },
+    "q_tfatlas_cl7_nmf4_gt02_cells": {
+     "ok": true,
+     "answer": 4543.0,
+     "detail": "exact match"
+    },
+    "q_ds_cnc_median_umi": {
+     "ok": true,
+     "answer": 16140.5,
+     "detail": "|16140.5 - 16140.5| = 0 (allowed 1.0)"
+    },
+    "q_rfx4_d12_10x_up_genes": {
+     "ok": true,
+     "answer": 81.0,
+     "detail": "exact match"
+    },
+    "q_diff_tf_orfs_ge20_cells": {
+     "ok": true,
+     "answer": 481.0,
+     "detail": "exact match"
+    },
+    "q_cao_metanephric_strong_de_genes": {
+     "ok": true,
+     "answer": 175.0,
+     "detail": "exact match"
+    }
+   },
+   "score": "6/6",
+   "public_evals_passed": "6/6",
+   "pass": true,
+   "seconds": 1069,
+   "error": null,
+   "run_id": "usertest/10-1016-j-cell-2022-11-026/agy-20261202-143621"
+  },
+  {
+   "agent": "codex",
+   "family": "openai",
+   "model": "default",
+   "at": "2026-12-02T15:10:05-05:00",
+   "pack_hash": "a51d179f2bba428ba98b31004af879f05347dd466448ae1ec5f52d5d220245c5",
+   "version": "0.1.0",
+   "recipe": "fig3ab",
+   "recipe_pass": true,
+   "answers": {
+    "q_tfatlas_cl7_dpt_gt005_cells": {
+     "ok": true,
+     "answer": 5575.0,
+     "detail": "exact match"
+    },
+    "q_tfatlas_cl7_nmf4_gt02_cells": {
+     "ok": true,
+     "answer": 4543.0,
+     "detail": "exact match"
+    },
+    "q_ds_cnc_median_umi": {
+     "ok": true,
+     "answer": 16140.5,
+     "detail": "|16140.5 - 16140.5| = 0 (allowed 1.0)"
+    },
+    "q_rfx4_d12_10x_up_genes": {
+     "ok": true,
+     "answer": 81.0,
+     "detail": "exact match"
+    },
+    "q_diff_tf_orfs_ge20_cells": {
+     "ok": true,
+     "answer": 481.0,
+     "detail": "exact match"
+    },
+    "q_cao_metanephric_strong_de_genes": {
+     "ok": false,
+     "answer": 191.0,
+     "detail": "191.0 != 175"
+    }
+   },
+   "score": "5/6",
+   "public_evals_passed": "5/6",
+   "pass": true,
+   "seconds": 955,
+   "error": null,
+   "run_id": "usertest/10-1016-j-cell-2022-11-026/codex-20261202-145410"
+  }
+ ]
+}
