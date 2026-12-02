@@ -11,7 +11,6 @@ import os
 import re
 import shutil
 import subprocess
-import tempfile
 import time
 import urllib.error
 import urllib.parse
@@ -32,7 +31,6 @@ _ZENODO_NUM_RX = re.compile(r"(?:zenodo\.org/records/|/records/|10\.(?:5281|5072
 
 
 def fmt_pdf_mb(n_bytes):
-    """Format PDF byte count in MB for 'All reproduced figures (PDF, N pages, X MB)'."""
     n = int(n_bytes or 0)
     if n <= 0:
         return None
@@ -43,7 +41,6 @@ def fmt_pdf_mb(n_bytes):
 
 
 def _zenodo_record_id(z):
-    """The Zenodo record number from a `published.zenodo` record (its deposition id, or the version DOI's suffix)."""
     if not isinstance(z, dict):
         return None
     rid = z.get("deposition_id") or z.get("record_id")
@@ -54,17 +51,12 @@ def _zenodo_record_id(z):
 
 
 def has_github_release(g, name=None, entry=None):
-    """True for versions published with a GitHub release (its assets, or a `/releases/` link); since 2026-11-30 a
-    version on GitHub is only its git tag."""
     g = g if isinstance(g, dict) else {}
     link = str(g.get("url") or ((entry or {}).get("github") if isinstance(entry, dict) else "") or "")
     return bool((name and name in (g.get("assets") or [])) or "/releases/" in link)
 
 
 def zip_urls(entry, *, slug=None, github_repo="runpapers/runpapers"):
-    """Where a published version's zip can be downloaded, fastest first. Packs no longer get a GitHub release (the PI,
-    2026-11-30: a version is a git tag; Zenodo is the archive, Hugging Face the browsable copy), so Zenodo is the zip's
-    source; a GitHub release asset is listed only for versions that have one (BG-03 0.1.0)."""
     pub = entry.get("published") if isinstance(entry, dict) and isinstance(entry.get("published"), dict) else {}
     name = entry.get("zip") if isinstance(entry, dict) else None
     if not name:
@@ -82,7 +74,6 @@ def zip_urls(entry, *, slug=None, github_repo="runpapers/runpapers"):
 
 
 def figures_pdf_meta(entry, *, slug=None, github_repo="runpapers/runpapers", hf_org="RunPapers"):
-    """Build structured `{filename, url, mirror_url, hf_url, zenodo_url, github_url, pages, bytes, sha256}` metadata."""
     if not isinstance(entry, dict):
         return None
     if isinstance(entry.get("figures_pdf"), dict):
@@ -125,7 +116,6 @@ def figures_pdf_meta(entry, *, slug=None, github_repo="runpapers/runpapers", hf_
     m_gh = re.match(r"^https://github\.com/([^/]+/[^/]+)/", gh_cand)
     if m_gh:
         gh_repo = m_gh.group(1)
-    # Only versions published with a GitHub release have the PDF there (packs get a git tag only since 2026-11-30).
     has_release = has_github_release(g, pdf_name, entry)
     github_url = f"https://github.com/{gh_repo}/releases/download/{gh_tag}/{q_name}" if (gh_tag and gh_repo and has_release) else None
 
@@ -145,7 +135,6 @@ def figures_pdf_meta(entry, *, slug=None, github_repo="runpapers/runpapers", hf_
 
 
 def drop_zenodo_draft(pack, sandbox=False):
-    """Drop any recorded Zenodo draft (`draft_id`, `reserved_doi`, and `<kind>-draft` mark) from `verify/release.json`."""
     kind = "sandbox" if sandbox else "zenodo"
     draft_key = ("zenodo-sandbox" if sandbox else "zenodo") + "-draft"
     rel_path = vdir(pack) / "release.json"
@@ -175,14 +164,12 @@ def drop_zenodo_draft(pack, sandbox=False):
 
 
 def require_maintainer_env(action_label="rp release hold", *, env=None):
-    """Refuse maintainer-only release actions when executed inside an automated agent environment."""
     use_env = os.environ if env is None else env
     if str(use_env.get(_AGENT_ENV_KEY) or "").strip():
         raise SystemExit(f"{action_label} is maintainer-only and cannot be run by automated agents")
 
 
 def active_hold(pack):
-    """Return the active hold record `{active: True, reason, at, by}` if `pack` is on hold, else `None`."""
     rel = record(pack, "release") or {}
     h = rel.get("hold")
     if isinstance(h, dict) and h.get("active"):
@@ -191,7 +178,6 @@ def active_hold(pack):
 
 
 def hold(pack, *, reason=None, clear=False, by="RunPapers", env=None):
-    """Place or clear a maintainer-only public release hold without deleting or modifying archival records."""
     from . import spec
 
     require_maintainer_env("rp release hold", env=env)
@@ -240,7 +226,6 @@ def hold(pack, *, reason=None, clear=False, by="RunPapers", env=None):
     return {"doi": pack.doi, "hold": hold_obj}
 
 
-# --------------------------------------------------------------------------- credentials (presence only, never printed)
 def token(name):
     v = os.environ.get(f"RUNPAPERS_{name.upper()}_TOKEN")
     if v:
@@ -250,12 +235,9 @@ def token(name):
 
 
 def targets(reg):
-    """Which publishing targets are configured (without revealing any secret)."""
     pub = reg.config.get("publish", {})
     remote = subprocess.run(["git", "-C", str(reg.root), "remote", "get-url", "origin"],
                             capture_output=True, encoding="utf-8", errors="replace")
-    # --active: only the account gh actually uses. A second, stale account in the keyring makes plain
-    # `gh auth status` fail even though publishing works.
     gh = shutil.which("gh") is not None and subprocess.run(["gh", "auth", "status", "--active"],
                                                            capture_output=True).returncode == 0
     return {
@@ -267,7 +249,6 @@ def targets(reg):
     }
 
 
-# --------------------------------------------------------------------------- pre-publication privacy scan
 _BINARY_NO_EMAIL_SCAN = (".woff2", ".ttf", ".otf", ".png", ".ico", ".ase", ".pdf", ".zip")
 _NON_EMAIL_SUFFIXES = (
     "noreply@anthropic.com", ".md", ".py", ".txt", ".json", ".toml", ".csv", ".yml", ".yaml", ".html", ".png", ".svg",
@@ -290,7 +271,6 @@ def _is_private_email(addr):
 
 
 def _private_reference_hashes(reg):
-    """Collect SHA-256 digests of private `refs/` files and `build/gallery/*/review.pdf` files."""
     hashes = set()
     roots = [reg.root / "refs"]
     if os.environ.get("RUNPAPERS_REFS"):
@@ -309,12 +289,8 @@ def _private_reference_hashes(reg):
 
 
 def prepublish_scan(reg, extra_words=()):
-    """Look for anything private in tracked files, staged public builds, and git history: home paths, the local user
-    name, lab-internal identifiers, e-mail addresses other than the project's, tokens, private keys, `refs/` images,
-    and `review.pdf`."""
     home = os.path.expanduser("~")
     user = os.path.basename(home)
-    # Keep internal marker literals split in source so release.py (and its git diff) never self-matches this scan.
     internal_markers = ("@" + "lab.local", "LAB_" + "AGENT")
     ci = bool(os.environ.get("CI") or os.environ.get("GITHUB_ACTIONS"))
     words = [home, f"/home/{user}", *([user] if len(user) > 3 and not ci else []), *internal_markers, *extra_words]
@@ -358,7 +334,6 @@ def prepublish_scan(reg, extra_words=()):
                     found.append(("warn", f, f"e-mail address: {m.group(0)}"))
                     break
 
-    # Also scan staged public build outputs (`build/release/` and `build/site/`) for `review.pdf` or `refs/` leaks.
     for pub_sub in ("release", "site"):
         sdir = reg.root / "build" / pub_sub
         if not sdir.is_dir():
@@ -406,8 +381,6 @@ def prepublish_scan(reg, extra_words=()):
         encoding="utf-8",
         errors="replace",
     ).stdout
-    # Commits are deposited from the PI's own GitHub account on purpose (2026-11-25): its public noreply address
-    # (<id>+<login>@users.noreply.github.com) may carry the login, which is not a leak.
     hist = re.sub(r"\b\d+\+[A-Za-z0-9-]+@users\.noreply\.github\.com\b", "<github-noreply>", hist)
     if rx.search(hist):
         found.append(("error", "git history", "earlier commits contain private text; publish a fresh history (`rp ops fresh-history`)"))
@@ -419,8 +392,6 @@ def prepublish_scan(reg, extra_words=()):
 
 
 def fresh_history(reg, message="RunPapers: first public version"):
-    """Replace main with a single commit of the current tree. The old history stays in a local branch
-    (pre-public-<date>) that is never pushed."""
     root = str(reg.root)
     if subprocess.run(["git", "-C", root, "status", "--porcelain"],
                       capture_output=True, encoding="utf-8", errors="replace").stdout.strip():
@@ -435,7 +406,6 @@ def fresh_history(reg, message="RunPapers: first public version"):
     return backup
 
 
-# --------------------------------------------------------------------------- building a release
 def readiness(reg, pack):
     st = status(pack)
     b = st["badges"]
@@ -503,7 +473,6 @@ Cite the paper (https://doi.org/{pack.doi}) and this pack.
 
 
 def build(reg, pack, version=None, force=False):
-    """Freeze the current pack as a release: zip + metadata + verify/release.json. Returns the release record."""
     version = version or pack.version
     h = pack.content_hash()
     rel = record(pack, "release") or {"releases": []}
@@ -525,8 +494,6 @@ def build(reg, pack, version=None, force=False):
     pdf_info = figures.build_pdf(reg, pack, out=pdf_path, review=False, version=version, l1_root=l1)
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr(f"{name}/README.md", readme(pack, version, r["status"], _install(reg)))
-        # The PI (2026-11-30): the figures PDF also sits inside the folder, next to README.md, so whoever opens the
-        # zip (or Zenodo's preview of it, which lists every file) finds it first. Stored as is: a PDF barely deflates.
         z.write(pdf_path, f"{name}/{pdf_path.name}", compress_type=zipfile.ZIP_STORED)
         for f in pack.files():
             if shipped(f):
@@ -555,7 +522,7 @@ def build(reg, pack, version=None, force=False):
         "published": {},
     }
     rel["releases"] = [x for x in rel.get("releases", []) if x["version"] != version] + [entry]
-    rel["pack_hash"] = h   # status() treats the pack as released when this matches and a target is published
+    rel["pack_hash"] = h
     write_json(vdir(pack) / "release.json", rel)
     write_json(d / "zenodo.json", zenodo_metadata(reg, pack, version))
     return entry
@@ -604,7 +571,6 @@ def _published_summary(e, cur_hash):
 
 
 def published(pack):
-    """{version, doi, concept_doi, zenodo, huggingface, github} for the release of the current content, or None."""
     rel = record(pack, "release") or {}
     if isinstance(rel.get("hold"), dict) and rel["hold"].get("active"):
         return None
@@ -618,7 +584,6 @@ def published(pack):
 
 
 def latest_published(pack):
-    """Latest release entry published to any PUBLIC_TARGETS (unless on hold), even when main has newer edits."""
     rel = record(pack, "release") or {}
     if isinstance(rel.get("hold"), dict) and rel["hold"].get("active"):
         return None
@@ -699,7 +664,7 @@ def _extract_from_git_tag(reg, pack, tag, expected_hash, staging):
     )
     if arc.returncode != 0 or not arc.stdout:
         return None
-    tmp_arc = Path(tempfile.mkdtemp(prefix="rp-tag-arc-"))
+    tmp_arc = data.mkdtemp(prefix="rp-tag-arc-")
     try:
         zfile = tmp_arc / "tag.zip"
         zfile.write_bytes(arc.stdout)
@@ -742,7 +707,7 @@ def _extract_from_git_tag(reg, pack, tag, expected_hash, staging):
                     shutil.copy2(vf, v_dst)
         return pub_qs
     finally:
-        shutil.rmtree(tmp_arc, ignore_errors=True)
+        data.cleanup_temp_dir(tmp_arc)
 
 
 def _local_l1_complete(pack, want_hash, l1_root):
@@ -763,11 +728,6 @@ def _local_l1_complete(pack, want_hash, l1_root):
 
 
 def materialize_published(reg, pack, version=None, *, cache_dir=None, l1_dir=None, http_get=None):
-    """Materialize a verified published snapshot (`pack`, `l1_root`, `l1_record`, `usertest_record`, `pack_hash`).
-
-    Checks local `build/release/<DOI as a name>/<ver>/<zip>`, shared `~/.cache/runpapers/releases`, GitHub Releases asset
-    download (SHA-256 verified against `zip_sha256`), and local git tag `pack/<slug>/v<ver>` fallback.
-    """
     from .registry import Pack
 
     rel = record(pack, "release") or {}
@@ -799,7 +759,6 @@ def materialize_published(reg, pack, version=None, *, cache_dir=None, l1_dir=Non
     slug = pack.slug
     data.migrate_legacy_dir(rel_cache, pack.doi)
 
-    # Zero-extraction fast path only when the working tree matches want_hash AND local verify/l1.json + all figures are intact on disk.
     cur_hash = pack.content_hash()
     local_l1_root = Path(l1_dir) if l1_dir is not None else (reg.root / "build" / "l1")
     local_zip = release_dir(reg, pack, ver) / zip_name
@@ -855,8 +814,6 @@ def materialize_published(reg, pack, version=None, *, cache_dir=None, l1_dir=Non
         candidate_urls = []
         if pub_gh.get("asset_url"):
             candidate_urls.append(str(pub_gh["asset_url"]))
-        # A GitHub release exists only for versions published before 2026-11-30 (or records without a Zenodo copy);
-        # newer versions download from Zenodo. The git tag fallback below covers both.
         if has_github_release(pub_gh, zip_name) or not _zenodo_record_id((e.get("published") or {}).get("zenodo")):
             for encoded_tag in (urllib.parse.quote(tag, safe="/"), urllib.parse.quote(tag, safe="")):
                 u = f"https://github.com/{repo}/releases/download/{encoded_tag}/{urllib.parse.quote(zip_name)}"
@@ -956,9 +913,6 @@ def _record_completion_notice_meta(pack, version, meta):
 
 
 def queue_completion_notice(reg, pack, *, outbox_path=None, env=None):
-    """Queue at most one `pack-available` (`close_completed`) outbox notice when `pack` is publicly `Available`
-    with a published Zenodo archive DOI and has an open matching GitHub `request` issue (including PMID, PMCID,
-    and preprint DOI aliases). Never raises `OutboxError` after external publication."""
     import sys
     from . import outbox, requests_log
 
@@ -1093,7 +1047,6 @@ def queue_completion_notice(reg, pack, *, outbox_path=None, env=None):
     }
 
 
-# --------------------------------------------------------------------------- Zenodo
 _NC_RX = re.compile(r"non-?commercial|\bNC\b|cc-by-nc", re.I)
 
 
@@ -1103,13 +1056,10 @@ def html_escape(s):
 
 
 def license_for(pack):
-    """The archive's license: CC BY 4.0, unless a data source allows only noncommercial use. The release contains
-    tables derived from the data, so it can't be more open than its most restrictive source."""
     return "cc-by-nc-4.0" if any(_NC_RX.search(d.get("license", "")) for d in pack.data) else "cc-by-4.0"
 
 
 def _pm(paper, before="", after=""):
-    """' , PMID 43020019' style fragment, or '' when the paper has no PMID."""
     return f"{before}{paper['pmid']}{after}" if paper.get("pmid") else ""
 
 
@@ -1211,8 +1161,6 @@ def _http(method, url, tok, data=None, ctype="application/json", raw=None, sleep
     body = raw if raw is not None else (json.dumps(data).encode() if data is not None else None)
     headers = {"Authorization": f"Bearer {tok}", "Content-Type": ctype, "User-Agent": f"runpapers/{__version__}"}
     if "/api/records/" in url or "/api/communities/" in url:
-        # Zenodo answers `/api/records/...` in its legacy deposit format unless asked for InvenioRDM's own: reading
-        # that and writing it back replaced the draft's metadata (creators, license, resource type, community gone).
         headers["Accept"] = RDM_JSON
     can_retry = str(method or "").upper() in _HTTP_RETRY_METHODS
     delays = _HTTP_RETRY_DELAYS if can_retry else ()
@@ -1268,7 +1216,7 @@ def _zenodo_set_default_preview(use_http, api, tok, rec_id, pdf_name, zip_name):
     draft = use_http("GET", f"{api}/api/records/{rec_id}/draft", tok) or {}
     legacy = {"conceptrecid", "owners", "submitted", "state"} & set(draft) or \
         {"upload_type", "access_right"} & set(draft.get("metadata") or {})
-    if legacy:   # a PUT of this would replace the InvenioRDM metadata with the legacy subset
+    if legacy:
         raise SystemExit(f"Zenodo returned draft {rec_id} in its legacy format, so the preview file was not set "
                          "(the draft's metadata is intact); report this to the engineer")
     draft_payload = {k: draft[k] for k in ("pids", "metadata", "custom_fields", "access") if k in draft}
@@ -1284,8 +1232,6 @@ def _zenodo_set_default_preview(use_http, api, tok, rec_id, pdf_name, zip_name):
 
 
 def _zenodo_attach_community(use_http, api, tok, rec_id, slug):
-    """Make the draft a submission to community `slug`. InvenioRDM ignores the legacy `communities` field, so without
-    this a draft published by hand on zenodo.org lands outside the community. Returns the community's id."""
     com = use_http("GET", f"{api}/api/communities/{slug}", tok) or {}
     if not com.get("id"):
         raise SystemExit(f"Zenodo community '{slug}' not found; the draft {rec_id} is made, pick the community on "
@@ -1296,7 +1242,6 @@ def _zenodo_attach_community(use_http, api, tok, rec_id, slug):
 
 
 def _prior_zenodo_state(rel, kind, sandbox):
-    """Resolve prior Zenodo `{draft_id, deposition_id, concept_doi}` from `rel['zenodo'][kind]` or earlier releases."""
     z = dict(((rel or {}).get("zenodo") or {}).get(kind) or {})
     if z.get("deposition_id") and z.get("concept_doi"):
         return z
@@ -1338,7 +1283,6 @@ def _entry_pdf_label(entry, pdf_path=None):
 
 
 def publish_zenodo(reg, pack, sandbox=False, publish=True, api=None, http_fn=None, sleep_fn=None):
-    """Create (or add a new version to) the pack's Zenodo record, upload the figures PDF (preview) + zip, and publish."""
     if http_fn is not None:
         use_http = http_fn
     elif sleep_fn is None:
@@ -1358,7 +1302,7 @@ def publish_zenodo(reg, pack, sandbox=False, publish=True, api=None, http_fn=Non
     z = _prior_zenodo_state(rel, kind, sandbox)
     prior_concept_doi = z.get("concept_doi")
     dep = None
-    if z.get("draft_id"):   # the private draft made by a preview: publish that one (its DOI is already reserved)
+    if z.get("draft_id"):
         draft_id = z["draft_id"]
         try:
             dep = use_http("GET", f"{api}/api/deposit/depositions/{draft_id}", tok)
@@ -1381,7 +1325,7 @@ def publish_zenodo(reg, pack, sandbox=False, publish=True, api=None, http_fn=Non
                     f"the recorded Zenodo draft {draft_id} is not in this account; it was dropped, run again"
                 ) from None
             raise
-        if dep.get("submitted"):   # published by hand on zenodo.org meanwhile
+        if dep.get("submitted"):
             return _zenodo_done(reg, pack, entry, kind, dep, sandbox, prior_concept_doi=prior_concept_doi)
     d = release_dir(reg, pack, entry["version"])
     zpath = d / entry["zip"]
@@ -1390,7 +1334,7 @@ def publish_zenodo(reg, pack, sandbox=False, publish=True, api=None, http_fn=Non
     if not pdf_path.is_file():
         raise SystemExit(f"missing figures PDF {pdf_path.name}; rebuild with `rp release build`")
     if dep is None:
-        if z.get("deposition_id"):   # already published once: a new version of the same record (same concept DOI)
+        if z.get("deposition_id"):
             nv = use_http("POST", f"{api}/api/deposit/depositions/{z['deposition_id']}/actions/newversion", tok)
             if not prior_concept_doi and nv.get("conceptdoi"):
                 prior_concept_doi = nv.get("conceptdoi")
@@ -1412,7 +1356,6 @@ def publish_zenodo(reg, pack, sandbox=False, publish=True, api=None, http_fn=Non
     )
     for f in dep.get("files", []):
         use_http("DELETE", f"{api}/api/deposit/depositions/{dep['id']}/files/{f['id']}", tok)
-    # Upload the figures PDF first (first file + default_preview -> Zenodo opens directly on the figures).
     use_http("PUT", f"{dep['links']['bucket']}/{pdf_path.name}", tok, raw=pdf_path.read_bytes(), ctype="application/octet-stream")
     use_http("PUT", f"{dep['links']['bucket']}/{zpath.name}", tok, raw=zpath.read_bytes(), ctype="application/octet-stream")
     meta = json.loads((d / "zenodo.json").read_text())
@@ -1435,7 +1378,7 @@ def publish_zenodo(reg, pack, sandbox=False, publish=True, api=None, http_fn=Non
             )
         community = reg.config.get("publish", {}).get("zenodo_community")
         attached_community = None
-        if community:   # zenodo.org then offers "Publish to community" when publishing the draft
+        if community:
             try:
                 _zenodo_attach_community(use_http, api, tok, dep["id"], community)
                 attached_community = community
@@ -1497,7 +1440,6 @@ def _zenodo_done(reg, pack, entry, kind, res, sandbox, prior_concept_doi=None, p
     return out
 
 
-# --------------------------------------------------------------------------- Hugging Face
 def hf_card(reg, pack, version, repo_id, entry=None, private=False):
     p = pack.paper
     if entry is None:
@@ -1552,7 +1494,6 @@ RunPapers' own instructions and recipes are CC BY 4.0 / MIT.
 
 
 def _hf_cite(pack, version, entry):
-    """The pack's own citation once Zenodo has its DOI: the version DOI, and the all-versions DOI."""
     z = ((entry or {}).get("published") or {}).get("zenodo") or {}
     if not z.get("doi"):
         return ""
@@ -1633,7 +1574,6 @@ def publish_hf(reg, pack, repo_id=None, private=False, run_fn=None):
     return out
 
 
-# --------------------------------------------------------------------------- GitHub (repository, tag, release)
 def publish_github(reg, pack, run_fn=None):
     use_run = run_fn or subprocess.run
     entry = current(pack)
@@ -1658,8 +1598,6 @@ def publish_github(reg, pack, run_fn=None):
     p = use_run(["git", "-C", root, "push", "-q", "origin", "main", tag], capture_output=True, text=True)
     if p.returncode != 0:
         raise SystemExit(f"git push failed: {p.stderr[-400:]}")
-    # The PI (2026-11-30): a pack version on GitHub is its git tag, the exact source that built it. No GitHub release:
-    # Zenodo keeps the zip and the figures PDF (the citable archive), Hugging Face the browsable copy.
     repo = reg.config.get("publish", {}).get("github_repo") or "runpapers/runpapers"
     out = {"tag": tag, "url": f"https://github.com/{repo}/tree/{urllib.parse.quote(tag, safe='/')}"}
 
@@ -1700,7 +1638,6 @@ def _parse_gh_api_include(stdout_str, stderr_str, returncode):
 
 
 def github_rest_api(method, endpoint, payload=None, *, tok=None):
-    """GitHub REST API (`2022-11-28`) via Bearer token or `gh api`, returning `(status, json_body)`."""
     path = endpoint.lstrip("/")
     auth_tok = tok or token("github") or os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     if auth_tok:
@@ -1739,7 +1676,6 @@ def github_rest_api(method, endpoint, payload=None, *, tok=None):
 
 
 def build_main_pr_ruleset(name=MAIN_PR_RULESET_NAME):
-    """PR-only `main` ruleset with `RepositoryRole` admin (`actor_id=5`) `always` bypass."""
     return {
         "name": name,
         "target": "branch",
@@ -1772,7 +1708,6 @@ def build_main_pr_ruleset(name=MAIN_PR_RULESET_NAME):
 
 
 def configure_github_governance(repo, *, maintainer_login=None, team_slug="pi", api_fn=None):
-    """Idempotently configure `@<org>/pi`, `all_external_contributors` fork approval, and `main` PR ruleset."""
     if not isinstance(repo, str) or not _GH_REPO_RX.fullmatch(repo.strip()) or ".." in repo:
         raise SystemExit(f"invalid GitHub repository {repo!r} (expected 'org/name')")
     org, repo_name = repo.strip().split("/", 1)
@@ -1867,8 +1802,6 @@ def configure_github_governance(repo, *, maintainer_login=None, team_slug="pi", 
 
 
 def github_setup(reg, repo, *, maintainer_login=None, api_fn=None, governance_only=False):
-    """Create the public repository (repo = 'org/name'), add it as origin, push main, turn on Pages (Actions),
-    and idempotently configure `@<org>/pi`, fork PR workflow approval, and PR-only `main` rulesets."""
     root = str(reg.root)
     bad = [f for f in prepublish_scan(reg) if f[0] == "error"]
     if bad:
@@ -1901,9 +1834,7 @@ def github_setup(reg, repo, *, maintainer_login=None, api_fn=None, governance_on
     }
 
 
-# --------------------------------------------------------------------------- tool release (PyPI + MCP Registry sync)
 def check_tool_version_sync(root=None):
-    """Verify `pyproject.toml`, `src/runpapers/__init__.py`, and `server.json` carry the identical semver."""
     import tomllib
     repo_root = Path(root) if root is not None else Path(__file__).resolve().parents[2]
     errors = []
@@ -1960,8 +1891,6 @@ def _pypi_version_is_live(package, version):
 
 
 def switch_install_cmd_to_pypi(reg, package="runpapers", pypi_check_fn=None, require_live=True):
-    """Switch `runpapers.toml` `[site] install_cmd` to `'uvx runpapers'` during the maintainer Publish flow once
-    `runpapers==<version>` resolves on PyPI (never called automatically before PyPI publication)."""
     sync = check_tool_version_sync(reg.root)
     if not sync["ok"]:
         raise SystemExit("tool version check failed: " + "; ".join(sync["errors"]))
@@ -1989,8 +1918,6 @@ def switch_install_cmd_to_pypi(reg, package="runpapers", pypi_check_fn=None, req
 
 
 def publish_tool_tag(reg, version=None, push=False):
-    """Validate tool version sync + privacy scan and create semver tool tag `v<version>` (pushing only on explicit
-    maintainer publish; automated go-live never pushes tags)."""
     sync = check_tool_version_sync(reg.root)
     if not sync["ok"]:
         raise SystemExit("tool version check failed: " + "; ".join(sync["errors"]))

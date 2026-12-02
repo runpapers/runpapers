@@ -13,11 +13,13 @@
 Invoked by `src/runpapers/figures.py` via `uv run --script`:
     _pdf_builder.py <manifest.json> <out.pdf> <meta.json>
 """
+import contextlib
 import hashlib
 import io
 import json
 import math
 import os
+import shutil
 import sys
 import tempfile
 from pathlib import Path
@@ -35,29 +37,97 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 from svglib.svglib import svg2rlg
 
-# Intersection of A4 (595.28 x 841.89 pt) and US Letter (612.00 x 792.00 pt): printable at 100% on both without clipping.
 PORTRAIT_SIZE = (595.28, 792.00)
 LANDSCAPE_SIZE = (792.00, 595.28)
 MARGIN_X = 32.0
 MARGIN_TOP = 28.0
 MARGIN_BOT = 26.0
 
-# H&E brand palette (brand/color/palette.json — zero green anywhere)
-C_INK = HexColor("#2A2C6B")         # Hematoxylin
-C_MUTED = HexColor("#5D5A85")       # Counterstain
-C_EOSIN = HexColor("#D9466F")       # Eosin accent
-C_LINK = HexColor("#C2335E")        # Eosin ink (AA accessible links)
-C_WASH = HexColor("#FCEEF2")        # Eosin wash
-C_SLIDE = HexColor("#F7F7FB")       # Slide card fill
-C_RULE = HexColor("#E3E2EE")        # Coverslip hairline
+C_INK = HexColor("#2A2C6B")
+C_MUTED = HexColor("#5D5A85")
+C_EOSIN = HexColor("#D9466F")
+C_LINK = HexColor("#C2335E")
+C_WASH = HexColor("#FCEEF2")
+C_SLIDE = HexColor("#F7F7FB")
+C_RULE = HexColor("#E3E2EE")
 C_WHITE = HexColor("#FFFFFF")
+
+
+def _cache_root() -> Path:
+    return Path(os.environ.get("RUNPAPERS_CACHE", "~/.cache/runpapers")).expanduser()
+
+
+def _probe_writable_mb(dir_path: Path, min_mb: int = 64) -> bool:
+    probe = None
+    chunk = b"\0" * (4 * 1024 * 1024)
+    rem = max(1, int(min_mb)) * 1024 * 1024
+    try:
+        Path(dir_path).mkdir(parents=True, exist_ok=True)
+        fd, raw = tempfile.mkstemp(prefix=".rp-pdf-probe-", dir=str(dir_path))
+        probe = Path(raw)
+        try:
+            while rem > 0:
+                step = chunk if rem >= len(chunk) else b"\0" * rem
+                os.write(fd, step)
+                rem -= len(step)
+        finally:
+            os.close(fd)
+        return True
+    except OSError:
+        return False
+    finally:
+        if probe is not None:
+            with contextlib.suppress(OSError):
+                probe.unlink()
+
+
+def _default_tmp_candidate() -> Path:
+    cand_raw = os.environ.get("TMPDIR") or os.environ.get("TEMP") or os.environ.get("TMP")
+    if cand_raw:
+        return Path(cand_raw)
+    if tempfile.tempdir:
+        return Path(tempfile.tempdir)
+    if os.name != "nt" and Path("/tmp").is_dir():
+        return Path("/tmp")
+    return Path(tempfile.gettempdir())
+
+
+@contextlib.contextmanager
+def _quota_safe_tmpdir(min_mb: int = 64):
+    cand = _default_tmp_candidate()
+    if _probe_writable_mb(cand, min_mb):
+        yield cand
+        return
+    fb = (_cache_root() / "tmp").resolve()
+    fb.mkdir(parents=True, exist_ok=True)
+    run_tmp = Path(tempfile.mkdtemp(prefix=f"rp-pdfbuild-{os.getpid()}-", dir=str(fb)))
+    saved_env = {k: os.environ.get(k) for k in ("TMPDIR", "TEMP", "TMP")}
+    saved_py_tmp = tempfile.tempdir
+    for k in ("TMPDIR", "TEMP", "TMP"):
+        os.environ[k] = str(run_tmp)
+    tempfile.tempdir = str(run_tmp)
+    try:
+        yield run_tmp
+    finally:
+        tempfile.tempdir = saved_py_tmp
+        for k, v in saved_env.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+        shutil.rmtree(run_tmp, ignore_errors=True)
+        with contextlib.suppress(OSError):
+            fb.rmdir()
 
 
 def _font_cache_dir() -> Path:
     override = os.environ.get("RUNPAPERS_FONT_CACHE")
     if override:
         return Path(override)
-    return Path(tempfile.gettempdir()) / "rp-static-fonts-v2"
+    cand = _default_tmp_candidate()
+    if _probe_writable_mb(cand, 64):
+        return cand / "rp-static-fonts-v2"
+    return _cache_root() / "fonts-static-v2"
 
 
 def _instantiate_static_ttf(ttf_path: Path, axes: dict) -> bytes:
@@ -94,7 +164,6 @@ def _instantiate_static_ttf(ttf_path: Path, axes: dict) -> bytes:
 
 
 def register_brand_fonts(fonts_dir):
-    """Register deterministic static instances of IBM Plex Sans and Source Serif 4 (with safe fallback)."""
     fdir = Path(fonts_dir) if fonts_dir else None
     plex_p = (fdir / "IBMPlexSans-Variable.ttf") if fdir else None
     serif_p = (fdir / "SourceSerif4-Variable.ttf") if fdir else None
@@ -123,7 +192,6 @@ def register_brand_fonts(fonts_dir):
 
 
 def wrap_lines(text: str, font_name: str, font_size: float, max_width: float) -> list[str]:
-    """Word-wrap `text` using exact `pdfmetrics.stringWidth`, breaking overlong tokens cleanly."""
     clean = " ".join(str(text or "").split())
     if not clean:
         return []
@@ -157,7 +225,6 @@ def wrap_lines(text: str, font_name: str, font_size: float, max_width: float) ->
 
 
 class AssetCache:
-    """Loads raster/SVG/PDF panel assets once, preserving native resolution and handling tiny unit-test PNG stubs."""
 
     def __init__(self):
         self._items = {}
@@ -201,7 +268,6 @@ class AssetCache:
                     else:
                         rgb = im.copy()
             except (UnidentifiedImageError, OSError, SyntaxError):
-                # Legacy unit tests write tiny `b"\x89PNG..."` stub files (< 128 bytes) to test release packaging.
                 if raw.startswith(b"\x89PNG") and len(raw) < 128:
                     rgb = Image.new("RGB", (640, 400), (247, 247, 251))
                 else:
@@ -213,7 +279,6 @@ class AssetCache:
 
 
 def draw_brand_mark(c, x: float, y: float, size: float = 14.0):
-    """Draw the RunPapers Hematoxylin + Eosin icon at `(x, y)` (bottom-left)."""
     c.saveState()
     c.setFillColor(C_INK)
     c.roundRect(x, y, size, size, size * 0.22, stroke=0, fill=1)
@@ -228,7 +293,6 @@ def draw_brand_mark(c, x: float, y: float, size: float = 14.0):
 
 
 def draw_link_text(c, text: str, url: str, x: float, y: float, font_name: str, font_size: float, color=C_LINK) -> float:
-    """Draw clickable underlined link text and return its rendered width."""
     w = pdfmetrics.stringWidth(text, font_name, font_size)
     c.saveState()
     c.setFont(font_name, font_size)
@@ -243,7 +307,6 @@ def draw_link_text(c, text: str, url: str, x: float, y: float, font_name: str, f
 
 
 def draw_asset_in_box(c, asset: dict, box_x: float, box_y: float, box_w: float, box_h: float, page_idx: int, pdf_overlays: list):
-    """Render `asset` centered inside `(box_x, box_y, box_w, box_h)` preserving exact aspect ratio (never cropped/stretched)."""
     ar = asset["ar"]
     draw_w = min(box_w, box_h * ar)
     draw_h = draw_w / ar
@@ -340,7 +403,6 @@ def _allocate_row_widths(ars: list[float], content_w: float, col_gap: float = 12
     weights = [max(0.68, min(2.05, ar ** 0.55)) for ar in ars]
     tot_w = sum(weights)
     raw = [usable * (w / tot_w) for w in weights]
-    # Enforce floor_w cleanly so narrow portrait panels still have comfortable caption width
     fixed = [False] * m
     widths = list(raw)
     for _ in range(m):
@@ -362,7 +424,6 @@ def _allocate_row_widths(ars: list[float], content_w: float, col_gap: float = 12
 
 
 def _evaluate_partition(row_slices: list[list[dict]], assets: AssetCache, fonts: dict, content_w: float, avail_h: float):
-    """Compute exact row geometry and visual quality score for a candidate row partition of one figure page."""
     col_gap = 12.0
     row_gap = 10.0
     top_bar_h = 13.0
@@ -379,7 +440,6 @@ def _evaluate_partition(row_slices: list[list[dict]], assets: AssetCache, fonts:
         cap_h = max_cap_lines * cap_lead + 3.0
         fixed_h = top_bar_h + 3.0 + cap_h
         total_fixed += fixed_h
-        # Maximum useful image height for this row (beyond which all panels in the row are width-limited)
         max_useful_h = max(widths[i] / ars[i] for i in range(len(r_panels)))
         row_infos.append({
             "panels": r_panels,
@@ -436,7 +496,6 @@ def _evaluate_partition(row_slices: list[list[dict]], assets: AssetCache, fonts:
 
 
 def solve_figure_pages(fig: dict, assets: AssetCache, fonts: dict, content_w: float, page_h: float):
-    """Partition `fig['panels']` onto one page (or `continued` pages only when panels would get too small to read)."""
     panels = list(fig["panels"])
     if not panels:
         return [{
@@ -489,7 +548,6 @@ def solve_figure_pages(fig: dict, assets: AssetCache, fonts: dict, content_w: fl
             "layout": single,
         }]
 
-    # Overflow gracefully onto "Figure N (continued)" pages (~4-5 panels per page)
     pages_out = []
     chunk_size = 5 if len(panels) > 8 else 4
     chunks = [panels[i:i + chunk_size] for i in range(0, len(panels), chunk_size)]
@@ -497,7 +555,6 @@ def solve_figure_pages(fig: dict, assets: AssetCache, fonts: dict, content_w: fl
         is_last = c_idx == len(chunks) - 1
         lay = best_layout_for_slice(ch_panels, include_nr=is_last)
         if lay is None:
-            # 2-per-page ultra-safe fallback
             lay = _evaluate_partition([[p] for p in ch_panels], assets, fonts, content_w, base_avail_h)
         pages_out.append({
             "heading": fig["heading"] if c_idx == 0 else f"{fig['heading']} (continued)",
@@ -547,7 +604,6 @@ def render_public_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
     assets = AssetCache()
 
     cover_spec = _prepare_cover_rows(manifest, fonts, content_w)
-    # Split cover rows only if an unusually large paper overflows cover table space (~430 pt on page 1)
     cover_chunks = []
     cur_chunk = []
     cur_h = 0.0
@@ -617,7 +673,6 @@ def render_public_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
 
             y = y_top - 42.0
             if not payload["continued"]:
-                # Paper title (auto-sizing Source Serif 4)
                 title_fs = 16.5
                 t_lines = wrap_lines(manifest["title"], fonts["serif"], title_fs, content_w)
                 if len(t_lines) > 4:
@@ -638,7 +693,6 @@ def render_public_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
                     c.drawString(MARGIN_X, y, ml)
                     y -= 12.5
 
-                # Clickable DOI & PMID links
                 lx = MARGIN_X
                 lx += draw_link_text(c, f"DOI {manifest['doi']}", manifest["doi_url"], lx, y, fonts["medium"], 8.6) + 14.0
                 if manifest.get("pmid") and manifest.get("pmid_url"):
@@ -647,7 +701,6 @@ def render_public_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
                     draw_link_text(c, manifest["pmcid"], manifest["pmcid_url"], lx, y, fonts["medium"], 8.6)
                 y -= 18.0
 
-                # Summary callout card: pack version, 12-char hash, build date, and "N of M main-figure panels reproduced"
                 card_h = 46.0
                 c.saveState()
                 c.setFillColor(C_SLIDE)
@@ -673,7 +726,6 @@ def render_public_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
                 c.drawString(MARGIN_X, y, "Figure summary (continued)")
                 y -= 20.0
 
-            # Figure-by-figure table
             w_fig, w_rep, w_unrep, w_match = payload["widths"]
             xs = [MARGIN_X, MARGIN_X + w_fig, MARGIN_X + w_fig + w_rep, MARGIN_X + w_fig + w_rep + w_unrep]
             th_h = 18.0
@@ -697,28 +749,24 @@ def render_public_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
                 c.setLineWidth(0.45)
                 c.line(MARGIN_X, y - rh, MARGIN_X + content_w, y - rh)
 
-                # Col 1: Figure N (+ optional title lines)
                 ty = y - 11.0
                 for li, ln in enumerate(row["fig_lines"]):
                     c.setFont(fonts["bold"] if li == 0 else fonts["sans"], 7.8 if li == 0 else 6.6)
                     c.setFillColor(C_INK if li == 0 else C_MUTED)
                     c.drawString(xs[0] + 5.0, ty, ln)
                     ty -= 8.8
-                # Col 2: Reproduced
                 ty = y - 11.0
                 c.setFont(fonts["medium"], 7.4)
                 c.setFillColor(C_INK)
                 for ln in row["rep_lines"]:
                     c.drawString(xs[1] + 5.0, ty, ln)
                     ty -= 8.8
-                # Col 3: Not reproduced
                 ty = y - 11.0
                 c.setFont(fonts["sans"], 7.1)
                 c.setFillColor(C_MUTED)
                 for ln in row["unrep_lines"]:
                     c.drawString(xs[2] + 5.0, ty, ln)
                     ty -= 8.8
-                # Col 4: Match summary
                 ty = y - 11.0
                 c.setFont(fonts["sans"], 7.2)
                 c.setFillColor(C_INK)
@@ -831,7 +879,6 @@ def render_public_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
                     row_total_h = ri["fixed_h"] + ih
                     for idx_p, panel in enumerate(ri["panels"]):
                         cw = ri["widths"][idx_p]
-                        # 1. Bold journal panel letter on left + runtime on right
                         p_letter = panel["label"] or panel["panel_display"]
                         c.setFont(fonts["bold"], 10.5)
                         c.setFillColor(C_INK)
@@ -840,13 +887,11 @@ def render_public_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
                         c.setFillColor(C_MUTED)
                         c.drawRightString(x_col + cw, cur_y - 9.5, panel["runtime"])
 
-                        # 2. Aspect-ratio-preserved panel image/vector
                         img_top = cur_y - lay["top_bar_h"]
                         img_bot = img_top - ih
                         p_asset = assets.get(panel["image_path"])
                         draw_asset_in_box(c, p_asset, x_col, img_bot, cw, ih, p_idx, pdf_overlays)
 
-                        # 3. Plain-language summary caption below panel
                         cap_y = img_bot - 9.2
                         c.setFont(fonts["sans"], lay["cap_fs"])
                         c.setFillColor(C_INK)
@@ -858,7 +903,6 @@ def render_public_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
 
                     cur_y -= (row_total_h + lay["row_gap"])
 
-            # Optional "Panels not reproduced" block anchored cleanly above footer
             if fp["nr_lines"]:
                 nr_bot = MARGIN_BOT + 18.0
                 c.saveState()
@@ -902,7 +946,6 @@ def render_public_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
             c.drawString(MARGIN_X, y, "How to reproduce, cite, and reuse")
             y -= 24.0
 
-            # 1. How to reproduce
             c.setFont(fonts["bold"], 10.5)
             c.setFillColor(C_INK)
             c.drawString(MARGIN_X, y, "1. Reproduce or extend with your AI agent")
@@ -946,7 +989,6 @@ def render_public_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
             c.restoreState()
             y -= (cmd_box_h + 24.0)
 
-            # 2. How to cite
             c.setFont(fonts["bold"], 10.5)
             c.setFillColor(C_INK)
             c.drawString(MARGIN_X, y, "2. How to cite")
@@ -977,7 +1019,6 @@ def render_public_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
             draw_link_text(c, pk_cit["url"], pk_cit["url"], MARGIN_X, y, fonts["medium"], 8.2)
             y -= 24.0
 
-            # 3. Data terms and licenses
             c.setFont(fonts["bold"], 10.5)
             c.setFillColor(C_INK)
             c.drawString(MARGIN_X, y, "3. Data terms and licenses")
@@ -1034,7 +1075,6 @@ def render_public_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
 
 
 def render_review_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
-    """Render side-by-side private sign-off `review.pdf` (`Published crop from refs/` beside `Reproduced`)."""
     pw, ph = LANDSCAPE_SIZE
     content_w = pw - 2 * MARGIN_X
     fonts = register_brand_fonts(manifest.get("fonts_dir"))
@@ -1069,7 +1109,6 @@ def render_review_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
         c.restoreState()
         return by - 10.0
 
-    # Page 1: Review overview
     y = draw_review_banner(1) - 10.0
     c.setFont(fonts["serif"], 15.5)
     c.setFillColor(C_INK)
@@ -1097,7 +1136,6 @@ def render_review_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
         y -= 3.0
     c.showPage()
 
-    # Side-by-side comparison pages (2 panels per landscape page)
     slot_gap = 12.0
     col_gap = 16.0
     half_w = (content_w - col_gap) / 2.0
@@ -1118,7 +1156,6 @@ def render_review_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
             c.setLineWidth(0.5)
             c.roundRect(MARGIN_X, bot_y, content_w, slot_h, 4.0, stroke=1, fill=1)
 
-            # Header bar inside slot
             hdr = f"{panel['panel_display']} ({panel['id']}) — {panel['title']}"
             hdr_line = wrap_lines(hdr, fonts["bold"], 8.3, content_w - 20.0)[0]
             c.setFont(fonts["bold"], 8.3)
@@ -1141,7 +1178,6 @@ def render_review_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
             img_top = top_y - (44.0 if len(sub_lines) >= 2 else 36.0)
             img_h = max(40.0, img_top - (bot_y + 6.0))
 
-            # Left: Published crop from refs/
             lx = MARGIN_X + 8.0
             lw = half_w - 8.0
             c.setFont(fonts["bold"], 7.2)
@@ -1157,7 +1193,6 @@ def render_review_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
                 c.setFillColor(C_MUTED)
                 c.drawCentredString(lx + lw / 2.0, bot_y + 6.0 + img_h / 2.0, "No published crop in refs/")
 
-            # Right: Reproduced output from build/l1/
             rx = MARGIN_X + half_w + col_gap
             rw = half_w - 8.0
             c.setFont(fonts["bold"], 7.2)
@@ -1174,7 +1209,6 @@ def render_review_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
 
 
 def _finalize_deterministic_pdf(raw_pdf_bytes: bytes, out_pdf: Path, manifest: dict, pdf_overlays: list, total_pages: int, meta_out: Path):
-    """Merge any vector `.pdf` panels and stamp fixed PDF metadata + `/ID` so repeated builds match byte-for-byte."""
     reader = PdfReader(io.BytesIO(raw_pdf_bytes))
     writer = PdfWriter()
     for p in reader.pages:
@@ -1234,10 +1268,11 @@ def main():
     manifest = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     out_pdf = Path(sys.argv[2])
     meta_out = Path(sys.argv[3])
-    if manifest.get("mode") == "review":
-        render_review_pdf(manifest, out_pdf, meta_out)
-    else:
-        render_public_pdf(manifest, out_pdf, meta_out)
+    with _quota_safe_tmpdir():
+        if manifest.get("mode") == "review":
+            render_review_pdf(manifest, out_pdf, meta_out)
+        else:
+            render_public_pdf(manifest, out_pdf, meta_out)
 
 
 if __name__ == "__main__":

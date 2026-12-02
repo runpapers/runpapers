@@ -4,7 +4,7 @@ Badges (each record in papers/<DOI as a name>/verify/ is bound to the pack's con
   runs         L1: lint passes and every recipe meets its targets on this content (CI for recipes within CI limits;
                HPC runs recorded with `rp verify --record` for heavier or GPU recipes)
   checked      an independent critic compared every reproduced panel with the published one (agent review)
-  reproduces   L2: a named human signed off the paper after the critic's check (the PI, once per paper)
+  reproduces   L2: a named human signed off the paper after the critic's check (once per paper)
   agent-tested L3: fresh agents from >= 2 families, given only the copy-prompt, reproduced and answered the test questions
   endorsed     an author of the paper approved the pack (ORCID-matched)
 """
@@ -13,7 +13,6 @@ import json
 import os
 import platform
 import shutil
-import tempfile
 from pathlib import Path
 
 from . import __version__, data, recipes, spec
@@ -240,7 +239,7 @@ def run_l1(
         rec["notes"].append("no recipes in pack")
         write_json(vdir(pack) / "l1.json", rec)
         return rec
-    temp_out = Path(tempfile.mkdtemp(prefix="rp-l1-")) if keep_out is None else None
+    temp_out = data.mkdtemp(prefix="rp-l1-") if keep_out is None else None
     out_root = Path(keep_out) if keep_out is not None else temp_out
     where = "hpc" if sandbox in ("apptainer", "local-isolated") else ("ci" if ci else "local")
     try:
@@ -308,7 +307,7 @@ def run_l1(
                     )
     finally:
         if temp_out is not None:
-            shutil.rmtree(temp_out, ignore_errors=True)
+            data.cleanup_temp_dir(temp_out)
     rec["pass"] = not spec.errors([tuple(x) for x in rec["lint"]]) and _all_recipes_pass(pack, rec["recipes"], h)
     write_json(vdir(pack) / "l1.json", rec)
     return rec

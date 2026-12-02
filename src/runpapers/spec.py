@@ -80,7 +80,6 @@ FORBIDDEN_PACK_EXTS = (
 )
 SKILL_SECTIONS = ("## What this paper", "## Data", "## Recipes", "## Guardrails", "## Answering new questions")
 
-# Things a pack must never ask an agent to do. Hits in SKILL.md or recipes are errors; review can't wave them through.
 DANGER = [
     (r"curl[^\n|]*\|\s*(ba|z)?sh\b", "pipes a download into a shell"),
     (r"wget[^\n|]*\|\s*(ba|z)?sh\b", "pipes a download into a shell"),
@@ -166,7 +165,6 @@ def scan_text(text, where, *, mask_jargon_substrings=()):
 
 
 def _extract_changelog_section(text, version):
-    """Return `(found_heading, body_text)` for `## [v]<version>` inside `CHANGELOG.md`."""
     heading_rx = re.compile(rf"^##\s+\[?v?{re.escape(version)}\]?(?=$|\s|[-—–(])[^\n]*$", re.M)
     m = heading_rx.search(text or "")
     if not m:
@@ -184,7 +182,6 @@ def _num(x):
 
 
 def validate_tags_table(raw_tags, voc, add, where="tags.toml"):
-    """Validate a five-group tags table (`tags.toml` or `[paper.tags]`) against `voc`."""
     if not isinstance(raw_tags, dict):
         add("error", "tags.format", f"{where}: tags must be a TOML table")
         return
@@ -207,7 +204,6 @@ def validate_tags_table(raw_tags, voc, add, where="tags.toml"):
 
 
 def lint_collections(reg, voc=None):
-    """Validate `vocab/*.toml` and any optional `[paper.tags]` entries across `collections/*.toml`."""
     if voc is None:
         voc, v_findings = vocab.load_for_root(root=reg.root)
     else:
@@ -390,7 +386,6 @@ def lint(pack, expected_dir=None, vocab_dir=None):
         elif cl_path.is_file():
             f.extend(scan_text(cl_path.read_text(encoding="utf-8", errors="replace"), "CHANGELOG.md", mask_jargon_substrings=title_masks))
 
-    # data
     seen = set()
     for d in pack.data:
         did = d.get("id", "?")
@@ -423,7 +418,6 @@ def lint(pack, expected_dir=None, vocab_dir=None):
     if not pack.data:
         add("error", "data", "no [[data]] entries")
 
-    # recipes
     rids = set()
     for r in pack.recipes:
         rid = r.get("id", "?")
@@ -471,12 +465,10 @@ def lint(pack, expected_dir=None, vocab_dir=None):
             add("error", "recipe.targets", f"{rid}: at least one target must have required = true")
     if not pack.recipes:
         add("error", "recipes", "no [[recipes]]")
-    # every file an agent might run or read (recipes and their helpers, references) gets the security scan
     for rel in pack.files():
         if rel.endswith((".py", ".R", ".r", ".sh", ".md", ".ipynb", ".jl")) and rel not in ("SKILL.md", "CHANGELOG.md"):
             f.extend(scan_text((pack.dir / rel).read_text(errors="replace"), rel))
 
-    # targets
     for t in pack.targets:
         tag = f"{t.get('recipe')}:{t.get('metric')}"
         if t.get("recipe") not in rids:
@@ -488,7 +480,6 @@ def lint(pack, expected_dir=None, vocab_dir=None):
         if not _tol_ok(t):
             add("error", "target.tolerance", f"{tag}: tolerance must be one of exact/abs/rel/range/set")
 
-    # questions
     if len(pack.evals) < MIN_QUESTIONS:
         add("error", "evals", f"need at least {MIN_QUESTIONS} test questions in evals/questions.toml (have {len(pack.evals)})")
     qids = set()
@@ -499,7 +490,6 @@ def lint(pack, expected_dir=None, vocab_dir=None):
         if not q.get("ask") or "answer" not in q or not q.get("source"):
             add("error", "evals.fields", f"question {q.get('id')}: needs ask, answer and source")
 
-    # instructions
     sk = pack.dir / "SKILL.md"
     if not sk.is_file():
         add("error", "skill", "SKILL.md missing")
@@ -522,7 +512,6 @@ def lint(pack, expected_dir=None, vocab_dir=None):
         if len(text) > 30000:
             add("warn", "skill.size", "SKILL.md is long; move detail into references/ so agents load it on demand")
 
-    # five-group tags (outside content_hash) & controlled vocabulary
     pdir = pack.dir.resolve()
     reg_root = next((anc for anc in pdir.parents[:4] if (anc / "runpapers.toml").is_file()), None)
     voc, v_findings = vocab.load_for_root(root=reg_root, vocab_dir=vocab_dir)
@@ -535,7 +524,6 @@ def lint(pack, expected_dir=None, vocab_dir=None):
         validate_tags_table(pack.raw_tags, voc, add, where="tags.toml")
         f.extend(scan_text((pack.dir / "tags.toml").read_text(errors="replace"), "tags.toml"))
 
-    # optional panel inventory (figures.toml, outside content_hash)
     if getattr(pack, "figures_parse_error", None) or getattr(pack, "has_figures_file", False):
         figures.lint_figures(pack, add, where="figures.toml")
         fgp = pack.dir / "figures.toml"
@@ -548,7 +536,6 @@ def errors(findings):
     return [x for x in findings if x[0] == "error"]
 
 
-# --------------------------------------------------------------------------- pull request diff guard (`lint_pr`)
 def _resolve_root_path(root=None):
     if root is not None:
         return Path(root).resolve() if isinstance(root, (str, Path)) else Path(root.root).resolve()
@@ -590,7 +577,6 @@ def _valid_pr_tol(tol):
 
 
 def _is_tolerance_widened(old_tol, new_tol, expected):
-    """Return True when `new_tol` is looser than `old_tol` (tightening or exact equality returns False)."""
     if not _valid_pr_tol(new_tol):
         return True
     otol = old_tol or {"exact": True}
@@ -737,7 +723,6 @@ def _git_tree_files(rpath, commit_sha, prefix):
 
 
 def _check_pack_targets_pr(rpath, base_sha, head_sha, pack_prefix, add):
-    """Enforce `targets-locked` on new packs and the tolerance-widening guard on existing packs."""
     tpath = f"{pack_prefix}/targets.toml"
     ppath = f"{pack_prefix}/pack.toml"
 
@@ -748,7 +733,6 @@ def _check_pack_targets_pr(rpath, base_sha, head_sha, pack_prefix, add):
 
     existed_in_base = (base_pack_bytes is not None) or (base_targets_bytes is not None)
 
-    # Treat `pack_prefix` as removed ONLY when zero files remain under `pack_prefix` in `head_sha`
     head_tree_files = _git_tree_files(rpath, head_sha, pack_prefix)
     if not head_tree_files:
         return
@@ -781,7 +765,6 @@ def _check_pack_targets_pr(rpath, base_sha, head_sha, pack_prefix, add):
     recipes_decl = [r for r in ((head_meta or {}).get("recipes") or (head_meta or {}).get("recipe") or []) if isinstance(r, dict)]
 
     if not existed_in_base:
-        # New pack PR: enforce format 0.2 and `targets-locked` (targets.toml present with >=1 required cited target per recipe)
         if head_meta.get("spec") != SPEC:
             add("error", "pr.spec_version", f"{ppath}: new pack PR must use spec = {SPEC!r} (got {head_meta.get('spec')!r})")
         if head_targets_bytes is None:
@@ -820,7 +803,6 @@ def _check_pack_targets_pr(rpath, base_sha, head_sha, pack_prefix, add):
                 add("error", "pr.targets_locked", f"{tpath}: recipe {rid!r} must have at least one target with required = true")
         return
 
-    # Existing pack in `<base>`: check edits to `targets.toml` and newly added recipes
     if head_targets_bytes is None:
         add("error", "pr.tolerance_widened", f"{tpath}: deleting an existing pack's targets.toml is forbidden")
         return
@@ -886,7 +868,6 @@ def _check_pack_targets_pr(rpath, base_sha, head_sha, pack_prefix, add):
                 )
             continue
 
-        # Match by `source` first when multiple targets share `(recipe, metric)`, else positional
         remaining = list(new_group)
         for ot in old_group:
             src_match_idx = next(
@@ -895,7 +876,6 @@ def _check_pack_targets_pr(rpath, base_sha, head_sha, pack_prefix, add):
             )
             nt = remaining.pop(src_match_idx)
 
-            # `expected` is the paper's printed value and must NEVER be overwritten on an existing locked target
             if not _same_scalar(ot.get("expected"), nt.get("expected")):
                 add(
                     "error",
@@ -926,7 +906,6 @@ def _check_pack_targets_pr(rpath, base_sha, head_sha, pack_prefix, add):
 
 
 def lint_pr(root, diff_range):
-    """Inspect a pull-request git diff (`<base>..<head>` or `<base>...<head>`) and return `(severity, code, message)` findings."""
     rpath = _resolve_root_path(root)
     findings = []
     add = lambda sev, code, msg: findings.append((sev, code, msg))
@@ -971,12 +950,10 @@ def lint_pr(root, diff_range):
             add("error", "pr.symlink_or_submodule", f"{rel_path}: symlinks and git submodules (mode {new_mode}) are forbidden")
             continue
 
-        # 1a. Any change touching `refs/` (top-level or inside a pack)
         if parts[0] == "refs" or (parts[0] == "papers" and len(parts) >= 3 and "refs" in parts[2:]):
             add("error", "pr.refs_forbidden", f"{rel_path}: pull requests must not add or modify files under refs/")
             continue
 
-        # 1b. Any change touching a pack's `verify/` subdirectory (or top-level `verify/`)
         if parts[0] == "verify" or (parts[0] == "papers" and len(parts) >= 3 and "verify" in parts[2:]):
             add(
                 "error",

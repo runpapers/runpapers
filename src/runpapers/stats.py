@@ -78,7 +78,6 @@ def _summarize_wae_error(body, *secrets, limit=240):
 
 
 def default_http(url, *, method="GET", headers=None, body=None, timeout=60):
-    """Default stdlib HTTP client returning `(status_code, text)`. Sends the generic RunPapers User-Agent."""
     hdrs = {"User-Agent": data_mod.UA, **(headers or {})}
     payload = body.encode("utf-8") if isinstance(body, str) else body
     req = urllib.request.Request(url, data=payload, method=method, headers=hdrs)
@@ -91,7 +90,6 @@ def default_http(url, *, method="GET", headers=None, body=None, timeout=60):
 
 
 def build_wae_sql(date_str):
-    """Build the Workers Analytics Engine SQL query for one UTC date (`[date, date+1)`), excluding `st-*` self-tests."""
     if not DATE_RE.fullmatch(str(date_str or "")):
         raise ValueError(f"invalid UTC date {date_str!r}; expected YYYY-MM-DD")
     day = dt.date.fromisoformat(date_str)
@@ -109,7 +107,6 @@ def build_wae_sql(date_str):
 
 
 def classify_wae_rows(rows, slug_to_doi):
-    """Aggregate WAE SQL rows per DOI, dropping all `st-*` self-test rows and separating crawlers from public views."""
     out = {}
     for r in rows or ():
         if not isinstance(r, dict):
@@ -145,11 +142,6 @@ _WAE_UNCONFIGURED_NOTE = "cloudflare analytics credentials not set; daily edge c
 
 
 def fetch_wae_counts(date_str, slug_to_doi, *, env=None, http_fn=None):
-    """Query Cloudflare Workers Analytics Engine for `date_str` and classify rows by DOI.
-
-    Edge-analytics errors degrade cleanly to `{}` with a redacted diagnostic note so archive download counts and
-    orphan `stats` branch updates still proceed.
-    """
     use_http = http_fn or default_http
     e = os.environ if env is None else env
     token = _clean_secret(e.get("CLOUDFLARE_API_TOKEN", ""))
@@ -223,7 +215,6 @@ def _hf_repo_id(reg, pk, rel):
 
 
 def fetch_archive_downloads(reg, available_packs, *, prior_snapshots=(), env=None, http_fn=None):
-    """Fetch cumulative download totals from Zenodo, Hugging Face, and GitHub Releases for released packs."""
     use_http = http_fn or default_http
     e = os.environ if env is None else env
     repo = reg.config.get("publish", {}).get("github_repo", "runpapers/runpapers")
@@ -355,7 +346,6 @@ def fetch_archive_downloads(reg, available_packs, *, prior_snapshots=(), env=Non
 
 
 def doi_alias_map(reg):
-    """Return `(alias_to_canonical, canonical_to_aliases)` across packs and planned entries (packs win)."""
     packs = reg.packs()
     canonical_pack_dois = {pk.doi for pk in packs}
     alias_to_canonical = {}
@@ -377,11 +367,6 @@ def doi_alias_map(reg):
 
 
 def collect_public_statuses(reg, website_votes=None, intake_path=None):
-    """Map every known paper across packs, collections, and requests to one of the four public statuses.
-
-    Returns `{doi: {"status": str, "reason": str, "issue": str|None, "website_votes": int, "github_votes": int, "votes": int}}`.
-    Internal stages (`runs`, `checked`, `reproduces`, `agent-tested`, etc.) are never exposed.
-    """
     alias_to_canonical, _ = doi_alias_map(reg)
     amap = requests_log.alias_index(reg)
     for ad, canon_d in alias_to_canonical.items():
@@ -511,7 +496,6 @@ def _extract_event_version(ev):
 
 
 def append_status_events(events_path, date_str, status_map, alias_to_canonical=None):
-    """Append one transition line to `events.jsonl` whenever a paper's public status (or released version) changes."""
     p = Path(events_path)
     existing = read_events(p)
     amap = alias_to_canonical or {}
@@ -572,7 +556,6 @@ def append_status_events(events_path, date_str, status_map, alias_to_canonical=N
 
 
 def load_daily_snapshots(daily_dir, *, before_date=None, up_to_date=None):
-    """Return sorted `[(date_str, snapshot_dict), ...]` from `stats/daily/*.json`."""
     dpath = Path(daily_dir)
     if not dpath.is_dir():
         return []
@@ -592,7 +575,6 @@ def load_daily_snapshots(daily_dir, *, before_date=None, up_to_date=None):
 
 
 def evaluate_spike_holdout(doi, today_counts, prior_snapshots, alias_dois=()):
-    """Check whether today's WAE counts exceed 10x the trailing 28-day baseline (when >= 3 prior non-zero days exist)."""
     keys = list(dict.fromkeys([doi, *(alias_dois or ())]))
     non_held_days = []
     for _, snap in prior_snapshots:
@@ -628,7 +610,6 @@ def evaluate_spike_holdout(doi, today_counts, prior_snapshots, alias_dois=()):
 
 
 def first_released_date(doi, pk, all_events):
-    """Earliest `YYYY-MM-DD` date on which `doi` (or its `preprint_doi` alias) became `Available`."""
     match_dois = {doi, *(pk.alias_dois() if pk is not None else ())}
     dates = [
         ev["date"]
@@ -652,7 +633,6 @@ def first_released_date(doi, pk, all_events):
 
 
 def is_new_on(first_released, as_of_date):
-    """True on days 0..7 after `first_released`, False on day 8+ (or if unreleased / future-dated)."""
     if not first_released or not DATE_RE.fullmatch(str(first_released)) or not DATE_RE.fullmatch(str(as_of_date)):
         return False
     delta = (dt.date.fromisoformat(as_of_date) - dt.date.fromisoformat(first_released)).days
@@ -660,7 +640,6 @@ def is_new_on(first_released, as_of_date):
 
 
 def compile_public_stats(reg, stats_dir, as_of_date, status_map=None, all_events=None):
-    """Compile public `stats.json` up to `as_of_date`, excluding held-out spike days and hiding crawler counts."""
     sdir = Path(stats_dir)
     alias_to_canonical, canonical_to_aliases = doi_alias_map(reg)
     if status_map is None:
@@ -800,13 +779,6 @@ def pull(
     env=None,
     http_fn=None,
 ):
-    """Pull daily usage and archive counts, append status transitions, write immutable `daily/YYYY-MM-DD.json`,
-    and compile public `stats.json`.
-
-    If `stats/daily/<date_str>.json` already exists and `force_backfill` is False, the daily snapshot is never
-    overwritten (AC 1). When `skip_degraded_daily` is True and edge analytics fail (`wae_ok is False`), `daily_file`
-    is not written so closed-day backfills never lock zeroed edge counts onto `origin/stats`.
-    """
     use_date = date_str or dt.datetime.now(dt.timezone.utc).date().isoformat()
     if not DATE_RE.fullmatch(use_date):
         raise ValueError(f"invalid UTC date {use_date!r}; expected YYYY-MM-DD")

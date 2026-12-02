@@ -16,11 +16,11 @@ import shutil
 import stat
 import subprocess
 import sys
-import tempfile
 import time
 from collections import deque
 from pathlib import Path
 
+from . import data
 from .registry import Pack, Registry, find_root, read_json, sha256_file
 
 CI_LIMITS = {"cpus": 4, "mem_gb": 14, "memory_gb": 14, "gpu": False, "max_minutes": 60}
@@ -60,7 +60,7 @@ _SENSITIVE_ENV_EXACT = frozenset({
 _PEAK = (
     "import resource,subprocess,sys;rc=subprocess.call(sys.argv[2:]);"
     "open(sys.argv[1],'w').write(str(resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss));sys.exit(rc)"
-)   # a free GitHub Actions runner; "if it runs in CI it runs on a laptop"
+)
 
 
 def _num(x):
@@ -72,7 +72,6 @@ def _is_within(child, parent):
 
 
 def _resolve_dotted_candidates(search_dir, parts):
-    """Return existing `.py` module/package files along `parts` under `search_dir`."""
     if not parts or any(not p or p in (".", "..") for p in parts):
         return []
     hits = []
@@ -92,7 +91,6 @@ def _resolve_dotted_candidates(search_dir, parts):
 
 
 def _imported_local_py_files(py_file, base_dir, helper_roots):
-    """Discover local `.py` modules imported by `py_file` within `helper_roots` via `ast`."""
     try:
         source = py_file.read_text(encoding="utf-8", errors="replace")
         tree = ast.parse(source, filename=str(py_file))
@@ -174,8 +172,6 @@ def _imported_local_py_files(py_file, base_dir, helper_roots):
 
 
 def code_hashes(pack, recipe, pack_dir=None):
-    """Map the recipe script (`recipes/figX.py`) and all transitively imported local `recipes/*.py` helper modules
-    to their `sha256` hex digests."""
     r = pack.recipe(recipe) if isinstance(recipe, str) else recipe
     base = Path(pack_dir or pack.dir).resolve()
     raw_script = str(r.get("script") or "")
@@ -246,7 +242,6 @@ def _canonical_recipe_targets(pack, rid):
 
 
 def recipe_hash(pack, recipe, pack_dir=None):
-    """Deterministic `sha256` over canonical JSON of `(code_hashes, declared [[data]] checksums, targets_for(rid))`."""
     r = pack.recipe(recipe) if isinstance(recipe, str) else recipe
     rid = r["id"]
     payload = {
@@ -260,7 +255,6 @@ def recipe_hash(pack, recipe, pack_dir=None):
 
 
 def rp_env_overrides(env=None):
-    """Return sorted list of non-standard `RP_*` environment variable names active in `env` (never values)."""
     e = os.environ if env is None else env
     out = []
     for k, v in e.items():
@@ -274,7 +268,6 @@ def rp_env_overrides(env=None):
 
 
 def extract_recorded_overrides(res):
-    """Extract sorted non-standard `RP_*` override variable names recorded in a `result.json` or `l1.json` recipe dict."""
     if not isinstance(res, dict):
         return []
     names = set()
@@ -295,7 +288,6 @@ def extract_recorded_overrides(res):
 
 
 def compare(expected, observed, tol):
-    """-> (ok, detail). tol: {exact}|{abs: x}|{rel: x}|{range: [lo, hi]}|{set: true}."""
     if observed is None:
         return False, "metric missing from metrics.json"
     tol = tol or {"exact": True}
@@ -323,7 +315,6 @@ def compare(expected, observed, tol):
 
 
 def format_expected(expected, tol=None):
-    """Human-readable Paper/expected target display (shows [lo, hi] for range targets)."""
     if isinstance(tol, dict) and isinstance(tol.get("range"), (list, tuple)) and len(tol["range"]) == 2:
         lo, hi = tol["range"]
         rng = f"[{lo}, {hi}]"
@@ -336,7 +327,6 @@ def format_expected(expected, tol=None):
 
 
 def check_tolerance(check, targets=()):
-    """Tolerance dict for one check row, falling back to pack targets when reading older result.json files."""
     if isinstance(check.get("tolerance"), dict):
         return check["tolerance"]
     for t in targets:
@@ -360,7 +350,6 @@ def command_for(script):
 
 
 def capped(cmd, mem_gb, cpus):
-    """Run under a memory/CPU cap like a CI runner when systemd user scopes are available."""
     if shutil.which("systemd-run") and os.environ.get("RUNPAPERS_NO_CAP") != "1":
         probe = subprocess.run(["systemd-run", "--user", "--scope", "--quiet", "true"], capture_output=True)
         if probe.returncode == 0:
@@ -398,8 +387,6 @@ def _validate_bind_path(path_obj, label):
 
 
 def verify_code_audit(pack, *, code_audit_ok=False, audit_passed=False, audit_marker=None):
-    """Require an explicit passing code-audit flag or verified JSON audit marker before running an external
-    recipe inside the cluster sandbox."""
     if audit_marker is not None:
         mpath = Path(audit_marker).expanduser().resolve()
         if not mpath.is_file():
@@ -434,8 +421,6 @@ _SAFE_APPTAINER_HOST_ENV = frozenset({
 
 
 def sandbox_host_env(env=None):
-    """Strip credentials, SSH agent sockets, cloud tokens, APPTAINERENV_*/APPTAINER_BIND* overrides,
-    and internal env vars from the sandbox host environment."""
     src = os.environ if env is None else env
     clean = {}
     for k, v in src.items():
@@ -506,7 +491,6 @@ def apptainer_command(
     audit_marker=None,
     env=None,
 ):
-    """Construct the isolated credential-free `apptainer exec` argv for an audited outside recipe."""
     verify_code_audit(
         pack,
         code_audit_ok=code_audit_ok,
@@ -634,8 +618,6 @@ def _copy_no_follow(src, dst):
 
 
 def _prepare_local_isolated_sandbox(pack, raw_base, raw_data_dir, abs_out_dir, sb_root):
-    """Build an isolated empty-`$HOME`, credential-free, read-only `/pack` + `/data` + `/work` local sandbox for
-    CI/unit testing when `apptainer` is unavailable and `allow_local_fallback=True` (or `sandbox='local-isolated'`)."""
     _reject_symlinks(raw_base, "pack_dir")
     _reject_symlinks(raw_data_dir, "data_dir")
     base = Path(raw_base).expanduser().resolve()
@@ -703,7 +685,6 @@ def run(
     allow_local_fallback=False,
     disable_network="auto",
 ):
-    """Run recipe `rid`; returns the result dict (also written to <out>/result.json with code/env provenance)."""
     r = pack.recipe(rid)
     raw_base = pack_dir or pack.dir
     base = Path(raw_base).expanduser().resolve()
@@ -740,7 +721,7 @@ def run(
                 audit_passed=audit_passed,
                 audit_marker=audit_marker,
             )
-            sb_root = Path(tempfile.mkdtemp(prefix="rp-sandbox-")).resolve()
+            sb_root = data.mkdtemp(prefix="rp-sandbox-").resolve()
             apptainer_bin = shutil.which("apptainer") if sandbox == "apptainer" else None
             if sandbox == "apptainer" and apptainer_bin:
                 inner_cmd = apptainer_command(
@@ -786,7 +767,7 @@ def run(
                 inner_cmd = capped(inner_cmd, int(math.ceil(mem)), CI_LIMITS["cpus"])
 
         t0 = time.time()
-        cmd = [sys.executable, "-c", _PEAK, str(rss_file), *inner_cmd]   # measures this recipe's own peak memory
+        cmd = [sys.executable, "-c", _PEAK, str(rss_file), *inner_cmd]
         status, rc = "ok", None
         with open(log, "w") as lf:
             try:
@@ -800,7 +781,7 @@ def run(
     finally:
         if sb_root is not None:
             _chmod_tree_writable(sb_root)
-            shutil.rmtree(sb_root, ignore_errors=True)
+            data.cleanup_temp_dir(sb_root)
     try:
         peak_mb = round(int(rss_file.read_text()) / 1024)
         rss_file.unlink()
@@ -838,7 +819,7 @@ def run(
         "figures": figures,
         "log": str(log),
     }
-    (out / "result.json").write_text(json.dumps({**res, "log": "run.log"}, indent=1) + "\n")   # no local paths in shared files
+    (out / "result.json").write_text(json.dumps({**res, "log": "run.log"}, indent=1) + "\n")
     if not quiet:
         mark = "PASS" if res["pass"] else "FAIL"
         print(f"{mark} {rid} ({r.get('panel', '')}) in {secs}s: "
@@ -865,8 +846,6 @@ def _load_pack_arg(pack_or_ident):
 
 
 def write_provenance(pack_or_ident, rid, out_dir, env=None, status=None, returncode=None, seconds=None, peak_rss_mb=None):
-    """Stamp `code_hashes`, `script_sha256`, `recipe_hash`, `rp_env`, and `rp_env_overrides` into `<out_dir>/result.json`
-    for standalone cluster (`sbatch`) recipe executions."""
     pack = _load_pack_arg(pack_or_ident)
     r = pack.recipe(rid)
     out = Path(out_dir).expanduser().resolve()
@@ -948,9 +927,6 @@ def exec_standalone(
     disable_network="auto",
     timeout=None,
 ):
-    """Run recipe `rid` directly with `python_exe` (default `sys.executable`, no `uv` required) or inside Apptainer
-    (`sandbox='apptainer'`) for standalone HPC `sbatch` jobs, capturing runtime, peak RSS, `code_hashes`, `recipe_hash`,
-    and `rp_env_overrides` in `result.json`."""
     pack = _load_pack_arg(pack_or_ident)
     r = pack.recipe(rid)
     raw_base = pack.dir
@@ -994,7 +970,7 @@ def exec_standalone(
                 audit_passed=audit_passed,
                 audit_marker=audit_marker,
             )
-            sb_root = Path(tempfile.mkdtemp(prefix="rp-sandbox-")).resolve()
+            sb_root = data.mkdtemp(prefix="rp-sandbox-").resolve()
             apptainer_bin = shutil.which("apptainer") if sandbox == "apptainer" else None
             if sandbox == "apptainer" and apptainer_bin:
                 inner_cmd = apptainer_command(
@@ -1052,7 +1028,7 @@ def exec_standalone(
     finally:
         if sb_root is not None:
             _chmod_tree_writable(sb_root)
-            shutil.rmtree(sb_root, ignore_errors=True)
+            data.cleanup_temp_dir(sb_root)
 
     try:
         peak_mb = round(int(rss_file.read_text()) / 1024)

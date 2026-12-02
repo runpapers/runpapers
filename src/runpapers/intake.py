@@ -87,8 +87,6 @@ def _resolve_repo(repo=None, env=None):
 
 
 def outbox_dir(path=None, env=None):
-    """Resolve the local outbox directory (`RUNPAPERS_OUTBOX_DIR` or `RUNPAPERS_OUTBOX`, default
-    `~/.local/share/runpapers/outbox`), refusing paths inside the public RunPapers repository."""
     e = os.environ if env is None else env
     raw = path or e.get("RUNPAPERS_OUTBOX_DIR") or e.get("RUNPAPERS_OUTBOX")
     resolved = Path(raw).expanduser().resolve() if raw else (Path.home() / ".local" / "share" / "runpapers" / "outbox").resolve()
@@ -139,7 +137,6 @@ def _worker_call(method, path, payload=None, base_url=None, intake_secret=None, 
 
 
 def _github_get(path, github_token=None, env=None, requester=None):
-    """Read-only GET against the GitHub Issues API (never performs unapproved public writes)."""
     e = os.environ if env is None else env
     req_fn = requester or _default_requester
     tok = _clean_secret(
@@ -165,7 +162,6 @@ def _github_get(path, github_token=None, env=None, requester=None):
 
 
 def _sanitize_issue_text(text, max_len=1500):
-    """Strip control chars, raw HTML tags, email addresses, and @mention triggers before staging an issue draft."""
     if not text:
         return ""
     cleaned = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", str(text))
@@ -189,7 +185,6 @@ def _is_selftest_item(item):
 
 
 def _scan_ids_in_text(text):
-    """Return ordered `(pos, kind, normalized_value)` matches in `text`."""
     hits = []
     for m in _DOI_FIND_RE.finditer(text):
         raw_doi = m.group(1).rstrip(".")
@@ -208,8 +203,6 @@ def _scan_ids_in_text(text):
 
 
 def _extract_issue_ids_with_pmcid(issue):
-    """Extract canonical DOIs, PMIDs, and PMCIDs from the structured identity portion of a GitHub `request` issue
-    (`title`, `### DOI or PMID`, and `### Paper` metadata lines — never free-text rationale sections)."""
     dois, pmids, pmcids = set(), set(), set()
     title = str(issue.get("title") or "")
     body = str(issue.get("body") or "")
@@ -276,13 +269,11 @@ def _extract_issue_ids_with_pmcid(issue):
 
 
 def _extract_issue_ids(issue):
-    """Extract all canonical DOIs and PMIDs referenced in a GitHub `request` issue (open or closed)."""
     dois, pmids, _ = _extract_issue_ids_with_pmcid(issue)
     return dois, pmids
 
 
 def _local_alias_maps(env=None):
-    """Load `(alias_to_canonical, canonical_to_aliases)` from the local RunPapers registry when present."""
     e = os.environ if env is None else env
     start = Path(e["RUNPAPERS_HOME"]).expanduser() if e.get("RUNPAPERS_HOME") else None
     root = find_root(start)
@@ -298,8 +289,6 @@ def _local_alias_maps(env=None):
 
 
 def _local_known_papers(env=None):
-    """`{canonical_doi: "available" | "planned"}` for packs and collection papers in the local registry. A website
-    request for one of these is a vote (the Worker already counted it), never a new GitHub issue."""
     e = os.environ if env is None else env
     start = Path(e["RUNPAPERS_HOME"]).expanduser() if e.get("RUNPAPERS_HOME") else None
     root = find_root(start)
@@ -313,8 +302,6 @@ def _local_known_papers(env=None):
 
 
 def _withdraw_pending_draft(ob_dir, draft_id, reason):
-    """Move a still-pending draft the intake staged itself to `<outbox>/withdrawn/`, with the reason. Never touches an
-    approved or sent draft, and never counts as the PI's rejection (that resets the drafts-mode streaks)."""
     src = Path(ob_dir) / "queue" / f"{_validate_draft_id(draft_id)}.json"
     if not src.is_file():
         return False
@@ -392,7 +379,6 @@ def _list_github_request_issues_all(repo=None, github_token=None, env=None, requ
 
 
 def list_github_request_issues(repo=None, github_token=None, env=None, requester=None, max_pages=20):
-    """Fetch all open and closed `request` issues on GitHub, returning `(by_doi, by_pmid)` URL maps."""
     by_doi, by_pmid, _ = _list_github_request_issues_all(
         repo=repo, github_token=github_token, env=env, requester=requester, max_pages=max_pages
     )
@@ -400,7 +386,6 @@ def list_github_request_issues(repo=None, github_token=None, env=None, requester
 
 
 def fetch_queue(base_url=None, intake_secret=None, test_action="", env=None, requester=None):
-    """Fetch pending paper requests and pending/screened comments from `/_rp/api/admin/queue`."""
     q = ("?" + urllib.parse.urlencode({"test_action": test_action})) if test_action else ""
     raw = _worker_call(
         "GET",
@@ -436,7 +421,6 @@ def moderate_request(doi, verdict, github_issue_url=None, base_url=None, intake_
 
 
 def format_request_issue(req):
-    """Format a verified website paper request as a clean GitHub `request` issue `(title, body, slots)`."""
     doi = ids.normalize_doi(req["doi"])
     pmid = str(req.get("pmid") or "").strip()
     if pmid and not pmid.isdigit():
@@ -456,14 +440,12 @@ def format_request_issue(req):
         "year": year_int,
         "why": why or None,
     }
-    # One source for the issue's title and body: the outbox template the auto-send checks against.
     from . import outbox
     issue_title, issue_body = outbox.render_template("website-request-issue", slots)
     return issue_title, issue_body, slots
 
 
 def _write_outbox_draft(root_outbox, draft_id, draft_obj):
-    """Idempotently stage a draft JSON under `<outbox>/queue/<draft_id>.json`. Returns `(path, created_bool)`."""
     safe_id = _validate_draft_id(draft_id)
     qdir = Path(root_outbox) / "queue"
     qdir.mkdir(parents=True, exist_ok=True)
@@ -475,9 +457,6 @@ def _write_outbox_draft(root_outbox, draft_id, draft_obj):
 
 
 def pull_intake(repo=None, base_url=None, outbox=None, intake_secret=None, github_token=None, env=None, requester=None):
-    """Pull pending website requests from the Worker, mark existing open/closed GitHub `request` issues as `duplicate`
-    on the Worker, and stage structured new-issue drafts into the local outbox (`RUNPAPERS_OUTBOX_DIR`) without making
-    any unapproved public GitHub writes."""
     target_repo = _resolve_repo(repo, env=env)
     ob_dir = outbox_dir(outbox, env=env)
     queue = fetch_queue(base_url=base_url, intake_secret=intake_secret, env=env, requester=requester)
@@ -625,13 +604,10 @@ def pull_intake(repo=None, base_url=None, outbox=None, intake_secret=None, githu
     }
 
 
-# Alias retained for callers using either name.
 sync_requests = pull_intake
 
 
 def stage_problem_issue(comment, repo=None, outbox=None, screen_note=None, base_url=None, intake_secret=None, env=None, requester=None):
-    """Stage a `pack-problem` GitHub issue draft in the local outbox (`RUNPAPERS_OUTBOX_DIR`) for maintainer approval,
-    and mark the Worker item `screened` while awaiting approval."""
     target_repo = _resolve_repo(repo, env=env)
     ob_dir = outbox_dir(outbox, env=env)
     if isinstance(comment, str):
@@ -709,8 +685,6 @@ open_problem_issue = stage_problem_issue
 
 
 def record_sent_issue(github_issue_url, draft_id=None, doi=None, comment_id=None, outbox=None, base_url=None, intake_secret=None, env=None, requester=None):
-    """Record on the Cloudflare Worker (and local outbox file if `draft_id` is given) that an approved outbox issue
-    draft was sent to GitHub (`verdict='issue_opened'`, `github_issue_url`)."""
     url = str(github_issue_url or "").strip()
     if not url.startswith("https://github.com/"):
         raise IntakeError(f"Expected https://github.com/... issue URL, got {url!r}")
@@ -766,7 +740,6 @@ mark_issue_opened = record_sent_issue
 
 
 def screen_comment(comment_id, screen_note="", base_url=None, intake_secret=None, env=None, requester=None):
-    """Mark a pending comment or problem report as `screened` after daily spam/PII screening."""
     return _worker_call(
         "POST",
         "/_rp/api/admin/moderate",
@@ -780,7 +753,6 @@ def screen_comment(comment_id, screen_note="", base_url=None, intake_secret=None
 
 
 def approve_comment(comment_id, screen_note=None, base_url=None, intake_secret=None, env=None, requester=None):
-    """Approve a comment so it appears on the paper page at the next site build."""
     payload = {"id": str(comment_id).strip(), "verdict": "approve"}
     if screen_note is not None:
         payload["screen_note"] = _sanitize_issue_text(screen_note, 500)
@@ -797,7 +769,6 @@ def approve_comment(comment_id, screen_note=None, base_url=None, intake_secret=N
 
 
 def reject_item(item_id=None, doi=None, base_url=None, intake_secret=None, env=None, requester=None):
-    """Permanently delete a rejected spam/personal-data comment (`item_id`) or request (`doi`) from D1."""
     if item_id:
         payload = {"id": str(item_id).strip(), "verdict": "reject"}
     elif doi:
@@ -817,7 +788,6 @@ def reject_item(item_id=None, doi=None, base_url=None, intake_secret=None, env=N
 
 
 def fetch_public_snapshot(base_url=None, intake_secret=None, env=None, requester=None):
-    """Fetch and strictly sanitize the public snapshot of website votes and approved comments."""
     e = os.environ if env is None else env
     secret = _clean_secret(e.get("RP_INTAKE_SECRET") if intake_secret is None else intake_secret)
     path = "/_rp/api/admin/public-snapshot" if secret else "/_rp/api/public-counts"
@@ -875,7 +845,7 @@ def fetch_public_snapshot(base_url=None, intake_secret=None, env=None, requester
         if clean_items:
             approved_comments[doi] = clean_items
 
-    feedback = {}   # "Did this pack work for you?" counts per available pack (the PI, 2026-11-30)
+    feedback = {}
     for raw_doi, counts in (raw.get("feedback") or {}).items():
         if str(raw_doi).startswith("st-") or not isinstance(counts, dict):
             continue
@@ -896,7 +866,6 @@ def fetch_public_snapshot(base_url=None, intake_secret=None, env=None, requester
 
 
 def export_public(out_path=None, base_url=None, intake_secret=None, env=None, requester=None):
-    """Export `{turnstile_sitekey, votes, approved_comments}` (and optionally write to `out_path`)."""
     snap = fetch_public_snapshot(base_url=base_url, intake_secret=intake_secret, env=env, requester=requester)
     if out_path is not None:
         write_json(Path(out_path), snap)

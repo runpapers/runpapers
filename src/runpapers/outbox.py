@@ -75,7 +75,6 @@ _GH_LOGIN_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$")
 _HEX_SHA_RE = re.compile(r"^[0-9a-fA-F]{7,40}$")
 _CTRL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 
-# Keep internal marker patterns concatenated so this source file never self-triggers repository privacy scans.
 _TASK_ID_RE = re.compile(r"\b(?:T-\d{3,5}|[PD]-\d{3,5}|" + "B" + r"G-\d{2}|" + "DECI" + r"SIONS)\b")
 _AGENT_ROLE_RE = re.compile(
     r"\b(?:chief|pm|engineer|reviewer|operator|packer|critic|librarian)" + r"-[A-Za-z0-9_-]+\b",
@@ -113,7 +112,6 @@ class RateLimitError(OutboxError):
 
 
 def validate_draft_id(draft_id):
-    """Validate an outbox draft identifier against empty values, path traversal, leading dots, and length > 80."""
     if not isinstance(draft_id, str):
         raise OutboxError(f"Invalid outbox draft id: {draft_id!r}")
     s = draft_id.strip()
@@ -123,8 +121,6 @@ def validate_draft_id(draft_id):
 
 
 def outbox_dir(path=None, env=None):
-    """Resolve the external outbox directory (`RUNPAPERS_OUTBOX_DIR` or `RUNPAPERS_OUTBOX`, default
-    `~/.local/share/runpapers/outbox`), refusing any location inside a RunPapers repository checkout."""
     e = os.environ if env is None else env
     raw = path or e.get("RUNPAPERS_OUTBOX_DIR") or e.get("RUNPAPERS_OUTBOX")
     resolved = (
@@ -159,9 +155,7 @@ def _resolve_repo(repo=None, env=None):
     return DEFAULT_REPO
 
 
-# --------------------------------------------------------------------------- HTML / Markdown escaping & templates
 def escape_inline(text, max_len=300):
-    """Escape untrusted single-line slot text against HTML tags, Markdown links/formatting, and newline breakouts."""
     s = _CTRL_RE.sub("", str(text or ""))
     s = " ".join(s.replace("\r", " ").replace("\n", " ").split())
     s = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
@@ -173,7 +167,6 @@ def escape_inline(text, max_len=300):
 
 
 def escape_block(text, max_len=2000):
-    """Escape untrusted multi-line slot text against raw HTML, Markdown links/code fences, headings, and fake rules."""
     s = _CTRL_RE.sub("", str(text or "")).replace("\r\n", "\n").replace("\r", "\n").strip()
     s = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
     for ch in ("\\", "`", "[", "]"):
@@ -338,7 +331,6 @@ def _validate_template_slots(template_id, slots, repo=DEFAULT_REPO):
 
 
 def render_template(template_id, slots, repo=DEFAULT_REPO, opener_login=None):
-    """Deterministically render a fixed template `(default_title, body_with_footer)` with strict slot escaping."""
     c = _validate_template_slots(template_id, slots, repo=repo)
     greeting = ""
     if opener_login and template_id not in ("website-request-issue", "website-problem-issue"):
@@ -360,7 +352,6 @@ def render_template(template_id, slots, repo=DEFAULT_REPO, opener_login=None):
         cite_line = (", ".join(cite_parts) + "\n") if cite_parts else ""
         pmid = c.get("pmid")
         pmid_line = f" · PubMed: https://pubmed.ncbi.nlm.nih.gov/{pmid}/ (PMID {pmid})" if pmid else ""
-        # Visitor text can reach a public issue unreviewed once the category sends by itself, so links are dropped.
         why = re.sub(r"(?i)\b(?:https?://|www\.)\S+", "[link removed]", str(c.get("why") or "")) or "_No note provided._"
         body = (
             "Requested on the website.\n\n"
@@ -372,8 +363,6 @@ def render_template(template_id, slots, repo=DEFAULT_REPO, opener_login=None):
             f"{why}"
             f"{BOT_FOOTER}"
         )
-        # "Paper request: <DOI> — <title> (<first author> et al., <journal> <year>)": the DOI first, as on requests
-        # opened on GitHub, then the paper as the website lists it.
         byline = ", ".join(x for x in (f"{c['first_author']} et al." if c.get("first_author") else "",
                                        " ".join(str(x) for x in (c.get("journal"), c.get("year")) if x)) if x)
         issue_title = f"Paper request: {doi}" + (f" — {title}" if title and title != doi else "") + (f" ({byline})" if byline else "")
@@ -457,7 +446,6 @@ def render_template(template_id, slots, repo=DEFAULT_REPO, opener_login=None):
     raise OutboxError(f"Unhandled template_id: {template_id!r}")
 
 
-# --------------------------------------------------------------------------- leak, mention & red-line validator
 def _iter_strings(obj, prefix="slots"):
     if isinstance(obj, str):
         yield prefix, obj
@@ -543,7 +531,6 @@ def _scan_text_violations(
 
 
 def validate_draft(draft):
-    """Validate a single outbox draft dict against schema, action red lines, leak rules, and @-mention rules."""
     if not isinstance(draft, dict):
         return {"ok": False, "id": None, "errors": ["draft must be a JSON object"]}
 
@@ -775,7 +762,6 @@ def validate_draft(draft):
 
 
 def validate(target=None, *, outbox=None, env=None):
-    """Validate a draft dict, JSON file path, queued draft ID, or all queued drafts (`target=None`)."""
     if isinstance(target, dict):
         return validate_draft(target)
     if isinstance(target, Path):
@@ -817,7 +803,6 @@ def require_valid(draft):
     return res
 
 
-# --------------------------------------------------------------------------- Mode 1 policy, graduation & queue ops
 MODE2_CATEGORIES = frozenset(set(TEMPLATES) | {"add-labels"})
 
 
@@ -892,7 +877,6 @@ def _normalize_policy(raw):
 
 
 def load_policy(outbox=None, env=None):
-    """Load `policy.json` from the external outbox, initializing all categories in Mode 1 (`drafts`) if absent."""
     ob = outbox_dir(outbox, env=env)
     ob.mkdir(parents=True, exist_ok=True)
     pfile = ob / "policy.json"
@@ -913,7 +897,6 @@ def save_policy(policy, outbox=None, env=None):
 
 
 def set_category_mode(category, mode, *, pi_graduated=False, outbox=None, env=None):
-    """Update a category's mode, enforcing the permanent Mode 1 lock on `scientific_judgement`."""
     cat = str(category or "").strip()
     if not cat:
         raise OutboxError("Category must be non-empty.")
@@ -931,8 +914,6 @@ def set_category_mode(category, mode, *, pi_graduated=False, outbox=None, env=No
 
 
 def graduate(category, by_pi=False, *, now_ts=None, outbox=None, env=None):
-    """Graduate a category from Mode 1 (`drafts`) to `"auto"` once consecutive unedited approval streak,
-    minimum age (for Mode 3 operational categories), and explicit maintainer confirmation (`by_pi=True`) are met."""
     cat = str(category or "").strip()
     if not cat:
         raise OutboxError("Category must be non-empty.")
@@ -980,7 +961,6 @@ def graduate(category, by_pi=False, *, now_ts=None, outbox=None, env=None):
 
 
 def pause(reason="", outbox=None, env=None):
-    """Kill switch: drop every category back to Mode 1 (`drafts`), clear `pi_graduated`, and set `paused: true`."""
     pol = load_policy(outbox=outbox, env=env)
     pol["paused"] = True
     for cat, state in pol["categories"].items():
@@ -994,7 +974,6 @@ def pause(reason="", outbox=None, env=None):
 
 
 def resume(outbox=None, env=None):
-    """Clear `paused` flag while keeping categories in Mode 1 (`drafts`) until explicitly re-graduated."""
     pol = load_policy(outbox=outbox, env=env)
     pol["paused"] = False
     saved = save_policy(pol, outbox=outbox, env=env)
@@ -1003,7 +982,6 @@ def resume(outbox=None, env=None):
 
 
 def append_audit_event(entry, outbox=None, env=None):
-    """Append one JSON line to `<outbox>/sent_log.jsonl`."""
     ob = outbox_dir(outbox, env=env)
     ob.mkdir(parents=True, exist_ok=True)
     log_path = ob / "sent_log.jsonl"
@@ -1039,11 +1017,6 @@ def propose(
     outbox=None,
     env=None,
 ):
-    """Create, validate, and store a new pending draft in `<outbox>/queue/<id>.json`.
-
-    Always initializes `status='pending'` and `approved_by=None` — untrusted issue/slot text can never create an
-    pre-approved entry or bypass `validate`.
-    """
     ob = outbox_dir(outbox, env=env)
     pol = load_policy(outbox=ob, env=env)
     target_repo = _resolve_repo(repo, env=env)
@@ -1205,7 +1178,6 @@ def _replace_prose_num_token(match):
 
 
 def sanitize_inbox_prose(text, max_len=140, *, fallback="", end_sentence=False):
-    """Sanitize untrusted titles, reasons, or body excerpts for one-click Inbox prose without code, hype, flattery, or digit dumps."""
     s = str(text or "")
     if BOT_FOOTER in s:
         s = s.split(BOT_FOOTER, 1)[0]
@@ -1246,7 +1218,6 @@ def _clean_prose_fragment(text, max_len=140):
 
 
 def build_draft_lab_ask(draft, clean_streak=0):
-    """Build a ready-to-send one-click Inbox choice payload (< 1,200 chars, plain prose, zero code tokens)."""
     action = str(draft.get("action") or "comment")
     cat = str(draft.get("category") or "operational-reply")
     slots = draft.get("slots") if isinstance(draft.get("slots"), dict) else {}
@@ -1308,7 +1279,6 @@ def build_draft_lab_ask(draft, clean_streak=0):
 
 
 def enrich_inbox_item(draft, clean_streak=0):
-    """Attach `issue_url`, `clean_streak`, `approve_cmd`, `edit_cmd`, `reject_cmd`, and `lab_ask` to a draft dict."""
     did = str(draft.get("id") or "")
     num = draft.get("number")
     repo = draft.get("repo") or DEFAULT_REPO
@@ -1328,7 +1298,6 @@ def enrich_inbox_item(draft, clean_streak=0):
 
 
 def list_drafts(status=None, category=None, outbox=None, env=None):
-    """List outbox drafts enriched with `issue_url`, `clean_streak`, CLI action commands, and `lab_ask` Inbox payloads."""
     ob = outbox_dir(outbox, env=env)
     pol = load_policy(outbox=ob, env=env)
     qdir = ob / "queue"
@@ -1351,12 +1320,10 @@ def list_drafts(status=None, category=None, outbox=None, env=None):
 
 
 def inbox_items(*, category=None, outbox=None, env=None):
-    """Return pending outbox drafts formatted for one-click Inbox review."""
     return list_drafts(status="pending", category=category, outbox=outbox, env=env)
 
 
 def approve(draft_id, approved_by="maintainer", *, approved_at=None, outbox=None, env=None):
-    """Validate and mark a pending outbox draft `approved`, updating `clean_streak` when unedited."""
     safe_id = validate_draft_id(draft_id)
     who = str(approved_by or "").strip() or "maintainer"
     app_ts = str(approved_at).strip() if approved_at is not None else now()
@@ -1403,8 +1370,6 @@ def approve_and_send(
     env=None,
     requester=None,
 ):
-    """Approve a draft (`clean_streak += 1` when unedited, `0` when edited) and trigger `send(draft_id=...)`
-    when GitHub App credentials are configured (gracefully keeping the approved draft in the outbox if absent)."""
     approved = approve(
         draft_id,
         approved_by=approved_by,
@@ -1440,7 +1405,6 @@ def approve_and_send(
 
 
 def edit(draft_id, *, title=None, body=None, slots=None, outbox=None, env=None):
-    """Edit a draft's slots, title, or body, re-validating before saving and resetting `clean_streak` to 0."""
     safe_id = validate_draft_id(draft_id)
     ob = outbox_dir(outbox, env=env)
     qpath = ob / "queue" / f"{safe_id}.json"
@@ -1489,7 +1453,6 @@ def edit(draft_id, *, title=None, body=None, slots=None, outbox=None, env=None):
 
 
 def reject(draft_id, reason="", *, post_send_audit=False, outbox=None, env=None):
-    """Reject an outbox draft (or record a rejected post-send audit) and immediately reset all categories to Mode 1 (`drafts`)."""
     safe_id = validate_draft_id(draft_id)
     ob = outbox_dir(outbox, env=env)
     qpath = ob / "queue" / f"{safe_id}.json"
@@ -1520,7 +1483,6 @@ def reject(draft_id, reason="", *, post_send_audit=False, outbox=None, env=None)
     return updated
 
 
-# --------------------------------------------------------------------------- GitHub App RS256 auth, rate limits & sender
 def _b64url(raw_bytes):
     return base64.urlsafe_b64encode(raw_bytes).rstrip(b"=").decode("ascii")
 
@@ -1562,7 +1524,6 @@ def _check_pem_permissions(pem_file):
 
 
 def mint_github_app_jwt(app_id, pem_file, *, now_epoch=None, check_pem_mode=True):
-    """Sign a 10-minute RS256 GitHub App JWT in memory using `openssl dgst -sha256 -sign`."""
     aid = str(app_id or "").strip()
     if not aid:
         raise OutboxError("GitHub App app_id must be non-empty.")
@@ -1616,7 +1577,6 @@ def _github_json_call(method, path, *, token=None, payload=None, requester=None)
 
 
 def _mint_installation_token(repo, *, cfg_file, pem_file, now_epoch=None, check_pem_mode=True, requester=None):
-    """Exchange a short-lived RS256 App JWT for a 1-hour repository-scoped installation token in memory only."""
     cfg = read_json(cfg_file)
     if not isinstance(cfg, dict):
         raise OutboxError(f"Invalid GitHub App config JSON in {cfg_file.name}")
@@ -1812,9 +1772,6 @@ def _is_auto_eligible(draft, pol):
     if status != "pending" or draft.get("edited"):
         return False
     cat = str(draft.get("category") or "")
-    # Website requests open their GitHub issue by themselves once the PI graduates the category (the PI, 2026-11-30),
-    # but only when title and body are exactly the fixed template rendered from the resolved paper's details. Every
-    # other visitor-sourced draft waits for the PI.
     if draft.get("intake_source") is not None:
         if not (cat == "website-request-issue" and draft.get("template_id") == cat and draft.get("action") == "create_issue"):
             return False
@@ -1850,11 +1807,6 @@ def send(
     env=None,
     requester=None,
 ):
-    """Deterministically validate, rate-limit, authenticate via GitHub App RS256 JWT, and post outbox items.
-
-    - In Mode 1 (`drafts`) or when `paused=True`, `send(auto=True)` performs zero HTTP calls and leaves pending drafts untouched.
-    - Reads `github_app.json` and `0600` `github_app.pem` exclusively inside `send` when at least one eligible item is ready.
-    """
     e = os.environ if env is None else env
     ob = outbox_dir(outbox, env=e)
     pol = load_policy(outbox=ob, env=e)
@@ -1890,7 +1842,6 @@ def send(
     if not candidates:
         return {"ok": True, "paused": bool(pol.get("paused")), "configured": None, "sent": [], "rate_limited": [], "kept": []}
 
-    # Re-run full leak, mention, repository, action, and template validation before reading credentials or network I/O.
     for cand in candidates:
         require_valid(cand)
 
@@ -2038,7 +1989,6 @@ def send(
     }
 
 
-# --------------------------------------------------------------------------- standalone CLI
 def _parse_slots_args(slots_json, slot_kv_list):
     merged = {}
     if slots_json:

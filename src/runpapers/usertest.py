@@ -7,19 +7,19 @@ graded on both public `evals/questions.toml` and private `extra_evals`, while co
 only aggregate counts (`score`, `public_evals_passed`, `private_evals_passed`) and redacts private question IDs,
 prompts, expected answers, and raw agent answers."""
 import argparse
+import atexit
 import json
 import os
 import re
 import shutil
 import subprocess
 import sys
-import tempfile
 import threading
 import time
 import tomllib
 from pathlib import Path
 
-from . import site
+from . import data, site
 from .data import cache_root, migrate_usertest_dir
 from .recipes import compare
 from .registry import Registry, find_root, read_json, write_json
@@ -224,7 +224,7 @@ def _find_result(root, rid):
     return read_json(hits[-1]) if hits else None
 
 
-def agent_env(base_env=None):
+def agent_env(base_env=None, *, created_dirs=None):
     """Sanitized environment for naive-user agent sessions, marked internal so runs never inflate public counts."""
     src = os.environ if base_env is None else base_env
     env = {
@@ -233,6 +233,17 @@ def agent_env(base_env=None):
         if not k.startswith(("LAB_", "RUNPAPERS_HOME")) and k != "RP_INTAKE_SECRET"
     }
     env["RUNPAPERS_INTERNAL"] = "1"
+    _, used_fb = data.temp_parent(env=env)
+    if used_fb:
+        run_tmp = data.mkdtemp(prefix="rp-agent-tmp-", force_cache=True)
+        t = str(run_tmp)
+        env["TMPDIR"] = t
+        env["TEMP"] = t
+        env["TMP"] = t
+        if created_dirs is not None:
+            created_dirs.append(run_tmp)
+        else:
+            atexit.register(data.cleanup_temp_dir, run_tmp)
     return env
 
 
@@ -343,21 +354,24 @@ def run(
     ci_recs = [r for r in pack.recipes if fits_ci(pack, r)]
     rid = (ci_recs or pack.recipes)[0]["id"]
     # Serve a fresh site build on a free local port (including this unreleased pack), pointing install at this source tree.
-    tmp = Path(tempfile.mkdtemp(prefix="rp-site-"))
-    httpd = site.serve(tmp, port=0, quiet=True)
-    base = f"http://127.0.0.1:{httpd.server_address[1]}"
-    install = f"uvx --from {reg.root} runpapers"
-    site.build(reg, out=tmp, base_url=base, install_cmd=install, include_unreleased=True)
-    threading.Thread(target=httpd.serve_forever, daemon=True).start()
-    card = pack.card()
-    prompt = harness_prompt(card, base, all_questions)
-    disk_prompt = (
-        harness_prompt(card, base, pub_questions)
-        + (f"\n# [{len(priv_questions)} private held-out question(s) redacted]\n" if priv_questions else "")
-    )
+    tmp = data.mkdtemp(prefix="rp-site-")
+    httpd = None
+    serving = False
     results = []
     croot = cache_root().resolve()
     try:
+        httpd = site.serve(tmp, port=0, quiet=True)
+        base = f"http://127.0.0.1:{httpd.server_address[1]}"
+        install = f"uvx --from {reg.root} runpapers"
+        site.build(reg, out=tmp, base_url=base, install_cmd=install, include_unreleased=True)
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        serving = True
+        card = pack.card()
+        prompt = harness_prompt(card, base, all_questions)
+        disk_prompt = (
+            harness_prompt(card, base, pub_questions)
+            + (f"\n# [{len(priv_questions)} private held-out question(s) redacted]\n" if priv_questions else "")
+        )
         for agent in agents:
             clean_model, clean_effort = resolved_specs[agent]
             if not shutil.which(agent):
@@ -370,17 +384,22 @@ def run(
             if not quiet:
                 print(f"[usertest] {agent}: running in {box} (timeout {timeout_min} min)")
             t0 = time.time()
-            env = agent_env()
+            agent_tmps = []
             err = None
             cmd_argv = build_agent_cmd(agent, prompt, models, efforts)
-            with open(box / "transcript.txt", "w") as tf:
-                try:
-                    p = subprocess.run(cmd_argv, cwd=box, env=env, stdout=tf,
-                                       stderr=subprocess.STDOUT, timeout=60 * timeout_min, stdin=subprocess.DEVNULL)
-                    if p.returncode != 0:
-                        err = f"exit {p.returncode}"
-                except subprocess.TimeoutExpired:
-                    err = "timeout"
+            try:
+                env = agent_env(created_dirs=agent_tmps)
+                with open(box / "transcript.txt", "w") as tf:
+                    try:
+                        p = subprocess.run(cmd_argv, cwd=box, env=env, stdout=tf,
+                                           stderr=subprocess.STDOUT, timeout=60 * timeout_min, stdin=subprocess.DEVNULL)
+                        if p.returncode != 0:
+                            err = f"exit {p.returncode}"
+                    except subprocess.TimeoutExpired:
+                        err = "timeout"
+            finally:
+                for d in agent_tmps:
+                    data.cleanup_temp_dir(d)
             secs = round(time.time() - t0)
             ans_files = sorted(box.rglob("answers.json"), key=lambda p: p.stat().st_mtime)
             try:
@@ -437,8 +456,12 @@ def run(
             if not keep and rec["pass"]:
                 shutil.rmtree(box, ignore_errors=True)
     finally:
-        httpd.shutdown()
-        shutil.rmtree(tmp, ignore_errors=True)
+        if httpd is not None:
+            if serving:
+                httpd.shutdown()
+            if hasattr(httpd, "server_close"):
+                httpd.server_close()
+        data.cleanup_temp_dir(tmp)
     if record:
         path = vdir(pack) / "usertest.json"
         cur = read_json(path, {"runs": []})

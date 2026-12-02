@@ -1,11 +1,13 @@
 """Fetching a pack's data from its original repository into a local cache, with resume and checksum checks.
 Controlled-access data is never fetched automatically; the user gets the access instructions instead."""
+import contextlib
 import hashlib
 import json
 import os
 import re
 import shutil
 import sys
+import tempfile
 import time
 import urllib.request
 from pathlib import Path
@@ -69,6 +71,108 @@ def request_headers(action=None, extra=None, env=None):
 
 def cache_root():
     return Path(os.environ.get("RUNPAPERS_CACHE", "~/.cache/runpapers")).expanduser()
+
+
+MIN_TMP_MB = 64
+_DEAD_PID_TMP_RX = re.compile(r"^rp-[a-z0-9-]+-(\d+)-")
+
+
+def _pid_alive(pid):
+    if pid <= 0:
+        return False
+    try:
+        os.kill(pid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    except OSError:
+        return False
+
+
+def sweep_dead_temp_dirs(base_dir):
+    base = Path(base_dir)
+    if not base.is_dir():
+        return 0
+    removed, my_pid = 0, os.getpid()
+    for child in list(base.iterdir()):
+        m = _DEAD_PID_TMP_RX.match(child.name)
+        if m and child.is_dir():
+            pid = int(m.group(1))
+            if pid != my_pid and not _pid_alive(pid):
+                shutil.rmtree(child, ignore_errors=True)
+                removed += 1
+    return removed
+
+
+def probe_writable_mb(dir_path, min_mb=MIN_TMP_MB):
+    """Return True iff `dir_path` can allocate and write `min_mb` MiB without hitting quota or space errors."""
+    probe_path = None
+    chunk = b"\0" * (4 * 1024 * 1024)
+    rem = max(1, int(min_mb)) * 1024 * 1024
+    try:
+        d = Path(dir_path)
+        d.mkdir(parents=True, exist_ok=True)
+        fd, raw = tempfile.mkstemp(prefix=".rp-tmp-probe-", dir=str(d))
+        probe_path = Path(raw)
+        try:
+            while rem > 0:
+                step = chunk if rem >= len(chunk) else b"\0" * rem
+                os.write(fd, step)
+                rem -= len(step)
+        finally:
+            os.close(fd)
+        return True
+    except OSError:
+        return False
+    finally:
+        if probe_path is not None:
+            with contextlib.suppress(OSError):
+                probe_path.unlink()
+
+
+def _default_tmp_candidate(env=None):
+    e = os.environ if env is None else env
+    cand_raw = e.get("TMPDIR") or e.get("TEMP") or e.get("TMP")
+    if cand_raw:
+        return Path(cand_raw)
+    if env is None and tempfile.tempdir:
+        return Path(tempfile.tempdir)
+    if os.name != "nt" and Path("/tmp").is_dir():
+        return Path("/tmp")
+    return Path(tempfile.gettempdir())
+
+
+def temp_parent(*, min_mb=MIN_TMP_MB, env=None, force_cache=False):
+    """Return `(parent_dir, used_cache_fallback)` with at least `min_mb` MiB writable space."""
+    if not force_cache:
+        cand = _default_tmp_candidate(env)
+        if probe_writable_mb(cand, min_mb):
+            return cand, False
+    fb = (cache_root() / "tmp").resolve()
+    fb.mkdir(parents=True, exist_ok=True)
+    sweep_dead_temp_dirs(fb)
+    return fb, True
+
+
+def mkdtemp(prefix="rp-", *, min_mb=MIN_TMP_MB, env=None, force_cache=False):
+    """Create a quota-safe temporary directory, falling back to `cache_root() / "tmp"` when `/tmp` is constrained."""
+    parent, used_fb = temp_parent(min_mb=min_mb, env=env, force_cache=force_cache)
+    full_prefix = f"{prefix.rstrip('-')}-{os.getpid()}-" if used_fb else prefix
+    return Path(tempfile.mkdtemp(prefix=full_prefix, dir=str(parent)))
+
+
+def cleanup_temp_dir(path):
+    """Remove a temporary directory created by `mkdtemp` and prune an empty `cache_root() / "tmp"` parent."""
+    if path is None:
+        return
+    p = Path(path)
+    parent = p.parent
+    shutil.rmtree(p, ignore_errors=True)
+    if parent.name == "tmp":
+        with contextlib.suppress(OSError):
+            parent.rmdir()
 
 
 def _merge_or_replace_dir(legacy_dir, slug_dir):

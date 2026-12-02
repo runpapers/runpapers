@@ -16,15 +16,13 @@ from .registry import read_json, write_json
 from .verify import now
 
 GITHUB_FILE = "github.json"
-META_FILE = "meta.json"   # paper details for requested papers, written by `rp requests --sync` (not in git)
-# One format for every row on /requests/, the same fields the collection entries carry
+META_FILE = "meta.json"
 META_KEYS = ("title", "first_author", "senior_author", "journal", "year", "pmid", "pmcid")
 ISSUE_FORM = "request-paper.yml"
 PUBLIC_STATUS_KEYS = ("requested", "in_progress", "available", "not_possible")
 
 
 def normalize_public_status_key(raw):
-    """Collapse any internal stage or status token into one of the four public status keys."""
     s = str(raw or "").strip().lower()
     if s in ("available", "live", "released"):
         return "available"
@@ -65,7 +63,6 @@ _IDENTITY_HEADINGS = frozenset({
 
 
 def issue_url(repo, doi="", note=""):
-    """Link to the pre-filled "Request a paper" form on GitHub."""
     q = {"template": ISSUE_FORM, "labels": "request", "title": f"Paper request: {doi}".strip()}
     if doi:
         q["doi"] = doi
@@ -75,7 +72,6 @@ def issue_url(repo, doi="", note=""):
 
 
 def _issue_ident(issue):
-    """The DOI/PMID/PMCID a request issue is about: the form's "DOI or PMID" field, else the title after "Paper request:"."""
     body = issue.get("body") or ""
     m = re.search(r"###[ \t]*DOI or PMID[ \t]*\r?\n+\s*([^\n]+)", body)
     for cand in ((m.group(1) if m else ""), (issue.get("title") or "").split(":", 1)[-1]):
@@ -86,7 +82,6 @@ def _issue_ident(issue):
 
 
 def _scan_ids_in_text(text):
-    """Return ordered `(pos, kind, normalized_value)` matches in `text`."""
     hits = []
     for m in _DOI_IN_TEXT_RE.finditer(text):
         raw_doi = m.group(1).rstrip(".")
@@ -105,8 +100,6 @@ def _scan_ids_in_text(text):
 
 
 def _extract_issue_aliases(issue):
-    """Extract `(kind, normalized_value)` pairs from the structured identity portion of a GitHub `request` issue
-    (`title`, `### DOI or PMID`, and `### Paper` metadata lines — never free-text rationale sections)."""
     found = set()
     title = str(issue.get("title") or "")
     body = str(issue.get("body") or "")
@@ -141,7 +134,6 @@ def _extract_issue_aliases(issue):
     if found:
         return found
 
-    # Unstructured issue with no ID in `title`: fall back to the first ID in `body` without sweeping comparison text
     stripped_body = body.strip().strip("`").strip()
     if stripped_body:
         try:
@@ -212,9 +204,7 @@ def _register_entry_aliases(amap, canonical_doi, entry, *, overwrite=False):
 
 
 def alias_index(reg):
-    """Unified `(kind, normalized_value) -> canonical_doi` map across packs, collections, triage files, and request logs."""
     amap = {}
-    # 1. Existing request events & synced GitHub issues (lowest precedence; overridden by triage/collections/packs)
     gh = read_json(reg.root / "requests" / GITHUB_FILE, {}) or {}
     for row in sorted(gh.get("issues") or [], key=lambda x: x.get("number") or 0):
         if not isinstance(row, dict):
@@ -245,15 +235,12 @@ def alias_index(reg):
             continue
         _register_entry_aliases(amap, d, ev, overwrite=False)
 
-    # 2. Librarian triage records (`requests/triage/*.toml`)
     for k, target_doi in triage.alias_map(reg.root).items():
         amap[k] = target_doi
 
-    # 3. Planned collection entries (`collections/*.toml`)
     for d, p in reg.planned().items():
         _register_entry_aliases(amap, d, p, overwrite=True)
 
-    # 4. Built packs (`papers/*/pack.toml`, highest precedence)
     for pk in reg.packs():
         for k in pk.aliases():
             amap[k] = pk.doi
@@ -262,7 +249,6 @@ def alias_index(reg):
 
 
 def resolve_request_id(reg, ident, alias_map=None):
-    """Resolve any DOI, PMID, PMCID, preprint DOI, or URL to its canonical lowercase DOI if known offline."""
     if not ident or not str(ident).strip():
         return None
     try:
@@ -284,8 +270,6 @@ def _get_json(url, token=None):
 
 
 def sync_github(reg, repo=None, token=None, fetch=None, resolve_online=True):
-    """Snapshot the public request issues (open and closed) with their thumbs-up counts into requests/github.json,
-    deduplicating PMID, PMCID, and preprint DOI aliases onto the canonical open issue."""
     repo = repo or reg.config.get("publish", {}).get("github_repo", "runpapers/runpapers")
     token = token or os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     fetch = fetch or _get_json
@@ -307,7 +291,6 @@ def sync_github(reg, repo=None, token=None, fetch=None, resolve_online=True):
             return 1
         return 2
 
-    # Process open issues first, then completed/closed non-duplicates, then not_planned/duplicate issues.
     ordered = sorted(issues, key=lambda item: (_sync_rank(item), int(item.get("number") or 0)))
     for i in ordered:
         ident = _issue_ident(i)
@@ -320,8 +303,6 @@ def sync_github(reg, repo=None, token=None, fetch=None, resolve_online=True):
             except ids.IdError:
                 ident_kind = None
 
-        # When `ident` already parsed as an unknown DOI, only remap via structured PMID/PMCID identity aliases,
-        # never via another DOI token. When `doi` is still None, check `issue_aliases` against `amap` or single DOI.
         if doi is not None and ident_kind == "doi" and ("doi", doi) not in amap:
             for ak in sorted(issue_aliases):
                 if ak[0] in ("pmid", "pmcid") and ak in amap:
@@ -350,7 +331,7 @@ def sync_github(reg, repo=None, token=None, fetch=None, resolve_online=True):
                             break
                 if not doi and online_info.get("doi"):
                     doi = ids.normalize_doi(online_info["doi"])
-            except Exception:  # offline or unknown id: kept, shown as "needs a DOI"
+            except Exception:
                 doi = None
 
         dup_of = None
@@ -358,7 +339,6 @@ def sync_github(reg, repo=None, token=None, fetch=None, resolve_online=True):
         verified_pmids = sorted(val for kind, val in issue_aliases if kind == "pmid")
         verified_pmcids = sorted(val for kind, val in issue_aliases if kind == "pmcid")
         if doi:
-            # Register verified structured identity aliases onto the canonical DOI so later alias issues deduplicate cleanly
             amap.setdefault(("doi", doi), doi)
             for ak in issue_aliases:
                 if ak[0] in ("pmid", "pmcid") or ak[1] == doi or ident_kind != "doi":
@@ -429,11 +409,10 @@ def _meta_cache_path():
 
 
 def _online_meta(doi):
-    """Crossref (title, authors, journal, year) and NCBI (PMID, PMCID) for one DOI."""
     import time
     from .newpack import crossref, idconv, pubmed_pmid
     out = {k: v for k, v in crossref(doi).items() if v}
-    time.sleep(0.4)   # NCBI allows 3 requests a second without a key
+    time.sleep(0.4)
     out.update({k: v for k, v in idconv(doi).items() if k in ("pmid", "pmcid") and v})
     if not out.get("pmid"):
         time.sleep(0.4)
@@ -449,10 +428,6 @@ def _online_tags(pmid, title):
 
 
 def resolve_meta(dois, lookup=None, cache_path=None, tagger=None):
-    """Paper details for requested DOIs in the collection entries' format (META_KEYS, plus `tags`): from the cache,
-    else looked up online and cached once complete (title and PMID). A paper that can't be looked up now is tried
-    again next time. Tags come from the paper's PubMed record matched against the vocabulary (autotag), once per
-    paper with a PMID; curated collection tags replace them wherever a paper has both."""
     lookup = lookup or _online_meta
     tagger = tagger or _online_tags
     cp = Path(cache_path) if cache_path else _meta_cache_path()
@@ -463,7 +438,7 @@ def resolve_meta(dois, lookup=None, cache_path=None, tagger=None):
         if not (m.get("title") and m.get("pmid")):
             try:
                 found = lookup(d) or {}
-            except Exception:  # offline or rate-limited: keep what the cache had
+            except Exception:
                 found = {}
             m.update({k: (str(found[k]) if k in ("pmid", "pmcid") else found[k]) for k in META_KEYS if found.get(k)})
             if m.get("title") and m != cache.get(d):
@@ -472,7 +447,7 @@ def resolve_meta(dois, lookup=None, cache_path=None, tagger=None):
         if m.get("pmid") and "tags" not in m:
             try:
                 m["tags"] = {g: list(v) for g, v in (tagger(m["pmid"], m.get("title") or "") or {}).items() if v}
-            except Exception:  # offline: tag next time
+            except Exception:
                 m.pop("tags", None)
             if "tags" in m:
                 cache[d] = m
@@ -498,7 +473,6 @@ def who(by=None):
 
 
 def open_request_issue(reg, doi, alias_map=None):
-    """Find the open canonical GitHub `request` issue matching `doi` (including PMID, PMCID, and preprint DOI aliases)."""
     amap = alias_map if alias_map is not None else alias_index(reg)
     norm_doi = resolve_request_id(reg, doi, alias_map=amap) or ids.normalize_doi(doi)
     gh = read_json(reg.root / "requests" / GITHUB_FILE, {}) or {}
@@ -573,7 +547,6 @@ def vote(reg, ident, by=None):
 
 
 def normalize_votes_map(raw_votes, reg=None, alias_map=None):
-    """Normalize a `{doi: count}` mapping (merging preprint/alias keys onto canonical DOIs when `reg` is given)."""
     votes = {}
     amap = alias_map if alias_map is not None else (alias_index(reg) if reg is not None else None)
     for raw_doi, count in (raw_votes or {}).items():
@@ -595,7 +568,6 @@ def normalize_votes_map(raw_votes, reg=None, alias_map=None):
 
 
 def in_progress_github_issues(reg):
-    """Return `{doi: row}` for canonical DOIs that have an open GitHub `request` issue labelled `in-progress`."""
     amap = alias_index(reg)
     gh = read_json(reg.root / "requests" / GITHUB_FILE, {}) or {}
     out = {}
@@ -618,8 +590,6 @@ def in_progress_github_issues(reg):
 
 
 def closed_not_planned_issues(reg):
-    """Return `{doi: {url, votes, reason, note, opened}}` for DOIs closed as `not_planned` with no open or completed
-    canonical `request` issue."""
     amap = alias_index(reg)
     triage_docs = triage.load_all_triage(reg.root)
     gh = read_json(reg.root / "requests" / GITHUB_FILE, {}) or {}
@@ -668,7 +638,6 @@ def closed_not_planned_issues(reg):
 
 
 def intake_votes(reg, intake_path=None):
-    """Read website vote totals `{doi: count}` from an exported public intake snapshot (never overwriting GitHub votes)."""
     if intake_path is not None:
         p = Path(intake_path)
     else:
@@ -681,7 +650,7 @@ def intake_votes(reg, intake_path=None):
 
 
 def summary(reg, website_votes=None, intake_path=None):
-    from .verify import status  # local import: verify imports nothing from here
+    from .verify import status
 
     amap = alias_index(reg)
     triage_docs = triage.load_all_triage(reg.root)
@@ -783,19 +752,6 @@ def rank(
     intake_path=None,
     active_collections=("bican-2026",),
 ):
-    """Deterministically rank open paper requests (`rp requests rank`).
-
-    Excludes any paper whose public status is `Available`, `In progress`, or `Not possible`.
-    Splits remaining `Requested` papers into:
-      - `needs_triage`: missing/invalid `requests/triage/<slug>.toml`, or `feasible == False` awaiting
-        `Not possible` confirmation (`needs_not_possible_confirmation == True`).
-      - `ready`: lint-clean `feasible == True` triage records ordered by:
-          1. `votes` (`website_votes + github_votes`, descending),
-          2. `collection_priority` (`1` if in `active_collections`, else `0`, descending),
-          3. `open_panel_ratio` (open reproducible panels / data-backed panels, descending),
-          4. `compute_simplicity` (`2` laptop, `1` CPU cluster only, `0` GPU required, descending),
-          5. `first_requested_at`, then canonical `doi` (ascending).
-    """
     from . import release
 
     limit_n = max(0, int(limit))
@@ -977,7 +933,6 @@ def _prose_sentence(raw_text, max_len=200):
 
 
 def build_shortlist_inbox_prompt(ranked):
-    """Format a scientist-prose one-click Inbox choice payload (< 1,200 chars, zero code tokens) for the weekly shortlist."""
     rec_items = list((ranked or {}).get("recommended") or [])
     ready_items = list((ranked or {}).get("ready") or [])
     if not rec_items:
@@ -1037,7 +992,6 @@ def build_shortlist_inbox_prompt(ranked):
 
 
 def build_not_possible_inbox_prompts(ranked):
-    """Format scientist-prose one-click Inbox choice payloads (< 1,200 chars, zero code tokens) for `feasible = false` requests."""
     pending = list((ranked or {}).get("needs_not_possible_confirmation") or [])
     prompts = []
     for item in pending:
@@ -1080,7 +1034,6 @@ def inbox_prompts(
     intake_path=None,
     active_collections=("bican-2026",),
 ):
-    """Return ready-to-send one-click Inbox prompts (`shortlist` and `not_possible`) for the request queue."""
     ranked = rank(
         reg,
         limit=limit,

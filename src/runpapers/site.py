@@ -103,32 +103,31 @@ FONT_FACES_CSS = f"""
 @font-face{{font-family:"Source Serif 4";src:url("assets/fonts/SourceSerif4-Var-Roman-LatinExt.woff2") format("woff2");font-weight:400 600;font-style:normal;font-display:swap;unicode-range:{_SERIF_EXT_RANGE}}}
 """
 
-CSS = """
-:root{
-  --bg:#FFFFFF;
-  --tint:var(--rp-slide);
-  --ink:var(--rp-hematoxylin);
-  --ink-2:var(--rp-counterstain);
-  --rule:var(--rp-coverslip);
-  --accent:var(--rp-eosin-ink);
-  --accent-wash:var(--rp-eosin-wash);
-  --rp-surface:#FFFFFF;
-  --rp-btn-bg:var(--rp-eosin-ink);
-  --rp-btn-fg:#FFFFFF;
-  --panel:#2A2C6B;
-  --panel-ink:#F3F2FB;
-  --panel-mut:#BDBBE0;
-  --panel-line:#45478A;
-  --wrap:1120px;
+CSS = """:root{
+--bg:#FFFFFF;
+--tint:var(--rp-slide);
+--ink:var(--rp-hematoxylin);
+--ink-2:var(--rp-counterstain);
+--rule:var(--rp-coverslip);
+--accent:var(--rp-eosin-ink);
+--accent-wash:var(--rp-eosin-wash);
+--rp-surface:#FFFFFF;
+--rp-btn-bg:var(--rp-eosin-ink);
+--rp-btn-fg:#FFFFFF;
+--panel:#2A2C6B;
+--panel-ink:#F3F2FB;
+--panel-mut:#BDBBE0;
+--panel-line:#45478A;
+--wrap:1120px;
 }
 @media (prefers-color-scheme: dark){
-  :root{
-    --bg:#14152E;
-    --rp-surface:#1B1D3C;
-    --rp-btn-fg:#14152E;
-    --panel:#0C0D22;
-    --panel-line:#2E3066;
-  }
+:root{
+--bg:#14152E;
+--rp-surface:#1B1D3C;
+--rp-btn-fg:#14152E;
+--panel:#0C0D22;
+--panel-line:#2E3066;
+}
 }
 *{box-sizing:border-box}
 html{max-width:100%;-webkit-text-size-adjust:100%}
@@ -141,8 +140,6 @@ img{max-width:100%}
 .skip{position:absolute;left:-9999px;top:8px;background:var(--bg);padding:8px 12px;z-index:10}
 .skip:focus{left:12px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-
-/* Header and footer */
 header.site-header{border-bottom:1px solid var(--rule);background:var(--bg)}
 .hdr{display:flex;align-items:center;gap:12px 28px;min-height:64px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
 .brand-link{display:inline-flex;align-items:center;padding:4px 0}
@@ -166,8 +163,6 @@ footer.site-footer p{margin:0;max-width:56ch}
 .footer-links a,.footer-agents a{color:var(--ink-2)}
 .footer-links a:hover,.footer-agents a:hover{color:var(--accent)}
 .footer-agents{flex-basis:100%;font-size:12.5px}
-
-/* Type */
 h1{font:400 2.25rem/1.15 var(--rp-font-serif);font-optical-sizing:auto;letter-spacing:-.012em;margin:0 0 12px;color:var(--ink)}
 h2{font:600 1.2rem/1.3 var(--rp-font-sans);margin:0 0 14px;color:var(--ink)}
 h3{font:600 1rem/1.4 var(--rp-font-sans);margin:0 0 8px;color:var(--ink)}
@@ -181,8 +176,6 @@ li{margin:0 0 6px}
 code{font:500 .88em/1.4 var(--rp-font-mono);background:var(--tint);border:1px solid var(--rule);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
 .page-head{margin:0 0 28px}
 .page-head p{margin:0}
-
-/* Controls */
 .btn-primary,.btn-secondary{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;border-radius:8px;padding:9px 18px;font:600 15px/1.25 var(--rp-font-sans);cursor:pointer;text-decoration:none;white-space:nowrap}
 .btn-primary{background:var(--rp-btn-bg);color:var(--rp-btn-fg);border:1px solid var(--rp-btn-bg)}
 .btn-primary:hover{text-decoration:none;filter:brightness(1.08);color:var(--rp-btn-fg)}
@@ -191,8 +184,6 @@ code{font:500 .88em/1.4 var(--rp-font-mono);background:var(--tint);border:1px so
 .btn-request{display:inline-flex;align-items:center;min-height:42px;color:var(--accent);font-weight:600;font-size:14.5px}
 .text-btn{background:none;border:0;padding:0;color:var(--accent);font:600 14px/1.4 var(--rp-font-sans);cursor:pointer}
 .text-btn:hover{text-decoration:underline}
-
-/* Tags */
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none;max-width:none}
 .tags li{margin:0}
 .tag{display:inline-block;font-size:13px;line-height:1.4;padding:3px 10px;border-radius:999px;background:var(--tint);border:1px solid var(--rule);color:var(--ink);white-space:nowrap}
@@ -200,8 +191,6 @@ a.tag:hover{text-decoration:none;border-color:var(--accent);color:var(--accent);
 .tag-more{font-size:13px;color:var(--ink-2);align-self:center}
 .flag-new{display:inline-block;font:600 11.5px/1.5 var(--rp-font-sans);padding:1px 8px;border-radius:999px;background:var(--accent-wash);color:var(--accent);vertical-align:middle}
 .status-tag{display:inline-block;font:600 12px/1.5 var(--rp-font-sans);padding:1px 8px;border-radius:999px;background:var(--tint);color:var(--ink-2);border:1px solid var(--rule)}
-
-/* Home */
 .home-hero{padding:32px 0 8px;display:grid;grid-template-columns:minmax(0,1fr);gap:48px;align-items:center}
 .home-hero.has-fig{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr)}
 .home-hero h1{font-size:clamp(2rem,3.7vw,2.85rem);line-height:1.1;margin:0 0 16px}
@@ -223,8 +212,6 @@ a.tag:hover{text-decoration:none;border-color:var(--accent);color:var(--accent);
 .sec-head h2{margin:0;font-size:1.05rem}
 .sec-head a{font-size:14px;font-weight:500}
 .req-cta{margin:18px 0 0;font-size:15px;color:var(--ink-2)}
-
-/* Paper lists (home, papers, requests) */
 .plist{list-style:none;margin:0;padding:0;max-width:none}
 .paper-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;padding:20px 0;border-bottom:1px solid var(--rule);margin:0}
 .paper-row>*{grid-column:1}
@@ -254,8 +241,6 @@ a.tag:hover{text-decoration:none;border-color:var(--accent);color:var(--accent);
 .vote-feedback a,.form-status a{color:var(--accent);text-decoration:underline;font-weight:600}
 .vote-feedback:empty,.form-status:empty,.turnstile-slot:empty{display:none;margin:0}
 .paper-row .turnstile-slot{grid-column:1/-1}
-
-/* Requests page */
 .req-filter{display:flex;flex-wrap:wrap;gap:6px;margin:28px 0 4px;padding:0;list-style:none;max-width:none}
 .req-filter li{margin:0}
 .req-filter button{border:1px solid var(--rule);background:transparent;color:var(--ink-2);border-radius:999px;padding:5px 14px;font:500 14px/1.3 var(--rp-font-sans);cursor:pointer}
@@ -265,8 +250,6 @@ a.tag:hover{text-decoration:none;border-color:var(--accent);color:var(--accent);
 .req-list .paper-row[hidden]{display:none}
 .empty-panel{border:1px dashed var(--rule);border-radius:10px;padding:20px 22px;margin:12px 0;color:var(--ink-2)}
 .empty-panel p{margin:0}
-
-/* Forms */
 .intake-box{margin:0;max-width:720px;min-width:0}
 .intake-box h2{margin:0 0 6px}
 .intake-lead{margin:0 0 14px;color:var(--ink-2);font-size:15px}
@@ -298,8 +281,6 @@ details.why summary::-webkit-details-marker{display:none}
 details.why summary::before{content:"+ "}
 details.why[open] summary::before{content:"− "}
 details.why textarea{margin-top:8px}
-
-/* Paper page */
 .crumbs{font-size:14px;color:var(--ink-2);margin:0 0 18px}
 .crumbs a{color:var(--ink-2)}
 .crumbs a:hover{color:var(--accent)}
@@ -325,8 +306,6 @@ details.why textarea{margin-top:8px}
 .paper-main>section>h2{font-size:1.25rem;margin:0 0 6px}
 .sec-lead{color:var(--ink-2);margin:0 0 20px;max-width:68ch}
 .paper-summary-text{font-size:1.05rem;line-height:1.65;margin:0 0 24px;max-width:68ch}
-
-/* The run panel: the one bold element on a paper page */
 .run-panel{background:var(--panel);color:var(--panel-ink);border-radius:14px;padding:4px 20px 20px;margin:0}
 .run-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--panel-line);margin:0 0 14px}
 .tabs{display:flex;flex-wrap:wrap;gap:0 20px}
@@ -346,8 +325,6 @@ details.why textarea{margin-top:8px}
 .needs dt{font-size:13px;color:var(--ink-2);margin:0 0 2px}
 .needs dd{margin:0;font-size:15px;font-weight:600;line-height:1.35}
 .needs dd span{display:block;font-weight:400;font-size:13px;color:var(--ink-2)}
-
-/* Figures */
 .fig-group{margin:0 0 32px}
 .fig-group:last-of-type{margin-bottom:12px}
 .fig-group>h3{font:400 1.1rem/1.35 var(--rp-font-serif);margin:0 0 12px;max-width:62ch}
@@ -375,7 +352,6 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 tr.data-src th{color:var(--ink);background:var(--tint);border-bottom-color:var(--rule)}
 tr.total td{font-weight:600;border-bottom:0;border-top:1px solid var(--ink-2)}
 table.t-tbl td:first-child{font:500 .9em/1.4 var(--rp-font-mono);overflow-wrap:anywhere}
-
 .more-link{font-size:14.5px;margin:16px 0 0}
 .pdf-line{font-size:14.5px;margin:-8px 0 24px}
 .check-block{margin:0 0 36px}
@@ -385,8 +361,6 @@ table.t-tbl td:first-child{font:500 .9em/1.4 var(--rp-font-mono);overflow-wrap:a
 .check-block h2 span{font-weight:400;font-size:.9rem;margin-left:6px}
 .fig-meta a{color:inherit;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:2px}
 .fig-meta a:hover{color:var(--accent)}
-
-/* Questions */
 .q-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
 .q-cols h3{font-size:.95rem;margin:0 0 10px;display:flex;align-items:center;gap:8px}
 .q-cols h3::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ink)}
@@ -394,8 +368,6 @@ table.t-tbl td:first-child{font:500 .9em/1.4 var(--rp-font-mono);overflow-wrap:a
 .q-list{margin:0;padding:0;list-style:none}
 .q-list li{padding:10px 0;border-top:1px solid var(--rule);margin:0;font-size:15px;line-height:1.55}
 .q-cols details summary{cursor:pointer;color:var(--accent);font-size:14px;font-weight:600;padding:10px 0 0;border-top:1px solid var(--rule)}
-
-/* Data, cite */
 .facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px 24px;margin:0 0 8px;max-width:none}
 .facts dt{color:var(--ink-2);font-size:14px;margin:0}
 .facts dd{margin:0;font-size:15px}
@@ -406,8 +378,6 @@ table.t-tbl td:first-child{font:500 .9em/1.4 var(--rp-font-mono);overflow-wrap:a
 .cite-copy:hover{border-color:var(--ink)}
 .versions{list-style:none;padding:0;margin:0;font-size:14.5px}
 .versions li{padding:6px 0;margin:0}
-
-/* Comments */
 .comment-list{display:flex;flex-direction:column;gap:0;margin:0 0 20px;max-width:72ch}
 .comment-card{padding:14px 0;border-bottom:1px solid var(--rule)}
 .comment-meta{font-size:13px;color:var(--ink-2);margin:0 0 4px}
@@ -430,8 +400,6 @@ details.feedback>summary{display:inline-flex;list-style:none}
 details.feedback>summary::-webkit-details-marker{display:none}
 details.feedback[open]>summary{margin-bottom:18px}
 .feedback-links{font-size:13.5px;color:var(--ink-2);margin:20px 0 0}
-
-/* Rail */
 .rail{position:sticky;top:20px;margin-top:38px;display:flex;flex-direction:column;gap:24px;font-size:14.5px}
 .rail-box{border:1px solid var(--rule);border-radius:12px;padding:18px}
 .rail-status{display:flex;align-items:center;gap:8px;font-weight:600;margin:0 0 2px}
@@ -452,8 +420,6 @@ details.feedback[open]>summary{margin-bottom:18px}
 .toc a:hover{color:var(--ink);border-left-color:var(--ink);text-decoration:none}
 .rail-agents{font-size:13px;color:var(--ink-2);margin:0}
 .rail-agents a{color:var(--ink-2);text-decoration:underline;text-decoration-color:var(--rule)}
-
-/* Long-form pages (guide, about) */
 main.wrap>h2{margin:44px 0 12px;font-size:1.3rem}
 main.wrap>h3{margin:28px 0 8px}
 .cards-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin:32px 0 8px;max-width:none}
@@ -466,956 +432,881 @@ main.wrap>h3{margin:28px 0 8px}
 .note{background:var(--tint);border-left:3px solid var(--rp-eosin);border-radius:6px;padding:12px 15px;margin:12px 0;font-size:15px;max-width:72ch}
 .pill{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--tint);color:var(--ink);border:1px solid var(--rule);white-space:nowrap}
 .pill.hpc{background:var(--accent-wash);border-color:transparent}
-
 @media(max-width:980px){
-  .home-hero.has-fig{grid-template-columns:1fr;gap:32px}
-  .hero-fig{max-width:520px}
-  .paper-grid{grid-template-columns:1fr;gap:0}
-  .rail{position:static;margin:48px 0 0}
-  .rail .toc-box{display:none}
-  .needs{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .needs div:nth-child(3){border-left:0}
-  .needs div:nth-child(n+3){border-top:1px solid var(--rule)}
+.home-hero.has-fig{grid-template-columns:1fr;gap:32px}
+.hero-fig{max-width:520px}
+.paper-grid{grid-template-columns:1fr;gap:0}
+.rail{position:static;margin:48px 0 0}
+.rail .toc-box{display:none}
+.needs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.needs div:nth-child(3){border-left:0}
+.needs div:nth-child(n+3){border-top:1px solid var(--rule)}
 }
 @media(max-width:720px){
-  .wrap{padding:0 18px}
-  main.wrap{padding-top:24px}
-  .hdr-search{order:3;flex:1 1 100%;margin-left:0}
-  .hdr .site-nav{margin-left:auto}
-  h1{font-size:1.85rem}
-  .q-cols,.cards-grid{grid-template-columns:1fr;gap:24px}
-  .paper-row{grid-template-columns:1fr}
-  .paper-side{grid-column:1;grid-row:auto;flex-direction:row;align-items:center;justify-content:flex-start;text-align:left;padding-top:8px}
-  .panel-count b{display:inline;font-size:1rem;margin-right:4px}
-  .request-row{flex-direction:column}
-  .tag-table{grid-template-columns:1fr;gap:2px}
-  .tag-table dd{margin-bottom:8px}
-  .facts{grid-template-columns:1fr;gap:2px}
-  .facts dd{margin-bottom:10px}
+.wrap{padding:0 18px}
+main.wrap{padding-top:24px}
+.hdr-search{order:3;flex:1 1 100%;margin-left:0}
+.hdr .site-nav{margin-left:auto}
+h1{font-size:1.85rem}
+.q-cols,.cards-grid{grid-template-columns:1fr;gap:24px}
+.paper-row{grid-template-columns:1fr}
+.paper-side{grid-column:1;grid-row:auto;flex-direction:row;align-items:center;justify-content:flex-start;text-align:left;padding-top:8px}
+.panel-count b{display:inline;font-size:1rem;margin-right:4px}
+.request-row{flex-direction:column}
+.tag-table{grid-template-columns:1fr;gap:2px}
+.tag-table dd{margin-bottom:8px}
+.facts{grid-template-columns:1fr;gap:2px}
+.facts dd{margin-bottom:10px}
 }
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 """
 
-SITE_JS = """/* Minimal progressive enhancement for prompt copying and agent-tab instructions. */
-function cp(id, b) {
-  var el = document.getElementById(id);
-  if (!el || !navigator.clipboard) return;
-  navigator.clipboard.writeText(el.innerText || el.textContent || "");
-  var orig = b.getAttribute("data-label") || "Copy prompt";
-  b.textContent = "Copied";
-  setTimeout(function () { b.textContent = orig; }, 1600);
+SITE_JS = """function cp(id, b) {
+var el = document.getElementById(id);
+if (!el || !navigator.clipboard) return;
+navigator.clipboard.writeText(el.innerText || el.textContent || "");
+var orig = b.getAttribute("data-label") || "Copy prompt";
+b.textContent = "Copied";
+setTimeout(function () { b.textContent = orig; }, 1600);
 }
 function tab(btn) {
-  document.querySelectorAll(".tabs button").forEach(function (x) {
-    x.classList.remove("on");
-    x.setAttribute("aria-selected", "false");
-  });
-  btn.classList.add("on");
-  btn.setAttribute("aria-selected", "true");
-  var how = document.getElementById("how");
-  if (how) how.textContent = btn.dataset.how || "";
+document.querySelectorAll(".tabs button").forEach(function (x) {
+x.classList.remove("on");
+x.setAttribute("aria-selected", "false");
+});
+btn.classList.add("on");
+btn.setAttribute("aria-selected", "true");
+var how = document.getElementById("how");
+if (how) how.textContent = btn.dataset.how || "";
 }
 (function () {
-  function openFeedback() {
-    if (location.hash !== "#report-problem") return;
-    var d = document.getElementById("report-problem");
-    if (d && !d.open) d.open = true;
-  }
-  function filterRequests(kind) {
-    document.querySelectorAll("[data-req-filter]").forEach(function (b) {
-      b.setAttribute("aria-pressed", b.getAttribute("data-req-filter") === kind ? "true" : "false");
-    });
-    document.querySelectorAll("#req-list > .paper-row").forEach(function (row) {
-      row.hidden = kind !== "all" && row.getAttribute("data-status") !== kind;
-    });
-  }
-  document.addEventListener("click", function (ev) {
-    var t = ev.target;
-    var f = t && t.closest ? t.closest("[data-req-filter]") : null;
-    if (f) filterRequests(f.getAttribute("data-req-filter"));
-    var k = t && t.closest ? t.closest('a[href="#report-problem"]') : null;
-    if (k) setTimeout(openFeedback, 0);
-  });
-  window.addEventListener("hashchange", openFeedback);
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", openFeedback);
-  else openFeedback();
+function openFeedback() {
+if (location.hash !== "#report-problem") return;
+var d = document.getElementById("report-problem");
+if (d && !d.open) d.open = true;
+}
+function filterRequests(kind) {
+document.querySelectorAll("[data-req-filter]").forEach(function (b) {
+b.setAttribute("aria-pressed", b.getAttribute("data-req-filter") === kind ? "true" : "false");
+});
+document.querySelectorAll("#req-list > .paper-row").forEach(function (row) {
+row.hidden = kind !== "all" && row.getAttribute("data-status") !== kind;
+});
+}
+document.addEventListener("click", function (ev) {
+var t = ev.target;
+var f = t && t.closest ? t.closest("[data-req-filter]") : null;
+if (f) filterRequests(f.getAttribute("data-req-filter"));
+var k = t && t.closest ? t.closest('a[href="#report-problem"]') : null;
+if (k) setTimeout(openFeedback, 0);
+});
+window.addEventListener("hashchange", openFeedback);
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", openFeedback);
+else openFeedback();
 })();
 """
 
 FORMS_CSS = """
 """
 
-FORMS_JS = r"""/* Self-hosted progressive enhancement for no-sign-in votes, paper requests, comments, and problem reports. */
-(function () {
-  "use strict";
-
-  const TURNSTILE_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-  const FALLBACK_PREFIX = "Verification is unavailable right now — please try again later, or ";
-  const COMMENT_OK_TEXT = "Thank you — your comment is posted below.";
-  const PROBLEM_OK_TEXT = "Thank you — our maintainers check every problem report.";
-
-  function normalizeDoiKey(raw) {
-    const clean = String(raw || "")
-      .trim()
-      .replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, "")
-      .replace(/^doi:\s*/i, "")
-      .replace(/[.,;:)\]]+$/, "")
-      .trim()
-      .toLowerCase();
-    return /^10\.\d{4,9}\/\S+$/.test(clean) ? clean : "";
-  }
-
-  function formatVotesHover(wv, gv) {
-    const w = Math.max(0, Math.floor(Number(wv) || 0));
-    const g = Math.max(0, Math.floor(Number(gv) || 0));
-    return w.toLocaleString("en-US") + " on runpapers.com, " + g.toLocaleString("en-US") + " on GitHub";
-  }
-
-  function formatStatusWithVotes(statusLabel, statusKind, totalVotes) {
-    const v = Math.max(0, Math.floor(Number(totalVotes) || 0));
-    const voteWord = v === 1 ? "1 vote" : v.toLocaleString("en-US") + " votes";
-    const kind = String(statusKind || "requested");
-    const lbl = String(statusLabel || "Requested");
-    if (kind === "not_possible" || kind === "available") return lbl.indexOf("Not possible") === 0 ? "Not possible" : lbl;
-    return voteWord;
-  }
-
-  function buildGithubRequestHref(repo, rawQuery, rawWhy) {
-    const ghRepo = String(repo || "runpapers/runpapers").trim() || "runpapers/runpapers";
-    const q = String(rawQuery || "").trim();
-    const why = String(rawWhy || "").trim();
-    const doiMatch = q.match(/10\.\d{4,9}\/[^\s<>",;)\]]+/i);
-    const pmidMatch = q.match(/^(?:https?:\/\/pubmed\.ncbi\.nlm\.nih\.gov\/|pmid:\s*)?(\d{5,9})\/?$/i);
-    const ident = doiMatch ? doiMatch[0].toLowerCase() : (pmidMatch ? pmidMatch[1] : "");
-    const params = new URLSearchParams();
-    params.set("template", "request-paper.yml");
-    params.set("labels", "request");
-    params.set("title", ident ? "Paper request: " + ident : "Paper request:");
-    if (ident) {
-      params.set("doi", ident);
-      if (why) params.set("why", why);
-    } else {
-      const combinedWhy = [q, why].filter(Boolean).join(" — ");
-      if (combinedWhy) params.set("why", combinedWhy);
-    }
-    return "https://github.com/" + ghRepo + "/issues/new?" + params.toString();
-  }
-
-  function buildGithubProblemHref(repo, doi) {
-    const ghRepo = String(repo || "runpapers/runpapers").trim() || "runpapers/runpapers";
-    const d = String(doi || "").trim();
-    const params = new URLSearchParams();
-    params.set("template", "pack-problem.yml");
-    params.set("title", "Pack problem: " + d);
-    if (d) params.set("doi", d);
-    return "https://github.com/" + ghRepo + "/issues/new?" + params.toString();
-  }
-
-  function clearNode(node) {
-    if (!node) return;
-    while (node.firstChild) node.removeChild(node.firstChild);
-  }
-
-  function setStatusText(statusEl, text) {
-    if (!statusEl) return;
-    clearNode(statusEl);
-    statusEl.textContent = String(text || "");
-  }
-
-  function renderTurnstileFallback(doc, statusEl, fallbackHref) {
-    if (!statusEl) return;
-    clearNode(statusEl);
-    statusEl.appendChild(doc.createTextNode(FALLBACK_PREFIX));
-    const link = doc.createElement("a");
-    link.setAttribute("href", String(fallbackHref || "https://github.com/runpapers/runpapers/issues"));
-    link.setAttribute("rel", "noopener");
-    link.textContent = "use GitHub";
-    statusEl.appendChild(link);
-    statusEl.appendChild(doc.createTextNode("."));
-  }
-
-  function initFormsPage(doc, win, options) {
-    if (!doc || !doc.documentElement || !win) return null;
-    const opts = options || {};
-    doc.documentElement.classList.add("js-forms");
-
-    const bodyEl = doc.body || doc.querySelector("body");
-    const defaultRepo = (bodyEl && bodyEl.getAttribute && bodyEl.getAttribute("data-repo")) || "runpapers/runpapers";
-    let sitekey = String(
-      opts.turnstileSitekey !== undefined
-        ? opts.turnstileSitekey
-        : ((bodyEl && bodyEl.getAttribute && bodyEl.getAttribute("data-turnstile-sitekey")) || "")
-    ).trim();
-
-    const fetchFn = opts.fetch || (typeof win.fetch === "function" ? win.fetch.bind(win) : null);
-    const scriptTimeoutMs = typeof opts.scriptTimeoutMs === "number" ? opts.scriptTimeoutMs : 10000;
-    const tokenTimeoutMs = typeof opts.tokenTimeoutMs === "number" ? opts.tokenTimeoutMs : 15000;
-
-    const liveWebsiteVotes = new Map();
-    const votedToday = new Set();
-    doc.__rpFormsState = { liveWebsiteVotes, votedToday };
-
-    let publicCountsPromise = null;
-    let turnstileScriptPromise = null;
-
-    function updateRowVoteDom(doiKey, nextWebsiteVotes, markVoted) {
-      const d = normalizeDoiKey(doiKey);
-      if (!d) return;
-      if (typeof nextWebsiteVotes === "number" && !Number.isNaN(nextWebsiteVotes)) {
-        liveWebsiteVotes.set(d, Math.max(0, Math.floor(nextWebsiteVotes)));
-      }
-      if (markVoted) votedToday.add(d);
-
-      const pills = doc.querySelectorAll('[data-vote-status-doi]');
-      for (const pill of pills) {
-        if (normalizeDoiKey(pill.getAttribute("data-vote-status-doi")) !== d) continue;
-        const staticWv = Math.max(0, Math.floor(Number(pill.getAttribute("data-website-votes") || 0)));
-        const gv = Math.max(0, Math.floor(Number(pill.getAttribute("data-github-votes") || 0)));
-        const wv = liveWebsiteVotes.has(d) ? Math.max(staticWv, liveWebsiteVotes.get(d)) : staticWv;
-        pill.setAttribute("data-website-votes", String(wv));
-        const kind = pill.getAttribute("data-status-kind") || "requested";
-        const lbl = pill.getAttribute("data-status-label") || "Requested";
-        pill.textContent = formatStatusWithVotes(lbl, kind, wv + gv);
-        pill.setAttribute("title", formatVotesHover(wv, gv));
-      }
-
-      const btns = doc.querySelectorAll(".btn-vote");
-      for (const btn of btns) {
-        if (normalizeDoiKey(btn.getAttribute("data-vote-doi")) !== d) continue;
-        const staticWv = Math.max(0, Math.floor(Number(btn.getAttribute("data-website-votes") || 0)));
-        const wv = liveWebsiteVotes.has(d) ? Math.max(staticWv, liveWebsiteVotes.get(d)) : staticWv;
-        btn.setAttribute("data-website-votes", String(wv));
-        if (votedToday.has(d)) {
-          btn.disabled = true;
-          btn.classList.add("voted");
-          btn.textContent = "Voted today";
-        }
-      }
-    }
-
-    // Requests and comments show the moment they are made (the PI, 2026-11-30): added from the Worker's snapshot, or
-    // from the reply to the visitor's own submission, until the next site build lists them.
-    function mk(tag, cls, attrs, text) {
-      const n = doc.createElement(tag);
-      if (cls) n.className = cls;
-      for (const k in attrs || {}) n.setAttribute(k, attrs[k]);
-      if (text !== undefined) n.appendChild(doc.createTextNode(String(text)));
-      return n;
-    }
-
-    function insertRequestRow(r) {
-      const d = normalizeDoiKey(r && r.doi), title = String((r && r.title) || "").trim();
-      if (!d || !title) return;
-      for (const el of doc.querySelectorAll("[data-doi]")) if (normalizeDoiKey(el.getAttribute("data-doi")) === d) return;
-      let list = doc.querySelector(".req-list");
-      const empty = doc.querySelector("[data-req-empty]");
-      if (!list && empty && empty.parentNode) {
-        list = mk("div", "plist req-list", { id: "req-list" });
-        empty.parentNode.insertBefore(list, empty);
-        empty.parentNode.removeChild(empty);
-      }
-      if (!list) return;
-      const wv = Math.max(0, Math.floor(Number(r.website_votes) || 0)), issue = String(r.github_issue_url || "");
-      const gh = issue.startsWith("https://github.com/"), pmid = String(r.pmid || "");
-      const art = mk("article", "paper-row paper-row-requested", { "data-doi": d, "data-status": "requested" });
-      art.appendChild(mk("h3", "paper-title", {}, title));
-      const bits = [r.first_author && r.first_author + " et al.", [r.journal, r.year].filter(Boolean).join(" ")].filter(Boolean);
-      const cite = mk("p", "paper-cite", {}, bits.length ? bits.join(", ") + " · " : "");
-      cite.appendChild(mk("a", "", { href: "https://doi.org/" + d, rel: "noopener" }, "DOI"));
-      if (/^\d+$/.test(pmid)) {
-        cite.appendChild(doc.createTextNode(" · "));
-        cite.appendChild(mk("a", "", { href: "https://pubmed.ncbi.nlm.nih.gov/" + pmid + "/", rel: "noopener" }, "PubMed"));
-      }
-      art.appendChild(cite);
-      const side = mk("div", "paper-side");
-      side.appendChild(mk("span", "req-status", { "data-vote-status-doi": d, "data-status-kind": "requested",
-        "data-status-label": "Requested", "data-website-votes": wv, "data-github-votes": 0 }));
-      side.appendChild(mk("button", "btn-vote", { type: "button", "data-vote-doi": d, "data-website-votes": wv,
-        "data-github-votes": 0, "aria-label": "Vote for " + title }, "Vote"));
-      if (gh) side.appendChild(mk("a", "vote-link", { href: issue, rel: "noopener" }, "Vote on GitHub"));
-      art.appendChild(side);
-      art.appendChild(mk("span", "vote-feedback", { role: "status", "aria-live": "polite" }));
-      let before = null;
-      for (const row of list.children || []) {
-        const pill = row.querySelector && row.querySelector("[data-vote-status-doi]");
-        const v = pill ? Number(pill.getAttribute("data-website-votes") || 0) + Number(pill.getAttribute("data-github-votes") || 0) : 0;
-        if (v < wv) { before = row; break; }
-      }
-      if (before) list.insertBefore(art, before);
-      else list.appendChild(art);
-      updateRowVoteDom(d, wv, false);
-      // A short list (the home page's "Most requested") keeps its length; every request count on the page goes up.
-      const max = Number(list.getAttribute("data-max") || 0);
-      while (max > 0 && list.children.length > max) list.removeChild(list.children[list.children.length - 1]);
-      for (const c of doc.querySelectorAll("[data-req-count]")) {
-        const n = (Math.floor(Number(c.getAttribute("data-req-count"))) || 0) + 1;
-        c.setAttribute("data-req-count", String(n));
-        const tpl = c.getAttribute(n === 1 ? "data-one" : "data-many");
-        if (tpl) c.textContent = tpl.replace("{n}", String(n));
-      }
-    }
-
-    function insertCommentCard(rawDoi, c) {
-      const sec = doc.querySelector("[data-comments-doi]");
-      const id = String((c && c.id) || ""), body = String((c && c.body) || "").trim();
-      if (!sec || normalizeDoiKey(sec.getAttribute("data-comments-doi")) !== normalizeDoiKey(rawDoi)) return;
-      if (!/^[0-9a-f]{6,32}$/.test(id) || !body) return;
-      for (const el of sec.querySelectorAll(".comment-card")) if (el.getAttribute("data-comment-id") === id) return;
-      const card = mk("article", "comment-card", { "data-comment-id": id });
-      const meta = mk("div", "comment-meta");
-      if (c.name) {
-        meta.appendChild(mk("b", "", {}, String(c.name)));
-        meta.appendChild(doc.createTextNode(" · "));
-      }
-      const date = String(c.created_date || "").slice(0, 10);
-      meta.appendChild(mk("time", "", { datetime: date }, date));
-      card.appendChild(meta);
-      card.appendChild(mk("p", "comment-body", {}, body));
-      sec.querySelector(".comment-list").appendChild(card);
-      sec.removeAttribute("hidden");
-      const none = doc.querySelector(".no-comments");
-      if (none) none.setAttribute("hidden", "");
-    }
-
-    function setFeedbackCounts(rawDoi, counts) {
-      if (!counts) return;
-      for (const sec of doc.querySelectorAll("[data-feedback-doi]")) {
-        if (normalizeDoiKey(sec.getAttribute("data-feedback-doi")) !== normalizeDoiKey(rawDoi)) continue;
-        for (const n of sec.querySelectorAll("[data-fb-count]")) {
-          const v = Math.floor(Number(counts[n.getAttribute("data-fb-count")]));
-          if (v >= 0) n.textContent = String(v);
-        }
-      }
-    }
-
-    // "Did this pack work for you?": one thumbs up or down per reader per paper per day; a thumbs down opens the
-    // problem box below so the reader can say what went wrong.
-    function handleFeedbackClick(btn) {
-      const sec = btn.closest ? btn.closest("[data-feedback-doi]") : null;
-      if (!sec || btn.disabled) return Promise.resolve();
-      const doi = normalizeDoiKey(sec.getAttribute("data-feedback-doi"));
-      const value = btn.getAttribute("data-feedback-value") === "down" ? "down" : "up";
-      const status = sec.querySelector(".fb-status");
-      const btns = sec.querySelectorAll(".btn-fb");
-      for (const b of btns) b.disabled = true;
-      setStatusText(status, "");
-      return acquireTurnstileToken(sec.querySelector("[data-turnstile-slot]")).then(function (tokRes) {
-        if (!tokRes.ok) {
-          for (const b of btns) b.disabled = false;
-          setStatusText(status, "Could not check that you are a person right now — please try again.");
-          return;
-        }
-        return postJson("/_rp/api/feedback", { doi, value, turnstile_token: tokRes.token }).then(function (res) {
-          const d = res.data || {};
-          if (!(res.ok && d.ok)) {
-            for (const b of btns) b.disabled = false;
-            setStatusText(status, d.error || "Could not record that right now — please try again.");
-            return;
-          }
-          setFeedbackCounts(doi, d);
-          btn.setAttribute("aria-pressed", "true");
-          if (value === "down") {
-            const form = doc.querySelector('form[data-rp-form="comment"]');
-            if (form) {
-              syncCommentKindUi(form, "problem");
-              const det = form.closest ? form.closest("details") : null;
-              if (det) det.open = true;
-              const box = form.querySelector('textarea[name="body"]');
-              if (box && typeof box.focus === "function") box.focus();
-            }
-          }
-          setStatusText(status, d.counted
-            ? (value === "up" ? "Thank you." : "Thank you — please tell us below what went wrong.")
-            : "Already counted today.");
-        });
-      });
-    }
-
-    function applyLiveCountsPayload(payload) {
-      if (!payload || typeof payload !== "object") return;
-      if (payload.feedback && typeof payload.feedback === "object") {
-        for (const [rawDoi, counts] of Object.entries(payload.feedback)) setFeedbackCounts(rawDoi, counts);
-      }
-      if (Array.isArray(payload.requests)) {
-        for (const r of payload.requests) insertRequestRow(r);
-      }
-      if (payload.approved_comments && typeof payload.approved_comments === "object") {
-        for (const [rawDoi, items] of Object.entries(payload.approved_comments)) {
-          if (Array.isArray(items)) for (const c of items) insertCommentCard(rawDoi, c);
-        }
-      }
-      if (typeof payload.turnstile_sitekey === "string" && payload.turnstile_sitekey.trim() && !sitekey) {
-        sitekey = payload.turnstile_sitekey.trim();
-      }
-      if (payload.votes && typeof payload.votes === "object") {
-        for (const [rawDoi, rawVal] of Object.entries(payload.votes)) {
-          const d = normalizeDoiKey(rawDoi);
-          if (!d) continue;
-          const wv = Math.max(0, Math.floor(Number(rawVal) || 0));
-          updateRowVoteDom(d, wv, false);
-        }
-      }
-    }
-
-    function fetchPublicCounts() {
-      if (publicCountsPromise) return publicCountsPromise;
-      if (typeof fetchFn !== "function") return Promise.resolve(null);
-      publicCountsPromise = Promise.resolve()
-        .then(function () {
-          return fetchFn("/_rp/api/public-counts", {
-            method: "GET",
-            headers: { Accept: "application/json" }
-          });
-        })
-        .then(function (resp) {
-          if (!resp || !resp.ok) return null;
-          return resp.json();
-        })
-        .then(function (data) {
-          applyLiveCountsPayload(data);
-          return data;
-        })
-        .catch(function () {
-          publicCountsPromise = null;
-          return null;
-        });
-      return publicCountsPromise;
-    }
-
-    function ensureSitekey() {
-      if (sitekey) return Promise.resolve(sitekey);
-      return fetchPublicCounts().then(function () {
-        return sitekey;
-      });
-    }
-
-    function loadTurnstileScript() {
-      if (win.turnstile && typeof win.turnstile.render === "function") {
-        return Promise.resolve(win.turnstile);
-      }
-      if (turnstileScriptPromise) return turnstileScriptPromise;
-      turnstileScriptPromise = new Promise(function (resolve) {
-        let settled = false;
-        const script = doc.createElement("script");
-        script.setAttribute("src", TURNSTILE_SRC);
-        script.setAttribute("async", "");
-        script.setAttribute("defer", "");
-        script.setAttribute("data-rp-turnstile", "1");
-
-        const timer = setTimeout(function () {
-          finish(null);
-        }, scriptTimeoutMs);
-        if (timer && typeof timer.unref === "function") timer.unref();
-
-        function finish(tsObj) {
-          if (settled) return;
-          settled = true;
-          clearTimeout(timer);
-          if (!tsObj) {
-            turnstileScriptPromise = null;
-            if (script.parentNode && typeof script.parentNode.removeChild === "function") {
-              try { script.parentNode.removeChild(script); } catch (_e) {}
-            }
-          }
-          resolve(tsObj);
-        }
-
-        script.onload = function () {
-          const ts = win.turnstile && typeof win.turnstile.render === "function" ? win.turnstile : null;
-          finish(ts);
-        };
-        script.onerror = function () {
-          finish(null);
-        };
-        if (typeof script.addEventListener === "function") {
-          script.addEventListener("load", script.onload);
-          script.addEventListener("error", script.onerror);
-        }
-
-        const parent = doc.head || doc.querySelector("head") || doc.documentElement;
-        parent.appendChild(script);
-      });
-      return turnstileScriptPromise;
-    }
-
-    function preloadTurnstile() {
-      return ensureSitekey()
-        .then(function (key) {
-          if (!key) return null;
-          return loadTurnstileScript();
-        })
-        .catch(function () {
-          return null;
-        });
-    }
-
-    function acquireTurnstileToken(slotEl) {
-      return ensureSitekey().then(function (key) {
-        if (!key) return { ok: false, reason: "missing_sitekey" };
-        return loadTurnstileScript().then(function (ts) {
-          if (!ts || typeof ts.render !== "function") {
-            return { ok: false, reason: "script_unavailable" };
-          }
-          const container = slotEl || doc.createElement("div");
-          clearNode(container);
-          return new Promise(function (resolve) {
-            let settled = false;
-            let widgetId = null;
-            const timer = setTimeout(function () {
-              finish({ ok: false, reason: "timeout" });
-            }, tokenTimeoutMs);
-            if (timer && typeof timer.unref === "function") timer.unref();
-
-            function finish(result) {
-              if (settled) return;
-              settled = true;
-              clearTimeout(timer);
-              if (widgetId !== null && widgetId !== undefined && typeof ts.remove === "function") {
-                try { ts.remove(widgetId); } catch (_e) {}
-              }
-              clearNode(container);
-              resolve(result);
-            }
-
-            try {
-              widgetId = ts.render(container, {
-                sitekey: key,
-                theme: "auto",
-                appearance: "interaction-only",
-                callback: function (tok) {
-                  const cleanTok = String(tok || "").trim();
-                  if (cleanTok) finish({ ok: true, token: cleanTok });
-                  else finish({ ok: false, reason: "empty_token" });
-                },
-                "error-callback": function () {
-                  finish({ ok: false, reason: "turnstile_error" });
-                },
-                "expired-callback": function () {
-                  finish({ ok: false, reason: "turnstile_expired" });
-                }
-              });
-            } catch (_err) {
-              finish({ ok: false, reason: "render_exception" });
-            }
-          });
-        });
-      });
-    }
-
-    function syncCommentKindUi(formEl, forceKind) {
-      if (!formEl) return;
-      const radios = formEl.querySelectorAll('input[type="radio"][name="kind"]');
-      if (forceKind) {
-        for (const r of radios) {
-          r.checked = r.value === forceKind;
-        }
-      }
-      let activeKind = "comment";
-      for (const r of radios) {
-        if (r.checked) activeKind = r.value;
-        const pill = r.closest ? r.closest(".kind-pill") : r.parentNode;
-        if (pill && pill.classList) {
-          pill.classList.toggle("on", Boolean(r.checked));
-        }
-      }
-      const submitBtn = formEl.querySelector(".form-submit");
-      if (submitBtn && !submitBtn.disabled) {
-        submitBtn.textContent = activeKind === "problem" ? "Send problem report" : "Post comment";
-      }
-    }
-
-    function syncFromHash() {
-      const h = String((win.location && win.location.hash) || "");
-      if (h === "#report-problem") {
-        const forms = doc.querySelectorAll('form[data-rp-form="comment"]');
-        for (const f of forms) syncCommentKindUi(f, "problem");
-      }
-    }
-
-    function postJson(urlPath, payload) {
-      if (typeof fetchFn !== "function") {
-        return Promise.resolve({ status: 0, data: null });
-      }
-      return Promise.resolve()
-        .then(function () {
-          return fetchFn(urlPath, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Accept: "application/json"
-            },
-            body: JSON.stringify(payload)
-          });
-        })
-        .then(function (resp) {
-          return Promise.resolve()
-            .then(function () { return resp.json(); })
-            .then(function (data) { return { status: resp.status || 0, ok: Boolean(resp.ok), data }; })
-            .catch(function () { return { status: resp.status || 0, ok: false, data: null }; });
-        })
-        .catch(function () {
-          return { status: 0, ok: false, data: null };
-        });
-    }
-
-    function handleVoteClick(btn) {
-      if (!btn || btn.disabled) return Promise.resolve();
-      const doi = normalizeDoiKey(btn.getAttribute("data-vote-doi"));
-      const fallbackHref = btn.getAttribute("data-fallback-href") || buildGithubRequestHref(defaultRepo, doi, "");
-      const row = btn.closest ? btn.closest(".paper-row-requested, .paper-row") : btn.parentNode;
-      const feedbackEl = row ? row.querySelector(".vote-feedback") : null;
-      let slotEl = row ? row.querySelector("[data-turnstile-slot]") : null;
-      if (!slotEl && row) {
-        slotEl = doc.createElement("div");
-        slotEl.className = "turnstile-slot";
-        slotEl.setAttribute("data-turnstile-slot", "");
-        row.appendChild(slotEl);
-      }
-
-      btn.disabled = true;
-      btn.setAttribute("aria-busy", "true");
-      btn.textContent = "Voting…";
-      setStatusText(feedbackEl, "");
-
-      return acquireTurnstileToken(slotEl).then(function (tokRes) {
-        if (!tokRes.ok) {
-          btn.disabled = false;
-          btn.removeAttribute("aria-busy");
-          btn.textContent = "Vote";
-          renderTurnstileFallback(doc, feedbackEl, fallbackHref);
-          return;
-        }
-        return postJson("/_rp/api/vote", { doi, turnstile_token: tokRes.token }).then(function (res) {
-          btn.removeAttribute("aria-busy");
-          if (res.ok && res.data && res.data.ok) {
-            updateRowVoteDom(doi, res.data.website_votes, true);
-            setStatusText(
-              feedbackEl,
-              res.data.already_voted ? "Already counted today." : "Vote counted — thank you."
-            );
-            return;
-          }
-          btn.disabled = false;
-          btn.textContent = "Vote";
-          if (res.status === 0 || res.status >= 500) {
-            renderTurnstileFallback(doc, feedbackEl, fallbackHref);
-          } else {
-            setStatusText(
-              feedbackEl,
-              (res.data && res.data.error) || "Could not record vote right now — please try again or use GitHub."
-            );
-          }
-        });
-      });
-    }
-
-    function handleRequestSubmit(formEl) {
-      const repo = formEl.getAttribute("data-repo") || defaultRepo;
-      const qInput = formEl.querySelector('input[name="query"], input[name="doi"]');
-      const whyInput = formEl.querySelector('textarea[name="why"]');
-      const submitBtn = formEl.querySelector('button[type="submit"]');
-      const statusEl = formEl.querySelector(".form-status");
-      const slotEl = formEl.querySelector("[data-turnstile-slot]");
-
-      const query = String((qInput && qInput.value) || "").trim();
-      const why = String((whyInput && whyInput.value) || "").trim();
-      const fallbackHref = buildGithubRequestHref(repo, query, why);
-
-      if (!query) {
-        setStatusText(statusEl, "Please enter a DOI, PMID, or paper title.");
-        return Promise.resolve();
-      }
-
-      const origLabel = (submitBtn && submitBtn.textContent) || "Request paper";
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.setAttribute("aria-busy", "true");
-        submitBtn.textContent = "Checking…";
-      }
-      setStatusText(statusEl, "");
-
-      return acquireTurnstileToken(slotEl).then(function (tokRes) {
-        if (!tokRes.ok) {
-          if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.removeAttribute("aria-busy");
-            submitBtn.textContent = origLabel;
-          }
-          renderTurnstileFallback(doc, statusEl, fallbackHref);
-          return;
-        }
-        return postJson("/_rp/api/request", {
-          query,
-          why,
-          turnstile_token: tokRes.token
-        }).then(function (res) {
-          if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.removeAttribute("aria-busy");
-            submitBtn.textContent = origLabel;
-          }
-          if (res.ok && res.data && res.data.ok) {
-            const d = res.data;
-            if (d.mode === "already_available") {
-              clearNode(statusEl);
-              statusEl.appendChild(
-                doc.createTextNode("Good news — “" + (d.title || d.doi) + "” is already available on RunPapers: ")
-              );
-              const link = doc.createElement("a");
-              link.setAttribute("href", String(d.url || ("/papers/" + String(d.doi || "").replace(/[^a-z0-9]+/gi, "-").toLowerCase() + "/")));
-              link.textContent = "open the paper pack";
-              statusEl.appendChild(link);
-              statusEl.appendChild(doc.createTextNode("."));
-              return;
-            }
-            if (d.mode === "voted_existing") {
-              updateRowVoteDom(d.doi, d.website_votes, true);
-              clearNode(statusEl);
-              const msg = d.already_voted
-                ? "“" + (d.title || d.doi) + "” (DOI " + d.doi + ") is already requested — your vote was already counted today."
-                : "“" + (d.title || d.doi) + "” (DOI " + d.doi + ") is already requested — we added your vote.";
-              statusEl.appendChild(doc.createTextNode(msg));
-              if (d.github_issue_url && String(d.github_issue_url).startsWith("https://github.com/")) {
-                statusEl.appendChild(doc.createTextNode(" "));
-                const ghLink = doc.createElement("a");
-                ghLink.setAttribute("href", String(d.github_issue_url));
-                ghLink.setAttribute("rel", "noopener");
-                ghLink.textContent = "Follow on GitHub";
-                statusEl.appendChild(ghLink);
-                statusEl.appendChild(doc.createTextNode("."));
-              }
-              return;
-            }
-            insertRequestRow(d);
-            updateRowVoteDom(d.doi, d.website_votes, true);
-            if (qInput) qInput.value = "";
-            if (whyInput) whyInput.value = "";
-            setStatusText(
-              statusEl,
-              "Thank you — we recorded your request and vote for “" + (d.title || d.doi) + "” (DOI " + d.doi + "). Papers with the most votes are built first."
-            );
-            return;
-          }
-          if (res.status === 0 || res.status === 503) {
-            renderTurnstileFallback(doc, statusEl, fallbackHref);
-            return;
-          }
-          setStatusText(
-            statusEl,
-            (res.data && res.data.error) || "Could not submit your request right now — please try again or use GitHub."
-          );
-        });
-      });
-    }
-
-    function handleCommentSubmit(formEl) {
-      const repo = formEl.getAttribute("data-repo") || defaultRepo;
-      const doi = formEl.getAttribute("data-doi") || "";
-      const nameInput = formEl.querySelector('input[name="name"]');
-      const bodyInput = formEl.querySelector('textarea[name="body"]');
-      const submitBtn = formEl.querySelector('button[type="submit"]');
-      const statusEl = formEl.querySelector(".form-status");
-      const slotEl = formEl.querySelector("[data-turnstile-slot]");
-
-      let kind = "comment";
-      for (const r of formEl.querySelectorAll('input[type="radio"][name="kind"]')) {
-        if (r.checked) kind = r.value;
-      }
-
-      const name = String((nameInput && nameInput.value) || "").trim();
-      const messageBody = String((bodyInput && bodyInput.value) || "").trim();
-      const fallbackHref = formEl.getAttribute("data-fallback-href") || buildGithubProblemHref(repo, doi);
-
-      if (!messageBody) {
-        setStatusText(statusEl, "Please enter a message before submitting.");
-        return Promise.resolve();
-      }
-
-      const origLabel = (submitBtn && submitBtn.textContent) || (kind === "problem" ? "Send problem report" : "Post comment");
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.setAttribute("aria-busy", "true");
-        submitBtn.textContent = "Sending…";
-      }
-      setStatusText(statusEl, "");
-
-      return acquireTurnstileToken(slotEl).then(function (tokRes) {
-        if (!tokRes.ok) {
-          if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.removeAttribute("aria-busy");
-            submitBtn.textContent = origLabel;
-          }
-          renderTurnstileFallback(doc, statusEl, fallbackHref);
-          return;
-        }
-        return postJson("/_rp/api/comment", {
-          doi,
-          kind,
-          name,
-          body: messageBody,
-          turnstile_token: tokRes.token
-        }).then(function (res) {
-          if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.removeAttribute("aria-busy");
-            submitBtn.textContent = origLabel;
-          }
-          if (res.ok && res.data && res.data.ok) {
-            if (bodyInput) bodyInput.value = "";
-            if (res.data.visible) insertCommentCard(res.data.doi, res.data);
-            setStatusText(statusEl, kind === "problem" ? PROBLEM_OK_TEXT : COMMENT_OK_TEXT);
-            return;
-          }
-          if (res.status === 0 || res.status >= 500) {
-            renderTurnstileFallback(doc, statusEl, fallbackHref);
-            return;
-          }
-          setStatusText(
-            statusEl,
-            (res.data && res.data.error) || "Could not send your message right now — please try again or use GitHub."
-          );
-        });
-      });
-    }
-
-    // Delegated listeners so dynamically rendered /papers/ rows and zero-results forms work automatically.
-    const rootTarget = doc.documentElement;
-
-    rootTarget.addEventListener("focusin", function (ev) {
-      const t = ev.target;
-      if (!t || !t.closest) return;
-      if (t.closest("[data-rp-form]") || t.closest(".btn-vote") || t.closest(".btn-fb")) {
-        preloadTurnstile();
-      }
-    });
-
-    // "Or request on GitHub" carries what the visitor typed, so the issue opens with the DOI in its title and form.
-    function syncGithubRequestLink(formEl) {
-      const link = formEl.querySelector("a[data-gh-request]");
-      if (!link) return;
-      const qInput = formEl.querySelector('input[name="query"], input[name="doi"]');
-      const whyInput = formEl.querySelector('textarea[name="why"]');
-      link.setAttribute("href", buildGithubRequestHref(
-        formEl.getAttribute("data-repo") || defaultRepo,
-        String((qInput && qInput.value) || "").trim(),
-        String((whyInput && whyInput.value) || "").trim(),
-      ));
-    }
-
-    rootTarget.addEventListener("input", function (ev) {
-      const t = ev.target;
-      const formEl = t && t.closest ? t.closest('form[data-rp-form="request"]') : null;
-      if (formEl) syncGithubRequestLink(formEl);
-    });
-
-    rootTarget.addEventListener("change", function (ev) {
-      const t = ev.target;
-      if (!t || !t.closest) return;
-      if (t.tagName === "INPUT" && t.getAttribute("name") === "kind") {
-        const formEl = t.closest('form[data-rp-form="comment"]');
-        if (formEl) syncCommentKindUi(formEl);
-      }
-    });
-
-    rootTarget.addEventListener("click", function (ev) {
-      const t = ev.target;
-      if (!t || !t.closest) return;
-      const problemLink = t.closest('[data-select-kind="problem"]');
-      if (problemLink) {
-        const formEl = doc.querySelector('form[data-rp-form="comment"]');
-        if (formEl) {
-          syncCommentKindUi(formEl, "problem");
-          const msgBox = formEl.querySelector('textarea[name="body"]');
-          if (msgBox && typeof msgBox.focus === "function") msgBox.focus();
-        }
-        return;
-      }
-      const fbBtn = t.closest(".btn-fb");
-      if (fbBtn) {
-        if (typeof ev.preventDefault === "function") ev.preventDefault();
-        handleFeedbackClick(fbBtn);
-        return;
-      }
-      const voteBtn = t.closest(".btn-vote");
-      if (voteBtn) {
-        if (typeof ev.preventDefault === "function") ev.preventDefault();
-        handleVoteClick(voteBtn);
-      }
-    });
-
-    rootTarget.addEventListener("submit", function (ev) {
-      const t = ev.target;
-      const formEl = t && t.getAttribute && t.getAttribute("data-rp-form")
-        ? t
-        : (t && t.closest ? t.closest("form[data-rp-form]") : null);
-      if (!formEl) return;
-      if (typeof ev.preventDefault === "function") ev.preventDefault();
-      const formKind = formEl.getAttribute("data-rp-form");
-      if (formKind === "request") {
-        handleRequestSubmit(formEl);
-      } else if (formKind === "comment") {
-        handleCommentSubmit(formEl);
-      }
-    });
-
-    if (typeof win.addEventListener === "function") {
-      win.addEventListener("hashchange", syncFromHash);
-    }
-
-    for (const f of doc.querySelectorAll('form[data-rp-form="comment"]')) {
-      syncCommentKindUi(f);
-    }
-    syncFromHash();
-
-    // Live-refresh displayed vote counts on HTTP(S) pages that render vote rows (same-origin only, zero external scripts).
-    const proto = String((win.location && win.location.protocol) || "");
-    const hasVoteSurface = Boolean(
-      doc.querySelector("[data-vote-status-doi]") || doc.getElementById("papers-app") || doc.querySelector("[data-comments-doi]")
-    );
-    if (!opts.skipAutoPublicCounts && (proto === "http:" || proto === "https:") && hasVoteSurface) {
-      fetchPublicCounts();
-    }
-
-    return {
-      getSitekey: function () { return sitekey; },
-      ensureSitekey,
-      fetchPublicCounts,
-      preloadTurnstile,
-      handleVoteClick,
-      handleFeedbackClick,
-      handleRequestSubmit,
-      handleCommentSubmit,
-      syncFromHash
-    };
-  }
-
-  const api = {
-    TURNSTILE_SRC,
-    FALLBACK_PREFIX,
-    COMMENT_OK_TEXT,
-    PROBLEM_OK_TEXT,
-    normalizeDoiKey,
-    formatVotesHover,
-    formatStatusWithVotes,
-    buildGithubRequestHref,
-    buildGithubProblemHref,
-    initFormsPage
-  };
-
-  if (typeof module !== "undefined" && module.exports) {
-    module.exports = api;
-  }
-  if (typeof globalThis !== "undefined") {
-    globalThis.RunPapersForms = api;
-  }
-  if (typeof document !== "undefined" && typeof window !== "undefined") {
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", function () { initFormsPage(document, window); });
-    } else {
-      initFormsPage(document, window);
-    }
-  }
+FORMS_JS = r"""(function () {
+"use strict";
+const TURNSTILE_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+const FALLBACK_PREFIX = "Verification is unavailable right now — please try again later, or ";
+const COMMENT_OK_TEXT = "Thank you — your comment is posted below.";
+const PROBLEM_OK_TEXT = "Thank you — our maintainers check every problem report.";
+function normalizeDoiKey(raw) {
+const clean = String(raw || "")
+.trim()
+.replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, "")
+.replace(/^doi:\s*/i, "")
+.replace(/[.,;:)\]]+$/, "")
+.trim()
+.toLowerCase();
+return /^10\.\d{4,9}\/\S+$/.test(clean) ? clean : "";
+}
+function formatVotesHover(wv, gv) {
+const w = Math.max(0, Math.floor(Number(wv) || 0));
+const g = Math.max(0, Math.floor(Number(gv) || 0));
+return w.toLocaleString("en-US") + " on runpapers.com, " + g.toLocaleString("en-US") + " on GitHub";
+}
+function formatStatusWithVotes(statusLabel, statusKind, totalVotes) {
+const v = Math.max(0, Math.floor(Number(totalVotes) || 0));
+const voteWord = v === 1 ? "1 vote" : v.toLocaleString("en-US") + " votes";
+const kind = String(statusKind || "requested");
+const lbl = String(statusLabel || "Requested");
+if (kind === "not_possible" || kind === "available") return lbl.indexOf("Not possible") === 0 ? "Not possible" : lbl;
+return voteWord;
+}
+function buildGithubRequestHref(repo, rawQuery, rawWhy) {
+const ghRepo = String(repo || "runpapers/runpapers").trim() || "runpapers/runpapers";
+const q = String(rawQuery || "").trim();
+const why = String(rawWhy || "").trim();
+const doiMatch = q.match(/10\.\d{4,9}\/[^\s<>",;)\]]+/i);
+const pmidMatch = q.match(/^(?:https?:\/\/pubmed\.ncbi\.nlm\.nih\.gov\/|pmid:\s*)?(\d{5,9})\/?$/i);
+const ident = doiMatch ? doiMatch[0].toLowerCase() : (pmidMatch ? pmidMatch[1] : "");
+const params = new URLSearchParams();
+params.set("template", "request-paper.yml");
+params.set("labels", "request");
+params.set("title", ident ? "Paper request: " + ident : "Paper request:");
+if (ident) {
+params.set("doi", ident);
+if (why) params.set("why", why);
+} else {
+const combinedWhy = [q, why].filter(Boolean).join(" — ");
+if (combinedWhy) params.set("why", combinedWhy);
+}
+return "https://github.com/" + ghRepo + "/issues/new?" + params.toString();
+}
+function buildGithubProblemHref(repo, doi) {
+const ghRepo = String(repo || "runpapers/runpapers").trim() || "runpapers/runpapers";
+const d = String(doi || "").trim();
+const params = new URLSearchParams();
+params.set("template", "pack-problem.yml");
+params.set("title", "Pack problem: " + d);
+if (d) params.set("doi", d);
+return "https://github.com/" + ghRepo + "/issues/new?" + params.toString();
+}
+function clearNode(node) {
+if (!node) return;
+while (node.firstChild) node.removeChild(node.firstChild);
+}
+function setStatusText(statusEl, text) {
+if (!statusEl) return;
+clearNode(statusEl);
+statusEl.textContent = String(text || "");
+}
+function renderTurnstileFallback(doc, statusEl, fallbackHref) {
+if (!statusEl) return;
+clearNode(statusEl);
+statusEl.appendChild(doc.createTextNode(FALLBACK_PREFIX));
+const link = doc.createElement("a");
+link.setAttribute("href", String(fallbackHref || "https://github.com/runpapers/runpapers/issues"));
+link.setAttribute("rel", "noopener");
+link.textContent = "use GitHub";
+statusEl.appendChild(link);
+statusEl.appendChild(doc.createTextNode("."));
+}
+function initFormsPage(doc, win, options) {
+if (!doc || !doc.documentElement || !win) return null;
+const opts = options || {};
+doc.documentElement.classList.add("js-forms");
+const bodyEl = doc.body || doc.querySelector("body");
+const defaultRepo = (bodyEl && bodyEl.getAttribute && bodyEl.getAttribute("data-repo")) || "runpapers/runpapers";
+let sitekey = String(
+opts.turnstileSitekey !== undefined
+? opts.turnstileSitekey
+: ((bodyEl && bodyEl.getAttribute && bodyEl.getAttribute("data-turnstile-sitekey")) || "")
+).trim();
+const fetchFn = opts.fetch || (typeof win.fetch === "function" ? win.fetch.bind(win) : null);
+const scriptTimeoutMs = typeof opts.scriptTimeoutMs === "number" ? opts.scriptTimeoutMs : 10000;
+const tokenTimeoutMs = typeof opts.tokenTimeoutMs === "number" ? opts.tokenTimeoutMs : 15000;
+const liveWebsiteVotes = new Map();
+const votedToday = new Set();
+doc.__rpFormsState = { liveWebsiteVotes, votedToday };
+let publicCountsPromise = null;
+let turnstileScriptPromise = null;
+function updateRowVoteDom(doiKey, nextWebsiteVotes, markVoted) {
+const d = normalizeDoiKey(doiKey);
+if (!d) return;
+if (typeof nextWebsiteVotes === "number" && !Number.isNaN(nextWebsiteVotes)) {
+liveWebsiteVotes.set(d, Math.max(0, Math.floor(nextWebsiteVotes)));
+}
+if (markVoted) votedToday.add(d);
+const pills = doc.querySelectorAll('[data-vote-status-doi]');
+for (const pill of pills) {
+if (normalizeDoiKey(pill.getAttribute("data-vote-status-doi")) !== d) continue;
+const staticWv = Math.max(0, Math.floor(Number(pill.getAttribute("data-website-votes") || 0)));
+const gv = Math.max(0, Math.floor(Number(pill.getAttribute("data-github-votes") || 0)));
+const wv = liveWebsiteVotes.has(d) ? Math.max(staticWv, liveWebsiteVotes.get(d)) : staticWv;
+pill.setAttribute("data-website-votes", String(wv));
+const kind = pill.getAttribute("data-status-kind") || "requested";
+const lbl = pill.getAttribute("data-status-label") || "Requested";
+pill.textContent = formatStatusWithVotes(lbl, kind, wv + gv);
+pill.setAttribute("title", formatVotesHover(wv, gv));
+}
+const btns = doc.querySelectorAll(".btn-vote");
+for (const btn of btns) {
+if (normalizeDoiKey(btn.getAttribute("data-vote-doi")) !== d) continue;
+const staticWv = Math.max(0, Math.floor(Number(btn.getAttribute("data-website-votes") || 0)));
+const wv = liveWebsiteVotes.has(d) ? Math.max(staticWv, liveWebsiteVotes.get(d)) : staticWv;
+btn.setAttribute("data-website-votes", String(wv));
+if (votedToday.has(d)) {
+btn.disabled = true;
+btn.classList.add("voted");
+btn.textContent = "Voted today";
+}
+}
+}
+function mk(tag, cls, attrs, text) {
+const n = doc.createElement(tag);
+if (cls) n.className = cls;
+for (const k in attrs || {}) n.setAttribute(k, attrs[k]);
+if (text !== undefined) n.appendChild(doc.createTextNode(String(text)));
+return n;
+}
+function insertRequestRow(r) {
+const d = normalizeDoiKey(r && r.doi), title = String((r && r.title) || "").trim();
+if (!d || !title) return;
+for (const el of doc.querySelectorAll("[data-doi]")) if (normalizeDoiKey(el.getAttribute("data-doi")) === d) return;
+let list = doc.querySelector(".req-list");
+const empty = doc.querySelector("[data-req-empty]");
+if (!list && empty && empty.parentNode) {
+list = mk("div", "plist req-list", { id: "req-list" });
+empty.parentNode.insertBefore(list, empty);
+empty.parentNode.removeChild(empty);
+}
+if (!list) return;
+const wv = Math.max(0, Math.floor(Number(r.website_votes) || 0)), issue = String(r.github_issue_url || "");
+const gh = issue.startsWith("https://github.com/"), pmid = String(r.pmid || "");
+const art = mk("article", "paper-row paper-row-requested", { "data-doi": d, "data-status": "requested" });
+art.appendChild(mk("h3", "paper-title", {}, title));
+const bits = [r.first_author && r.first_author + " et al.", [r.journal, r.year].filter(Boolean).join(" ")].filter(Boolean);
+const cite = mk("p", "paper-cite", {}, bits.length ? bits.join(", ") + " · " : "");
+cite.appendChild(mk("a", "", { href: "https://doi.org/" + d, rel: "noopener" }, "DOI"));
+if (/^\d+$/.test(pmid)) {
+cite.appendChild(doc.createTextNode(" · "));
+cite.appendChild(mk("a", "", { href: "https://pubmed.ncbi.nlm.nih.gov/" + pmid + "/", rel: "noopener" }, "PubMed"));
+}
+art.appendChild(cite);
+const side = mk("div", "paper-side");
+side.appendChild(mk("span", "req-status", { "data-vote-status-doi": d, "data-status-kind": "requested",
+"data-status-label": "Requested", "data-website-votes": wv, "data-github-votes": 0 }));
+side.appendChild(mk("button", "btn-vote", { type: "button", "data-vote-doi": d, "data-website-votes": wv,
+"data-github-votes": 0, "aria-label": "Vote for " + title }, "Vote"));
+if (gh) side.appendChild(mk("a", "vote-link", { href: issue, rel: "noopener" }, "Vote on GitHub"));
+art.appendChild(side);
+art.appendChild(mk("span", "vote-feedback", { role: "status", "aria-live": "polite" }));
+let before = null;
+for (const row of list.children || []) {
+const pill = row.querySelector && row.querySelector("[data-vote-status-doi]");
+const v = pill ? Number(pill.getAttribute("data-website-votes") || 0) + Number(pill.getAttribute("data-github-votes") || 0) : 0;
+if (v < wv) { before = row; break; }
+}
+if (before) list.insertBefore(art, before);
+else list.appendChild(art);
+updateRowVoteDom(d, wv, false);
+const max = Number(list.getAttribute("data-max") || 0);
+while (max > 0 && list.children.length > max) list.removeChild(list.children[list.children.length - 1]);
+for (const c of doc.querySelectorAll("[data-req-count]")) {
+const n = (Math.floor(Number(c.getAttribute("data-req-count"))) || 0) + 1;
+c.setAttribute("data-req-count", String(n));
+const tpl = c.getAttribute(n === 1 ? "data-one" : "data-many");
+if (tpl) c.textContent = tpl.replace("{n}", String(n));
+}
+}
+function insertCommentCard(rawDoi, c) {
+const sec = doc.querySelector("[data-comments-doi]");
+const id = String((c && c.id) || ""), body = String((c && c.body) || "").trim();
+if (!sec || normalizeDoiKey(sec.getAttribute("data-comments-doi")) !== normalizeDoiKey(rawDoi)) return;
+if (!/^[0-9a-f]{6,32}$/.test(id) || !body) return;
+for (const el of sec.querySelectorAll(".comment-card")) if (el.getAttribute("data-comment-id") === id) return;
+const card = mk("article", "comment-card", { "data-comment-id": id });
+const meta = mk("div", "comment-meta");
+if (c.name) {
+meta.appendChild(mk("b", "", {}, String(c.name)));
+meta.appendChild(doc.createTextNode(" · "));
+}
+const date = String(c.created_date || "").slice(0, 10);
+meta.appendChild(mk("time", "", { datetime: date }, date));
+card.appendChild(meta);
+card.appendChild(mk("p", "comment-body", {}, body));
+sec.querySelector(".comment-list").appendChild(card);
+sec.removeAttribute("hidden");
+const none = doc.querySelector(".no-comments");
+if (none) none.setAttribute("hidden", "");
+}
+function setFeedbackCounts(rawDoi, counts) {
+if (!counts) return;
+for (const sec of doc.querySelectorAll("[data-feedback-doi]")) {
+if (normalizeDoiKey(sec.getAttribute("data-feedback-doi")) !== normalizeDoiKey(rawDoi)) continue;
+for (const n of sec.querySelectorAll("[data-fb-count]")) {
+const v = Math.floor(Number(counts[n.getAttribute("data-fb-count")]));
+if (v >= 0) n.textContent = String(v);
+}
+}
+}
+function handleFeedbackClick(btn) {
+const sec = btn.closest ? btn.closest("[data-feedback-doi]") : null;
+if (!sec || btn.disabled) return Promise.resolve();
+const doi = normalizeDoiKey(sec.getAttribute("data-feedback-doi"));
+const value = btn.getAttribute("data-feedback-value") === "down" ? "down" : "up";
+const status = sec.querySelector(".fb-status");
+const btns = sec.querySelectorAll(".btn-fb");
+for (const b of btns) b.disabled = true;
+setStatusText(status, "");
+return acquireTurnstileToken(sec.querySelector("[data-turnstile-slot]")).then(function (tokRes) {
+if (!tokRes.ok) {
+for (const b of btns) b.disabled = false;
+setStatusText(status, "Could not check that you are a person right now — please try again.");
+return;
+}
+return postJson("/_rp/api/feedback", { doi, value, turnstile_token: tokRes.token }).then(function (res) {
+const d = res.data || {};
+if (!(res.ok && d.ok)) {
+for (const b of btns) b.disabled = false;
+setStatusText(status, d.error || "Could not record that right now — please try again.");
+return;
+}
+setFeedbackCounts(doi, d);
+btn.setAttribute("aria-pressed", "true");
+if (value === "down") {
+const form = doc.querySelector('form[data-rp-form="comment"]');
+if (form) {
+syncCommentKindUi(form, "problem");
+const det = form.closest ? form.closest("details") : null;
+if (det) det.open = true;
+const box = form.querySelector('textarea[name="body"]');
+if (box && typeof box.focus === "function") box.focus();
+}
+}
+setStatusText(status, d.counted
+? (value === "up" ? "Thank you." : "Thank you — please tell us below what went wrong.")
+: "Already counted today.");
+});
+});
+}
+function applyLiveCountsPayload(payload) {
+if (!payload || typeof payload !== "object") return;
+if (payload.feedback && typeof payload.feedback === "object") {
+for (const [rawDoi, counts] of Object.entries(payload.feedback)) setFeedbackCounts(rawDoi, counts);
+}
+if (Array.isArray(payload.requests)) {
+for (const r of payload.requests) insertRequestRow(r);
+}
+if (payload.approved_comments && typeof payload.approved_comments === "object") {
+for (const [rawDoi, items] of Object.entries(payload.approved_comments)) {
+if (Array.isArray(items)) for (const c of items) insertCommentCard(rawDoi, c);
+}
+}
+if (typeof payload.turnstile_sitekey === "string" && payload.turnstile_sitekey.trim() && !sitekey) {
+sitekey = payload.turnstile_sitekey.trim();
+}
+if (payload.votes && typeof payload.votes === "object") {
+for (const [rawDoi, rawVal] of Object.entries(payload.votes)) {
+const d = normalizeDoiKey(rawDoi);
+if (!d) continue;
+const wv = Math.max(0, Math.floor(Number(rawVal) || 0));
+updateRowVoteDom(d, wv, false);
+}
+}
+}
+function fetchPublicCounts() {
+if (publicCountsPromise) return publicCountsPromise;
+if (typeof fetchFn !== "function") return Promise.resolve(null);
+publicCountsPromise = Promise.resolve()
+.then(function () {
+return fetchFn("/_rp/api/public-counts", {
+method: "GET",
+headers: { Accept: "application/json" }
+});
+})
+.then(function (resp) {
+if (!resp || !resp.ok) return null;
+return resp.json();
+})
+.then(function (data) {
+applyLiveCountsPayload(data);
+return data;
+})
+.catch(function () {
+publicCountsPromise = null;
+return null;
+});
+return publicCountsPromise;
+}
+function ensureSitekey() {
+if (sitekey) return Promise.resolve(sitekey);
+return fetchPublicCounts().then(function () {
+return sitekey;
+});
+}
+function loadTurnstileScript() {
+if (win.turnstile && typeof win.turnstile.render === "function") {
+return Promise.resolve(win.turnstile);
+}
+if (turnstileScriptPromise) return turnstileScriptPromise;
+turnstileScriptPromise = new Promise(function (resolve) {
+let settled = false;
+const script = doc.createElement("script");
+script.setAttribute("src", TURNSTILE_SRC);
+script.setAttribute("async", "");
+script.setAttribute("defer", "");
+script.setAttribute("data-rp-turnstile", "1");
+const timer = setTimeout(function () {
+finish(null);
+}, scriptTimeoutMs);
+if (timer && typeof timer.unref === "function") timer.unref();
+function finish(tsObj) {
+if (settled) return;
+settled = true;
+clearTimeout(timer);
+if (!tsObj) {
+turnstileScriptPromise = null;
+if (script.parentNode && typeof script.parentNode.removeChild === "function") {
+try { script.parentNode.removeChild(script); } catch (_e) {}
+}
+}
+resolve(tsObj);
+}
+script.onload = function () {
+const ts = win.turnstile && typeof win.turnstile.render === "function" ? win.turnstile : null;
+finish(ts);
+};
+script.onerror = function () {
+finish(null);
+};
+if (typeof script.addEventListener === "function") {
+script.addEventListener("load", script.onload);
+script.addEventListener("error", script.onerror);
+}
+const parent = doc.head || doc.querySelector("head") || doc.documentElement;
+parent.appendChild(script);
+});
+return turnstileScriptPromise;
+}
+function preloadTurnstile() {
+return ensureSitekey()
+.then(function (key) {
+if (!key) return null;
+return loadTurnstileScript();
+})
+.catch(function () {
+return null;
+});
+}
+function acquireTurnstileToken(slotEl) {
+return ensureSitekey().then(function (key) {
+if (!key) return { ok: false, reason: "missing_sitekey" };
+return loadTurnstileScript().then(function (ts) {
+if (!ts || typeof ts.render !== "function") {
+return { ok: false, reason: "script_unavailable" };
+}
+const container = slotEl || doc.createElement("div");
+clearNode(container);
+return new Promise(function (resolve) {
+let settled = false;
+let widgetId = null;
+const timer = setTimeout(function () {
+finish({ ok: false, reason: "timeout" });
+}, tokenTimeoutMs);
+if (timer && typeof timer.unref === "function") timer.unref();
+function finish(result) {
+if (settled) return;
+settled = true;
+clearTimeout(timer);
+if (widgetId !== null && widgetId !== undefined && typeof ts.remove === "function") {
+try { ts.remove(widgetId); } catch (_e) {}
+}
+clearNode(container);
+resolve(result);
+}
+try {
+widgetId = ts.render(container, {
+sitekey: key,
+theme: "auto",
+appearance: "interaction-only",
+callback: function (tok) {
+const cleanTok = String(tok || "").trim();
+if (cleanTok) finish({ ok: true, token: cleanTok });
+else finish({ ok: false, reason: "empty_token" });
+},
+"error-callback": function () {
+finish({ ok: false, reason: "turnstile_error" });
+},
+"expired-callback": function () {
+finish({ ok: false, reason: "turnstile_expired" });
+}
+});
+} catch (_err) {
+finish({ ok: false, reason: "render_exception" });
+}
+});
+});
+});
+}
+function syncCommentKindUi(formEl, forceKind) {
+if (!formEl) return;
+const radios = formEl.querySelectorAll('input[type="radio"][name="kind"]');
+if (forceKind) {
+for (const r of radios) {
+r.checked = r.value === forceKind;
+}
+}
+let activeKind = "comment";
+for (const r of radios) {
+if (r.checked) activeKind = r.value;
+const pill = r.closest ? r.closest(".kind-pill") : r.parentNode;
+if (pill && pill.classList) {
+pill.classList.toggle("on", Boolean(r.checked));
+}
+}
+const submitBtn = formEl.querySelector(".form-submit");
+if (submitBtn && !submitBtn.disabled) {
+submitBtn.textContent = activeKind === "problem" ? "Send problem report" : "Post comment";
+}
+}
+function syncFromHash() {
+const h = String((win.location && win.location.hash) || "");
+if (h === "#report-problem") {
+const forms = doc.querySelectorAll('form[data-rp-form="comment"]');
+for (const f of forms) syncCommentKindUi(f, "problem");
+}
+}
+function postJson(urlPath, payload) {
+if (typeof fetchFn !== "function") {
+return Promise.resolve({ status: 0, data: null });
+}
+return Promise.resolve()
+.then(function () {
+return fetchFn(urlPath, {
+method: "POST",
+headers: {
+"Content-Type": "application/json",
+Accept: "application/json"
+},
+body: JSON.stringify(payload)
+});
+})
+.then(function (resp) {
+return Promise.resolve()
+.then(function () { return resp.json(); })
+.then(function (data) { return { status: resp.status || 0, ok: Boolean(resp.ok), data }; })
+.catch(function () { return { status: resp.status || 0, ok: false, data: null }; });
+})
+.catch(function () {
+return { status: 0, ok: false, data: null };
+});
+}
+function handleVoteClick(btn) {
+if (!btn || btn.disabled) return Promise.resolve();
+const doi = normalizeDoiKey(btn.getAttribute("data-vote-doi"));
+const fallbackHref = btn.getAttribute("data-fallback-href") || buildGithubRequestHref(defaultRepo, doi, "");
+const row = btn.closest ? btn.closest(".paper-row-requested, .paper-row") : btn.parentNode;
+const feedbackEl = row ? row.querySelector(".vote-feedback") : null;
+let slotEl = row ? row.querySelector("[data-turnstile-slot]") : null;
+if (!slotEl && row) {
+slotEl = doc.createElement("div");
+slotEl.className = "turnstile-slot";
+slotEl.setAttribute("data-turnstile-slot", "");
+row.appendChild(slotEl);
+}
+btn.disabled = true;
+btn.setAttribute("aria-busy", "true");
+btn.textContent = "Voting…";
+setStatusText(feedbackEl, "");
+return acquireTurnstileToken(slotEl).then(function (tokRes) {
+if (!tokRes.ok) {
+btn.disabled = false;
+btn.removeAttribute("aria-busy");
+btn.textContent = "Vote";
+renderTurnstileFallback(doc, feedbackEl, fallbackHref);
+return;
+}
+return postJson("/_rp/api/vote", { doi, turnstile_token: tokRes.token }).then(function (res) {
+btn.removeAttribute("aria-busy");
+if (res.ok && res.data && res.data.ok) {
+updateRowVoteDom(doi, res.data.website_votes, true);
+setStatusText(
+feedbackEl,
+res.data.already_voted ? "Already counted today." : "Vote counted — thank you."
+);
+return;
+}
+btn.disabled = false;
+btn.textContent = "Vote";
+if (res.status === 0 || res.status >= 500) {
+renderTurnstileFallback(doc, feedbackEl, fallbackHref);
+} else {
+setStatusText(
+feedbackEl,
+(res.data && res.data.error) || "Could not record vote right now — please try again or use GitHub."
+);
+}
+});
+});
+}
+function handleRequestSubmit(formEl) {
+const repo = formEl.getAttribute("data-repo") || defaultRepo;
+const qInput = formEl.querySelector('input[name="query"], input[name="doi"]');
+const whyInput = formEl.querySelector('textarea[name="why"]');
+const submitBtn = formEl.querySelector('button[type="submit"]');
+const statusEl = formEl.querySelector(".form-status");
+const slotEl = formEl.querySelector("[data-turnstile-slot]");
+const query = String((qInput && qInput.value) || "").trim();
+const why = String((whyInput && whyInput.value) || "").trim();
+const fallbackHref = buildGithubRequestHref(repo, query, why);
+if (!query) {
+setStatusText(statusEl, "Please enter a DOI, PMID, or paper title.");
+return Promise.resolve();
+}
+const origLabel = (submitBtn && submitBtn.textContent) || "Request paper";
+if (submitBtn) {
+submitBtn.disabled = true;
+submitBtn.setAttribute("aria-busy", "true");
+submitBtn.textContent = "Checking…";
+}
+setStatusText(statusEl, "");
+return acquireTurnstileToken(slotEl).then(function (tokRes) {
+if (!tokRes.ok) {
+if (submitBtn) {
+submitBtn.disabled = false;
+submitBtn.removeAttribute("aria-busy");
+submitBtn.textContent = origLabel;
+}
+renderTurnstileFallback(doc, statusEl, fallbackHref);
+return;
+}
+return postJson("/_rp/api/request", {
+query,
+why,
+turnstile_token: tokRes.token
+}).then(function (res) {
+if (submitBtn) {
+submitBtn.disabled = false;
+submitBtn.removeAttribute("aria-busy");
+submitBtn.textContent = origLabel;
+}
+if (res.ok && res.data && res.data.ok) {
+const d = res.data;
+if (d.mode === "already_available") {
+clearNode(statusEl);
+statusEl.appendChild(
+doc.createTextNode("Good news — “" + (d.title || d.doi) + "” is already available on RunPapers: ")
+);
+const link = doc.createElement("a");
+link.setAttribute("href", String(d.url || ("/papers/" + String(d.doi || "").replace(/[^a-z0-9]+/gi, "-").toLowerCase() + "/")));
+link.textContent = "open the paper pack";
+statusEl.appendChild(link);
+statusEl.appendChild(doc.createTextNode("."));
+return;
+}
+if (d.mode === "voted_existing") {
+updateRowVoteDom(d.doi, d.website_votes, true);
+clearNode(statusEl);
+const msg = d.already_voted
+? "“" + (d.title || d.doi) + "” (DOI " + d.doi + ") is already requested — your vote was already counted today."
+: "“" + (d.title || d.doi) + "” (DOI " + d.doi + ") is already requested — we added your vote.";
+statusEl.appendChild(doc.createTextNode(msg));
+if (d.github_issue_url && String(d.github_issue_url).startsWith("https://github.com/")) {
+statusEl.appendChild(doc.createTextNode(" "));
+const ghLink = doc.createElement("a");
+ghLink.setAttribute("href", String(d.github_issue_url));
+ghLink.setAttribute("rel", "noopener");
+ghLink.textContent = "Follow on GitHub";
+statusEl.appendChild(ghLink);
+statusEl.appendChild(doc.createTextNode("."));
+}
+return;
+}
+insertRequestRow(d);
+updateRowVoteDom(d.doi, d.website_votes, true);
+if (qInput) qInput.value = "";
+if (whyInput) whyInput.value = "";
+setStatusText(
+statusEl,
+"Thank you — we recorded your request and vote for “" + (d.title || d.doi) + "” (DOI " + d.doi + "). Papers with the most votes are built first."
+);
+return;
+}
+if (res.status === 0 || res.status === 503) {
+renderTurnstileFallback(doc, statusEl, fallbackHref);
+return;
+}
+setStatusText(
+statusEl,
+(res.data && res.data.error) || "Could not submit your request right now — please try again or use GitHub."
+);
+});
+});
+}
+function handleCommentSubmit(formEl) {
+const repo = formEl.getAttribute("data-repo") || defaultRepo;
+const doi = formEl.getAttribute("data-doi") || "";
+const nameInput = formEl.querySelector('input[name="name"]');
+const bodyInput = formEl.querySelector('textarea[name="body"]');
+const submitBtn = formEl.querySelector('button[type="submit"]');
+const statusEl = formEl.querySelector(".form-status");
+const slotEl = formEl.querySelector("[data-turnstile-slot]");
+let kind = "comment";
+for (const r of formEl.querySelectorAll('input[type="radio"][name="kind"]')) {
+if (r.checked) kind = r.value;
+}
+const name = String((nameInput && nameInput.value) || "").trim();
+const messageBody = String((bodyInput && bodyInput.value) || "").trim();
+const fallbackHref = formEl.getAttribute("data-fallback-href") || buildGithubProblemHref(repo, doi);
+if (!messageBody) {
+setStatusText(statusEl, "Please enter a message before submitting.");
+return Promise.resolve();
+}
+const origLabel = (submitBtn && submitBtn.textContent) || (kind === "problem" ? "Send problem report" : "Post comment");
+if (submitBtn) {
+submitBtn.disabled = true;
+submitBtn.setAttribute("aria-busy", "true");
+submitBtn.textContent = "Sending…";
+}
+setStatusText(statusEl, "");
+return acquireTurnstileToken(slotEl).then(function (tokRes) {
+if (!tokRes.ok) {
+if (submitBtn) {
+submitBtn.disabled = false;
+submitBtn.removeAttribute("aria-busy");
+submitBtn.textContent = origLabel;
+}
+renderTurnstileFallback(doc, statusEl, fallbackHref);
+return;
+}
+return postJson("/_rp/api/comment", {
+doi,
+kind,
+name,
+body: messageBody,
+turnstile_token: tokRes.token
+}).then(function (res) {
+if (submitBtn) {
+submitBtn.disabled = false;
+submitBtn.removeAttribute("aria-busy");
+submitBtn.textContent = origLabel;
+}
+if (res.ok && res.data && res.data.ok) {
+if (bodyInput) bodyInput.value = "";
+if (res.data.visible) insertCommentCard(res.data.doi, res.data);
+setStatusText(statusEl, kind === "problem" ? PROBLEM_OK_TEXT : COMMENT_OK_TEXT);
+return;
+}
+if (res.status === 0 || res.status >= 500) {
+renderTurnstileFallback(doc, statusEl, fallbackHref);
+return;
+}
+setStatusText(
+statusEl,
+(res.data && res.data.error) || "Could not send your message right now — please try again or use GitHub."
+);
+});
+});
+}
+const rootTarget = doc.documentElement;
+rootTarget.addEventListener("focusin", function (ev) {
+const t = ev.target;
+if (!t || !t.closest) return;
+if (t.closest("[data-rp-form]") || t.closest(".btn-vote") || t.closest(".btn-fb")) {
+preloadTurnstile();
+}
+});
+function syncGithubRequestLink(formEl) {
+const link = formEl.querySelector("a[data-gh-request]");
+if (!link) return;
+const qInput = formEl.querySelector('input[name="query"], input[name="doi"]');
+const whyInput = formEl.querySelector('textarea[name="why"]');
+link.setAttribute("href", buildGithubRequestHref(
+formEl.getAttribute("data-repo") || defaultRepo,
+String((qInput && qInput.value) || "").trim(),
+String((whyInput && whyInput.value) || "").trim(),
+));
+}
+rootTarget.addEventListener("input", function (ev) {
+const t = ev.target;
+const formEl = t && t.closest ? t.closest('form[data-rp-form="request"]') : null;
+if (formEl) syncGithubRequestLink(formEl);
+});
+rootTarget.addEventListener("change", function (ev) {
+const t = ev.target;
+if (!t || !t.closest) return;
+if (t.tagName === "INPUT" && t.getAttribute("name") === "kind") {
+const formEl = t.closest('form[data-rp-form="comment"]');
+if (formEl) syncCommentKindUi(formEl);
+}
+});
+rootTarget.addEventListener("click", function (ev) {
+const t = ev.target;
+if (!t || !t.closest) return;
+const problemLink = t.closest('[data-select-kind="problem"]');
+if (problemLink) {
+const formEl = doc.querySelector('form[data-rp-form="comment"]');
+if (formEl) {
+syncCommentKindUi(formEl, "problem");
+const msgBox = formEl.querySelector('textarea[name="body"]');
+if (msgBox && typeof msgBox.focus === "function") msgBox.focus();
+}
+return;
+}
+const fbBtn = t.closest(".btn-fb");
+if (fbBtn) {
+if (typeof ev.preventDefault === "function") ev.preventDefault();
+handleFeedbackClick(fbBtn);
+return;
+}
+const voteBtn = t.closest(".btn-vote");
+if (voteBtn) {
+if (typeof ev.preventDefault === "function") ev.preventDefault();
+handleVoteClick(voteBtn);
+}
+});
+rootTarget.addEventListener("submit", function (ev) {
+const t = ev.target;
+const formEl = t && t.getAttribute && t.getAttribute("data-rp-form")
+? t
+: (t && t.closest ? t.closest("form[data-rp-form]") : null);
+if (!formEl) return;
+if (typeof ev.preventDefault === "function") ev.preventDefault();
+const formKind = formEl.getAttribute("data-rp-form");
+if (formKind === "request") {
+handleRequestSubmit(formEl);
+} else if (formKind === "comment") {
+handleCommentSubmit(formEl);
+}
+});
+if (typeof win.addEventListener === "function") {
+win.addEventListener("hashchange", syncFromHash);
+}
+for (const f of doc.querySelectorAll('form[data-rp-form="comment"]')) {
+syncCommentKindUi(f);
+}
+syncFromHash();
+const proto = String((win.location && win.location.protocol) || "");
+const hasVoteSurface = Boolean(
+doc.querySelector("[data-vote-status-doi]") || doc.getElementById("papers-app") || doc.querySelector("[data-comments-doi]")
+);
+if (!opts.skipAutoPublicCounts && (proto === "http:" || proto === "https:") && hasVoteSurface) {
+fetchPublicCounts();
+}
+return {
+getSitekey: function () { return sitekey; },
+ensureSitekey,
+fetchPublicCounts,
+preloadTurnstile,
+handleVoteClick,
+handleFeedbackClick,
+handleRequestSubmit,
+handleCommentSubmit,
+syncFromHash
+};
+}
+const api = {
+TURNSTILE_SRC,
+FALLBACK_PREFIX,
+COMMENT_OK_TEXT,
+PROBLEM_OK_TEXT,
+normalizeDoiKey,
+formatVotesHover,
+formatStatusWithVotes,
+buildGithubRequestHref,
+buildGithubProblemHref,
+initFormsPage
+};
+if (typeof module !== "undefined" && module.exports) {
+module.exports = api;
+}
+if (typeof globalThis !== "undefined") {
+globalThis.RunPapersForms = api;
+}
+if (typeof document !== "undefined" && typeof window !== "undefined") {
+if (document.readyState === "loading") {
+document.addEventListener("DOMContentLoaded", function () { initFormsPage(document, window); });
+} else {
+initFormsPage(document, window);
+}
+}
 })();
 """
 
@@ -1530,7 +1421,6 @@ def _inline(s):
 
 
 def md_html(md):
-    """Enough Markdown for the guide: headings with {#anchors}, paragraphs, '-' and '1.' lists, inline code/bold/links."""
     out, para, items, kind = [], [], [], None
 
     def flush():
@@ -1597,7 +1487,6 @@ def fmt_bytes(n):
 
 
 def linkify(text):
-    """Escape plain text while turning bare https:// URLs into clickable links."""
     s = str(text or "")
     out, pos = [], 0
     for m in _URL_RX.finditer(s):
@@ -1769,7 +1658,6 @@ def _no_angle(text):
 
 
 def copy_prompt(card, base):
-    """Placeholder-free copy prompt containing DOI, PMID (when present), and AGENT.md URL, with zero '<' characters."""
     doi = _no_angle(card["doi"])
     first = next((r for r in card["recipes"] if not r.get("gpu") and (r.get("memory_gb") or 8) <= 14),
                  (card["recipes"] or [{}])[0])
@@ -1803,7 +1691,6 @@ def _data_sources(card):
 
 
 def _extract_unsupported_questions(pk):
-    """Extract plain 'what this data cannot answer' items from pack.toml or SKILL.md, with a data-grounded fallback."""
     explicit = pk.meta.get("pack", {}).get("unsupported_questions") or pk.meta.get("pack", {}).get("cannot_answer")
     if isinstance(explicit, list):
         clean = [str(x).strip() for x in explicit if str(x).strip()]
@@ -1839,7 +1726,6 @@ def _extract_unsupported_questions(pk):
 
 
 def cost_text(res):
-    """One plain sentence about disk, memory, GPU and time across the pack."""
     if not res:
         return ""
     mem_txt = f", up to {res['memory_gb']:g} GB of memory" if res.get("memory_gb") else ""
@@ -1862,7 +1748,6 @@ def cost_text(res):
 
 
 def ask_once_md(card, install):
-    """The single question an agent asks before starting (one round, cluster preferred)."""
     res = card.get("resources") or {}
     return f"""0. **Ask the user once, then work without further questions.** Unless the user's prompt already says where to run,
    send ONE message, then wait for the answer:
@@ -1932,7 +1817,6 @@ Follow these steps in order. Ask the user before anything not listed here.
 
 
 def _authors_display(card):
-    """Return (plain_authors_text, html_authors_fragment) with no-JS collapsible <details> when > 6 authors."""
     raw = card.get("authors")
     authors = [str(a).strip() for a in raw if str(a).strip()] if isinstance(raw, list) else (
         [a.strip() for a in str(raw).split(",") if a.strip()] if isinstance(raw, str) and raw.strip() else []
@@ -1971,7 +1855,6 @@ def _plain_match_summary(pr):
 
 
 def paper_jsonld(card, base):
-    """Schema.org Dataset JSON-LD for a paper pack (`isBasedOn` ScholarlyArticle, DOI, PMID, license, archive DOI)."""
     doi = card["doi"]
     page_url = f"{base.rstrip('/')}/{ids.page_path(doi)}/"
     rel = card.get("release") or {}
@@ -2055,7 +1938,6 @@ _MD_COMMENT_ESC_RX = re.compile(r"([\\\[\]*_`~])")
 
 
 def _escape_md_comment(text):
-    """Collapse whitespace and escape HTML tags and Markdown link/image/emphasis characters."""
     s = " ".join(str(text or "").split())
     s = html.escape(s, quote=False)
     return _MD_COMMENT_ESC_RX.sub(r"\\\1", s)
@@ -2077,7 +1959,6 @@ def _votes_hover_text(wv, gv):
 
 
 def _sanitize_approved_comments(raw_comments):
-    """Return strictly approved, non-self-test reader comments with `{date, name, body}` only."""
     out = []
     for item in raw_comments or ():
         if not isinstance(item, dict):
@@ -2127,7 +2008,6 @@ def _card_is_new(card):
 
 
 def _public_usage(raw_usage=None, *, is_new=None, first_released=None, as_of=None):
-    """Build a crawler-free public usage dictionary with exact integer counts (0 included)."""
     u = raw_usage if isinstance(raw_usage, dict) else {}
     people = int(u.get("people_views", u.get("human_views", 0)) or 0)
     agents = int(u.get("agent_views", 0) or 0)
@@ -2328,7 +2208,6 @@ def paper_md(card, base, install="uvx runpapers", results=None, repo="runpapers/
 
 
 def _redirect_file(path, url, title):
-    """Write an HTML redirect file (`<link rel="canonical">` + `<meta http-equiv="refresh">`)."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
@@ -2339,12 +2218,10 @@ def _redirect_file(path, url, title):
 
 
 def _redirect(d, url, title):
-    """Legacy directory redirect (e.g. `/doi/<prefix>/<encoded-suffix>/index.html` -> `/papers/<slug>/`)."""
     _redirect_file(Path(d) / "index.html", url, title)
 
 
 def minify_css(css_text):
-    """Strip CSS comments and redundant structural whitespace while preserving quoted strings and `@font-face` blocks."""
     s = str(css_text or "")
     n = len(s)
     i = 0
@@ -2402,7 +2279,6 @@ _JS_PUNCT_NO_SPACE = frozenset("{}()[];,=:")
 
 
 def _scan_js_template_segment(text, start):
-    """Scan inside a template literal from `start` until unescaped `` ` `` or `${`."""
     n = len(text)
     i = start
     while i < n:
@@ -2419,7 +2295,6 @@ def _scan_js_template_segment(text, start):
 
 
 def _scan_js_regex_literal(text, start):
-    """Scan a single-line `/pattern/flags` literal starting at `text[start] == '/'`, or return `0`."""
     n = len(text)
     i = start + 1
     in_class = False
@@ -2446,7 +2321,6 @@ def _scan_js_regex_literal(text, start):
 
 
 def minify_js(js_text):
-    """Strip JS comments, blank lines, and redundant spacing without altering literals or ASI."""
     text = str(js_text or "").replace("\r\n", "\n").replace("\r", "\n")
     n = len(text)
     i = 0
@@ -2653,7 +2527,6 @@ def _runs_on_word(rr):
 
 
 def _grouped_tags_html(tags, prefix="../../papers/"):
-    """Typed tag rows (Species, Tissue/cell, ...); every tag opens the papers list filtered to it."""
     rows = []
     norm = vocab.normalize_tags(tags)
     for g in vocab.GROUPS:
@@ -2668,7 +2541,6 @@ def _grouped_tags_html(tags, prefix="../../papers/"):
 
 
 def _authors_line_html(card):
-    """Authors for the paper header: the full list folds behind its first three and the last author."""
     raw = card.get("authors")
     authors = [str(a).strip() for a in raw if str(a).strip()] if isinstance(raw, list) else (
         [a.strip() for a in str(raw).split(",") if a.strip()] if isinstance(raw, str) and raw.strip() else []
@@ -2872,7 +2744,6 @@ def _figures_section_html(card, figs, results, rec_by_id):
 
 
 def checks_html(card, base, results, repo="runpapers/runpapers"):
-    """`/papers/<DOI as a name>/checks/`: every number checked against the paper, grouped by panel."""
     depth = len(ids.page_path(card["doi"]).split("/")) + 1
     n_ok, n_req, n_disc = _check_totals(results)
     blocks = []
@@ -2927,7 +2798,6 @@ def paper_html(card, base, install, figs, results=None, repo="runpapers/runpaper
     )
     papers_prefix = f"{up}papers/"
 
-    # Header: breadcrumb, title, authors, source, tags
     cols = card.get("collections") or []
     voc = papers_page._voc()
     crumb_bits = [f'<a href="{papers_prefix}">Papers</a>']
@@ -2956,7 +2826,6 @@ def paper_html(card, base, install, figs, results=None, repo="runpapers/runpaper
         f'</header>'
     )
 
-    # Run: summary, copy prompt, what it needs
     run_section = (
         f'<section id="run" aria-labelledby="run-h">'
         f'<p class="paper-summary-text">{e(card.get("summary") or ONE_SENTENCE)}</p>'
@@ -2973,7 +2842,6 @@ def paper_html(card, base, install, figs, results=None, repo="runpapers/runpaper
         f'</section>'
     )
 
-    # Figures
     from . import figures as figures_mod
     rec_by_id = {r["id"]: _recipe_res(card, r) for r in card["recipes"]}
     n_ok, n_req, n_disc = _check_totals(results)
@@ -3050,7 +2918,6 @@ def paper_html(card, base, install, figs, results=None, repo="runpapers/runpaper
         f'{needs_table}{checks_link}</section>'
     )
 
-    # Questions
     def q_col(items, cls, title):
         shown, rest = items[:4], items[4:]
         lis = "".join(f"<li>{e(q)}</li>" for q in shown)
@@ -3070,7 +2937,6 @@ def paper_html(card, base, install, figs, results=None, repo="runpapers/runpaper
         f'</section>'
     )
 
-    # Data and terms
     sources = _data_sources(card)
     terms = _data_terms(card)
     data_items = card.get("data") or []
@@ -3104,7 +2970,6 @@ def paper_html(card, base, install, figs, results=None, repo="runpapers/runpaper
         f'{files_block}</section>'
     )
 
-    # Cite
     authors_plain, _ = _authors_display(card)
     jn_yr = " ".join(str(x) for x in (card.get("journal"), card.get("year")) if x)
     cite_paper = ", ".join(x for x in (authors_plain, jn_yr) if x)
@@ -3120,7 +2985,6 @@ def paper_html(card, base, install, figs, results=None, repo="runpapers/runpaper
         f'</section>'
     )
 
-    # Comments and feedback (no account or email; falls back to GitHub without JS)
     comments = _sanitize_approved_comments(card.get("comments"))
     c_cards = []
     for cm in comments:
@@ -3132,7 +2996,6 @@ def paper_html(card, base, install, figs, results=None, repo="runpapers/runpaper
             f'<p class="comment-body">{e(cm["body"])}</p>'
             f'</article>'
         )
-    # "Did this pack work for you?" (the PI, 2026-11-30): live counts; a thumbs down opens the problem box.
     fb = card.get("feedback") or {}
     pack_feedback_html = (
         f'<section class="pack-feedback" data-feedback-doi="{e(doi)}"><span class="fb-q">Did this pack work for you?</span>'
@@ -3229,7 +3092,6 @@ def _semver_key(ver):
 
 
 def parse_changelog_sections(text):
-    """Parse `## [v]<version> (YYYY-MM-DD)` / Keep-a-Changelog sections from `CHANGELOG.md`."""
     cleaned = _HTML_COMMENT_RX.sub(" ", str(text or ""))
     sections = []
     cur = None
@@ -3414,7 +3276,6 @@ def _published_releases_manifest(pk, github_repo="runpapers/runpapers", hf_org="
 
 
 def _snapshot_resources(src_pk, pub_hash, l1_root, l1_rec, ut_rec):
-    """Compute resource estimates + measured L1/usertest values for a materialized published snapshot."""
     out_dir = Path(l1_root) / src_pk.slug if l1_root else None
     l1_cur = (l1_rec or {}) if (l1_rec or {}).get("pack_hash") == pub_hash else {}
     l1_recs = l1_cur.get("recipes") or {}
@@ -3480,7 +3341,6 @@ def _snapshot_resources(src_pk, pub_hash, l1_root, l1_rec, ut_rec):
 
 
 def robots_txt(base):
-    """robots.txt welcoming search engines, user-triggered AI agents, and AI training crawlers."""
     b = base.rstrip("/")
     return (
         "# RunPapers robots.txt — search engines, user-triggered AI agents, and AI training crawlers are allowed.\n"
@@ -3493,7 +3353,6 @@ def robots_txt(base):
 
 
 def sitemap_xml(cards, base):
-    """XML sitemap listing canonical public pages and available paper packs only."""
     b = base.rstrip("/")
     entries = [
         (f"{b}/", None),
@@ -3522,7 +3381,6 @@ def _home_sort_key(c):
 
 
 def _figure_notes(src_pk, fallback_pk=None):
-    """Main-figure titles, panel inventory totals, and non-reproduced panels (with reasons) for `src_pk`."""
     from types import SimpleNamespace
     from . import figures as figures_mod
     src_has_fig = bool(getattr(src_pk, "has_figures_file", False) or getattr(src_pk, "raw_figures", None))
@@ -3581,13 +3439,11 @@ def _figure_notes(src_pk, fallback_pk=None):
 
 
 def _prompt_recipe(card):
-    """The panel the copy prompt asks for first: the first one that runs on a laptop."""
     return next((r for r in card.get("recipes") or [] if not r.get("gpu") and (r.get("memory_gb") or 8) <= 14),
                 (card.get("recipes") or [{}])[0])
 
 
 def _hero_figure(card, figs, results):
-    """The reproduced figure the home page shows: the one the copy prompt reproduces first."""
     if not figs:
         return None
     first = _prompt_recipe(card)
@@ -3605,7 +3461,6 @@ def _hero_figure(card, figs, results):
 
 
 def home_browse_links(search_index, per_group=(("species", 2), ("tissue_cell", 1), ("data_type", 3))):
-    """[(group, slug, label, count)]: the most-tagged values across every listed paper, for the home page."""
     counts = search.filter_search_index(search_index)["counts"] if search_index else {}
     labels = {g: {t["slug"]: t["label"] for t in (search_index or {}).get("vocab", {}).get(g) or []} for g in vocab.GROUPS}
     out = []
@@ -3825,8 +3680,6 @@ def _human_request_status(status_key, reason=None):
 
 
 def _request_details(r, planned_entry=None):
-    """One request row's paper details: the collection entry where there is one, else what `rp requests --sync`
-    looked up (requests/meta.json via requests_log.summary). Same fields for every row on /requests/."""
     p = {k: r.get(k) for k in (*requests_log.META_KEYS, "tags") if r.get(k)}
     p.update({k: v for k, v in (planned_entry or {}).items() if v})
     if r.get("title") and r.get("title") != r.get("doi"):
@@ -3835,7 +3688,6 @@ def _request_details(r, planned_entry=None):
 
 
 def _byline(p):
-    """`First author et al., Journal Year`, from whatever of the three is known."""
     who = (p.get("first_author") or "").strip()
     where = " ".join(str(x) for x in (p.get("journal"), p.get("year")) if x)
     return ", ".join(x for x in ((who + " et al.") if who else "", where) if x)
@@ -4432,7 +4284,6 @@ def build(
     )
     (out / "papers" / "index.md").write_text(papers_page.papers_md(search_index, base, install=install, repo=repo))
 
-    # Home (/)
     (out / "index.html").write_text(
         page(
             "RunPapers · Reproduce the paper. Then ask your own question.",
@@ -4459,7 +4310,6 @@ def build(
     )
     (out / "index.md").write_text(index_md(cards, base, install, repo))
 
-    # /requests/
     (out / "requests").mkdir(parents=True, exist_ok=True)
     (out / "requests" / "index.html").write_text(
         page(
@@ -4477,7 +4327,6 @@ def build(
     )
     (out / "requests" / "index.md").write_text(requests_md(reqs, planned, install, repo))
 
-    # /guide/
     (out / "guide").mkdir(parents=True, exist_ok=True)
     (out / "guide" / "index.html").write_text(
         page(
@@ -4493,7 +4342,6 @@ def build(
     )
     (out / "guide" / "index.md").write_text(guide_md(install, repo))
 
-    # /about/
     (out / "about").mkdir(parents=True, exist_ok=True)
     (out / "about" / "index.html").write_text(
         page(
@@ -4509,16 +4357,13 @@ def build(
     )
     (out / "about" / "index.md").write_text(about_md(install, repo=repo))
 
-    # Legacy top-level HTML redirects -> canonical directory routes
     _redirect_file(out / "guide.html", f"{base}/guide/", "Guide · RunPapers")
     _redirect_file(out / "requests.html", f"{base}/requests/", "Requested papers · RunPapers")
     _redirect_file(out / "about.html", f"{base}/about/", "About RunPapers")
 
-    # Search-engine and crawler discovery files
     (out / "robots.txt").write_text(robots_txt(base))
     (out / "sitemap.xml").write_text(sitemap_xml(cards, base))
 
-    # Machine-readable index.json (available packs only; zero internal stage or badges keys)
     index = {
         "generated": now(),
         "rp_version": __version__,
@@ -4588,7 +4433,6 @@ def build(
         f"4. Request or vote for a missing paper: `{install} request <DOI|PMID>` prints the GitHub link that files the request or adds the user's vote.\n"
     )
 
-    # Top-level skill copy + optional unadvertised /.well-known/agent-skills/index.json (available packs only)
     agent_skills = []
     top_skill_src = _default_skill_md_path(reg.root)
     if top_skill_src is not None:
@@ -4638,9 +4482,6 @@ VERSIONED_ASSETS = ("style.css", "site.js", "search.js", "forms.js")
 
 
 def version_assets(out):
-    """Point every page at `<asset>?v=<content hash>` (the PI, 2026-11-30). Cloudflare tells browsers to keep scripts for
-    4 hours, so a visitor kept an old forms.js that could not show new requests and comments; a page now always loads
-    the scripts it was built with, and the Worker caches versioned files for a year and revalidates pages each visit."""
     out = Path(out)
     tags = {}
     for name in VERSIONED_ASSETS:

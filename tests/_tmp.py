@@ -89,7 +89,18 @@ def select_writable_tmpdir(
     If `current_tmp` satisfies `probe_fn(current_tmp, min_mb)`, returns `(current_tmp, None)`.
     Otherwise allocates an isolated per-process directory inside the first writable `fallback_bases` entry.
     """
-    cur = Path(current_tmp) if current_tmp is not None else Path(tempfile.gettempdir())
+    if current_tmp is not None:
+        cur = Path(current_tmp)
+    else:
+        cand_raw = os.environ.get("TMPDIR") or os.environ.get("TEMP") or os.environ.get("TMP")
+        if cand_raw:
+            cur = Path(cand_raw)
+        elif tempfile.tempdir:
+            cur = Path(tempfile.tempdir)
+        elif os.name != "nt" and Path("/tmp").is_dir():
+            cur = Path("/tmp")
+        else:
+            cur = Path(tempfile.gettempdir())
     if probe_fn(cur, min_mb):
         return cur, None
 

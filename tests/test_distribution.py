@@ -164,8 +164,9 @@ class DistributionAndRegistryTests(unittest.TestCase):
             sdists = list(dist_dir.glob("runpapers-*.tar.gz"))
             self.assertEqual(len(wheels), 1)
             self.assertEqual(len(sdists), 1)
-            # Both wheel and sdist stay under 320 KiB (327,680 bytes) with a strict member-path whitelist:
-            # only runpapers/*.py, bundled _vocab/*.toml, bundled _skills/runpapers/SKILL.md, and packaging metadata.
+            # Both wheel and sdist stay under 320 KiB (327,680 bytes), with >= 8 KB wheel headroom (<= 319,500 bytes)
+            # and a strict member-path whitelist: only runpapers/*.py, _vocab/*.toml, _skills/runpapers/SKILL.md, and metadata.
+            self.assertLessEqual(wheels[0].stat().st_size, 319_500)
             self.assertLess(wheels[0].stat().st_size, 320 * 1024)
             self.assertLess(sdists[0].stat().st_size, 320 * 1024)
             self.assertGreater(sdists[0].stat().st_size, 0)

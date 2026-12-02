@@ -88,12 +88,11 @@ _WS_WRAP = frozenset({".runpapers.json", "out", "analyses", "data", ".rp-incomin
 
 def _stage_ws_sandbox(ws, pk, audit_marker):
     import shutil
-    import tempfile
     from . import recipes
     from .registry import Pack, read_json, sha256_file
 
     ws_abs = ws.resolve()
-    tmp = Path(tempfile.mkdtemp(prefix="rp-ws-sb-")).resolve()
+    tmp = data.mkdtemp(prefix="rp-ws-sb-").resolve()
     sp, so = tmp / "pack", tmp / "out"
     sp.mkdir(); so.mkdir()
     try:
@@ -125,7 +124,7 @@ def _stage_ws_sandbox(ws, pk, audit_marker):
             marker_ok = True
         return tmp, sp, so, run_pk, marker_ok
     except BaseException:
-        shutil.rmtree(tmp, ignore_errors=True)
+        data.cleanup_temp_dir(tmp)
         raise
 
 
@@ -181,7 +180,7 @@ def c_run(a):
             res.append(rr)
     finally:
         if ws_tmp is not None:
-            shutil.rmtree(ws_tmp, ignore_errors=True)
+            data.cleanup_temp_dir(ws_tmp)
     out(res if len(res) > 1 else res[0], a.json, None if a.json else "\n".join(f"{r['recipe']}: {'PASS' if r['pass'] else 'FAIL'} -> {Path(r['log']).parent}" for r in res))
     sys.exit(0 if all(r["pass"] for r in res) else 1)
 

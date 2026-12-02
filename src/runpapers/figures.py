@@ -10,7 +10,6 @@ import os
 import re
 import shutil
 import subprocess
-import tempfile
 from pathlib import Path
 
 from . import __version__, data, recipes, verify
@@ -40,7 +39,6 @@ _EMBEDDED_FIG_RX = re.compile(r"\b[Ff]ig(?:ure)?\.?\s*(\d{1,2})\b")
 
 
 def is_open_figure_license(license_str):
-    """True ONLY when `[paper] license` is CC BY or CC0 (never NC, ND, SA, blank, or all-rights-reserved)."""
     raw = str(license_str or "").strip().upper()
     if not raw:
         return False
@@ -60,10 +58,6 @@ def _expand_letter_span(start_ch, end_ch):
 
 
 def _parse_structured_recipe_panel(panel_str):
-    """Parse structured single-figure `panel` labels (`'Figure 1B-D'`, `'Figure 1B–1D'`, `'Figure 5D, 5E'`, `'Figure 1BC'`, `'Figure 1'`).
-
-    Returns `{"figure": int, "letters": list[str], "label": str}` or `None` if unstructured or spanning multiple figures.
-    """
     raw = str(panel_str or "").strip()
     if not raw:
         return None
@@ -127,7 +121,6 @@ def _parse_structured_recipe_panel(panel_str):
 
 
 def parse_recipe_panel(panel_str, fallback_id="", index=0):
-    """Parse a recipe's `panel` string (e.g. `'Figure 2D-E'`, `'Figure 1B–1D'`, `'Figure 1BC'`, `'Figure 1'`) into figure metadata."""
     raw = str(panel_str or "").strip()
     parsed = _parse_structured_recipe_panel(raw)
     fig_num = parsed["figure"] if parsed is not None else None
@@ -174,15 +167,10 @@ def parse_recipe_panel(panel_str, fallback_id="", index=0):
 
 
 def classify_not_reproduced_panels(panels_str, explicit_fig=None):
-    """Classify a `[[not_reproduced]]` `panels` string as unqualified whole-panel(s) or a qualified sub-panel.
-
-    Returns `{ok, error, is_qualified, figures, whole_panels}` where `whole_panels` is `[(fig_num, letter), ...]`.
-    """
     raw = " ".join(str(panels_str or "").split()).strip()
     if not raw:
         return {"ok": False, "error": "panels must be a non-empty string", "is_qualified": False, "figures": [], "whole_panels": []}
 
-    # Attempt unqualified whole-panel parse first: e.g. "4A", "4B, 4C", "4B-C", "Figure 2A", "2D", or "A" with figure=4.
     chunks = [c.strip() for c in re.split(r",|\band\b", raw, flags=re.I)]
     if all(chunks):
         whole = []
@@ -239,7 +227,6 @@ def classify_not_reproduced_panels(panels_str, explicit_fig=None):
                 "whole_panels": whole,
             }
 
-    # Qualified sub-panel description (e.g. "1A top artwork", "1E bottom", "6D DAPI", "the mouse columns of 6F")
     figs_found = []
     for m in _EMBEDDED_PANEL_RX.finditer(raw):
         fn = int(m.group(1))
@@ -281,9 +268,8 @@ def classify_not_reproduced_panels(panels_str, explicit_fig=None):
 
 
 def _pack_figure_inventory(pack):
-    """Map figure numbers and reproduced whole panels from `pack.recipes`."""
     pack_figs = set()
-    reproduced_by_panel = {}  # (fig_num, letter) -> (rid, panel_display)
+    reproduced_by_panel = {}
     for idx, r in enumerate(pack.recipes):
         info = parse_recipe_panel(r.get("panel"), fallback_id=r.get("id", ""), index=idx)
         fnum = info["figure"]
@@ -297,7 +283,6 @@ def _pack_figure_inventory(pack):
 
 
 def count_panel_strings(panels):
-    """Count unique figure panels represented by a sequence of recipe `panel` labels (expanding ranges like `'Figure 1B-D'`)."""
     lettered_by_fig = {}
     unlettered_figs = set()
     raw_other = set()
@@ -322,8 +307,6 @@ def count_panel_strings(panels):
 
 
 def _valid_figure_set(pack_figs, declared_figs, whole_nr_figs):
-    """Figures allowed in `figures.toml`: recipe figures, interior figures with whole-panel `[[not_reproduced]]`
-    entries, and consecutive trailing figures declared in `[titles]`/`[[figure]]` with whole-panel entries."""
     valid = set(pack_figs)
     max_pack_fig = max(pack_figs, default=0)
     for fnum in whole_nr_figs:
@@ -337,7 +320,6 @@ def _valid_figure_set(pack_figs, declared_figs, whole_nr_figs):
 
 
 def parse_figures_toml(pack):
-    """Return normalized `{titles, figure_blocks, figure_published, not_reproduced_by_fig, whole_not_reproduced_by_fig}`."""
     raw = getattr(pack, "raw_figures", None) or {}
     titles = {}
     figure_blocks = set()
@@ -407,7 +389,6 @@ def parse_figures_toml(pack):
 
 
 def summarize_panel_inventory(pack):
-    """Compute canonical reproduced and total main-figure panel counts across recipes and `figures.toml`."""
     fig_meta = parse_figures_toml(pack)
     has_figures = bool(getattr(pack, "has_figures_file", False) or getattr(pack, "raw_figures", None))
     repro_letters_by_fig = {}
@@ -458,7 +439,6 @@ def summarize_panel_inventory(pack):
 
 
 def lint_figures(pack, add, where=FIGURES_FILE):
-    """Validate `papers/<DOI as a name>/figures.toml` against the pack's recipes and license rules."""
     if getattr(pack, "figures_parse_error", None):
         add("error", "figures.format", f"{where}: invalid TOML ({pack.figures_parse_error})")
         return
@@ -629,7 +609,6 @@ def _is_plain_filename(name):
 
 
 def _safe_contained_file(cand, allowed_dir, *, reject_symlinks_strict=False, context="figure file"):
-    """Verify `cand` is a regular non-symlink file strictly inside `allowed_dir` (`rp.parent == allowed_dir.resolve()`)."""
     if cand is None or allowed_dir is None:
         return None
     cand = Path(cand)
@@ -652,7 +631,6 @@ def _safe_contained_file(cand, allowed_dir, *, reject_symlinks_strict=False, con
 
 
 def _pick_recipe_figure_file(rdir, res_figures=None):
-    """Select the best non-empty regular figure file inside `rdir`, preferring vector `.pdf` / `.svg` over `.png` / `.jpg`."""
     rdir = Path(rdir)
     if rdir.is_symlink() or not rdir.is_dir():
         return None
@@ -680,7 +658,6 @@ def _pick_recipe_figure_file(rdir, res_figures=None):
 
 
 def verify_l1_outputs(reg, pack, l1_root=None):
-    """Verify `verify/l1.json` and `build/l1/<DOI as a name>/` have passing, non-stale figure outputs for every recipe."""
     problems = []
     if not pack.recipes:
         return False, ["pack has no recipes"]
@@ -769,7 +746,6 @@ def _trim_clause(text, limit=95):
         return first
     cut = first[:limit].rsplit(" ", 1)[0].rstrip(",;:")
     base = cut or first[:limit]
-    # Avoid leaving an unclosed "(" inside a parenthesized discrepancy summary (e.g. "... correction (q =...").
     while base.count("(") > base.count(")"):
         idx = base.rfind("(")
         if idx >= 18:
@@ -780,7 +756,6 @@ def _trim_clause(text, limit=95):
 
 
 def _clean_recipe_title(raw_title):
-    """Preserve normal recipe titles verbatim; tidy mid-word or unclosed-paren `...` truncations cleanly."""
     s = " ".join(str(raw_title or "").split()).strip()
     if not (s.endswith("...") or s.endswith("\u2026")):
         return s
@@ -809,7 +784,6 @@ def _clean_recipe_title(raw_title):
 
 
 def _summarize_recipe_checks(checks, targets):
-    """Build concise plain-language match summary + known-discrepancy clause for one recipe."""
     note_by_metric = {}
     for t in targets or ():
         if not t.get("required", True) and t.get("metric") and t.get("note"):
@@ -865,7 +839,6 @@ def _summarize_recipe_checks(checks, targets):
 
 
 def _deterministic_timestamps(l1_rec):
-    """Derive human-readable `YYYY-MM-DD` and PDF `D:YYYYMMDDHHMMSSZ` strictly from `l1.json` (never wall clock)."""
     raw = str((l1_rec or {}).get("at") or "").strip()
     if raw:
         try:
@@ -879,7 +852,6 @@ def _deterministic_timestamps(l1_rec):
 
 
 def _resolve_open_published_figure(reg, pack, fig_num, fig_pub_spec, published_dir=None):
-    """Locate an open-licensed (CC BY / CC0) whole-figure file strictly confined to `published_dir` or `data_dir` (never `refs/`)."""
     if not is_open_figure_license(pack.paper.get("license")):
         return None
     refs_root = (reg.root / "refs").resolve()
@@ -993,12 +965,10 @@ def build_manifest(
     refs_dir=None,
     published_dir=None,
 ):
-    """Assemble the complete, deterministic manifest dictionary consumed by `_pdf_builder.py`."""
     ok, problems = verify_l1_outputs(reg, pack, l1_root=l1_root)
     if not ok:
         raise SystemExit(f"cannot build figures PDF for {pack.doi}: " + "; ".join(problems))
 
-    # Enforce figures.toml schema, path confinement, and security/privacy scan even if `rp lint` was not run first.
     if getattr(pack, "figures_parse_error", None) or getattr(pack, "has_figures_file", False) or getattr(pack, "raw_figures", None):
         from . import spec
 
@@ -1018,7 +988,6 @@ def build_manifest(
     base_l1 = Path(l1_root) if l1_root is not None else (reg.root / "build" / "l1" / pack.slug)
     fig_meta = parse_figures_toml(pack)
 
-    # Private `refs/` is ONLY inspected when `review=True`; public builds NEVER touch `refs/`.
     refs_base = None
     if review:
         raw_refs = Path(refs_dir) if refs_dir is not None else Path(os.environ.get("RUNPAPERS_REFS", reg.root / "refs"))
@@ -1248,7 +1217,6 @@ def build_pdf(
     refs_dir=None,
     published_dir=None,
 ):
-    """Build deterministic `runpapers-<name>-v<version>-figures.pdf` (or `review.pdf` when `review=True`)."""
     use_version = str(version or pack.version)
     target = Path(out) if out is not None else default_pdf_path(reg, pack, review=review, version=use_version)
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -1268,7 +1236,7 @@ def build_pdf(
         raise SystemExit(f"PDF builder script missing: {script_path}")
     uv_bin, script_str = _pdf_builder_cmd(script_path)
 
-    tmp_dir = Path(tempfile.mkdtemp(prefix="rp-figpdf-"))
+    tmp_dir = data.mkdtemp(prefix="rp-figpdf-")
     try:
         manifest_path = tmp_dir / "manifest.json"
         tmp_pdf = tmp_dir / "out.pdf"
@@ -1278,8 +1246,14 @@ def build_pdf(
         run_env = dict(os.environ)
         run_env["PYTHONHASHSEED"] = "0"
         run_env["TZ"] = "UTC"
+        _, used_fb = data.temp_parent(env=run_env)
+        if used_fb:
+            sub_tmp = tmp_dir / "tmp"
+            sub_tmp.mkdir(parents=True, exist_ok=True)
+            for k in ("TMPDIR", "TEMP", "TMP"):
+                run_env[k] = str(sub_tmp)
+            run_env.setdefault("RUNPAPERS_FONT_CACHE", str(data.cache_root() / "fonts-static-v2"))
 
-        # Prefer offline execution from uv's local cache first (fast, zero network), falling back to online if uncached.
         cmd_offline = [uv_bin, "run", "--quiet", "--offline", "--script", script_str, str(manifest_path), str(tmp_pdf), str(meta_out)]
         proc = subprocess.run(cmd_offline, env=run_env, capture_output=True, text=True)
         if proc.returncode != 0:
@@ -1295,13 +1269,12 @@ def build_pdf(
         shutil.move(str(tmp_pdf), str(target))
         meta = read_json(meta_out) or {}
     finally:
-        shutil.rmtree(tmp_dir, ignore_errors=True)
+        data.cleanup_temp_dir(tmp_dir)
 
     size_b = target.stat().st_size
     sha = sha256_file(target)
     pages = int(meta.get("pages") or 0)
     if pages <= 0:
-        # Fallback count via PDF page dictionary markers if meta.json wasn't populated
         raw_bytes = target.read_bytes()
         pages = max(1, len(re.findall(rb"/Type\s*/Page\b", raw_bytes)))
 
