@@ -1,0 +1,24 @@
+{
+ "releases": [
+  {
+   "version": "0.1.0",
+   "pack_hash": "a51d179f2bba428ba98b31004af879f05347dd466448ae1ec5f52d5d220245c5",
+   "built": "2026-12-02T15:43:17-05:00",
+   "rp_version": "0.1.0",
+   "zip": "runpapers-10-1016-j-cell-2022-11-026-v0.1.0.zip",
+   "zip_sha256": "8ad14aadeb50af3908f8810500df6d03baba59596b95559dbc5ad6035b6c73f6",
+   "zip_bytes": 37038878,
+   "figures_pdf": "runpapers-10-1016-j-cell-2022-11-026-v0.1.0-figures.pdf",
+   "figures_pdf_sha256": "dc85eb5a84369ffd305f4050149f50c91dfe23a04e6e86986f91de2f32b5a3a2",
+   "figures_pdf_pages": 10,
+   "figures_pdf_bytes": 16461083,
+   "questions": [
+    "In the subsampled TF Atlas dataset (GSE217460_210322_TFAtlas_subsample.h5ad.gz), how many cells belong to differentiated Louvain cluster 7 (obs['louvain'] == '7') and have a diffusion pseudotime (obs['dpt_pseudotime']) strictly greater than 0.05?",
+    "In the iNP differentiation protocol comparison dataset (GSE216463_200209_TFv2d6.h5ad.gz), restricting to cranial neural crest cells (louvain == '10') from the two dual SMAD replicates (batch in {'2', '5'}), what is the median total UMI count per cell (n_counts)?",
+    "In the differentiated TF Atlas AnnData (GSE217460_210322_TFAtlas_differentiated.h5ad.gz), how many distinct TF ORFs in obs['TF'] are represented by at least 20 cells?"
+   ],
+   "published": {}
+  }
+ ],
+ "pack_hash": "a51d179f2bba428ba98b31004af879f05347dd466448ae1ec5f52d5d220245c5"
+}
