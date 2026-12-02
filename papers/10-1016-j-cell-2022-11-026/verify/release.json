@@ -3,10 +3,10 @@
   {
    "version": "0.1.0",
    "pack_hash": "a51d179f2bba428ba98b31004af879f05347dd466448ae1ec5f52d5d220245c5",
-   "built": "2026-12-02T15:43:17-05:00",
+   "built": "2026-12-02T15:47:16-05:00",
    "rp_version": "0.1.0",
    "zip": "runpapers-10-1016-j-cell-2022-11-026-v0.1.0.zip",
-   "zip_sha256": "8ad14aadeb50af3908f8810500df6d03baba59596b95559dbc5ad6035b6c73f6",
+   "zip_sha256": "7f9ecbdc599bb836f7e72a221e6fc26f8206e368a6c4156cb1264ecce57f20a4",
    "zip_bytes": 37038878,
    "figures_pdf": "runpapers-10-1016-j-cell-2022-11-026-v0.1.0-figures.pdf",
    "figures_pdf_sha256": "dc85eb5a84369ffd305f4050149f50c91dfe23a04e6e86986f91de2f32b5a3a2",
@@ -17,8 +17,36 @@
     "In the iNP differentiation protocol comparison dataset (GSE216463_200209_TFv2d6.h5ad.gz), restricting to cranial neural crest cells (louvain == '10') from the two dual SMAD replicates (batch in {'2', '5'}), what is the median total UMI count per cell (n_counts)?",
     "In the differentiated TF Atlas AnnData (GSE217460_210322_TFAtlas_differentiated.h5ad.gz), how many distinct TF ORFs in obs['TF'] are represented by at least 20 cells?"
    ],
-   "published": {}
+   "published": {
+    "zenodo-draft": {
+     "at": "2026-12-02T15:48:33-05:00",
+     "draft_id": 24761332,
+     "reserved_doi": "10.5281/zenodo.24761332",
+     "url": "https://zenodo.org/deposit/24761332",
+     "preview_file": "runpapers-10-1016-j-cell-2022-11-026-v0.1.0-figures.pdf",
+     "files": [
+      "runpapers-10-1016-j-cell-2022-11-026-v0.1.0-figures.pdf",
+      "runpapers-10-1016-j-cell-2022-11-026-v0.1.0.zip"
+     ],
+     "draft": true,
+     "community": "runpapers"
+    },
+    "huggingface-preview": {
+     "at": "2026-12-02T15:49:50-05:00",
+     "repo": "RunPapers/10-1016-j-cell-2022-11-026",
+     "url": "https://huggingface.co/datasets/RunPapers/10-1016-j-cell-2022-11-026",
+     "figures_pdf": "runpapers-10-1016-j-cell-2022-11-026-v0.1.0-figures.pdf",
+     "private": true,
+     "commit": "https://huggingface.co/datasets/RunPapers/10-1016-j-cell-2022-11-026/commit/0e36d5def234f6171fd08f844128753c76207efe"
+    }
+   }
   }
  ],
- "pack_hash": "a51d179f2bba428ba98b31004af879f05347dd466448ae1ec5f52d5d220245c5"
+ "pack_hash": "a51d179f2bba428ba98b31004af879f05347dd466448ae1ec5f52d5d220245c5",
+ "zenodo": {
+  "zenodo": {
+   "draft_id": 24761332,
+   "reserved_doi": "10.5281/zenodo.24761332"
+  }
+ }
 }
