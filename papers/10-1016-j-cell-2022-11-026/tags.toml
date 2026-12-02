@@ -1,0 +1,14 @@
+# Five-group controlled tags for Joung, Ma, Tay et al., Cell 2023 (DOI: 10.1016/j.cell.2022.11.026).
+# Validated against vocab/*.toml via runpapers.spec.validate_tags_table().
+
+species = ["Human"]
+tissue_cell = ["iPSC-derived neurons"]
+data_type = [
+  "Single-cell RNA-seq",
+  "Single-nucleus multiome",
+  "Single-nucleus ATAC-seq",
+  "Bulk RNA-seq",
+  "Histone modification profiling",
+]
+disease = ["None (healthy donors)"]
+collection = []

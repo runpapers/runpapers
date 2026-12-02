@@ -1,0 +1,62 @@
+# Held-out evaluation questions for Joung, Ma, Tay et al., Cell 2023 (DOI 10.1016/j.cell.2022.11.026)
+# All 6 answers (3 public, 3 private) were independently double-verified and are excluded from targets.toml and SKILL.md.
+
+[[question]]
+id = "q_tfatlas_cl7_dpt_gt005_cells"
+ask = "In the subsampled TF Atlas dataset (GSE217460_210322_TFAtlas_subsample.h5ad.gz), how many cells belong to differentiated Louvain cluster 7 (obs['louvain'] == '7') and have a diffusion pseudotime (obs['dpt_pseudotime']) strictly greater than 0.05?"
+answer = 5575
+tolerance = { exact = true }
+kind = "number"
+level = "new"
+source = "Verified twice on GSE217460_210322_TFAtlas_subsample.h5ad.gz (671,453 total cells; 12,182 cells in louvain == '7'): (1) anndata backed read + pandas boolean mask -> 5,575 cells; (2) independent raw h5py categorical decoding + pure numpy -> 5,575 cells."
+public = true
+
+[[question]]
+id = "q_tfatlas_cl7_nmf4_gt02_cells"
+ask = "In the subsampled TF Atlas dataset (GSE217460_210322_TFAtlas_subsample.h5ad.gz), how many cells in Louvain cluster 7 (obs['louvain'] == '7') have an NMF cell-loading score strictly greater than 0.2 on 0-based program index 4 (obsm['NMF'][:, 4])?"
+answer = 4543
+tolerance = { exact = true }
+kind = "number"
+level = "new"
+source = "Verified twice on GSE217460_210322_TFAtlas_subsample.h5ad.gz (obsm['NMF'] shape 671,453 x 100): (1) anndata backed read + numpy slice obsm['NMF'][:, 4] > 0.2 within louvain == '7' -> 4,543 cells; (2) independent raw h5py decoding of obs/louvain and obsm/NMF -> 4,543 cells."
+public = false
+
+[[question]]
+id = "q_ds_cnc_median_umi"
+ask = "In the iNP differentiation protocol comparison dataset (GSE216463_200209_TFv2d6.h5ad.gz), restricting to cranial neural crest cells (louvain == '10') from the two dual SMAD replicates (batch in {'2', '5'}), what is the median total UMI count per cell (n_counts)?"
+answer = 16140.5
+tolerance = { abs = 1.0 }
+kind = "number"
+level = "new"
+source = "Verified twice on GSE216463_200209_TFv2d6.h5ad.gz (n = 2,050 cells): (1) anndata backed read filtering louvain=='10' and batch in {'2','5'} -> median n_counts = 16140.50; (2) independent raw h5py structured obs array decoding -> 16140.50."
+public = true
+
+[[question]]
+id = "q_rfx4_d12_10x_up_genes"
+ask = "In the bulk RNA-seq expression table (GSE216479_TF_RSEM_TPM.csv.gz), how many genes have mean Day 12 RFX4 TPM >= 10 (averaged across RFX4_D12_S1 and RFX4_D12_S2) and a fold-change >= 10 relative to Day 12 GFP_NP control (averaged across GFP_NP_D12_S1 and GFP_NP_D12_S2), computed as (mean_RFX4 + 1) / (mean_GFP_NP + 1)?"
+answer = 81
+tolerance = { exact = true }
+kind = "number"
+level = "new"
+source = "Verified twice on GSE216479_TF_RSEM_TPM.csv.gz: (1) pandas computation across 38,476 genes -> 81 genes; (2) independent pure-stdlib gzip + csv.DictReader script -> 81 genes."
+public = false
+
+[[question]]
+id = "q_diff_tf_orfs_ge20_cells"
+ask = "In the differentiated TF Atlas AnnData (GSE217460_210322_TFAtlas_differentiated.h5ad.gz), how many distinct TF ORFs in obs['TF'] are represented by at least 20 cells?"
+answer = 481
+tolerance = { exact = true }
+kind = "number"
+level = "new"
+source = "Verified twice on GSE217460_210322_TFAtlas_differentiated.h5ad.gz (28,825 cells, 2,535 distinct TF ORFs): (1) anndata backed value_counts on obs['TF'] -> 481; (2) independent raw h5py decoding of obs['__categories']['TF'] and obs['TF'] codes -> 481."
+public = true
+
+[[question]]
+id = "q_cao_metanephric_strong_de_genes"
+ask = "In the Cao et al. 2020 human fetal cell atlas differentially expressed gene table (GSE156793_S8_DE_gene_cells.csv.gz), how many unique gene_short_name entries have max.cluster == 'Metanephric cells', qval < 0.01, and fold.change >= 5.0?"
+answer = 175
+tolerance = { exact = true }
+kind = "number"
+level = "new"
+source = "Verified twice on GSE156793_S8_DE_gene_cells.csv.gz: (1) pandas filtering across all 336,844 rows -> 175 unique gene_short_name values; (2) independent pure-stdlib gzip + csv.DictReader script -> 175."
+public = false

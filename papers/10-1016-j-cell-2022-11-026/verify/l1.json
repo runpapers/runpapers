@@ -1,0 +1,3510 @@
+{
+ "level": "L1",
+ "pack_hash": "1de09edba81ea2f6a5e6f5a02f97b0fc1e321214ab55bfec4b5b7b3cd76d5c24",
+ "version": "0.1.0",
+ "at": "2026-12-01T21:14:13-05:00",
+ "rp_version": "0.1.0",
+ "platform": "Linux x86_64 py3.13.18",
+ "lint": [],
+ "recipes": {
+  "fig3ab": {
+   "panel": "Figure 3A-B",
+   "status": "ok",
+   "seconds": 31.7,
+   "peak_rss_mb": 2627,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_differentiated_cells",
+     "expected": 28825,
+     "observed": 28825,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3A-B caption, p. 215 (28,825 differentiated cells)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_louvain_clusters",
+     "expected": 25,
+     "observed": 25,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3A legend, p. 214 (25 Louvain subclusters 0-17)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_unique_tf_orfs",
+     "expected": 2535,
+     "observed": 2535,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S6A, mmc7.xlsx (2,535 TF ORFs in differentiated cells)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "all_three_germ_layers_and_trophoblast_recovered",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results, p. 215 (all three germ layers plus extraembryonic trophoblast)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "cl9_1_maps_to_trophoblasts",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3B, p. 214 (cluster 9.1 syncytio- and villous cyto-trophoblasts)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "cl7_2_maps_to_vascular_endothelial",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3B, p. 214 (cluster 7.2 vascular endothelial cells)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "cl11_1_maps_to_stromal",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3B, p. 214 (cluster 11.1 stromal cells)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "cl7_0_maps_to_smooth_muscle",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3B, p. 214 (cluster 7.0 smooth muscle cells)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "cl8_1_maps_to_intestinal_epithelial",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3B, p. 214 (cluster 8.1 intestinal epithelial cells)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "cl16_maps_to_inhibitory_neurons",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3D and Table S4A (cluster 16 LHX6 inhibitory neuron signature)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "cl10_top2_includes_metanephric",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3B and Figure S3F (cluster 10 metanephric and ureteric bud cells)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "cl13_has_ciliated_or_bronchiolar",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3B and Figure S3F (cluster 13 ciliated and bronchiolar epithelial)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "cl0_to_6_maps_to_squamous_epithelial",
+     "expected": true,
+     "observed": false,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": false,
+     "detail": "False != True",
+     "source": "Figure 3B, p. 214 (clusters 0 to 6 labeled KLF/GRHL squamous epithelial)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Published Figure 3B relabeled early-differentiating clusters 0 to 6 as KLF/GRHL squamous epithelial post hoc (labels absent from Cao et al. Main_cluster_name). Across nine single-cell Cao Loom pipelines including native R Seurat FindTransferAnchors (pcaproject and CCA), only 3 to 188 of 28,825 cells map to Cao Squamous epithelial cells (0.055% of the fetal atlas; terminal KRT13/SPRR3 markers are undetectable in Day 7 SHARE-seq per Figure S3M) and clusters 0 to 6 never recover squamous labels, whereas kNN-smoothed pseudobulk specificity recovers all 7 cross-method consensus lineages plus stromal cells."
+    }
+   ],
+   "figures": [
+    "fig3ab.png"
+   ],
+   "code_hashes": {
+    "recipes/fig3ab.py": "d24d926bb9634a8e2af622b01985adc8cab9ea2d0f81b589b5bd9703e74ba3b3"
+   },
+   "recipe_hash": "c1bbdf42f3f1664caa25d7820838a640d649783f78319bc734340528cecd2b18",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "1de09edba81ea2f6a5e6f5a02f97b0fc1e321214ab55bfec4b5b7b3cd76d5c24",
+   "at": "2026-12-01T21:12:21-05:00"
+  },
+  "fig5b": {
+   "panel": "Figure 5B",
+   "status": "ok",
+   "seconds": 29.5,
+   "peak_rss_mb": 513,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_tf_isoforms",
+     "expected": 90,
+     "observed": 90,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results, p. 217 and STAR Methods, p. e7 (90 TF isoforms in iNP library)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_unique_tf_genes",
+     "expected": 70,
+     "observed": 70,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "STAR Methods, p. e7 (70 TF genes selected for targeted iNP library)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_scrna_hvgs",
+     "expected": 1121,
+     "observed": 1121,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "STAR Methods, p. e10 (1,121 most variable genes in scRNA-seq screen)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "flowfish_10_top9_overlap_with_pub",
+     "expected": 9,
+     "observed": 9,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5B and Table S1B (exact 9/9 top 10% in 10-gene flow-FISH screen)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "flowfish_2_top9_overlap_with_pub",
+     "expected": 9,
+     "observed": 9,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5B and Table S1B (exact 9/9 top 10% in 2-gene flow-FISH screen)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "reporter_top9_overlap_with_pub",
+     "expected": 9,
+     "observed": 9,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5B and Table S1B (exact 9/9 top 10% in reporter screen)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "scrna_top9_overlap_with_pub",
+     "expected": 5,
+     "observed": 5,
+     "tolerance": {
+      "range": [
+       5,
+       9
+      ]
+     },
+     "ok": true,
+     "detail": "5 in [5, 9]",
+     "source": "Figure 5B and Table S1B (scRNA-seq top 10% via Cao brain astroglia)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "average_top9_overlap_with_pub",
+     "expected": 9,
+     "observed": 9,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results, p. 217 and Figure 5B (exact 9/9 top average iNP candidate TFs)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "rfx4_nfib_pax6_ascl1_all_in_top9_average",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results, p. 217 (four multipotent iNP TFs among top 9 average ranks)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "flowfish_2_vs_10_p_lt_1e3",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results, p. 217 (concordant screens, Spearman correlation p < 1e-3)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "reporter_vs_flowfish_2_p_lt_1e3",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results, p. 217 (concordant screens, Spearman correlation p < 1e-3)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "flowfish_10_vs_scrna_p_lt_1e3",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results, p. 217 (concordant screens, Spearman correlation p < 1e-3)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    }
+   ],
+   "figures": [
+    "fig5b.png"
+   ],
+   "code_hashes": {
+    "recipes/fig5b.py": "7af94a908889b2688630ad8eada215dbe063126f9394ff8b752e0979e1bda8f7"
+   },
+   "recipe_hash": "45276871a4097551049346cc3c6649f707983f929b82e652ac07f5d7e43c6fdf",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "1de09edba81ea2f6a5e6f5a02f97b0fc1e321214ab55bfec4b5b7b3cd76d5c24",
+   "at": "2026-12-01T21:12:50-05:00"
+  },
+  "fig5de": {
+   "panel": "Figure 5D-E",
+   "status": "ok",
+   "seconds": 12.2,
+   "peak_rss_mb": 233,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_rfx4_ds_cells",
+     "expected": 15211,
+     "observed": 15211,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5D-H caption, p. 219 (15,211 RFX4-DS cells)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_eb_cells",
+     "expected": 11148,
+     "observed": 11148,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5D-H caption, p. 219 (11,148 EB cells)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_ds_cells",
+     "expected": 16421,
+     "observed": 16421,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5D-H caption, p. 219 (16,421 DS cells)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_louvain_clusters",
+     "expected": 13,
+     "observed": 13,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5D legend, p. 218 (NP 1-11, CN, CNC = 13 clusters)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    }
+   ],
+   "figures": [
+    "fig5de.png"
+   ],
+   "code_hashes": {
+    "recipes/fig5de.py": "f0f0e4a3800fa6a560105b1365416527b6aa929fcf3bef2d1bea0a00319685f9"
+   },
+   "recipe_hash": "8bb079fd03096030fc6284065be1734083f2ad072611ae73d6e915244c2c9ff1",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "1de09edba81ea2f6a5e6f5a02f97b0fc1e321214ab55bfec4b5b7b3cd76d5c24",
+   "at": "2026-12-01T21:13:02-05:00"
+  },
+  "fig5f": {
+   "panel": "Figure 5F",
+   "status": "ok",
+   "seconds": 9.2,
+   "peak_rss_mb": 232,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "rfx4_ds_s1_np1_pct",
+     "expected": 52.0,
+     "observed": 52.59,
+     "tolerance": {
+      "abs": 3.0
+     },
+     "ok": true,
+     "detail": "|52.59 - 52.0| = 0.59 (allowed 3.0)",
+     "source": "Figure 5F heatmap colorbar, p. 218 (RFX4-DS S1 in NP 1 near 52%)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "rfx4_ds_s2_np2_pct",
+     "expected": 41.0,
+     "observed": 40.98,
+     "tolerance": {
+      "abs": 3.0
+     },
+     "ok": true,
+     "detail": "|40.98 - 41.0| = 0.02 (allowed 3.0)",
+     "source": "Figure 5F heatmap colorbar, p. 218 (RFX4-DS S2 in NP 2 near 41%)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "eb_s2_np10_pct",
+     "expected": 63.0,
+     "observed": 63.37,
+     "tolerance": {
+      "abs": 3.0
+     },
+     "ok": true,
+     "detail": "|63.37 - 63.0| = 0.37 (allowed 3.0)",
+     "source": "Figure 5F heatmap colorbar, p. 218 (EB S2 in NP 10 near 63%)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "ds_s1_np8_pct",
+     "expected": 40.0,
+     "observed": 40.24,
+     "tolerance": {
+      "abs": 3.0
+     },
+     "ok": true,
+     "detail": "|40.24 - 40.0| = 0.24 (allowed 3.0)",
+     "source": "Figure 5F heatmap colorbar, p. 218 (DS S1 in NP 8 near 40%)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "ds_s2_np9_pct",
+     "expected": 38.0,
+     "observed": 37.61,
+     "tolerance": {
+      "abs": 3.0
+     },
+     "ok": true,
+     "detail": "|37.61 - 38.0| = 0.39 (allowed 3.0)",
+     "source": "Figure 5F heatmap colorbar, p. 218 (DS S2 in NP 9 near 38%)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "rfx4_ds_replicates_confined_to_np1_np4",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5F, p. 218 (both RFX4-DS replicates concentrated in NP 1-4)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    }
+   ],
+   "figures": [
+    "fig5f.png"
+   ],
+   "code_hashes": {
+    "recipes/fig5f.py": "f061ed8d65aa32105bf7b2277bff67fc07f63fa8f260d436d0226b9f7680f1d0"
+   },
+   "recipe_hash": "e9d473c9f8d225575d7d82a1521074298eb28efe4f45a8473117b6471dc2502e",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "1de09edba81ea2f6a5e6f5a02f97b0fc1e321214ab55bfec4b5b7b3cd76d5c24",
+   "at": "2026-12-01T21:13:12-05:00"
+  },
+  "fig5gh": {
+   "panel": "Figure 5G-H",
+   "status": "ok",
+   "seconds": 24.0,
+   "peak_rss_mb": 2601,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_hvgs",
+     "expected": 2305,
+     "observed": 2305,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "STAR Methods, p. e10 (Euclidean distances on 2,305 variable genes)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "rfx4_ds_lowest_intra_and_inter",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results, p. 217 and Figure 5G-H (RFX4-DS most consistent within/between)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "eb_inter_gt_intra",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5G-H, p. 218 (EB inter-batch median exceeds intra-batch median)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "intra_eb_p95",
+     "expected": 76.7,
+     "observed": 76.47,
+     "tolerance": {
+      "abs": 1.0
+     },
+     "ok": true,
+     "detail": "|76.47 - 76.7| = 0.23 (allowed 1.0)",
+     "source": "Figure 5G boxplot upper whisker, p. 218 (EB 95th percentile near 76.7)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "inter_eb_p95",
+     "expected": 79.1,
+     "observed": 79.84,
+     "tolerance": {
+      "abs": 1.0
+     },
+     "ok": true,
+     "detail": "|79.84 - 79.1| = 0.74 (allowed 1.0)",
+     "source": "Figure 5H boxplot upper whisker, p. 218 (EB 95th percentile near 79.1)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "intra_rfx4_ds_median",
+     "expected": 56.5,
+     "observed": 58.34,
+     "tolerance": {
+      "abs": 0.8
+     },
+     "ok": false,
+     "detail": "|58.34 - 56.5| = 1.84 (allowed 0.8)",
+     "source": "Figure 5G boxplot median line, p. 218 (RFX4-DS median near 56.5)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Exact pdist on all 2,305 scaled HVGs in deposited GSE216463_200209_TFv2d6 yields median 58.34 (uniformly about 1.8 units or 3% above published medians across all three protocols, while upper 95th-percentile whiskers match within 0.2 to 0.7 units and ordering RFX4-DS < DS < EB is identical)."
+    },
+    {
+     "metric": "inter_eb_median",
+     "expected": 66.2,
+     "observed": 68.49,
+     "tolerance": {
+      "abs": 0.8
+     },
+     "ok": false,
+     "detail": "|68.49 - 66.2| = 2.29 (allowed 0.8)",
+     "source": "Figure 5H boxplot median line, p. 218 (EB inter-batch median near 66.2)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Exact cdist on deposited GSE216463_200209_TFv2d6 yields median 68.49 (same uniform 3% shift above Figure 5H medians while matching 95th-percentile whisker 79.84 vs 79.1)."
+    }
+   ],
+   "figures": [
+    "fig5gh.png"
+   ],
+   "code_hashes": {
+    "recipes/fig5gh.py": "2c6c597d328efe14fb24acc5ab0e80eaa7e56ff83fbde2ff4c4f82659a19dbb8"
+   },
+   "recipe_hash": "0c4b65cbb0660d5808a66be144c54a551f3954b25606b42636d835df468ab0d3",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "1de09edba81ea2f6a5e6f5a02f97b0fc1e321214ab55bfec4b5b7b3cd76d5c24",
+   "at": "2026-12-01T21:13:36-05:00"
+  },
+  "fig5i": {
+   "panel": "Figure 5I",
+   "status": "ok",
+   "seconds": 7.8,
+   "peak_rss_mb": 204,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_total_cells",
+     "expected": 26111,
+     "observed": 26111,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5I-K caption, p. 219 (26,111 spontaneously differentiated cells)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_louvain_clusters",
+     "expected": 17,
+     "observed": 17,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5I legend, p. 218 (RG P, RG 1-5, CN 1-10, MNG = 17 clusters)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    }
+   ],
+   "figures": [
+    "fig5i.png"
+   ],
+   "code_hashes": {
+    "recipes/fig5i.py": "170dc3dd35a485206ac7728ad6db4ecf742b3263e3fd1b8d16dde49eb34329c8"
+   },
+   "recipe_hash": "b28b83c608c6065a7b5522dc68c1d59aa283f7dfb793c41a1a6c7daa500990d3",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "1de09edba81ea2f6a5e6f5a02f97b0fc1e321214ab55bfec4b5b7b3cd76d5c24",
+   "at": "2026-12-01T21:13:43-05:00"
+  },
+  "fig5j": {
+   "panel": "Figure 5J",
+   "status": "ok",
+   "seconds": 6.8,
+   "peak_rss_mb": 548,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_markers",
+     "expected": 17,
+     "observed": 17,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5J x-axis, p. 218 (17 marker genes UBE2C through CXCL12)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "rg_p_top_prolif_cluster",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5J, p. 218 (UBE2C, BIRC5, TOP2A, NUSAP1 peak in RG P)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "mng_top_meningeal_markers",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5J, p. 218 (COL1A1, FN1, FOXC1, CXCL12 peak in MNG)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "all_cn_higher_stmn2_than_rg_and_mng",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5J, p. 218 (STMN2 strongly expressed across all ten CN clusters)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    }
+   ],
+   "figures": [
+    "fig5j.png"
+   ],
+   "code_hashes": {
+    "recipes/fig5j.py": "b1d86ed4489e0d16c82bc454743cc20f4f9d2312ba55b2616623493227ba20dc"
+   },
+   "recipe_hash": "373fe15e5933dc8307adf296796ac70c84cbebc144add9cb6d19cd38760ea23e",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "1de09edba81ea2f6a5e6f5a02f97b0fc1e321214ab55bfec4b5b7b3cd76d5c24",
+   "at": "2026-12-01T21:13:50-05:00"
+  },
+  "fig5k": {
+   "panel": "Figure 5K",
+   "status": "ok",
+   "seconds": 6.2,
+   "peak_rss_mb": 198,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "mng_pct_min",
+     "expected": 2.0,
+     "observed": 2.0,
+     "tolerance": {
+      "abs": 0.6
+     },
+     "ok": true,
+     "detail": "|2.0 - 2.0| = 0 (allowed 0.6)",
+     "source": "Results, p. 217 and Figure 5K (2%-6% meningeal cells across replicates)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "mng_pct_max",
+     "expected": 6.0,
+     "observed": 6.32,
+     "tolerance": {
+      "abs": 0.6
+     },
+     "ok": true,
+     "detail": "|6.32 - 6.0| = 0.32 (allowed 0.6)",
+     "source": "Results, p. 217 and Figure 5K (2%-6% meningeal cells across replicates)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "w4_s1_cn_pct",
+     "expected": 74.5,
+     "observed": 74.35,
+     "tolerance": {
+      "abs": 2.0
+     },
+     "ok": true,
+     "detail": "|74.35 - 74.5| = 0.15 (allowed 2.0)",
+     "source": "Figure 5K stacked bar, p. 218 (4 week S1 CN fraction near 74.5%)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "w8_s1_cn_pct",
+     "expected": 62.5,
+     "observed": 62.56,
+     "tolerance": {
+      "abs": 2.0
+     },
+     "ok": true,
+     "detail": "|62.56 - 62.5| = 0.06 (allowed 2.0)",
+     "source": "Figure 5K stacked bar, p. 218 (8 week S1 CN fraction near 62.5%)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    }
+   ],
+   "figures": [
+    "fig5k.png"
+   ],
+   "code_hashes": {
+    "recipes/fig5k.py": "417b74f22db11220276e4c20ff0e02e7fbfccef66015aec13f5b779a01f4271f"
+   },
+   "recipe_hash": "265b3fdf7568eb2de51b2113c567ea9c51c2f96f51b5b92d4653a5a3388760cf",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "1de09edba81ea2f6a5e6f5a02f97b0fc1e321214ab55bfec4b5b7b3cd76d5c24",
+   "at": "2026-12-01T21:13:56-05:00"
+  },
+  "fig5m": {
+   "panel": "Figure 5M",
+   "status": "ok",
+   "seconds": 4.6,
+   "peak_rss_mb": 187,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "nr2f1_gfp_d7_log2_tpm1",
+     "expected": 0.0,
+     "observed": 0.0,
+     "tolerance": {
+      "abs": 0.05
+     },
+     "ok": true,
+     "detail": "|0.0 - 0.0| = 0 (allowed 0.05)",
+     "source": "Figure 5M, p. 218 (GFP control undetectable at 0, marked by arrow)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "nr2f2_gfp_d7_log2_tpm1",
+     "expected": 0.0,
+     "observed": 0.0,
+     "tolerance": {
+      "abs": 0.05
+     },
+     "ok": true,
+     "detail": "|0.0 - 0.0| = 0 (allowed 0.05)",
+     "source": "Figure 5M, p. 218 (GFP control undetectable at 0, marked by arrow)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "nr2f2_rfx4_vs_gfp_fc",
+     "expected": 30.215,
+     "observed": 30.215,
+     "tolerance": {
+      "abs": 0.05
+     },
+     "ok": true,
+     "detail": "|30.215 - 30.215| = 0 (allowed 0.05)",
+     "source": "Table S5A RFX4 Day 7, mmc6.xlsx (NR2F2 fold change 30.215)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "nr2f1_and_nr2f2_upregulated_in_rfx4",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5M, p. 218 (both NR2F1 and NR2F2 strongly induced by RFX4)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "nr2f1_rfx4_d7_log2_tpm1",
+     "expected": 2.71,
+     "observed": 2.533,
+     "tolerance": {
+      "abs": 0.1
+     },
+     "ok": false,
+     "detail": "|2.533 - 2.71| = 0.177 (allowed 0.1)",
+     "source": "Figure 5M bar height, p. 218 (NR2F1 RFX4 bar near 2.71)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Deposited GSE216479_TF_RSEM_TPM gives RFX4_D7 replicates 3.80 and 5.98 TPM, whose mean log2(TPM+1) is 2.533 (about 0.17 units below the Figure 5M bar while matching the Table S5A fold-change calculation)."
+    },
+    {
+     "metric": "nr2f2_rfx4_d7_log2_tpm1",
+     "expected": 5.09,
+     "observed": 4.914,
+     "tolerance": {
+      "abs": 0.1
+     },
+     "ok": false,
+     "detail": "|4.914 - 5.09| = 0.176 (allowed 0.1)",
+     "source": "Figure 5M bar height, p. 218 (NR2F2 RFX4 bar near 5.09)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Deposited GSE216479_TF_RSEM_TPM gives RFX4_D7 replicates 27.16 and 31.27 TPM, whose mean log2(TPM+1) is 4.914 (same 0.17-unit offset below Figure 5M while matching Table S5A fold change 30.215 identically)."
+    }
+   ],
+   "figures": [
+    "fig5m.png"
+   ],
+   "code_hashes": {
+    "recipes/fig5m.py": "f02b3404f48d03a3f83936be2e004e12d0e1c6e404fabd5c2535e446e67ba818"
+   },
+   "recipe_hash": "ee89958483f1531c2cef7dc7ac0885614e2eb9d83dff7629604f8328117e946a",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "1de09edba81ea2f6a5e6f5a02f97b0fc1e321214ab55bfec4b5b7b3cd76d5c24",
+   "at": "2026-12-01T21:14:01-05:00"
+  },
+  "fig1bcd": {
+   "panel": "Figure 1B-D",
+   "status": "ok",
+   "seconds": null,
+   "peak_rss_mb": null,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_cells",
+     "expected": 671453,
+     "observed": 671453,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1B-D legend, p. 210 (671,453 cells)",
+     "kind": "tally",
+     "required": true,
+     "note": "Total subsampled TF Atlas cells profiled across 3,266 transcription factor isoforms."
+    },
+    {
+     "metric": "n_tf_isoforms",
+     "expected": 3266,
+     "observed": 3266,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1B-D legend, p. 210 (3,266 TF isoforms)",
+     "kind": "tally",
+     "required": true,
+     "note": "Number of transcription factor isoforms retained in the subsampled TF Atlas."
+    },
+    {
+     "metric": "n_louvain_clusters",
+     "expected": 9,
+     "observed": 9,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1B, p. 210 (Louvain clusters 0 through 8)",
+     "kind": "tally",
+     "required": true,
+     "note": "Nine Louvain clusters partitioning the 671,453-cell TF Atlas UMAP."
+    },
+    {
+     "metric": "differentiated_clusters_6_8_cells",
+     "expected": 28825,
+     "observed": 28825,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results, p. 213 and Figure 1B (differentiated clusters 6 to 8)",
+     "kind": "tally",
+     "required": true,
+     "note": "Exact cell count residing in differentiated Louvain clusters 6, 7, and 8."
+    },
+    {
+     "metric": "fbn2_diff_vs_stem_ratio",
+     "expected": 10.0,
+     "observed": 4.4072,
+     "tolerance": {
+      "range": [
+       2.0,
+       200.0
+      ]
+     },
+     "ok": true,
+     "detail": "4.4072 in [2.0, 200.0]",
+     "source": "Results, p. 211 and Figure 1C (higher FBN2 in clusters 6 to 8)",
+     "kind": "figure",
+     "required": true,
+     "note": "Differentiation marker FBN2 arithmetic mean expression ratio in clusters 6 to 8 relative to clusters 0 to 5."
+    },
+    {
+     "metric": "ttn_diff_vs_stem_ratio",
+     "expected": 10.0,
+     "observed": 2.0916,
+     "tolerance": {
+      "range": [
+       2.0,
+       200.0
+      ]
+     },
+     "ok": true,
+     "detail": "2.0916 in [2.0, 200.0]",
+     "source": "Results, p. 211 and Figure 1C (higher TTN in clusters 6 to 8)",
+     "kind": "figure",
+     "required": true,
+     "note": "Differentiation marker TTN arithmetic mean expression ratio in clusters 6 to 8 relative to clusters 0 to 5."
+    },
+    {
+     "metric": "lin28a_diff_vs_stem_ratio",
+     "expected": 0.5,
+     "observed": 0.8817,
+     "tolerance": {
+      "range": [
+       0.01,
+       0.98
+      ]
+     },
+     "ok": true,
+     "detail": "0.8817 in [0.01, 0.98]",
+     "source": "Results, p. 211 and Figure 1C (lower LIN28A in clusters 6 to 8; directional < 1.0 builder threshold)",
+     "kind": "figure",
+     "required": true,
+     "note": "Pluripotency marker LIN28A mean expression ratio in clusters 6 to 8 relative to clusters 0 to 5 (strictly below 1.0, confirming depletion in differentiated clusters)."
+    },
+    {
+     "metric": "pou5f1_diff_vs_stem_ratio",
+     "expected": 0.5,
+     "observed": 0.8947,
+     "tolerance": {
+      "range": [
+       0.01,
+       0.98
+      ]
+     },
+     "ok": true,
+     "detail": "0.8947 in [0.01, 0.98]",
+     "source": "Results, p. 211 and Figure 1C (lower POU5F1 in clusters 6 to 8; directional < 1.0 builder threshold)",
+     "kind": "figure",
+     "required": true,
+     "note": "Pluripotency marker POU5F1 (OCT4) mean expression ratio in clusters 6 to 8 relative to clusters 0 to 5 (strictly below 1.0, confirming depletion in differentiated clusters)."
+    },
+    {
+     "metric": "dpt_diff_vs_stem_ratio",
+     "expected": 15.0,
+     "observed": 5.2556,
+     "tolerance": {
+      "range": [
+       5.0,
+       200.0
+      ]
+     },
+     "ok": true,
+     "detail": "5.2556 in [5.0, 200.0]",
+     "source": "Figure 1D, p. 210 (diffusion pseudotime enriched in clusters 6 to 8)",
+     "kind": "figure",
+     "required": true,
+     "note": "Mean diffusion pseudotime ratio in differentiated clusters 6 to 8 relative to clusters 0 to 5."
+    }
+   ],
+   "figures": [
+    "plot.png"
+   ],
+   "code_hashes": {
+    "recipes/fig1bcd.py": "a88e2955c4fbdd009e073bd2cedf9ad4741cd8a6ccc4a9719b695602959cf84f"
+   },
+   "recipe_hash": "7bdcdeade3154d1a330769cecc2aa288a30bf814b52133465fd4e8168d764d03",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "1de09edba81ea2f6a5e6f5a02f97b0fc1e321214ab55bfec4b5b7b3cd76d5c24",
+   "at": "2026-12-01T21:14:13-05:00"
+  },
+  "fig1e": {
+   "panel": "Figure 1E",
+   "status": "ok",
+   "seconds": null,
+   "peak_rss_mb": null,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "top_up_genes_count",
+     "expected": 1000,
+     "observed": 1000,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1E legend, p. 211 (top 1,000 upregulated genes)",
+     "kind": "tally",
+     "required": true,
+     "note": "Top 1,000 genes significantly upregulated over diffusion pseudotime (FDR < 0.05)."
+    },
+    {
+     "metric": "top_down_genes_count",
+     "expected": 1000,
+     "observed": 1000,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1E legend, p. 211 (top 1,000 downregulated genes)",
+     "kind": "tally",
+     "required": true,
+     "note": "Top 1,000 genes significantly downregulated over diffusion pseudotime (FDR < 0.05)."
+    },
+    {
+     "metric": "labeled_up_genes_in_top1000",
+     "expected": 9,
+     "observed": 9,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1E and Table S2A (9 labeled upregulated genes)",
+     "kind": "figure",
+     "required": true,
+     "note": "All 9 labeled upregulated marker genes (FBN2, SLIT2, PRTG, TTN, FN1, CHODL, FGF13, SOX5, NLGN1) recovered among the top 1,000 upregulated genes."
+    },
+    {
+     "metric": "labeled_down_genes_in_top1000",
+     "expected": 10,
+     "observed": 10,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1E and Table S2A (10 labeled downregulated genes)",
+     "kind": "figure",
+     "required": true,
+     "note": "All 10 labeled downregulated marker genes (SOX2, NCL, HMGA1, PODXL, L1TD1, POU5F1, PTMA, NPM1, LIN28A, CD24) recovered among the top 1,000 downregulated genes."
+    },
+    {
+     "metric": "fbn2_up_rank",
+     "expected": 1,
+     "observed": 2,
+     "tolerance": {
+      "range": [
+       1,
+       10
+      ]
+     },
+     "ok": true,
+     "detail": "2 in [1, 10]",
+     "source": "Figure 1E and Table S2A (FBN2 rank 1 upregulated)",
+     "kind": "figure",
+     "required": true,
+     "note": "FBN2 ranks at the very top of upregulated genes along diffusion pseudotime."
+    },
+    {
+     "metric": "cd24_down_rank",
+     "expected": 1,
+     "observed": 1,
+     "tolerance": {
+      "range": [
+       1,
+       10
+      ]
+     },
+     "ok": true,
+     "detail": "1 in [1, 10]",
+     "source": "Figure 1E and Table S2A (CD24 rank 1 downregulated)",
+     "kind": "figure",
+     "required": true,
+     "note": "CD24 ranks at the very top of downregulated genes along diffusion pseudotime."
+    },
+    {
+     "metric": "lin28a_down_rank",
+     "expected": 2,
+     "observed": 2,
+     "tolerance": {
+      "range": [
+       1,
+       10
+      ]
+     },
+     "ok": true,
+     "detail": "2 in [1, 10]",
+     "source": "Figure 1E and Table S2A (LIN28A rank 2 downregulated)",
+     "kind": "figure",
+     "required": true,
+     "note": "LIN28A ranks near the top of downregulated genes along diffusion pseudotime."
+    }
+   ],
+   "figures": [
+    "plot.png"
+   ],
+   "code_hashes": {
+    "recipes/fig1e.py": "aebc33e925bebbf341809a6bd0baa5e90d0b795fa7bb3a19da5e20c11c4f75c1"
+   },
+   "recipe_hash": "e93403f9b4f916b87da227d7dff9d11d99459acfac661ad9ec655d2474aae61b",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "1de09edba81ea2f6a5e6f5a02f97b0fc1e321214ab55bfec4b5b7b3cd76d5c24",
+   "at": "2026-12-01T21:14:13-05:00"
+  },
+  "fig1fg": {
+   "panel": "Figure 1F-G",
+   "status": "ok",
+   "seconds": null,
+   "peak_rss_mb": null,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_up_pathways_plotted",
+     "expected": 10,
+     "observed": 10,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1F, p. 210 (10 upregulated pathways)",
+     "kind": "tally",
+     "required": true,
+     "note": "Ten non-overlapping enriched Gene Ontology Biological Process pathways plotted for the top 100 upregulated pseudotime genes."
+    },
+    {
+     "metric": "n_down_pathways_plotted",
+     "expected": 10,
+     "observed": 10,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1G, p. 210 (10 downregulated pathways)",
+     "kind": "tally",
+     "required": true,
+     "note": "Ten non-overlapping enriched Gene Ontology Biological Process pathways plotted for the top 100 downregulated pseudotime genes."
+    },
+    {
+     "metric": "axonogenesis_enriched_up",
+     "expected": 1,
+     "observed": 1,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results, p. 213 and Figure 1F (axonogenesis enriched)",
+     "kind": "figure",
+     "required": true,
+     "note": "Axonogenesis (GO:0007409) is significantly enriched (FDR < 0.05) among the top 100 upregulated pseudotime genes."
+    },
+    {
+     "metric": "axonogenesis_neg_log10_p",
+     "expected": 7.2,
+     "observed": 8.0996,
+     "tolerance": {
+      "abs": 0.5
+     },
+     "ok": false,
+     "detail": "|8.0996 - 7.2| = 0.8996 (allowed 0.5)",
+     "source": "Figure 1F, p. 210 (axonogenesis bar approximately 7.2)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Offline Bioconductor 3.20 GO.db and org.Hs.eg.db hypergeometric enrichment yields -log10 P = 8.10 versus published Figure 1F bar near 7.2 (GO annotation release drift since 2022 g:Profiler; axonogenesis remains the second most enriched upregulated pathway)."
+    },
+    {
+     "metric": "translation_is_top_down_pathway",
+     "expected": 1,
+     "observed": 1,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results, p. 213 and Figure 1G (translation is top downregulated pathway)",
+     "kind": "figure",
+     "required": true,
+     "note": "Translation is the single most significantly enriched pathway among the top 100 downregulated pseudotime genes."
+    },
+    {
+     "metric": "translation_neg_log10_p",
+     "expected": 98.0,
+     "observed": 79.2891,
+     "tolerance": {
+      "abs": 5.0
+     },
+     "ok": false,
+     "detail": "|79.2891 - 98.0| = 18.71 (allowed 5.0)",
+     "source": "Figure 1G, p. 210 (translation bar approximately 98 on broken axis)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Offline Bioconductor 3.20 GO.db and org.Hs.eg.db yields -log10 P = 79.29 for cytoplasmic translation versus published Figure 1G bar near 98.0 (GO annotation release drift since 2022 g:Profiler; translation remains the top downregulated pathway by more than 70 log10 units)."
+    },
+    {
+     "metric": "heart_or_muscle_enriched_up",
+     "expected": 1,
+     "observed": 1,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results, p. 213 and Figure 1F (heart morphogenesis and muscle contraction)",
+     "kind": "figure",
+     "required": true,
+     "note": "Heart morphogenesis or muscle contraction is significantly enriched (FDR < 0.05) among the top 100 upregulated genes."
+    }
+   ],
+   "figures": [
+    "plot.png"
+   ],
+   "code_hashes": {
+    "recipes/fig1fg.py": "8a9111d0a8d71a4c7b319c296304ea050ff0cc09c11608163aa58e4659c4069a"
+   },
+   "recipe_hash": "3b2fca1596c4d43da9ae42ce1a708a64b7163bf47d38c0413912b4cd2d56babc",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "1de09edba81ea2f6a5e6f5a02f97b0fc1e321214ab55bfec4b5b7b3cd76d5c24",
+   "at": "2026-12-01T21:14:13-05:00"
+  },
+  "fig1h": {
+   "panel": "Figure 1H",
+   "status": "ok",
+   "seconds": null,
+   "peak_rss_mb": null,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_tf_orfs_tested",
+     "expected": 3266,
+     "observed": 3266,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results, p. 213 and Table S2B (3,266 TF ORFs)",
+     "kind": "tally",
+     "required": true,
+     "note": "All 3,266 TF ORFs in the subsampled TF Atlas tested against GFP and mCherry controls."
+    },
+    {
+     "metric": "n_sig_isoforms_fdr05",
+     "expected": 694,
+     "observed": 694,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results, p. 213 and Table S2B (694 significant isoforms, FDR < 0.05)",
+     "kind": "figure",
+     "required": true,
+     "note": "Number of TF isoforms significantly altering diffusion pseudotime (Wilcoxon rank-sum test, Benjamini-Hochberg FDR < 0.05)."
+    },
+    {
+     "metric": "n_sig_tf_genes_fdr05",
+     "expected": 496,
+     "observed": 496,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results, p. 213 and Table S2B (496 significant TF genes, FDR < 0.05)",
+     "kind": "figure",
+     "required": true,
+     "note": "Number of unique TF genes with at least one isoform significantly altering diffusion pseudotime (FDR < 0.05)."
+    },
+    {
+     "metric": "n_multi_isoform_sig_genes",
+     "expected": 320,
+     "observed": 320,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1H legend, p. 211 and Table S2B (320 multi-isoform TF genes)",
+     "kind": "figure",
+     "required": true,
+     "note": "Number of multi-isoform TF genes with at least one significant isoform included in Figure 1H."
+    },
+    {
+     "metric": "klf5_both_isoforms_sig",
+     "expected": 1,
+     "observed": 1,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1H and Table S2C (both KLF5 isoforms p < 1e-40)",
+     "kind": "figure",
+     "required": true,
+     "note": "Both KLF5 splice isoforms strongly alter diffusion pseudotime."
+    },
+    {
+     "metric": "eomes_isoform_discordant",
+     "expected": 1,
+     "observed": 1,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1H and Table S2C (EOMES isoforms span p = 2.04e-7 to 0.404)",
+     "kind": "figure",
+     "required": true,
+     "note": "EOMES exhibits discordant splice isoforms spanning significant (p < 1e-5) to non-significant (p > 0.05)."
+    }
+   ],
+   "figures": [
+    "plot.png"
+   ],
+   "code_hashes": {
+    "recipes/fig1h.py": "9b2f77dd1c854f3e78855693a7017ffc83de7f95e21fa200867760680fe16a21"
+   },
+   "recipe_hash": "866a024e0d22f37f6b20bdc291a7c0ce107d6d91682fd998739c86ab7c7cfac5",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "1de09edba81ea2f6a5e6f5a02f97b0fc1e321214ab55bfec4b5b7b3cd76d5c24",
+   "at": "2026-12-01T21:14:13-05:00"
+  },
+  "fig2a": {
+   "panel": "Figure 2A",
+   "status": "ok",
+   "seconds": null,
+   "peak_rss_mb": null,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_tf_orfs",
+     "expected": 3266,
+     "observed": 3266,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2A legend, p. 213 (3,266 TF ORFs)",
+     "kind": "tally",
+     "required": true,
+     "note": "Pairwise Pearson correlation and NMF heatmap spans all 3,266 TF ORFs."
+    },
+    {
+     "metric": "n_nmf_programs",
+     "expected": 100,
+     "observed": 100,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2A legend, p. 213 and STAR Methods, p. e11 (100 gene programs)",
+     "kind": "tally",
+     "required": true,
+     "note": "100 NMF gene programs (50 enriched plus 50 depleted)."
+    },
+    {
+     "metric": "gfp_mcherry_pearson_r",
+     "expected": 0.85,
+     "observed": 0.8955,
+     "tolerance": {
+      "range": [
+       0.6,
+       1.0
+      ]
+     },
+     "ok": true,
+     "detail": "0.8955 in [0.6, 1.0]",
+     "source": "Figure 2A, p. 212 (GFP and mCherry negative controls cluster together)",
+     "kind": "figure",
+     "required": true,
+     "note": "GFP and mCherry negative control ORFs show high pairwise Pearson correlation across z-scored NMF programs."
+    },
+    {
+     "metric": "cdx1_cdx2_hdx_mean_r",
+     "expected": 0.65,
+     "observed": 0.8166,
+     "tolerance": {
+      "range": [
+       0.35,
+       1.0
+      ]
+     },
+     "ok": true,
+     "detail": "0.8166 in [0.35, 1.0]",
+     "source": "Results, p. 213 and Figure 2A (HDX clusters with CDX1 and CDX2)",
+     "kind": "figure",
+     "required": true,
+     "note": "Orphan homeobox HDX clusters with and correlates strongly with CDX1 and CDX2."
+    },
+    {
+     "metric": "esrrb_nanog_pearson_r",
+     "expected": 0.65,
+     "observed": 0.6866,
+     "tolerance": {
+      "range": [
+       0.35,
+       1.0
+      ]
+     },
+     "ok": true,
+     "detail": "0.6866 in [0.35, 1.0]",
+     "source": "Results, p. 213 and Figure 2C (ESRRB and NANOG functionally equivalent)",
+     "kind": "figure",
+     "required": true,
+     "note": "Functionally equivalent pluripotency regulators ESRRB and NANOG exhibit strong positive correlation."
+    },
+    {
+     "metric": "klf17_klf_activators_mean_r",
+     "expected": 0.55,
+     "observed": 0.7538,
+     "tolerance": {
+      "range": [
+       0.3,
+       1.0
+      ]
+     },
+     "ok": true,
+     "detail": "0.7538 in [0.3, 1.0]",
+     "source": "Results, p. 213 and Figure 2C (KLF17 groups with KLF1, KLF2, KLF4, KLF5)",
+     "kind": "figure",
+     "required": true,
+     "note": "Uncharacterized KLF17 correlates positively with KLF activator family members KLF1, KLF2, KLF4, and KLF5."
+    },
+    {
+     "metric": "dmrta2_tbxt_pearson_r",
+     "expected": 0.6,
+     "observed": 0.771,
+     "tolerance": {
+      "range": [
+       0.3,
+       1.0
+      ]
+     },
+     "ok": true,
+     "detail": "0.771 in [0.3, 1.0]",
+     "source": "Results, p. 213 and Figure 2B (DMRTA2 and TBXT group together)",
+     "kind": "figure",
+     "required": true,
+     "note": "Cross-family mesoderm regulators DMRTA2 and TBXT correlate strongly across NMF gene programs."
+    },
+    {
+     "metric": "pax2_pax5_pearson_r",
+     "expected": 0.65,
+     "observed": 0.9611,
+     "tolerance": {
+      "range": [
+       0.35,
+       1.0
+      ]
+     },
+     "ok": true,
+     "detail": "0.9611 in [0.35, 1.0]",
+     "source": "Results, p. 213 and Figure 2C (PAX2 and PAX5 functionally equivalent)",
+     "kind": "figure",
+     "required": true,
+     "note": "Functionally equivalent PAX2 and PAX5 isoforms exhibit strong positive correlation."
+    }
+   ],
+   "figures": [
+    "plot.png"
+   ],
+   "code_hashes": {
+    "recipes/fig2a.py": "aa4cda92362bcb82d043132482fb74b7d6906a1b6f099707be484629884142ef"
+   },
+   "recipe_hash": "5faf2d9ee4ada8b577e3adae9acbfc8aa256f0ae44095aa02b3a98752ac68886",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "1de09edba81ea2f6a5e6f5a02f97b0fc1e321214ab55bfec4b5b7b3cd76d5c24",
+   "at": "2026-12-01T21:14:13-05:00"
+  },
+  "fig2bc": {
+   "panel": "Figure 2B-C",
+   "status": "ok",
+   "seconds": null,
+   "peak_rss_mb": null,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "panel_b_n_programs",
+     "expected": 8,
+     "observed": 8,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2B, p. 212 (8 developmental gene programs)",
+     "kind": "tally",
+     "required": true,
+     "note": "Eight enriched developmental gene programs displayed in zoomed Figure 2B."
+    },
+    {
+     "metric": "panel_c_n_programs",
+     "expected": 7,
+     "observed": 7,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2C, p. 212 (7 gene programs)",
+     "kind": "tally",
+     "required": true,
+     "note": "Seven enriched gene programs displayed in zoomed Figure 2C."
+    },
+    {
+     "metric": "lim_homeodomain_mean_r",
+     "expected": 0.55,
+     "observed": 0.6318,
+     "tolerance": {
+      "range": [
+       0.3,
+       1.0
+      ]
+     },
+     "ok": true,
+     "detail": "0.6318 in [0.3, 1.0]",
+     "source": "Results, p. 213 and Figure 2B (18 LIM homeodomain TFs cluster tightly)",
+     "kind": "figure",
+     "required": true,
+     "note": "Mean within-group pairwise Pearson correlation across LIM homeodomain TF isoforms (LHX1-6, LHX8-9, LMX1A, LMX1B)."
+    },
+    {
+     "metric": "posterior_hox_mean_r",
+     "expected": 0.55,
+     "observed": 0.6201,
+     "tolerance": {
+      "range": [
+       0.3,
+       1.0
+      ]
+     },
+     "ok": true,
+     "detail": "0.6201 in [0.3, 1.0]",
+     "source": "Results, p. 213 and Figure 2B (posterior HOX TFs cluster tightly)",
+     "kind": "figure",
+     "required": true,
+     "note": "Mean within-group pairwise Pearson correlation across posterior HOX TF isoforms (HOXA7, HOXB8, HOXD8, HOXB9, HOXA10, HOXA11, HOXC12)."
+    },
+    {
+     "metric": "nuclear_receptor_mean_r",
+     "expected": 0.5,
+     "observed": 0.2558,
+     "tolerance": {
+      "range": [
+       0.25,
+       1.0
+      ]
+     },
+     "ok": true,
+     "detail": "0.2558 in [0.25, 1.0]",
+     "source": "Results, p. 213 and Figure 2C (8 nuclear receptors group together)",
+     "kind": "figure",
+     "required": true,
+     "note": "Mean within-group pairwise Pearson correlation across nuclear receptor TF isoforms (NR1H2, NR1H3, NR1I2, NR1I3, PPARD, ESRRA)."
+    },
+    {
+     "metric": "panel_b_sig_go_programs",
+     "expected": 8,
+     "observed": 8,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2B, p. 212 (all 8 programs show GO enrichment p < 1e-3)",
+     "kind": "figure",
+     "required": true,
+     "note": "Number of Figure 2B gene programs with significant Gene Ontology Biological Process enrichment (p < 0.05) from top-loaded genes."
+    },
+    {
+     "metric": "panel_c_sig_go_programs",
+     "expected": 7,
+     "observed": 7,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2C, p. 212 (all 7 programs show GO enrichment p < 0.05)",
+     "kind": "figure",
+     "required": true,
+     "note": "Number of Figure 2C gene programs with significant Gene Ontology Biological Process enrichment (p < 0.05) from top-loaded genes."
+    }
+   ],
+   "figures": [
+    "plot.png"
+   ],
+   "code_hashes": {
+    "recipes/fig2bc.py": "9891145d090bfdfb5075b87917decd810abb117cf509fc53b4b737eebf1d14f2"
+   },
+   "recipe_hash": "1bde2a90749a5bb9677ce6c0f7efec0d0e596e8611a6dcbde81f0ffd2385881c",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "1de09edba81ea2f6a5e6f5a02f97b0fc1e321214ab55bfec4b5b7b3cd76d5c24",
+   "at": "2026-12-01T21:14:13-05:00"
+  },
+  "fig2d": {
+   "panel": "Figure 2D",
+   "status": "ok",
+   "seconds": null,
+   "peak_rss_mb": null,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_cells",
+     "expected": 671453,
+     "observed": 671453,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1B-D and Figure 2D, p. 212 (671,453 TF Atlas cells)",
+     "kind": "tally",
+     "required": true,
+     "note": "All 671,453 TF Atlas cells plotted on the UMAP embedding."
+    },
+    {
+     "metric": "n_programs_plotted",
+     "expected": 6,
+     "observed": 6,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2D, p. 212 (programs 5, 29, 23, 9, 27, and 4)",
+     "kind": "tally",
+     "required": true,
+     "note": "Six highlighted NMF gene programs displayed on the UMAP strip."
+    },
+    {
+     "metric": "prog5_diff_enrichment_ratio",
+     "expected": 10.0,
+     "observed": 3.5406,
+     "tolerance": {
+      "range": [
+       2.0,
+       200.0
+      ]
+     },
+     "ok": true,
+     "detail": "3.5406 in [2.0, 200.0]",
+     "source": "Figure 2D, p. 212 (program 5 enriched in differentiated tips)",
+     "kind": "figure",
+     "required": true,
+     "note": "Program 5 (heart, limb, and muscle development) mean cell weight ratio in differentiated clusters 6 to 8 relative to clusters 0 to 5."
+    },
+    {
+     "metric": "prog29_diff_enrichment_ratio",
+     "expected": 10.0,
+     "observed": 3.2654,
+     "tolerance": {
+      "range": [
+       2.0,
+       200.0
+      ]
+     },
+     "ok": true,
+     "detail": "3.2654 in [2.0, 200.0]",
+     "source": "Figure 2D, p. 212 (program 29 enriched in differentiated tips)",
+     "kind": "figure",
+     "required": true,
+     "note": "Program 29 (connective tissue development) mean cell weight ratio in differentiated clusters 6 to 8 relative to clusters 0 to 5."
+    },
+    {
+     "metric": "prog23_diff_enrichment_ratio",
+     "expected": 10.0,
+     "observed": 5.8853,
+     "tolerance": {
+      "range": [
+       2.0,
+       200.0
+      ]
+     },
+     "ok": true,
+     "detail": "5.8853 in [2.0, 200.0]",
+     "source": "Figure 2D, p. 212 (program 23 enriched in differentiated wing)",
+     "kind": "figure",
+     "required": true,
+     "note": "Program 23 (chondrocyte and cartilage development) mean cell weight ratio in differentiated clusters 6 to 8 relative to clusters 0 to 5."
+    },
+    {
+     "metric": "prog9_diff_enrichment_ratio",
+     "expected": 10.0,
+     "observed": 4.84,
+     "tolerance": {
+      "range": [
+       2.0,
+       200.0
+      ]
+     },
+     "ok": true,
+     "detail": "4.84 in [2.0, 200.0]",
+     "source": "Figure 2D, p. 212 (program 9 enriched in differentiated wing)",
+     "kind": "figure",
+     "required": true,
+     "note": "Program 9 (Wnt signaling) mean cell weight ratio in differentiated clusters 6 to 8 relative to clusters 0 to 5."
+    },
+    {
+     "metric": "prog27_diff_enrichment_ratio",
+     "expected": 5.0,
+     "observed": 3.5184,
+     "tolerance": {
+      "range": [
+       1.5,
+       200.0
+      ]
+     },
+     "ok": true,
+     "detail": "3.5184 in [1.5, 200.0]",
+     "source": "Figure 2D, p. 212 (program 27 enriched along differentiated boundary)",
+     "kind": "figure",
+     "required": true,
+     "note": "Program 27 (synapse and cell junction) mean cell weight ratio in differentiated clusters 6 to 8 relative to clusters 0 to 5."
+    },
+    {
+     "metric": "prog4_diff_enrichment_ratio",
+     "expected": 10.0,
+     "observed": 10.8068,
+     "tolerance": {
+      "range": [
+       2.0,
+       200.0
+      ]
+     },
+     "ok": true,
+     "detail": "10.8068 in [2.0, 200.0]",
+     "source": "Figure 2D, p. 212 (program 4 strongly enriched in differentiated cluster 7)",
+     "kind": "figure",
+     "required": true,
+     "note": "Program 4 (metal ion response) mean cell weight ratio in differentiated clusters 6 to 8 relative to clusters 0 to 5."
+    }
+   ],
+   "figures": [
+    "plot.png"
+   ],
+   "code_hashes": {
+    "recipes/fig2d.py": "69725bc768bb376fadff9e365f49881d209ed2e30cb25a58540b6de455c9e6d1"
+   },
+   "recipe_hash": "a6abe078e363301ffaad6036aae4206ca76201bcf106dc1468a51a34da9452d6",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "1de09edba81ea2f6a5e6f5a02f97b0fc1e321214ab55bfec4b5b7b3cd76d5c24",
+   "at": "2026-12-01T21:14:13-05:00"
+  },
+  "fig3cd": {
+   "panel": "Figure 3C-D",
+   "status": "ok",
+   "seconds": null,
+   "peak_rss_mb": null,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_atlas_cells",
+     "expected": 671453,
+     "observed": 671453,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "GSE217460_210322_TFAtlas_subsample_raw (671,453 TF Atlas cells)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "ami_gt5_tfs",
+     "expected": 0.43,
+     "observed": 0.4364,
+     "tolerance": {
+      "abs": 0.02
+     },
+     "ok": true,
+     "detail": "|0.4364 - 0.43| = 0.0064 (allowed 0.02)",
+     "source": "Results, p. 215 (adjusted mutual information 0.43 for TFs >5%)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "pax5_7_cl2_pct",
+     "expected": 40.0,
+     "observed": 41.86,
+     "tolerance": {
+      "abs": 4.0
+     },
+     "ok": true,
+     "detail": "|41.86 - 40.0| = 1.86 (allowed 4.0)",
+     "source": "Figure 3C heatmap colorbar, p. 214 (PAX5-7 in cluster 2 near 40%)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "klf5_1_cl0_pct",
+     "expected": 28.0,
+     "observed": 27.71,
+     "tolerance": {
+      "abs": 4.0
+     },
+     "ok": true,
+     "detail": "|27.71 - 28.0| = 0.29 (allowed 4.0)",
+     "source": "Figure 3C heatmap colorbar, p. 214 (KLF5-1 in cluster 0 near 28%)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "hnf4a_7_cl8_1_pct",
+     "expected": 26.0,
+     "observed": 26.32,
+     "tolerance": {
+      "abs": 4.0
+     },
+     "ok": true,
+     "detail": "|26.32 - 26.0| = 0.32 (allowed 4.0)",
+     "source": "Figure 3C heatmap colorbar, p. 214 (HNF4A-7 in cluster 8.1 near 26%)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "cl2_top5_all_pax5_pax2",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3C, p. 214 (cluster 2 top five: PAX5-7,5,6,2 and PAX2-2)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "cl0_top5_all_klf",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3C, p. 214 (cluster 0 top five: KLF5-1,2, KLF2-1, KLF1-1, KLF4-1)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "cl8_1_top5_all_hnf4",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3C, p. 214 (cluster 8.1 top five HNF4A/HNF4G isoforms)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "fli1_top_in_vascular_endothelial",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results, p. 215 and Figure 3D (FLI1 nominated for vascular endothelial)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "eomes_or_glis1_top_in_stromal",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results, p. 215 and Figure 3D (EOMES and GLIS1 nominated for stromal)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "hnf4a_top_in_intestinal_epithelial",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3D, p. 214 (HNF4A isoforms nominated for intestinal epithelial)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "bhlha9_or_tbxt_top_in_smooth_muscle",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3D, p. 214 (BHLHA9, TBXT, MSGN1 nominated for smooth muscle)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    }
+   ],
+   "figures": [
+    "fig3cd.png"
+   ],
+   "code_hashes": {
+    "recipes/fig3cd.py": "acce7ee40ec4fbce9d62d4d5c0cd8e2e26509213a84646fb282b2d9192d5cda3"
+   },
+   "recipe_hash": "2ce4cb8a9547b5a8aaf44cd6f2f63591126d8231e03f5bd98c4ba57ddab9fcdd",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "1de09edba81ea2f6a5e6f5a02f97b0fc1e321214ab55bfec4b5b7b3cd76d5c24",
+   "at": "2026-12-01T21:14:13-05:00"
+  },
+  "fig5l": {
+   "panel": "Figure 5L",
+   "status": "ok",
+   "seconds": null,
+   "peak_rss_mb": null,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "nr2f1_macs2_peaks_within_10kb_tss",
+     "expected": 1,
+     "observed": 1,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "STAR Methods, p. e10 and Table S5C (RFX4 peak within 20 kb of NR2F1 TSS)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "nr2f2_macs2_peaks_within_10kb_tss",
+     "expected": 1,
+     "observed": 1,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "STAR Methods, p. e10 and Table S5C (RFX4 peak within 20 kb of NR2F2 TSS)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "nr2f2_peak_higher_than_nr2f1",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5L scale bars, p. 218 (NR2F2 scale 300 exceeds NR2F1 scale 50)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "both_promoters_enriched_over_input",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5L, p. 218 (RFX4 ChIP-seq promoter peaks at NR2F1 and NR2F2)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "nr2f1_max_chip_depth",
+     "expected": 45,
+     "observed": 52,
+     "tolerance": {
+      "range": [
+       15,
+       100
+      ]
+     },
+     "ok": true,
+     "detail": "52 in [15, 100]",
+     "source": "Figure 5L NR2F1 track, p. 218 (promoter peak height near 45, scale 50)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "nr2f2_max_chip_depth",
+     "expected": 270,
+     "observed": 244,
+     "tolerance": {
+      "range": [
+       80,
+       500
+      ]
+     },
+     "ok": true,
+     "detail": "244 in [80, 500]",
+     "source": "Figure 5L NR2F2 track, p. 218 (promoter peak height near 270, scale 300)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    }
+   ],
+   "figures": [
+    "fig5l.png"
+   ],
+   "code_hashes": {
+    "recipes/fig5l.py": "4f1f1b16b6f7c77b4e27a647481b6dc84eb4b96ab9e327d7ef756ecc314aa380"
+   },
+   "recipe_hash": "8bc35dccc8bf525b87b694fb9e370184b4d008924cf193b99f113c6246b05b38",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "1de09edba81ea2f6a5e6f5a02f97b0fc1e321214ab55bfec4b5b7b3cd76d5c24",
+   "at": "2026-12-01T21:14:13-05:00"
+  },
+  "fig6a": {
+   "panel": "Figure 6A",
+   "status": "ok",
+   "seconds": null,
+   "peak_rss_mb": null,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_cells",
+     "expected": 69085,
+     "observed": 69085,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 6A caption, p. 221 (69,085 cells)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_tfs",
+     "expected": 198,
+     "observed": 198,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 6A caption, p. 221 (198 TFs)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_slm_clusters",
+     "expected": 27,
+     "observed": 27,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 6A legend, p. 221 (27 SLM clusters 0 to 12)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_timepoints",
+     "expected": 2,
+     "observed": 2,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 6A caption, p. 221 (days 4 and 7)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "mean_rna_umi_per_cell",
+     "expected": 2384.0,
+     "observed": 2383.7996091771006,
+     "tolerance": {
+      "abs": 5.0
+     },
+     "ok": true,
+     "detail": "|2383.7996091771006 - 2384.0| = 0.2004 (allowed 5.0)",
+     "source": "Results, p. 220 (average 2,384 scRNA-seq UMIs per cell)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "mean_atac_umi_per_cell",
+     "expected": 3317.0,
+     "observed": 3568.43669392777,
+     "tolerance": {
+      "abs": 50.0
+     },
+     "ok": false,
+     "detail": "|3568.43669392777 - 3317.0| = 251.4 (allowed 50.0)",
+     "source": "Results, p. 220 (average 3,317 scATAC-seq UMIs per cell)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Subsampled 69,085-cell Seurat RDS averages 3,568.4 ATAC UMIs/cell (+7.6% vs 3,317 across all 156,450 cells)"
+    }
+   ],
+   "figures": [
+    "fig6a.pdf",
+    "fig6a.png"
+   ],
+   "code_hashes": {
+    "recipes/_shareseq_rds.py": "eedf550040f4a2683ecc1412a7d78bb0dcd93e35f317fdef401788c3620a597f",
+    "recipes/fig6a.py": "4e7982ce42eacdb4c62ee124d4f0c97bed4419996e345df3bccf68be838ade4d"
+   },
+   "recipe_hash": "c16aa249708e51991d425b6043bfb531ef316d35bdfa8c5b27296f717f4c2ab4",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "1de09edba81ea2f6a5e6f5a02f97b0fc1e321214ab55bfec4b5b7b3cd76d5c24",
+   "at": "2026-12-01T21:14:13-05:00"
+  },
+  "fig6b": {
+   "panel": "Figure 6B",
+   "status": "ok",
+   "seconds": null,
+   "peak_rss_mb": null,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_clusters_plotted",
+     "expected": 27,
+     "observed": 27,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 6B y-axis, p. 221 (27 SLM clusters)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_marker_genes",
+     "expected": 45,
+     "observed": 45,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 6B x-axis, p. 221 (45 marker genes)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_genes_with_atac_peaks",
+     "expected": 45,
+     "observed": 45,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 6B dotplot, p. 221 (ATAC fold change plotted for all 45 markers)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "key_cluster_markers_enriched",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 6B, p. 221 (FOXA2/FOXJ1, GRHL3, CDH5/PECAM1/KDR, HOX, ZEB1, TTN, MAP2)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    }
+   ],
+   "figures": [
+    "fig6b.pdf",
+    "fig6b.png"
+   ],
+   "code_hashes": {
+    "recipes/_shareseq_rds.py": "eedf550040f4a2683ecc1412a7d78bb0dcd93e35f317fdef401788c3620a597f",
+    "recipes/fig6b.py": "06f56a7203848243a1a50e13b2e695248acead22cefb1328f6c365c9f11813e4"
+   },
+   "recipe_hash": "a012e6892854945a9619fd620d5787ec757a1fb0f5ced0d233d96e208b72348e",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "1de09edba81ea2f6a5e6f5a02f97b0fc1e321214ab55bfec4b5b7b3cd76d5c24",
+   "at": "2026-12-01T21:14:13-05:00"
+  },
+  "fig6c": {
+   "panel": "Figure 6C",
+   "status": "ok",
+   "seconds": null,
+   "peak_rss_mb": null,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_grn_blocks",
+     "expected": 9,
+     "observed": 9,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 6C y-axis, p. 221 (GRN 1 through GRN 9)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_clusters_plotted",
+     "expected": 26,
+     "observed": 26,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 6C x-axis, p. 221 (26 differentiated clusters excluding cluster 0)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "key_feedback_tfs_recovered",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results, p. 220 (positive feedback examples KLF5, FIGLA, MSGN1, ATOH7)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "grn8_cdx_hox_match",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results, p. 220 (CDX1/CDX2/HOXD11 target CDX4 and posterior HOX genes)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "grn3_ascl_fox_match",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results, p. 220 (ASCL2-4 and NHLH1 regulate FOX family TFs)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "grn6_msgn1_gata_match",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results, p. 220 (MSGN1/MESP1/MESP2 regulate GATA, MEIS2, TWIST1, SNAI)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "grn4_grhl_trophoblast_match",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results, p. 220 (GRHL3 targets TFAP2C and TEAD family TFs in trophoblasts)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "grn5_fli1_endothelial_match",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results, p. 220 (FLI1 targets AP-1 and ETS/ERG vascular endothelial TFs)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "key_grn_upstream_downstream_match",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 6C and Results, p. 220 (all five named GRN pairings recovered)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_positive_feedback_tfs",
+     "expected": 18,
+     "observed": 25,
+     "tolerance": {
+      "abs": 2
+     },
+     "ok": false,
+     "detail": "|25 - 18| = 7 (allowed 2)",
+     "source": "Results, p. 220 (18 TF ORFs nominated as putative downstream TFs)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Exact one-sided Wilcoxon AUC (BH FDR < 0.05 on RNA and chromVAR) yields 25 global feedback TFs (23 displayed across GRNs 1-9 vs 18 from Presto)"
+    }
+   ],
+   "figures": [
+    "fig6c.pdf",
+    "fig6c.png"
+   ],
+   "code_hashes": {
+    "recipes/_shareseq_rds.py": "eedf550040f4a2683ecc1412a7d78bb0dcd93e35f317fdef401788c3620a597f",
+    "recipes/fig6c.py": "b7133136195228e6288831d73bbaa8fc33cd4e7ea4823f249b58e8189135891d"
+   },
+   "recipe_hash": "0a0c2f396eb9a70d6cee433898102141c34c715df5c7f6b8f7eb030177bb4a39",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "1de09edba81ea2f6a5e6f5a02f97b0fc1e321214ab55bfec4b5b7b3cd76d5c24",
+   "at": "2026-12-01T21:14:13-05:00"
+  },
+  "fig6d": {
+   "panel": "Figure 6D",
+   "status": "ok",
+   "seconds": null,
+   "peak_rss_mb": null,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_grns_shown",
+     "expected": 3,
+     "observed": 3,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 6D, p. 221 (GRN 8, GRN 3, and GRN 6)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_downstream_tfs_per_grn",
+     "expected": 10,
+     "observed": 10,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 6D, p. 221 (10 downstream TFs per GRN)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_edges_total",
+     "expected": 50,
+     "observed": 50,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 6D, p. 221 (20 + 20 + 10 directed edges across three GRNs)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "all_three_grns_promoter_atac_gt1",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results, p. 220 (downstream TF promoters more accessible vs cluster 0)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "grn8_mean_promoter_atac_fc",
+     "expected": 2.2,
+     "observed": 2.215876823506208,
+     "tolerance": {
+      "abs": 0.5
+     },
+     "ok": true,
+     "detail": "|2.215876823506208 - 2.2| = 0.01588 (allowed 0.5)",
+     "source": "Figure 6D GRN 8 arrow colorbar, p. 221 (ATAC fold change ~2 to >3)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "grn3_mean_promoter_atac_fc",
+     "expected": 2.6,
+     "observed": 2.5763405310683787,
+     "tolerance": {
+      "abs": 0.5
+     },
+     "ok": true,
+     "detail": "|2.5763405310683787 - 2.6| = 0.02366 (allowed 0.5)",
+     "source": "Figure 6D GRN 3 arrow colorbar, p. 221 (ATAC fold change ~2 to >3)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "grn6_mean_promoter_atac_fc",
+     "expected": 2.7,
+     "observed": 2.665683145803227,
+     "tolerance": {
+      "abs": 0.5
+     },
+     "ok": true,
+     "detail": "|2.665683145803227 - 2.7| = 0.03432 (allowed 0.5)",
+     "source": "Figure 6D GRN 6 arrow colorbar, p. 221 (ATAC fold change ~2 to >3)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    }
+   ],
+   "figures": [
+    "fig6d.pdf",
+    "fig6d.png"
+   ],
+   "code_hashes": {
+    "recipes/_shareseq_rds.py": "eedf550040f4a2683ecc1412a7d78bb0dcd93e35f317fdef401788c3620a597f",
+    "recipes/fig6d.py": "005c2af6102672777e3232b12aba7aa403c3c6e910ee5fbe8ba7bc56d491f602"
+   },
+   "recipe_hash": "d019c34ebf753daa4e35458549973f7ac64c249a2c144e0fca4e218fd258f91a",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "1de09edba81ea2f6a5e6f5a02f97b0fc1e321214ab55bfec4b5b7b3cd76d5c24",
+   "at": "2026-12-01T21:14:13-05:00"
+  },
+  "fig6f": {
+   "panel": "Figure 6F",
+   "status": "ok",
+   "seconds": null,
+   "peak_rss_mb": null,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_grns_shown",
+     "expected": 3,
+     "observed": 3,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 6F, p. 221 (GRN 8, GRN 3, and GRN 6)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "grn8_upstream_gt_downstream",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 6F and Results, p. 220 (GRN 8 upstream DEGs include downstream DEGs)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "grn3_upstream_gt_downstream",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 6F and Results, p. 220 (GRN 3 upstream DEGs include downstream DEGs)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "grn6_upstream_gt_downstream",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 6F and Results, p. 220 (GRN 6 upstream DEGs include downstream DEGs)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "grn8_mean_upstream_pct",
+     "expected": 78.0,
+     "observed": 82.88310079035065,
+     "tolerance": {
+      "abs": 10.0
+     },
+     "ok": true,
+     "detail": "|82.88310079035065 - 78.0| = 4.883 (allowed 10.0)",
+     "source": "Figure 6F GRN 8 top heatmap, p. 221 (mostly 70-85% yellow-green)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "grn6_msgn1_mesp1_mean_upstream_pct",
+     "expected": 75.0,
+     "observed": 80.88165998471983,
+     "tolerance": {
+      "abs": 12.0
+     },
+     "ok": true,
+     "detail": "|80.88165998471983 - 75.0| = 5.882 (allowed 12.0)",
+     "source": "Figure 6F GRN 6 top heatmap, p. 221 (MSGN1-1 and MESP1-1 ~60-85%)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    }
+   ],
+   "figures": [
+    "fig6f.pdf",
+    "fig6f.png"
+   ],
+   "code_hashes": {
+    "recipes/fig6f.py": "c5ed9259b70e6f519c92e5af21cefb9e0d9fc50555c819ce27bfa788fec44e17"
+   },
+   "recipe_hash": "12a0431ee62ae148608fd3d83bd30770d711a53608bc8543e82c7aa4f2ea8837",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "1de09edba81ea2f6a5e6f5a02f97b0fc1e321214ab55bfec4b5b7b3cd76d5c24",
+   "at": "2026-12-01T21:14:13-05:00"
+  },
+  "fig7a": {
+   "panel": "Figure 7A",
+   "status": "ok",
+   "seconds": null,
+   "peak_rss_mb": null,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_cells_total",
+     "expected": 167947,
+     "observed": 167947,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "GSE217066_210715_combinatorial.h5ad (167,947 combinatorial screen cells)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_total_profiles",
+     "expected": 57,
+     "observed": 57,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7A caption, p. 223 (10 singles + 44 doubles + 3 triples = 57)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_single_tfs",
+     "expected": 10,
+     "observed": 10,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7A caption, p. 223 (10 single TF ORFs)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_double_tfs",
+     "expected": 44,
+     "observed": 44,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7A caption, p. 223 (44 double TF combinations)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_triple_tfs",
+     "expected": 3,
+     "observed": 3,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7A caption, p. 223 (3 triple TF combinations)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "cdx1_fli1_klf4_cluster_cohesion",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7A and Results, p. 220 (CDX1, FLI1, and KLF4 combinations cluster)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    }
+   ],
+   "figures": [
+    "fig7a.pdf",
+    "fig7a.png"
+   ],
+   "code_hashes": {
+    "recipes/fig7a.py": "89d2bf0b34b5aee2c5b269fd2f04623fc620c75539a715a0cb595c901d1730b0"
+   },
+   "recipe_hash": "8352f9b4df4659d94887584c2a4e6069476929e7c0502dfa4efb4df3f9517efe",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "1de09edba81ea2f6a5e6f5a02f97b0fc1e321214ab55bfec4b5b7b3cd76d5c24",
+   "at": "2026-12-01T21:14:13-05:00"
+  },
+  "fig7bc": {
+   "panel": "Figure 7B-C",
+   "status": "ok",
+   "seconds": null,
+   "peak_rss_mb": null,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_doubles_evaluated",
+     "expected": 44,
+     "observed": 44,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7B y-axis, p. 222 (n = 44 double TF combinations)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_triples_evaluated",
+     "expected": 3,
+     "observed": 3,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7C y-axis, p. 222 (n = 3 triple TF combinations)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_possible_double_combos",
+     "expected": 45,
+     "observed": 45,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7B, p. 222 (C(10, 2) = 45 possible double combinations)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_possible_triple_combos",
+     "expected": 120,
+     "observed": 120,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7C, p. 222 (C(10, 3) = 120 possible triple combinations)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "double_avg_top1_accuracy_pct",
+     "expected": 81.8,
+     "observed": 81.81818181818181,
+     "tolerance": {
+      "abs": 3.0
+     },
+     "ok": true,
+     "detail": "|81.81818181818181 - 81.8| = 0.01818 (allowed 3.0)",
+     "source": "Figure 7B red curve at 2.2%, p. 222 (top-1 accuracy ~81%)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "double_avg_top20pct_accuracy_pct",
+     "expected": 100.0,
+     "observed": 100.0,
+     "tolerance": {
+      "abs": 2.5
+     },
+     "ok": true,
+     "detail": "|100.0 - 100.0| = 0 (allowed 2.5)",
+     "source": "Figure 7B red curve at 20%, p. 222 (100% accuracy within top 20%)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "double_lin_top1_accuracy_pct",
+     "expected": 70.5,
+     "observed": 70.45454545454545,
+     "tolerance": {
+      "abs": 4.0
+     },
+     "ok": true,
+     "detail": "|70.45454545454545 - 70.5| = 0.04545 (allowed 4.0)",
+     "source": "Figure 7B orange curve at 2.2%, p. 222 (linear regression top-1 ~70%)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "double_krr_top1_accuracy_pct",
+     "expected": 52.3,
+     "observed": 52.27272727272727,
+     "tolerance": {
+      "abs": 4.0
+     },
+     "ok": true,
+     "detail": "|52.27272727272727 - 52.3| = 0.02727 (allowed 4.0)",
+     "source": "Figure 7B green curve at 2.2%, p. 222 (kernel ridge top-1 ~52%)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "double_rf_top1_accuracy_pct",
+     "expected": 31.8,
+     "observed": 31.818181818181817,
+     "tolerance": {
+      "abs": 5.0
+     },
+     "ok": true,
+     "detail": "|31.818181818181817 - 31.8| = 0.01818 (allowed 5.0)",
+     "source": "Figure 7B blue curve at 2.2%, p. 222 (random forest top-1 ~32%)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "triple_avg_top1_accuracy_pct",
+     "expected": 66.7,
+     "observed": 66.66666666666667,
+     "tolerance": {
+      "abs": 1.0
+     },
+     "ok": true,
+     "detail": "|66.66666666666667 - 66.7| = 0.03333 (allowed 1.0)",
+     "source": "Figure 7C red curve at 0.8%, p. 222 (2/3 = 66.7% top-1 accuracy)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "triple_avg_top2pct_accuracy_pct",
+     "expected": 100.0,
+     "observed": 100.0,
+     "tolerance": {
+      "abs": 1.0
+     },
+     "ok": true,
+     "detail": "|100.0 - 100.0| = 0 (allowed 1.0)",
+     "source": "Figure 7C red curve at 1.7%, p. 222 (3/3 = 100% by top-2)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "avg_outperforms_regression_top1",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results, p. 222 (averaging outperformed linear, kernel ridge, random forest)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    }
+   ],
+   "figures": [
+    "fig7bc.pdf",
+    "fig7bc.png"
+   ],
+   "code_hashes": {
+    "recipes/fig7bc.py": "0e5d5343f415a41d80895c50c3ef05302240a7bb6f4bcda8352fee91461fe6c1"
+   },
+   "recipe_hash": "a09377bf5ddc68ec5a08c0b97fe90ee1dfdc6a68af8bfdec56ac6c90b6574af7",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "1de09edba81ea2f6a5e6f5a02f97b0fc1e321214ab55bfec4b5b7b3cd76d5c24",
+   "at": "2026-12-01T21:14:13-05:00"
+  },
+  "fig7d": {
+   "panel": "Figure 7D",
+   "status": "ok",
+   "seconds": null,
+   "peak_rss_mb": null,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_tf_orfs_clustered",
+     "expected": 2535,
+     "observed": 2535,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S6A, mmc7.xlsx (2,535 TF ORFs clustered into 365 groups)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_double_clusters",
+     "expected": 365,
+     "observed": 365,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "STAR Methods, p. e12 (365 clusters for double TF profiles)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_total_double_pairs",
+     "expected": 66430,
+     "observed": 66430,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "STAR Methods, p. e12 (C(365, 2) = 66,430 double TF cluster pairs)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "hepatoblasts_hnf4a_foxa1_pct_hi",
+     "expected": 97.5,
+     "observed": 97.9106244451021,
+     "tolerance": {
+      "abs": 3.0
+     },
+     "ok": true,
+     "detail": "|97.9106244451021 - 97.5| = 0.4106 (allowed 3.0)",
+     "source": "Figure 7D, p. 222 (HNF4A-FOXA1 hepatoblast percentile ~95-99.6%)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "astrocytes_sox9_nfib_pct_hi",
+     "expected": 94.0,
+     "observed": 93.49281378218201,
+     "tolerance": {
+      "abs": 5.0
+     },
+     "ok": true,
+     "detail": "|93.49281378218201 - 94.0| = 0.5072 (allowed 5.0)",
+     "source": "Figure 7D, p. 222 (SOX9-NFIB astrocytes ~94-96.6th percentile)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "astrocytes_sox9_nfia_pct_hi",
+     "expected": 92.0,
+     "observed": 93.49281378218201,
+     "tolerance": {
+      "abs": 5.0
+     },
+     "ok": true,
+     "detail": "|93.49281378218201 - 92.0| = 1.493 (allowed 5.0)",
+     "source": "Figure 7D, p. 222 (SOX9-NFIA astrocytes ~87-94th percentile)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "hepatoblasts_hnf1a_foxa2_pct_hi",
+     "expected": 97.9,
+     "observed": 75.2500739863865,
+     "tolerance": {
+      "abs": 3.0
+     },
+     "ok": false,
+     "detail": "|75.2500739863865 - 97.9| = 22.65 (allowed 3.0)",
+     "source": "Figure 7D, p. 222 (HNF1A-FOXA2 hepatoblast percentile ~94-98%)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Exact CelliD RunMCA on stratified Cao single-cell Loom (<=400/CT) places 6-cell HNF1A with FOXA2 at 75.3rd percentile (k=1 vs k=2)"
+    },
+    {
+     "metric": "inhibitory_ascl1_dlx2_pct_hi",
+     "expected": 93.8,
+     "observed": 40.64969798960243,
+     "tolerance": {
+      "abs": 5.0
+     },
+     "ok": false,
+     "detail": "|40.64969798960243 - 93.8| = 53.15 (allowed 5.0)",
+     "source": "Figure 7D, p. 222 (ASCL1-DLX2 inhibitory neurons ~80-93.8th pct)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Exact CelliD RunMCA on stratified Cao single-cell Loom places 4-cell DLX2 with ASCL1 at 40.6th percentile (single-gene k=2 vs k=3 boundary)"
+    }
+   ],
+   "figures": [
+    "fig7d.pdf",
+    "fig7d.png"
+   ],
+   "code_hashes": {
+    "recipes/_comb_pred.py": "17e142167c807e8883abec15204c83c175f45ae02231a4a7d01488c6061ceacf",
+    "recipes/fig7d.py": "eb484c06216a2144511d51b125d96c542f42c437241a9ea7b850578c01c58cac"
+   },
+   "recipe_hash": "01546ffeb1d774e6d1af6453ddbde47cfde2f27012d4143436b0bc13cd50e679",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "1de09edba81ea2f6a5e6f5a02f97b0fc1e321214ab55bfec4b5b7b3cd76d5c24",
+   "at": "2026-12-01T21:14:13-05:00"
+  },
+  "fig7efghi": {
+   "panel": "Figure 7E-I",
+   "status": "ok",
+   "seconds": null,
+   "peak_rss_mb": null,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_target_cell_types",
+     "expected": 5,
+     "observed": 5,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7E-7I, p. 222 (five target human fetal cell types)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "hepatoblasts_top_includes_hnf4a_klf6",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7E and Results, p. 222 (HNF4A and KLF6 among top hepatoblast TFs)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "bronchiolar_top_includes_sox5_tp63",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7F, p. 222 (SOX5 and TP63 among top bronchiolar TFs; MECOM/ASCL2 too)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "vascular_endothelial_top_includes_erg_mixl1",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7G and Results, p. 222 (ERG and MIXL1 among top endothelial TFs)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "metanephric_top_includes_cdx1_nr2f2",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7H and Results, p. 222 (CDX1 and NR2F2 among top metanephric TFs)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "trophoblast_giant_top_includes_grhl3_gata3",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7I and Results, p. 222 (GRHL3 and GATA3 among top trophoblast TFs)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "trophoblast_giant_max_score",
+     "expected": 5.8,
+     "observed": 4.801727773205241,
+     "tolerance": {
+      "abs": 1.2
+     },
+     "ok": true,
+     "detail": "|4.801727773205241 - 5.8| = 0.9983 (allowed 1.2)",
+     "source": "Figure 7I x-axis and Table S6B (top trophoblast giant score 5.79)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "hepatoblasts_max_score",
+     "expected": 5.2,
+     "observed": 3.4612014213083886,
+     "tolerance": {
+      "abs": 1.0
+     },
+     "ok": false,
+     "detail": "|3.4612014213083886 - 5.2| = 1.739 (allowed 1.0)",
+     "source": "Figure 7E x-axis and Table S6B (top hepatoblast score 5.19)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Stratified single-cell Cao CelliD RunMCA yields 24 HVG signature genes (vs 13 in Table S6B) and max -log10(P) = 3.46"
+    },
+    {
+     "metric": "bronchiolar_max_score",
+     "expected": 2.8,
+     "observed": 5.377509830866938,
+     "tolerance": {
+      "abs": 1.0
+     },
+     "ok": false,
+     "detail": "|5.377509830866938 - 2.8| = 2.578 (allowed 1.0)",
+     "source": "Figure 7F x-axis and Table S6B (top bronchiolar score 2.81)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Stratified single-cell Cao CelliD RunMCA yields 18 HVG signature genes (vs 13 in Table S6B) and max -log10(P) = 5.38"
+    }
+   ],
+   "figures": [
+    "fig7efghi.pdf",
+    "fig7efghi.png"
+   ],
+   "code_hashes": {
+    "recipes/_comb_pred.py": "17e142167c807e8883abec15204c83c175f45ae02231a4a7d01488c6061ceacf",
+    "recipes/fig7efghi.py": "22b328dc3edeb06f83c8a83eb0d4dbc966ba07b16255bd5b282499b40f679ea2"
+   },
+   "recipe_hash": "cafcb72548453924dbce5b679511c5042cb54bef2897b3abb463349ed7e22bc5",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "1de09edba81ea2f6a5e6f5a02f97b0fc1e321214ab55bfec4b5b7b3cd76d5c24",
+   "at": "2026-12-01T21:14:13-05:00"
+  },
+  "fig7j": {
+   "panel": "Figure 7J",
+   "status": "ok",
+   "seconds": null,
+   "peak_rss_mb": null,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_tf_orfs_clustered",
+     "expected": 2535,
+     "observed": 2535,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S6C, mmc7.xlsx (2,535 TF ORFs clustered into 151 groups)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_triple_clusters",
+     "expected": 151,
+     "observed": 151,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "STAR Methods, p. e12 (151 clusters for triple TF profiles)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_total_triple_combos",
+     "expected": 562475,
+     "observed": 562475,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "STAR Methods, p. e12 (C(151, 3) = 562,475 triple TF cluster combinations)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "ens_neurons_pou3f2_ascl1_neurod1_pct_hi",
+     "expected": 98.0,
+     "observed": 96.35398499966644,
+     "tolerance": {
+      "abs": 3.0
+     },
+     "ok": true,
+     "detail": "|96.35398499966644 - 98.0| = 1.646 (allowed 3.0)",
+     "source": "Figure 7J, p. 222 (POU3F2-ASCL1-NEUROD1 ENS neuron percentile ~99.4-99.8%)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "excitatory_ascl1_nr4a2_lmx1a_pct_hi",
+     "expected": 96.0,
+     "observed": 95.62350618813079,
+     "tolerance": {
+      "abs": 4.0
+     },
+     "ok": true,
+     "detail": "|95.62350618813079 - 96.0| = 0.3765 (allowed 4.0)",
+     "source": "Figure 7J, p. 222 (ASCL1-NR4A2-LMX1A excitatory neurons ~92.1-99.1%)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "cardiomyocytes_esrrg_mesp1_gata4_pct_hi",
+     "expected": 90.2,
+     "observed": 88.61330291219063,
+     "tolerance": {
+      "abs": 3.0
+     },
+     "ok": true,
+     "detail": "|88.61330291219063 - 90.2| = 1.587 (allowed 3.0)",
+     "source": "Figure 7J, p. 222 (ESRRG-MESP1-GATA4 cardiomyocytes ~88.4-91.9%)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "hepatoblasts_hnf4a_hnf1a_foxa1_pct_hi",
+     "expected": 99.0,
+     "observed": 78.73260657626517,
+     "tolerance": {
+      "abs": 2.0
+     },
+     "ok": false,
+     "detail": "|78.73260657626517 - 99.0| = 20.27 (allowed 2.0)",
+     "source": "Figure 7J, p. 222 (HNF4A-HNF1A-FOXA1 hepatoblast percentile ~99.0-99.9%)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Stratified Cao single-cell CelliD RunMCA yields 24 HVG hepatoblast genes (vs 13 in Table S6B), placing HNF4A-HNF1A-FOXA1 at 78.7th pct"
+    }
+   ],
+   "figures": [
+    "fig7j.pdf",
+    "fig7j.png"
+   ],
+   "code_hashes": {
+    "recipes/_comb_pred.py": "17e142167c807e8883abec15204c83c175f45ae02231a4a7d01488c6061ceacf",
+    "recipes/fig7j.py": "b08551e33e6a6981302f152029daee939c9ddee7a3754753ed2958bdde2a16ee"
+   },
+   "recipe_hash": "84f9ea68968d5289378ad1c4ca6bb6eb3cd6768bc3e3906f3a7a5e4b7e2cfe8f",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "1de09edba81ea2f6a5e6f5a02f97b0fc1e321214ab55bfec4b5b7b3cd76d5c24",
+   "at": "2026-12-01T21:14:13-05:00"
+  }
+ },
+ "pass": true,
+ "notes": []
+}

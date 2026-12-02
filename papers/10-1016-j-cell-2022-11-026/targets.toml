@@ -1,0 +1,1893 @@
+# Verification targets for Joung, Ma, Tay et al., Cell 2023 (DOI 10.1016/j.cell.2022.11.026)
+# All expected values are drawn from the published paper text, main figures, and Supplementary Tables S1 to S6.
+
+[[target]]
+recipe = "fig1bcd"
+metric = "n_cells"
+expected = 671453
+tolerance = { exact = true }
+source = "Figure 1B-D legend, p. 210 (671,453 cells)"
+kind = "tally"
+required = true
+note = "Total subsampled TF Atlas cells profiled across 3,266 transcription factor isoforms."
+
+[[target]]
+recipe = "fig1bcd"
+metric = "n_tf_isoforms"
+expected = 3266
+tolerance = { exact = true }
+source = "Figure 1B-D legend, p. 210 (3,266 TF isoforms)"
+kind = "tally"
+required = true
+note = "Number of transcription factor isoforms retained in the subsampled TF Atlas."
+
+[[target]]
+recipe = "fig1bcd"
+metric = "n_louvain_clusters"
+expected = 9
+tolerance = { exact = true }
+source = "Figure 1B, p. 210 (Louvain clusters 0 through 8)"
+kind = "tally"
+required = true
+note = "Nine Louvain clusters partitioning the 671,453-cell TF Atlas UMAP."
+
+[[target]]
+recipe = "fig1bcd"
+metric = "differentiated_clusters_6_8_cells"
+expected = 28825
+tolerance = { exact = true }
+source = "Results, p. 213 and Figure 1B (differentiated clusters 6 to 8)"
+kind = "tally"
+required = true
+note = "Exact cell count residing in differentiated Louvain clusters 6, 7, and 8."
+
+[[target]]
+recipe = "fig1bcd"
+metric = "fbn2_diff_vs_stem_ratio"
+expected = 10.0
+tolerance = { range = [2.0, 200.0] }
+source = "Results, p. 211 and Figure 1C (higher FBN2 in clusters 6 to 8)"
+kind = "figure"
+required = true
+note = "Differentiation marker FBN2 arithmetic mean expression ratio in clusters 6 to 8 relative to clusters 0 to 5."
+
+[[target]]
+recipe = "fig1bcd"
+metric = "ttn_diff_vs_stem_ratio"
+expected = 10.0
+tolerance = { range = [2.0, 200.0] }
+source = "Results, p. 211 and Figure 1C (higher TTN in clusters 6 to 8)"
+kind = "figure"
+required = true
+note = "Differentiation marker TTN arithmetic mean expression ratio in clusters 6 to 8 relative to clusters 0 to 5."
+
+[[target]]
+recipe = "fig1bcd"
+metric = "lin28a_diff_vs_stem_ratio"
+expected = 0.5
+tolerance = { range = [0.01, 0.98] }
+source = "Results, p. 211 and Figure 1C (lower LIN28A in clusters 6 to 8; directional < 1.0 builder threshold)"
+kind = "figure"
+required = true
+note = "Pluripotency marker LIN28A mean expression ratio in clusters 6 to 8 relative to clusters 0 to 5 (strictly below 1.0, confirming depletion in differentiated clusters)."
+
+[[target]]
+recipe = "fig1bcd"
+metric = "pou5f1_diff_vs_stem_ratio"
+expected = 0.5
+tolerance = { range = [0.01, 0.98] }
+source = "Results, p. 211 and Figure 1C (lower POU5F1 in clusters 6 to 8; directional < 1.0 builder threshold)"
+kind = "figure"
+required = true
+note = "Pluripotency marker POU5F1 (OCT4) mean expression ratio in clusters 6 to 8 relative to clusters 0 to 5 (strictly below 1.0, confirming depletion in differentiated clusters)."
+
+[[target]]
+recipe = "fig1bcd"
+metric = "dpt_diff_vs_stem_ratio"
+expected = 15.0
+tolerance = { range = [5.0, 200.0] }
+source = "Figure 1D, p. 210 (diffusion pseudotime enriched in clusters 6 to 8)"
+kind = "figure"
+required = true
+note = "Mean diffusion pseudotime ratio in differentiated clusters 6 to 8 relative to clusters 0 to 5."
+
+[[target]]
+recipe = "fig1e"
+metric = "top_up_genes_count"
+expected = 1000
+tolerance = { exact = true }
+source = "Figure 1E legend, p. 211 (top 1,000 upregulated genes)"
+kind = "tally"
+required = true
+note = "Top 1,000 genes significantly upregulated over diffusion pseudotime (FDR < 0.05)."
+
+[[target]]
+recipe = "fig1e"
+metric = "top_down_genes_count"
+expected = 1000
+tolerance = { exact = true }
+source = "Figure 1E legend, p. 211 (top 1,000 downregulated genes)"
+kind = "tally"
+required = true
+note = "Top 1,000 genes significantly downregulated over diffusion pseudotime (FDR < 0.05)."
+
+[[target]]
+recipe = "fig1e"
+metric = "labeled_up_genes_in_top1000"
+expected = 9
+tolerance = { exact = true }
+source = "Figure 1E and Table S2A (9 labeled upregulated genes)"
+kind = "figure"
+required = true
+note = "All 9 labeled upregulated marker genes (FBN2, SLIT2, PRTG, TTN, FN1, CHODL, FGF13, SOX5, NLGN1) recovered among the top 1,000 upregulated genes."
+
+[[target]]
+recipe = "fig1e"
+metric = "labeled_down_genes_in_top1000"
+expected = 10
+tolerance = { exact = true }
+source = "Figure 1E and Table S2A (10 labeled downregulated genes)"
+kind = "figure"
+required = true
+note = "All 10 labeled downregulated marker genes (SOX2, NCL, HMGA1, PODXL, L1TD1, POU5F1, PTMA, NPM1, LIN28A, CD24) recovered among the top 1,000 downregulated genes."
+
+[[target]]
+recipe = "fig1e"
+metric = "fbn2_up_rank"
+expected = 1
+tolerance = { range = [1, 10] }
+source = "Figure 1E and Table S2A (FBN2 rank 1 upregulated)"
+kind = "figure"
+required = true
+note = "FBN2 ranks at the very top of upregulated genes along diffusion pseudotime."
+
+[[target]]
+recipe = "fig1e"
+metric = "cd24_down_rank"
+expected = 1
+tolerance = { range = [1, 10] }
+source = "Figure 1E and Table S2A (CD24 rank 1 downregulated)"
+kind = "figure"
+required = true
+note = "CD24 ranks at the very top of downregulated genes along diffusion pseudotime."
+
+[[target]]
+recipe = "fig1e"
+metric = "lin28a_down_rank"
+expected = 2
+tolerance = { range = [1, 10] }
+source = "Figure 1E and Table S2A (LIN28A rank 2 downregulated)"
+kind = "figure"
+required = true
+note = "LIN28A ranks near the top of downregulated genes along diffusion pseudotime."
+
+[[target]]
+recipe = "fig1fg"
+metric = "n_up_pathways_plotted"
+expected = 10
+tolerance = { exact = true }
+source = "Figure 1F, p. 210 (10 upregulated pathways)"
+kind = "tally"
+required = true
+note = "Ten non-overlapping enriched Gene Ontology Biological Process pathways plotted for the top 100 upregulated pseudotime genes."
+
+[[target]]
+recipe = "fig1fg"
+metric = "n_down_pathways_plotted"
+expected = 10
+tolerance = { exact = true }
+source = "Figure 1G, p. 210 (10 downregulated pathways)"
+kind = "tally"
+required = true
+note = "Ten non-overlapping enriched Gene Ontology Biological Process pathways plotted for the top 100 downregulated pseudotime genes."
+
+[[target]]
+recipe = "fig1fg"
+metric = "axonogenesis_enriched_up"
+expected = 1
+tolerance = { exact = true }
+source = "Results, p. 213 and Figure 1F (axonogenesis enriched)"
+kind = "figure"
+required = true
+note = "Axonogenesis (GO:0007409) is significantly enriched (FDR < 0.05) among the top 100 upregulated pseudotime genes."
+
+[[target]]
+recipe = "fig1fg"
+metric = "axonogenesis_neg_log10_p"
+expected = 7.2
+tolerance = { abs = 0.5 }
+source = "Figure 1F, p. 210 (axonogenesis bar approximately 7.2)"
+kind = "discrepancy"
+required = false
+note = "Offline Bioconductor 3.20 GO.db and org.Hs.eg.db hypergeometric enrichment yields -log10 P = 8.10 versus published Figure 1F bar near 7.2 (GO annotation release drift since 2022 g:Profiler; axonogenesis remains the second most enriched upregulated pathway)."
+
+[[target]]
+recipe = "fig1fg"
+metric = "translation_is_top_down_pathway"
+expected = 1
+tolerance = { exact = true }
+source = "Results, p. 213 and Figure 1G (translation is top downregulated pathway)"
+kind = "figure"
+required = true
+note = "Translation is the single most significantly enriched pathway among the top 100 downregulated pseudotime genes."
+
+[[target]]
+recipe = "fig1fg"
+metric = "translation_neg_log10_p"
+expected = 98.0
+tolerance = { abs = 5.0 }
+source = "Figure 1G, p. 210 (translation bar approximately 98 on broken axis)"
+kind = "discrepancy"
+required = false
+note = "Offline Bioconductor 3.20 GO.db and org.Hs.eg.db yields -log10 P = 79.29 for cytoplasmic translation versus published Figure 1G bar near 98.0 (GO annotation release drift since 2022 g:Profiler; translation remains the top downregulated pathway by more than 70 log10 units)."
+
+[[target]]
+recipe = "fig1fg"
+metric = "heart_or_muscle_enriched_up"
+expected = 1
+tolerance = { exact = true }
+source = "Results, p. 213 and Figure 1F (heart morphogenesis and muscle contraction)"
+kind = "figure"
+required = true
+note = "Heart morphogenesis or muscle contraction is significantly enriched (FDR < 0.05) among the top 100 upregulated genes."
+
+[[target]]
+recipe = "fig1h"
+metric = "n_tf_orfs_tested"
+expected = 3266
+tolerance = { exact = true }
+source = "Results, p. 213 and Table S2B (3,266 TF ORFs)"
+kind = "tally"
+required = true
+note = "All 3,266 TF ORFs in the subsampled TF Atlas tested against GFP and mCherry controls."
+
+[[target]]
+recipe = "fig1h"
+metric = "n_sig_isoforms_fdr05"
+expected = 694
+tolerance = { exact = true }
+source = "Results, p. 213 and Table S2B (694 significant isoforms, FDR < 0.05)"
+kind = "figure"
+required = true
+note = "Number of TF isoforms significantly altering diffusion pseudotime (Wilcoxon rank-sum test, Benjamini-Hochberg FDR < 0.05)."
+
+[[target]]
+recipe = "fig1h"
+metric = "n_sig_tf_genes_fdr05"
+expected = 496
+tolerance = { exact = true }
+source = "Results, p. 213 and Table S2B (496 significant TF genes, FDR < 0.05)"
+kind = "figure"
+required = true
+note = "Number of unique TF genes with at least one isoform significantly altering diffusion pseudotime (FDR < 0.05)."
+
+[[target]]
+recipe = "fig1h"
+metric = "n_multi_isoform_sig_genes"
+expected = 320
+tolerance = { exact = true }
+source = "Figure 1H legend, p. 211 and Table S2B (320 multi-isoform TF genes)"
+kind = "figure"
+required = true
+note = "Number of multi-isoform TF genes with at least one significant isoform included in Figure 1H."
+
+[[target]]
+recipe = "fig1h"
+metric = "klf5_both_isoforms_sig"
+expected = 1
+tolerance = { exact = true }
+source = "Figure 1H and Table S2C (both KLF5 isoforms p < 1e-40)"
+kind = "figure"
+required = true
+note = "Both KLF5 splice isoforms strongly alter diffusion pseudotime."
+
+[[target]]
+recipe = "fig1h"
+metric = "eomes_isoform_discordant"
+expected = 1
+tolerance = { exact = true }
+source = "Figure 1H and Table S2C (EOMES isoforms span p = 2.04e-7 to 0.404)"
+kind = "figure"
+required = true
+note = "EOMES exhibits discordant splice isoforms spanning significant (p < 1e-5) to non-significant (p > 0.05)."
+
+[[target]]
+recipe = "fig2a"
+metric = "n_tf_orfs"
+expected = 3266
+tolerance = { exact = true }
+source = "Figure 2A legend, p. 213 (3,266 TF ORFs)"
+kind = "tally"
+required = true
+note = "Pairwise Pearson correlation and NMF heatmap spans all 3,266 TF ORFs."
+
+[[target]]
+recipe = "fig2a"
+metric = "n_nmf_programs"
+expected = 100
+tolerance = { exact = true }
+source = "Figure 2A legend, p. 213 and STAR Methods, p. e11 (100 gene programs)"
+kind = "tally"
+required = true
+note = "100 NMF gene programs (50 enriched plus 50 depleted)."
+
+[[target]]
+recipe = "fig2a"
+metric = "gfp_mcherry_pearson_r"
+expected = 0.85
+tolerance = { range = [0.6, 1.0] }
+source = "Figure 2A, p. 212 (GFP and mCherry negative controls cluster together)"
+kind = "figure"
+required = true
+note = "GFP and mCherry negative control ORFs show high pairwise Pearson correlation across z-scored NMF programs."
+
+[[target]]
+recipe = "fig2a"
+metric = "cdx1_cdx2_hdx_mean_r"
+expected = 0.65
+tolerance = { range = [0.35, 1.0] }
+source = "Results, p. 213 and Figure 2A (HDX clusters with CDX1 and CDX2)"
+kind = "figure"
+required = true
+note = "Orphan homeobox HDX clusters with and correlates strongly with CDX1 and CDX2."
+
+[[target]]
+recipe = "fig2a"
+metric = "esrrb_nanog_pearson_r"
+expected = 0.65
+tolerance = { range = [0.35, 1.0] }
+source = "Results, p. 213 and Figure 2C (ESRRB and NANOG functionally equivalent)"
+kind = "figure"
+required = true
+note = "Functionally equivalent pluripotency regulators ESRRB and NANOG exhibit strong positive correlation."
+
+[[target]]
+recipe = "fig2a"
+metric = "klf17_klf_activators_mean_r"
+expected = 0.55
+tolerance = { range = [0.3, 1.0] }
+source = "Results, p. 213 and Figure 2C (KLF17 groups with KLF1, KLF2, KLF4, KLF5)"
+kind = "figure"
+required = true
+note = "Uncharacterized KLF17 correlates positively with KLF activator family members KLF1, KLF2, KLF4, and KLF5."
+
+[[target]]
+recipe = "fig2a"
+metric = "dmrta2_tbxt_pearson_r"
+expected = 0.6
+tolerance = { range = [0.3, 1.0] }
+source = "Results, p. 213 and Figure 2B (DMRTA2 and TBXT group together)"
+kind = "figure"
+required = true
+note = "Cross-family mesoderm regulators DMRTA2 and TBXT correlate strongly across NMF gene programs."
+
+[[target]]
+recipe = "fig2a"
+metric = "pax2_pax5_pearson_r"
+expected = 0.65
+tolerance = { range = [0.35, 1.0] }
+source = "Results, p. 213 and Figure 2C (PAX2 and PAX5 functionally equivalent)"
+kind = "figure"
+required = true
+note = "Functionally equivalent PAX2 and PAX5 isoforms exhibit strong positive correlation."
+
+[[target]]
+recipe = "fig2bc"
+metric = "panel_b_n_programs"
+expected = 8
+tolerance = { exact = true }
+source = "Figure 2B, p. 212 (8 developmental gene programs)"
+kind = "tally"
+required = true
+note = "Eight enriched developmental gene programs displayed in zoomed Figure 2B."
+
+[[target]]
+recipe = "fig2bc"
+metric = "panel_c_n_programs"
+expected = 7
+tolerance = { exact = true }
+source = "Figure 2C, p. 212 (7 gene programs)"
+kind = "tally"
+required = true
+note = "Seven enriched gene programs displayed in zoomed Figure 2C."
+
+[[target]]
+recipe = "fig2bc"
+metric = "lim_homeodomain_mean_r"
+expected = 0.55
+tolerance = { range = [0.3, 1.0] }
+source = "Results, p. 213 and Figure 2B (18 LIM homeodomain TFs cluster tightly)"
+kind = "figure"
+required = true
+note = "Mean within-group pairwise Pearson correlation across LIM homeodomain TF isoforms (LHX1-6, LHX8-9, LMX1A, LMX1B)."
+
+[[target]]
+recipe = "fig2bc"
+metric = "posterior_hox_mean_r"
+expected = 0.55
+tolerance = { range = [0.3, 1.0] }
+source = "Results, p. 213 and Figure 2B (posterior HOX TFs cluster tightly)"
+kind = "figure"
+required = true
+note = "Mean within-group pairwise Pearson correlation across posterior HOX TF isoforms (HOXA7, HOXB8, HOXD8, HOXB9, HOXA10, HOXA11, HOXC12)."
+
+[[target]]
+recipe = "fig2bc"
+metric = "nuclear_receptor_mean_r"
+expected = 0.5
+tolerance = { range = [0.25, 1.0] }
+source = "Results, p. 213 and Figure 2C (8 nuclear receptors group together)"
+kind = "figure"
+required = true
+note = "Mean within-group pairwise Pearson correlation across nuclear receptor TF isoforms (NR1H2, NR1H3, NR1I2, NR1I3, PPARD, ESRRA)."
+
+[[target]]
+recipe = "fig2bc"
+metric = "panel_b_sig_go_programs"
+expected = 8
+tolerance = { exact = true }
+source = "Figure 2B, p. 212 (all 8 programs show GO enrichment p < 1e-3)"
+kind = "figure"
+required = true
+note = "Number of Figure 2B gene programs with significant Gene Ontology Biological Process enrichment (p < 0.05) from top-loaded genes."
+
+[[target]]
+recipe = "fig2bc"
+metric = "panel_c_sig_go_programs"
+expected = 7
+tolerance = { exact = true }
+source = "Figure 2C, p. 212 (all 7 programs show GO enrichment p < 0.05)"
+kind = "figure"
+required = true
+note = "Number of Figure 2C gene programs with significant Gene Ontology Biological Process enrichment (p < 0.05) from top-loaded genes."
+
+[[target]]
+recipe = "fig2d"
+metric = "n_cells"
+expected = 671453
+tolerance = { exact = true }
+source = "Figure 1B-D and Figure 2D, p. 212 (671,453 TF Atlas cells)"
+kind = "tally"
+required = true
+note = "All 671,453 TF Atlas cells plotted on the UMAP embedding."
+
+[[target]]
+recipe = "fig2d"
+metric = "n_programs_plotted"
+expected = 6
+tolerance = { exact = true }
+source = "Figure 2D, p. 212 (programs 5, 29, 23, 9, 27, and 4)"
+kind = "tally"
+required = true
+note = "Six highlighted NMF gene programs displayed on the UMAP strip."
+
+[[target]]
+recipe = "fig2d"
+metric = "prog5_diff_enrichment_ratio"
+expected = 10.0
+tolerance = { range = [2.0, 200.0] }
+source = "Figure 2D, p. 212 (program 5 enriched in differentiated tips)"
+kind = "figure"
+required = true
+note = "Program 5 (heart, limb, and muscle development) mean cell weight ratio in differentiated clusters 6 to 8 relative to clusters 0 to 5."
+
+[[target]]
+recipe = "fig2d"
+metric = "prog29_diff_enrichment_ratio"
+expected = 10.0
+tolerance = { range = [2.0, 200.0] }
+source = "Figure 2D, p. 212 (program 29 enriched in differentiated tips)"
+kind = "figure"
+required = true
+note = "Program 29 (connective tissue development) mean cell weight ratio in differentiated clusters 6 to 8 relative to clusters 0 to 5."
+
+[[target]]
+recipe = "fig2d"
+metric = "prog23_diff_enrichment_ratio"
+expected = 10.0
+tolerance = { range = [2.0, 200.0] }
+source = "Figure 2D, p. 212 (program 23 enriched in differentiated wing)"
+kind = "figure"
+required = true
+note = "Program 23 (chondrocyte and cartilage development) mean cell weight ratio in differentiated clusters 6 to 8 relative to clusters 0 to 5."
+
+[[target]]
+recipe = "fig2d"
+metric = "prog9_diff_enrichment_ratio"
+expected = 10.0
+tolerance = { range = [2.0, 200.0] }
+source = "Figure 2D, p. 212 (program 9 enriched in differentiated wing)"
+kind = "figure"
+required = true
+note = "Program 9 (Wnt signaling) mean cell weight ratio in differentiated clusters 6 to 8 relative to clusters 0 to 5."
+
+[[target]]
+recipe = "fig2d"
+metric = "prog27_diff_enrichment_ratio"
+expected = 5.0
+tolerance = { range = [1.5, 200.0] }
+source = "Figure 2D, p. 212 (program 27 enriched along differentiated boundary)"
+kind = "figure"
+required = true
+note = "Program 27 (synapse and cell junction) mean cell weight ratio in differentiated clusters 6 to 8 relative to clusters 0 to 5."
+
+[[target]]
+recipe = "fig2d"
+metric = "prog4_diff_enrichment_ratio"
+expected = 10.0
+tolerance = { range = [2.0, 200.0] }
+source = "Figure 2D, p. 212 (program 4 strongly enriched in differentiated cluster 7)"
+kind = "figure"
+required = true
+note = "Program 4 (metal ion response) mean cell weight ratio in differentiated clusters 6 to 8 relative to clusters 0 to 5."
+
+[[target]]
+recipe = "fig3ab"
+metric = "n_differentiated_cells"
+expected = 28825
+tolerance = { exact = true }
+source = "Figure 3A-B caption, p. 215 (28,825 differentiated cells)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig3ab"
+metric = "n_louvain_clusters"
+expected = 25
+tolerance = { exact = true }
+source = "Figure 3A legend, p. 214 (25 Louvain subclusters 0-17)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig3ab"
+metric = "n_unique_tf_orfs"
+expected = 2535
+tolerance = { exact = true }
+source = "Table S6A, mmc7.xlsx (2,535 TF ORFs in differentiated cells)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig3ab"
+metric = "all_three_germ_layers_and_trophoblast_recovered"
+expected = true
+tolerance = { exact = true }
+source = "Results, p. 215 (all three germ layers plus extraembryonic trophoblast)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig3ab"
+metric = "cl9_1_maps_to_trophoblasts"
+expected = true
+tolerance = { exact = true }
+source = "Figure 3B, p. 214 (cluster 9.1 syncytio- and villous cyto-trophoblasts)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig3ab"
+metric = "cl7_2_maps_to_vascular_endothelial"
+expected = true
+tolerance = { exact = true }
+source = "Figure 3B, p. 214 (cluster 7.2 vascular endothelial cells)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig3ab"
+metric = "cl11_1_maps_to_stromal"
+expected = true
+tolerance = { exact = true }
+source = "Figure 3B, p. 214 (cluster 11.1 stromal cells)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig3ab"
+metric = "cl7_0_maps_to_smooth_muscle"
+expected = true
+tolerance = { exact = true }
+source = "Figure 3B, p. 214 (cluster 7.0 smooth muscle cells)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig3ab"
+metric = "cl8_1_maps_to_intestinal_epithelial"
+expected = true
+tolerance = { exact = true }
+source = "Figure 3B, p. 214 (cluster 8.1 intestinal epithelial cells)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig3ab"
+metric = "cl16_maps_to_inhibitory_neurons"
+expected = true
+tolerance = { exact = true }
+source = "Figure 3D and Table S4A (cluster 16 LHX6 inhibitory neuron signature)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig3ab"
+metric = "cl10_top2_includes_metanephric"
+expected = true
+tolerance = { exact = true }
+source = "Figure 3B and Figure S3F (cluster 10 metanephric and ureteric bud cells)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig3ab"
+metric = "cl13_has_ciliated_or_bronchiolar"
+expected = true
+tolerance = { exact = true }
+source = "Figure 3B and Figure S3F (cluster 13 ciliated and bronchiolar epithelial)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig3ab"
+metric = "cl0_to_6_maps_to_squamous_epithelial"
+expected = true
+tolerance = { exact = true }
+source = "Figure 3B, p. 214 (clusters 0 to 6 labeled KLF/GRHL squamous epithelial)"
+kind = "discrepancy"
+required = false
+note = "Published Figure 3B relabeled early-differentiating clusters 0 to 6 as KLF/GRHL squamous epithelial post hoc (labels absent from Cao et al. Main_cluster_name). Across nine single-cell Cao Loom pipelines including native R Seurat FindTransferAnchors (pcaproject and CCA), only 3 to 188 of 28,825 cells map to Cao Squamous epithelial cells (0.055% of the fetal atlas; terminal KRT13/SPRR3 markers are undetectable in Day 7 SHARE-seq per Figure S3M) and clusters 0 to 6 never recover squamous labels, whereas kNN-smoothed pseudobulk specificity recovers all 7 cross-method consensus lineages plus stromal cells."
+
+[[target]]
+recipe = "fig3cd"
+metric = "n_atlas_cells"
+expected = 671453
+tolerance = { exact = true }
+source = "GSE217460_210322_TFAtlas_subsample_raw (671,453 TF Atlas cells)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig3cd"
+metric = "ami_gt5_tfs"
+expected = 0.43
+tolerance = { abs = 0.02 }
+source = "Results, p. 215 (adjusted mutual information 0.43 for TFs >5%)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig3cd"
+metric = "pax5_7_cl2_pct"
+expected = 40.0
+tolerance = { abs = 4.0 }
+source = "Figure 3C heatmap colorbar, p. 214 (PAX5-7 in cluster 2 near 40%)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig3cd"
+metric = "klf5_1_cl0_pct"
+expected = 28.0
+tolerance = { abs = 4.0 }
+source = "Figure 3C heatmap colorbar, p. 214 (KLF5-1 in cluster 0 near 28%)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig3cd"
+metric = "hnf4a_7_cl8_1_pct"
+expected = 26.0
+tolerance = { abs = 4.0 }
+source = "Figure 3C heatmap colorbar, p. 214 (HNF4A-7 in cluster 8.1 near 26%)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig3cd"
+metric = "cl2_top5_all_pax5_pax2"
+expected = true
+tolerance = { exact = true }
+source = "Figure 3C, p. 214 (cluster 2 top five: PAX5-7,5,6,2 and PAX2-2)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig3cd"
+metric = "cl0_top5_all_klf"
+expected = true
+tolerance = { exact = true }
+source = "Figure 3C, p. 214 (cluster 0 top five: KLF5-1,2, KLF2-1, KLF1-1, KLF4-1)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig3cd"
+metric = "cl8_1_top5_all_hnf4"
+expected = true
+tolerance = { exact = true }
+source = "Figure 3C, p. 214 (cluster 8.1 top five HNF4A/HNF4G isoforms)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig3cd"
+metric = "fli1_top_in_vascular_endothelial"
+expected = true
+tolerance = { exact = true }
+source = "Results, p. 215 and Figure 3D (FLI1 nominated for vascular endothelial)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig3cd"
+metric = "eomes_or_glis1_top_in_stromal"
+expected = true
+tolerance = { exact = true }
+source = "Results, p. 215 and Figure 3D (EOMES and GLIS1 nominated for stromal)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig3cd"
+metric = "hnf4a_top_in_intestinal_epithelial"
+expected = true
+tolerance = { exact = true }
+source = "Figure 3D, p. 214 (HNF4A isoforms nominated for intestinal epithelial)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig3cd"
+metric = "bhlha9_or_tbxt_top_in_smooth_muscle"
+expected = true
+tolerance = { exact = true }
+source = "Figure 3D, p. 214 (BHLHA9, TBXT, MSGN1 nominated for smooth muscle)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5b"
+metric = "n_tf_isoforms"
+expected = 90
+tolerance = { exact = true }
+source = "Results, p. 217 and STAR Methods, p. e7 (90 TF isoforms in iNP library)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5b"
+metric = "n_unique_tf_genes"
+expected = 70
+tolerance = { exact = true }
+source = "STAR Methods, p. e7 (70 TF genes selected for targeted iNP library)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5b"
+metric = "n_scrna_hvgs"
+expected = 1121
+tolerance = { exact = true }
+source = "STAR Methods, p. e10 (1,121 most variable genes in scRNA-seq screen)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5b"
+metric = "flowfish_10_top9_overlap_with_pub"
+expected = 9
+tolerance = { exact = true }
+source = "Figure 5B and Table S1B (exact 9/9 top 10% in 10-gene flow-FISH screen)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5b"
+metric = "flowfish_2_top9_overlap_with_pub"
+expected = 9
+tolerance = { exact = true }
+source = "Figure 5B and Table S1B (exact 9/9 top 10% in 2-gene flow-FISH screen)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5b"
+metric = "reporter_top9_overlap_with_pub"
+expected = 9
+tolerance = { exact = true }
+source = "Figure 5B and Table S1B (exact 9/9 top 10% in reporter screen)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5b"
+metric = "scrna_top9_overlap_with_pub"
+expected = 5
+tolerance = { range = [5, 9] }
+source = "Figure 5B and Table S1B (scRNA-seq top 10% via Cao brain astroglia)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5b"
+metric = "average_top9_overlap_with_pub"
+expected = 9
+tolerance = { exact = true }
+source = "Results, p. 217 and Figure 5B (exact 9/9 top average iNP candidate TFs)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5b"
+metric = "rfx4_nfib_pax6_ascl1_all_in_top9_average"
+expected = true
+tolerance = { exact = true }
+source = "Results, p. 217 (four multipotent iNP TFs among top 9 average ranks)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5b"
+metric = "flowfish_2_vs_10_p_lt_1e3"
+expected = true
+tolerance = { exact = true }
+source = "Results, p. 217 (concordant screens, Spearman correlation p < 1e-3)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5b"
+metric = "reporter_vs_flowfish_2_p_lt_1e3"
+expected = true
+tolerance = { exact = true }
+source = "Results, p. 217 (concordant screens, Spearman correlation p < 1e-3)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5b"
+metric = "flowfish_10_vs_scrna_p_lt_1e3"
+expected = true
+tolerance = { exact = true }
+source = "Results, p. 217 (concordant screens, Spearman correlation p < 1e-3)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5de"
+metric = "n_rfx4_ds_cells"
+expected = 15211
+tolerance = { exact = true }
+source = "Figure 5D-H caption, p. 219 (15,211 RFX4-DS cells)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5de"
+metric = "n_eb_cells"
+expected = 11148
+tolerance = { exact = true }
+source = "Figure 5D-H caption, p. 219 (11,148 EB cells)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5de"
+metric = "n_ds_cells"
+expected = 16421
+tolerance = { exact = true }
+source = "Figure 5D-H caption, p. 219 (16,421 DS cells)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5de"
+metric = "n_louvain_clusters"
+expected = 13
+tolerance = { exact = true }
+source = "Figure 5D legend, p. 218 (NP 1-11, CN, CNC = 13 clusters)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5f"
+metric = "rfx4_ds_s1_np1_pct"
+expected = 52.0
+tolerance = { abs = 3.0 }
+source = "Figure 5F heatmap colorbar, p. 218 (RFX4-DS S1 in NP 1 near 52%)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5f"
+metric = "rfx4_ds_s2_np2_pct"
+expected = 41.0
+tolerance = { abs = 3.0 }
+source = "Figure 5F heatmap colorbar, p. 218 (RFX4-DS S2 in NP 2 near 41%)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5f"
+metric = "eb_s2_np10_pct"
+expected = 63.0
+tolerance = { abs = 3.0 }
+source = "Figure 5F heatmap colorbar, p. 218 (EB S2 in NP 10 near 63%)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5f"
+metric = "ds_s1_np8_pct"
+expected = 40.0
+tolerance = { abs = 3.0 }
+source = "Figure 5F heatmap colorbar, p. 218 (DS S1 in NP 8 near 40%)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5f"
+metric = "ds_s2_np9_pct"
+expected = 38.0
+tolerance = { abs = 3.0 }
+source = "Figure 5F heatmap colorbar, p. 218 (DS S2 in NP 9 near 38%)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5f"
+metric = "rfx4_ds_replicates_confined_to_np1_np4"
+expected = true
+tolerance = { exact = true }
+source = "Figure 5F, p. 218 (both RFX4-DS replicates concentrated in NP 1-4)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5gh"
+metric = "n_hvgs"
+expected = 2305
+tolerance = { exact = true }
+source = "STAR Methods, p. e10 (Euclidean distances on 2,305 variable genes)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5gh"
+metric = "rfx4_ds_lowest_intra_and_inter"
+expected = true
+tolerance = { exact = true }
+source = "Results, p. 217 and Figure 5G-H (RFX4-DS most consistent within/between)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5gh"
+metric = "eb_inter_gt_intra"
+expected = true
+tolerance = { exact = true }
+source = "Figure 5G-H, p. 218 (EB inter-batch median exceeds intra-batch median)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5gh"
+metric = "intra_eb_p95"
+expected = 76.7
+tolerance = { abs = 1.0 }
+source = "Figure 5G boxplot upper whisker, p. 218 (EB 95th percentile near 76.7)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5gh"
+metric = "inter_eb_p95"
+expected = 79.1
+tolerance = { abs = 1.0 }
+source = "Figure 5H boxplot upper whisker, p. 218 (EB 95th percentile near 79.1)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5gh"
+metric = "intra_rfx4_ds_median"
+expected = 56.5
+tolerance = { abs = 0.8 }
+source = "Figure 5G boxplot median line, p. 218 (RFX4-DS median near 56.5)"
+kind = "discrepancy"
+required = false
+note = "Exact pdist on all 2,305 scaled HVGs in deposited GSE216463_200209_TFv2d6 yields median 58.34 (uniformly about 1.8 units or 3% above published medians across all three protocols, while upper 95th-percentile whiskers match within 0.2 to 0.7 units and ordering RFX4-DS < DS < EB is identical)."
+
+[[target]]
+recipe = "fig5gh"
+metric = "inter_eb_median"
+expected = 66.2
+tolerance = { abs = 0.8 }
+source = "Figure 5H boxplot median line, p. 218 (EB inter-batch median near 66.2)"
+kind = "discrepancy"
+required = false
+note = "Exact cdist on deposited GSE216463_200209_TFv2d6 yields median 68.49 (same uniform 3% shift above Figure 5H medians while matching 95th-percentile whisker 79.84 vs 79.1)."
+
+[[target]]
+recipe = "fig5i"
+metric = "n_total_cells"
+expected = 26111
+tolerance = { exact = true }
+source = "Figure 5I-K caption, p. 219 (26,111 spontaneously differentiated cells)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5i"
+metric = "n_louvain_clusters"
+expected = 17
+tolerance = { exact = true }
+source = "Figure 5I legend, p. 218 (RG P, RG 1-5, CN 1-10, MNG = 17 clusters)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5j"
+metric = "n_markers"
+expected = 17
+tolerance = { exact = true }
+source = "Figure 5J x-axis, p. 218 (17 marker genes UBE2C through CXCL12)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5j"
+metric = "rg_p_top_prolif_cluster"
+expected = true
+tolerance = { exact = true }
+source = "Figure 5J, p. 218 (UBE2C, BIRC5, TOP2A, NUSAP1 peak in RG P)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5j"
+metric = "mng_top_meningeal_markers"
+expected = true
+tolerance = { exact = true }
+source = "Figure 5J, p. 218 (COL1A1, FN1, FOXC1, CXCL12 peak in MNG)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5j"
+metric = "all_cn_higher_stmn2_than_rg_and_mng"
+expected = true
+tolerance = { exact = true }
+source = "Figure 5J, p. 218 (STMN2 strongly expressed across all ten CN clusters)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5k"
+metric = "mng_pct_min"
+expected = 2.0
+tolerance = { abs = 0.6 }
+source = "Results, p. 217 and Figure 5K (2%-6% meningeal cells across replicates)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5k"
+metric = "mng_pct_max"
+expected = 6.0
+tolerance = { abs = 0.6 }
+source = "Results, p. 217 and Figure 5K (2%-6% meningeal cells across replicates)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5k"
+metric = "w4_s1_cn_pct"
+expected = 74.5
+tolerance = { abs = 2.0 }
+source = "Figure 5K stacked bar, p. 218 (4 week S1 CN fraction near 74.5%)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5k"
+metric = "w8_s1_cn_pct"
+expected = 62.5
+tolerance = { abs = 2.0 }
+source = "Figure 5K stacked bar, p. 218 (8 week S1 CN fraction near 62.5%)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5l"
+metric = "nr2f1_macs2_peaks_within_10kb_tss"
+expected = 1
+tolerance = { exact = true }
+source = "STAR Methods, p. e10 and Table S5C (RFX4 peak within 20 kb of NR2F1 TSS)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5l"
+metric = "nr2f2_macs2_peaks_within_10kb_tss"
+expected = 1
+tolerance = { exact = true }
+source = "STAR Methods, p. e10 and Table S5C (RFX4 peak within 20 kb of NR2F2 TSS)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5l"
+metric = "nr2f2_peak_higher_than_nr2f1"
+expected = true
+tolerance = { exact = true }
+source = "Figure 5L scale bars, p. 218 (NR2F2 scale 300 exceeds NR2F1 scale 50)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5l"
+metric = "both_promoters_enriched_over_input"
+expected = true
+tolerance = { exact = true }
+source = "Figure 5L, p. 218 (RFX4 ChIP-seq promoter peaks at NR2F1 and NR2F2)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5l"
+metric = "nr2f1_max_chip_depth"
+expected = 45
+tolerance = { range = [15, 100] }
+source = "Figure 5L NR2F1 track, p. 218 (promoter peak height near 45, scale 50)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5l"
+metric = "nr2f2_max_chip_depth"
+expected = 270
+tolerance = { range = [80, 500] }
+source = "Figure 5L NR2F2 track, p. 218 (promoter peak height near 270, scale 300)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5m"
+metric = "nr2f1_gfp_d7_log2_tpm1"
+expected = 0.0
+tolerance = { abs = 0.05 }
+source = "Figure 5M, p. 218 (GFP control undetectable at 0, marked by arrow)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5m"
+metric = "nr2f2_gfp_d7_log2_tpm1"
+expected = 0.0
+tolerance = { abs = 0.05 }
+source = "Figure 5M, p. 218 (GFP control undetectable at 0, marked by arrow)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5m"
+metric = "nr2f2_rfx4_vs_gfp_fc"
+expected = 30.215
+tolerance = { abs = 0.05 }
+source = "Table S5A RFX4 Day 7, mmc6.xlsx (NR2F2 fold change 30.215)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5m"
+metric = "nr2f1_and_nr2f2_upregulated_in_rfx4"
+expected = true
+tolerance = { exact = true }
+source = "Figure 5M, p. 218 (both NR2F1 and NR2F2 strongly induced by RFX4)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5m"
+metric = "nr2f1_rfx4_d7_log2_tpm1"
+expected = 2.71
+tolerance = { abs = 0.1 }
+source = "Figure 5M bar height, p. 218 (NR2F1 RFX4 bar near 2.71)"
+kind = "discrepancy"
+required = false
+note = "Deposited GSE216479_TF_RSEM_TPM gives RFX4_D7 replicates 3.80 and 5.98 TPM, whose mean log2(TPM+1) is 2.533 (about 0.17 units below the Figure 5M bar while matching the Table S5A fold-change calculation)."
+
+[[target]]
+recipe = "fig5m"
+metric = "nr2f2_rfx4_d7_log2_tpm1"
+expected = 5.09
+tolerance = { abs = 0.1 }
+source = "Figure 5M bar height, p. 218 (NR2F2 RFX4 bar near 5.09)"
+kind = "discrepancy"
+required = false
+note = "Deposited GSE216479_TF_RSEM_TPM gives RFX4_D7 replicates 27.16 and 31.27 TPM, whose mean log2(TPM+1) is 4.914 (same 0.17-unit offset below Figure 5M while matching Table S5A fold change 30.215 identically)."
+
+[[target]]
+recipe = "fig6a"
+metric = "n_cells"
+expected = 69085
+tolerance = { exact = true }
+source = "Figure 6A caption, p. 221 (69,085 cells)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig6a"
+metric = "n_tfs"
+expected = 198
+tolerance = { exact = true }
+source = "Figure 6A caption, p. 221 (198 TFs)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig6a"
+metric = "n_slm_clusters"
+expected = 27
+tolerance = { exact = true }
+source = "Figure 6A legend, p. 221 (27 SLM clusters 0 to 12)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig6a"
+metric = "n_timepoints"
+expected = 2
+tolerance = { exact = true }
+source = "Figure 6A caption, p. 221 (days 4 and 7)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig6a"
+metric = "mean_rna_umi_per_cell"
+expected = 2384.0
+tolerance = { abs = 5.0 }
+source = "Results, p. 220 (average 2,384 scRNA-seq UMIs per cell)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig6a"
+metric = "mean_atac_umi_per_cell"
+expected = 3317.0
+tolerance = { abs = 50.0 }
+source = "Results, p. 220 (average 3,317 scATAC-seq UMIs per cell)"
+kind = "discrepancy"
+required = false
+note = "Subsampled 69,085-cell Seurat RDS averages 3,568.4 ATAC UMIs/cell (+7.6% vs 3,317 across all 156,450 cells)"
+
+[[target]]
+recipe = "fig6b"
+metric = "n_clusters_plotted"
+expected = 27
+tolerance = { exact = true }
+source = "Figure 6B y-axis, p. 221 (27 SLM clusters)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig6b"
+metric = "n_marker_genes"
+expected = 45
+tolerance = { exact = true }
+source = "Figure 6B x-axis, p. 221 (45 marker genes)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig6b"
+metric = "n_genes_with_atac_peaks"
+expected = 45
+tolerance = { exact = true }
+source = "Figure 6B dotplot, p. 221 (ATAC fold change plotted for all 45 markers)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig6b"
+metric = "key_cluster_markers_enriched"
+expected = true
+tolerance = { exact = true }
+source = "Figure 6B, p. 221 (FOXA2/FOXJ1, GRHL3, CDH5/PECAM1/KDR, HOX, ZEB1, TTN, MAP2)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig6c"
+metric = "n_grn_blocks"
+expected = 9
+tolerance = { exact = true }
+source = "Figure 6C y-axis, p. 221 (GRN 1 through GRN 9)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig6c"
+metric = "n_clusters_plotted"
+expected = 26
+tolerance = { exact = true }
+source = "Figure 6C x-axis, p. 221 (26 differentiated clusters excluding cluster 0)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig6c"
+metric = "key_feedback_tfs_recovered"
+expected = true
+tolerance = { exact = true }
+source = "Results, p. 220 (positive feedback examples KLF5, FIGLA, MSGN1, ATOH7)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig6c"
+metric = "grn8_cdx_hox_match"
+expected = true
+tolerance = { exact = true }
+source = "Results, p. 220 (CDX1/CDX2/HOXD11 target CDX4 and posterior HOX genes)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig6c"
+metric = "grn3_ascl_fox_match"
+expected = true
+tolerance = { exact = true }
+source = "Results, p. 220 (ASCL2-4 and NHLH1 regulate FOX family TFs)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig6c"
+metric = "grn6_msgn1_gata_match"
+expected = true
+tolerance = { exact = true }
+source = "Results, p. 220 (MSGN1/MESP1/MESP2 regulate GATA, MEIS2, TWIST1, SNAI)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig6c"
+metric = "grn4_grhl_trophoblast_match"
+expected = true
+tolerance = { exact = true }
+source = "Results, p. 220 (GRHL3 targets TFAP2C and TEAD family TFs in trophoblasts)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig6c"
+metric = "grn5_fli1_endothelial_match"
+expected = true
+tolerance = { exact = true }
+source = "Results, p. 220 (FLI1 targets AP-1 and ETS/ERG vascular endothelial TFs)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig6c"
+metric = "key_grn_upstream_downstream_match"
+expected = true
+tolerance = { exact = true }
+source = "Figure 6C and Results, p. 220 (all five named GRN pairings recovered)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig6c"
+metric = "n_positive_feedback_tfs"
+expected = 18
+tolerance = { abs = 2 }
+source = "Results, p. 220 (18 TF ORFs nominated as putative downstream TFs)"
+kind = "discrepancy"
+required = false
+note = "Exact one-sided Wilcoxon AUC (BH FDR < 0.05 on RNA and chromVAR) yields 25 global feedback TFs (23 displayed across GRNs 1-9 vs 18 from Presto)"
+
+[[target]]
+recipe = "fig6d"
+metric = "n_grns_shown"
+expected = 3
+tolerance = { exact = true }
+source = "Figure 6D, p. 221 (GRN 8, GRN 3, and GRN 6)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig6d"
+metric = "n_downstream_tfs_per_grn"
+expected = 10
+tolerance = { exact = true }
+source = "Figure 6D, p. 221 (10 downstream TFs per GRN)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig6d"
+metric = "n_edges_total"
+expected = 50
+tolerance = { exact = true }
+source = "Figure 6D, p. 221 (20 + 20 + 10 directed edges across three GRNs)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig6d"
+metric = "all_three_grns_promoter_atac_gt1"
+expected = true
+tolerance = { exact = true }
+source = "Results, p. 220 (downstream TF promoters more accessible vs cluster 0)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig6d"
+metric = "grn8_mean_promoter_atac_fc"
+expected = 2.2
+tolerance = { abs = 0.5 }
+source = "Figure 6D GRN 8 arrow colorbar, p. 221 (ATAC fold change ~2 to >3)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig6d"
+metric = "grn3_mean_promoter_atac_fc"
+expected = 2.6
+tolerance = { abs = 0.5 }
+source = "Figure 6D GRN 3 arrow colorbar, p. 221 (ATAC fold change ~2 to >3)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig6d"
+metric = "grn6_mean_promoter_atac_fc"
+expected = 2.7
+tolerance = { abs = 0.5 }
+source = "Figure 6D GRN 6 arrow colorbar, p. 221 (ATAC fold change ~2 to >3)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig6f"
+metric = "n_grns_shown"
+expected = 3
+tolerance = { exact = true }
+source = "Figure 6F, p. 221 (GRN 8, GRN 3, and GRN 6)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig6f"
+metric = "grn8_upstream_gt_downstream"
+expected = true
+tolerance = { exact = true }
+source = "Figure 6F and Results, p. 220 (GRN 8 upstream DEGs include downstream DEGs)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig6f"
+metric = "grn3_upstream_gt_downstream"
+expected = true
+tolerance = { exact = true }
+source = "Figure 6F and Results, p. 220 (GRN 3 upstream DEGs include downstream DEGs)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig6f"
+metric = "grn6_upstream_gt_downstream"
+expected = true
+tolerance = { exact = true }
+source = "Figure 6F and Results, p. 220 (GRN 6 upstream DEGs include downstream DEGs)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig6f"
+metric = "grn8_mean_upstream_pct"
+expected = 78.0
+tolerance = { abs = 10.0 }
+source = "Figure 6F GRN 8 top heatmap, p. 221 (mostly 70-85% yellow-green)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig6f"
+metric = "grn6_msgn1_mesp1_mean_upstream_pct"
+expected = 75.0
+tolerance = { abs = 12.0 }
+source = "Figure 6F GRN 6 top heatmap, p. 221 (MSGN1-1 and MESP1-1 ~60-85%)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7a"
+metric = "n_cells_total"
+expected = 167947
+tolerance = { exact = true }
+source = "GSE217066_210715_combinatorial.h5ad (167,947 combinatorial screen cells)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7a"
+metric = "n_total_profiles"
+expected = 57
+tolerance = { exact = true }
+source = "Figure 7A caption, p. 223 (10 singles + 44 doubles + 3 triples = 57)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7a"
+metric = "n_single_tfs"
+expected = 10
+tolerance = { exact = true }
+source = "Figure 7A caption, p. 223 (10 single TF ORFs)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7a"
+metric = "n_double_tfs"
+expected = 44
+tolerance = { exact = true }
+source = "Figure 7A caption, p. 223 (44 double TF combinations)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7a"
+metric = "n_triple_tfs"
+expected = 3
+tolerance = { exact = true }
+source = "Figure 7A caption, p. 223 (3 triple TF combinations)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7a"
+metric = "cdx1_fli1_klf4_cluster_cohesion"
+expected = true
+tolerance = { exact = true }
+source = "Figure 7A and Results, p. 220 (CDX1, FLI1, and KLF4 combinations cluster)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7bc"
+metric = "n_doubles_evaluated"
+expected = 44
+tolerance = { exact = true }
+source = "Figure 7B y-axis, p. 222 (n = 44 double TF combinations)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7bc"
+metric = "n_triples_evaluated"
+expected = 3
+tolerance = { exact = true }
+source = "Figure 7C y-axis, p. 222 (n = 3 triple TF combinations)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7bc"
+metric = "n_possible_double_combos"
+expected = 45
+tolerance = { exact = true }
+source = "Figure 7B, p. 222 (C(10, 2) = 45 possible double combinations)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7bc"
+metric = "n_possible_triple_combos"
+expected = 120
+tolerance = { exact = true }
+source = "Figure 7C, p. 222 (C(10, 3) = 120 possible triple combinations)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7bc"
+metric = "double_avg_top1_accuracy_pct"
+expected = 81.8
+tolerance = { abs = 3.0 }
+source = "Figure 7B red curve at 2.2%, p. 222 (top-1 accuracy ~81%)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7bc"
+metric = "double_avg_top20pct_accuracy_pct"
+expected = 100.0
+tolerance = { abs = 2.5 }
+source = "Figure 7B red curve at 20%, p. 222 (100% accuracy within top 20%)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7bc"
+metric = "double_lin_top1_accuracy_pct"
+expected = 70.5
+tolerance = { abs = 4.0 }
+source = "Figure 7B orange curve at 2.2%, p. 222 (linear regression top-1 ~70%)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7bc"
+metric = "double_krr_top1_accuracy_pct"
+expected = 52.3
+tolerance = { abs = 4.0 }
+source = "Figure 7B green curve at 2.2%, p. 222 (kernel ridge top-1 ~52%)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7bc"
+metric = "double_rf_top1_accuracy_pct"
+expected = 31.8
+tolerance = { abs = 5.0 }
+source = "Figure 7B blue curve at 2.2%, p. 222 (random forest top-1 ~32%)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7bc"
+metric = "triple_avg_top1_accuracy_pct"
+expected = 66.7
+tolerance = { abs = 1.0 }
+source = "Figure 7C red curve at 0.8%, p. 222 (2/3 = 66.7% top-1 accuracy)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7bc"
+metric = "triple_avg_top2pct_accuracy_pct"
+expected = 100.0
+tolerance = { abs = 1.0 }
+source = "Figure 7C red curve at 1.7%, p. 222 (3/3 = 100% by top-2)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7bc"
+metric = "avg_outperforms_regression_top1"
+expected = true
+tolerance = { exact = true }
+source = "Results, p. 222 (averaging outperformed linear, kernel ridge, random forest)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7d"
+metric = "n_tf_orfs_clustered"
+expected = 2535
+tolerance = { exact = true }
+source = "Table S6A, mmc7.xlsx (2,535 TF ORFs clustered into 365 groups)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7d"
+metric = "n_double_clusters"
+expected = 365
+tolerance = { exact = true }
+source = "STAR Methods, p. e12 (365 clusters for double TF profiles)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7d"
+metric = "n_total_double_pairs"
+expected = 66430
+tolerance = { exact = true }
+source = "STAR Methods, p. e12 (C(365, 2) = 66,430 double TF cluster pairs)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7d"
+metric = "hepatoblasts_hnf4a_foxa1_pct_hi"
+expected = 97.5
+tolerance = { abs = 3.0 }
+source = "Figure 7D, p. 222 (HNF4A-FOXA1 hepatoblast percentile ~95-99.6%)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7d"
+metric = "astrocytes_sox9_nfib_pct_hi"
+expected = 94.0
+tolerance = { abs = 5.0 }
+source = "Figure 7D, p. 222 (SOX9-NFIB astrocytes ~94-96.6th percentile)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7d"
+metric = "astrocytes_sox9_nfia_pct_hi"
+expected = 92.0
+tolerance = { abs = 5.0 }
+source = "Figure 7D, p. 222 (SOX9-NFIA astrocytes ~87-94th percentile)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7d"
+metric = "hepatoblasts_hnf1a_foxa2_pct_hi"
+expected = 97.9
+tolerance = { abs = 3.0 }
+source = "Figure 7D, p. 222 (HNF1A-FOXA2 hepatoblast percentile ~94-98%)"
+kind = "discrepancy"
+required = false
+note = "Exact CelliD RunMCA on stratified Cao single-cell Loom (<=400/CT) places 6-cell HNF1A with FOXA2 at 75.3rd percentile (k=1 vs k=2)"
+
+[[target]]
+recipe = "fig7d"
+metric = "inhibitory_ascl1_dlx2_pct_hi"
+expected = 93.8
+tolerance = { abs = 5.0 }
+source = "Figure 7D, p. 222 (ASCL1-DLX2 inhibitory neurons ~80-93.8th pct)"
+kind = "discrepancy"
+required = false
+note = "Exact CelliD RunMCA on stratified Cao single-cell Loom places 4-cell DLX2 with ASCL1 at 40.6th percentile (single-gene k=2 vs k=3 boundary)"
+
+[[target]]
+recipe = "fig7efghi"
+metric = "n_target_cell_types"
+expected = 5
+tolerance = { exact = true }
+source = "Figure 7E-7I, p. 222 (five target human fetal cell types)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7efghi"
+metric = "hepatoblasts_top_includes_hnf4a_klf6"
+expected = true
+tolerance = { exact = true }
+source = "Figure 7E and Results, p. 222 (HNF4A and KLF6 among top hepatoblast TFs)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7efghi"
+metric = "bronchiolar_top_includes_sox5_tp63"
+expected = true
+tolerance = { exact = true }
+source = "Figure 7F, p. 222 (SOX5 and TP63 among top bronchiolar TFs; MECOM/ASCL2 too)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7efghi"
+metric = "vascular_endothelial_top_includes_erg_mixl1"
+expected = true
+tolerance = { exact = true }
+source = "Figure 7G and Results, p. 222 (ERG and MIXL1 among top endothelial TFs)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7efghi"
+metric = "metanephric_top_includes_cdx1_nr2f2"
+expected = true
+tolerance = { exact = true }
+source = "Figure 7H and Results, p. 222 (CDX1 and NR2F2 among top metanephric TFs)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7efghi"
+metric = "trophoblast_giant_top_includes_grhl3_gata3"
+expected = true
+tolerance = { exact = true }
+source = "Figure 7I and Results, p. 222 (GRHL3 and GATA3 among top trophoblast TFs)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7efghi"
+metric = "trophoblast_giant_max_score"
+expected = 5.8
+tolerance = { abs = 1.2 }
+source = "Figure 7I x-axis and Table S6B (top trophoblast giant score 5.79)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7efghi"
+metric = "hepatoblasts_max_score"
+expected = 5.2
+tolerance = { abs = 1.0 }
+source = "Figure 7E x-axis and Table S6B (top hepatoblast score 5.19)"
+kind = "discrepancy"
+required = false
+note = "Stratified single-cell Cao CelliD RunMCA yields 24 HVG signature genes (vs 13 in Table S6B) and max -log10(P) = 3.46"
+
+[[target]]
+recipe = "fig7efghi"
+metric = "bronchiolar_max_score"
+expected = 2.8
+tolerance = { abs = 1.0 }
+source = "Figure 7F x-axis and Table S6B (top bronchiolar score 2.81)"
+kind = "discrepancy"
+required = false
+note = "Stratified single-cell Cao CelliD RunMCA yields 18 HVG signature genes (vs 13 in Table S6B) and max -log10(P) = 5.38"
+
+[[target]]
+recipe = "fig7j"
+metric = "n_tf_orfs_clustered"
+expected = 2535
+tolerance = { exact = true }
+source = "Table S6C, mmc7.xlsx (2,535 TF ORFs clustered into 151 groups)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7j"
+metric = "n_triple_clusters"
+expected = 151
+tolerance = { exact = true }
+source = "STAR Methods, p. e12 (151 clusters for triple TF profiles)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7j"
+metric = "n_total_triple_combos"
+expected = 562475
+tolerance = { exact = true }
+source = "STAR Methods, p. e12 (C(151, 3) = 562,475 triple TF cluster combinations)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7j"
+metric = "ens_neurons_pou3f2_ascl1_neurod1_pct_hi"
+expected = 98.0
+tolerance = { abs = 3.0 }
+source = "Figure 7J, p. 222 (POU3F2-ASCL1-NEUROD1 ENS neuron percentile ~99.4-99.8%)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7j"
+metric = "excitatory_ascl1_nr4a2_lmx1a_pct_hi"
+expected = 96.0
+tolerance = { abs = 4.0 }
+source = "Figure 7J, p. 222 (ASCL1-NR4A2-LMX1A excitatory neurons ~92.1-99.1%)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7j"
+metric = "cardiomyocytes_esrrg_mesp1_gata4_pct_hi"
+expected = 90.2
+tolerance = { abs = 3.0 }
+source = "Figure 7J, p. 222 (ESRRG-MESP1-GATA4 cardiomyocytes ~88.4-91.9%)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7j"
+metric = "hepatoblasts_hnf4a_hnf1a_foxa1_pct_hi"
+expected = 99.0
+tolerance = { abs = 2.0 }
+source = "Figure 7J, p. 222 (HNF4A-HNF1A-FOXA1 hepatoblast percentile ~99.0-99.9%)"
+kind = "discrepancy"
+required = false
+note = "Stratified Cao single-cell CelliD RunMCA yields 24 HVG hepatoblast genes (vs 13 in Table S6B), placing HNF4A-HNF1A-FOXA1 at 78.7th pct"

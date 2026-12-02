@@ -1,0 +1,539 @@
+spec = "runpapers/0.2"
+
+[paper]
+doi = "10.1016/j.cell.2022.11.026"
+pmid = "36608654"
+pmcid = "PMC10344468"
+title = "A transcription factor atlas of directed differentiation"
+first_author = "Julia Joung"
+senior_author = "Feng Zhang"
+journal = "Cell"
+year = 2023
+license = "CC-BY-4.0"
+collections = []
+
+[pack]
+version = "0.1.0"
+summary = "Human embryonic stem cell transcription factor overexpression atlas (MORF library; 3,548 splice isoforms across 671,453 SHARE-seq cells) with 100-program NMF functional clustering, fetal cell-type reference mapping, targeted 90-TF neural progenitor screening and RFX4 ChIP-seq, joint SHARE-seq chromatin-expression gene regulatory networks, and combinatorial TF prediction across 41 panels in 28 pure-Python recipes."
+license = "CC-BY-4.0"
+code_license = "MIT"
+maintainers = [{ name = "RunPapers maintainers", orcid = "" }]
+
+[profile]
+species = ["Homo sapiens"]
+tissues = ["embryonic stem cell", "neural progenitor cell", "fetal reference organs"]
+assays = ["SHARE-seq scRNA-seq", "SHARE-seq joint ATAC-seq and RNA-seq", "10x Genomics scRNA-seq", "bulk RNA-seq", "ChIP-seq", "Flow-FISH barcode screen", "knock-in reporter barcode screen"]
+cell_types = ["human embryonic stem cell", "neural progenitor cell", "cortical neuron", "inhibitory neuron", "astrocyte", "vascular endothelial cell", "smooth muscle cell", "stromal cell", "intestinal epithelial cell", "metanephric cell", "syncytiotrophoblast", "hepatoblast", "ciliated epithelial cell"]
+key_genes = ["RFX4", "NR2F1", "NR2F2", "KLF5", "EOMES", "PAX5", "PAX2", "HNF4A", "FLI1", "TBXT", "MSGN1", "MESP1", "CDX1", "CDX2", "HDX", "ESRRB", "NANOG", "GRHL3", "ASCL1", "NEUROD1", "SOX9", "NFIB", "FOXA1", "DYRK1A"]
+
+[[data]]
+id = "mmc2-table-s1-xlsx"
+title = "Supplemental Table S1 workbook (MORF TF isoform library, 90-TF iNP 5-screen ranks, astrocyte and cardiomyocyte screens)"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0092867422014702-mmc2.xlsx"
+filename = "1-s2.0-S0092867422014702-mmc2.xlsx"
+size = 3124062
+md5 = "d0553ba977a0ad46b25591c11e13e96f"
+sha256 = "ffe5f0f4af7b6fb70a0dbc3cea3f94cedf1f0537cd2455953ad3d236bda9a7f6"
+source = "Elsevier Cell Supplemental Material (DOI 10.1016/j.cell.2022.11.026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "gse216477-chip-rfx4-peaks-bed"
+title = "RFX4-V5 ChIP-seq MACS2 called peaks in GRCh38/hg38 coordinates (21,157 peaks)"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE216nnn/GSE216477/suppl/GSE216477_ChIP_RFX4_peaks.bed.gz"
+filename = "GSE216477_ChIP_RFX4_peaks.bed.gz"
+size = 318728
+md5 = "7efa30db2e402fabc15bb5d9f53a7036"
+sha256 = "d40b90192f732941aaf65a86138f22e8743b74c70326334fbcb7730453680ed3"
+source = "NCBI GEO GSE216477 (SuperSeries GSE216481)"
+license = "NCBI GEO open access (publicly deposited processed data; cite Joung et al., Cell 2023)"
+access = "open"
+
+[[data]]
+id = "gse216479-tf-rsem-tpm-csv"
+title = "Bulk RNA-seq RSEM TPM expression matrix for 9 candidate neural TFs and GFP controls at Days 7 and 12 (38,476 genes x 44 samples)"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE216nnn/GSE216479/suppl/GSE216479_TF_RSEM_TPM.csv.gz"
+filename = "GSE216479_TF_RSEM_TPM.csv.gz"
+size = 2213618
+md5 = "f4d1d324eaf8494440070b35c3b7b0bd"
+sha256 = "6ebb1d33d0ed547042b8b1350887b838ae5865d63f72f41ab949ff9ba9c1d379"
+source = "NCBI GEO GSE216479 (SuperSeries GSE216481)"
+license = "NCBI GEO open access (publicly deposited processed data; cite Joung et al., Cell 2023)"
+access = "open"
+
+[[data]]
+id = "gse218506-flowfish-counts-csv"
+title = "Pooled 90-TF Flow-FISH screen barcode counts for 2-gene and 10-gene neural progenitor probe sets (3 replicates, low and high bins)"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE218nnn/GSE218506/suppl/GSE218506_180509_FlowFISH_counts.csv.gz"
+filename = "GSE218506_180509_FlowFISH_counts.csv.gz"
+size = 4849
+md5 = "1bebaff4ec2a26be78ba17b36c9edbca"
+sha256 = "1d3b1f05d8ac5e3aaab2c128ee278b956744d80975525d588c364ffd5b5fb89b"
+source = "NCBI GEO GSE218506 (SuperSeries GSE216481)"
+license = "NCBI GEO open access (publicly deposited processed data; cite Joung et al., Cell 2023)"
+access = "open"
+
+[[data]]
+id = "gse218562-reporter-slc1a3-csv"
+title = "Pooled 90-TF SLC1A3 knock-in reporter screen barcode counts (3 replicates, low and high bins)"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE218nnn/GSE218562/suppl/GSE218562_171022_reporter_SLC1A3_counts.csv.gz"
+filename = "GSE218562_171022_reporter_SLC1A3_counts.csv.gz"
+size = 2439
+md5 = "e5a58e7167074f9e219883788f66e66e"
+sha256 = "f51dda886778243d6a441000b05a9de49078592793336ca5c08ee16112b46874"
+source = "NCBI GEO GSE218562 (SuperSeries GSE216481)"
+license = "NCBI GEO open access (publicly deposited processed data; cite Joung et al., Cell 2023)"
+access = "open"
+
+[[data]]
+id = "gse218562-reporter-vim-csv"
+title = "Pooled 90-TF VIM knock-in reporter screen barcode counts (3 replicates, low and high bins)"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE218nnn/GSE218562/suppl/GSE218562_171022_reporter_VIM_counts.csv.gz"
+filename = "GSE218562_171022_reporter_VIM_counts.csv.gz"
+size = 2659
+md5 = "39a6e21311606cb2a483984f0b345fae"
+sha256 = "b1aab862da35831c72df2a90d631c75c13f85c391ee498a84e824b7325631aad"
+source = "NCBI GEO GSE218562 (SuperSeries GSE216481)"
+license = "NCBI GEO open access (publicly deposited processed data; cite Joung et al., Cell 2023)"
+access = "open"
+
+[[data]]
+id = "cao2020-s2-metadata-genes"
+title = "Cao et al. 2020 human fetal cell atlas gene metadata table (63,561 genes; Ensembl ID to symbol mapping)"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE156nnn/GSE156793/suppl/GSE156793_S2_Metadata_genes.txt.gz"
+filename = "GSE156793_S2_Metadata_genes.txt.gz"
+size = 578232
+md5 = "5652f7483496c67090b44d6957443736"
+sha256 = "c31123be75d5887faeae7891d1efd3b7e605094e5a162592696eb87560e1ebf4"
+source = "NCBI GEO GSE156793 (Cao et al., Science 2020)"
+license = "NCBI GEO open access (publicly deposited processed data; cite Cao et al., Science 2020)"
+access = "open"
+
+[[data]]
+id = "cao2020-s6-expr-celltype"
+title = "Cao et al. 2020 human fetal cell atlas mean gene expression across 172 organ-celltype groups (63,561 genes)"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE156nnn/GSE156793/suppl/GSE156793_S6_gene_expression_celltype.txt.gz"
+filename = "GSE156793_S6_gene_expression_celltype.txt.gz"
+size = 34658175
+md5 = "58314e1bde7c75e7996decf75115bd62"
+sha256 = "2965adadc60729d69a16fc111759b398fcf79db80fc6bbf17d9803fc2f60ba5e"
+source = "NCBI GEO GSE156793 (Cao et al., Science 2020)"
+license = "NCBI GEO open access (publicly deposited processed data; cite Cao et al., Science 2020)"
+access = "open"
+
+[[data]]
+id = "cao2020-s8-de-genes"
+title = "Cao et al. 2020 human fetal cell atlas differentially expressed marker genes across fetal cell types (336,844 rows)"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE156nnn/GSE156793/suppl/GSE156793_S8_DE_gene_cells.csv.gz"
+filename = "GSE156793_S8_DE_gene_cells.csv.gz"
+size = 13901664
+md5 = "482da79fee9230bb5e54357dd2db09c4"
+sha256 = "d1ab960da27ce1c3fee80462afe00cd2aedde04c1316106bf791deb7076abddf"
+source = "NCBI GEO GSE156793 (Cao et al., Science 2020)"
+license = "NCBI GEO open access (publicly deposited processed data; cite Cao et al., Science 2020)"
+access = "open"
+
+[[data]]
+id = "ucsc-hg38-chr5-fa"
+title = "GRCh38/hg38 human chromosome 5 reference FASTA for RFX4 ChIP-seq alignment at NR2F1"
+url = "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/chromosomes/chr5.fa.gz"
+filename = "chr5.fa.gz"
+size = 58835176
+md5 = "69ee0b7e266a45d1b21fd665f917b009"
+sha256 = "a29cb40486d4fcfcae187594809846df4cd4f10169045965bec987395ad714a2"
+source = "UCSC Genome Browser goldenPath hg38"
+license = "UCSC Genome Browser public reference genome (GRCh38/hg38; Genome Reference Consortium public domain)"
+access = "open"
+
+[[data]]
+id = "ucsc-hg38-chr15-fa"
+title = "GRCh38/hg38 human chromosome 15 reference FASTA for RFX4 ChIP-seq alignment at NR2F2"
+url = "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/chromosomes/chr15.fa.gz"
+filename = "chr15.fa.gz"
+size = 27201183
+md5 = "fd152c2f9d14aaa1b9267e8a1d7561ff"
+sha256 = "0e0d988d6cbdf9fe424e1847a2278aa3ff9636b08663a6dd32c046f001dcf427"
+source = "UCSC Genome Browser goldenPath hg38"
+license = "UCSC Genome Browser public reference genome (GRCh38/hg38; Genome Reference Consortium public domain)"
+access = "open"
+
+[[data]]
+id = "bioc-go-db"
+title = "Bioconductor 3.20 GO.db annotation archive (SQLite Gene Ontology Biological Process term hierarchy)"
+url = "https://bioconductor.org/packages/3.20/data/annotation/src/contrib/GO.db_3.20.0.tar.gz"
+filename = "GO.db_3.20.0.tar.gz"
+size = 26341489
+md5 = "a41513069bb1ff4a2ecfa1a538110699"
+sha256 = "ff968e338624697f33cc318de6af34d684c88ed019107aeebb071f6564e110dc"
+source = "Bioconductor 3.20 release (GO.db 3.20.0)"
+license = "Artistic-2.0 (Bioconductor 3.20 annotation package)"
+access = "open"
+
+[[data]]
+id = "bioc-org-hs-eg-db"
+title = "Bioconductor 3.20 org.Hs.eg.db human gene-to-GO SQLite annotation archive"
+url = "https://bioconductor.org/packages/3.20/data/annotation/src/contrib/org.Hs.eg.db_3.20.0.tar.gz"
+filename = "org.Hs.eg.db_3.20.0.tar.gz"
+size = 98233708
+md5 = "191276f1fde82d731babe624c7a9063f"
+sha256 = "8c36c3cde805cae99f1d391cf00aec8983f6d0b4fabd75e71aa8ef3f5d6ed3bf"
+source = "Bioconductor 3.20 release (org.Hs.eg.db 3.20.0)"
+license = "Artistic-2.0 (Bioconductor 3.20 annotation package)"
+access = "open"
+
+[[data]]
+id = "tfatlas-diff-h5ad"
+title = "Differentiated TF Atlas scRNA-seq processed AnnData (28,825 cells x 4,806 HVGs, UMAP, Harmony PCA, 25 Louvain clusters, and raw matrix)"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE217nnn/GSE217460/suppl/GSE217460_210322_TFAtlas_differentiated.h5ad.gz"
+filename = "GSE217460_210322_TFAtlas_differentiated.h5ad.gz"
+size = 665044459
+md5 = "5cdc19e5d94a19a31a142ff3ce56df97"
+sha256 = "2fc3eb466631dac3852b01ef2aee224d11bd524e576425656d9012fb7959896a"
+source = "NCBI GEO GSE217460 (SuperSeries GSE216481)"
+license = "NCBI GEO open access (publicly deposited processed data; cite Joung et al., Cell 2023)"
+access = "open"
+
+[[data]]
+id = "tfv2d6-h5ad"
+title = "Neural progenitor differentiation comparison scRNA-seq AnnData (42,780 cells across RFX4-DS, EB, and DS protocols x 2,305 HVGs, UMAP, and 13 Louvain clusters)"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE216nnn/GSE216463/suppl/GSE216463_200209_TFv2d6.h5ad.gz"
+filename = "GSE216463_200209_TFv2d6.h5ad.gz"
+size = 586154091
+md5 = "a0a12788f9681227d2a0f9c01fa7e86a"
+sha256 = "7565c8131d147e8a077afc6091990d3537d5d44592aac7784ca571718ff95574"
+source = "NCBI GEO GSE216463 (SuperSeries GSE216481)"
+license = "NCBI GEO open access (publicly deposited processed data; cite Joung et al., Cell 2023)"
+access = "open"
+
+[[data]]
+id = "tfv2d56-h5ad"
+title = "RFX4-DS spontaneous differentiation 4-week and 8-week scRNA-seq AnnData (26,111 cells x 1,237 HVGs, UMAP, 17 Louvain clusters, and raw matrix)"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE216nnn/GSE216457/suppl/GSE216457_191108_TFv2d56.h5ad.gz"
+filename = "GSE216457_191108_TFv2d56.h5ad.gz"
+size = 231168630
+md5 = "8510a0eb12faea9588f52d69d7d6cbe6"
+sha256 = "10cd40d73ffecdd7a1080c5e5b9965fd45350530ee0713de7dd6b56c728e5410"
+source = "NCBI GEO GSE216457 (SuperSeries GSE216481)"
+license = "NCBI GEO open access (publicly deposited processed data; cite Joung et al., Cell 2023)"
+access = "open"
+
+[[data]]
+id = "perturb-90tf-h5ad"
+title = "Targeted 90-TF neural progenitor scRNA-seq perturbation screen AnnData (60,997 cells x 5,047 HVGs, 87 detected TF isoforms, 15 Louvain clusters)"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE216nnn/GSE216595/suppl/GSE216595_180124_perturb.h5ad.gz"
+filename = "GSE216595_180124_perturb.h5ad.gz"
+size = 1539799611
+md5 = "ba4bada5851b9dcb256a254b554adca5"
+sha256 = "a2e06453911473a0b816cf943b6730a718670a4e082a497b578e99ce637ecccd"
+source = "NCBI GEO GSE216595 (SuperSeries GSE216481)"
+license = "NCBI GEO open access (publicly deposited processed data; cite Joung et al., Cell 2023)"
+access = "open"
+
+[[data]]
+id = "tfatlas-subsample-h5ad"
+title = "TF Atlas subsampled processed scRNA-seq AnnData (671,453 cells x 3,517 HVGs, 3,266 TF ORFs, UMAP, Harmony PCA, 100-program NMF, diffusion pseudotime, and log-normalized 37,528-gene raw matrix)"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE217nnn/GSE217460/suppl/GSE217460_210322_TFAtlas_subsample.h5ad.gz"
+filename = "GSE217460_210322_TFAtlas_subsample.h5ad.gz"
+size = 12329443624
+md5 = "2302901f1bc8c036d2e72e12db7ab7ea"
+sha256 = "08f20d2700ff5456276a6cf1d3109fc085612563dc61f55abb51342163ec63f5"
+source = "NCBI GEO GSE217460 (SuperSeries GSE216481)"
+license = "NCBI GEO open access (publicly deposited processed data; cite Joung et al., Cell 2023)"
+access = "open"
+
+[[data]]
+id = "tfatlas-subsample-raw-h5ad"
+title = "TF Atlas subsampled raw UMI counts AnnData (671,453 cells x 37,528 genes, 3,266 TF ORFs, Louvain clusters, diffusion and Monocle3 pseudotime)"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE217nnn/GSE217460/suppl/GSE217460_210322_TFAtlas_subsample_raw.h5ad.gz"
+filename = "GSE217460_210322_TFAtlas_subsample_raw.h5ad.gz"
+size = 2813585634
+md5 = "a99c2a741200270bbbcadf22cffd6dcf"
+sha256 = "7ba02169400c77214fb74ac3763ecb744b28a3dad12fb98c50db487726ad0aa9"
+source = "NCBI GEO GSE217460 (SuperSeries GSE216481)"
+license = "NCBI GEO open access (publicly deposited processed data; cite Joung et al., Cell 2023)"
+access = "open"
+
+[[data]]
+id = "shareseq-atac-subsample-rds"
+title = "Joint SHARE-seq ATAC+RNA subsampled Seurat/Signac RDS object (69,085 cells, 198 TF ORFs, Days 4 and 7; ATAC 865,996 peaks, RNA 36,844 genes, chromVAR 633 JASPAR motifs, WNN UMAP, and 27 SLM subclusters)"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE217nnn/GSE217215/suppl/GSE217215_201218_ATAC_subsample.rds.gz"
+filename = "GSE217215_201218_ATAC_subsample.rds.gz"
+size = 4154095284
+md5 = "d6def3b8617e237553568f4f22c7c741"
+sha256 = "742bdb61b87420c3cd4d7b325f45340eec2d72f6c70c29169599cd93a689bca3"
+source = "NCBI GEO GSE217215 (SuperSeries GSE216481)"
+license = "NCBI GEO open access (publicly deposited processed data; cite Joung et al., Cell 2023)"
+access = "open"
+
+[[data]]
+id = "combinatorial-h5ad"
+title = "Combinatorial 10-TF scRNA-seq screen processed AnnData (167,947 cells x 8,506 HVGs, 57 single/double/triple TF conditions, UMAP, Harmony PCA, and 37,302-gene raw matrix)"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE217nnn/GSE217066/suppl/GSE217066_210715_combinatorial.h5ad.gz"
+filename = "GSE217066_210715_combinatorial.h5ad.gz"
+size = 5825390871
+md5 = "1c83d6acf5199eb82bea67e70fbcca6f"
+sha256 = "6008ac8a187e1a20b386a33d3b5c75d0cb0f8f00908bf6b5306bf40a7372c8c0"
+source = "NCBI GEO GSE217066 (SuperSeries GSE216481)"
+license = "NCBI GEO open access (publicly deposited processed data; cite Joung et al., Cell 2023)"
+access = "open"
+
+[[data]]
+id = "ena-srr22028062-rfx4-chip-r1"
+title = "RFX4-V5 ChIP-seq paired-end FASTQ Read 1 (111,308,711 reads, 35 bp; SRX18009371 / GSM6674598)"
+url = "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR220/062/SRR22028062/SRR22028062_1.fastq.gz"
+filename = "SRR22028062_1.fastq.gz"
+size = 2941911454
+md5 = "cb9bafda82b9fcd7d273123c4124f217"
+sha256 = "9a8b76aecc36279d18b35f9ef2c7907fc9d5305b748af55b9de7d785f69dd22b"
+source = "European Nucleotide Archive PRJNA893678 / SRR22028062 (GEO GSE216477 / GSM6674598)"
+license = "ENA/INSDC open access (publicly deposited sequencing reads; cite Joung et al., Cell 2023)"
+access = "open"
+
+[[data]]
+id = "ena-srr22028061-rfx4-input-r1"
+title = "RFX4 ChIP-seq Input control paired-end FASTQ Read 1 (14,177,995 reads, 35 bp; SRX18009372 / GSM6674597)"
+url = "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR220/061/SRR22028061/SRR22028061_1.fastq.gz"
+filename = "SRR22028061_1.fastq.gz"
+size = 387026510
+md5 = "6c28119922ecb173380482ba5666cd33"
+sha256 = "7e5cbb1301abb5807e9b76ee866b1caabbe9ca2a9ede0ae02f633eee0bfe3d19"
+source = "European Nucleotide Archive PRJNA893678 / SRR22028061 (GEO GSE216477 / GSM6674597)"
+license = "ENA/INSDC open access (publicly deposited sequencing reads; cite Joung et al., Cell 2023)"
+access = "open"
+
+[[data]]
+id = "cao2020-s3-gene-count-loom"
+title = "Cao et al. 2020 human fetal cell atlas single-cell gene count Loom matrix (63,561 genes x 4,062,980 cells, 77 Main_cluster_name cell types)"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE156nnn/GSE156793/suppl/GSE156793_S3_gene_count.loom.gz"
+filename = "GSE156793_S3_gene_count.loom.gz"
+size = 13007903046
+md5 = "41cd8555193c5199ce72e93260a1a505"
+sha256 = "f1bd95f81b5ec5ea120e3eb576237e584ffd534fb8f502e3ff8e05a6fd9c5b2d"
+source = "NCBI GEO GSE156793 (Cao et al., Science 2020)"
+license = "NCBI GEO open access (publicly deposited processed data; cite Cao et al., Science 2020)"
+access = "open"
+
+[[recipes]]
+id = "fig1bcd"
+title = "671,453-cell TF Atlas UMAPs colored by Louvain cluster, marker expression (FBN2, TTN, LIN28A, POU5F1), and diffusion pseudotime"
+panel = "Figure 1B-D"
+script = "recipes/fig1bcd.py"
+data = ["tfatlas-subsample-h5ad"]
+needs = { memory_gb = 16, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig1e"
+title = "Smoothened expression heatmap of top 1,000 upregulated and 1,000 downregulated genes along diffusion pseudotime"
+panel = "Figure 1E"
+script = "recipes/fig1e.py"
+data = ["tfatlas-subsample-raw-h5ad"]
+needs = { memory_gb = 16, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig1fg"
+title = "Top 10 non-overlapping enriched Gene Ontology Biological Process pathways among top 100 upregulated and downregulated pseudotime genes"
+panel = "Figure 1F-G"
+script = "recipes/fig1fg.py"
+data = ["tfatlas-subsample-raw-h5ad", "bioc-go-db", "bioc-org-hs-eg-db"]
+needs = { memory_gb = 16, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig1h"
+title = "Isoform-specific diffusion pseudotime significance heatmap across 320 multi-isoform transcription factor genes"
+panel = "Figure 1H"
+script = "recipes/fig1h.py"
+data = ["tfatlas-subsample-h5ad"]
+needs = { memory_gb = 16, gpu = false, minutes = 4 }
+
+[[recipes]]
+id = "fig2a"
+title = "Global pairwise Pearson correlation and 100-program NMF heatmap across 3,266 transcription factor ORFs"
+panel = "Figure 2A"
+script = "recipes/fig2a.py"
+data = ["tfatlas-subsample-h5ad"]
+needs = { memory_gb = 16, gpu = false, minutes = 4 }
+
+[[recipes]]
+id = "fig2bc"
+title = "Zoomed co-functional transcription factor modules with Gene Ontology Biological Process enrichment across highlighted NMF programs"
+panel = "Figure 2B-C"
+script = "recipes/fig2bc.py"
+data = ["tfatlas-subsample-h5ad", "bioc-go-db", "bioc-org-hs-eg-db"]
+needs = { memory_gb = 16, gpu = false, minutes = 4 }
+
+[[recipes]]
+id = "fig2d"
+title = "671,453-cell TF Atlas UMAP strip highlighting single-cell enrichment of six developmental and signaling NMF gene programs"
+panel = "Figure 2D"
+script = "recipes/fig2d.py"
+data = ["tfatlas-subsample-h5ad"]
+needs = { memory_gb = 16, gpu = false, minutes = 4 }
+
+[[recipes]]
+id = "fig3ab"
+title = "Differentiated TF Atlas Louvain clusters and fetal reference cell-type mapping"
+panel = "Figure 3A-B"
+script = "recipes/fig3ab.py"
+data = ["tfatlas-diff-h5ad", "cao2020-s2-metadata-genes", "cao2020-s6-expr-celltype"]
+needs = { memory_gb = 4, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig3cd"
+title = "Normalized TF ORF enrichment across differentiated clusters and nominated cell types"
+panel = "Figure 3C-D"
+script = "recipes/fig3cd.py"
+data = ["tfatlas-diff-h5ad", "tfatlas-subsample-raw-h5ad", "cao2020-s2-metadata-genes", "cao2020-s6-expr-celltype", "mmc2-table-s1-xlsx"]
+needs = { memory_gb = 32, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig5b"
+title = "Comparison of candidate TF ranks across five targeted iNP differentiation screens"
+panel = "Figure 5B"
+script = "recipes/fig5b.py"
+data = ["gse218506-flowfish-counts-csv", "gse218562-reporter-slc1a3-csv", "gse218562-reporter-vim-csv", "perturb-90tf-h5ad", "cao2020-s2-metadata-genes", "cao2020-s6-expr-celltype", "mmc2-table-s1-xlsx"]
+needs = { memory_gb = 2, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig5de"
+title = "Single-cell UMAPs comparing RFX4-DS, embryoid body, and dual SMAD iNP protocols"
+panel = "Figure 5D-E"
+script = "recipes/fig5de.py"
+data = ["tfv2d6-h5ad"]
+needs = { memory_gb = 2, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig5f"
+title = "Cluster composition heatmap across iNP differentiation protocol replicates"
+panel = "Figure 5F"
+script = "recipes/fig5f.py"
+data = ["tfv2d6-h5ad"]
+needs = { memory_gb = 2, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig5gh"
+title = "Intra-batch and inter-batch Euclidean distance consistency across iNP protocols"
+panel = "Figure 5G-H"
+script = "recipes/fig5gh.py"
+data = ["tfv2d6-h5ad"]
+needs = { memory_gb = 4, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig5i"
+title = "Louvain cluster UMAP of cells spontaneously differentiated from RFX4-DS-iNPs"
+panel = "Figure 5I"
+script = "recipes/fig5i.py"
+data = ["tfv2d56-h5ad"]
+needs = { memory_gb = 2, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig5j"
+title = "Marker gene dotplot across spontaneously differentiated RFX4-DS-iNP clusters"
+panel = "Figure 5J"
+script = "recipes/fig5j.py"
+data = ["tfv2d56-h5ad"]
+needs = { memory_gb = 2, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig5k"
+title = "Cell-type proportions at 4 and 8 weeks of RFX4-DS-iNP spontaneous differentiation"
+panel = "Figure 5K"
+script = "recipes/fig5k.py"
+data = ["tfv2d56-h5ad"]
+needs = { memory_gb = 2, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig5l"
+title = "RFX4 ChIP-seq promoter coverage tracks at NR2F1 and NR2F2"
+panel = "Figure 5L"
+script = "recipes/fig5l.py"
+data = ["ena-srr22028062-rfx4-chip-r1", "ena-srr22028061-rfx4-input-r1", "ucsc-hg38-chr5-fa", "ucsc-hg38-chr15-fa", "gse216477-chip-rfx4-peaks-bed"]
+needs = { memory_gb = 16, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig5m"
+title = "Bulk RNA-seq expression of NR2F1 and NR2F2 after 7 days of RFX4 overexpression"
+panel = "Figure 5M"
+script = "recipes/fig5m.py"
+data = ["gse216479-tf-rsem-tpm-csv"]
+needs = { memory_gb = 1, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig6a"
+title = "WNN UMAP of joint SHARE-seq chromatin accessibility and gene expression profiles"
+panel = "Figure 6A"
+script = "recipes/fig6a.py"
+data = ["shareseq-atac-subsample-rds"]
+needs = { memory_gb = 48, gpu = false, minutes = 2 }
+
+[[recipes]]
+id = "fig6b"
+title = "Joint SHARE-seq marker gene dotplot of RNA and chromatin accessibility fold changes"
+panel = "Figure 6B"
+script = "recipes/fig6b.py"
+data = ["shareseq-atac-subsample-rds"]
+needs = { memory_gb = 48, gpu = false, minutes = 2 }
+
+[[recipes]]
+id = "fig6c"
+title = "Joint SHARE-seq gene regulatory networks pairing upstream TF ORFs and downstream TFs"
+panel = "Figure 6C"
+script = "recipes/fig6c.py"
+data = ["shareseq-atac-subsample-rds"]
+needs = { memory_gb = 48, gpu = false, minutes = 2 }
+
+[[recipes]]
+id = "fig6d"
+title = "Directed GRN subgraphs colored by downstream TF promoter chromatin accessibility"
+panel = "Figure 6D"
+script = "recipes/fig6d.py"
+data = ["shareseq-atac-subsample-rds"]
+needs = { memory_gb = 48, gpu = false, minutes = 2 }
+
+[[recipes]]
+id = "fig6f"
+title = "Asymmetric overlap of differentially expressed genes between upstream and downstream TFs"
+panel = "Figure 6F"
+script = "recipes/fig6f.py"
+data = ["tfatlas-subsample-raw-h5ad"]
+needs = { memory_gb = 16, gpu = false, minutes = 4 }
+
+[[recipes]]
+id = "fig7a"
+title = "UMAP of mean scRNA-seq expression profiles across 57 combinatorial TF conditions"
+panel = "Figure 7A"
+script = "recipes/fig7a.py"
+data = ["combinatorial-h5ad"]
+needs = { memory_gb = 16, gpu = false, minutes = 2 }
+
+[[recipes]]
+id = "fig7bc"
+title = "Prediction accuracy curves for double and triple TF combinations across modeling approaches"
+panel = "Figure 7B-C"
+script = "recipes/fig7bc.py"
+data = ["combinatorial-h5ad"]
+needs = { memory_gb = 16, gpu = false, minutes = 6 }
+
+[[recipes]]
+id = "fig7d"
+title = "Percentile rank ranges of known double TF combinations from differentiated TF Atlas profiles"
+panel = "Figure 7D"
+script = "recipes/fig7d.py"
+data = ["tfatlas-diff-h5ad", "cao2020-s3-gene-count-loom", "cao2020-s8-de-genes"]
+needs = { memory_gb = 32, gpu = false, minutes = 6 }
+
+[[recipes]]
+id = "fig7efghi"
+title = "Top predicted double TF combinations for five human fetal reference cell types"
+panel = "Figure 7E-I"
+script = "recipes/fig7efghi.py"
+data = ["tfatlas-diff-h5ad", "cao2020-s3-gene-count-loom", "cao2020-s8-de-genes"]
+needs = { memory_gb = 32, gpu = false, minutes = 6 }
+
+[[recipes]]
+id = "fig7j"
+title = "Percentile rank ranges of known triple TF combinations from differentiated TF Atlas profiles"
+panel = "Figure 7J"
+script = "recipes/fig7j.py"
+data = ["tfatlas-diff-h5ad", "cao2020-s3-gene-count-loom", "cao2020-s8-de-genes"]
+needs = { memory_gb = 32, gpu = false, minutes = 6 }

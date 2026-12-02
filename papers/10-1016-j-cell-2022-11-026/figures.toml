@@ -1,0 +1,43 @@
+# Main-figure titles and non-reproduced panel inventory for Joung, Ma, Tay et al., Cell 2023 (DOI 10.1016/j.cell.2022.11.026)
+# Covers all 7 main figures (62 total panels: 41 reproduced across 28 recipes + 21 schematic/wet-lab panels listed below).
+
+[titles]
+"1" = "Building a TF Atlas of directed differentiation"
+"2" = "Unbiased grouping of TFs based on gene programs"
+"3" = "Mapping TF ORFs in differentiated cells to reference cell types"
+"4" = "Validation of candidate TFs for differentiation toward nominated cell types"
+"5" = "Targeted TF overexpression screening platform for directed differentiation"
+"6" = "Discovery of TF regulatory networks by joint profiling of chromatin accessibility and expression"
+"7" = "Combinatorial TF screening and prediction"
+
+[[not_reproduced]]
+panels = "1A"
+reason = "Experimental schematic illustrating the pooled MORF transcription factor isoform library and SHARE-seq single-cell profiling setup"
+
+[[not_reproduced]]
+panels = "4A-4K"
+reason = "Wet-lab qPCR (4A-4C) and immunostaining microscopy (4D-4K) in hESCs and iPSCs (not deposited)"
+
+[[not_reproduced]]
+panels = "5A"
+reason = "Experimental schematic illustrating pooled and arrayed targeted TF overexpression screening"
+
+[[not_reproduced]]
+panels = "5C"
+reason = "Immunostaining microscopy images of MAP2, GFAP, and PDGFRA after spontaneous differentiation from RFX4-iNPs (raw microscopy images not deposited)"
+
+[[not_reproduced]]
+panels = "5N-5O"
+reason = "EdU flow cytometry proliferation measurements for DYRK1A knockout and overexpression in 11a RFX4-iNPs (raw flow cytometry data not deposited)"
+
+[[not_reproduced]]
+panels = "5P-5Q"
+reason = "MAP2 immunostaining quantification for DYRK1A knockout and overexpression in 11a RFX4-iNPs (raw microscopy images and intensity tables not deposited)"
+
+[[not_reproduced]]
+panels = "6E"
+reason = "Conceptual schematic illustrating the overlap relationship between differentially expressed genes induced by upstream and downstream TFs"
+
+[[not_reproduced]]
+panels = "7K-7L"
+reason = "Quantitative PCR marker measurements (n = 4) and immunostaining microscopy quantification (n = 6 images) for predicted combinatorial TF pairs after 7 days of overexpression (raw qPCR tables and microscopy images not deposited)"
