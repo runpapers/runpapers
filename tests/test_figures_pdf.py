@@ -2105,10 +2105,12 @@ class FiguresPdfTests(unittest.TestCase):
         self.assertNotIn("0 of 0 checks", cover_txt)
 
         fig4_page = pub_info["pages"][4]
-        self.assertIn("Figure 4", fig4_page["text"])
-        self.assertIn("Panels not reproduced in this pack", fig4_page["text"])
-        self.assertIn("4A-K", fig4_page["text"])
-        self.assertIn("wet-lab qPCR", fig4_page["text"])
+        fig4_text_norm = " ".join(fig4_page["text"].split())
+        self.assertIn("Figure 4", fig4_text_norm)
+        self.assertIn("Panels not reproduced in this pack", fig4_text_norm)
+        self.assertIn("4A-K", fig4_text_norm)
+        self.assertIn("wet-lab qPCR", fig4_text_norm)
+        self.assertIn("raw measurements not deposited", fig4_text_norm)
         self.assertIn("https://pmc.ncbi.nlm.nih.gov/articles/PMC9990001/#fig4", fig4_page["uris"])
 
         out_rev = self.tmp / "wholly-nr-review.pdf"
@@ -2347,6 +2349,223 @@ class FiguresPdfTests(unittest.TestCase):
         pk_rep_bad = reg_rep.pack(doi_rep)
         bad_codes = [c for sev, c, _ in spec.lint(pk_rep_bad, expected_dir=pk_rep_bad.dir) if sev == "error"]
         self.assertIn("figures.overlap", bad_codes)
+
+    def test_wholly_not_reproduced_multi_bullet_and_bold_prefix_not_clipped(self):
+        """Multi-bullet and multi-line wholly-unreproduced figure cards preserve every wrapped line and wrap bold prefixes accurately."""
+        reg_root = self.tmp / "multi-nr-reg"
+        (reg_root / "papers").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / "runpapers.toml", reg_root / "runpapers.toml")
+        shutil.copytree(ROOT / "vocab", reg_root / "vocab")
+        shutil.copytree(ROOT / "collections", reg_root / "collections")
+        shutil.copytree(ROOT / "brand", reg_root / "brand")
+        os.environ["RUNPAPERS_HOME"] = str(reg_root)
+
+        doi = "10.9999/wholly.nr.wrap.2026"
+        d_pk = reg_root / "papers" / ids.doi_slug(doi)
+        (d_pk / "recipes").mkdir(parents=True)
+        (d_pk / "evals").mkdir()
+        csv_b = b"cell,val\nc1,1\n"
+        cdir = data.data_dir(doi)
+        cdir.mkdir(parents=True, exist_ok=True)
+        (cdir / "counts.csv").write_bytes(csv_b)
+        png_hex = make_valid_png(320, 200, rgb=(42, 44, 107)).hex()
+        for rid in ("fig1ab", "fig3ab"):
+            (d_pk / "recipes" / f"{rid}.py").write_text(
+                textwrap.dedent(f"""\
+                    import json, os
+                    from pathlib import Path
+                    out = Path(os.environ["RP_OUT_DIR"])
+                    (out / "{rid}.png").write_bytes(bytes.fromhex("{png_hex}"))
+                    (out / "metrics.json").write_text(json.dumps({{"n": 2}}))
+                """),
+                encoding="utf-8",
+            )
+        (d_pk / "pack.toml").write_text(
+            textwrap.dedent(f"""\
+                spec = "runpapers/0.2"
+                [paper]
+                doi = "{doi}"
+                pmid = "39990002"
+                pmcid = "PMC9990002"
+                title = "Multi-bullet wholly wet-lab figure card regression test"
+                first_author = "Barbara McClintock"
+                senior_author = "Evelyn Witkin"
+                journal = "Cell"
+                year = 2026
+                license = "CC-BY-4.0"
+                [pack]
+                version = "0.1.0"
+                summary = "Verifies multi-bullet and bold-prefix wrapping on wholly wet-lab figure pages."
+                license = "CC-BY-4.0"
+                maintainers = [{{ name = "RunPapers" }}]
+                [[data]]
+                id = "counts"
+                url = "https://example.org/counts.csv"
+                size = {len(csv_b)}
+                md5 = "{hashlib.md5(csv_b).hexdigest()}"
+                source = "GEO"
+                license = "CC0-1.0"
+                [[recipes]]
+                id = "fig1ab"
+                title = "Overview UMAP"
+                panel = "Figure 1A-B"
+                script = "recipes/fig1ab.py"
+                data = ["counts"]
+                needs = {{ memory_gb = 2, gpu = false, minutes = 1 }}
+                [[recipes]]
+                id = "fig3ab"
+                title = "Lineage trajectories"
+                panel = "Figure 3A-B"
+                script = "recipes/fig3ab.py"
+                data = ["counts"]
+                needs = {{ memory_gb = 2, gpu = false, minutes = 1 }}
+            """),
+            encoding="utf-8",
+        )
+        (d_pk / "targets.toml").write_text(
+            '[[target]]\nrecipe = "fig1ab"\nmetric = "n"\nexpected = 2\ntolerance = { exact = true }\nsource = "Figure 1A-B"\n'
+            '[[target]]\nrecipe = "fig3ab"\nmetric = "n"\nexpected = 2\ntolerance = { exact = true }\nsource = "Figure 3A-B"\n',
+            encoding="utf-8",
+        )
+        (d_pk / "SKILL.md").write_text(
+            f"---\nname: {ids.skill_name(doi)}\ndescription: Test\n---\n# Test\n"
+            "## What this paper did and found\nSummary.\n## Data\ncounts.csv.\n## Recipes\nAll.\n"
+            "## Guardrails\nReplicates.\n## Answering new questions\nGroup by donor.\n",
+            encoding="utf-8",
+        )
+        (d_pk / "evals" / "questions.toml").write_text(
+            "".join(
+                f'[[question]]\nid = "q{i}"\nask = "Question {i}?"\nanswer = {i}\ntolerance = {{ exact = true }}\nsource = "p.{i}"\n'
+                for i in range(1, 4)
+            ),
+            encoding="utf-8",
+        )
+        (d_pk / "tags.toml").write_text(
+            'species = ["Human"]\ntissue_cell = ["Cerebral cortex"]\ndata_type = ["Single-cell RNA-seq"]\n'
+            'disease = ["None (healthy donors)"]\n',
+            encoding="utf-8",
+        )
+        # Figure 2 has two multi-line bullets; the second bullet's bold prefix + tail sits right across the
+        # sans-vs-bold wrap boundary (502.01 pt under regular sans <= 503.28 pt < 503.44 pt with bold prefix),
+        # so "lineages" must wrap cleanly onto a continuation line at x = 54.0 pt rather than overflowing or clipping.
+        # Figure 4 has three multi-line bullets including a 3-line reason to stress-test vertical card padding.
+        (d_pk / "figures.toml").write_text(
+            textwrap.dedent("""\
+                [titles]
+                "1" = "Overview UMAP"
+                "2" = "Wet-lab qPCR and immunostaining validation"
+                "3" = "Lineage trajectories"
+                "4" = "Electrophysiology and confocal z-stack imaging"
+
+                [[not_reproduced]]
+                panels = "2A-C"
+                reason = "Wet-lab qPCR expression assays across differentiated cohorts; raw cycle-threshold amplification curves were not deposited"
+
+                [[not_reproduced]]
+                panels = "2D, 2E, 2F, 2G, 2H, 2I, 2J, 2K"
+                reason = "Immunostaining microscopy images and CellProfiler colony quantifications across all three lineages"
+
+                [[not_reproduced]]
+                panels = "4A-B"
+                reason = "Whole-cell patch-clamp current-clamp recordings; raw electrophysiology sweep files were not deposited"
+
+                [[not_reproduced]]
+                panels = "4C-E"
+                reason = "Western blot densitometry across biological replicates; uncropped chemiluminescence exposures remain unarchived"
+
+                [[not_reproduced]]
+                panels = "4F-K"
+                reason = "Three-dimensional spinning-disk confocal microscopy across organoid timepoints, manual neurite-outgrowth tracing, and unreleased single-cell z-stack segmentation masks"
+            """),
+            encoding="utf-8",
+        )
+
+        reg = Registry(reg_root)
+        pk = reg.pack(doi)
+        self.assertEqual(spec.lint(pk, expected_dir=pk.dir), [])
+        l1_res = verify.run_l1(pk, ci=False, quiet=True, keep_out=ops.l1_out(reg, pk))
+        self.assertTrue(l1_res["pass"], l1_res)
+        verify.record_review(pk, "pass", "reviewer")
+        verify.record_signoff(pk, "approve", "RunPapers")
+        h_pk = pk.content_hash()
+        write_json(d_pk / "verify" / "usertest.json", {
+            "runs": [
+                {"agent": "claude", "family": "anthropic", "pass": True, "pack_hash": h_pk, "at": "2026-11-28T10:00:00Z"},
+                {"agent": "agy", "family": "google", "pass": True, "pack_hash": h_pk, "at": "2026-11-28T10:05:00Z"},
+            ]
+        })
+        pk = reg.pack(doi)
+
+        out_1 = self.tmp / "multi-nr-1.pdf"
+        out_2 = self.tmp / "multi-nr-2.pdf"
+        res_1 = figures.build_pdf(reg, pk, out=out_1)
+        res_2 = figures.build_pdf(reg, pk, out=out_2)
+        self.assertEqual(res_1["sha256"], res_2["sha256"])
+        # Cover + Figures 1, 2, 3, 4 + Closing = 6 pages
+        self.assertEqual(res_1["pages"], 6)
+
+        info = inspect_pdf(out_1)
+        fig2_txt = " ".join(info["pages"][2]["text"].split())
+        fig4_txt = " ".join(info["pages"][4]["text"].split())
+
+        # Every bullet prefix and terminal wrapped phrase must be present (zero dropped final lines)
+        self.assertIn("2A-C:", fig2_txt)
+        self.assertIn("raw cycle-threshold amplification curves were not deposited", fig2_txt)
+        self.assertIn("2D, 2E, 2F, 2G, 2H, 2I, 2J, 2K:", fig2_txt)
+        self.assertIn("Immunostaining microscopy images and CellProfiler colony quantifications across all three lineages", fig2_txt)
+
+        self.assertIn("4A-B:", fig4_txt)
+        self.assertIn("raw electrophysiology sweep files were not deposited", fig4_txt)
+        self.assertIn("4C-E:", fig4_txt)
+        self.assertIn("uncropped chemiluminescence exposures remain unarchived", fig4_txt)
+        self.assertIn("4F-K:", fig4_txt)
+        self.assertIn("unreleased single-cell z-stack segmentation masks", fig4_txt)
+
+        # Verify via pypdf visitor_text that "lineages" wrapped onto an indented continuation line (x = 54.0 pt)
+        pos_script = textwrap.dedent("""\
+            import json, sys
+            from pypdf import PdfReader
+            r = PdfReader(sys.argv[1])
+            spans = []
+            def vis(text, cm, tm, font_dict, font_size):
+                if text and text.strip():
+                    spans.append({"text": text.strip(), "x": round(float(tm[4]), 2), "y": round(float(tm[5]), 2)})
+            r.pages[2].extract_text(visitor_text=vis)
+            print(json.dumps(spans))
+        """)
+        proc = subprocess.run(
+            ["uv", "run", "--quiet", "--offline", "--with", "pypdf", "python3", "-c", pos_script, str(out_1)],
+            capture_output=True,
+            text=True,
+        )
+        if proc.returncode != 0:
+            proc = subprocess.run(
+                ["uv", "run", "--quiet", "--with", "pypdf", "python3", "-c", pos_script, str(out_1)],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+        fig2_spans = json.loads(proc.stdout)
+        lineage_spans = [s for s in fig2_spans if s["text"] == "lineages"]
+        self.assertEqual(len(lineage_spans), 1, fig2_spans)
+        self.assertEqual(lineage_spans[0]["x"], 54.0)
+
+        # Also verify non-uniwidth fallback fonts (Helvetica-Bold wider than Helvetica: 502.01 pt sans <= 503.28 pt < 503.44 pt bold+sans)
+        shutil.rmtree(reg_root / "brand" / "fonts")
+        out_fb = self.tmp / "multi-nr-fallback.pdf"
+        figures.build_pdf(reg, pk, out=out_fb)
+        fb_info = inspect_pdf(out_fb)
+        self.assertIn("Immunostaining microscopy images and CellProfiler colony quantifications across all three lineages", " ".join(fb_info["pages"][2]["text"].split()))
+        proc_fb = subprocess.run(
+            ["uv", "run", "--quiet", "--offline", "--with", "pypdf", "python3", "-c", pos_script, str(out_fb)],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        fb_spans = json.loads(proc_fb.stdout)
+        fb_lineage_spans = [s for s in fb_spans if s["text"] == "lineages"]
+        self.assertEqual(len(fb_lineage_spans), 1, fb_spans)
+        self.assertEqual(fb_lineage_spans[0]["x"], 54.0)
 
 
 if __name__ == "__main__":

@@ -300,6 +300,28 @@ def _panel_caption_text(panel: dict) -> str:
     return out if out.endswith(".") else (out + ".")
 
 
+def _wrap_wholly_unreproduced_bullet(panels_txt: str, reason_txt: str, fonts: dict, content_w: float) -> tuple[str, str, list[str]]:
+    head_lbl = f"• {' '.join(str(panels_txt or '').split())}:"
+    reason_clean = " ".join(str(reason_txt or "").split())
+    line0_max_w = max(48.0, content_w - 28.0)
+    cont_max_w = max(48.0, content_w - 36.0)
+    hw = pdfmetrics.stringWidth(head_lbl, fonts["bold"], 8.6)
+    if hw > line0_max_w:
+        fb = wrap_lines(f"{head_lbl} {reason_clean}".strip(), fonts["sans"], 8.6, cont_max_w) or [head_lbl]
+        return "", fb[0], fb[1:]
+    words = reason_clean.split(" ") if reason_clean else []
+    idx = 0
+    while idx < len(words):
+        cand = " " + " ".join(words[: idx + 1])
+        if hw + pdfmetrics.stringWidth(cand, fonts["sans"], 8.6) <= line0_max_w:
+            idx += 1
+        else:
+            break
+    first_tail = (" " + " ".join(words[:idx])) if idx else ""
+    cont = wrap_lines(" ".join(words[idx:]), fonts["sans"], 8.6, cont_max_w) if idx < len(words) else []
+    return head_lbl, first_tail, cont
+
+
 def _not_reproduced_height(not_repro_list: list, fonts: dict, content_w: float) -> tuple[float, list[str]]:
     if not not_repro_list:
         return 0.0, []
@@ -755,13 +777,15 @@ def render_public_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
 
             cur_y = rule_y - 9.0
             if fp.get("wholly_not_reproduced"):
-                nr_entries = fp.get("not_reproduced") or []
-                item_blocks = []
-                for it in nr_entries:
-                    bullet_txt = f"• {it['panels']}: {it['reason']}"
-                    item_blocks.append(wrap_lines(bullet_txt, fonts["sans"], 8.6, content_w - 28.0))
-                total_item_lines = sum(len(b) for b in item_blocks)
-                card_h = min(cur_y - (MARGIN_BOT + 26.0), max(68.0, 44.0 + total_item_lines * 12.6 + max(0, len(item_blocks) - 1) * 4.0))
+                item_blocks = [
+                    _wrap_wholly_unreproduced_bullet(it.get("panels", ""), it.get("reason", ""), fonts, content_w)
+                    for it in (fp.get("not_reproduced") or [])
+                ]
+                total_item_lines = sum(1 + len(cont) for _, _, cont in item_blocks)
+                card_h = min(
+                    cur_y - (MARGIN_BOT + 26.0),
+                    max(68.0, 62.0 + total_item_lines * 12.6 + max(0, len(item_blocks) - 1) * 4.0),
+                )
                 card_top = cur_y - 7.0
                 card_bot = card_top - card_h
                 c.saveState()
@@ -776,24 +800,26 @@ def render_public_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
                 c.setFillColor(C_MUTED)
                 c.drawString(MARGIN_X + 14.0, card_top - 31.0, "All main-figure panels of this figure are accounted for below:")
                 iy = card_top - 47.0
-                for b_lines in item_blocks:
-                    for b_i, bln in enumerate(b_lines):
+                for head_lbl, first_tail, cont_lines in item_blocks:
+                    if iy < card_bot + 10.0:
+                        break
+                    hw = 0.0
+                    if head_lbl:
+                        c.setFont(fonts["bold"], 8.6)
+                        c.setFillColor(C_INK)
+                        c.drawString(MARGIN_X + 14.0, iy, head_lbl)
+                        hw = pdfmetrics.stringWidth(head_lbl, fonts["bold"], 8.6)
+                    if first_tail:
+                        c.setFont(fonts["sans"], 8.6)
+                        c.setFillColor(C_MUTED)
+                        c.drawString(MARGIN_X + 14.0 + hw, iy, first_tail)
+                    iy -= 12.6
+                    for cln in cont_lines:
                         if iy < card_bot + 10.0:
                             break
-                        if b_i == 0 and ":" in bln:
-                            head_part, tail_part = bln.split(":", 1)
-                            head_lbl = head_part + ":"
-                            c.setFont(fonts["bold"], 8.6)
-                            c.setFillColor(C_INK)
-                            c.drawString(MARGIN_X + 14.0, iy, head_lbl)
-                            hw = pdfmetrics.stringWidth(head_lbl, fonts["bold"], 8.6)
-                            c.setFont(fonts["sans"], 8.6)
-                            c.setFillColor(C_MUTED)
-                            c.drawString(MARGIN_X + 14.0 + hw, iy, tail_part)
-                        else:
-                            c.setFont(fonts["sans"], 8.6)
-                            c.setFillColor(C_MUTED)
-                            c.drawString(MARGIN_X + 22.0, iy, bln)
+                        c.setFont(fonts["sans"], 8.6)
+                        c.setFillColor(C_MUTED)
+                        c.drawString(MARGIN_X + 22.0, iy, cln)
                         iy -= 12.6
                     iy -= 4.0
                 c.restoreState()
