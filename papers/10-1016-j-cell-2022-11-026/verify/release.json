@@ -47,6 +47,20 @@
      "url": "https://zenodo.org/record/24761332",
      "preview_file": "runpapers-10-1016-j-cell-2022-11-026-v0.1.0-figures.pdf",
      "draft": false
+    },
+    "github": {
+     "at": "2026-12-02T16:04:24-05:00",
+     "tag": "pack/10-1016-j-cell-2022-11-026/v0.1.0",
+     "url": "https://github.com/runpapers/runpapers/tree/pack/10-1016-j-cell-2022-11-026/v0.1.0"
+    },
+    "huggingface": {
+     "at": "2026-12-02T16:04:46-05:00",
+     "repo": "RunPapers/10-1016-j-cell-2022-11-026",
+     "url": "https://huggingface.co/datasets/RunPapers/10-1016-j-cell-2022-11-026",
+     "figures_pdf": "runpapers-10-1016-j-cell-2022-11-026-v0.1.0-figures.pdf",
+     "private": false,
+     "commit": "https://huggingface.co/datasets/RunPapers/10-1016-j-cell-2022-11-026/commit/5f39169b25a469a338dc0af78c6cda0a55e512c6",
+     "tag": "v0.1.0"
     }
    },
    "completion_notice": {
