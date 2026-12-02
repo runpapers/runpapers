@@ -1231,7 +1231,7 @@ def _load_local_issue_states(reg_root=None, env=None):
             if (anc / "runpapers.toml").is_file():
                 roots.append(anc)
                 break
-    elif env is None:
+    elif env is None or env is os.environ:
         found = find_root()
         roots = [found] if found is not None else []
     else:

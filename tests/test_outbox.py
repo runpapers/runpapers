@@ -1658,6 +1658,45 @@ class OutboxTests(unittest.TestCase):
         self.assertEqual(outbox.get_draft("avail-1-stale", env=auto_env)["status"], "pending")
         self.assertEqual(outbox.get_draft("avail-2-open", env=auto_env)["status"], "sent")
 
+        # 5. With RUNPAPERS_HOME unset in os.environ and reg_root omitted, CWD `<repo_dir>/requests/github.json`
+        #    is honored by both `python -m runpapers.outbox inbox --json` (`outbox.main`) and `outbox.send(auto=True)`
+        cwd_only_env = {k: v for k, v in os.environ.items() if k != "RUNPAPERS_HOME"}
+        cwd_only_env.update({
+            **self.env,
+            "RUNPAPERS_GITHUB_APP_CONFIG": str(cfg_path),
+            "RUNPAPERS_GITHUB_APP_PEM": str(pem_path),
+            "PYTHONPATH": str(REPO_ROOT / "src"),
+        })
+        main_inbox = json.loads(subprocess.check_output(
+            [sys.executable, "-m", "runpapers.outbox", "inbox", "--json"],
+            cwd=repo_dir,
+            env=cwd_only_env,
+            text=True,
+        ))
+        by_id_main = {d["id"]: d for d in main_inbox}
+        self.assertTrue(by_id_main["avail-1-stale"]["stale_target"])
+        self.assertEqual(by_id_main["avail-1-stale"]["target_issue_state"], "closed")
+
+        saved_cwd2 = Path.cwd()
+        saved_env_backup = dict(os.environ)
+        try:
+            os.chdir(repo_dir)
+            os.environ.pop("RUNPAPERS_HOME", None)
+            os.environ.update(self.env)
+            os.environ["RUNPAPERS_GITHUB_APP_CONFIG"] = str(cfg_path)
+            os.environ["RUNPAPERS_GITHUB_APP_PEM"] = str(pem_path)
+            cwd_send_res = outbox.send(
+                auto=True,
+                now_epoch=1_795_800_100,
+                requester=lambda m, u, b, h: (_ for _ in ()).throw(AssertionError(f"unexpected HTTP call {m} {u}")),
+            )
+        finally:
+            os.chdir(saved_cwd2)
+            os.environ.clear()
+            os.environ.update(saved_env_backup)
+        self.assertEqual([s["id"] for s in cwd_send_res["skipped_closed"]], ["avail-1-stale"])
+        self.assertEqual(cwd_send_res["sent"], [])
+
 
 if __name__ == "__main__":
     unittest.main()
