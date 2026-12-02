@@ -338,35 +338,37 @@ def _discover_run_dirs(pack, source_path):
 
 
 def _verify_record_provenance(pack, r, res, cur_ch, cur_rh, allow_env_override=False, env=None):
-    """Validate script/helper `code_hashes` (or `script_sha256`), `recipe_hash`, `pack_hash`, and `RP_*` overrides."""
+    """Require runtime `code_hashes` in `result.json` matching `cur_ch`, plus optional `recipe_hash`/`pack_hash` and `RP_*` checks."""
     rid = r["id"]
     script_rel = Path(r["script"]).as_posix()
     cur_script_sha = cur_ch.get(script_rel)
 
-    if "code_hashes" in res and res["code_hashes"] is not None:
-        rec_ch = res["code_hashes"]
-        if not isinstance(rec_ch, dict) or not rec_ch:
-            raise SystemExit(f"{rid}: malformed 'code_hashes' in result.json; re-run {rid} on current pack")
-        diffs = []
-        for rel_path in sorted(set(cur_ch) | set(rec_ch)):
-            old_sha = rec_ch.get(rel_path)
-            new_sha = cur_ch.get(rel_path)
-            if old_sha != new_sha:
-                old_disp = str(old_sha)[:12] if old_sha else "missing"
-                new_disp = str(new_sha)[:12] if new_sha else "removed"
-                diffs.append(f"{rel_path} (recorded {old_disp}, current {new_disp})")
-        if diffs:
-            raise SystemExit(
-                f"{rid}: code provenance mismatch — script or helper modified after output was produced: "
-                f"{'; '.join(diffs)}; re-run {rid} on current pack"
-            )
-
-    if "script_sha256" in res and res["script_sha256"] is not None:
-        if not isinstance(res["script_sha256"], str) or res["script_sha256"] != cur_script_sha:
-            raise SystemExit(
-                f"{rid}: script {script_rel} sha256 mismatch (recorded {str(res['script_sha256'])[:12]}, "
-                f"current {str(cur_script_sha)[:12]}); re-run {rid} on current pack"
-            )
+    if not isinstance(res, dict) or "code_hashes" not in res or res["code_hashes"] is None:
+        raise SystemExit(
+            f"{rid}: result.json is missing runtime 'code_hashes' (expected SHA-256 for {', '.join(sorted(cur_ch))}); "
+            f"run with `rp run` or `python -m runpapers.recipes exec`"
+        )
+    rec_ch = res["code_hashes"]
+    if not isinstance(rec_ch, dict) or not rec_ch:
+        raise SystemExit(f"{rid}: malformed 'code_hashes' in result.json; re-run {rid} on current pack")
+    diffs = []
+    for rel_path in sorted(set(cur_ch) | set(rec_ch)):
+        old_sha = rec_ch.get(rel_path)
+        new_sha = cur_ch.get(rel_path)
+        if not isinstance(old_sha, str) or not old_sha or not new_sha or old_sha != new_sha:
+            old_disp = str(old_sha)[:12] if old_sha else "missing"
+            new_disp = str(new_sha)[:12] if new_sha else "removed"
+            diffs.append(f"{rel_path} (recorded {old_disp}, current {new_disp})")
+    if diffs:
+        raise SystemExit(
+            f"{rid}: code provenance mismatch — script or helper modified after output was produced: "
+            f"{'; '.join(diffs)}; re-run {rid} on current pack"
+        )
+    if res.get("script_sha256") not in (None, cur_script_sha):
+        raise SystemExit(
+            f"{rid}: script {script_rel} sha256 mismatch (recorded {str(res['script_sha256'])[:12]}, "
+            f"current {str(cur_script_sha)[:12]}); re-run {rid} on current pack"
+        )
 
     if "recipe_hash" in res and res["recipe_hash"] is not None:
         if not isinstance(res["recipe_hash"], str) or res["recipe_hash"] != cur_rh:
@@ -421,9 +423,15 @@ def record_run(pack, source_path, where="hpc", keep_out=None, allow_env_override
 
     for rid, rdir in pairs:
         r = pack.recipe(rid)
-        res = read_json(rdir / "result.json") or {}
         cur_ch = recipes.code_hashes(pack, r)
         cur_rh = recipes.recipe_hash(pack, r)
+        raw_res = read_json(rdir / "result.json")
+        if not isinstance(raw_res, dict):
+            raise SystemExit(
+                f"{rid}: missing result.json with runtime 'code_hashes' in {rdir} "
+                f"(expected SHA-256 for {', '.join(sorted(cur_ch))}); run with `rp run` or `python -m runpapers.recipes exec`"
+            )
+        res = raw_res
         script_sha = cur_ch.get(Path(r["script"]).as_posix())
         overrides = _verify_record_provenance(
             pack,

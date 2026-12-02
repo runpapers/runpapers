@@ -59,6 +59,11 @@ that doesn't import the pack. Record both in `source`. Mark a few `public = true
 ## 6. Verify
 `rp lint <DOI>` until clean, then `rp verify <DOI>` (runs every recipe that fits CI limits: <= 14 GB RAM, no GPU,
 < 60 min; run heavier or GPU recipes on HPC and record their outputs with `rp verify <DOI> --record <out_dir>`).
+Execute cluster jobs via `rp run <DOI> <recipe>` or `python -m runpapers.recipes exec <pack_dir> <recipe> <out_dir>/<recipe>`
+so `<out_dir>/<recipe>/result.json` records `code_hashes` (`{"recipes/<file>.py": "<sha256>", ...}` for the executed script
+and any imported `recipes/*.py` helpers); custom cluster batch wrappers that do not call `rp run` or `runpapers.recipes`
+must write that exact runtime SHA-256 `code_hashes` map into `result.json`, because `rp verify --record` rejects outputs
+with missing or mismatched `code_hashes`.
 Every recipe in the pack must pass on the current content hash for `runs` to pass. If a target fails: check your
 pipeline first, then the paper's definitions; never loosen a tolerance just to pass. A failed reproduction, documented,
 is a result. Then `rp status <DOI>`: the next step is an independent review.

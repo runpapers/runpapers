@@ -526,12 +526,108 @@ class VerifyProvenanceTests(unittest.TestCase):
         self.assertTrue(rec_same["pass"])
         self.assertEqual(verify.status(pk)["badges"]["runs"], "pass")
 
-        # 2. Verify the real committed pack `10.1016/j.cell.2026.10.012` in REPO_ROOT stays `runs: pass` (at stage >= runs)
+        # 2. Verify the real committed packs in REPO_ROOT stay `runs: pass` (preserving backward compatibility)
         real_reg = registry.Registry(REPO_ROOT)
-        real_pk = real_reg.pack("10.1016/j.cell.2026.10.012")
-        real_st = verify.status(real_pk)
-        self.assertEqual(real_st["badges"]["runs"], "pass")
-        self.assertIn(real_st["stage"], ("runs", "checked", "reproduces", "agent-tested", "released"))
+        for released_doi in ("10.1016/j.cell.2026.10.012", "10.1038/s41586-025-09997-7"):
+            real_pk = real_reg.pack(released_doi)
+            real_st = verify.status(real_pk)
+            self.assertEqual(real_st["badges"]["runs"], "pass", released_doi)
+            self.assertIn(real_st["stage"], ("runs", "checked", "reproduces", "agent-tested", "released"), released_doi)
+            real_l1 = verify.record(real_pk, "l1") or {}
+            for r_obj in real_pk.recipes:
+                entry = (real_l1.get("recipes") or {}).get(r_obj["id"])
+                if isinstance(entry, dict) and entry.get("where") == "hpc":
+                    self.assertTrue(verify._can_reuse_hpc_entry(real_pk, r_obj, entry), f"{released_doi}:{r_obj['id']}")
+
+        # Also verify `_can_reuse_hpc_entry` stays backward-compatible when an existing l1.json HPC entry omits `code_hashes`
+        fig1_obj = pk.recipe("fig1")
+        legacy_hpc_entry = {
+            "where": "hpc",
+            "pass": True,
+            "status": "ok",
+            "recipe_hash": recipes.recipe_hash(pk, fig1_obj),
+        }
+        self.assertTrue(verify._can_reuse_hpc_entry(pk, fig1_obj, legacy_hpc_entry))
+
+    def test_rp_run_emits_code_hashes_and_record_requires_matching_runtime_code_hashes(self):
+        import contextlib
+        from runpapers import cli
+
+        pk = self.pack()
+        expected_ch = recipes.code_hashes(pk, "fig1")
+        self.assertEqual(
+            set(expected_ch),
+            {"recipes/fig1.py", "recipes/helper_shared.py", "recipes/helper_leaf.py"},
+        )
+
+        # (a) `rp run <DOI> fig1` writes `code_hashes` into `<manual_out>/fig1/result.json` at execution time,
+        #     and `rp verify <DOI> --record` succeeds when `code_hashes` matches the pack.
+        out_buf = io.StringIO()
+        with contextlib.redirect_stdout(out_buf), contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as ctx_run:
+                cli.main(["run", "--json", TEST_DOI, "fig1"])
+        self.assertEqual(ctx_run.exception.code, 0)
+        manual_out = ops.l1_out(self.reg, pk).parent / (ops.l1_out(self.reg, pk).name + "-manual")
+        run_rjson_path = manual_out / "fig1" / "result.json"
+        self.assertTrue(run_rjson_path.is_file())
+        run_rjson = json.loads(run_rjson_path.read_text())
+        self.assertEqual(run_rjson["code_hashes"], expected_ch)
+
+        rec_ok = verify.record_run(pk, manual_out / "fig1", where="hpc", keep_out=ops.l1_out(self.reg, pk), env={})
+        self.assertTrue(rec_ok["recipes"]["fig1"]["pass"])
+        self.assertEqual(rec_ok["recipes"]["fig1"]["code_hashes"], expected_ch)
+
+        # Custom cluster wrapper emitting only `code_hashes` + `metrics.json` (no `pack_hash`/`recipe_hash`) also passes when exact:
+        custom_out = self.tmp / "custom_cluster_out" / "fig1"
+        custom_out.mkdir(parents=True)
+        (custom_out / "metrics.json").write_text(json.dumps({"sum_expr": 6.0}))
+        (custom_out / "fig1.png").write_bytes(b"\x89PNG fig1")
+        (custom_out / "result.json").write_text(json.dumps({"code_hashes": expected_ch, "seconds": 12.4, "peak_rss_mb": 256}))
+        rec_custom = verify.record_run(pk, custom_out, where="hpc", env={})
+        self.assertTrue(rec_custom["recipes"]["fig1"]["pass"])
+
+        # (b) A 1-byte comment edit between the cluster copy and local pack fails `--record` naming the mismatched file!
+        orig_fig1 = (self.pack_dir / "recipes" / "fig1.py").read_text()
+        (self.pack_dir / "recipes" / "fig1.py").write_text(orig_fig1 + "#")
+        try:
+            with self.assertRaises(SystemExit) as ctx_1byte:
+                verify.record_run(self.pack(), custom_out, where="hpc", env={})
+            self.assertIn("recipes/fig1.py", str(ctx_1byte.exception))
+            self.assertIn("code provenance mismatch", str(ctx_1byte.exception))
+        finally:
+            (self.pack_dir / "recipes" / "fig1.py").write_text(orig_fig1)
+
+        orig_helper = (self.pack_dir / "recipes" / "helper_leaf.py").read_text()
+        (self.pack_dir / "recipes" / "helper_leaf.py").write_text(orig_helper + "#")
+        try:
+            with self.assertRaises(SystemExit) as ctx_1byte_helper:
+                verify.record_run(self.pack(), custom_out, where="hpc", env={})
+            self.assertIn("recipes/helper_leaf.py", str(ctx_1byte_helper.exception))
+        finally:
+            (self.pack_dir / "recipes" / "helper_leaf.py").write_text(orig_helper)
+
+        # (c) Missing `result.json`, missing/null/empty `code_hashes`, or omitted helper in `code_hashes` all fail `--record` clearly!
+        no_rjson_dir = self.tmp / "no_result_json" / "fig1"
+        no_rjson_dir.mkdir(parents=True)
+        (no_rjson_dir / "metrics.json").write_text(json.dumps({"sum_expr": 6.0}))
+        with self.assertRaises(SystemExit) as ctx_no_rjson:
+            verify.record_run(self.pack(), no_rjson_dir, where="hpc", env={})
+        self.assertIn("code_hashes", str(ctx_no_rjson.exception))
+
+        for bad_payload, expected_substr in (
+            ({"seconds": 10.0, "peak_rss_mb": 128}, "missing runtime 'code_hashes'"),
+            ({"code_hashes": None}, "missing runtime 'code_hashes'"),
+            ({"code_hashes": {}}, "malformed 'code_hashes'"),
+            ({"code_hashes": {"recipes/fig1.py": expected_ch["recipes/fig1.py"]}}, "recipes/helper_shared.py"),
+        ):
+            bad_dir = self.tmp / "bad_ch_case" / "fig1"
+            shutil.rmtree(bad_dir, ignore_errors=True)
+            bad_dir.mkdir(parents=True)
+            (bad_dir / "metrics.json").write_text(json.dumps({"sum_expr": 6.0}))
+            (bad_dir / "result.json").write_text(json.dumps(bad_payload))
+            with self.assertRaises(SystemExit) as ctx_bad:
+                verify.record_run(self.pack(), bad_dir, where="hpc", env={})
+            self.assertIn(expected_substr, str(ctx_bad.exception), bad_payload)
 
     def test_relative_paths_and_same_directory_reruns_clear_stale_overrides_and_metrics(self):
         # 1. Relative `pack`, `out_dir`, and `data_dir` work cleanly in both `recipes.main(['exec', ...])` and `recipes.run(...)`

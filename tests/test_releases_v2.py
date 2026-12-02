@@ -406,6 +406,7 @@ class ReleasesV2SnapshotTests(unittest.TestCase):
         ext_hpc.mkdir(parents=True)
         (ext_hpc / "metrics.json").write_text(json.dumps({"cluster_score": 42}))
         (ext_hpc / "hpc_umap.png").write_bytes(PNG_HPC_V010)
+        (ext_hpc / "result.json").write_text(json.dumps({"code_hashes": verify.code_hashes(pk, "fig_hpc")}))
         self.assertTrue(verify.record_run(pk, ext_hpc.parent, where="hpc", keep_out=l1_out_dir)["pass"])
         verify.record_review(pk, "pass", "reviewer")
         verify.record_signoff(pk, "approve", "RunPapers")
