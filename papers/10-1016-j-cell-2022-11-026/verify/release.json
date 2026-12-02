@@ -38,15 +38,33 @@
      "figures_pdf": "runpapers-10-1016-j-cell-2022-11-026-v0.1.0-figures.pdf",
      "private": true,
      "commit": "https://huggingface.co/datasets/RunPapers/10-1016-j-cell-2022-11-026/commit/0e36d5def234f6171fd08f844128753c76207efe"
+    },
+    "zenodo": {
+     "at": "2026-12-02T16:04:18-05:00",
+     "deposition_id": 24761332,
+     "doi": "10.5281/zenodo.24761332",
+     "concept_doi": "10.5281/zenodo.24761331",
+     "url": "https://zenodo.org/record/24761332",
+     "preview_file": "runpapers-10-1016-j-cell-2022-11-026-v0.1.0-figures.pdf",
+     "draft": false
     }
+   },
+   "completion_notice": {
+    "draft_id": "avail-2-0c23610f9819",
+    "issue_number": 2,
+    "issue_url": "https://github.com/runpapers/runpapers/issues/2",
+    "zenodo_doi": "10.5281/zenodo.24761332",
+    "paper_url": "https://runpapers.com/papers/10-1016-j-cell-2022-11-026/",
+    "ready_to_close": true,
+    "at": "2026-12-02T16:04:19-05:00"
    }
   }
  ],
  "pack_hash": "a51d179f2bba428ba98b31004af879f05347dd466448ae1ec5f52d5d220245c5",
  "zenodo": {
   "zenodo": {
-   "draft_id": 24761332,
-   "reserved_doi": "10.5281/zenodo.24761332"
+   "deposition_id": 24761332,
+   "concept_doi": "10.5281/zenodo.24761331"
   }
  }
 }
