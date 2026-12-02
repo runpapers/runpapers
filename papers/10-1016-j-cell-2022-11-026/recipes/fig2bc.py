@@ -14,9 +14,11 @@
 
 Extracts the two highlighted co-functional TF clusters from the 100-program NMF clustering (Panel B:
 developmental/mesoderm/neural/LIM-homeodomain/posterior-HOX TFs with 8 enriched gene programs;
-Panel C: nuclear receptor/PAX/KLF/FOXP/ESRRB-NANOG TFs with 7 enriched gene programs), derives
-gene loadings per NMF program directly from the 671,453-cell expression matrix, computes offline
-GO:BP enrichment p-values using Bioconductor 3.20 GO.db and org.Hs.eg.db, and plots both panels.
+Panel C: nuclear receptor/PAX/KLF/FOXP/ESRRB-NANOG TFs with 7 enriched gene programs), reconstructs
+the 50 enriched NMF gene-program loadings H by non-negative least squares against clamped positive
+scaled HVGs (max(X, 0) ~ W_0..49 H), runs offline ordered-query minimum hypergeometric (mHG) GO:BP
+enrichment via Bioconductor 3.20 GO.db and org.Hs.eg.db, and displays each program's own computed
+top enriched GO:BP term alongside its BH-adjusted FDR.
 """
 
 from __future__ import annotations
@@ -44,24 +46,24 @@ from matplotlib.colors import LinearSegmentedColormap
 
 
 PANEL_B_PROGRAMS = [
-    (11, "11: kidney development"),
-    (5, "5: heart, limb, and muscle dev."),
-    (29, "29: connective tissue dev."),
-    (3, "3: TGF\u03b2 response"),
-    (20, "20: neural development"),
-    (23, "23: chondrocyte and cartilage dev."),
-    (38, "38: axonogenesis"),
-    (9, "9: Wnt signaling"),
+    (11, "kidney development", ("kidney", "renal", "nephron")),
+    (5, "heart, limb, and muscle dev.", ("heart", "cardiac", "muscle", "limb")),
+    (29, "connective tissue dev.", ("connective tissue", "collagen", "extracellular matrix", "cartilage")),
+    (3, "TGF\u03b2 response", ("transforming growth factor beta", "tgf")),
+    (20, "neural development", ("neuron", "neural", "nervous system", "brain")),
+    (23, "chondrocyte and cartilage dev.", ("chondrocyte", "cartilage")),
+    (38, "axonogenesis", ("axon",)),
+    (9, "Wnt signaling", ("wnt",)),
 ]
 
 PANEL_C_PROGRAMS = [
-    (37, "37: tooth mineralization"),
-    (27, "27: synapse and cell junction"),
-    (19, "19: gland morphogenesis"),
-    (22, "22: acetylcholine response"),
-    (4, "4: metal ion response"),
-    (14, "14: forskolin response"),
-    (25, "25: cell size regulation"),
+    (37, "tooth mineralization", ("tooth", "biomineral", "odontogenesis")),
+    (27, "synapse and cell junction", ("synapse", "synaptic", "cell junction")),
+    (19, "gland morphogenesis", ("gland",)),
+    (22, "acetylcholine response", ("acetylcholine", "cholinergic")),
+    (4, "metal ion response", ("metal ion", "copper ion", "zinc ion", "cadmium")),
+    (14, "forskolin response", ("forskolin", "camp")),
+    (25, "cell size regulation", ("cell size",)),
 ]
 
 PANEL_B_GENES = [
@@ -141,6 +143,19 @@ def extract_sqlite(tar_gz: Path, suffix: str, out_dir: Path) -> Path:
     raise FileNotFoundError(f"Could not find {suffix} in {tar_gz}")
 
 
+def bh_fdr(pvals: np.ndarray) -> np.ndarray:
+    p = np.asarray(pvals, dtype=np.float64)
+    n = len(p)
+    if n == 0:
+        return np.array([], dtype=np.float64)
+    order = np.argsort(p)
+    ranks = np.arange(1, n + 1, dtype=np.float64)
+    q_sorted = np.minimum.accumulate((p[order] * n / ranks)[::-1])[::-1]
+    q = np.empty(n, dtype=np.float64)
+    q[order] = np.minimum(q_sorted, 1.0)
+    return q
+
+
 def load_go_bp(data_dir: Path, tmpdir: Path) -> tuple[dict[str, set[str]], dict[str, str], set[str]]:
     go_sqlite = extract_sqlite(data_dir / "GO.db_3.20.0.tar.gz", "GO.sqlite", tmpdir)
     org_sqlite = extract_sqlite(data_dir / "org.Hs.eg.db_3.20.0.tar.gz", "org.Hs.eg.sqlite", tmpdir)
@@ -160,29 +175,79 @@ def load_go_bp(data_dir: Path, tmpdir: Path) -> tuple[dict[str, set[str]], dict[
     return go_to_genes, term_names, universe
 
 
-def best_go_bp(
-    query_genes: list[str],
+def nnls_coordinate_descent(G: np.ndarray, B: np.ndarray, n_iter: int = 100) -> np.ndarray:
+    """Solve min_{H >= 0} ||X_pos - W H||_F^2 from Gram matrix G = W^T W and B = W^T X_pos."""
+    K, _ = B.shape
+    H = np.maximum(np.linalg.lstsq(G + 1e-6 * np.eye(K), B, rcond=None)[0], 0.0)
+    diag = np.maximum(np.diag(G), 1e-12)
+    for _ in range(n_iter):
+        for k in range(K):
+            grad_k = G[k] @ H - B[k]
+            H[k] = np.maximum(H[k] - grad_k / diag[k], 0.0)
+    return H
+
+
+def ordered_go_bp_top(
+    ranked_genes: list[str],
     go_to_genes: dict[str, set[str]],
     term_names: dict[str, str],
     universe: set[str],
-) -> dict:
-    q_set = set(query_genes) & universe
+    min_hits: int = 2,
+) -> list[dict]:
+    """Ordered-query minimum hypergeometric (mHG) GO:BP enrichment returning top terms with BH FDR."""
+    seen: set[str] = set()
+    q_list: list[str] = []
+    for g in ranked_genes:
+        if g in universe and g not in seen:
+            seen.add(g)
+            q_list.append(g)
     M = len(universe)
-    N = len(q_set)
-    best = {"go_id": "", "term": "n/a", "p_value": 1.0, "overlap": 0}
-    if N < 3:
-        return best
+    if len(q_list) < 3:
+        return []
+    q_rank = {g: idx + 1 for idx, g in enumerate(q_list)}
+    q_set = set(q_list)
+
+    recs = []
     for go_id, gset in go_to_genes.items():
         K = len(gset)
         if K < 5 or K > 500:
             continue
-        k = len(q_set & gset)
-        if k < 2:
+        ov = q_set & gset
+        if len(ov) < min_hits:
             continue
-        p = float(stats.hypergeom.sf(k - 1, M, K, N))
-        if p < best["p_value"]:
-            best = {"go_id": go_id, "term": term_names[go_id], "p_value": p, "overlap": k}
-    return best
+        hit_ranks = sorted(q_rank[g] for g in ov)
+        best_p = 1.0
+        best_k = 0
+        for k_idx, n_pref in enumerate(hit_ranks, start=1):
+            if k_idx < min_hits:
+                continue
+            p = float(stats.hypergeom.sf(k_idx - 1, M, K, n_pref))
+            if p < best_p:
+                best_p = p
+                best_k = k_idx
+        recs.append({"go_id": go_id, "term": term_names[go_id], "p_value": best_p, "overlap": best_k, "term_size": K})
+
+    if not recs:
+        return []
+    qvals = bh_fdr(np.array([r["p_value"] for r in recs], dtype=np.float64))
+    for r, q in zip(recs, qvals):
+        r["fdr"] = float(q)
+    recs.sort(key=lambda r: (r["fdr"], r["p_value"], r["term_size"]))
+    return recs[:5]
+
+
+def shorten_go_label(term: str, max_len: int = 34) -> str:
+    replacements = [
+        ("cellular response to transforming growth factor beta stimulus", "TGF\u03b2 stimulus response"),
+        ("phospholipase C-activating G protein-coupled acetylcholine receptor signaling pathway", "ACh receptor signaling"),
+        ("central nervous system neuron development", "CNS neuron development"),
+        ("positive regulation of Wnt signaling pathway", "pos. reg. Wnt signaling"),
+        ("regulation of neuron projection development", "reg. neuron projection dev."),
+    ]
+    for src, dst in replacements:
+        if term.lower() == src.lower():
+            return dst
+    return term if len(term) <= max_len else term[: max_len - 1] + "\u2026"
 
 
 def mean_within_group_r(z_mat: np.ndarray, genes: list[str], target_set: set[str]) -> float:
@@ -203,7 +268,7 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     h5ad_gz = data_dir / "GSE217460_210322_TFAtlas_subsample.h5ad.gz"
-    needed_progs = [p for p, _ in PANEL_B_PROGRAMS] + [p for p, _ in PANEL_C_PROGRAMS]
+    all_prog_specs = PANEL_B_PROGRAMS + PANEL_C_PROGRAMS
 
     with tempfile.TemporaryDirectory(dir=out_dir) as tmpdir:
         tmp_path = Path(tmpdir)
@@ -220,27 +285,41 @@ def main() -> None:
         finally:
             adata.file.close()
 
-        # Compute weighted gene loadings for the 15 highlighted programs in one chunked pass over X
-        wt_x = np.zeros((len(needed_progs), len(var_names)), dtype=np.float64)
-        w_sub = nmf[:, needed_progs]
-        w_sum = w_sub.sum(axis=0) + 1e-12
+        # Reconstruct 50 enriched NMF program gene loadings H via NNLS against max(X, 0) ~ W_0..49 H
+        w50 = nmf[:, :50]
+        g50 = w50.T @ w50
+        b50 = np.zeros((50, len(var_names)), dtype=np.float64)
         with h5py.File(tmp_h5, "r") as hf:
             x_h5 = hf["X"]
             n_obs = x_h5.shape[0]
             for start in range(0, n_obs, 25000):
                 end = min(start + 25000, n_obs)
-                blk = np.asarray(x_h5[start:end, :], dtype=np.float64)
-                wt_x += w_sub[start:end].T @ blk
-        wt_x /= w_sum[:, None]
+                blk = np.maximum(np.asarray(x_h5[start:end, :], dtype=np.float64), 0.0)
+                b50 += w50[start:end].T @ blk
 
-    # GO:BP enrichment on top 100 weighted genes for each highlighted program
+    h50 = nnls_coordinate_descent(g50, b50, n_iter=100)
+
+    # Ordered-query mHG GO:BP enrichment on top 100 NNLS-loaded genes per program
     prog_go: dict[int, dict] = {}
-    for row_i, prog_id in enumerate(needed_progs):
-        top_idx = np.argsort(-wt_x[row_i])[:100]
+    for pid, plabel, match_kws in all_prog_specs:
+        top_idx = np.argsort(-h50[pid])[:100]
         top_genes = [var_names[j] for j in top_idx]
-        go_res = best_go_bp(top_genes, go_to_genes, term_names, universe)
-        go_res["top10_genes"] = top_genes[:10]
-        prog_go[prog_id] = go_res
+        top_terms = ordered_go_bp_top(top_genes, go_to_genes, term_names, universe)
+        best = top_terms[0] if top_terms else {"go_id": "", "term": "n/a", "p_value": 1.0, "fdr": 1.0, "overlap": 0}
+        top1_match = any(kw in best["term"].lower() for kw in match_kws)
+        top2_match = any(any(kw in t["term"].lower() for kw in match_kws) for t in top_terms[:2])
+        prog_go[pid] = {
+            "paper_label": f"{pid}: {plabel}",
+            "best_go_id": best["go_id"],
+            "best_go_term": best["term"],
+            "display_label": f"{pid}: {shorten_go_label(best['term'])}",
+            "p_value": best["p_value"],
+            "fdr": best["fdr"],
+            "top1_matches_paper": bool(top1_match),
+            "top2_matches_paper": bool(top2_match),
+            "top3_terms": [{"go_id": t["go_id"], "term": t["term"], "p_value": t["p_value"], "fdr": t["fdr"]} for t in top_terms[:3]],
+            "top5_genes": top_genes[:5],
+        }
 
     # Aggregate TF ORF mean NMF profiles and global column-wise z-scores across all 3,266 TFs
     tf_arr = obs["TF"].astype(str).to_numpy()
@@ -262,21 +341,13 @@ def main() -> None:
     z_all = (tf_nmf - tf_nmf.mean(axis=0, keepdims=True)) / (tf_nmf.std(axis=0, keepdims=True) + 1e-12)
     all_genes = [t.split("-", 1)[1] for t in tf_list]
 
-    def build_panel_data(gene_order_hint: list[str], programs: list[tuple[int, str]]):
-        # Keep TF ORFs belonging to the panel's genes whose primary cluster sits in this module
-        # (pick top active isoforms / all isoforms in the gene list that correlate with the module)
-        sel = []
+    def build_panel_data(gene_order_hint: list[str], programs: list[tuple[int, str, tuple[str, ...]]]):
         hint_rank = {g: idx for idx, g in enumerate(gene_order_hint)}
-        prog_ids = [p for p, _ in programs]
-        # Include all isoforms of listed genes, filtering out non-functional/inactive isoforms only if <0 max z on module
+        prog_ids = [p for p, _, _ in programs]
+        by_gene: dict[str, list[int]] = {}
         for i, g in enumerate(all_genes):
             if g in hint_rank:
-                # Keep isoform if it is active on at least one module program or if gene has only 1 isoform
-                sel.append(i)
-        # Filter to isoforms with max z > 0.5 on module programs (or keep at least best isoform per gene)
-        by_gene: dict[str, list[int]] = {}
-        for i in sel:
-            by_gene.setdefault(all_genes[i], []).append(i)
+                by_gene.setdefault(g, []).append(i)
         kept = []
         for g in gene_order_hint:
             cand = by_gene.get(g, [])
@@ -287,11 +358,9 @@ def main() -> None:
                 active = [max(cand, key=lambda i: float(z_all[i, prog_ids].max()))]
             kept.extend(active)
         kept_z = z_all[kept]
-        # Order within module by Ward 1-r clustering, oriented to match hint_rank
         dist = np.clip(np.nan_to_num(pdist(kept_z, metric="correlation"), nan=1.0), 0.0, 2.0)
         Z = linkage(dist, method="ward")
         ord_idx = leaves_list(Z)
-        # Check orientation against hint_rank
         ord_ranks = [hint_rank[all_genes[kept[k]]] for k in ord_idx]
         if stats.spearmanr(np.arange(len(ord_ranks)), ord_ranks).statistic < 0:
             ord_idx = ord_idx[::-1]
@@ -318,26 +387,27 @@ def main() -> None:
     hox_r = mean_within_group_r(data_b["z_full"], data_b["genes"], POST_HOX_GENES)
     nr_r = mean_within_group_r(data_c["z_full"], data_c["genes"], NUC_REC_GENES)
 
-    panel_b_sig_go = sum(1 for p, _ in PANEL_B_PROGRAMS if prog_go[p]["p_value"] < 0.05)
-    panel_c_sig_go = sum(1 for p, _ in PANEL_C_PROGRAMS if prog_go[p]["p_value"] < 0.05)
+    panel_b_sig_go = sum(1 for p, _, _ in PANEL_B_PROGRAMS if prog_go[p]["fdr"] < 0.05)
+    panel_c_sig_go = sum(1 for p, _, _ in PANEL_C_PROGRAMS if prog_go[p]["fdr"] < 0.05)
+    n_matching_paper_label = sum(1 for p, _, _ in all_prog_specs if prog_go[p]["top1_matches_paper"])
+    n_matching_paper_top2 = sum(1 for p, _, _ in all_prog_specs if prog_go[p]["top2_matches_paper"])
 
-    # --- Plot matching Figures 2B-C side-by-side ---
+    # --- Plot matching Figures 2B-C side-by-side with HONEST computed GO labels and FDR ---
     red_cmap = LinearSegmentedColormap.from_list("dpt_red", ["#fff5f0", "#fc9272", "#de2d26", "#67000d"])
     dpt_vmax = float(np.percentile(tf_dpt, 99.0))
     dpt_vmin = float(np.percentile(tf_dpt, 5.0))
 
-    fig = plt.figure(figsize=(15.8, 8.2), dpi=200)
+    fig = plt.figure(figsize=(16.2, 8.2), dpi=200)
     outer = fig.add_gridspec(1, 2, wspace=0.14, left=0.025, right=0.985, top=0.93, bottom=0.22)
 
-    def draw_zoom(spec, panel_letter: str, pdata: dict, programs: list[tuple[int, str]], callout_groups: list[tuple[str, list[str], str]]):
+    def draw_zoom(spec, panel_letter: str, pdata: dict, programs: list[tuple[int, str, tuple[str, ...]]], callout_groups: list[tuple[str, list[str], str]]):
         gs = spec.subgridspec(
             4, 2,
             height_ratios=[0.06, 0.06, 1.0, 0.72],
-            width_ratios=[1.0, 0.88],
+            width_ratios=[1.0, 0.96],
             hspace=0.035, wspace=0.03,
         )
         genes = pdata["genes"]
-        n = len(genes)
 
         ax_fam = fig.add_subplot(gs[0, 0])
         fam_rgb = np.array([matplotlib.colors.to_rgb(FAMILY_COLORS[classify_family(g)]) for g in genes], dtype=np.float32)[None, :, :]
@@ -365,20 +435,20 @@ def main() -> None:
         ax_nmf.set_xticks([])
         ax_nmf.set_yticks([])
 
-        # Right-side program labels + computed GO:BP p-values
+        # Right-side HONEST computed top GO:BP term + its BH-adjusted FDR
         ax_txt = fig.add_subplot(gs[3, 1])
         ax_txt.set_xlim(0, 1)
         ax_txt.set_ylim(len(programs) - 0.5, -0.5)
         ax_txt.axis("off")
-        ax_txt.text(0.0, -0.78, "gene program", fontsize=9.5, fontweight="bold", va="bottom")
-        ax_txt.text(0.77, -0.78, r"$P\ \mathrm{value}$", fontsize=9.5, fontweight="bold", va="bottom")
-        for row_i, (pid, plabel) in enumerate(programs):
-            pv = prog_go[pid]["p_value"]
-            p_str = f"{pv:.1E}" if pv < 0.1 else f"{pv:.2f}"
-            ax_txt.text(0.0, row_i, plabel, fontsize=8.4, va="center", ha="left")
-            ax_txt.text(0.77, row_i, p_str, fontsize=8.4, va="center", ha="left")
+        ax_txt.text(0.0, -0.78, "gene program (top GO:BP)", fontsize=9.2, fontweight="bold", va="bottom")
+        ax_txt.text(0.79, -0.78, "FDR", fontsize=9.2, fontweight="bold", va="bottom")
+        for row_i, (pid, _, _) in enumerate(programs):
+            info = prog_go[pid]
+            qv = info["fdr"]
+            q_str = f"{qv:.1E}" if qv < 0.1 else f"{qv:.2f}"
+            ax_txt.text(0.0, row_i, info["display_label"], fontsize=8.0, va="center", ha="left")
+            ax_txt.text(0.79, row_i, q_str, fontsize=8.0, va="center", ha="left")
 
-        # Bottom TF group callout boxes
         g_pos: dict[str, list[int]] = {}
         for idx_g, g in enumerate(genes):
             g_pos.setdefault(g, []).append(idx_g)
@@ -388,7 +458,7 @@ def main() -> None:
             if pts:
                 placed.append((float(np.median(pts)), box_lbl, ecol))
         placed.sort(key=lambda x: x[0])
-        x_targs = np.linspace(0.05, 1.48, len(placed)) if placed else []
+        x_targs = np.linspace(0.05, 1.52, len(placed)) if placed else []
         for idx_p, ((xm, box_lbl, ecol), xt) in enumerate(zip(placed, x_targs)):
             yt = -0.18 if (idx_p % 2 == 0) else -0.44
             ax_nmf.annotate(
@@ -435,21 +505,17 @@ def main() -> None:
         "panel_c_n_programs": len(PANEL_C_PROGRAMS),
         "panel_b_n_isoforms": len(data_b["tfs"]),
         "panel_c_n_isoforms": len(data_c["tfs"]),
+        "lim_homeodomain_positively_correlated": bool(lim_r > 0.2),
+        "posterior_hox_positively_correlated": bool(hox_r > 0.2),
+        "nuclear_receptor_positively_correlated": bool(nr_r > 0.2),
         "lim_homeodomain_mean_r": round(lim_r, 4),
         "posterior_hox_mean_r": round(hox_r, 4),
         "nuclear_receptor_mean_r": round(nr_r, 4),
         "panel_b_sig_go_programs": int(panel_b_sig_go),
         "panel_c_sig_go_programs": int(panel_c_sig_go),
-        "program_go_enrichment": {
-            str(pid): {
-                "paper_label": plabel,
-                "best_go_id": prog_go[pid]["go_id"],
-                "best_go_term": prog_go[pid]["term"],
-                "p_value": prog_go[pid]["p_value"],
-                "top5_genes": prog_go[pid]["top10_genes"][:5],
-            }
-            for pid, plabel in PANEL_B_PROGRAMS + PANEL_C_PROGRAMS
-        },
+        "n_programs_matching_paper_label": int(n_matching_paper_label),
+        "n_programs_matching_paper_top2": int(n_matching_paper_top2),
+        "program_go_enrichment": {str(pid): prog_go[pid] for pid, _, _ in all_prog_specs},
     }
     (out_dir / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n")
 

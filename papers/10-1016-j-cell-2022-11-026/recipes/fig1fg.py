@@ -13,10 +13,11 @@
 """Reproduce Figures 1F-G of Joung, Ma, Tay et al. (Cell 2023): Pseudotime GO:BP pathway enrichment.
 
 Computes exact vectorized OLS linear regression of raw UMI counts against diffusion pseudotime,
-selects the top 100 upregulated and top 100 downregulated genes, runs offline hypergeometric
-GO:BP enrichment (term size 5-500, Benjamini-Hochberg FDR < 0.05) against Bioconductor 3.20
-GO.db and org.Hs.eg.db SQLite databases, filters overlapping pathways (>50% gene overlap), and
-plots the top 10 non-overlapping enriched pathways for upregulated (1F) and downregulated (1G) genes.
+selects the ranked top 100 upregulated and top 100 downregulated genes, runs offline ordered-query
+minimum hypergeometric (mHG) GO:BP enrichment over ranked prefixes (term size 5-500, Benjamini-Hochberg
+FDR < 0.05) against Bioconductor 3.20 GO.db and org.Hs.eg.db SQLite databases, filters overlapping
+pathways (>50% gene overlap), and plots the top 10 non-overlapping enriched pathways for upregulated (1F)
+and downregulated (1G) genes.
 """
 
 from __future__ import annotations
@@ -38,6 +39,34 @@ from scipy import stats
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+
+
+# Published Figure 1F (10 up) and Figure 1G (10 down) pathway concepts for transparent exact-set overlap scoring
+PUB_UP_CONCEPTS = [
+    ("axonogenesis", ("axonogenesis", "axon guidance")),
+    ("neurite growth", ("neuron projection", "neurite", "axon extension")),
+    ("extracellular matrix", ("extracellular matrix",)),
+    ("heart morphogenesis", ("heart morphogenesis",)),
+    ("muscle contraction", ("muscle contraction", "cardiac muscle")),
+    ("cation channel activity", ("cation channel", "ion channel")),
+    ("glutamatergic synapse", ("glutamatergic",)),
+    ("cell growth", ("cell growth",)),
+    ("chemical synapse", ("chemical synaptic", "synaptic signaling")),
+    ("mechanical stimulus", ("mechanical stimulus",)),
+]
+
+PUB_DOWN_CONCEPTS = [
+    ("translation", ("translation",)),
+    ("amide metabolism", ("amide",)),
+    ("protein stabilization", ("protein stabilization",)),
+    ("telomere maintenance", ("telomere maintenance",)),
+    ("transferase inhibition", ("negative regulation of transferase", "transferase")),
+    ("protein-DNA complex", ("protein-dna", "nucleosome", "chromatin")),
+    ("stem cell maintenance", ("stem cell",)),
+    ("translational elongation", ("translational elongation",)),
+    ("mRNA metabolism", ("mrna metabolic", "mrna processing")),
+    ("nuclear transport", ("nuclear transport", "nucleocytoplasmic", "export from nucleus")),
+]
 
 
 def decompress_gz(src: Path, dst: Path) -> None:
@@ -92,17 +121,25 @@ def load_go_bp(data_dir: Path, tmpdir: Path) -> tuple[dict[str, set[str]], dict[
     return go_to_genes, term_names, universe
 
 
-def run_go_enrichment(
-    query_genes: list[str],
+def run_ordered_go_enrichment(
+    ranked_genes: list[str],
     go_to_genes: dict[str, set[str]],
     term_names: dict[str, str],
     universe: set[str],
     min_size: int = 5,
     max_size: int = 500,
+    min_hits: int = 3,
 ) -> tuple[list[dict], list[dict]]:
-    q_set = set(query_genes) & universe
+    """Ordered-query minimum hypergeometric (mHG) GO:BP enrichment across ranked prefixes."""
+    seen: set[str] = set()
+    q_list: list[str] = []
+    for g in ranked_genes:
+        if g in universe and g not in seen:
+            seen.add(g)
+            q_list.append(g)
     M = len(universe)
-    N = len(q_set)
+    q_rank = {g: idx + 1 for idx, g in enumerate(q_list)}
+    q_set = set(q_list)
 
     records = []
     for go_id, gset in go_to_genes.items():
@@ -110,19 +147,31 @@ def run_go_enrichment(
         if K < min_size or K > max_size:
             continue
         ov = q_set & gset
-        k = len(ov)
-        if k < 2:
+        if len(ov) < min_hits:
             continue
-        p = float(stats.hypergeom.sf(k - 1, M, K, N))
+        hit_ranks = sorted(q_rank[g] for g in ov)
+        best_p = 1.0
+        best_k = 0
+        best_n = len(q_list)
+        for k_idx, n_pref in enumerate(hit_ranks, start=1):
+            if k_idx < min_hits:
+                continue
+            p = float(stats.hypergeom.sf(k_idx - 1, M, K, n_pref))
+            if p < best_p:
+                best_p = p
+                best_k = k_idx
+                best_n = n_pref
+        ov_used = [g for g in q_list[:best_n] if g in gset]
         records.append(
             {
                 "go_id": go_id,
                 "term": term_names[go_id],
                 "term_size": K,
-                "overlap": k,
-                "p_value": p,
+                "overlap": best_k,
+                "prefix_n": best_n,
+                "p_value": best_p,
                 "genes": gset,
-                "overlap_genes": sorted(ov),
+                "overlap_genes": sorted(ov_used),
             }
         )
 
@@ -138,8 +187,7 @@ def run_go_enrichment(
     sig = [r for r in records if r["fdr"] < 0.05]
     sig.sort(key=lambda r: (r["fdr"], r["p_value"], r["term_size"]))
 
-    # Non-overlapping filter (STAR Methods: sorted by FDR, exclude if >50% genes overlap,
-    # checking both full GO term gene overlap and query-hit overlap to collapse redundant child terms)
+    # Non-overlapping filter (STAR Methods: sorted by FDR, exclude if >50% genes overlap)
     selected: list[dict] = []
     for cand in sig:
         c_genes = cand["genes"]
@@ -160,6 +208,15 @@ def run_go_enrichment(
         if not redundant:
             selected.append(cand)
     return sig, selected
+
+
+def count_pub_overlap(top10: list[dict], concepts: list[tuple[str, tuple[str, ...]]]) -> tuple[int, list[str]]:
+    terms_low = [x["term"].lower() for x in top10]
+    matched: list[str] = []
+    for name, kws in concepts:
+        if any(any(kw in t for kw in kws) for t in terms_low):
+            matched.append(name)
+    return len(matched), matched
 
 
 def shorten_term(term: str, max_len: int = 44) -> str:
@@ -223,8 +280,8 @@ def main() -> None:
     top100_up = [str(genes[i]) for i in sig_up[np.argsort(-t_stat[sig_up])][:100]]
     top100_dn = [str(genes[i]) for i in sig_dn[np.argsort(t_stat[sig_dn])][:100]]
 
-    all_sig_up, nonov_up = run_go_enrichment(top100_up, go_to_genes, term_names, universe)
-    all_sig_dn, nonov_dn = run_go_enrichment(top100_dn, go_to_genes, term_names, universe)
+    all_sig_up, nonov_up = run_ordered_go_enrichment(top100_up, go_to_genes, term_names, universe)
+    all_sig_dn, nonov_dn = run_ordered_go_enrichment(top100_dn, go_to_genes, term_names, universe)
 
     top10_up = nonov_up[:10]
     top10_dn = nonov_dn[:10]
@@ -248,6 +305,9 @@ def main() -> None:
         if trans_hits
         else (float(top10_dn[0]["neg_log10_p"]) if top10_dn else 0.0)
     )
+
+    n_pub_up_in_top10, pub_up_matched = count_pub_overlap(top10_up, PUB_UP_CONCEPTS)
+    n_pub_down_in_top10, pub_down_matched = count_pub_overlap(top10_dn, PUB_DOWN_CONCEPTS)
 
     # --- Plot matching Figures 1F-G ---
     bar_color = "#1f77b4"
@@ -278,7 +338,7 @@ def main() -> None:
     y_g = np.arange(len(top10_dn))
     use_broken = len(vals_g) >= 2 and vals_g[0] > 3.0 * max(vals_g[1], 1.0)
     if use_broken:
-        gs_g = gs[1].subgridspec(1, 2, width_ratios=[3.8, 1.2], wspace=0.09)
+        gs_g = gs[1].subgridspec(1, 2, width_ratios=[3.8, 1.2], wspace=0.14)
         ax_g1 = fig.add_subplot(gs_g[0])
         ax_g2 = fig.add_subplot(gs_g[1], sharey=ax_g1)
         left_max = max(6.0, float(np.ceil(vals_g[1] * 1.18)))
@@ -328,12 +388,30 @@ def main() -> None:
         "translation_is_top_down_pathway": translation_is_top_down_pathway,
         "translation_neg_log10_p": round(translation_neg_log10_p, 4),
         "heart_or_muscle_enriched_up": heart_or_muscle_enriched_up,
+        "n_pub_up_pathways_in_top10": int(n_pub_up_in_top10),
+        "n_pub_down_pathways_in_top10": int(n_pub_down_in_top10),
+        "pub_up_matched": pub_up_matched,
+        "pub_down_matched": pub_down_matched,
         "top10_up_pathways": [
-            {"go_id": x["go_id"], "term": x["term"], "neg_log10_p": round(x["neg_log10_p"], 3), "fdr": x["fdr"]}
+            {
+                "go_id": x["go_id"],
+                "term": x["term"],
+                "neg_log10_p": round(x["neg_log10_p"], 3),
+                "fdr": x["fdr"],
+                "prefix_n": x["prefix_n"],
+                "overlap": x["overlap"],
+            }
             for x in top10_up
         ],
         "top10_down_pathways": [
-            {"go_id": x["go_id"], "term": x["term"], "neg_log10_p": round(x["neg_log10_p"], 3), "fdr": x["fdr"]}
+            {
+                "go_id": x["go_id"],
+                "term": x["term"],
+                "neg_log10_p": round(x["neg_log10_p"], 3),
+                "fdr": x["fdr"],
+                "prefix_n": x["prefix_n"],
+                "overlap": x["overlap"],
+            }
             for x in top10_dn
         ],
     }

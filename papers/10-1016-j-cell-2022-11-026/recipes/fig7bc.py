@@ -72,7 +72,7 @@ def score_models_for_order(
                     sc = float(KernelRidge(alpha=1.0).fit(Xf, y).score(Xf, y))
                 else:
                     Xf = np.column_stack([S_mat[g] for g in comb])
-                    rf = RandomForestRegressor(max_depth=4, n_estimators=200, random_state=seed, n_jobs=-1)
+                    rf = RandomForestRegressor(max_depth=4, n_estimators=200, random_state=seed, n_jobs=1)
                     sc = float(rf.fit(Xf, y).score(Xf, y))
                 scored.append((sc, comb))
             scored.sort(key=lambda item: -item[0])

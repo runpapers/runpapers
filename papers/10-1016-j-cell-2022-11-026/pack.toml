@@ -479,12 +479,12 @@ id = "fig6c"
 title = "Joint SHARE-seq gene regulatory networks pairing upstream TF ORFs and downstream TFs"
 panel = "Figure 6C"
 script = "recipes/fig6c.py"
-data = ["shareseq-atac-subsample-rds"]
+data = ["shareseq-atac-subsample-rds", "mmc2-table-s1-xlsx"]
 needs = { memory_gb = 48, gpu = false, minutes = 2 }
 
 [[recipes]]
 id = "fig6d"
-title = "Directed GRN subgraphs colored by downstream TF promoter chromatin accessibility"
+title = "Directed GRN subgraphs with 6C motif+RNA edge testing and downstream TF promoter ATAC accessibility"
 panel = "Figure 6D"
 script = "recipes/fig6d.py"
 data = ["shareseq-atac-subsample-rds"]

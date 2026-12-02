@@ -5,7 +5,7 @@
 #   "h5py>=3.10",
 #   "matplotlib>=3.8",
 #   "numpy>=1.26",
-#   "pandas>=2.2",
+#   "pandas>=2.2,<3",
 # ]
 # ///
 """Figure 5G-H: Intra-batch and inter-batch Euclidean distance boxplots across iNP protocols."""
@@ -105,7 +105,7 @@ def main() -> None:
 
     pd.DataFrame(rows).to_csv(OUT_DIR / "fig5gh_euclidean_distances.csv", index=False)
 
-    fig, axes = plt.subplots(1, 2, figsize=(5.2, 3.3), dpi=200, sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(5.4, 3.3), dpi=200)
     for ax, title, stats in [
         (axes[0], "intra-batch", intra_stats),
         (axes[1], "inter-batch", inter_stats),
@@ -127,7 +127,7 @@ def main() -> None:
         ax.spines["right"].set_visible(False)
         ax.set_ylabel("Euclidean\ndistance", fontsize=10)
 
-    fig.tight_layout(w_pad=2.2)
+    fig.tight_layout(w_pad=2.4)
     fig.savefig(OUT_DIR / "fig5gh.png", dpi=200, bbox_inches="tight")
     plt.close(fig)
 

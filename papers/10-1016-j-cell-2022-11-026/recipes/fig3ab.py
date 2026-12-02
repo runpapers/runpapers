@@ -65,6 +65,25 @@ CELLTYPE_PALETTE = {
     "Skeletal muscle cells": "#7aaf93",
 }
 
+# Exact 15 published Figure 3B legend entries (12 Cao et al. Main_cluster_name + 3 post-hoc sub-labels)
+PUB_FIG3B_LEGEND_15 = {
+    "Bronchiolar and alveolar epithelial cells",
+    "Ciliated epithelial cells",
+    "EMT smooth muscle",
+    "ENS neurons",
+    "GRHL squamous epithelial",
+    "Intestinal epithelial cells",
+    "KLF squamous epithelial",
+    "Metanephric cells",
+    "Squamous epithelial cells",
+    "PAEP_MECOM positive cells",
+    "Smooth muscle cells",
+    "Stromal cells",
+    "Syncytiotrophoblasts and villous cytotrophoblasts",
+    "Ureteric bud cells",
+    "Vascular endothelial cells",
+}
+
 
 def compute_cao_mapping(
     X_hvg: np.ndarray,
@@ -234,7 +253,7 @@ def main() -> None:
     fig.savefig(OUT_DIR / "fig3ab.png", dpi=200, bbox_inches="tight")
     plt.close(fig)
 
-    # Check key lineage recoveries directly from Cao pseudobulk mapping (all 7 Figure S3C/E consensus lineages + stromal)
+    # Check key lineage recoveries and exact-set legend overlap against published Figure 3B
     cl_top = {}
     cl_top2 = {}
     for cl in ("7-0", "7-2", "8-1", "9-1", "10", "11-0", "11-1", "13", "16"):
@@ -250,6 +269,10 @@ def main() -> None:
 
     cl06_sub = df_map[df_map["louvain"].isin(["0", "1", "2", "3", "4", "5", "6"]) & df_map["mapped_gt_03"]]
     cl06_sq_frac = float((cl06_sub["pred_celltype"] == "Squamous epithelial cells").mean()) if len(cl06_sub) else 0.0
+
+    top15_set = set(top15)
+    n_pub_fig3b_matched = len(top15_set & PUB_FIG3B_LEGEND_15)
+    n_extra_non_pub = len(top15_set - PUB_FIG3B_LEGEND_15)
 
     ectoderm_ok = int(ct_counts.get("Inhibitory neurons", 0) + ct_counts.get("Astrocytes", 0)) > 1000
     mesoderm_ok = (
@@ -272,6 +295,8 @@ def main() -> None:
         "n_mapped_gt_03": int(mapped_mask.sum()),
         "pct_mapped_gt_03": round(float(mapped_mask.mean() * 100.0), 2),
         "n_top_mapped_celltypes_ge_200": int((ct_counts >= 200).sum()),
+        "n_pub_fig3b_legend_labels_matched": int(n_pub_fig3b_matched),
+        "n_extra_non_pub_fig3b_labels_in_top15": int(n_extra_non_pub),
         "all_three_germ_layers_and_trophoblast_recovered": bool(
             ectoderm_ok and mesoderm_ok and endoderm_ok and trophoblast_ok
         ),

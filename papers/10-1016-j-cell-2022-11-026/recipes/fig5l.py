@@ -224,6 +224,7 @@ def main() -> None:
         c_win = chip_cov[gene][ws - es : we - es]
         i_win = inp_cov[gene][ws - es : we - es]
         tss = info["tss"]
+        # 20 kb region centered around the TSS (TSS - 10 kb to TSS + 10 kb, STAR Methods p. e10)
         peaks_20k = bed[
             (bed["chrom"] == info["chrom"])
             & (bed["end"] >= tss - 10_000)
@@ -247,8 +248,8 @@ def main() -> None:
             "chip_vs_input_enrichment": round(enr, 2),
             "summit_pos_hg38": summit_pos,
             "summit_dist_to_tss_bp": int(summit_pos - tss),
-            "n_macs2_peaks_within_10kb_tss": int(len(peaks_20k)),
-            "max_macs2_peak_score_within_10kb_tss": round(float(peaks_20k["score"].max()), 2)
+            "n_macs2_peaks_within_20kb_tss_window": int(len(peaks_20k)),
+            "max_macs2_peak_score_within_20kb_tss_window": round(float(peaks_20k["score"].max()), 2)
             if len(peaks_20k)
             else 0.0,
         }
@@ -268,9 +269,9 @@ def main() -> None:
 
     pd.DataFrame(bin_rows).to_csv(OUT_DIR / "fig5l_promoter_tracks_20bp.csv", index=False)
 
-    # Plot dual-track genome browser figure matching Figure 5L
-    fig = plt.figure(figsize=(3.8, 3.0), dpi=200)
-    gs = fig.add_gridspec(4, 1, height_ratios=[1.15, 0.36, 1.15, 0.42], hspace=0.08)
+    # Plot dual-track genome browser figure matching Figure 5L with clear scale bar placement
+    fig = plt.figure(figsize=(3.8, 3.25), dpi=200)
+    gs = fig.add_gridspec(4, 1, height_ratios=[1.15, 0.36, 1.15, 0.62], hspace=0.08)
 
     for idx, gene in enumerate(("NR2F1", "NR2F2")):
         info = LOCI[gene]
@@ -295,14 +296,14 @@ def main() -> None:
 
         ax_g = fig.add_subplot(gs[idx * 2 + 1, 0])
         ax_g.set_xlim(ws, we)
-        ax_g.set_ylim(-0.6, 0.6)
+        ax_g.set_ylim(-1.18 if idx == 1 else -0.55, 0.55)
         ax_g.axis("off")
         ax_g.text(ws + 40, 0.0, gene, va="center", ha="left", fontstyle="italic", fontsize=10.5)
         draw_gene_track(ax_g, info, 0.0)
 
         if idx == 1:
-            ax_g.plot([we - 1000, we], [-0.52, -0.52], color="black", lw=1.3, clip_on=False)
-            ax_g.text(we - 500, -0.45, "1kb", ha="center", va="bottom", fontsize=9.5)
+            ax_g.plot([we - 1000, we], [-0.62, -0.62], color="black", lw=1.3, clip_on=False)
+            ax_g.text(we - 500, -0.74, "1 kb", ha="center", va="top", fontsize=9.5)
 
     fig.savefig(OUT_DIR / "fig5l.png", dpi=200, bbox_inches="tight")
     plt.close(fig)
@@ -315,11 +316,11 @@ def main() -> None:
         "nr2f1_max_chip_depth": stats["NR2F1"]["window_max_chip_depth"],
         "nr2f1_summit_dist_to_tss_bp": stats["NR2F1"]["summit_dist_to_tss_bp"],
         "nr2f1_chip_vs_input_enrichment": stats["NR2F1"]["chip_vs_input_enrichment"],
-        "nr2f1_macs2_peaks_within_10kb_tss": stats["NR2F1"]["n_macs2_peaks_within_10kb_tss"],
+        "nr2f1_macs2_peaks_within_20kb_tss_window": stats["NR2F1"]["n_macs2_peaks_within_20kb_tss_window"],
         "nr2f2_max_chip_depth": stats["NR2F2"]["window_max_chip_depth"],
         "nr2f2_summit_dist_to_tss_bp": stats["NR2F2"]["summit_dist_to_tss_bp"],
         "nr2f2_chip_vs_input_enrichment": stats["NR2F2"]["chip_vs_input_enrichment"],
-        "nr2f2_macs2_peaks_within_10kb_tss": stats["NR2F2"]["n_macs2_peaks_within_10kb_tss"],
+        "nr2f2_macs2_peaks_within_20kb_tss_window": stats["NR2F2"]["n_macs2_peaks_within_20kb_tss_window"],
         "nr2f2_peak_higher_than_nr2f1": bool(
             stats["NR2F2"]["window_max_chip_depth"] > stats["NR2F1"]["window_max_chip_depth"]
         ),

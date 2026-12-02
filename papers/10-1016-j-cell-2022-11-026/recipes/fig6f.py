@@ -29,6 +29,7 @@ from scipy.stats import norm
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.patches import Patch
 
 # Exact upstream rows and downstream columns matching published Figure 6F (mapped to TFAtlas TFORF IDs)
 GRN_6F_SPECS = [
@@ -105,20 +106,6 @@ GRN_6F_SPECS = [
     },
 ]
 
-CTRL_ORFS = {"TFORF3549-GFP", "TFORF3550-mCherry"}
-
-
-def bh_adjust(pvals: np.ndarray) -> np.ndarray:
-    n = len(pvals)
-    order = np.argsort(pvals)
-    sp = pvals[order]
-    q = sp * n / np.arange(1, n + 1, dtype=np.float64)
-    q = np.minimum.accumulate(q[::-1])[::-1]
-    q = np.clip(q, 0.0, 1.0)
-    out = np.empty_like(q)
-    out[order] = q
-    return out
-
 
 def main() -> None:
     data_dir = Path(os.environ["RP_DATA_DIR"])
@@ -131,9 +118,6 @@ def main() -> None:
         for _, orf in spec["rows"] + spec["cols"]:
             wanted_orfs.add(orf)
 
-    # Stream-read target TF ORFs plus a batch-matched undifferentiated stem baseline (louvain == '0')
-    # from GSE217460_210322_TFAtlas_subsample_raw.h5ad.gz (controls GFP/mCherry occur only in batch '1',
-    # so batch-matched louvain '0' prevents batch 0 vs batch 1 sequencing-depth confounding).
     src = data_dir / "GSE217460_210322_TFAtlas_subsample_raw.h5ad.gz"
     with tempfile.TemporaryDirectory(dir=out_dir) as td:
         tmp = Path(td) / "tfatlas_sub_raw.h5ad"
@@ -200,7 +184,6 @@ def main() -> None:
     b_var = np.maximum((b_sumsq - b_cnts[:, None] * b_mean ** 2) / np.maximum(b_cnts[:, None] - 1, 1), 1e-6)
 
     # Identify significant DEGs via Scanpy t-test_overestim_var against batch-matched cluster-0 baseline
-    # (two-sided p < 1e-3 among expressed genes max(m1, mb) >= 0.02; uniform across all ORFs)
     deg_sets: dict[str, set[int]] = {}
     deg_counts: dict[str, int] = {}
     for o in orf_list:
@@ -223,22 +206,22 @@ def main() -> None:
         deg_sets[o] = degs
         deg_counts[o] = len(degs)
 
-    # Compute asymmetric overlap matrices for GRN 8, GRN 3, GRN 6
+    # Compute asymmetric overlap matrices; mark 0-DEG denominators explicitly as NaN ("no data")
     overlap_records = []
     mats_up = {}
     mats_dn = {}
     for spec in GRN_6F_SPECS:
         rows = spec["rows"]
         cols = spec["cols"]
-        M_up = np.zeros((len(rows), len(cols)), dtype=np.float64)
-        M_dn = np.zeros((len(rows), len(cols)), dtype=np.float64)
+        M_up = np.full((len(rows), len(cols)), np.nan, dtype=np.float64)
+        M_dn = np.full((len(rows), len(cols)), np.nan, dtype=np.float64)
         for ri, (rlbl, rorf) in enumerate(rows):
             dr = deg_sets[rorf]
             for ci, (clbl, corf) in enumerate(cols):
                 dc = deg_sets[corf]
                 inter = len(dr & dc)
-                pct_up = 100.0 * inter / max(len(dc), 1)
-                pct_dn = 100.0 * inter / max(len(dr), 1)
+                pct_up = (100.0 * inter / len(dc)) if len(dc) > 0 else float("nan")
+                pct_dn = (100.0 * inter / len(dr)) if (len(dr) > 0 and len(dc) > 0) else float("nan")
                 M_up[ri, ci] = pct_up
                 M_dn[ri, ci] = pct_dn
                 overlap_records.append(
@@ -256,9 +239,9 @@ def main() -> None:
         mats_up[spec["name"]] = M_up
         mats_dn[spec["name"]] = M_dn
 
-    pd.DataFrame(overlap_records).to_csv(out_dir / "fig6f_deg_overlap_pct.csv", index=False)
+    df_ov = pd.DataFrame(overlap_records)
+    df_ov.to_csv(out_dir / "fig6f_deg_overlap_pct.csv", index=False)
 
-    # Plot 3 horizontal GRN blocks (each with upstream top + downstream bottom) matching Figure 6F
     plt.rcParams.update(
         {
             "font.family": "sans-serif",
@@ -266,8 +249,11 @@ def main() -> None:
             "font.size": 8.5,
         }
     )
+    cmap = plt.get_cmap("viridis").copy()
+    cmap.set_bad("#d9d9d9")
+
     widths = [len(s["cols"]) for s in GRN_6F_SPECS]
-    fig = plt.figure(figsize=(12.0, 3.0), dpi=300)
+    fig = plt.figure(figsize=(12.2, 3.2), dpi=300)
     gs = fig.add_gridspec(2, 3, width_ratios=widths, height_ratios=[1, 1], wspace=0.22, hspace=0.14)
 
     im_ref = None
@@ -279,12 +265,10 @@ def main() -> None:
         ax_top = fig.add_subplot(gs[0, gi])
         ax_bot = fig.add_subplot(gs[1, gi])
 
-        im_ref = ax_top.imshow(
-            np.clip(mats_up[name], 0.0, 80.0), aspect="auto", cmap="viridis", vmin=0.0, vmax=80.0, interpolation="none"
-        )
-        ax_bot.imshow(
-            np.clip(mats_dn[name], 0.0, 80.0), aspect="auto", cmap="viridis", vmin=0.0, vmax=80.0, interpolation="none"
-        )
+        mu_plot = np.ma.masked_invalid(np.clip(mats_up[name], 0.0, 80.0))
+        md_plot = np.ma.masked_invalid(np.clip(mats_dn[name], 0.0, 80.0))
+        im_ref = ax_top.imshow(mu_plot, aspect="auto", cmap=cmap, vmin=0.0, vmax=80.0, interpolation="none")
+        ax_bot.imshow(md_plot, aspect="auto", cmap=cmap, vmin=0.0, vmax=80.0, interpolation="none")
 
         ax_top.set_title(name, fontsize=10.5, pad=5)
         for ax in (ax_top, ax_bot):
@@ -303,22 +287,39 @@ def main() -> None:
             ax_top.set_ylabel("upstream", fontsize=9.0, labelpad=6)
             ax_bot.set_ylabel("downstream", fontsize=9.0, labelpad=6)
 
-    cax = fig.add_axes([0.02, 0.14, 0.14, 0.055])
+    cax = fig.add_axes([0.02, 0.22, 0.14, 0.052])
     cb = fig.colorbar(im_ref, cax=cax, orientation="horizontal")
     cb.set_ticks([0, 20, 40, 60, 80])
     cb.set_ticklabels(["0", "20", "40", "60", ">80"])
     cb.ax.set_title("downstream/upstream\nTF DEGs (percent)", fontsize=8.0, pad=4)
 
-    fig.subplots_adjust(left=0.22, right=0.98, top=0.88, bottom=0.28)
+    fig.legend(
+        handles=[Patch(facecolor="#d9d9d9", edgecolor="#888888", label="no DEGs (0 called)")],
+        loc="lower left",
+        bbox_to_anchor=(0.012, 0.04),
+        frameon=False,
+        fontsize=7.6,
+    )
+
+    fig.subplots_adjust(left=0.22, right=0.98, top=0.88, bottom=0.29)
     fig.savefig(out_dir / "fig6f.png", dpi=300, bbox_inches="tight", facecolor="white")
     fig.savefig(out_dir / "fig6f.pdf", bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
-    g8_up, g8_dn = float(mats_up["GRN 8"].mean()), float(mats_dn["GRN 8"].mean())
-    g3_up, g3_dn = float(mats_up["GRN 3"].mean()), float(mats_dn["GRN 3"].mean())
-    # In GRN 6, MSGN1-1 and MESP1-1 are the two strong upstream activators (MESP2-1 has 29 cells)
-    g6_up_all, g6_dn_all = float(mats_up["GRN 6"].mean()), float(mats_dn["GRN 6"].mean())
-    g6_up_top2, g6_dn_top2 = float(mats_up["GRN 6"][:2].mean()), float(mats_dn["GRN 6"][:2].mean())
+    g8_up, g8_dn = float(np.nanmean(mats_up["GRN 8"])), float(np.nanmean(mats_dn["GRN 8"]))
+    g3_up, g3_dn = float(np.nanmean(mats_up["GRN 3"])), float(np.nanmean(mats_dn["GRN 3"]))
+    g6_up_all, g6_dn_all = float(np.nanmean(mats_up["GRN 6"])), float(np.nanmean(mats_dn["GRN 6"]))
+    g6_up_top2, g6_dn_top2 = float(np.nanmean(mats_up["GRN 6"][:2])), float(np.nanmean(mats_dn["GRN 6"][:2]))
+
+    grn3_cols = df_ov[df_ov["grn"] == "GRN 3"].groupby("col_tf")["n_deg_col"].first()
+    grn3_zero_cols = sorted(grn3_cols[grn3_cols == 0].index.tolist())
+    grn3_low_cols = sorted(grn3_cols[(grn3_cols > 0) & (grn3_cols < 5)].index.tolist())
+    mesp1_df = df_ov[(df_ov["grn"] == "GRN 6") & (df_ov["row_tf"] == "MESP1-1")]
+    mesp1_dn_gt_up = sorted(
+        mesp1_df[mesp1_df["pct_row_downstream_of_col"] > mesp1_df["pct_row_upstream_of_col"]]["col_tf"].tolist()
+    )
+    msgn1_df = df_ov[(df_ov["grn"] == "GRN 6") & (df_ov["row_tf"] == "MSGN1-1")]
+    msgn1_up_gt_dn = int((msgn1_df["pct_row_upstream_of_col"] > msgn1_df["pct_row_downstream_of_col"]).sum())
 
     metrics = {
         "n_grns_shown": int(len(GRN_6F_SPECS)),
@@ -326,10 +327,17 @@ def main() -> None:
         "grn8_mean_downstream_pct": g8_dn,
         "grn3_mean_upstream_pct": g3_up,
         "grn3_mean_downstream_pct": g3_dn,
+        "grn3_n_zero_deg_cols": int(len(grn3_zero_cols)),
+        "grn3_zero_deg_cols": grn3_zero_cols,
+        "grn3_n_low_deg_cols_lt5": int(len(grn3_low_cols)),
+        "grn3_low_deg_cols_lt5": grn3_low_cols,
         "grn6_mean_upstream_pct": g6_up_all,
         "grn6_mean_downstream_pct": g6_dn_all,
         "grn6_msgn1_mesp1_mean_upstream_pct": g6_up_top2,
         "grn6_msgn1_mesp1_mean_downstream_pct": g6_dn_top2,
+        "grn6_msgn1_n_cols_up_gt_dn": msgn1_up_gt_dn,
+        "grn6_mesp1_n_cols_dn_gt_up": int(len(mesp1_dn_gt_up)),
+        "grn6_mesp1_cols_dn_gt_up": mesp1_dn_gt_up,
         "grn8_upstream_gt_downstream": bool(g8_up > g8_dn + 15.0),
         "grn3_upstream_gt_downstream": bool(g3_up > g3_dn + 15.0),
         "grn6_upstream_gt_downstream": bool(g6_up_top2 > g6_dn_top2 + 15.0),

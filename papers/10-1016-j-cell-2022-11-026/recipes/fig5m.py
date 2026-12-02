@@ -3,7 +3,7 @@
 # dependencies = [
 #   "matplotlib>=3.8",
 #   "numpy>=1.26",
-#   "pandas>=2.2",
+#   "pandas>=2.2,<3",
 #   "scipy>=1.12",
 # ]
 # ///
@@ -114,7 +114,9 @@ def main() -> None:
         "nr2f2_gfp_d7_log2_tpm1": round(float(r2["gfp_d7_log2_mean"]), 3),
         "nr2f2_rfx4_d7_log2_tpm1": round(float(r2["rfx4_d7_log2_mean"]), 3),
         "nr2f2_rfx4_vs_gfp_fc": round(float(r2["fold_change_tpm_plus1"]), 3),
+        "nr2f1_ttest_p": round(float(r1["ttest_p"]), 6),
         "nr2f2_ttest_p": round(float(r2["ttest_p"]), 6),
+        "both_genes_ttest_p_lt_1e4": bool(float(r1["ttest_p"]) < 1e-4 and float(r2["ttest_p"]) < 1e-4),
         "nr2f1_and_nr2f2_upregulated_in_rfx4": bool(
             r1["rfx4_d7_log2_mean"] > 2.0 and r2["rfx4_d7_log2_mean"] > 4.5 and r2["rfx4_d7_log2_mean"] > r1["rfx4_d7_log2_mean"]
         ),

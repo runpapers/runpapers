@@ -82,8 +82,6 @@ def main() -> None:
     stem_mask = ~diff_mask
     differentiated_clusters_6_8_cells = int(diff_mask.sum())
 
-    # Compute arithmetic mean expression ratios on linear normalized scale expm1(raw/X)
-    # as well as log1p means for transparency.
     ratios_lin: dict[str, float] = {}
     ratios_log: dict[str, float] = {}
     for gene in markers:
@@ -95,7 +93,10 @@ def main() -> None:
     dpt_diff_vs_stem_ratio = float(dpt[diff_mask].mean() / max(dpt[stem_mask].mean(), 1e-12))
 
     # --- Plot matching Figures 1B-D layout ---
-    red_cmap = LinearSegmentedColormap.from_list(
+    # Standard Reds colormap with full-range scaling for broadly expressed pluripotency markers
+    # (LIN28A, POU5F1) preserves the smooth stem-to-differentiated gradient without saturation.
+    expr_cmap = plt.get_cmap("Reds")
+    dpt_cmap = LinearSegmentedColormap.from_list(
         "paper_reds", ["#fff7f3", "#fcbba1", "#fb6a4a", "#cb181d", "#67000d"]
     )
     rng = np.random.default_rng(42)
@@ -151,22 +152,26 @@ def main() -> None:
         ax_bleg.text(0.45, i, c, ha="center", va="center", fontsize=8.5, color="#111111", fontweight="bold")
 
     # Panel C: 2x2 gene expression UMAPs (FBN2, TTN / LIN28A, POU5F1)
-    # Plot in random shuffled order (matching Scanpy sort_order=False) so dense zero cells
-    # are not hidden beneath sparse positive cells.
     gs_c = gs[1].subgridspec(2, 3, width_ratios=[1.0, 1.0, 0.08], wspace=0.06, hspace=0.06)
     c_positions = [(0, 0, "FBN2"), (0, 1, "TTN"), (1, 0, "LIN28A"), (1, 1, "POU5F1")]
     for idx_m, (r_i, c_i, gene) in enumerate(c_positions):
         ax = fig.add_subplot(gs_c[r_i, c_i])
         vals = marker_expr[gene]
-        vmax = float(np.percentile(vals, 99.5))
-        if vmax <= 0:
+        if gene in ("LIN28A", "POU5F1"):
+            # Broadly expressed stem markers: unclipped max matches Scanpy default Reds gradient
+            vmin = float(np.percentile(vals, 5.0))
+            vmax = float(vals.max())
+        else:
+            vmin = 0.0
+            vmax = float(np.percentile(vals, 99.8))
+        if vmax <= vmin:
             vmax = float(vals.max()) or 1.0
         ax.scatter(
             umap[shuffle_idx, 0],
             umap[shuffle_idx, 1],
             c=vals[shuffle_idx],
-            cmap=red_cmap,
-            vmin=0.0,
+            cmap=expr_cmap,
+            vmin=vmin,
             vmax=vmax,
             s=0.14,
             alpha=0.85,
@@ -180,7 +185,7 @@ def main() -> None:
             ax.text(-0.16, 1.15, "C", transform=ax.transAxes, fontsize=14, fontweight="bold", va="top")
             ax.text(1.03, 1.10, "gene expression", transform=ax.transAxes, fontsize=11, ha="center", va="bottom")
     cax_c = fig.add_subplot(gs_c[:, 2])
-    sm_c = matplotlib.cm.ScalarMappable(cmap=red_cmap, norm=matplotlib.colors.Normalize(0, 1))
+    sm_c = matplotlib.cm.ScalarMappable(cmap=expr_cmap, norm=matplotlib.colors.Normalize(0, 1))
     cb_c = fig.colorbar(sm_c, cax=cax_c)
     cb_c.set_ticks([0.0, 1.0])
     cb_c.set_ticklabels(["low", "high"])
@@ -196,7 +201,7 @@ def main() -> None:
         umap[dpt_order, 0],
         umap[dpt_order, 1],
         c=dpt[dpt_order],
-        cmap=red_cmap,
+        cmap=dpt_cmap,
         vmin=dpt_vmin,
         vmax=dpt_vmax,
         s=0.18,
@@ -210,7 +215,7 @@ def main() -> None:
     ax_d.set_yticks([])
     ax_d.text(-0.08, 1.07, "D", transform=ax_d.transAxes, fontsize=14, fontweight="bold", va="top")
     cax_d = fig.add_subplot(gs_d[1])
-    sm_d = matplotlib.cm.ScalarMappable(cmap=red_cmap, norm=matplotlib.colors.Normalize(0, 1))
+    sm_d = matplotlib.cm.ScalarMappable(cmap=dpt_cmap, norm=matplotlib.colors.Normalize(0, 1))
     cb_d = fig.colorbar(sm_d, cax=cax_d)
     cb_d.set_ticks([0.0, 1.0])
     cb_d.set_ticklabels(["low", "high"])
@@ -224,6 +229,11 @@ def main() -> None:
         "n_tf_isoforms": n_tf_isoforms,
         "n_louvain_clusters": n_louvain_clusters,
         "differentiated_clusters_6_8_cells": differentiated_clusters_6_8_cells,
+        "fbn2_higher_in_diff": bool(ratios_lin["FBN2"] > 1.5),
+        "ttn_higher_in_diff": bool(ratios_lin["TTN"] > 1.5),
+        "lin28a_lower_in_diff": bool(ratios_lin["LIN28A"] < 1.0),
+        "pou5f1_lower_in_diff": bool(ratios_lin["POU5F1"] < 1.0),
+        "dpt_higher_in_diff": bool(dpt_diff_vs_stem_ratio > 2.0),
         "fbn2_diff_vs_stem_ratio": round(ratios_lin["FBN2"], 4),
         "ttn_diff_vs_stem_ratio": round(ratios_lin["TTN"], 4),
         "lin28a_diff_vs_stem_ratio": round(ratios_lin["LIN28A"], 4),

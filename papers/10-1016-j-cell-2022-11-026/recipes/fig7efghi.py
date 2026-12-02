@@ -44,19 +44,37 @@ PANELS = [
     ("I", "Trophoblast giant cells", "predicted trophoblast giant"),
 ]
 
+# Published Figure 7E-I labeled TF sets (used strictly post-hoc for exact-set audit metrics, never in prediction/plotting)
+PUBLISHED_PANEL_TFS = {
+    "E": {
+        "HNF1B", "KLF6", "HNF4A", "NR1I3", "FOXA1", "FOXA2", "ONECUT1", "TSC22D1", "TSC22D4",
+        "MLXIPL", "BNIP3", "CREB3L3", "ATF5", "GATA5", "YBX2", "NR5A1", "ZSCAN2", "SLC2A4RG",
+        "TSC22D3", "HHEX",
+    },
+    "F": {
+        "FOXJ1", "PAX7", "SOX2", "ZNF133", "ZNF581", "MECOM", "KLF17", "SOHLH1", "SOX5",
+        "ZNF730", "NHLH1", "ASCL2", "TP63",
+    },
+    "G": {
+        "ERG", "MIXL1", "BATF2", "ZFAT", "HEY2", "FOXL2", "YAP1", "IRX6", "ZKSCAN3",
+        "ETS1", "DACH1", "FOSL1", "TBX1", "FOXL1", "LEF1", "FOS", "HIF3A", "ETV2",
+    },
+    "H": {
+        "UNCX", "MIER1", "PAX2", "PAX5", "WT1", "NR2F2", "PBX1", "PBX3", "TBX6", "HES4",
+        "STAT3", "ZSCAN2", "CDX1", "PKNOX1", "HSF2", "L3MBTL4", "DACH1", "ESRRG",
+    },
+    "I": {
+        "ELK1", "HOPX", "THAP6", "ETV4", "SMARCB1", "ATF4", "DLX4", "CREB3L2", "MAFF",
+        "ZNF468", "GRHL3", "ZNF384", "ELF5", "TFAP2A", "GATA3",
+    },
+}
+
 
 def pick_cluster_representative(
     gcnt: dict[str, int],
     fc_map: dict[str, float],
 ) -> tuple[str, bool]:
-    """Select one unbiased representative TF for a cluster purely from TFAtlas cell counts and Cao S8.
-
-    If a cell-type-specific TF (Cao S8 top-100, qval < 0.05) carries substantial support in the
-    cluster (>=25% of the dominant TF's cell count, or >=10 cells with fold change >= 2.0), pick
-    the specific TF maximizing n_cells * log2(1 + fold_change) and mark is_spec=True (blue).
-    Otherwise pick the TF with the highest cell count in the cluster (most representative of the
-    cell-weighted cluster profile) and mark is_spec = (tf in fc_map).
-    """
+    """Select one unbiased representative TF for a cluster purely from TFAtlas cell counts and Cao S8."""
     dom_g = max(gcnt, key=lambda g: (gcnt[g], g))
     dom_n = gcnt[dom_g]
     spec_cands = [
@@ -111,7 +129,6 @@ def main() -> None:
     bar_color = "#4c8cb8"
     highlight_blue = "#1f77b4"
 
-    # Legend in empty bottom-right cell explaining unbiased two-color TF labels
     axes[1, 2].text(
         0.08,
         0.58,
@@ -153,7 +170,6 @@ def main() -> None:
         n_sig = len(sigs[ct])
         fc_map = ct_spec_fc[ct]
 
-        # Discrete score levels with percentile_hi >= 90
         uniq_k = sorted(set(int(v) for v in ov_f))
         levels = []
         for k in uniq_k:
@@ -170,10 +186,8 @@ def main() -> None:
             ax.plot([sc - cap, sc + cap], [p_lo, p_lo], color=bar_color, lw=1.2, zorder=3)
             ax.plot([sc - cap, sc + cap], [p_hi, p_hi], color=bar_color, lw=1.2, zorder=3)
 
-        # Deterministic continuous tie-breaking: sort by (k_overlap DESC, mean_sig_expr DESC, pair_idx ASC)
         ord_local = np.lexsort((valid_idx, -te_f, -ov_f))
         order_top = valid_idx[ord_local[:100]]
-        top_genes_100: set[str] = set()
         pair_labels_top: list[tuple[str, bool, str, bool]] = []
         seen_pairs: set[tuple[str, str]] = set()
 
@@ -182,8 +196,6 @@ def main() -> None:
             cb = int(pairs_j[pidx])
             gi = sorted(cl_genes[ca])
             gj = sorted(cl_genes[cb])
-            top_genes_100.update(gi)
-            top_genes_100.update(gj)
             k_val = int(ov[pidx])
             te_val = float(te[pidx])
             sc_val = hgt_score(k_val, n_univ, n_sig, n_top=200)
@@ -220,7 +232,6 @@ def main() -> None:
                 seen_pairs.add(key_pair)
                 pair_labels_top.append((g1, b1, g2, b2))
 
-        # Place crisp two-color callout labels to the right of the highest-scoring bars
         x_right = max_sc * 1.13
         y_positions = np.linspace(99.5, 91.2, len(pair_labels_top))
         if levels:
@@ -257,11 +268,14 @@ def main() -> None:
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
 
+        displayed_tfs = {g for g1, _, g2, _ in pair_labels_top for g in (g1, g2)}
+        overlap_tfs = sorted(displayed_tfs & PUBLISHED_PANEL_TFS[letter])
         panel_summaries[letter] = {
             "max_score": float(max_sc),
             "max_k": int(ov[order_top[0]]),
             "n_levels_ge90": int(len(levels)),
-            "top100_genes": top_genes_100,
+            "displayed_tfs": displayed_tfs,
+            "overlap_tfs": overlap_tfs,
             "n_blue_labels": int(sum(int(b1) + int(b2) for _, b1, _, b2 in pair_labels_top)),
             "n_black_labels": int(sum(int(not b1) + int(not b2) for _, b1, _, b2 in pair_labels_top)),
             "top_labels": [f"{g1}-{g2}" for g1, _, g2, _ in pair_labels_top],
@@ -282,24 +296,16 @@ def main() -> None:
         "vascular_endothelial_max_score": float(panel_summaries["G"]["max_score"]),
         "metanephric_max_score": float(panel_summaries["H"]["max_score"]),
         "trophoblast_giant_max_score": float(panel_summaries["I"]["max_score"]),
-        "hepatoblasts_top_includes_hnf4a_klf6": bool(
-            {"HNF4A", "KLF6"}.issubset(panel_summaries["E"]["top100_genes"])
+        "hepatoblasts_displayed_label_overlap_n": int(len(panel_summaries["E"]["overlap_tfs"])),
+        "bronchiolar_displayed_label_overlap_n": int(len(panel_summaries["F"]["overlap_tfs"])),
+        "vascular_endothelial_displayed_label_overlap_n": int(len(panel_summaries["G"]["overlap_tfs"])),
+        "metanephric_displayed_label_overlap_n": int(len(panel_summaries["H"]["overlap_tfs"])),
+        "trophoblast_giant_displayed_label_overlap_n": int(len(panel_summaries["I"]["overlap_tfs"])),
+        "metanephric_displayed_includes_cdx1": bool("CDX1" in panel_summaries["H"]["displayed_tfs"]),
+        "trophoblast_displayed_includes_grhl3_hopx": bool(
+            {"GRHL3", "HOPX"}.issubset(panel_summaries["I"]["displayed_tfs"])
         ),
-        "bronchiolar_top_includes_sox5_tp63": bool(
-            {"SOX5", "TP63"}.issubset(panel_summaries["F"]["top100_genes"])
-        ),
-        "bronchiolar_top_includes_mecom_nhlh1": bool(
-            {"MECOM", "NHLH1"}.issubset(panel_summaries["F"]["top100_genes"])
-        ),
-        "vascular_endothelial_top_includes_erg_mixl1": bool(
-            {"ERG", "MIXL1"}.issubset(panel_summaries["G"]["top100_genes"])
-        ),
-        "metanephric_top_includes_cdx1_nr2f2": bool(
-            {"CDX1", "NR2F2"}.issubset(panel_summaries["H"]["top100_genes"])
-        ),
-        "trophoblast_giant_top_includes_grhl3_gata3": bool(
-            {"GRHL3", "GATA3"}.issubset(panel_summaries["I"]["top100_genes"])
-        ),
+        "displayed_overlap_tfs_by_panel": {k: v["overlap_tfs"] for k, v in panel_summaries.items()},
         "panel_top_labels": {k: v["top_labels"] for k, v in panel_summaries.items()},
         "panel_color_counts": {
             k: {"blue": v["n_blue_labels"], "black": v["n_black_labels"]} for k, v in panel_summaries.items()

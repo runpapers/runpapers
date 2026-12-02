@@ -49,6 +49,44 @@ CLUSTER_ORDER = [
 # Minimum cells of a TF ORF inside a cluster/cell-type to avoid 1-2 cell ratio artifacts
 MIN_CLUSTER_TF_CELLS = 5
 
+# Exact 16 published Figure 3D cell-type columns and the 15 columns with named >5% top driver TF prefixes
+PUB_FIG3D_COLUMNS_16 = {
+    "Inhibitory neurons",
+    "Granule neurons",
+    "ENS neurons",
+    "Smooth muscle cells",
+    "Vascular endothelial cells",
+    "Stromal cells",
+    "Ciliated epithelial cells",
+    "Bronchiolar and alveolar epithelial cells",
+    "EMT smooth muscle",
+    "STC2_TLX1 positive cells",
+    "GRHL squamous epithelial",
+    "Syncytiotrophoblasts and villous cytotrophoblasts",
+    "KLF squamous epithelial",
+    "Squamous epithelial cells",
+    "Intestinal epithelial cells",
+    "Erythroblasts",
+}
+
+PUB_FIG3D_DRIVER_PAIRINGS_15: dict[str, tuple[str, ...]] = {
+    "Inhibitory neurons": ("LMX1B-", "ONECUT2-", "LHX1-"),
+    "Granule neurons": ("NEUROD1-",),
+    "ENS neurons": ("FERD3L-",),
+    "Smooth muscle cells": ("BHLHA9-", "T-", "TBXT-", "MSGN1-", "TCF7L2-"),
+    "Vascular endothelial cells": ("FLI1-",),
+    "Stromal cells": ("GLIS1-", "EOMES-"),
+    "Ciliated epithelial cells": ("NHLH1-", "ASCL2-", "ASCL3-", "FIGLA-", "SOX13-"),
+    "Bronchiolar and alveolar epithelial cells": ("MYOG-", "BSX-", "ZNF121-"),
+    "EMT smooth muscle": ("PTF1A-", "NKX2-6-", "NKX2.6-"),
+    "STC2_TLX1 positive cells": ("ZNF37A-", "POU5F2-", "ZNF718-"),
+    "GRHL squamous epithelial": ("GRHL3-", "GRHL1-", "TFAP2B-", "TFAP2A-"),
+    "KLF squamous epithelial": ("KLF4-", "KLF17-", "KLF5-", "KLF2-", "KLF1-"),
+    "Squamous epithelial cells": ("PAX5-", "NR5A2-", "PAX2-"),
+    "Intestinal epithelial cells": ("NR5A2-", "HNF4A-"),
+    "Erythroblasts": ("HIF3A-", "NR5A2-", "FOXP4-", "E2F6-"),
+}
+
 
 def load_isoform_map(data_dir: Path) -> dict[str, str]:
     """Map TFORFxxxx-GENE strings to published isoform names (e.g., PAX5-7) via Table S1A."""
@@ -235,15 +273,24 @@ def main() -> None:
     fig.savefig(OUT_DIR / "fig3cd.png", dpi=200, bbox_inches="tight")
     plt.close(fig)
 
-    # Key cluster and cell-type top-5 checks against published Figure 3C-D
+    # Key cluster and exact-set cell-type driver nomination checks against published Figure 3C-D
     cl2_top5 = [iso_map.get(t, t) for t in pct_c["2"].sort_values(ascending=False).head(5).index]
     cl0_top5 = [iso_map.get(t, t) for t in pct_c["0"].sort_values(ascending=False).head(5).index]
     cl81_top5 = [iso_map.get(t, t) for t in pct_c["8-1"].sort_values(ascending=False).head(5).index]
 
-    def top5_for(ct_name: str) -> list[str]:
+    def top5_gt5_for(ct_name: str) -> list[str]:
         if ct_name not in pct_d.columns:
             return []
-        return [iso_map.get(t, t) for t in pct_d[ct_name].sort_values(ascending=False).head(5).index]
+        s = pct_d[ct_name]
+        s = s[s > 5.0].sort_values(ascending=False).head(5)
+        return [iso_map.get(t, t) for t in s.index]
+
+    n_pub_3d_cols = len(set(top16_cts) & PUB_FIG3D_COLUMNS_16)
+    n_pub_3d_pairings = sum(
+        1
+        for ct_name, prefixes in PUB_FIG3D_DRIVER_PAIRINGS_15.items()
+        if any(x.startswith(prefixes) for x in top5_gt5_for(ct_name))
+    )
 
     metrics = {
         "n_atlas_cells": n_atlas_cells,
@@ -252,21 +299,23 @@ def main() -> None:
         "ami_top5_plotted_tfs": round(ami_top5, 4),
         "n_rows_fig3c": int(len(rows_c)),
         "n_rows_fig3d": int(len(rows_d)),
+        "n_pub_fig3d_columns_in_top16": int(n_pub_3d_cols),
+        "n_pub_fig3d_driver_pairings_matched": int(n_pub_3d_pairings),
         "pax5_7_cl2_pct": round(float(pct_c.loc["TFORF0519-PAX5", "2"]), 2) if "TFORF0519-PAX5" in pct_c.index else 0.0,
         "klf5_1_cl0_pct": round(float(pct_c.loc["TFORF0983-KLF5", "0"]), 2) if "TFORF0983-KLF5" in pct_c.index else 0.0,
         "hnf4a_7_cl8_1_pct": round(float(pct_c.loc["TFORF2957-HNF4A", "8-1"]), 2) if "TFORF2957-HNF4A" in pct_c.index else 0.0,
         "cl2_top5_all_pax5_pax2": bool(all(x.startswith(("PAX5-", "PAX2-")) for x in cl2_top5)),
         "cl0_top5_all_klf": bool(all(x.startswith("KLF") for x in cl0_top5)),
         "cl8_1_top5_all_hnf4": bool(all(x.startswith("HNF4") for x in cl81_top5)),
-        "fli1_top_in_vascular_endothelial": bool("FLI1-1" in top5_for("Vascular endothelial cells")),
+        "fli1_top_in_vascular_endothelial": bool("FLI1-1" in top5_gt5_for("Vascular endothelial cells")),
         "eomes_or_glis1_top_in_stromal": bool(
-            any(x.startswith(("EOMES-", "GLIS1-")) for x in top5_for("Stromal cells"))
+            any(x.startswith(("EOMES-", "GLIS1-")) for x in top5_gt5_for("Stromal cells"))
         ),
         "hnf4a_top_in_intestinal_epithelial": bool(
-            any(x.startswith("HNF4A-") for x in top5_for("Intestinal epithelial cells"))
+            any(x.startswith("HNF4A-") for x in top5_gt5_for("Intestinal epithelial cells"))
         ),
         "bhlha9_or_tbxt_top_in_smooth_muscle": bool(
-            any(x.startswith(("BHLHA9-", "T-", "TBXT-", "MSGN1-")) for x in top5_for("Smooth muscle cells"))
+            any(x.startswith(("BHLHA9-", "T-", "TBXT-", "MSGN1-")) for x in top5_gt5_for("Smooth muscle cells"))
         ),
     }
     (OUT_DIR / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n")

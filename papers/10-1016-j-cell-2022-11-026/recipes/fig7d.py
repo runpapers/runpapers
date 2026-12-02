@@ -205,16 +205,17 @@ def main() -> None:
         "hepatoblasts_hnf4a_foxa1_score": float(by_pair["HNF4A-FOXA1"]["signature_score"]),
         "hepatoblasts_hnf4a_foxa1_pct_lo": float(by_pair["HNF4A-FOXA1"]["percentile_lo"]),
         "hepatoblasts_hnf4a_foxa1_pct_hi": float(by_pair["HNF4A-FOXA1"]["percentile_hi"]),
+        "hepatoblasts_hnf4a_foxa2_pct_lo": float(by_pair["HNF4A-FOXA2"]["percentile_lo"]),
         "hepatoblasts_hnf4a_foxa2_pct_hi": float(by_pair["HNF4A-FOXA2"]["percentile_hi"]),
+        "hepatoblasts_hnf1a_foxa2_pct_lo": float(by_pair["HNF1A-FOXA2"]["percentile_lo"]),
         "hepatoblasts_hnf1a_foxa2_pct_hi": float(by_pair["HNF1A-FOXA2"]["percentile_hi"]),
         "astrocytes_sox9_nfib_score": float(by_pair["SOX9-NFIB"]["signature_score"]),
+        "astrocytes_sox9_nfib_pct_lo": float(by_pair["SOX9-NFIB"]["percentile_lo"]),
         "astrocytes_sox9_nfib_pct_hi": float(by_pair["SOX9-NFIB"]["percentile_hi"]),
+        "astrocytes_sox9_nfia_pct_lo": float(by_pair["SOX9-NFIA"]["percentile_lo"]),
         "astrocytes_sox9_nfia_pct_hi": float(by_pair["SOX9-NFIA"]["percentile_hi"]),
+        "inhibitory_ascl1_dlx2_pct_lo": float(by_pair["ASCL1-DLX2"]["percentile_lo"]),
         "inhibitory_ascl1_dlx2_pct_hi": float(by_pair["ASCL1-DLX2"]["percentile_hi"]),
-        "hepatoblast_known_doubles_above_90th_pct": bool(
-            all(by_pair[p]["percentile_hi"] > 90.0 for p in ("HNF4A-FOXA1", "HNF4A-FOXA2", "HNF1A-FOXA2"))
-        ),
-        "all_known_doubles_above_80th_pct": bool(all(r["percentile_hi"] > 80.0 for r in rows)),
     }
     (out_dir / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n")
 

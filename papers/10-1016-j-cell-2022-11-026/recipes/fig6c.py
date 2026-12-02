@@ -3,12 +3,13 @@
 # dependencies = [
 #   "matplotlib>=3.8",
 #   "numpy>=1.26",
+#   "openpyxl>=3.1",
 #   "pandas>=2.1,<3",
 #   "rdata>=1.0",
 #   "scipy>=1.11",
 # ]
 # ///
-"""Reproduce Figure 6C: Joint SHARE-seq GRN heatmaps (upstream TF ORFs and downstream TFs)."""
+"""Reproduce Figure 6C: Joint SHARE-seq GRN heatmaps (upstream TF ORFs with isoform IDs and downstream TFs)."""
 
 from __future__ import annotations
 
@@ -60,23 +61,17 @@ GRN_BLOCKS = [
     ("9", ["1.4", "2.3"]),
 ]
 
-# Key callout TFs highlighted on published Figure 6C for clean legible labeling
-HIGHLIGHT_ORFS = {
-    "ESRRA", "NR3C2", "HNF1B", "PAX2", "PAX5", "KLF17", "KLF1", "KLF5", "KLF2", "KLF4",
-    "ZFAT", "TCF7L2", "ASCL4", "ASCL3", "ASCL2", "NHLH1", "FIGLA", "SOX6", "NKX2-6",
-    "ZBTB46", "GRHL3", "PTF1A", "TCF4", "FLI1", "MSGN1", "MESP1", "MESP2", "EOMES",
-    "T", "TBXT", "SOX13", "DMRTA2", "GLIS1", "GLIS3", "SP2", "FERD3L", "ATOH7", "ATOH1",
-    "NEUROD4", "BHLHA9", "NEUROG3", "NEUROD1", "CDX1", "CDX2", "HOXD11", "LHX6", "NR5A2", "NR5A1",
-}
 
-HIGHLIGHT_DOWN = {
-    "POU5F1", "SOX2", "KLF17", "KLF2", "KLF4", "KLF5", "SP1", "SP3", "TCF3",
-    "FOXA1", "FOXA2", "FOXP2", "FOXP1", "FIGLA", "TEAD1", "TEAD4", "GRHL2", "GRHL1",
-    "TFAP2C", "NFIB", "ELF1", "BATF3", "JUNB", "FOS", "BACH1", "ETV6", "FLI1", "ERG", "ETS1",
-    "GATA4", "MSGN1", "MEIS2", "EOMES", "TBX20", "GLI2", "GLIS1", "OTX2", "FERD3L",
-    "NHLH1", "ASCL1", "NEUROD1", "TWIST1", "ATOH7", "CDX1", "CDX2", "CDX4", "HOXD9",
-    "HOXA13", "HOXA10", "HOXC9", "HOXD11", "DLX5", "LHX6", "LMX1A", "NR5A1", "ESRRA",
-}
+def load_isoform_map(data_dir: Path) -> dict[str, str]:
+    """Map TFORF IDs (e.g., TFORF2744) to published isoform labels (e.g., TBXT-2) from Table S1A."""
+    s1a = pd.read_excel(data_dir / "1-s2.0-S0092867422014702-mmc2.xlsx", sheet_name="Table S1A")
+    mp: dict[str, str] = {}
+    for _, row in s1a.iterrows():
+        tforf = str(row["Name"]).strip()
+        iso = str(row["Isoform ID"]).strip()
+        if tforf and iso and iso.lower() != "nan":
+            mp[tforf] = iso
+    return mp
 
 
 def bh_adjust(pvals: np.ndarray) -> np.ndarray:
@@ -108,7 +103,6 @@ def presto_auc_and_fdr(mat: np.ndarray, cl_labels: np.ndarray, clusters: list[st
     for fi in range(n_feat):
         vals = mat[fi]
         ranks = rankdata(vals, method="average")
-        # Tie correction term sum(t^3 - t)
         _, counts = np.unique(vals, return_counts=True)
         tie_term = float(np.sum(counts.astype(np.float64) ** 3 - counts.astype(np.float64)))
         for ci, m in enumerate(cl_masks):
@@ -141,11 +135,22 @@ def parse_motif_gene(mname: str) -> str:
     return s.upper()
 
 
+def format_orf_isoform(orf: str, iso_map: dict[str, str]) -> str:
+    """Return published <GENE>-<isoform> label (e.g., CDX1-1, TBXT-2) via Table S1A."""
+    pref = orf.split("-", 1)[0].strip()
+    if pref in iso_map:
+        return iso_map[pref]
+    gene = orf.split("-", 1)[1].strip() if "-" in orf else orf
+    gene = "TBXT" if gene == "T" else gene
+    return f"{gene}-1"
+
+
 def main() -> None:
     data_dir = Path(os.environ["RP_DATA_DIR"])
     out_dir = Path(os.environ["RP_OUT_DIR"])
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    iso_map = load_isoform_map(data_dir)
     root_attrs = parse_shareseq_rds(data_dir, out_dir)
     meta = extract_metadata(root_attrs)
     cv_mat, motif_ids, motif_to_tf = extract_chromvar_and_motifs(root_attrs)
@@ -164,7 +169,6 @@ def main() -> None:
     ct_tf = pd.crosstab(meta_v["TF"], meta_v["cluster_label"]).reindex(columns=all_clusters, fill_value=0)
     pct_tf = ct_tf.div(ct_tf.sum(axis=1), axis=0) * 100.0
 
-    # Select up to top 6 TF ORFs > 5% per differentiated cluster, grouped by GRN 1..9
     seen_orfs: set[str] = set()
     orf_blocks: list[tuple[str, list[str]]] = []
     for grn_id, cl_list in GRN_BLOCKS:
@@ -180,7 +184,6 @@ def main() -> None:
 
     # 2. Right panel: exact Presto Wilcoxon AUC + BH FDR on chromVAR motifs AND matching RNA genes
     rna_gene_to_idx = {g.upper(): i for i, g in enumerate(rna_genes)}
-    # Also map TBXT <-> T alias
     if "T" in rna_gene_to_idx and "TBXT" not in rna_gene_to_idx:
         rna_gene_to_idx["TBXT"] = rna_gene_to_idx["T"]
 
@@ -191,7 +194,7 @@ def main() -> None:
     for mi, mid in enumerate(motif_ids):
         raw_m = motif_to_tf.get(mid, "")
         if "::" in raw_m:
-            continue  # Skip heterodimer composite motifs to match single-TF downstream panel
+            continue
         g = parse_motif_gene(raw_m)
         if g in rna_gene_to_idx and g not in seen_mg:
             seen_mg.add(g)
@@ -199,9 +202,9 @@ def main() -> None:
             motif_genes_valid.append(g)
             rna_rows_valid.append(rna_gene_to_idx[g])
 
-    cv_sub = cv_mat[motif_rows_valid]  # (n_tf, 69085)
+    cv_sub = cv_mat[motif_rows_valid]
     rna_csr = rna_csc.tocsr()
-    rna_sub = rna_csr[rna_rows_valid].toarray()  # (n_tf, 69085)
+    rna_sub = rna_csr[rna_rows_valid].toarray()
     del rna_csc, rna_csr
 
     cv_auc, cv_fdr = presto_auc_and_fdr(cv_sub, cl_labels, CL_ORDER)
@@ -209,7 +212,6 @@ def main() -> None:
     mean_auc = 0.5 * (cv_auc + rna_auc)
     sig_both = (cv_fdr < 0.05) & (rna_fdr < 0.05) & (cv_auc > 0.5) & (rna_auc > 0.5)
 
-    # Select top downstream TFs per cluster, grouped into GRN 1..9
     cl_to_pos = {c: i for i, c in enumerate(CL_ORDER)}
     seen_down: set[str] = set()
     down_blocks: list[tuple[str, list[str]]] = []
@@ -228,14 +230,12 @@ def main() -> None:
                     blk_down.append(g)
         down_blocks.append((grn_id, blk_down))
 
-    # Dual-role positive feedback TFs (both selected top ORF gene and nominated downstream TF)
     top_orf_genes = {
         ("TBXT" if o.split("-", 1)[1].strip() == "T" else o.split("-", 1)[1].strip())
         for _, bl in orf_blocks
         for o in bl
     }
     all_down_genes = {g for _, bl in down_blocks for g in bl}
-    # Also check global feedback TFs (any TF ORF > 5% in a cluster where same TF is sig downstream)
     feedback_global: set[str] = set()
     down_gene_to_idx = {g: i for i, g in enumerate(motif_genes_valid)}
     for cl_i, cl in enumerate(CL_ORDER):
@@ -247,9 +247,10 @@ def main() -> None:
                 feedback_global.add(g_norm)
     dual_role_display = top_orf_genes & all_down_genes
 
-    # Export tidy CSVs
     orf_all_list = [o for _, bl in orf_blocks for o in bl]
-    pct_tf.loc[orf_all_list, CL_ORDER].to_csv(out_dir / "fig6c_upstream_tf_orf_pct.csv")
+    df_up = pct_tf.loc[orf_all_list, CL_ORDER].copy()
+    df_up.insert(0, "isoform_label", [format_orf_isoform(o, iso_map) for o in orf_all_list])
+    df_up.to_csv(out_dir / "fig6c_upstream_tf_orf_pct.csv")
     down_all_list = [g for _, bl in down_blocks for g in bl]
     df_down = pd.DataFrame(
         mean_auc[:, [down_gene_to_idx[g] for g in down_all_list]].T,
@@ -258,7 +259,6 @@ def main() -> None:
     )
     df_down.to_csv(out_dir / "fig6c_downstream_tf_mean_auc.csv")
 
-    # Plot 9-block side-by-side heatmaps matching published Figure 6C
     plt.rcParams.update(
         {
             "font.family": "sans-serif",
@@ -271,9 +271,9 @@ def main() -> None:
     fig, axes = plt.subplots(
         n_blocks,
         2,
-        figsize=(10.4, 10.6),
+        figsize=(10.6, 10.6),
         dpi=300,
-        gridspec_kw={"height_ratios": heights, "wspace": 0.34, "hspace": 0.08},
+        gridspec_kw={"height_ratios": heights, "wspace": 0.38, "hspace": 0.08},
     )
 
     blue_col = "#1f77b4"
@@ -283,7 +283,6 @@ def main() -> None:
         grn_id = GRN_BLOCKS[bi][0]
         ax_l, ax_r = axes[bi, 0], axes[bi, 1]
 
-        # Left heatmap
         bl_orfs = orf_blocks[bi][1]
         mat_l = pct_tf.loc[bl_orfs, CL_ORDER].values if bl_orfs else np.zeros((1, len(CL_ORDER)))
         im_left = ax_l.imshow(
@@ -296,15 +295,15 @@ def main() -> None:
         )
         ax_l.set_ylabel(grn_id, rotation=0, labelpad=14, va="center", fontsize=10, fontweight="bold")
         ax_l.set_yticks(np.arange(len(bl_orfs)))
-        lbls_l = [o.split("-", 1)[1].strip() for o in bl_orfs]
+        lbls_l = [format_orf_isoform(o, iso_map) for o in bl_orfs]
         ax_l.set_yticklabels(lbls_l, fontsize=5.8, fontstyle="italic")
         ax_l.yaxis.tick_right()
-        for tick, g_lbl in zip(ax_l.get_yticklabels(), lbls_l):
-            gn = "TBXT" if g_lbl == "T" else g_lbl
+        for tick, orf in zip(ax_l.get_yticklabels(), bl_orfs):
+            g_raw = orf.split("-", 1)[1].strip() if "-" in orf else orf
+            gn = "TBXT" if g_raw == "T" else g_raw
             tick.set_color(blue_col if gn in dual_role_display else "black")
         ax_l.tick_params(axis="y", length=2, pad=2)
 
-        # Right heatmap
         bl_down = down_blocks[bi][1]
         mat_r = (
             mean_auc[:, [down_gene_to_idx[g] for g in bl_down]].T
@@ -356,7 +355,6 @@ def main() -> None:
     fig.savefig(out_dir / "fig6c.pdf", bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
-    # Check canonical GRN biological pairings from main text p. 220
     def cl_top_orfs(cl: str) -> set[str]:
         s = pct_tf[cl]
         return {o.split("-", 1)[1].strip() for o in s[s > 5.0].sort_values(ascending=False).head(6).index}
@@ -371,10 +369,12 @@ def main() -> None:
     grn4_ok = ("GRHL3" in cl_top_orfs("9.1")) and ({"GRHL1", "GRHL2", "TFAP2C", "TEAD4"} <= cl_sig_down("9.1"))
     grn5_ok = ("FLI1" in cl_top_orfs("10")) and ({"FLI1", "ERG", "ETS1", "FOS"} <= (cl_sig_down("7.1") | cl_sig_down("10")))
 
+    n_with_iso = sum("-" in format_orf_isoform(o, iso_map) and format_orf_isoform(o, iso_map).rsplit("-", 1)[1].isdigit() for o in orf_all_list)
     metrics = {
         "n_grn_blocks": int(n_blocks),
         "n_clusters_plotted": int(len(CL_ORDER)),
         "n_upstream_orfs_selected": int(len(orf_all_list)),
+        "n_upstream_orfs_with_isoform_number": int(n_with_iso),
         "n_downstream_tfs_selected": int(len(down_all_list)),
         "n_positive_feedback_tfs": int(len(feedback_global)),
         "n_dual_role_displayed": int(len(dual_role_display)),

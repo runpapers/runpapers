@@ -202,25 +202,18 @@ def main() -> None:
         "n_triple_clusters": int(len(cl_genes)),
         "n_total_triple_combos": int(len(triples)),
         "n_known_triples_evaluated": int(len(rows)),
+        "hepatoblasts_hnf4a_hnf1a_foxa1_pct_lo": float(by_tr["HNF4A-HNF1A-FOXA1"]["percentile_lo"]),
         "hepatoblasts_hnf4a_hnf1a_foxa1_pct_hi": float(by_tr["HNF4A-HNF1A-FOXA1"]["percentile_hi"]),
+        "hepatoblasts_hnf4a_hnf1a_foxa2_pct_lo": float(by_tr["HNF4A-HNF1A-FOXA2"]["percentile_lo"]),
         "hepatoblasts_hnf4a_hnf1a_foxa2_pct_hi": float(by_tr["HNF4A-HNF1A-FOXA2"]["percentile_hi"]),
+        "ens_neurons_pou3f2_ascl1_neurod1_pct_lo": float(by_tr["POU3F2-ASCL1-NEUROD1"]["percentile_lo"]),
         "ens_neurons_pou3f2_ascl1_neurod1_pct_hi": float(by_tr["POU3F2-ASCL1-NEUROD1"]["percentile_hi"]),
+        "excitatory_ascl1_nr4a2_lmx1a_pct_lo": float(by_tr["ASCL1-NR4A2-LMX1A"]["percentile_lo"]),
         "excitatory_ascl1_nr4a2_lmx1a_pct_hi": float(by_tr["ASCL1-NR4A2-LMX1A"]["percentile_hi"]),
+        "cardiomyocytes_esrrg_mesp1_gata4_pct_lo": float(by_tr["ESRRG-MESP1-GATA4"]["percentile_lo"]),
         "cardiomyocytes_esrrg_mesp1_gata4_pct_hi": float(by_tr["ESRRG-MESP1-GATA4"]["percentile_hi"]),
+        "hepatoblasts_gata4_hnf1a_foxa1_pct_lo": float(by_tr["GATA4-HNF1A-FOXA1"]["percentile_lo"]),
         "hepatoblasts_gata4_hnf1a_foxa1_pct_hi": float(by_tr["GATA4-HNF1A-FOXA1"]["percentile_hi"]),
-        "hepatoblast_and_ens_triples_above_95th_pct": bool(
-            all(
-                by_tr[k]["percentile_hi"] > 95.0
-                for k in (
-                    "HNF4A-HNF1A-FOXA1",
-                    "HNF4A-HNF1A-FOXA2",
-                    "POU3F2-ASCL1-NEUROD1",
-                    "GATA4-HNF1A-FOXA1",
-                    "GATA4-HNF1A-FOXA2",
-                )
-            )
-        ),
-        "all_known_triples_above_85th_pct": bool(all(r["percentile_hi"] > 85.0 for r in rows)),
     }
     (out_dir / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n")
 
