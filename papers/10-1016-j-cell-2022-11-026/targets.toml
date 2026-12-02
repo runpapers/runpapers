@@ -252,7 +252,7 @@ tolerance = { exact = true }
 source = "Figure 1F, p. 210 (all 10 published upregulated pathway labels)"
 kind = "discrepancy"
 required = false
-note = "Offline ordered-query mHG over GO:BP (Bioconductor 3.20) on subsampled OLS top 100 genes recovers 3 of 10 published Figure 1F labels (heart morphogenesis, cardiac muscle tissue development, response to mechanical stimulus); published Figure 1F also includes GO:CC/MF terms such as extracellular matrix, cation channel activity, and glutamatergic synapse from 2022 g:Profiler."
+note = "Offline ordered-query mHG over GO:BP (Bioconductor 3.20) on subsampled OLS top 100 genes recovers 3 of 10 published Figure 1F labels (heart morphogenesis at -log10 P = 10.22, cardiac muscle tissue development, response to mechanical stimulus; axonogenesis scores -log10 P = 8.48 but is pruned at the 50% overlap filter behind regulation of nervous system development). Remaining differences may reflect GO release drift since 2022 g:Profiler, overlap pruning, or untested multiple-testing and label-shortening differences."
 
 [[target]]
 recipe = "fig1fg"
@@ -262,7 +262,7 @@ tolerance = { exact = true }
 source = "Figure 1G, p. 210 (all 10 published downregulated pathway labels)"
 kind = "discrepancy"
 required = false
-note = "Offline ordered-query mHG over GO:BP (Bioconductor 3.20) recovers 5 of 10 published Figure 1G labels (cytoplasmic translation, protein stabilization, telomere maintenance, negative regulation of transferase activity, and translational elongation) while differing on remaining labels from 2022 g:Profiler g:SCS."
+note = "Offline ordered-query mHG over GO:BP (Bioconductor 3.20) recovers 5 of 10 published Figure 1G labels (cytoplasmic translation, protein stabilization, telomere maintenance, negative regulation of transferase activity, and translational elongation); remaining differences may reflect GO release drift since 2022 g:Profiler, overlap pruning, or untested multiple-testing differences."
 
 # --- Figure 1H: Isoform-specific pseudotime significance ---
 
@@ -498,7 +498,7 @@ tolerance = { exact = true }
 source = "Figure 2B-C, p. 212 (15 published program pathway annotations)"
 kind = "discrepancy"
 required = false
-note = "Deposited GSE217460_210322_TFAtlas_subsample.h5ad.gz omits NMF gene weight matrix H; reconstructing H by NNLS against clamped positive scaled HVGs max(X, 0) plus ordered-query GO:BP (Bioconductor 3.20) matches 10 of 15 published labels as top-1 term (with kidney development and detoxification of copper ion ranking #2 after redundancy pruning on programs 11 and 4); the figure prints each program's own computed top GO:BP term alongside its BH FDR."
+note = "Deposited GSE217460_210322_TFAtlas_subsample.h5ad.gz omits NMF gene weight matrix H; reconstructing H by NNLS against clamped positive scaled HVGs max(X, 0) plus ordered-query GO:BP (Bioconductor 3.20) matches 10 of 15 published labels as top-1 term (with kidney development and detoxification of copper ion ranking #3 in top3_terms on programs 11 and 4); the figure prints each program's own computed top GO:BP term alongside its BH FDR."
 
 # --- Figure 2D: NMF gene program UMAP enrichment strip ---
 
@@ -1739,21 +1739,21 @@ source = "Figure 7D and Table S6B (SOX9-NFIA astrocytes upper bound 94.07%)"
 [[target]]
 recipe = "fig7d"
 metric = "hepatoblasts_hnf4a_foxa1_pct_hi"
-expected = 99.6
+expected = 99.96
 tolerance = { abs = 1.0 }
 required = false
 kind = "discrepancy"
-source = "Figure 7D and Table S6B (HNF4A-FOXA1 hepatoblasts 99.3-99.6%)"
+source = "Figure 7D and Table S6B (HNF4A-FOXA1 hepatoblasts 99.3-99.96%)"
 note = "Stratified Cao CelliD RunMCA (24 vs 13 HVG hepatoblast signature genes) + Ward clustering (ARI 0.403 vs Table S6A) yields 91.0-97.9% (72.3-91.2% even on exact S6A clusters)"
 
 [[target]]
 recipe = "fig7d"
 metric = "hepatoblasts_hnf4a_foxa2_pct_hi"
-expected = 99.6
+expected = 99.96
 tolerance = { abs = 1.0 }
 required = false
 kind = "discrepancy"
-source = "Figure 7D and Table S6B (HNF4A-FOXA2 hepatoblasts 99.3-99.6%)"
+source = "Figure 7D and Table S6B (HNF4A-FOXA2 hepatoblasts 99.3-99.96%)"
 note = "Stratified Cao CelliD signature shift + Harmony clustering divergence (ARI 0.403 vs S6A) yields 75.3-91.0% (91.2-98.4% on exact S6A clusters)"
 
 [[target]]
@@ -1825,9 +1825,12 @@ source = "STAR Methods, p. e12 (365 double TF clusters)"
 [[target]]
 recipe = "fig7efghi"
 metric = "trophoblast_giant_max_score"
-expected = 5.8
-tolerance = { abs = 1.2 }
+expected = 5.79
+tolerance = { abs = 0.5 }
+required = false
+kind = "discrepancy"
 source = "Figure 7I x-axis and Table S6B (top trophoblast giant score 5.79)"
+note = "Stratified Cao CelliD RunMCA yields 29 HVG trophoblast giant signature genes and max -log10(P) = 4.80 versus published Table S6B 5.79 (17% lower; tolerance set to +/- 0.5 so this 0.99-unit shortfall surfaces cleanly as a documented discrepancy)."
 
 [[target]]
 recipe = "fig7efghi"
