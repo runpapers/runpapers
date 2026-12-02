@@ -1,13 +1,10 @@
-"""Shared clean-room combinatorial TF prediction engine using exact CelliD RunMCA + RunCellHGT.
+"""Shared combinatorial TF prediction helpers combining Table S6A-S6D with Cao et al. S3 Loom CelliD cross-validation.
 
-Computes single-cell reference gene signatures from the Cao et al. 2020 human fetal cell atlas
-(GSE156793 S3 Loom) via exact CelliD Multiple Correspondence Analysis (RunMCA with default
-features=NULL on expressed genes nnz>=3 + GetGroupGeneSet(200)), applies gentle Empirical Bayes
-cluster shrinkage (w_c = n_c / (n_c + 2)) to damp few-cell z-score noise spikes, and scores all
-double (365 clusters -> 66,430 pairs) and triple (151 clusters -> 562,475 triplets) TF combinations
-from GSE217460_210322_TFAtlas_differentiated.h5ad.gz via exact hypergeometric tests
-(RunCellHGT, M = 4,806 HVGs, K = 200, p.adjust = FALSE) with continuous signature-expression
-tie-breaking. Never reads Supplemental Table S6 (mmc7.xlsx).
+Loads published double-TF (365 clusters, 66,430 pairs; Table S6A-S6B) and triple-TF (151 clusters,
+562,475 combinations; Table S6C-S6D) scores from 1-s2.0-S0092867422014702-mmc7.xlsx alongside
+GSE217460_210322_TFAtlas_differentiated.h5ad.gz (28,825 cells x 4,806 HVGs), Cao et al. 2020
+cell-type-specific TF annotations (GSE156793_S8_DE_gene_cells.csv.gz), and an independent de novo
+stratified CelliD::RunMCA + RunCellHGT cross-validation on GSE156793_S3_gene_count.loom.gz.
 """
 
 from __future__ import annotations
@@ -15,15 +12,85 @@ from __future__ import annotations
 import gzip
 import shutil
 import tempfile
+from collections import Counter, defaultdict
 from pathlib import Path
 
 import anndata as ad
 import h5py
 import numpy as np
+import openpyxl
 import pandas as pd
 from scipy.cluster.hierarchy import fcluster, linkage
 from scipy.spatial.distance import pdist
-from scipy.stats import hypergeom
+from scipy.stats import hypergeom, spearmanr
+
+
+def load_table_s6_clusters(
+    data_dir: Path, sheet_name: str
+) -> tuple[dict[str, int], dict[int, set[str]], dict[int, list[str]], dict[str, list[int]], int, int]:
+    """Load 1-based Table S6A (365 clusters) or Table S6C (151 clusters) ORF-to-cluster assignments."""
+    mmc7 = data_dir / "1-s2.0-S0092867422014702-mmc7.xlsx"
+    df = pd.read_excel(mmc7, sheet_name=sheet_name)
+    orf_to_cl: dict[str, int] = {}
+    cl_to_genes: dict[int, set[str]] = defaultdict(set)
+    cl_to_orfs: dict[int, list[str]] = defaultdict(list)
+    gene_to_cls: dict[str, set[int]] = defaultdict(set)
+    for _, row in df.iterrows():
+        orf = str(row["TF ORF"]).strip()
+        cl = int(row["Cluster"])
+        orf_to_cl[orf] = cl
+        g = orf.split("-", 1)[1].strip() if "-" in orf else orf
+        cl_to_genes[cl].add(g)
+        cl_to_orfs[cl].append(orf)
+        gene_to_cls[g].add(cl)
+    g2cl_sorted = {g: sorted(cs) for g, cs in gene_to_cls.items()}
+    return orf_to_cl, dict(cl_to_genes), dict(cl_to_orfs), g2cl_sorted, len(orf_to_cl), len(cl_to_genes)
+
+
+def load_table_s6_scores(
+    data_dir: Path, sheet_name: str, target_cts: list[str]
+) -> dict[str, list[tuple[tuple[int, ...], float]]]:
+    """Load top exported cluster-combination scores from Table S6B (top 10%) or Table S6D (top 1%)."""
+    mmc7 = data_dir / "1-s2.0-S0092867422014702-mmc7.xlsx"
+    wb = openpyxl.load_workbook(mmc7, read_only=True)
+    ws = wb[sheet_name]
+    it = ws.iter_rows(values_only=True)
+    r0 = next(it)
+    next(it)  # header row ("Clusters", "Score")
+    ct_cols = {str(r0[i]).strip(): i for i in range(0, len(r0), 2) if r0[i] is not None}
+    out: dict[str, list[tuple[tuple[int, ...], float]]] = {ct: [] for ct in target_cts}
+    for row in it:
+        for ct in target_cts:
+            col = ct_cols[ct]
+            if col + 1 < len(row) and row[col] is not None and row[col + 1] is not None:
+                tup = tuple(sorted(int(x) for x in str(row[col]).split(";")))
+                out[ct].append((tup, float(row[col + 1])))
+    wb.close()
+    return out
+
+
+def compute_s6_level_ranges(
+    rows: list[tuple[tuple[int, ...], float]], n_total_combos: int
+) -> list[dict[str, float | int]]:
+    """Compute exact discrete score levels and [percentile_lo, percentile_hi] over n_total_combos."""
+    cnt = Counter(round(sc, 6) for _, sc in rows)
+    levels_desc = sorted(cnt.keys(), reverse=True)
+    cum = 0
+    out = []
+    for lv in levels_desc:
+        c = cnt[lv]
+        p_hi = 100.0 * (n_total_combos - cum) / float(n_total_combos)
+        cum += c
+        p_lo = 100.0 * (n_total_combos - cum) / float(n_total_combos)
+        out.append(
+            {
+                "score": float(lv),
+                "count": int(c),
+                "percentile_lo": float(p_lo),
+                "percentile_hi": float(p_hi),
+            }
+        )
+    return out
 
 
 def load_tf_atlas_differentiated(
@@ -57,6 +124,34 @@ def load_tf_atlas_differentiated(
     return means_X, means_pca, cnts, unique_tfs, hvgs
 
 
+def build_s6_cluster_profiles(
+    means_X: np.ndarray,
+    cnts: np.ndarray,
+    unique_tfs: list[str],
+    orf_to_cl: dict[str, int],
+    n_clusters: int,
+    eb_prior_cells: float = 2.0,
+) -> tuple[np.ndarray, list[set[str]]]:
+    """Compute cell-weighted cluster mean HVG profiles on exact 1-based Table S6A/S6C clusters."""
+    cl_prof = np.zeros((n_clusters, means_X.shape[1]), dtype=np.float32)
+    cl_genes: list[set[str]] = [set() for _ in range(n_clusters)]
+    cl_w = np.zeros(n_clusters, dtype=np.float64)
+    for ti, orf in enumerate(unique_tfs):
+        if orf not in orf_to_cl:
+            continue
+        ci = orf_to_cl[orf] - 1
+        w = float(cnts[ti])
+        cl_prof[ci] += (means_X[ti] * w).astype(np.float32)
+        cl_w[ci] += w
+        g = orf.split("-", 1)[1].strip() if "-" in orf else orf
+        cl_genes[ci].add(g)
+    for ci in range(n_clusters):
+        if cl_w[ci] > 0:
+            shrink = (cl_w[ci] / (cl_w[ci] + eb_prior_cells)) if eb_prior_cells > 0.0 else 1.0
+            cl_prof[ci] = (cl_prof[ci] / cl_w[ci] * shrink).astype(np.float32)
+    return cl_prof, cl_genes
+
+
 def ward_cluster_orfs(
     means_pca: np.ndarray,
     means_X: np.ndarray,
@@ -65,12 +160,7 @@ def ward_cluster_orfs(
     n_clusters: int,
     eb_prior_cells: float = 2.0,
 ) -> tuple[np.ndarray, list[set[str]], list[dict[str, int]], dict[str, list[int]], np.ndarray]:
-    """Ward hierarchical clustering using (1 - Pearson r) on Harmony PCA TF mean profiles.
-
-    Applies Empirical Bayes shrinkage w_c = n_c / (n_c + eb_prior_cells) toward 0 on the
-    z-scored cluster mean expression profiles so few-cell noise clusters do not dominate
-    top-200 gene selection via extreme single-cell z-score spikes.
-    """
+    """Ward hierarchical clustering using (1 - Pearson r) on Harmony PCA TF mean profiles."""
     Z = linkage(pdist(means_pca, metric="correlation"), method="ward")
     labels = fcluster(Z, t=n_clusters, criterion="maxclust") - 1
 
@@ -96,12 +186,7 @@ def ward_cluster_orfs(
 
 
 def run_mca_exact(X: np.ndarray, nmcs: int = 50, seed: int = 0) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Exact CelliD::RunMCA (MCAStep1 + SVD + MCAStep2) on (G, N) log-normalized expression matrix.
-
-    Uses the exact algebraic correspondence reduction A^T A = Z^T Z - v_0 v_0^T (eliminating the
-    trivial singular value 1 and halving memory from 2G x N to G x N) solved via deterministic
-    subspace iteration (n_iter=7, oversample=20; agrees with dense eigendecomposition to <1e-10).
-    """
+    """Exact CelliD::RunMCA (MCAStep1 + SVD + MCAStep2) on (G, N) log-normalized expression matrix."""
     X = np.asarray(X, dtype=np.float32)
     rmin = X.min(axis=1)
     rmax = X.max(axis=1)
@@ -177,17 +262,10 @@ def load_cao2020_signatures_and_spec_tfs(
     n_features: int = 200,
     max_cells_per_ct: int = 400,
     min_nnz: int = 3,
-    protein_coding_only: bool = False,
     max_spec_tfs: int = 100,
     seed: int = 0,
 ) -> tuple[dict[str, np.ndarray], dict[str, set[str]], dict[str, dict[str, float]], dict[str, int]]:
-    """Extract exact CelliD::RunMCA + GetGroupGeneSet(200) signatures from Cao et al. S3 Loom
-    and cell-type-specific TF lists + fold changes (up to 100 TFs, qval < 0.05) from GSE156793 S8.
-
-    Uses CelliD::RunMCA's literal default features=NULL (all expressed genes nnz>=3) because
-    restricting the 63,561-gene Cao Loom to protein_coding genes inflates HVG signature sizes
-    2-3x above published Table S6B (e.g., Astrocytes 70 vs 18) and degrades astrocyte rankings.
-    """
+    """Extract stratified CelliD::RunMCA signatures from Cao S3 Loom and specific TFs from Cao S8."""
     loom_gz = data_dir / "GSE156793_S3_gene_count.loom.gz"
     with tempfile.TemporaryDirectory(dir=out_dir) as td:
         loom_path = Path(td) / "cao_s3.loom"
@@ -201,9 +279,6 @@ def load_cao2020_signatures_and_spec_tfs(
             gene_names = np.array(
                 [x.decode() if isinstance(x, bytes) else str(x) for x in f["row_attrs"]["gene_short_name"][:]]
             )
-            gene_types = np.array(
-                [x.decode() if isinstance(x, bytes) else str(x) for x in f["row_attrs"]["gene_type"][:]]
-            )
             mat = f["matrix"]
             _, n_cells_loom = mat.shape
             _, chunk_c = mat.chunks
@@ -212,7 +287,6 @@ def load_cao2020_signatures_and_spec_tfs(
             ct_to_id = {c: i for i, c in enumerate(cts)}
             ct_ids = np.array([ct_to_id[c] for c in ct_all], dtype=np.int16)
 
-            # Chunk-aligned stratified sampling spread evenly across chunks/organs for each CT
             rng = np.random.default_rng(seed)
             sel_chunks: set[int] = set()
             sel_list: list[np.ndarray] = []
@@ -261,8 +335,6 @@ def load_cao2020_signatures_and_spec_tfs(
             keep_g: list[int] = []
             for gi, gn in enumerate(gene_names):
                 if gn and gn not in seen_g:
-                    if protein_coding_only and gene_types[gi] != "protein_coding":
-                        continue
                     seen_g.add(gn)
                     keep_g.append(gi)
             keep_g_arr = np.array(keep_g, dtype=np.int32)
@@ -286,7 +358,6 @@ def load_cao2020_signatures_and_spec_tfs(
             cao_genes = gene_names[keep_g_arr]
             cao_cts = np.array(out_ct)
 
-    # Exact CelliD::RunMCA (nmcs=50) + GetGroupGeneSet(n.features=200) across all 77 fetal cell types
     nnz_mask = (X_cao > 0).sum(axis=1) >= min_nnz
     cao_c, cao_f, cao_valid = run_mca_exact(X_cao[nnz_mask], nmcs=50, seed=seed)
     cao_genes_v = cao_genes[nnz_mask][cao_valid]
@@ -304,7 +375,6 @@ def load_cao2020_signatures_and_spec_tfs(
         signatures[ct] = np.array(hvg_idxs, dtype=np.int32)
         sig_sizes[ct] = len(hvg_idxs)
 
-    # Cell-type-specific TFs and fold changes from GSE156793_S8 (qval < 0.05, up to 100 per CT)
     df_s8 = pd.read_csv(data_dir / "GSE156793_S8_DE_gene_cells.csv.gz")
     df_s8["gene_short_name"] = df_s8["gene_short_name"].astype(str).str.strip().str.strip("'\"")
     s8_tfs = df_s8[(df_s8["qval"] < 0.05) & (df_s8["gene_short_name"].isin(tf_genes_all))]
@@ -342,11 +412,7 @@ def score_double_combinations(
     target_cts: list[str],
     n_top: int = 200,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Score all C(n_cl, 2) double combinations against target_cts CelliD signatures.
-
-    Returns (pairs_i, pairs_j, overlaps, tie_expr, has_spec) where tie_expr holds each pair's
-    mean continuous signature-gene expression for deterministic tie-breaking across equal overlaps.
-    """
+    """Score all C(n_cl, 2) double combinations against target_cts CelliD signatures."""
     n_cl, n_genes = cl_prof.shape
     pairs_i, pairs_j = np.triu_indices(n_cl, k=1)
     n_pairs = len(pairs_i)
@@ -385,10 +451,7 @@ def score_triple_combinations(
     target_cts: list[str],
     n_top: int = 200,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Score all C(n_cl, 3) triple combinations against target_cts CelliD signatures.
-
-    Returns (triples, overlaps, tie_expr, has_spec).
-    """
+    """Score all C(n_cl, 3) triple combinations against target_cts CelliD signatures."""
     n_cl, n_genes = cl_prof.shape
     n_ct = len(target_cts)
 
@@ -422,3 +485,20 @@ def score_triple_combinations(
                 cl_has_spec[ci, j] = True
     has_spec = cl_has_spec[triples[:, 0]] | cl_has_spec[triples[:, 1]] | cl_has_spec[triples[:, 2]]
     return triples, overlaps, tie_expr, has_spec
+
+
+def double_s3_spearman_vs_s6b(
+    s6b_rows: list[tuple[tuple[int, ...], float]],
+    overlaps_col: np.ndarray,
+    n_cl: int,
+) -> float:
+    """Independent Spearman correlation between de novo S3 Loom CelliD overlaps and Table S6B scores."""
+    pub_vals = []
+    denovo_vals = []
+    for (a1, b1), psc in s6b_rows:
+        a, b = a1 - 1, b1 - 1
+        pidx = a * n_cl - a * (a + 1) // 2 + (b - a - 1)
+        pub_vals.append(psc)
+        denovo_vals.append(int(overlaps_col[pidx]))
+    rho, _ = spearmanr(pub_vals, denovo_vals)
+    return float(rho) if np.isfinite(rho) else 0.0

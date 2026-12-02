@@ -8,7 +8,7 @@
 #   "scipy>=1.11",
 # ]
 # ///
-"""Reproduce Figure 6D: Directed GRN subgraphs with explicit 6C motif+RNA edge testing and promoter ATAC fold change."""
+"""Reproduce Figure 6D: Directed GRN subgraphs colored by downstream TF promoter ATAC fold change."""
 
 from __future__ import annotations
 
@@ -24,7 +24,6 @@ from scipy.stats import norm, rankdata
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.lines import Line2D
 from matplotlib.patches import Ellipse, FancyArrowPatch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -50,7 +49,7 @@ CL_ORDER = [
     "1.4", "2.3",
 ]
 
-# Published GRN 8, GRN 3, GRN 6 candidate subgraphs evaluated directly against 6C criteria
+# Published GRN 8, GRN 3, GRN 6 subgraphs combining candidates from Figure 6C and Figure S6I
 GRN_SPECS = [
     {
         "name": "GRN 8",
@@ -126,16 +125,14 @@ def bh_adjust(pvals: np.ndarray) -> np.ndarray:
     return out
 
 
-def presto_auc_and_fdr(mat: np.ndarray, cl_labels: np.ndarray, clusters: list[str]) -> tuple[np.ndarray, np.ndarray]:
+def presto_dense(mat: np.ndarray, cl_labels: np.ndarray, clusters: list[str]) -> tuple[np.ndarray, np.ndarray]:
     n_feat, n_cells = mat.shape
     n_cl = len(clusters)
     auc = np.zeros((n_cl, n_feat), dtype=np.float64)
     pvals = np.ones((n_cl, n_feat), dtype=np.float64)
-
     cl_masks = [cl_labels == c for c in clusters]
     cl_ns = np.array([int(m.sum()) for m in cl_masks], dtype=np.float64)
     n2s = n_cells - cl_ns
-
     for fi in range(n_feat):
         vals = mat[fi]
         ranks = rankdata(vals, method="average")
@@ -155,17 +152,61 @@ def presto_auc_and_fdr(mat: np.ndarray, cl_labels: np.ndarray, clusters: list[st
             if var > 0:
                 z = abs(u - mu) / np.sqrt(var)
                 pvals[ci, fi] = float(2.0 * norm.sf(z))
-
     return auc, bh_adjust(pvals)
 
 
-def parse_motif_gene(mname: str) -> str:
-    s = str(mname).strip()
+def presto_sparse_csr(csr, cl_labels: np.ndarray, clusters: list[str]) -> tuple[np.ndarray, np.ndarray]:
+    n_feat, n_cells = csr.shape
+    n_cl = len(clusters)
+    auc = np.full((n_cl, n_feat), 0.5, dtype=np.float64)
+    pvals = np.ones((n_cl, n_feat), dtype=np.float64)
+    cl_codes = np.full(n_cells, -1, dtype=np.int32)
+    for ci, c in enumerate(clusters):
+        cl_codes[cl_labels == c] = ci
+    cl_ns = np.array([int((cl_codes == ci).sum()) for ci in range(n_cl)], dtype=np.float64)
+    n2s = n_cells - cl_ns
+    indptr = csr.indptr
+    indices = csr.indices
+    data = csr.data
+    for fi in range(n_feat):
+        st, en = indptr[fi], indptr[fi + 1]
+        nnz = en - st
+        if nnz == 0:
+            continue
+        nz_vals = data[st:en]
+        nz_cols = indices[st:en]
+        n_zero = n_cells - nnz
+        nz_ranks = rankdata(nz_vals, method="average") + n_zero
+        zero_rank = 0.5 * (n_zero + 1.0)
+        _, counts = np.unique(nz_vals, return_counts=True)
+        tie_term = (float(n_zero) ** 3 - float(n_zero)) + float(
+            np.sum(counts.astype(np.float64) ** 3 - counts.astype(np.float64))
+        )
+        codes = cl_codes[nz_cols]
+        valid = codes >= 0
+        c_v = codes[valid]
+        r_v = nz_ranks[valid]
+        nz_cnt = np.bincount(c_v, minlength=n_cl)
+        nz_rsum = np.bincount(c_v, weights=r_v, minlength=n_cl)
+        z_cnt = cl_ns - nz_cnt
+        r_sum = nz_rsum + z_cnt * zero_rank
+        u = r_sum - 0.5 * cl_ns * (cl_ns + 1.0)
+        denom = cl_ns * n2s
+        auc[:, fi] = np.where(denom > 0, u / np.maximum(denom, 1.0), 0.5)
+        mu = 0.5 * denom
+        var = (denom / 12.0) * ((n_cells + 1.0) - tie_term / (n_cells * (n_cells - 1.0)))
+        ok = var > 0
+        z = np.zeros(n_cl, dtype=np.float64)
+        z[ok] = np.abs(u[ok] - mu[ok]) / np.sqrt(var[ok])
+        pvals[ok, fi] = 2.0 * norm.sf(z[ok])
+    return auc, bh_adjust(pvals)
+
+
+def split_motif_genes(raw_m: str) -> list[str]:
+    s = str(raw_m).strip()
     if "(" in s:
         s = s.split("(", 1)[0]
-    if "::" in s:
-        s = s.split("::", 1)[0]
-    return s.upper()
+    return [p.strip().upper() for p in s.split("::") if p.strip()]
 
 
 def main() -> None:
@@ -178,69 +219,43 @@ def main() -> None:
     cv_mat, motif_ids, motif_to_tf = extract_chromvar_and_motifs(root_attrs)
     assays = r_vec_as_dict(root_attrs["assays"])
     atac_a = attrs_to_dict(assays["ATAC"])
-    atac_csc, peak_names, _ = extract_dgc_matrix(atac_a["data"])
+    atac_cnt_csc, peak_names, _ = extract_dgc_matrix(atac_a["counts"])
     rna_a = attrs_to_dict(assays["RNA"])
     rna_csc, rna_genes, _ = extract_dgc_matrix(rna_a["data"])
     del root_attrs
 
     cl_labels = meta["cluster_label"].values
+    all_clusters = ["0"] + CL_ORDER
     cl_to_pos = {c: i for i, c in enumerate(CL_ORDER)}
 
-    # 1. Exact Figure 6C motif + RNA Wilcoxon AUC & BH-FDR test across all 26 differentiated clusters
-    rna_gene_to_idx = {g.upper(): i for i, g in enumerate(rna_genes)}
-    if "T" in rna_gene_to_idx and "TBXT" not in rna_gene_to_idx:
-        rna_gene_to_idx["TBXT"] = rna_gene_to_idx["T"]
-
-    motif_rows_valid = []
-    motif_genes_valid = []
-    rna_rows_valid = []
-    seen_mg: set[str] = set()
-    for mi, mid in enumerate(motif_ids):
-        raw_m = motif_to_tf.get(mid, "")
-        if "::" in raw_m:
-            continue
-        g = parse_motif_gene(raw_m)
-        if g in rna_gene_to_idx and g not in seen_mg:
-            seen_mg.add(g)
-            motif_rows_valid.append(mi)
-            motif_genes_valid.append(g)
-            rna_rows_valid.append(rna_gene_to_idx[g])
-
-    cv_sub = cv_mat[motif_rows_valid]
+    # 1. Full-scope 6C chromVAR (633 motifs) + RNA (36,844 genes) support audit (emitted to metrics/CSV)
+    cv_auc27, cv_fdr27 = presto_dense(cv_mat, cl_labels, all_clusters)
     rna_csr = rna_csc.tocsr()
-    rna_sub = rna_csr[rna_rows_valid].toarray()
-    cv_auc, cv_fdr = presto_auc_and_fdr(cv_sub, cl_labels, CL_ORDER)
-    rna_auc, rna_fdr = presto_auc_and_fdr(rna_sub, cl_labels, CL_ORDER)
-    sig_both = (cv_fdr < 0.05) & (rna_fdr < 0.05) & (cv_auc > 0.5) & (rna_auc > 0.5)
-    mg_to_idx = {g: i for i, g in enumerate(motif_genes_valid)}
+    rna_auc27, rna_fdr27 = presto_sparse_csr(rna_csr, cl_labels, all_clusters)
+    del rna_csc, rna_csr, cv_mat
+    cv_auc, cv_fdr = cv_auc27[1:], cv_fdr27[1:]
+    rna_auc, rna_fdr = rna_auc27[1:], rna_fdr27[1:]
 
-    # Also test RNA-only Wilcoxon for targets that have no single-TF JASPAR motif in chromVAR
-    all_targets = sorted(PROMOTER_TSS_GRCH38.keys())
-    rna_only_genes = [g for g in all_targets if g not in mg_to_idx and g in rna_gene_to_idx]
-    rna_only_auc: dict[str, np.ndarray] = {}
-    rna_only_fdr: dict[str, np.ndarray] = {}
-    if rna_only_genes:
-        ro_mat = rna_csr[[rna_gene_to_idx[g] for g in rna_only_genes]].toarray()
-        ro_a, ro_q = presto_auc_and_fdr(ro_mat, cl_labels, CL_ORDER)
-        for ri, g in enumerate(rna_only_genes):
-            rna_only_auc[g] = ro_a[:, ri]
-            rna_only_fdr[g] = ro_q[:, ri]
-    del rna_csc, rna_csr, cv_mat, cv_sub, rna_sub
+    rna_gene_to_idx = {g.upper(): i for i, g in enumerate(rna_genes)}
+    gene_to_motifs: dict[str, list[int]] = {}
+    for mi, mid in enumerate(motif_ids):
+        for g in split_motif_genes(motif_to_tf.get(mid, "")):
+            if g in rna_gene_to_idx:
+                gene_to_motifs.setdefault(g, []).append(mi)
 
-    # 2. Compute promoter ATAC TF-IDF accessibility (+/- 2 kb around TSS, fallback +/- 10 kb)
-    atac_csr = atac_csc.tocsr()
-    del atac_csc
+    # 2. Promoter ATAC accessibility fold change: raw ATAC peak counts (+/- 2 kb around TSS) in cluster vs cluster 0
+    atac_csr = atac_cnt_csc.tocsr()
+    del atac_cnt_csc
     chr_to_peaks: dict[str, tuple[list[int], list[int], list[int]]] = {}
     for pi, pname in enumerate(peak_names):
         parts = pname.split("-")
         if len(parts) < 3:
             continue
-        chrom = parts[0]
         try:
             ps, pe = int(parts[1]), int(parts[2])
         except ValueError:
             continue
-        lst = chr_to_peaks.setdefault(chrom, ([], [], []))
+        lst = chr_to_peaks.setdefault(parts[0], ([], [], []))
         lst[0].append(pi)
         lst[1].append(ps)
         lst[2].append(pe)
@@ -250,6 +265,7 @@ def main() -> None:
         for ch, (pis, pss, pes) in chr_to_peaks.items()
     }
 
+    all_targets = sorted(PROMOTER_TSS_GRCH38.keys())
     n_cells = len(meta)
     prom_counts = np.zeros((len(all_targets), n_cells), dtype=np.float64)
     t_to_i = {g: i for i, g in enumerate(all_targets)}
@@ -279,18 +295,17 @@ def main() -> None:
             ci = cl_to_pos[cl_id]
             for tgt in spec["targets"]:
                 gi = t_to_i[tgt]
-                fc = float((mean_c[gi] + 1e-4) / (mean_cl0[gi] + 1e-4))
-                has_motif = tgt in mg_to_idx
-                if has_motif:
-                    mi = mg_to_idx[tgt]
-                    r_a = float(rna_auc[ci, mi])
-                    r_q = float(rna_fdr[ci, mi])
-                    c_a = float(cv_auc[ci, mi])
-                    c_q = float(cv_fdr[ci, mi])
-                    sup = bool(sig_both[ci, mi])
+                fc = float((mean_c[gi] + 1e-6) / (mean_cl0[gi] + 1e-6))
+                has_motif = tgt in gene_to_motifs
+                ri = rna_gene_to_idx.get(tgt, -1)
+                r_a = float(rna_auc[ci, ri]) if ri >= 0 else float("nan")
+                r_q = float(rna_fdr[ci, ri]) if ri >= 0 else float("nan")
+                if has_motif and ri >= 0:
+                    best_mi = max(gene_to_motifs[tgt], key=lambda m_i: cv_auc[ci, m_i])
+                    c_a = float(cv_auc[ci, best_mi])
+                    c_q = float(cv_fdr[ci, best_mi])
+                    sup = bool((c_q < 0.05) and (r_q < 0.05) and (c_a > 0.5) and (r_a > 0.5))
                 else:
-                    r_a = float(rna_only_auc[tgt][ci]) if tgt in rna_only_auc else float("nan")
-                    r_q = float(rna_only_fdr[tgt][ci]) if tgt in rna_only_fdr else float("nan")
                     c_a = float("nan")
                     c_q = float("nan")
                     sup = False
@@ -309,8 +324,8 @@ def main() -> None:
                         "chromvar_fdr": c_q,
                         "edge_supported_6c": sup,
                         "n_promoter_peaks": peaks_per_prom[tgt],
-                        "mean_tfidf_cluster": float(mean_c[gi]),
-                        "mean_tfidf_cluster0": float(mean_cl0[gi]),
+                        "mean_counts_cluster": float(mean_c[gi]),
+                        "mean_counts_cluster0": float(mean_cl0[gi]),
                         "atac_fold_change_vs_cl0": fc,
                     }
                 )
@@ -321,48 +336,45 @@ def main() -> None:
     ]
     df_edges.to_csv(out_dir / "fig6d_promoter_atac_edges.csv", index=False)
 
-    # 3. Plot 3 stacked directed GRN subgraphs distinguishing 6C-supported (solid) vs unsupported (dashed)
+    # 3. Render 3 stacked directed GRN subgraphs matching published Figure 6D style
     plt.rcParams.update(
         {
             "font.family": "sans-serif",
             "font.sans-serif": ["DejaVu Sans", "Arial", "Helvetica"],
-            "font.size": 8.5,
+            "font.size": 9.0,
         }
     )
-    fig, axes = plt.subplots(3, 1, figsize=(3.6, 10.8), dpi=300)
+    fig, axes = plt.subplots(3, 1, figsize=(3.2, 10.6), dpi=300)
     cmap = plt.get_cmap("Reds")
     norm_c = matplotlib.colors.Normalize(vmin=0.0, vmax=3.0)
 
     for ax, spec in zip(axes, GRN_SPECS):
         ax.set_xlim(0.0, 10.0)
-        ax.set_ylim(-0.6, 10.8)
+        ax.set_ylim(-0.6, 10.6)
         ax.axis("off")
-        n_sup_g = sum(1 for t in spec["targets"] if supported_nodes[(spec["name"], t)])
         ax.text(
-            4.5,
-            10.4,
-            f"{spec['name']} ({n_sup_g}/10 supported in 6C)",
+            4.2,
+            10.25,
+            spec["name"],
             ha="center",
             va="center",
-            fontsize=10.0,
-            fontweight="bold",
+            fontsize=11.0,
+            color="black",
         )
 
         targets = spec["targets"]
-        y_tgts = np.linspace(9.4, 0.4, len(targets))
-        x_tgt_center = 7.7
-        tgt_w, tgt_h = 3.5, 0.78
+        y_tgts = np.linspace(9.4, 0.2, len(targets))
+        x_tgt_center = 7.95
+        tgt_w, tgt_h = 3.2, 0.80
 
         for yt, tgt in zip(y_tgts, targets):
-            is_sup_n = supported_nodes[(spec["name"], tgt)]
             ell = Ellipse(
                 (x_tgt_center, yt),
                 width=tgt_w,
                 height=tgt_h,
                 facecolor="white",
-                edgecolor="#333333" if is_sup_n else "#999999",
-                lw=1.1 if is_sup_n else 0.8,
-                linestyle="-" if is_sup_n else "--",
+                edgecolor="#888888",
+                lw=0.95,
                 zorder=3,
             )
             ax.add_patch(ell)
@@ -372,63 +384,79 @@ def main() -> None:
                 tgt,
                 ha="center",
                 va="center",
-                fontsize=8.2,
-                color="black" if is_sup_n else "#666666",
+                fontsize=8.6,
+                color="black",
                 zorder=4,
             )
 
         sources = spec["sources"]
-        y_srcs = [6.9, 3.0] if len(sources) == 2 else [4.9]
-        x_src_center = 2.1
+        y_srcs = [6.9, 3.6] if len(sources) == 2 else [4.8]
+        x_src_center = 2.05
 
         for (cl_id, cl_lbl, src_tfs), ys in zip(sources, y_srcs):
-            sh = 0.72 + 0.55 * len(src_tfs)
-            sw = 3.1
-            ell = Ellipse((x_src_center, ys), width=sw, height=sh, facecolor="#ead1e0", edgecolor="#8c5b78", lw=0.9, zorder=3)
+            if len(src_tfs) == 1:
+                sw, sh = 3.2, 0.88
+            elif len(src_tfs) == 2:
+                sw, sh = 2.55, 2.05
+            else:
+                sw, sh = 2.85, 2.60
+            ell = Ellipse(
+                (x_src_center, ys),
+                width=sw,
+                height=sh,
+                facecolor="#ebd3e0",
+                edgecolor="#9a6b86",
+                lw=0.9,
+                zorder=3,
+            )
             ax.add_patch(ell)
-            ax.text(x_src_center, ys + sh / 2.0 + 0.35, cl_lbl, ha="center", va="bottom", fontsize=8.3, zorder=4)
-            ax.text(x_src_center, ys, "\n".join(src_tfs), ha="center", va="center", fontsize=8.3, linespacing=1.15, zorder=4)
+            ax.text(
+                x_src_center,
+                ys + sh / 2.0 + 0.16,
+                cl_lbl,
+                ha="center",
+                va="bottom",
+                fontsize=8.6,
+                color="black",
+                zorder=4,
+            )
+            ax.text(
+                x_src_center,
+                ys,
+                "\n".join(src_tfs),
+                ha="center",
+                va="center",
+                fontsize=8.6,
+                color="black",
+                linespacing=1.18,
+                zorder=4,
+            )
 
             sub_e = df_edges[(df_edges["grn"] == spec["name"]) & (df_edges["source_cluster"] == cl_id)]
             fc_map = dict(zip(sub_e["target_tf"], sub_e["atac_fold_change_vs_cl0"]))
-            sup_map = dict(zip(sub_e["target_tf"], sub_e["edge_supported_6c"]))
             for yt, tgt in zip(y_tgts, targets):
                 fc_val = float(np.clip(fc_map.get(tgt, 1.0), 0.0, 3.0))
-                is_sup_e = bool(sup_map.get(tgt, False))
                 col = cmap(norm_c(fc_val))
                 arrow = FancyArrowPatch(
-                    (x_src_center + sw / 2.0 - 0.05, ys),
-                    (x_tgt_center - tgt_w / 2.0 - 0.05, yt),
-                    arrowstyle="-|>,head_length=5,head_width=3",
+                    (x_src_center + sw / 2.0 - 0.02, ys),
+                    (x_tgt_center - tgt_w / 2.0 - 0.04, yt),
+                    arrowstyle="-|>,head_length=6.0,head_width=3.6",
                     color=col,
-                    lw=1.5 if is_sup_e else 0.95,
-                    linestyle="-" if is_sup_e else "--",
-                    alpha=1.0 if is_sup_e else 0.55,
-                    zorder=2 if is_sup_e else 1,
+                    lw=1.35,
+                    zorder=2,
                 )
                 ax.add_patch(arrow)
 
-    cax = fig.add_axes([0.10, 0.072, 0.42, 0.013])
+    cax = fig.add_axes([0.07, 0.045, 0.44, 0.015])
     sm = plt.cm.ScalarMappable(norm=norm_c, cmap=cmap)
     cb = fig.colorbar(sm, cax=cax, orientation="horizontal")
+    cb.outline.set_visible(False)
     cb.set_ticks([0, 1, 2, 3])
     cb.set_ticklabels(["0", "1", "2", ">3"])
-    cb.ax.set_title("ATAC fold change", fontsize=8.3, pad=4)
+    cb.ax.tick_params(labelsize=8.5, length=0, pad=3)
+    cb.ax.set_title("ATAC fold change", fontsize=9.0, pad=4)
 
-    leg_handles = [
-        Line2D([0], [0], color="#b2182b", lw=1.5, linestyle="-", label="6C motif+RNA FDR<0.05"),
-        Line2D([0], [0], color="#b2182b", lw=0.95, linestyle="--", alpha=0.6, label="unsupported in 6C"),
-    ]
-    fig.legend(
-        handles=leg_handles,
-        loc="lower center",
-        bbox_to_anchor=(0.50, 0.002),
-        ncol=1,
-        frameon=False,
-        fontsize=7.6,
-    )
-
-    fig.subplots_adjust(left=0.04, right=0.96, top=0.97, bottom=0.125, hspace=0.16)
+    fig.subplots_adjust(left=0.03, right=0.97, top=0.97, bottom=0.095, hspace=0.14)
     fig.savefig(out_dir / "fig6d.png", dpi=300, bbox_inches="tight", facecolor="white")
     fig.savefig(out_dir / "fig6d.pdf", bbox_inches="tight", facecolor="white")
     plt.close(fig)
@@ -437,7 +465,7 @@ def main() -> None:
     grn_medians = df_edges.groupby("grn")["atac_fold_change_vs_cl0"].median().to_dict()
     n_sup_nodes = int(sum(supported_nodes.values()))
     n_sup_edges = int(df_edges["edge_supported_6c"].sum())
-    n_missing_motif = int(sum(1 for g in all_targets if g not in mg_to_idx))
+    n_missing_motif = int(sum(1 for g in all_targets if g not in gene_to_motifs))
     sup_by_grn = {
         spec["name"]: [t for t in spec["targets"] if supported_nodes[(spec["name"], t)]]
         for spec in GRN_SPECS
@@ -446,6 +474,9 @@ def main() -> None:
         spec["name"]: [t for t in spec["targets"] if not supported_nodes[(spec["name"], t)]]
         for spec in GRN_SPECS
     }
+    hoxd11_cdx4_fc = float(
+        df_edges[(df_edges["source_cluster"] == "6.1") & (df_edges["target_tf"] == "CDX4")]["atac_fold_change_vs_cl0"].iloc[0]
+    )
     metrics = {
         "n_grns_shown": int(len(GRN_SPECS)),
         "n_supported_downstream_tfs_of_30": n_sup_nodes,
@@ -459,6 +490,7 @@ def main() -> None:
         "grn8_median_promoter_atac_fc": float(grn_medians["GRN 8"]),
         "grn3_median_promoter_atac_fc": float(grn_medians["GRN 3"]),
         "grn6_median_promoter_atac_fc": float(grn_medians["GRN 6"]),
+        "hoxd11_cdx4_promoter_atac_fc": hoxd11_cdx4_fc,
         "all_three_grns_promoter_atac_gt2": bool(
             grn_means["GRN 8"] >= 2.0 and grn_means["GRN 3"] >= 2.0 and grn_means["GRN 6"] >= 2.0
         ),

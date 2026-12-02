@@ -32,12 +32,31 @@ import numpy as np
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.colors import LinearSegmentedColormap, PowerNorm
 
 
 def decompress_gz(src: Path, dst: Path) -> None:
     with gzip.open(src, "rb") as fin, open(dst, "wb") as fout:
         shutil.copyfileobj(fin, fout, length=16 * 1024 * 1024)
+
+
+def add_compact_colorbar(
+    fig: plt.Figure,
+    x0: float,
+    y0: float,
+    width: float,
+    height: float,
+    cmap,
+) -> None:
+    """Place a compact mid-height vertical low..high colorbar matching Figure 1C-D."""
+    cax = fig.add_axes([x0, y0, width, height])
+    cax.imshow(np.linspace(0.0, 1.0, 256)[:, None], origin="lower", aspect="auto", cmap=cmap, interpolation="bicubic")
+    cax.set_xticks([])
+    cax.set_yticks([])
+    for sp in cax.spines.values():
+        sp.set_visible(False)
+    cax.text(0.5, -0.05, "low", transform=cax.transAxes, ha="center", va="top", rotation=90, fontsize=10)
+    cax.text(0.5, 1.05, "high", transform=cax.transAxes, ha="center", va="bottom", rotation=90, fontsize=10)
 
 
 def main() -> None:
@@ -92,18 +111,28 @@ def main() -> None:
 
     dpt_diff_vs_stem_ratio = float(dpt[diff_mask].mean() / max(dpt[stem_mask].mean(), 1e-12))
 
-    # --- Plot matching Figures 1B-D layout ---
-    # Standard Reds colormap with full-range scaling for broadly expressed pluripotency markers
-    # (LIN28A, POU5F1) preserves the smooth stem-to-differentiated gradient without saturation.
-    expr_cmap = plt.get_cmap("Reds")
-    dpt_cmap = LinearSegmentedColormap.from_list(
-        "paper_reds", ["#fff7f3", "#fcbba1", "#fb6a4a", "#cb181d", "#67000d"]
+    # --- Plot matching Figures 1B-D layout & contrast ---
+    luminous_reds = LinearSegmentedColormap.from_list(
+        "paper_luminous_reds",
+        [
+            (0.00, "#fff8f5"),
+            (0.20, "#fee5d9"),
+            (0.45, "#fcae91"),
+            (0.72, "#fb6a4a"),
+            (0.90, "#de2d26"),
+            (1.00, "#a50f15"),
+        ],
     )
     rng = np.random.default_rng(42)
     shuffle_idx = rng.permutation(n_cells)
 
-    fig = plt.figure(figsize=(15.5, 4.9), dpi=200)
-    gs = fig.add_gridspec(1, 3, width_ratios=[1.15, 1.22, 1.12], wspace=0.20, left=0.04, right=0.96, top=0.88, bottom=0.10)
+    fig = plt.figure(figsize=(15.4, 4.85), dpi=250)
+    gs = fig.add_gridspec(
+        1, 3,
+        width_ratios=[1.12, 1.12, 1.05],
+        wspace=0.22,
+        left=0.04, right=0.955, top=0.88, bottom=0.10,
+    )
 
     # Panel B: Louvain clusters
     gs_b = gs[0].subgridspec(1, 2, width_ratios=[1.0, 0.14], wspace=0.04)
@@ -115,8 +144,8 @@ def main() -> None:
         umap[shuffle_idx, 0],
         umap[shuffle_idx, 1],
         c=rgb_lut[code_arr[shuffle_idx]],
-        s=0.18,
-        alpha=0.85,
+        s=0.16,
+        alpha=0.88,
         edgecolors="none",
         rasterized=True,
     )
@@ -140,7 +169,7 @@ def main() -> None:
     ax_b.set_ylabel("UMAP 2", fontsize=10)
     ax_b.set_xticks([])
     ax_b.set_yticks([])
-    ax_b.text(-0.08, 1.07, "B", transform=ax_b.transAxes, fontsize=14, fontweight="bold", va="top")
+    ax_b.text(-0.09, 1.08, "B", transform=ax_b.transAxes, fontsize=14, fontweight="bold", va="top")
 
     ax_bleg = fig.add_subplot(gs_b[1])
     ax_bleg.set_xlim(0, 1)
@@ -151,60 +180,103 @@ def main() -> None:
         ax_bleg.scatter([0.45], [i], s=210, color=color_map[c], edgecolors="none")
         ax_bleg.text(0.45, i, c, ha="center", va="center", fontsize=8.5, color="#111111", fontweight="bold")
 
-    # Panel C: 2x2 gene expression UMAPs (FBN2, TTN / LIN28A, POU5F1)
-    gs_c = gs[1].subgridspec(2, 3, width_ratios=[1.0, 1.0, 0.08], wspace=0.06, hspace=0.06)
+    # Panel C: 2x2 gene expression UMAPs (FBN2, TTN / LIN28A, POU5F1) on uncentered linear CP10K (expm1(raw/X)):
+    # - FBN2 & TTN: shuffled pale-cream background + top 1.2% ascending overlay (vmax = p99.85 / p99.9)
+    #   keeps the stem-cell core pale cream while differentiated tendrils 6-8 pop in razor-sharp crimson.
+    # - LIN28A & POU5F1: ascending draw order on linear CP10K brings out the cluster-2 crimson peak fading
+    #   smoothly across clusters 1, 3, 0 to pale cream in cluster 4 and tendrils 6-8.
+    gs_c = gs[1].subgridspec(2, 2, wspace=0.055, hspace=0.055)
     c_positions = [(0, 0, "FBN2"), (0, 1, "TTN"), (1, 0, "LIN28A"), (1, 1, "POU5F1")]
+    c_axes = []
     for idx_m, (r_i, c_i, gene) in enumerate(c_positions):
         ax = fig.add_subplot(gs_c[r_i, c_i])
-        vals = marker_expr[gene]
-        if gene in ("LIN28A", "POU5F1"):
-            # Broadly expressed stem markers: unclipped max matches Scanpy default Reds gradient
-            vmin = float(np.percentile(vals, 5.0))
-            vmax = float(vals.max())
-        else:
+        c_axes.append(ax)
+        vals_lin = np.expm1(marker_expr[gene].astype(np.float64))
+        ord_i = np.argsort(vals_lin, kind="mergesort")
+        if gene in ("FBN2", "TTN"):
+            vmax = float(np.percentile(vals_lin, 99.85 if gene == "FBN2" else 99.9))
+            ax.scatter(
+                umap[shuffle_idx, 0],
+                umap[shuffle_idx, 1],
+                c=vals_lin[shuffle_idx],
+                cmap=luminous_reds,
+                vmin=0.0,
+                vmax=vmax,
+                s=0.12,
+                alpha=0.85,
+                edgecolors="none",
+                rasterized=True,
+            )
+            top_idx = ord_i[-int(0.012 * n_cells) :]
+            ax.scatter(
+                umap[top_idx, 0],
+                umap[top_idx, 1],
+                c=vals_lin[top_idx],
+                cmap=luminous_reds,
+                vmin=0.0,
+                vmax=vmax,
+                s=0.14,
+                alpha=1.0,
+                edgecolors="none",
+                rasterized=True,
+            )
+        elif gene == "LIN28A":
+            vmin = float(np.percentile(vals_lin, 10.0))
+            vmax = float(np.percentile(vals_lin, 99.5))
+            ax.scatter(
+                umap[ord_i, 0],
+                umap[ord_i, 1],
+                c=vals_lin[ord_i],
+                cmap=luminous_reds,
+                vmin=vmin,
+                vmax=vmax,
+                s=0.13,
+                alpha=0.95,
+                edgecolors="none",
+                rasterized=True,
+            )
+        else:  # POU5F1
             vmin = 0.0
-            vmax = float(np.percentile(vals, 99.8))
-        if vmax <= vmin:
-            vmax = float(vals.max()) or 1.0
-        ax.scatter(
-            umap[shuffle_idx, 0],
-            umap[shuffle_idx, 1],
-            c=vals[shuffle_idx],
-            cmap=expr_cmap,
-            vmin=vmin,
-            vmax=vmax,
-            s=0.14,
-            alpha=0.85,
-            edgecolors="none",
-            rasterized=True,
-        )
+            vmax = float(np.percentile(vals_lin, 99.6))
+            ax.scatter(
+                umap[ord_i, 0],
+                umap[ord_i, 1],
+                c=vals_lin[ord_i],
+                cmap=luminous_reds,
+                vmin=vmin,
+                vmax=vmax,
+                s=0.13,
+                alpha=0.95,
+                edgecolors="none",
+                rasterized=True,
+            )
         ax.text(0.05, 0.94, gene, transform=ax.transAxes, fontsize=10, fontstyle="italic", va="top", ha="left")
         ax.set_xticks([])
         ax.set_yticks([])
         if idx_m == 0:
-            ax.text(-0.16, 1.15, "C", transform=ax.transAxes, fontsize=14, fontweight="bold", va="top")
-            ax.text(1.03, 1.10, "gene expression", transform=ax.transAxes, fontsize=11, ha="center", va="bottom")
-    cax_c = fig.add_subplot(gs_c[:, 2])
-    sm_c = matplotlib.cm.ScalarMappable(cmap=expr_cmap, norm=matplotlib.colors.Normalize(0, 1))
-    cb_c = fig.colorbar(sm_c, cax=cax_c)
-    cb_c.set_ticks([0.0, 1.0])
-    cb_c.set_ticklabels(["low", "high"])
-    cb_c.ax.tick_params(labelsize=9, length=0)
+            ax.text(-0.18, 1.16, "C", transform=ax.transAxes, fontsize=14, fontweight="bold", va="top")
+            ax.text(1.03, 1.09, "gene expression", transform=ax.transAxes, fontsize=11, ha="center", va="bottom")
 
-    # Panel D: Diffusion pseudotime
-    gs_d = gs[2].subgridspec(1, 2, width_ratios=[1.0, 0.06], wspace=0.05)
-    ax_d = fig.add_subplot(gs_d[0])
-    dpt_order = np.argsort(dpt)
-    dpt_vmax = float(np.percentile(dpt, 99.7))
-    dpt_vmin = float(np.percentile(dpt, 1.0))
+    pos_top = c_axes[1].get_position()
+    pos_bot = c_axes[3].get_position()
+    c_h = (pos_top.y1 - pos_bot.y0) * 0.42
+    c_y0 = pos_bot.y0 + 0.5 * ((pos_top.y1 - pos_bot.y0) - c_h)
+    add_compact_colorbar(fig, pos_top.x1 + 0.011, c_y0, 0.010, c_h, luminous_reds)
+
+    # Panel D: Diffusion pseudotime (ascending draw order, pure pale-cream stem core -> smooth crimson tendrils)
+    ax_d = fig.add_subplot(gs[2])
+    dpt_order = np.argsort(dpt, kind="mergesort")
+    dpt_vmin = 0.020
+    dpt_vmax = float(np.percentile(dpt, 99.6))
+    dpt_norm = PowerNorm(gamma=0.65, vmin=dpt_vmin, vmax=dpt_vmax)
     ax_d.scatter(
         umap[dpt_order, 0],
         umap[dpt_order, 1],
         c=dpt[dpt_order],
-        cmap=dpt_cmap,
-        vmin=dpt_vmin,
-        vmax=dpt_vmax,
-        s=0.18,
+        cmap=luminous_reds,
+        norm=dpt_norm,
+        s=0.16,
+        alpha=1.0,
         edgecolors="none",
         rasterized=True,
     )
@@ -213,15 +285,13 @@ def main() -> None:
     ax_d.set_ylabel("UMAP 2", fontsize=10)
     ax_d.set_xticks([])
     ax_d.set_yticks([])
-    ax_d.text(-0.08, 1.07, "D", transform=ax_d.transAxes, fontsize=14, fontweight="bold", va="top")
-    cax_d = fig.add_subplot(gs_d[1])
-    sm_d = matplotlib.cm.ScalarMappable(cmap=dpt_cmap, norm=matplotlib.colors.Normalize(0, 1))
-    cb_d = fig.colorbar(sm_d, cax=cax_d)
-    cb_d.set_ticks([0.0, 1.0])
-    cb_d.set_ticklabels(["low", "high"])
-    cb_d.ax.tick_params(labelsize=9, length=0)
+    ax_d.text(-0.09, 1.08, "D", transform=ax_d.transAxes, fontsize=14, fontweight="bold", va="top")
+    pos_d = ax_d.get_position()
+    d_h = pos_d.height * 0.42
+    d_y0 = pos_d.y0 + 0.5 * (pos_d.height - d_h)
+    add_compact_colorbar(fig, pos_d.x1 + 0.011, d_y0, 0.010, d_h, luminous_reds)
 
-    fig.savefig(out_dir / "plot.png", dpi=200)
+    fig.savefig(out_dir / "plot.png", dpi=250)
     plt.close(fig)
 
     metrics = {

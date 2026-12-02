@@ -6,8 +6,8 @@
 #   "matplotlib>=3.8",
 #   "numpy>=1.26",
 #   "pandas>=2.1,<3",
-#   "scikit-learn>=1.4",
 #   "scipy>=1.11",
+#   "umap-learn>=0.5",
 # ]
 # ///
 """Reproduce Figure 7A: UMAP of mean scRNA-seq expression profiles across 57 combinatorial TF conditions."""
@@ -25,9 +25,8 @@ import anndata as ad
 import matplotlib
 import numpy as np
 import pandas as pd
-from scipy.optimize import curve_fit
-from scipy.spatial.distance import cdist, pdist, squareform
-from sklearn.manifold import SpectralEmbedding
+import umap
+from scipy.spatial.distance import pdist, squareform
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -49,69 +48,32 @@ TF_COLORS = {
 }
 
 
-def pure_python_umap(X: np.ndarray, n_neighbors: int = 10, min_dist: float = 0.5, seed: int = 0) -> np.ndarray:
-    """Exact pure-NumPy/SciPy UMAP embedding for small-N (N=57) profile matrices."""
-    n = X.shape[0]
-    D = squareform(pdist(X, metric="euclidean"))
-
-    # 1. Smooth kNN distances (binary search for sigma_i matching log2(k))
-    target = np.log2(n_neighbors)
-    W = np.zeros((n, n), dtype=np.float64)
-    for i in range(n):
-        order = np.argsort(D[i])
-        nn = order[1 : n_neighbors + 1]
-        dists = D[i, nn]
-        rho = float(dists[0])
-        lo, hi = 1e-6, 1e4
-        for _ in range(48):
-            mid = 0.5 * (lo + hi)
-            s = float(np.sum(np.exp(-np.maximum(0.0, dists - rho) / mid)))
-            if s > target:
-                hi = mid
-            else:
-                lo = mid
-        sigma = 0.5 * (lo + hi)
-        W[i, nn] = np.exp(-np.maximum(0.0, dists - rho) / sigma)
-
-    # Fuzzy simplicial set union: W + W^T - W * W^T
-    P = W + W.T - W * W.T
-
-    # 2. Fit UMAP (a, b) curve parameters for min_dist
-    xv = np.linspace(0.0, 3.0, 300)
-    yv = np.where(xv <= min_dist, 1.0, np.exp(-(xv - min_dist)))
-    (a, b), _ = curve_fit(lambda x, a_, b_: 1.0 / (1.0 + a_ * np.power(x, 2.0 * b_)), xv, yv, p0=[1.5, 0.9])
-
-    # 3. Spectral initialization on fuzzy graph
-    Y = SpectralEmbedding(n_components=2, affinity="precomputed", random_state=seed).fit_transform(P)
-    Y = Y / (np.std(Y) + 1e-8) * 3.0
-
-    # 4. Deterministic all-pairs UMAP cross-entropy gradient descent (n=57 is tiny)
-    rng = np.random.default_rng(seed)
-    Y += rng.normal(0.0, 1e-3, size=Y.shape)
-    n_epochs = 400
-    lr0 = 0.8
-    for ep in range(n_epochs):
-        lr = lr0 * (1.0 - ep / n_epochs)
-        diff = Y[:, None, :] - Y[None, :, :]  # (n, n, 2)
-        d2 = np.sum(diff ** 2, axis=-1) + 1e-6
-        d2_b = np.power(d2, b)
-        q = 1.0 / (1.0 + a * d2_b)
-        # Attractive gradient: 2*a*b*d^(2b-2) / (1 + a*d^(2b)) * P_ij
-        grad_attr = (2.0 * a * b * np.power(d2, b - 1.0) * q) * P
-        # Repulsive gradient: -2*b / ((0.001 + d^2) * (1 + a*d^(2b))) * (1 - P_ij)
-        grad_rep = (-2.0 * b / ((0.001 + d2) * (1.0 + a * d2_b))) * (1.0 - P)
-        np.fill_diagonal(grad_attr, 0.0)
-        np.fill_diagonal(grad_rep, 0.0)
-        coeff = np.clip(grad_attr + 0.12 * grad_rep, -4.0, 4.0)
-        step = -np.sum(coeff[:, :, None] * diff, axis=1)
-        Y += lr * np.clip(step, -2.0, 2.0)
-    return Y
-
-
 def parse_tf_genes(cond: str) -> list[str]:
     parts = [p.strip() for p in cond.split(",")]
     genes = [p.split("-", 1)[1].strip() for p in parts if "GFP" not in p]
     return sorted(genes, key=lambda g: TF_ORDER.index(g) if g in TF_ORDER else 99)
+
+
+def orient_umap_isometry(emb: np.ndarray, parsed: list[list[str]]) -> np.ndarray:
+    """Apply distance-preserving axis reflection/swap so FLI1 sits at top, KLF4 at bottom, CDX1 at left."""
+    best_score = -1e9
+    best_emb = emb
+    for swap in (False, True):
+        for sx in (1.0, -1.0):
+            for sy in (1.0, -1.0):
+                e = emb[:, [1, 0]].copy() if swap else emb.copy()
+                e[:, 0] *= sx
+                e[:, 1] *= sy
+                e0 = (e - e.mean(axis=0)) / (e.std(axis=0) + 1e-8)
+                c_fli1 = e0[[i for i, gs in enumerate(parsed) if "FLI1" in gs]].mean(axis=0)
+                c_klf4 = e0[[i for i, gs in enumerate(parsed) if "KLF4" in gs]].mean(axis=0)
+                c_cdx1 = e0[[i for i, gs in enumerate(parsed) if "CDX1" in gs]].mean(axis=0)
+                c_ptf1a = e0[[i for i, gs in enumerate(parsed) if "PTF1A" in gs]].mean(axis=0)
+                score = float(c_fli1[1] - c_klf4[1] - c_cdx1[0] + c_ptf1a[0])
+                if score > best_score:
+                    best_score = score
+                    best_emb = e
+    return best_emb
 
 
 def main() -> None:
@@ -138,8 +100,15 @@ def main() -> None:
     np.add.at(sums, idx, pca_h)
     means = sums / cnts[:, None]
 
-    emb = pure_python_umap(means, n_neighbors=10, min_dist=0.5, seed=seed)
     parsed = [parse_tf_genes(c) for c in unique_conds]
+
+    # Exact umap-learn UMAP matching STAR Methods (n_neighbors=20, min_dist=0.5)
+    umap_kwargs = {"n_neighbors": 20, "min_dist": 0.5, "random_state": seed}
+    try:
+        reducer = umap.UMAP(compatibility_layout=True, **umap_kwargs)
+    except TypeError:
+        reducer = umap.UMAP(**umap_kwargs)
+    emb = orient_umap_isometry(np.asarray(reducer.fit_transform(means), dtype=np.float64), parsed)
 
     df_out = pd.DataFrame(
         {
@@ -153,7 +122,7 @@ def main() -> None:
     )
     df_out.to_csv(out_dir / "fig7a_combinatorial_umap.csv", index=False)
 
-    # Plot split-circle pie UMAP matching published Figure 7A
+    # Plot split-circle pie UMAP matching published Figure 7A geometry and square frame
     plt.rcParams.update(
         {
             "font.family": "sans-serif",
@@ -162,42 +131,50 @@ def main() -> None:
             "axes.linewidth": 1.0,
         }
     )
-    fig, ax = plt.subplots(figsize=(5.5, 4.9), dpi=300)
+    fig, ax = plt.subplots(figsize=(5.1, 4.4), dpi=300)
     span_x = float(emb[:, 0].max() - emb[:, 0].min())
     span_y = float(emb[:, 1].max() - emb[:, 1].min())
-    pad_x, pad_y = span_x * 0.12, span_y * 0.12
-    ax.set_xlim(emb[:, 0].min() - pad_x, emb[:, 0].max() + pad_x)
-    ax.set_ylim(emb[:, 1].min() - pad_y, emb[:, 1].max() + pad_y)
+    span = max(span_x, span_y)
+    cx = 0.5 * float(emb[:, 0].max() + emb[:, 0].min())
+    cy = 0.5 * float(emb[:, 1].max() + emb[:, 1].min())
+    half = span * 0.56
+    ax.set_xlim(cx - half, cx + half)
+    ax.set_ylim(cy - half, cy + half)
     ax.set_aspect("equal", adjustable="box")
 
-    radius = 0.032 * max(span_x, span_y)
+    radius = 0.0225 * span
     for (x, y), gs in zip(emb, parsed):
         k = len(gs)
         if k == 1:
-            w = Wedge((x, y), radius, 0, 360, facecolor=TF_COLORS[gs[0]], edgecolor="white", lw=0.4)
-            ax.add_patch(w)
+            ax.add_patch(Wedge((x, y), radius, 0, 360, facecolor=TF_COLORS[gs[0]], edgecolor="none", lw=0))
         elif k == 2:
-            w1 = Wedge((x, y), radius, 90, 270, facecolor=TF_COLORS[gs[0]], edgecolor="white", lw=0.4)
-            w2 = Wedge((x, y), radius, -90, 90, facecolor=TF_COLORS[gs[1]], edgecolor="white", lw=0.4)
-            ax.add_patch(w1)
-            ax.add_patch(w2)
+            ax.add_patch(Wedge((x, y), radius, 90, 270, facecolor=TF_COLORS[gs[0]], edgecolor="none", lw=0))
+            ax.add_patch(Wedge((x, y), radius, -90, 90, facecolor=TF_COLORS[gs[1]], edgecolor="none", lw=0))
         else:
             for si, g in enumerate(gs):
                 t1 = 90.0 + si * (360.0 / k)
                 t2 = 90.0 + (si + 1) * (360.0 / k)
-                ax.add_patch(Wedge((x, y), radius, t1, t2, facecolor=TF_COLORS[g], edgecolor="white", lw=0.4))
+                ax.add_patch(Wedge((x, y), radius, t1, t2, facecolor=TF_COLORS[g], edgecolor="none", lw=0))
 
-    ax.set_xlabel("UMAP 1", fontsize=10)
-    ax.set_ylabel("UMAP 2", fontsize=10)
-    ax.set_title("mean expression profiles of combinatorial TFs", fontsize=10.5, pad=6)
+    ax.set_xlabel("UMAP 1", fontsize=10, labelpad=4)
+    ax.set_ylabel("UMAP 2", fontsize=10, labelpad=4)
+    ax.set_title("mean expression profiles of combinatorial TFs", fontsize=10.2, pad=7)
     ax.set_xticks([])
     ax.set_yticks([])
 
     handles = [
-        plt.Line2D([0], [0], marker="o", color="w", markerfacecolor=TF_COLORS[g], markersize=7.5, label=g)
+        plt.Line2D([0], [0], marker="o", color="w", markerfacecolor=TF_COLORS[g], markersize=6.8, label=g)
         for g in TF_ORDER
     ]
-    leg = ax.legend(handles=handles, loc="center left", bbox_to_anchor=(1.02, 0.5), frameon=False, fontsize=9)
+    leg = ax.legend(
+        handles=handles,
+        loc="center left",
+        bbox_to_anchor=(1.01, 0.5),
+        frameon=False,
+        fontsize=9.2,
+        handletextpad=0.3,
+        labelspacing=0.38,
+    )
     for txt in leg.get_texts():
         txt.set_fontstyle("italic")
 

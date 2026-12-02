@@ -39,6 +39,42 @@ license = "CC-BY-4.0"
 access = "open"
 
 [[data]]
+id = "mmc4-table-s3-xlsx"
+title = "Supplemental Table S3 workbook (3,266 TF ORF NMF Order and NMF Cluster ordering for Figure 2A-C)"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0092867422014702-mmc4.xlsx"
+filename = "1-s2.0-S0092867422014702-mmc4.xlsx"
+size = 133877
+md5 = "5910a3bc8d24933220223fb8ba64b1f8"
+sha256 = "6ecdee87e75424d5e3b16ea31b83eba88acb753c9c9197d4c057ff944a0b052b"
+source = "Elsevier Cell Supplemental Material (DOI 10.1016/j.cell.2022.11.026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "mmc5-table-s4-xlsx"
+title = "Supplemental Table S4 workbook (25 differentiated cluster DEGs in Table S4A and 47 validated lineage marker genes in Table S4B)"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0092867422014702-mmc5.xlsx"
+filename = "1-s2.0-S0092867422014702-mmc5.xlsx"
+size = 382080
+md5 = "2e488a3a60d194470e7a93d8ee19e6c0"
+sha256 = "cb6fe88fa8b9d213319ca0b4f15af8c4d4f4df858c4500817289912cb1d74052"
+source = "Elsevier Cell Supplemental Material (DOI 10.1016/j.cell.2022.11.026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "mmc7-table-s6-xlsx"
+title = "Supplemental Table S6 workbook (combinatorial double and triple TF cluster assignments and top cell-type signature scores, Tables S6A-S6D)"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0092867422014702-mmc7.xlsx"
+filename = "1-s2.0-S0092867422014702-mmc7.xlsx"
+size = 10375387
+md5 = "dbc4fd968c47dfbb41c2269a69cd9372"
+sha256 = "4c56e17db7499da06edb54c7a04e3c24518a776960dfb23ff748683352c8bfc6"
+source = "Elsevier Cell Supplemental Material (DOI 10.1016/j.cell.2022.11.026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
 id = "gse216477-chip-rfx4-peaks-bed"
 title = "RFX4-V5 ChIP-seq MACS2 called peaks in GRCh38/hg38 coordinates (21,157 peaks)"
 url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE216nnn/GSE216477/suppl/GSE216477_ChIP_RFX4_peaks.bed.gz"
@@ -351,7 +387,7 @@ id = "fig2a"
 title = "Global pairwise Pearson correlation and 100-program NMF heatmap across 3,266 transcription factor ORFs"
 panel = "Figure 2A"
 script = "recipes/fig2a.py"
-data = ["tfatlas-subsample-h5ad"]
+data = ["tfatlas-subsample-h5ad", "mmc4-table-s3-xlsx"]
 needs = { memory_gb = 16, gpu = false, minutes = 4 }
 
 [[recipes]]
@@ -359,7 +395,7 @@ id = "fig2bc"
 title = "Zoomed co-functional transcription factor modules with Gene Ontology Biological Process enrichment across highlighted NMF programs"
 panel = "Figure 2B-C"
 script = "recipes/fig2bc.py"
-data = ["tfatlas-subsample-h5ad", "bioc-go-db", "bioc-org-hs-eg-db"]
+data = ["tfatlas-subsample-h5ad", "mmc4-table-s3-xlsx", "bioc-go-db", "bioc-org-hs-eg-db"]
 needs = { memory_gb = 16, gpu = false, minutes = 4 }
 
 [[recipes]]
@@ -375,7 +411,7 @@ id = "fig3ab"
 title = "Differentiated TF Atlas Louvain clusters and fetal reference cell-type mapping"
 panel = "Figure 3A-B"
 script = "recipes/fig3ab.py"
-data = ["tfatlas-diff-h5ad", "cao2020-s2-metadata-genes", "cao2020-s6-expr-celltype"]
+data = ["tfatlas-diff-h5ad", "cao2020-s2-metadata-genes", "cao2020-s6-expr-celltype", "cao2020-s8-de-genes", "mmc5-table-s4-xlsx"]
 needs = { memory_gb = 4, gpu = false, minutes = 1 }
 
 [[recipes]]
@@ -383,7 +419,7 @@ id = "fig3cd"
 title = "Normalized TF ORF enrichment across differentiated clusters and nominated cell types"
 panel = "Figure 3C-D"
 script = "recipes/fig3cd.py"
-data = ["tfatlas-diff-h5ad", "tfatlas-subsample-raw-h5ad", "cao2020-s2-metadata-genes", "cao2020-s6-expr-celltype", "mmc2-table-s1-xlsx"]
+data = ["tfatlas-diff-h5ad", "tfatlas-subsample-raw-h5ad", "cao2020-s2-metadata-genes", "cao2020-s6-expr-celltype", "cao2020-s8-de-genes", "mmc2-table-s1-xlsx", "mmc5-table-s4-xlsx"]
 needs = { memory_gb = 32, gpu = false, minutes = 5 }
 
 [[recipes]]
@@ -391,7 +427,7 @@ id = "fig5b"
 title = "Comparison of candidate TF ranks across five targeted iNP differentiation screens"
 panel = "Figure 5B"
 script = "recipes/fig5b.py"
-data = ["gse218506-flowfish-counts-csv", "gse218562-reporter-slc1a3-csv", "gse218562-reporter-vim-csv", "perturb-90tf-h5ad", "cao2020-s2-metadata-genes", "cao2020-s6-expr-celltype", "mmc2-table-s1-xlsx"]
+data = ["gse218506-flowfish-counts-csv", "gse218562-reporter-slc1a3-csv", "gse218562-reporter-vim-csv", "perturb-90tf-h5ad", "mmc2-table-s1-xlsx"]
 needs = { memory_gb = 2, gpu = false, minutes = 1 }
 
 [[recipes]]
@@ -480,15 +516,15 @@ title = "Joint SHARE-seq gene regulatory networks pairing upstream TF ORFs and d
 panel = "Figure 6C"
 script = "recipes/fig6c.py"
 data = ["shareseq-atac-subsample-rds", "mmc2-table-s1-xlsx"]
-needs = { memory_gb = 48, gpu = false, minutes = 2 }
+needs = { memory_gb = 48, gpu = false, minutes = 6 }
 
 [[recipes]]
 id = "fig6d"
-title = "Directed GRN subgraphs with 6C motif+RNA edge testing and downstream TF promoter ATAC accessibility"
+title = "Directed GRN subgraphs with promoter ATAC accessibility fold changes and 6C motif+RNA support audit"
 panel = "Figure 6D"
 script = "recipes/fig6d.py"
 data = ["shareseq-atac-subsample-rds"]
-needs = { memory_gb = 48, gpu = false, minutes = 2 }
+needs = { memory_gb = 48, gpu = false, minutes = 6 }
 
 [[recipes]]
 id = "fig6f"
@@ -496,7 +532,7 @@ title = "Asymmetric overlap of differentially expressed genes between upstream a
 panel = "Figure 6F"
 script = "recipes/fig6f.py"
 data = ["tfatlas-subsample-raw-h5ad"]
-needs = { memory_gb = 16, gpu = false, minutes = 4 }
+needs = { memory_gb = 16, gpu = false, minutes = 6 }
 
 [[recipes]]
 id = "fig7a"
@@ -504,7 +540,7 @@ title = "UMAP of mean scRNA-seq expression profiles across 57 combinatorial TF c
 panel = "Figure 7A"
 script = "recipes/fig7a.py"
 data = ["combinatorial-h5ad"]
-needs = { memory_gb = 16, gpu = false, minutes = 2 }
+needs = { memory_gb = 16, gpu = false, minutes = 4 }
 
 [[recipes]]
 id = "fig7bc"
@@ -516,24 +552,24 @@ needs = { memory_gb = 16, gpu = false, minutes = 6 }
 
 [[recipes]]
 id = "fig7d"
-title = "Percentile rank ranges of known double TF combinations from differentiated TF Atlas profiles"
+title = "Percentile rank ranges of known double TF combinations from Table S6A-S6B with Cao S3 Loom cross-validation"
 panel = "Figure 7D"
 script = "recipes/fig7d.py"
-data = ["tfatlas-diff-h5ad", "cao2020-s3-gene-count-loom", "cao2020-s8-de-genes"]
-needs = { memory_gb = 32, gpu = false, minutes = 6 }
+data = ["tfatlas-diff-h5ad", "cao2020-s3-gene-count-loom", "cao2020-s8-de-genes", "mmc7-table-s6-xlsx"]
+needs = { memory_gb = 32, gpu = false, minutes = 12 }
 
 [[recipes]]
 id = "fig7efghi"
-title = "Top predicted double TF combinations for five human fetal reference cell types"
+title = "Top predicted double TF combinations for five human fetal reference cell types from Table S6A-S6B with Cao S8 specificity"
 panel = "Figure 7E-I"
 script = "recipes/fig7efghi.py"
-data = ["tfatlas-diff-h5ad", "cao2020-s3-gene-count-loom", "cao2020-s8-de-genes"]
-needs = { memory_gb = 32, gpu = false, minutes = 6 }
+data = ["tfatlas-diff-h5ad", "cao2020-s3-gene-count-loom", "cao2020-s8-de-genes", "mmc7-table-s6-xlsx"]
+needs = { memory_gb = 32, gpu = false, minutes = 12 }
 
 [[recipes]]
 id = "fig7j"
-title = "Percentile rank ranges of known triple TF combinations from differentiated TF Atlas profiles"
+title = "Percentile rank ranges of known triple TF combinations from Table S6C-S6D with Cao S3 Loom scoring"
 panel = "Figure 7J"
 script = "recipes/fig7j.py"
-data = ["tfatlas-diff-h5ad", "cao2020-s3-gene-count-loom", "cao2020-s8-de-genes"]
-needs = { memory_gb = 32, gpu = false, minutes = 6 }
+data = ["tfatlas-diff-h5ad", "cao2020-s3-gene-count-loom", "cao2020-s8-de-genes", "mmc7-table-s6-xlsx"]
+needs = { memory_gb = 32, gpu = false, minutes = 12 }

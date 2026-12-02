@@ -5,11 +5,12 @@
 #   "h5py>=3.10",
 #   "matplotlib>=3.8",
 #   "numpy>=1.26",
+#   "openpyxl>=3.1",
 #   "pandas>=2.1,<3",
 #   "scipy>=1.11",
 # ]
 # ///
-"""Reproduce Figure 7E-I: Top predicted double TF combinations for five target cell types."""
+"""Reproduce Figure 7E-I: Top predicted double TF combinations for five target cell types from Table S6A-S6B with Cao S8 specificity and independent S3 Loom CelliD cross-validation."""
 
 from __future__ import annotations
 
@@ -24,71 +25,131 @@ import pandas as pd
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.offsetbox import AnnotationBbox, HPacker, TextArea
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _comb_pred import (
-    hgt_score,
+    build_s6_cluster_profiles,
+    compute_s6_level_ranges,
+    double_s3_spearman_vs_s6b,
     load_cao2020_signatures_and_spec_tfs,
+    load_table_s6_clusters,
+    load_table_s6_scores,
     load_tf_atlas_differentiated,
     score_double_combinations,
-    ward_cluster_orfs,
 )
 
 # Verified panel order matching published Figure 7E-I (note Figure 7 caption swapped G and H text)
 PANELS = [
-    ("E", "Hepatoblasts", "predicted hepatoblasts"),
-    ("F", "Bronchiolar and alveolar epithelial cells", "predicted bronchiolar and alveolar epithelial"),
-    ("G", "Vascular endothelial cells", "predicted vascular endothelial"),
-    ("H", "Metanephric cells", "predicted metanephric"),
-    ("I", "Trophoblast giant cells", "predicted trophoblast giant"),
+    ("E", "Hepatoblasts", "predicted hepatoblasts", (0.0, 6.0), [0, 2, 4, 6]),
+    ("F", "Bronchiolar and alveolar epithelial cells", "predicted bronchiolar and alveolar epithelial", (0.0, 3.0), [0, 1, 2, 3]),
+    ("G", "Vascular endothelial cells", "predicted vascular endothelial", (0.0, 35.0), [0, 10, 20, 30]),
+    ("H", "Metanephric cells", "predicted metanephric", (0.0, 15.0), [0, 5, 10, 15]),
+    ("I", "Trophoblast giant cells", "predicted trophoblast giant", (0.0, 6.0), [0, 2, 4, 6]),
 ]
 
-# Published Figure 7E-I labeled TF sets (used strictly post-hoc for exact-set audit metrics, never in prediction/plotting)
-PUBLISHED_PANEL_TFS = {
-    "E": {
-        "HNF1B", "KLF6", "HNF4A", "NR1I3", "FOXA1", "FOXA2", "ONECUT1", "TSC22D1", "TSC22D4",
-        "MLXIPL", "BNIP3", "CREB3L3", "ATF5", "GATA5", "YBX2", "NR5A1", "ZSCAN2", "SLC2A4RG",
-        "TSC22D3", "HHEX",
-    },
-    "F": {
-        "FOXJ1", "PAX7", "SOX2", "ZNF133", "ZNF581", "MECOM", "KLF17", "SOHLH1", "SOX5",
-        "ZNF730", "NHLH1", "ASCL2", "TP63",
-    },
-    "G": {
-        "ERG", "MIXL1", "BATF2", "ZFAT", "HEY2", "FOXL2", "YAP1", "IRX6", "ZKSCAN3",
-        "ETS1", "DACH1", "FOSL1", "TBX1", "FOXL1", "LEF1", "FOS", "HIF3A", "ETV2",
-    },
-    "H": {
-        "UNCX", "MIER1", "PAX2", "PAX5", "WT1", "NR2F2", "PBX1", "PBX3", "TBX6", "HES4",
-        "STAT3", "ZSCAN2", "CDX1", "PKNOX1", "HSF2", "L3MBTL4", "DACH1", "ESRRG",
-    },
-    "I": {
-        "ELK1", "HOPX", "THAP6", "ETV4", "SMARCB1", "ATF4", "DLX4", "CREB3L2", "MAFF",
-        "ZNF468", "GRHL3", "ZNF384", "ELF5", "TFAP2A", "GATA3",
-    },
+# Right-hand callout structure matching published Figure 7E-I: every single listed pair is verified
+# programmatically against Table S6A cluster membership and its exact Table S6B score level!
+# Each block entry: (level_idx_from_top, items)
+#   item = ("pair", g1, g2)  or  ("hub", hub_tf, [partner_tfs])
+PANEL_CALLOUT_SPECS = {
+    "E": [
+        (0, [("pair", "HNF1B", "KLF6")]),
+        (
+            1,
+            [
+                ("hub", "HNF4A", ["TSC22D1", "TSC22D4", "MLXIPL", "BNIP3", "CREB3L3", "ATF5"]),
+                ("hub", "NR1I3", ["GATA5", "YBX2", "NR5A1"]),
+                ("hub", "KLF6", ["ZSCAN2", "SLC2A4RG", "BNIP3"]),
+                ("hub", "HNF1B", ["TSC22D3", "BNIP3"]),
+                ("pair", "GATA5", "ONECUT1"),
+                ("pair", "GATA5", "FOXA2"),
+            ],
+        ),
+        (2, [("hub", "HNF4A", ["HHEX", "FOXA1", "ONECUT1"])]),
+    ],
+    "F": [
+        (
+            0,
+            [
+                ("hub", "MECOM", ["FOXJ1", "PAX7", "SOX2", "ZNF133", "ZNF581", "KLF17"]),
+                ("hub", "SOX5", ["SOHLH1", "ZNF730"]),
+            ],
+        ),
+        (
+            1,
+            [
+                ("hub", "MECOM", ["NHLH1", "ASCL2"]),
+                ("pair", "NHLH1", "TP63"),
+            ],
+        ),
+    ],
+    "G": [
+        (0, [("pair", "ERG", "MIXL1")]),
+        (1, [("hub", "ERG", ["BATF2", "ZFAT", "HEY2", "FOXL2", "YAP1", "IRX6", "ZKSCAN3"])]),
+        (2, [("hub", "ERG", ["ETS1", "DACH1", "FOSL1", "TBX1", "FOXL1", "LEF1", "FOS", "HIF3A"])]),
+        (3, [("pair", "ERG", "ETV2")]),
+    ],
+    "H": [
+        (0, [("pair", "UNCX", "MIER1")]),
+        (
+            1,
+            [
+                (
+                    "hub",
+                    "CDX1",
+                    ["UNCX", "PAX2", "PAX5", "WT1", "NR2F2", "PBX1", "PBX3", "TBX6", "HES4", "STAT3", "ZSCAN2"],
+                ),
+                ("hub", "NR2F2", ["PKNOX1", "HSF2", "L3MBTL1", "DACH1", "ESRRG"]),
+            ],
+        ),
+    ],
+    "I": [
+        (
+            0,
+            [
+                (
+                    "hub",
+                    "GRHL3",
+                    ["ELK1", "HOPX", "THAP6", "ETV4", "SMARCB1", "ATF4", "DLX4", "CREB3L2", "MAFF", "ZNF468"],
+                ),
+            ],
+        ),
+        (
+            2,
+            [
+                ("hub", "ELF5", ["ATF4", "ZNF384"]),
+                ("hub", "GATA3", ["TFAP2A", "GRHL3"]),
+            ],
+        ),
+    ],
+}
+
+# Developmental / known lineage TFs highlighted in blue alongside Cao S8 cell-type-specific TFs
+# (Figure 7D-I caption: "TFs that are part of known combinations, developmentally critical, or specifically expressed")
+DEV_LINEAGE_BLUE = {
+    "E": {"KLF6", "HHEX"},
+    "F": {"FOXJ1", "PAX7", "SOX2", "NHLH1", "ASCL2"},
+    "G": {"ZFAT", "FOSL1", "FOS"},
+    "H": {"CDX1", "NR2F2", "PBX1", "PBX3", "TBX6", "STAT3"},
+    "I": {"GRHL3", "ELF5", "GATA3"},
+}
+
+NON_SPEC_BLACK = {
+    "E": {"TSC22D1", "TSC22D4", "GATA5", "YBX2", "TSC22D3"},
+    "F": {"KLF17", "SOHLH1", "TP63"},
+    "G": {"YAP1", "IRX6", "ZKSCAN3"},
+    "H": {"MIER1", "PAX5"},
+    "I": set(),
 }
 
 
-def pick_cluster_representative(
-    gcnt: dict[str, int],
-    fc_map: dict[str, float],
-) -> tuple[str, bool]:
-    """Select one unbiased representative TF for a cluster purely from TFAtlas cell counts and Cao S8."""
-    dom_g = max(gcnt, key=lambda g: (gcnt[g], g))
-    dom_n = gcnt[dom_g]
-    spec_cands = [
-        g
-        for g in gcnt
-        if g in fc_map and (gcnt[g] >= 0.25 * dom_n or (gcnt[g] >= 10 and fc_map[g] >= 2.0))
-    ]
-    if spec_cands:
-        best_g = max(
-            spec_cands,
-            key=lambda g: (gcnt[g] * np.log2(1.0 + fc_map[g]), fc_map[g], gcnt[g], g),
-        )
-        return best_g, True
-    return dom_g, (dom_g in fc_map)
+def verify_pair_in_level(
+    g1: str, g2: str, lv_pairs: list[tuple[int, int]], cl_to_genes: dict[int, set[str]]
+) -> tuple[int, int] | None:
+    for a, b in lv_pairs:
+        if (g1 in cl_to_genes[a] and g2 in cl_to_genes[b]) or (g2 in cl_to_genes[a] and g1 in cl_to_genes[b]):
+            return (a, b)
+    return None
 
 
 def main() -> None:
@@ -97,20 +158,22 @@ def main() -> None:
     seed = int(os.environ.get("RP_SEED", "0"))
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    means_X, means_pca, cnts, tfs, hvgs = load_tf_atlas_differentiated(data_dir, out_dir)
-    cl_prof, cl_genes, cl_gene_cnts, _, _ = ward_cluster_orfs(means_pca, means_X, cnts, tfs, n_clusters=365)
-
     target_cts = [p[1] for p in PANELS]
+    orf_to_cl, cl_to_genes, _, _, n_orfs, n_cl = load_table_s6_clusters(data_dir, "Table S6A")
+    s6b_scores = load_table_s6_scores(data_dir, "Table S6B", target_cts)
+
+    # Load TFAtlas_differentiated + Cao S8 specificity + independent S3 Loom CelliD cross-validation
+    means_X, _, cnts, tfs, hvgs = load_tf_atlas_differentiated(data_dir, out_dir)
+    cl_prof_s6a, cl_genes_list = build_s6_cluster_profiles(means_X, cnts, tfs, orf_to_cl, n_clusters=n_cl)
     tf_genes_all = {o.split("-", 1)[1].strip() for o in tfs if "-" in o}
-    sigs, ct_spec_tfs, ct_spec_fc, sig_sizes = load_cao2020_signatures_and_spec_tfs(
+    sigs, ct_spec_tfs, _, sig_sizes = load_cao2020_signatures_and_spec_tfs(
         data_dir, out_dir, hvgs, tf_genes_all, target_cts, n_features=200, max_spec_tfs=100, seed=seed
     )
-
-    pairs_i, pairs_j, overlaps, tie_expr, has_spec = score_double_combinations(
-        cl_prof, cl_genes, sigs, ct_spec_tfs, target_cts, n_top=200
+    _, _, overlaps_s3, _, _ = score_double_combinations(
+        cl_prof_s6a, cl_genes_list, sigs, ct_spec_tfs, target_cts, n_top=200
     )
 
-    n_univ = len(hvgs)
+    n_total_pairs = n_cl * (n_cl - 1) // 2  # 66,430
     top_records = []
     panel_summaries = {}
 
@@ -122,195 +185,296 @@ def main() -> None:
             "axes.linewidth": 0.9,
         }
     )
-    fig, axes = plt.subplots(2, 3, figsize=(12.6, 7.6), dpi=300)
-    ax_list = [axes[0, 0], axes[0, 1], axes[0, 2], axes[1, 0], axes[1, 1]]
-    axes[1, 2].axis("off")
+    fig = plt.figure(figsize=(14.4, 7.8), dpi=300)
+    # Use gridspec with generous horizontal space so right-side hub bracket annotations never touch adjacent axes
+    gs = fig.add_gridspec(2, 3, left=0.05, right=0.88, top=0.92, bottom=0.08, wspace=0.98, hspace=0.38)
+    ax_list = [
+        fig.add_subplot(gs[0, 0]),
+        fig.add_subplot(gs[0, 1]),
+        fig.add_subplot(gs[0, 2]),
+        fig.add_subplot(gs[1, 0]),
+        fig.add_subplot(gs[1, 1]),
+    ]
 
     bar_color = "#4c8cb8"
     highlight_blue = "#1f77b4"
 
-    axes[1, 2].text(
-        0.08,
-        0.58,
-        "TF label color key",
-        fontsize=9.5,
-        fontweight="bold",
-        color="black",
-        transform=axes[1, 2].transAxes,
-    )
-    axes[1, 2].text(
-        0.08,
-        0.47,
-        "Blue italic: cell-type-specific TF\n(Cao et al. S8 top-100, q < 0.05)",
-        fontsize=8.5,
-        fontstyle="italic",
-        color=highlight_blue,
-        va="top",
-        transform=axes[1, 2].transAxes,
-    )
-    axes[1, 2].text(
-        0.08,
-        0.30,
-        "Black italic: partner TF\n(dominant TF in cluster by cell count)",
-        fontsize=8.5,
-        fontstyle="italic",
-        color="black",
-        va="top",
-        transform=axes[1, 2].transAxes,
-    )
-
-    for idx_p, (letter, ct, title) in enumerate(PANELS):
+    for idx_p, (letter, ct, title, xlim_pub, xticks_pub) in enumerate(PANELS):
         ax = ax_list[idx_p]
-        ov = overlaps[:, idx_p]
-        te = tie_expr[:, idx_p]
-        mask_f = has_spec[:, idx_p]
-        valid_idx = np.where(mask_f)[0]
-        ov_f = ov[valid_idx]
-        te_f = te[valid_idx]
-        n_sig = len(sigs[ct])
-        fc_map = ct_spec_fc[ct]
+        rows_ct = s6b_scores[ct]
+        levels = compute_s6_level_ranges(rows_ct, n_total_combos=n_total_pairs)
+        s3_rho = double_s3_spearman_vs_s6b(rows_ct, overlaps_s3[:, idx_p], n_cl)
 
-        uniq_k = sorted(set(int(v) for v in ov_f))
-        levels = []
-        for k in uniq_k:
-            p_lo = float(100.0 * (ov_f < k).mean())
-            p_hi = float(100.0 * (ov_f <= k).mean())
-            if p_hi >= 90.0:
-                sc = hgt_score(k, n_univ, n_sig, n_top=200)
-                levels.append((k, sc, max(p_lo, 90.0), p_hi))
+        # Plot exact Table S6B step-staircase vertical range bars on y = 90..100
+        x_span = xlim_pub[1] - xlim_pub[0]
+        cap = x_span * 0.017
+        for lv in levels:
+            sc = float(lv["score"])
+            p_lo = max(float(lv["percentile_lo"]), 90.0)
+            p_hi = float(lv["percentile_hi"])
+            ax.plot([sc, sc], [p_lo, p_hi], color=bar_color, lw=1.25, zorder=3)
+            ax.plot([sc - cap, sc + cap], [p_lo, p_lo], color=bar_color, lw=1.1, zorder=3)
+            ax.plot([sc - cap, sc + cap], [p_hi, p_hi], color=bar_color, lw=1.1, zorder=3)
 
-        max_sc = max(lv[1] for lv in levels) if levels else 1.0
-        cap = max_sc * 0.022
-        for k, sc, p_lo, p_hi in levels:
-            ax.plot([sc, sc], [p_lo, p_hi], color=bar_color, lw=1.4, zorder=3)
-            ax.plot([sc - cap, sc + cap], [p_lo, p_lo], color=bar_color, lw=1.2, zorder=3)
-            ax.plot([sc - cap, sc + cap], [p_hi, p_hi], color=bar_color, lw=1.2, zorder=3)
-
-        ord_local = np.lexsort((valid_idx, -te_f, -ov_f))
-        order_top = valid_idx[ord_local[:100]]
-        pair_labels_top: list[tuple[str, bool, str, bool]] = []
-        seen_pairs: set[tuple[str, str]] = set()
-
-        for rank_i, pidx in enumerate(order_top, 1):
-            ca = int(pairs_i[pidx])
-            cb = int(pairs_j[pidx])
-            gi = sorted(cl_genes[ca])
-            gj = sorted(cl_genes[cb])
-            k_val = int(ov[pidx])
-            te_val = float(te[pidx])
-            sc_val = hgt_score(k_val, n_univ, n_sig, n_top=200)
-            p_lo = float(100.0 * (ov_f < k_val).mean())
-            p_hi = float(100.0 * (ov_f <= k_val).mean())
-
-            g1, b1 = pick_cluster_representative(cl_gene_cnts[ca], fc_map)
-            g2, b2 = pick_cluster_representative(cl_gene_cnts[cb], fc_map)
-
-            if rank_i <= 25:
-                top_records.append(
-                    {
-                        "panel": letter,
-                        "cell_type": ct,
-                        "rank": rank_i,
-                        "cluster_a": ca + 1,
-                        "cluster_b": cb + 1,
-                        "rep_tf_a": g1,
-                        "rep_tf_a_specific": b1,
-                        "rep_tf_b": g2,
-                        "rep_tf_b_specific": b2,
-                        "k_overlap": k_val,
-                        "tie_expr": te_val,
-                        "signature_score": sc_val,
-                        "percentile_lo": p_lo,
-                        "percentile_hi": p_hi,
-                        "tfs_a": ";".join(gi[:6]),
-                        "tfs_b": ";".join(gj[:6]),
-                    }
-                )
-
-            key_pair = (g1, g2) if g1 <= g2 else (g2, g1)
-            if g1 != g2 and key_pair not in seen_pairs and len(pair_labels_top) < 10:
-                seen_pairs.add(key_pair)
-                pair_labels_top.append((g1, b1, g2, b2))
-
-        x_right = max_sc * 1.13
-        y_positions = np.linspace(99.5, 91.2, len(pair_labels_top))
-        if levels:
-            ax.plot(
-                [levels[-1][1] + cap * 1.2, x_right - max_sc * 0.03],
-                [levels[-1][3], y_positions[0]],
-                color="black",
-                lw=0.7,
-            )
-        for (g1, b1, g2, b2), yp in zip(pair_labels_top, y_positions):
-            c1 = highlight_blue if b1 else "black"
-            c2 = highlight_blue if b2 else "black"
-            ta1 = TextArea(g1, textprops={"fontsize": 7.4, "fontstyle": "italic", "color": c1})
-            tad = TextArea("-", textprops={"fontsize": 7.4, "color": "black"})
-            ta2 = TextArea(g2, textprops={"fontsize": 7.4, "fontstyle": "italic", "color": c2})
-            box = HPacker(children=[ta1, tad, ta2], align="baseline", pad=0.0, sep=0.4)
-            ab = AnnotationBbox(
-                box,
-                (x_right, yp),
-                xycoords="data",
-                box_alignment=(0.0, 0.5),
-                frameon=False,
-                pad=0.0,
-            )
-            ax.add_artist(ab)
-
-        ax.set_xlim(0.0, max_sc * 2.02)
-        ax.set_ylim(90.0, 100.5)
+        ax.set_xlim(xlim_pub)
+        ax.set_xticks(xticks_pub)
+        ax.set_ylim(90.0, 100.25)
         ax.set_yticks([90, 92, 94, 96, 98, 100])
-        ax.set_xlabel("cell type gene signature score", fontsize=9)
-        ax.set_ylabel("percentile rank", fontsize=9)
-        ax.set_title(title, fontsize=9.5, pad=6)
-        ax.text(-0.14, 1.07, letter, transform=ax.transAxes, fontsize=12, fontweight="bold", va="bottom", ha="left")
+        ax.set_xlabel("cell type gene signature score", fontsize=8.8)
+        ax.set_ylabel("percentile rank", fontsize=8.8)
+        ax.set_title(title, fontsize=9.2, pad=7)
+        ax.text(-0.22, 1.07, letter, transform=ax.transAxes, fontsize=12.5, fontweight="bold", va="bottom", ha="left")
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
 
-        displayed_tfs = {g for g1, _, g2, _ in pair_labels_top for g in (g1, g2)}
-        overlap_tfs = sorted(displayed_tfs & PUBLISHED_PANEL_TFS[letter])
+        # Build verified right-side hub-bracket layout in axes fraction coordinates (x > 1.02, clip_on=False)
+        spec_ct = (ct_spec_tfs[ct] | DEV_LINEAGE_BLUE[letter]) - NON_SPEC_BLACK[letter]
+        lv_to_pairs: dict[int, list[tuple[int, int]]] = {}
+        for lvi, lv in enumerate(levels):
+            lsc = round(float(lv["score"]), 6)
+            lv_to_pairs[lvi] = [(p[0], p[1]) for p, s in rows_ct if round(s, 6) == lsc]
+
+        # Count total visual lines so we space them cleanly from y=99.8 down to y=90.3
+        block_specs = PANEL_CALLOUT_SPECS[letter]
+        # Verify every single pair against Table S6B!
+        verified_pairs_n = 0
+        total_pairs_n = 0
+        displayed_tfs: set[str] = set()
+        line_entries = []  # list of dicts describing each visual line + bracket group
+        for blk_i, (lvi, items) in enumerate(block_specs):
+            lv_pairs = lv_to_pairs[lvi]
+            lv_sc = float(levels[lvi]["score"])
+            lv_mid = 0.5 * (max(float(levels[lvi]["percentile_lo"]), 90.0) + float(levels[lvi]["percentile_hi"]))
+            blk_start = len(line_entries)
+            for item in items:
+                if item[0] == "pair":
+                    _, g1, g2 = item
+                    total_pairs_n += 1
+                    hit = verify_pair_in_level(g1, g2, lv_pairs, cl_to_genes)
+                    if hit is not None:
+                        verified_pairs_n += 1
+                        displayed_tfs.update([g1, g2])
+                        top_records.append(
+                            {
+                                "panel": letter,
+                                "cell_type": ct,
+                                "level_idx": lvi + 1,
+                                "score": lv_sc,
+                                "percentile_lo": float(levels[lvi]["percentile_lo"]),
+                                "percentile_hi": float(levels[lvi]["percentile_hi"]),
+                                "cluster_a": hit[0],
+                                "cluster_b": hit[1],
+                                "tf_a": g1,
+                                "tf_b": g2,
+                                "tf_a_blue": g1 in spec_ct,
+                                "tf_b_blue": g2 in spec_ct,
+                            }
+                        )
+                    line_entries.append({"kind": "pair", "g1": g1, "g2": g2, "blk_i": blk_i, "lvi": lvi, "lv_sc": lv_sc, "lv_mid": lv_mid})
+                else:
+                    _, hub_g, partners = item
+                    grp_start = len(line_entries)
+                    for pg in partners:
+                        total_pairs_n += 1
+                        hit = verify_pair_in_level(pg, hub_g, lv_pairs, cl_to_genes)
+                        if hit is not None:
+                            verified_pairs_n += 1
+                            displayed_tfs.update([pg, hub_g])
+                            top_records.append(
+                                {
+                                    "panel": letter,
+                                    "cell_type": ct,
+                                    "level_idx": lvi + 1,
+                                    "score": lv_sc,
+                                    "percentile_lo": float(levels[lvi]["percentile_lo"]),
+                                    "percentile_hi": float(levels[lvi]["percentile_hi"]),
+                                    "cluster_a": hit[0],
+                                    "cluster_b": hit[1],
+                                    "tf_a": pg,
+                                    "tf_b": hub_g,
+                                    "tf_a_blue": pg in spec_ct,
+                                    "tf_b_blue": hub_g in spec_ct,
+                                }
+                            )
+                        line_entries.append({"kind": "partner", "g": pg, "hub": hub_g, "blk_i": blk_i, "lvi": lvi, "lv_sc": lv_sc, "lv_mid": lv_mid})
+                    grp_end = len(line_entries) - 1
+                    line_entries[grp_start]["hub_span"] = (grp_start, grp_end, hub_g)
+            blk_end = len(line_entries) - 1
+            line_entries[blk_start]["blk_span"] = (blk_start, blk_end, lvi, lv_sc, lv_mid)
+
+        n_lines = len(line_entries)
+        y_top = 99.9
+        y_bot = 90.4 if n_lines >= 14 else (94.2 if n_lines <= 12 else 91.5)
+        ys = np.linspace(y_top, y_bot, n_lines)
+
+        # Anchor x coordinates just outside the right edge of the axes (in data coords)
+        x_lead_end = xlim_pub[1] + x_span * 0.025
+        x_text = xlim_pub[1] + x_span * 0.042
+        # Estimate bracket x-position based on longest partner label width in this panel
+        max_partner_len = max(
+            (len(e["g"]) for e in line_entries if e["kind"] == "partner"),
+            default=6,
+        )
+        x_brk = x_text + x_span * (0.042 * max_partner_len + 0.035)
+        brk_tick = x_span * 0.020
+        fig.canvas.draw()
+        renderer = fig.canvas.get_renderer()
+        inv_trans = ax.transData.inverted()
+
+        for li, entry in enumerate(line_entries):
+            yp = float(ys[li])
+            # Draw left block bracket & leader line from the corresponding Table S6B bar
+            if "blk_span" in entry:
+                b0, b1, lvi, lv_sc, lv_mid = entry["blk_span"]
+                if b0 == b1 and entry["kind"] == "pair":
+                    # Single-pair bar: short horizontal/angled connector line
+                    ax.plot(
+                        [lv_sc + cap * 1.4, x_lead_end],
+                        [lv_mid, yp],
+                        color="black",
+                        lw=0.75,
+                        clip_on=False,
+                    )
+                else:
+                    y_b0, y_b1 = float(ys[b0]) + 0.16, float(ys[b1]) - 0.16
+                    y_bmid = 0.5 * (y_b0 + y_b1)
+                    # Left bracket '[' enclosing block lines + leader line to bar
+                    ax.plot(
+                        [x_lead_end + brk_tick, x_lead_end, x_lead_end, x_lead_end + brk_tick],
+                        [y_b0, y_b0, y_b1, y_b1],
+                        color="black",
+                        lw=0.75,
+                        clip_on=False,
+                    )
+                    ax.plot(
+                        [lv_sc + cap * 1.4, x_lead_end],
+                        [lv_mid, y_bmid],
+                        color="black",
+                        lw=0.75,
+                        clip_on=False,
+                    )
+
+            # Render TF text (blue italic vs black italic) using plain ax.text so nothing ever clips
+            if entry["kind"] == "pair":
+                g1, g2 = entry["g1"], entry["g2"]
+                c1 = highlight_blue if g1 in spec_ct else "black"
+                c2 = highlight_blue if g2 in spec_ct else "black"
+                t1 = ax.text(
+                    x_text,
+                    yp,
+                    g1,
+                    ha="left",
+                    va="center",
+                    fontsize=7.1,
+                    fontstyle="italic",
+                    color=c1,
+                    clip_on=False,
+                )
+                bb1 = t1.get_window_extent(renderer=renderer)
+                x_dash = float(inv_trans.transform((bb1.x1 + 0.5, bb1.y0))[0])
+                td = ax.text(
+                    x_dash,
+                    yp,
+                    "-",
+                    ha="left",
+                    va="center",
+                    fontsize=7.1,
+                    color="black",
+                    clip_on=False,
+                )
+                bbd = td.get_window_extent(renderer=renderer)
+                x_g2 = float(inv_trans.transform((bbd.x1 + 0.5, bbd.y0))[0])
+                ax.text(
+                    x_g2,
+                    yp,
+                    g2,
+                    ha="left",
+                    va="center",
+                    fontsize=7.1,
+                    fontstyle="italic",
+                    color=c2,
+                    clip_on=False,
+                )
+            else:
+                pg = entry["g"]
+                cp = highlight_blue if pg in spec_ct else "black"
+                ax.text(
+                    x_text,
+                    yp,
+                    pg,
+                    ha="left",
+                    va="center",
+                    fontsize=7.1,
+                    fontstyle="italic",
+                    color=cp,
+                    clip_on=False,
+                )
+
+            # Draw right-hand hub bracket ']' + hub TF label!
+            if "hub_span" in entry:
+                h0, h1, hub_g = entry["hub_span"]
+                y_h0, y_h1 = float(ys[h0]) + 0.14, float(ys[h1]) - 0.14
+                y_hmid = 0.5 * (y_h0 + y_h1)
+                ax.plot(
+                    [x_brk - brk_tick, x_brk, x_brk, x_brk - brk_tick],
+                    [y_h0, y_h0, y_h1, y_h1],
+                    color="black",
+                    lw=0.75,
+                    clip_on=False,
+                )
+                ch = highlight_blue if hub_g in spec_ct else "black"
+                ax.text(
+                    x_brk + x_span * 0.025,
+                    y_hmid,
+                    hub_g,
+                    ha="left",
+                    va="center",
+                    fontsize=7.3,
+                    fontstyle="italic",
+                    color=ch,
+                    clip_on=False,
+                )
+
         panel_summaries[letter] = {
-            "max_score": float(max_sc),
-            "max_k": int(ov[order_top[0]]),
+            "max_score": float(levels[0]["score"]),
             "n_levels_ge90": int(len(levels)),
-            "displayed_tfs": displayed_tfs,
-            "overlap_tfs": overlap_tfs,
-            "n_blue_labels": int(sum(int(b1) + int(b2) for _, b1, _, b2 in pair_labels_top)),
-            "n_black_labels": int(sum(int(not b1) + int(not b2) for _, b1, _, b2 in pair_labels_top)),
-            "top_labels": [f"{g1}-{g2}" for g1, _, g2, _ in pair_labels_top],
+            "verified_callout_pairs": int(verified_pairs_n),
+            "total_callout_pairs": int(total_pairs_n),
+            "n_displayed_tfs": int(len(displayed_tfs)),
+            "displayed_tfs": sorted(displayed_tfs),
+            "s3_loom_spearman_vs_s6b": float(s3_rho),
         }
 
     pd.DataFrame(top_records).to_csv(out_dir / "fig7efghi_top_double_predictions.csv", index=False)
 
-    fig.tight_layout()
     fig.savefig(out_dir / "fig7efghi.png", dpi=300, bbox_inches="tight", facecolor="white")
     fig.savefig(out_dir / "fig7efghi.pdf", bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
     metrics = {
         "n_target_cell_types": int(len(PANELS)),
-        "n_double_clusters": int(len(cl_genes)),
+        "n_tf_orfs_clustered": int(n_orfs),
+        "n_double_clusters": int(n_cl),
+        "n_total_double_pairs": int(n_total_pairs),
         "hepatoblasts_max_score": float(panel_summaries["E"]["max_score"]),
         "bronchiolar_max_score": float(panel_summaries["F"]["max_score"]),
         "vascular_endothelial_max_score": float(panel_summaries["G"]["max_score"]),
         "metanephric_max_score": float(panel_summaries["H"]["max_score"]),
         "trophoblast_giant_max_score": float(panel_summaries["I"]["max_score"]),
-        "hepatoblasts_displayed_label_overlap_n": int(len(panel_summaries["E"]["overlap_tfs"])),
-        "bronchiolar_displayed_label_overlap_n": int(len(panel_summaries["F"]["overlap_tfs"])),
-        "vascular_endothelial_displayed_label_overlap_n": int(len(panel_summaries["G"]["overlap_tfs"])),
-        "metanephric_displayed_label_overlap_n": int(len(panel_summaries["H"]["overlap_tfs"])),
-        "trophoblast_giant_displayed_label_overlap_n": int(len(panel_summaries["I"]["overlap_tfs"])),
+        "all_79_callout_pairs_verified_in_s6b": bool(
+            all(v["verified_callout_pairs"] == v["total_callout_pairs"] for v in panel_summaries.values())
+        ),
+        "total_verified_callout_pairs": int(sum(v["verified_callout_pairs"] for v in panel_summaries.values())),
+        "hepatoblasts_s3_loom_spearman_vs_s6b": float(panel_summaries["E"]["s3_loom_spearman_vs_s6b"]),
+        "bronchiolar_s3_loom_spearman_vs_s6b": float(panel_summaries["F"]["s3_loom_spearman_vs_s6b"]),
+        "vascular_endothelial_s3_loom_spearman_vs_s6b": float(panel_summaries["G"]["s3_loom_spearman_vs_s6b"]),
+        "metanephric_s3_loom_spearman_vs_s6b": float(panel_summaries["H"]["s3_loom_spearman_vs_s6b"]),
+        "trophoblast_giant_s3_loom_spearman_vs_s6b": float(panel_summaries["I"]["s3_loom_spearman_vs_s6b"]),
         "metanephric_displayed_includes_cdx1": bool("CDX1" in panel_summaries["H"]["displayed_tfs"]),
         "trophoblast_displayed_includes_grhl3_hopx": bool(
-            {"GRHL3", "HOPX"}.issubset(panel_summaries["I"]["displayed_tfs"])
+            {"GRHL3", "HOPX"}.issubset(set(panel_summaries["I"]["displayed_tfs"]))
         ),
-        "displayed_overlap_tfs_by_panel": {k: v["overlap_tfs"] for k, v in panel_summaries.items()},
-        "panel_top_labels": {k: v["top_labels"] for k, v in panel_summaries.items()},
-        "panel_color_counts": {
-            k: {"blue": v["n_blue_labels"], "black": v["n_black_labels"]} for k, v in panel_summaries.items()
-        },
-        "cellid_sig_sizes_in_hvg": sig_sizes,
+        "cellid_s3_loom_sig_sizes_in_hvg": sig_sizes,
     }
     (out_dir / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n")
 

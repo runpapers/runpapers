@@ -29,7 +29,6 @@ from scipy.stats import norm
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import Patch
 
 # Exact upstream rows and downstream columns matching published Figure 6F (mapped to TFAtlas TFORF IDs)
 GRN_6F_SPECS = [
@@ -113,16 +112,14 @@ def main() -> None:
     seed = int(os.environ.get("RP_SEED", "0"))
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    wanted_orfs = set()
-    for spec in GRN_6F_SPECS:
-        for _, orf in spec["rows"] + spec["cols"]:
-            wanted_orfs.add(orf)
+    wanted_orfs = sorted({orf for spec in GRN_6F_SPECS for _, orf in spec["rows"] + spec["cols"]})
+    orf_to_i = {o: i for i, o in enumerate(wanted_orfs)}
 
     src = data_dir / "GSE217460_210322_TFAtlas_subsample_raw.h5ad.gz"
     with tempfile.TemporaryDirectory(dir=out_dir) as td:
         tmp = Path(td) / "tfatlas_sub_raw.h5ad"
         with gzip.open(src, "rb") as fin, open(tmp, "wb") as fout:
-            shutil.copyfileobj(fin, fout, length=16 * 1024 * 1024)
+            shutil.copyfileobj(fin, fout, length=32 * 1024 * 1024)
         adata = ad.read_h5ad(tmp, backed="r")
         tf_all = adata.obs["TF"].astype(str).values
         batch_all = adata.obs["batch"].astype(str).values
@@ -136,24 +133,22 @@ def main() -> None:
         bg_idx_parts = []
         for b in batches:
             bm = np.where((batch_all == b) & (louv_all == "0"))[0]
-            bg_idx_parts.append(rng.choice(bm, size=min(4000, len(bm)), replace=False))
-        bg_idx = np.sort(np.concatenate(bg_idx_parts))
-        orf_idx = np.where(np.isin(tf_all, list(wanted_orfs)))[0]
-        keep_idx = np.unique(np.concatenate([orf_idx, bg_idx]))
+            bg_idx_parts.append(rng.choice(bm, size=min(6000, len(bm)), replace=False))
+        bg_idx = np.unique(np.concatenate(bg_idx_parts))
+        bg_mask = np.zeros(len(tf_all), dtype=bool)
+        bg_mask[bg_idx] = True
 
-        orf_list = sorted(wanted_orfs)
-        orf_to_i = {o: i for i, o in enumerate(orf_list)}
-        o_sums = np.zeros((len(orf_list), n_genes), dtype=np.float64)
-        o_sumsq = np.zeros((len(orf_list), n_genes), dtype=np.float64)
-        o_cnts = np.zeros(len(orf_list), dtype=np.int64)
-        o_bcnts = np.zeros((len(orf_list), len(batches)), dtype=np.int64)
+        orf_mask = np.isin(tf_all, wanted_orfs)
+        keep_idx = np.where(orf_mask | bg_mask)[0]
+
+        o_sums = np.zeros((len(wanted_orfs), n_genes), dtype=np.float64)
+        o_sumsq = np.zeros((len(wanted_orfs), n_genes), dtype=np.float64)
+        o_cnts = np.zeros(len(wanted_orfs), dtype=np.int64)
+        o_bcnts = np.zeros((len(wanted_orfs), len(batches)), dtype=np.int64)
 
         b_sums = np.zeros((len(batches), n_genes), dtype=np.float64)
         b_sumsq = np.zeros((len(batches), n_genes), dtype=np.float64)
         b_cnts = np.zeros(len(batches), dtype=np.int64)
-
-        bg_set = set(bg_idx.tolist())
-        orf_set = set(orf_list)
 
         with h5py.File(tmp, "r") as f:
             ds = f["X"]
@@ -165,33 +160,33 @@ def main() -> None:
                 L_b = np.log1p(X_b / lib * 1e4).astype(np.float64)
                 tfs_b = tf_all[rows_b]
                 bs_b = batch_all[rows_b]
-                for j, ridx in enumerate(rows_b):
+                is_bg = bg_mask[rows_b]
+                for j in range(len(rows_b)):
                     o = tfs_b[j]
                     bi = b2i[bs_b[j]]
                     row_v = L_b[j]
-                    if o in orf_set:
+                    row_v2 = row_v * row_v
+                    if o in orf_to_i:
                         oi = orf_to_i[o]
                         o_sums[oi] += row_v
-                        o_sumsq[oi] += row_v * row_v
+                        o_sumsq[oi] += row_v2
                         o_cnts[oi] += 1
                         o_bcnts[oi, bi] += 1
-                    if int(ridx) in bg_set:
+                    if is_bg[j]:
                         b_sums[bi] += row_v
-                        b_sumsq[bi] += row_v * row_v
+                        b_sumsq[bi] += row_v2
                         b_cnts[bi] += 1
 
     b_mean = b_sums / np.maximum(b_cnts[:, None], 1)
     b_var = np.maximum((b_sumsq - b_cnts[:, None] * b_mean ** 2) / np.maximum(b_cnts[:, None] - 1, 1), 1e-6)
 
-    # Identify significant DEGs via Scanpy t-test_overestim_var against batch-matched cluster-0 baseline
+    # Identify significant DEGs via Scanpy t-test_overestim_var (p < 5e-3, expr >= 0.02) vs batch-matched cluster 0
     deg_sets: dict[str, set[int]] = {}
-    deg_counts: dict[str, int] = {}
-    for o in orf_list:
+    for o in wanted_orfs:
         oi = orf_to_i[o]
         n1 = int(o_cnts[oi])
         if n1 < 3:
             deg_sets[o] = set()
-            deg_counts[o] = 0
             continue
         m1 = o_sums[oi] / n1
         v1 = np.maximum((o_sumsq[oi] - n1 * m1 ** 2) / max(n1 - 1, 1), 1e-6)
@@ -202,11 +197,9 @@ def main() -> None:
         z = np.abs(m1 - mb) / (se + 1e-12)
         p = 2.0 * norm.sf(z)
         expr_ok = np.maximum(m1, mb) >= 0.02
-        degs = set(np.where(expr_ok & (p < 1e-3))[0].tolist())
-        deg_sets[o] = degs
-        deg_counts[o] = len(degs)
+        deg_sets[o] = set(np.where(expr_ok & (p < 5e-3))[0].tolist())
 
-    # Compute asymmetric overlap matrices; mark 0-DEG denominators explicitly as NaN ("no data")
+    # Compute asymmetric overlap matrices
     overlap_records = []
     mats_up = {}
     mats_dn = {}
@@ -242,6 +235,7 @@ def main() -> None:
     df_ov = pd.DataFrame(overlap_records)
     df_ov.to_csv(out_dir / "fig6f_deg_overlap_pct.csv", index=False)
 
+    # Render Figure 6F matching published compact aspect ratio, square brackets, and clean viridis colorbar
     plt.rcParams.update(
         {
             "font.family": "sans-serif",
@@ -253,10 +247,12 @@ def main() -> None:
     cmap.set_bad("#d9d9d9")
 
     widths = [len(s["cols"]) for s in GRN_6F_SPECS]
-    fig = plt.figure(figsize=(12.2, 3.2), dpi=300)
-    gs = fig.add_gridspec(2, 3, width_ratios=widths, height_ratios=[1, 1], wspace=0.22, hspace=0.14)
+    fig = plt.figure(figsize=(10.2, 2.55), dpi=300)
+    gs = fig.add_gridspec(2, 3, width_ratios=widths, height_ratios=[1, 1], wspace=0.25, hspace=0.14)
 
     im_ref = None
+    top_ax0 = None
+    bot_ax0 = None
     for gi, spec in enumerate(GRN_6F_SPECS):
         name = spec["name"]
         row_lbls = [r[0] for r in spec["rows"]]
@@ -264,13 +260,16 @@ def main() -> None:
 
         ax_top = fig.add_subplot(gs[0, gi])
         ax_bot = fig.add_subplot(gs[1, gi])
+        if gi == 0:
+            top_ax0 = ax_top
+            bot_ax0 = ax_bot
 
         mu_plot = np.ma.masked_invalid(np.clip(mats_up[name], 0.0, 80.0))
         md_plot = np.ma.masked_invalid(np.clip(mats_dn[name], 0.0, 80.0))
         im_ref = ax_top.imshow(mu_plot, aspect="auto", cmap=cmap, vmin=0.0, vmax=80.0, interpolation="none")
         ax_bot.imshow(md_plot, aspect="auto", cmap=cmap, vmin=0.0, vmax=80.0, interpolation="none")
 
-        ax_top.set_title(name, fontsize=10.5, pad=5)
+        ax_top.set_title(name, fontsize=10.0, pad=5)
         for ax in (ax_top, ax_bot):
             ax.set_yticks(np.arange(len(row_lbls)))
             ax.set_yticklabels(row_lbls, fontsize=8.0, fontstyle="italic")
@@ -280,28 +279,44 @@ def main() -> None:
 
         ax_top.set_xticks([])
         ax_bot.set_xticks(np.arange(len(col_lbls)))
-        ax_bot.set_xticklabels(col_lbls, rotation=90, fontsize=7.8, fontstyle="italic")
+        ax_bot.set_xticklabels(col_lbls, rotation=90, fontsize=7.6, fontstyle="italic")
         ax_bot.tick_params(axis="x", length=0, pad=3)
 
-        if gi == 0:
-            ax_top.set_ylabel("upstream", fontsize=9.0, labelpad=6)
-            ax_bot.set_ylabel("downstream", fontsize=9.0, labelpad=6)
+    fig.subplots_adjust(left=0.215, right=0.985, top=0.87, bottom=0.31)
+    fig.canvas.draw()
 
-    cax = fig.add_axes([0.02, 0.22, 0.14, 0.052])
+    # Draw crisp left-hand "[" square brackets for upstream and downstream blocks matching published Figure 6F
+    for ax_ref, lbl in ((top_ax0, "upstream"), (bot_ax0, "downstream")):
+        bb = ax_ref.get_position()
+        x_b = bb.x0 - 0.080
+        tick_w = 0.006
+        bracket = matplotlib.lines.Line2D(
+            [x_b + tick_w, x_b, x_b, x_b + tick_w],
+            [bb.y1 - 0.006, bb.y1 - 0.006, bb.y0 + 0.006, bb.y0 + 0.006],
+            transform=fig.transFigure,
+            color="black",
+            lw=0.9,
+            clip_on=False,
+        )
+        fig.add_artist(bracket)
+        fig.text(
+            x_b - 0.005,
+            0.5 * (bb.y0 + bb.y1),
+            lbl,
+            ha="right",
+            va="center",
+            fontsize=8.6,
+            color="black",
+        )
+
+    cax = fig.add_axes([0.025, 0.14, 0.165, 0.062])
     cb = fig.colorbar(im_ref, cax=cax, orientation="horizontal")
+    cb.outline.set_visible(False)
     cb.set_ticks([0, 20, 40, 60, 80])
     cb.set_ticklabels(["0", "20", "40", "60", ">80"])
-    cb.ax.set_title("downstream/upstream\nTF DEGs (percent)", fontsize=8.0, pad=4)
+    cb.ax.tick_params(labelsize=8.0, length=0, pad=2)
+    cb.ax.set_title("downstream/upstream\nTF DEGs (percent)", fontsize=8.2, pad=4)
 
-    fig.legend(
-        handles=[Patch(facecolor="#d9d9d9", edgecolor="#888888", label="no DEGs (0 called)")],
-        loc="lower left",
-        bbox_to_anchor=(0.012, 0.04),
-        frameon=False,
-        fontsize=7.6,
-    )
-
-    fig.subplots_adjust(left=0.22, right=0.98, top=0.88, bottom=0.29)
     fig.savefig(out_dir / "fig6f.png", dpi=300, bbox_inches="tight", facecolor="white")
     fig.savefig(out_dir / "fig6f.pdf", bbox_inches="tight", facecolor="white")
     plt.close(fig)
