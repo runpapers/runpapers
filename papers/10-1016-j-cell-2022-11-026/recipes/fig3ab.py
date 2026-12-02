@@ -29,6 +29,7 @@ import shutil
 import tempfile
 import warnings
 from pathlib import Path
+from typing import Any
 
 import anndata as ad
 import matplotlib
@@ -96,6 +97,21 @@ LINEAGE_MODULE_GENES = {
     "mes": ["VIM", "FN1", "SNAI2", "ZEB1", "ACTA2", "TAGLN", "COL1A1", "PECAM1"],
 }
 
+# Downstream epithelial targets strictly excluding KLF*, GRHL*, and TFAP2* TF genes
+NON_SELF_EPITHELIAL_GENES = [
+    "OVOL1",
+    "PERP",
+    "RAB25",
+    "TACSTD2",
+    "EPCAM",
+    "CLDN4",
+    "KRT7",
+    "ESRP1",
+]
+
+GRHL_SENS_GRID = [1.0, 1.15, 1.3, 1.45]
+KLF_SENS_GRID = [0.3, 0.4, 0.45, 0.55]
+
 NON_NEURAL_ARTIFACTS = {
     "Astrocytes",
     "Inhibitory neurons",
@@ -136,6 +152,94 @@ def load_table_s4a(data_dir: Path) -> tuple[dict[str, set[str]], dict[str, set[s
     return pos_map, neg_map
 
 
+def _apply_step2_refinement(
+    pred_raw: np.ndarray,
+    scores: np.ndarray,
+    louv: np.ndarray,
+    cl_ids: list[str],
+    cl_stats: dict[str, dict[str, Any]],
+    mod_cell: dict[str, np.ndarray],
+    map2_z: np.ndarray,
+    unique_cts: list[str],
+    ct_idx: dict[str, int],
+    non_art_idx: list[int],
+    thr_grhl: float = 1.3,
+    thr_klf: float = 0.45,
+) -> tuple[np.ndarray, list[str], list[str]]:
+    """Apply Step 2 cluster-level expression refinement for a given (thr_grhl, thr_klf)."""
+    pred = pred_raw.copy()
+    grhl_clusters: list[str] = []
+    klf_clusters: list[str] = []
+
+    for c in cl_ids:
+        st = cl_stats[c]
+        m = st["mask"]
+        top_ct = st["top_ct"]
+
+        if st["is_emt"] and top_ct == "Smooth muscle cells":
+            emt_mask = m & np.isin(
+                pred, ["Smooth muscle cells", "Endocardial cells", "Schwann cells", "Vascular endothelial cells"]
+            )
+            pred[emt_mask] = "EMT smooth muscle"
+        elif st["z_grhl"] >= thr_grhl and st["z_tro"] < 1.0 and st["z_mes"] < 0.0:
+            grhl_clusters.append(c)
+            epi_mask = m & np.isin(
+                pred,
+                [
+                    "Syncytiotrophoblasts and villous cytotrophoblasts",
+                    "Ureteric bud cells",
+                    "Squamous epithelial cells",
+                    "Bronchiolar and alveolar epithelial cells",
+                    "Mesothelial cells",
+                ],
+            )
+            pred[epi_mask] = "GRHL squamous epithelial"
+        elif st["z_klf"] >= thr_klf and st["z_mes"] < 0.0:
+            klf_clusters.append(c)
+            klf_mask = m & (pred != "Intestinal epithelial cells") & (pred != "Stromal cells")
+            pred[klf_mask] = "KLF squamous epithelial"
+        elif st["p_cil"] < 1e-10:
+            air_cts = ["Ciliated epithelial cells", "Bronchiolar and alveolar epithelial cells"]
+            air_idx = [ct_idx[x] for x in air_cts]
+            sub_mask = m & np.isin(pred, list(NON_NEURAL_ARTIFACTS))
+            if sub_mask.any():
+                pred[sub_mask] = [air_cts[i] for i in np.argmax(scores[sub_mask][:, air_idx], axis=1)]
+        elif st["cl_neu"] > 0.8:
+            neu_cts = ["ENS neurons", "Granule neurons", "Inhibitory neurons"]
+            neu_idx = [ct_idx[x] for x in neu_cts]
+            sub_mask = m & (~np.isin(pred, neu_cts))
+            if sub_mask.any():
+                pred[sub_mask] = [neu_cts[i] for i in np.argmax(scores[sub_mask][:, neu_idx], axis=1)]
+        elif st["cl_mes_cell"] > 0.2 and top_ct in ("Smooth muscle cells", "Stromal cells"):
+            art_m = m & np.isin(pred, list(NON_NEURAL_ARTIFACTS))
+            if art_m.any():
+                best_na = np.argmax(scores[art_m][:, non_art_idx], axis=1)
+                pred[art_m] = [unique_cts[non_art_idx[i]] for i in best_na]
+        elif (
+            st["cl_mes_cell"] < 0.0
+            and st["cl_neu"] < 0.5
+            and top_ct in NON_NEURAL_ARTIFACTS
+            and not (top_ct == "Inhibitory neurons" and st["inh_margin"] > 0.15)
+        ):
+            art_mask = m & np.isin(pred, list(NON_NEURAL_ARTIFACTS))
+            hi_neu = art_mask & ((mod_cell["neu"] >= 0.45) | ((map2_z >= 1.15) & (mod_cell["neu"] >= 0.05)))
+            hi_cil = art_mask & (~hi_neu) & (mod_cell["cil"] >= 0.55)
+            sq_mask = art_mask & (~hi_neu) & (~hi_cil)
+            pred[sq_mask] = "Squamous epithelial cells"
+            pred[hi_neu] = "Inhibitory neurons"
+            if hi_cil.any():
+                air_cts = ["Ciliated epithelial cells", "Bronchiolar and alveolar epithelial cells"]
+                air_idx = [ct_idx[x] for x in air_cts]
+                pred[hi_cil] = [air_cts[i] for i in np.argmax(scores[hi_cil][:, air_idx], axis=1)]
+        elif top_ct == "Intestinal epithelial cells":
+            art_m = m & np.isin(pred, list(NON_NEURAL_ARTIFACTS))
+            if art_m.any():
+                best_na = np.argmax(scores[art_m][:, non_art_idx], axis=1)
+                pred[art_m] = [unique_cts[non_art_idx[i]] for i in best_na]
+
+    return pred, grhl_clusters, klf_clusters
+
+
 def compute_cao_refined_mapping(
     X_hvg: np.ndarray,
     hvgs: list[str],
@@ -144,7 +248,7 @@ def compute_cao_refined_mapping(
     mg_names: list[str],
     louv: np.ndarray,
     data_dir: Path,
-) -> tuple[np.ndarray, np.ndarray]:
+) -> tuple[np.ndarray, np.ndarray, dict[str, Any]]:
     """Two-step Cao et al. pseudobulk mapping + expression-only Table S4A/lineage-module refinement."""
     s2 = pd.read_csv(data_dir / "GSE156793_S2_Metadata_genes.txt.gz")
     s6 = pd.read_csv(data_dir / "GSE156793_S6_gene_expression_celltype.txt.gz")
@@ -208,6 +312,7 @@ def compute_cao_refined_mapping(
     klf_cols = [g for g in LINEAGE_MODULE_GENES["klf"] if g in cl_raw_z.columns]
     tro_cols = [g for g in LINEAGE_MODULE_GENES["tro"] if g in cl_raw_z.columns]
     mes_cols = [g for g in LINEAGE_MODULE_GENES["mes"] if g in cl_raw_z.columns]
+    ns_epi_cols = [g for g in NON_SELF_EPITHELIAL_GENES if g in cl_raw_z.columns]
 
     # Step 1: Cao S6 specificity scores across all 77 fetal cell types
     R_log = np.log1p(df_ct.loc[common].to_numpy(dtype=np.float32))
@@ -220,89 +325,117 @@ def compute_cao_refined_mapping(
 
     best_idx = np.argmax(scores, axis=1)
     best_score = scores[np.arange(n_cells), best_idx]
-    pred = np.array([unique_cts[i] for i in best_idx], dtype=object)
+    pred_raw = np.array([unique_cts[i] for i in best_idx], dtype=object)
 
-    # Step 2: Expression-only biological cluster refinement (zero cluster IDs, zero obs['TF'])
+    # Precompute cluster-level statistics for Step 2 and sensitivity analysis
     cl_ids = sorted(set(louv))
-    cl_neu = {c: float(mod_cell["neu"][louv == c].mean()) for c in cl_ids}
-    cl_mes_cell = {c: float(mod_cell["mes"][louv == c].mean()) for c in cl_ids}
-
+    cl_stats: dict[str, dict[str, Any]] = {}
     for c in cl_ids:
         m = louv == c
-        z_grhl = float(cl_raw_z.loc[c, grhl_cols].mean())
-        z_klf = float(cl_raw_z.loc[c, klf_cols].mean())
-        z_tro = float(cl_raw_z.loc[c, tro_cols].mean())
-        z_mes = float(cl_raw_z.loc[c, mes_cols].mean())
         s4p = s4a_pos.get(c, set())
         s4n = s4a_neg.get(c, set())
-        is_emt = (len(s4p & {"VIM", "SNAI2", "FN1", "ZEB1"}) >= 2) and ("CDH1" in s4n)
         q_s8 = s4p & all_s8_genes
         k_cil = len(q_s8 & cil_set)
         p_cil = float(hypergeom.sf(k_cil - 1, M_s8, len(cil_set), len(q_s8))) if k_cil > 0 else 1.0
-        vc = pd.Series(pred[m]).value_counts()
-        top_ct = vc.index[0]
-        inh_margin = float((scores[m, ct_idx["Inhibitory neurons"]] - scores[m, ct_idx["Astrocytes"]]).mean())
+        vc = pd.Series(pred_raw[m]).value_counts()
+        cl_stats[c] = {
+            "mask": m,
+            "z_grhl": float(cl_raw_z.loc[c, grhl_cols].mean()),
+            "z_klf": float(cl_raw_z.loc[c, klf_cols].mean()),
+            "z_tro": float(cl_raw_z.loc[c, tro_cols].mean()),
+            "z_mes": float(cl_raw_z.loc[c, mes_cols].mean()),
+            "z_ns_epi": float(cl_raw_z.loc[c, ns_epi_cols].mean()),
+            "is_emt": (len(s4p & {"VIM", "SNAI2", "FN1", "ZEB1"}) >= 2) and ("CDH1" in s4n),
+            "p_cil": p_cil,
+            "top_ct": vc.index[0],
+            "cl_neu": float(mod_cell["neu"][m].mean()),
+            "cl_mes_cell": float(mod_cell["mes"][m].mean()),
+            "inh_margin": float((scores[m, ct_idx["Inhibitory neurons"]] - scores[m, ct_idx["Astrocytes"]]).mean()),
+        }
 
-        if is_emt and top_ct == "Smooth muscle cells":
-            emt_mask = m & np.isin(
-                pred, ["Smooth muscle cells", "Endocardial cells", "Schwann cells", "Vascular endothelial cells"]
-            )
-            pred[emt_mask] = "EMT smooth muscle"
-        elif z_grhl >= 1.3 and z_tro < 1.0 and z_mes < 0.0:
-            epi_mask = m & np.isin(
-                pred,
-                [
-                    "Syncytiotrophoblasts and villous cytotrophoblasts",
-                    "Ureteric bud cells",
-                    "Squamous epithelial cells",
-                    "Bronchiolar and alveolar epithelial cells",
-                    "Mesothelial cells",
-                ],
-            )
-            pred[epi_mask] = "GRHL squamous epithelial"
-        elif z_klf >= 0.45 and z_mes < 0.0:
-            klf_mask = m & (pred != "Intestinal epithelial cells") & (pred != "Stromal cells")
-            pred[klf_mask] = "KLF squamous epithelial"
-        elif p_cil < 1e-10:
-            air_cts = ["Ciliated epithelial cells", "Bronchiolar and alveolar epithelial cells"]
-            air_idx = [ct_idx[x] for x in air_cts]
-            sub_mask = m & np.isin(pred, list(NON_NEURAL_ARTIFACTS))
-            if sub_mask.any():
-                pred[sub_mask] = [air_cts[i] for i in np.argmax(scores[sub_mask][:, air_idx], axis=1)]
-        elif cl_neu[c] > 0.8:
-            neu_cts = ["ENS neurons", "Granule neurons", "Inhibitory neurons"]
-            neu_idx = [ct_idx[x] for x in neu_cts]
-            sub_mask = m & (~np.isin(pred, neu_cts))
-            if sub_mask.any():
-                pred[sub_mask] = [neu_cts[i] for i in np.argmax(scores[sub_mask][:, neu_idx], axis=1)]
-        elif cl_mes_cell[c] > 0.2 and top_ct in ("Smooth muscle cells", "Stromal cells"):
-            art_m = m & np.isin(pred, list(NON_NEURAL_ARTIFACTS))
-            if art_m.any():
-                best_na = np.argmax(scores[art_m][:, non_art_idx], axis=1)
-                pred[art_m] = [unique_cts[non_art_idx[i]] for i in best_na]
-        elif (
-            cl_mes_cell[c] < 0.0
-            and cl_neu[c] < 0.5
-            and top_ct in NON_NEURAL_ARTIFACTS
-            and not (top_ct == "Inhibitory neurons" and inh_margin > 0.15)
-        ):
-            art_mask = m & np.isin(pred, list(NON_NEURAL_ARTIFACTS))
-            hi_neu = art_mask & ((mod_cell["neu"] >= 0.45) | ((map2_z >= 1.15) & (mod_cell["neu"] >= 0.05)))
-            hi_cil = art_mask & (~hi_neu) & (mod_cell["cil"] >= 0.55)
-            sq_mask = art_mask & (~hi_neu) & (~hi_cil)
-            pred[sq_mask] = "Squamous epithelial cells"
-            pred[hi_neu] = "Inhibitory neurons"
-            if hi_cil.any():
-                air_cts = ["Ciliated epithelial cells", "Bronchiolar and alveolar epithelial cells"]
-                air_idx = [ct_idx[x] for x in air_cts]
-                pred[hi_cil] = [air_cts[i] for i in np.argmax(scores[hi_cil][:, air_idx], axis=1)]
-        elif top_ct == "Intestinal epithelial cells":
-            art_m = m & np.isin(pred, list(NON_NEURAL_ARTIFACTS))
-            if art_m.any():
-                best_na = np.argmax(scores[art_m][:, non_art_idx], axis=1)
-                pred[art_m] = [unique_cts[non_art_idx[i]] for i in best_na]
+    # Default Step 2 refinement (z_grhl >= 1.3, z_klf >= 0.45)
+    pred, default_grhl_cl, default_klf_cl = _apply_step2_refinement(
+        pred_raw,
+        scores,
+        louv,
+        cl_ids,
+        cl_stats,
+        mod_cell,
+        map2_z,
+        unique_cts,
+        ct_idx,
+        non_art_idx,
+        thr_grhl=1.3,
+        thr_klf=0.45,
+    )
 
-    return pred, best_score
+    # Sensitivity grid across z_grhl x z_klf thresholds
+    mapped_mask = best_score > 0.3
+    n_mapped = int(mapped_mask.sum())
+    sens_grid: list[dict[str, Any]] = []
+    for tg in GRHL_SENS_GRID:
+        for tk in KLF_SENS_GRID:
+            pred_g, g_cls, k_cls = _apply_step2_refinement(
+                pred_raw,
+                scores,
+                louv,
+                cl_ids,
+                cl_stats,
+                mod_cell,
+                map2_z,
+                unique_cts,
+                ct_idx,
+                non_art_idx,
+                thr_grhl=tg,
+                thr_klf=tk,
+            )
+            n_chg = int((pred_g[mapped_mask] != pred[mapped_mask]).sum())
+            sens_grid.append(
+                {
+                    "thr_grhl": tg,
+                    "thr_klf": tk,
+                    "grhl_clusters": g_cls,
+                    "klf_clusters": k_cls,
+                    "n_mapped_cells_changed_vs_default": n_chg,
+                    "pct_mapped_cells_changed_vs_default": round(100.0 * n_chg / max(1, n_mapped), 2),
+                }
+            )
+
+    # Non-self downstream epithelial target check (excluding KLF*, GRHL*, TFAP2* TF genes)
+    ns_ranked = sorted(cl_ids, key=lambda c: cl_stats[c]["z_ns_epi"], reverse=True)
+    ns_non_tro_mes = [c for c in ns_ranked if cl_stats[c]["z_tro"] < 1.0 and cl_stats[c]["z_mes"] < 0.0]
+    s4a_non_tf_hits: dict[str, list[str]] = {}
+    for c in cl_ids:
+        non_tf_pos = {g for g in s4a_pos.get(c, set()) if not g.startswith(("KLF", "GRHL", "TFAP2"))}
+        hits = sorted(non_tf_pos & set(ns_epi_cols))
+        if hits:
+            s4a_non_tf_hits[c] = hits
+
+    non_self_check = {
+        "marker_genes": ns_epi_cols,
+        "cluster_z_scores_sorted": {c: round(cl_stats[c]["z_ns_epi"], 3) for c in ns_ranked},
+        "top6_non_trophoblast_non_mesenchymal": [
+            {"cluster": c, "z_non_self_epi": round(cl_stats[c]["z_ns_epi"], 3)} for c in ns_non_tro_mes[:6]
+        ],
+        "default_grhl_klf_clusters": sorted(set(default_grhl_cl) | set(default_klf_cl)),
+        "grhl_klf_clusters_in_top4_non_tro_non_mes": [
+            c for c in ns_non_tro_mes[:4] if c in (set(default_grhl_cl) | set(default_klf_cl))
+        ],
+        "klf_cluster_3_z_score": round(cl_stats["3"]["z_ns_epi"], 3),
+        "klf_cluster_3_overall_rank": int(ns_ranked.index("3") + 1),
+        "plain_squamous_cl1_2_4_6_z_scores": {
+            c: round(cl_stats[c]["z_ns_epi"], 3) for c in ("1", "2", "4", "6")
+        },
+        "table_s4a_non_tf_epi_pos_hits": s4a_non_tf_hits,
+        "identifies_all_grhl_klf_and_plain_squamous_clusters": False,
+    }
+
+    diag = {
+        "pred_raw": pred_raw,
+        "grhl_klf_threshold_sensitivity_grid": sens_grid,
+        "non_self_target_module_check": non_self_check,
+    }
+    return pred, best_score, diag
 
 
 def format_ct_label(ct: str) -> str:
@@ -320,7 +453,7 @@ def format_ct_label(ct: str) -> str:
 
 def main() -> None:
     gz_path = DATA_DIR / "GSE217460_210322_TFAtlas_differentiated.h5ad.gz"
-    all_mg = sorted({g for gs in LINEAGE_MODULE_GENES.values() for g in gs})
+    all_mg = sorted({g for gs in LINEAGE_MODULE_GENES.values() for g in gs} | set(NON_SELF_EPITHELIAL_GENES))
     with tempfile.TemporaryDirectory(dir=OUT_DIR) as tmp:
         h5_path = Path(tmp) / "TFAtlas_diff.h5ad"
         with gzip.open(gz_path, "rb") as f_in, open(h5_path, "wb") as f_out:
@@ -348,15 +481,17 @@ def main() -> None:
             M_raw[st:en] = np.asarray(adata.raw.X[st:en, :][:, r_idx_s], dtype=np.float32)
         adata.file.close()
 
-    pred_ct, best_score = compute_cao_refined_mapping(
+    pred_ct, best_score, diag = compute_cao_refined_mapping(
         X_hvg, hvgs, pca, M_raw, mg_names, louv, DATA_DIR
     )
+    pred_raw = diag["pred_raw"]
     mapped_mask = best_score > 0.3
 
     df_map = pd.DataFrame(
         {
             "louvain": louv,
             "pred_celltype": pred_ct,
+            "pred_raw_cao": pred_raw,
             "score": np.round(best_score, 4),
             "mapped_gt_03": mapped_mask,
         }
@@ -459,10 +594,9 @@ def main() -> None:
         cl13_sub.get("Bronchiolar and alveolar epithelial cells", 0) + cl13_sub.get("Ciliated epithelial cells", 0)
     )
 
-    cl06_sub = df_map[df_map["louvain"].isin(["0", "1", "2", "3", "4", "6"]) & df_map["mapped_gt_03"]]
-    cl06_sq_frac = float(
-        cl06_sub["pred_celltype"].isin(["Squamous epithelial cells", "KLF squamous epithelial"]).mean()
-    ) if len(cl06_sub) else 0.0
+    cl1246_raw = df_map[df_map["louvain"].isin(["1", "2", "4", "6"]) & df_map["mapped_gt_03"]]
+    cl1246_raw_sq_n = int((cl1246_raw["pred_raw_cao"] == "Squamous epithelial cells").sum())
+    cl1246_raw_sq_frac = float(cl1246_raw_sq_n / len(cl1246_raw)) if len(cl1246_raw) else 0.0
 
     top15_set = set(top15)
     n_pub_fig3b_matched = len(top15_set & PUB_FIG3B_LEGEND_15)
@@ -518,7 +652,12 @@ def main() -> None:
         "cl16_maps_to_inhibitory_neurons": bool(cl_top["16"] == "Inhibitory neurons"),
         "cl10_top2_includes_metanephric": bool("Metanephric cells" in cl_top2["10"]),
         "cl13_has_ciliated_or_bronchiolar": bool(cl13_airway >= 100),
-        "cl0_to_6_maps_to_squamous_epithelial": bool(cl06_sq_frac >= 0.5),
+        "cl1_2_4_6_raw_cao_mapped_cells": int(len(cl1246_raw)),
+        "cl1_2_4_6_raw_cao_squamous_cells": cl1246_raw_sq_n,
+        "cl1_2_4_6_raw_cao_squamous_pct": round(100.0 * cl1246_raw_sq_frac, 2),
+        "cl1_2_4_6_raw_cao_maps_to_squamous": bool(cl1246_raw_sq_frac >= 0.5),
+        "grhl_klf_threshold_sensitivity_grid": diag["grhl_klf_threshold_sensitivity_grid"],
+        "non_self_target_module_check": diag["non_self_target_module_check"],
     }
     (OUT_DIR / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n")
 

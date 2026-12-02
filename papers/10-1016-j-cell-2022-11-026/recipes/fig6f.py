@@ -106,6 +106,58 @@ GRN_6F_SPECS = [
 ]
 
 
+def bh_adjust(pvals: np.ndarray) -> np.ndarray:
+    """Benjamini-Hochberg FDR adjustment across all tested genes."""
+    p = np.asarray(pvals, dtype=np.float64)
+    n = p.size
+    order = np.argsort(p)
+    sorted_p = p[order]
+    ranks = np.arange(1, n + 1, dtype=np.float64)
+    q = sorted_p * n / ranks
+    q = np.minimum.accumulate(q[::-1])[::-1]
+    q = np.clip(q, 0.0, 1.0)
+    out = np.empty_like(q)
+    out[order] = q
+    return out
+
+
+def compute_overlap_matrices(
+    deg_sets: dict[str, set[int]],
+) -> tuple[dict[str, np.ndarray], dict[str, np.ndarray], list[dict]]:
+    overlap_records = []
+    mats_up = {}
+    mats_dn = {}
+    for spec in GRN_6F_SPECS:
+        rows = spec["rows"]
+        cols = spec["cols"]
+        M_up = np.full((len(rows), len(cols)), np.nan, dtype=np.float64)
+        M_dn = np.full((len(rows), len(cols)), np.nan, dtype=np.float64)
+        for ri, (rlbl, rorf) in enumerate(rows):
+            dr = deg_sets[rorf]
+            for ci, (clbl, corf) in enumerate(cols):
+                dc = deg_sets[corf]
+                inter = len(dr & dc)
+                pct_up = (100.0 * inter / len(dc)) if len(dc) > 0 else float("nan")
+                pct_dn = (100.0 * inter / len(dr)) if (len(dr) > 0 and len(dc) > 0) else float("nan")
+                M_up[ri, ci] = pct_up
+                M_dn[ri, ci] = pct_dn
+                overlap_records.append(
+                    {
+                        "grn": spec["name"],
+                        "row_tf": rlbl,
+                        "col_tf": clbl,
+                        "n_deg_row": len(dr),
+                        "n_deg_col": len(dc),
+                        "n_overlap": inter,
+                        "pct_row_upstream_of_col": pct_up,
+                        "pct_row_downstream_of_col": pct_dn,
+                    }
+                )
+        mats_up[spec["name"]] = M_up
+        mats_dn[spec["name"]] = M_dn
+    return mats_up, mats_dn, overlap_records
+
+
 def main() -> None:
     data_dir = Path(os.environ["RP_DATA_DIR"])
     out_dir = Path(os.environ["RP_OUT_DIR"])
@@ -180,13 +232,21 @@ def main() -> None:
     b_mean = b_sums / np.maximum(b_cnts[:, None], 1)
     b_var = np.maximum((b_sumsq - b_cnts[:, None] * b_mean ** 2) / np.maximum(b_cnts[:, None] - 1, 1), 1e-6)
 
-    # Identify significant DEGs via Scanpy t-test_overestim_var (p < 5e-3, expr >= 0.02) vs batch-matched cluster 0
-    deg_sets: dict[str, set[int]] = {}
+    # Identify significant DEGs via two-sided Scanpy t-test_overestim_var across a 4-threshold sensitivity grid
+    # (plotted heatmap uses two-sided p < 5e-3, expr >= 0.02 vs batch-matched cluster 0)
+    grid_defs = [
+        ("p_lt_1e-3", "p", 1e-3),
+        ("p_lt_5e-3", "p", 5e-3),
+        ("p_lt_1e-2", "p", 1e-2),
+        ("bh_fdr_lt_0.05", "q", 0.05),
+    ]
+    grid_deg_sets: dict[str, dict[str, set[int]]] = {name: {} for name, _, _ in grid_defs}
     for o in wanted_orfs:
         oi = orf_to_i[o]
         n1 = int(o_cnts[oi])
         if n1 < 3:
-            deg_sets[o] = set()
+            for name, _, _ in grid_defs:
+                grid_deg_sets[name][o] = set()
             continue
         m1 = o_sums[oi] / n1
         v1 = np.maximum((o_sumsq[oi] - n1 * m1 ** 2) / max(n1 - 1, 1), 1e-6)
@@ -196,41 +256,14 @@ def main() -> None:
         se = np.sqrt(v1 / n1 + vb / n1)
         z = np.abs(m1 - mb) / (se + 1e-12)
         p = 2.0 * norm.sf(z)
+        q = bh_adjust(p)
         expr_ok = np.maximum(m1, mb) >= 0.02
-        deg_sets[o] = set(np.where(expr_ok & (p < 5e-3))[0].tolist())
+        for name, kind, thr in grid_defs:
+            stat = p if kind == "p" else q
+            grid_deg_sets[name][o] = set(np.where(expr_ok & (stat < thr))[0].tolist())
 
-    # Compute asymmetric overlap matrices
-    overlap_records = []
-    mats_up = {}
-    mats_dn = {}
-    for spec in GRN_6F_SPECS:
-        rows = spec["rows"]
-        cols = spec["cols"]
-        M_up = np.full((len(rows), len(cols)), np.nan, dtype=np.float64)
-        M_dn = np.full((len(rows), len(cols)), np.nan, dtype=np.float64)
-        for ri, (rlbl, rorf) in enumerate(rows):
-            dr = deg_sets[rorf]
-            for ci, (clbl, corf) in enumerate(cols):
-                dc = deg_sets[corf]
-                inter = len(dr & dc)
-                pct_up = (100.0 * inter / len(dc)) if len(dc) > 0 else float("nan")
-                pct_dn = (100.0 * inter / len(dr)) if (len(dr) > 0 and len(dc) > 0) else float("nan")
-                M_up[ri, ci] = pct_up
-                M_dn[ri, ci] = pct_dn
-                overlap_records.append(
-                    {
-                        "grn": spec["name"],
-                        "row_tf": rlbl,
-                        "col_tf": clbl,
-                        "n_deg_row": len(dr),
-                        "n_deg_col": len(dc),
-                        "n_overlap": inter,
-                        "pct_row_upstream_of_col": pct_up,
-                        "pct_row_downstream_of_col": pct_dn,
-                    }
-                )
-        mats_up[spec["name"]] = M_up
-        mats_dn[spec["name"]] = M_dn
+    deg_sets = grid_deg_sets["p_lt_5e-3"]
+    mats_up, mats_dn, overlap_records = compute_overlap_matrices(deg_sets)
 
     df_ov = pd.DataFrame(overlap_records)
     df_ov.to_csv(out_dir / "fig6f_deg_overlap_pct.csv", index=False)
@@ -247,16 +280,23 @@ def main() -> None:
     cmap.set_bad("#d9d9d9")
 
     widths = [len(s["cols"]) for s in GRN_6F_SPECS]
-    fig = plt.figure(figsize=(10.2, 2.55), dpi=300)
+    fig = plt.figure(figsize=(10.2, 2.65), dpi=300)
     gs = fig.add_gridspec(2, 3, width_ratios=widths, height_ratios=[1, 1], wspace=0.25, hspace=0.14)
 
     im_ref = None
     top_ax0 = None
     bot_ax0 = None
+    any_sparse_col = False
     for gi, spec in enumerate(GRN_6F_SPECS):
         name = spec["name"]
         row_lbls = [r[0] for r in spec["rows"]]
-        col_lbls = [c[0] for c in spec["cols"]]
+        col_lbls = []
+        for clbl, corf in spec["cols"]:
+            if len(deg_sets[corf]) < 5:
+                col_lbls.append(f"{clbl}*")
+                any_sparse_col = True
+            else:
+                col_lbls.append(clbl)
 
         ax_top = fig.add_subplot(gs[0, gi])
         ax_bot = fig.add_subplot(gs[1, gi])
@@ -282,7 +322,7 @@ def main() -> None:
         ax_bot.set_xticklabels(col_lbls, rotation=90, fontsize=7.6, fontstyle="italic")
         ax_bot.tick_params(axis="x", length=0, pad=3)
 
-    fig.subplots_adjust(left=0.215, right=0.985, top=0.87, bottom=0.31)
+    fig.subplots_adjust(left=0.215, right=0.985, top=0.87, bottom=0.33)
     fig.canvas.draw()
 
     # Draw crisp left-hand "[" square brackets for upstream and downstream blocks matching published Figure 6F
@@ -309,7 +349,7 @@ def main() -> None:
             color="black",
         )
 
-    cax = fig.add_axes([0.025, 0.14, 0.165, 0.062])
+    cax = fig.add_axes([0.025, 0.16, 0.165, 0.062])
     cb = fig.colorbar(im_ref, cax=cax, orientation="horizontal")
     cb.outline.set_visible(False)
     cb.set_ticks([0, 20, 40, 60, 80])
@@ -317,9 +357,57 @@ def main() -> None:
     cb.ax.tick_params(labelsize=8.0, length=0, pad=2)
     cb.ax.set_title("downstream/upstream\nTF DEGs (percent)", fontsize=8.2, pad=4)
 
+    if any_sparse_col:
+        fig.text(
+            0.985,
+            0.015,
+            "* <5 DEGs at two-sided p < 5e-3 (see metrics.json for 4-threshold sensitivity grid)",
+            ha="right",
+            va="bottom",
+            fontsize=7.2,
+            color="#444444",
+        )
+
     fig.savefig(out_dir / "fig6f.png", dpi=300, bbox_inches="tight", facecolor="white")
     fig.savefig(out_dir / "fig6f.pdf", bbox_inches="tight", facecolor="white")
     plt.close(fig)
+
+    # Evaluate 4-threshold sensitivity grid
+    sparse_probe_orfs = [
+        ("FOXA2-1", "TFORF2609-FOXA2"),
+        ("FOXP1-1", "TFORF0213-FOXP1"),
+        ("FOXP1-3", "TFORF0215-FOXP1"),
+        ("FOXP1-4", "TFORF0216-FOXP1"),
+    ]
+    sensitivity_grid: dict[str, dict] = {}
+    for gname, _, _ in grid_defs:
+        g_degs = grid_deg_sets[gname]
+        g_up, g_dn, g_recs = compute_overlap_matrices(g_degs)
+        gdf = pd.DataFrame(g_recs)
+        g3_c = gdf[gdf["grn"] == "GRN 3"].groupby("col_tf")["n_deg_col"].first()
+        g3_zero = sorted(g3_c[g3_c == 0].index.tolist())
+        g3_low = sorted(g3_c[(g3_c > 0) & (g3_c < 5)].index.tolist())
+        msgn1_g = gdf[(gdf["grn"] == "GRN 6") & (gdf["row_tf"] == "MSGN1-1")]
+        mesp1_g = gdf[(gdf["grn"] == "GRN 6") & (gdf["row_tf"] == "MESP1-1")]
+        sensitivity_grid[gname] = {
+            "grn3_n_zero_deg_cols": int(len(g3_zero)),
+            "grn3_zero_deg_cols": g3_zero,
+            "grn3_n_low_deg_cols_lt5": int(len(g3_low)),
+            "grn3_low_deg_cols_lt5": g3_low,
+            "sparse_grn3_orf_deg_counts": {lbl: int(len(g_degs[orf])) for lbl, orf in sparse_probe_orfs},
+            "grn6_msgn1_n_cols_up_gt_dn": int(
+                (msgn1_g["pct_row_upstream_of_col"] > msgn1_g["pct_row_downstream_of_col"]).sum()
+            ),
+            "grn6_mesp1_n_cols_up_gt_dn": int(
+                (mesp1_g["pct_row_upstream_of_col"] > mesp1_g["pct_row_downstream_of_col"]).sum()
+            ),
+            "grn6_mesp1_n_cols_dn_gt_up": int(
+                (mesp1_g["pct_row_downstream_of_col"] > mesp1_g["pct_row_upstream_of_col"]).sum()
+            ),
+            "grn8_mean_upstream_pct": float(np.nanmean(g_up["GRN 8"])),
+            "grn3_mean_upstream_pct": float(np.nanmean(g_up["GRN 3"])),
+            "grn6_msgn1_mesp1_mean_upstream_pct": float(np.nanmean(g_up["GRN 6"][:2])),
+        }
 
     g8_up, g8_dn = float(np.nanmean(mats_up["GRN 8"])), float(np.nanmean(mats_dn["GRN 8"]))
     g3_up, g3_dn = float(np.nanmean(mats_up["GRN 3"])), float(np.nanmean(mats_dn["GRN 3"]))
@@ -338,6 +426,7 @@ def main() -> None:
 
     metrics = {
         "n_grns_shown": int(len(GRN_6F_SPECS)),
+        "plotted_deg_threshold": "two-sided t-test_overestim_var p < 5e-3, expr >= 0.02",
         "grn8_mean_upstream_pct": g8_up,
         "grn8_mean_downstream_pct": g8_dn,
         "grn3_mean_upstream_pct": g3_up,
@@ -346,6 +435,8 @@ def main() -> None:
         "grn3_zero_deg_cols": grn3_zero_cols,
         "grn3_n_low_deg_cols_lt5": int(len(grn3_low_cols)),
         "grn3_low_deg_cols_lt5": grn3_low_cols,
+        "grn3_n_zero_deg_cols_bh_fdr05": int(sensitivity_grid["bh_fdr_lt_0.05"]["grn3_n_zero_deg_cols"]),
+        "grn3_zero_deg_cols_bh_fdr05": sensitivity_grid["bh_fdr_lt_0.05"]["grn3_zero_deg_cols"],
         "grn6_mean_upstream_pct": g6_up_all,
         "grn6_mean_downstream_pct": g6_dn_all,
         "grn6_msgn1_mesp1_mean_upstream_pct": g6_up_top2,
@@ -356,6 +447,7 @@ def main() -> None:
         "grn8_upstream_gt_downstream": bool(g8_up > g8_dn + 15.0),
         "grn3_upstream_gt_downstream": bool(g3_up > g3_dn + 15.0),
         "grn6_upstream_gt_downstream": bool(g6_up_top2 > g6_dn_top2 + 15.0),
+        "threshold_sensitivity_grid": sensitivity_grid,
     }
     (out_dir / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n")
 

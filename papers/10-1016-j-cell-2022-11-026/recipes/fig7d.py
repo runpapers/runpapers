@@ -10,7 +10,7 @@
 #   "scipy>=1.11",
 # ]
 # ///
-"""Reproduce Figure 7D: Percentile rank ranges of known double TF combinations from Table S6A-S6B with independent Cao S3 Loom CelliD cross-validation."""
+"""Figure 7D: Percentile rank ranges of known double TF combinations redrawn from published Table S6A-S6B alongside stratified Cao S3 Loom CelliD recomputation."""
 
 from __future__ import annotations
 
@@ -272,7 +272,17 @@ def main() -> None:
     ax.set_yticks([80, 85, 90, 95, 100])
     ax.set_xlabel("cell type gene signature score", fontsize=9.8)
     ax.set_ylabel("percentile rank", fontsize=9.8)
-    ax.set_title("known double TF", fontsize=10.2, pad=8)
+    ax.set_title("known double TF", fontsize=10.2, pad=16)
+    ax.text(
+        0.5,
+        1.015,
+        "Redrawn from published Table S6B scores",
+        transform=ax.transAxes,
+        ha="center",
+        va="bottom",
+        fontsize=7.8,
+        color="#444444",
+    )
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
 
@@ -287,21 +297,26 @@ def main() -> None:
         "n_double_clusters": int(n_cl),
         "n_total_double_pairs": int(n_total_pairs),
         "n_known_doubles_evaluated": int(len(rows)),
-        "n_known_doubles_in_s6b_top10pct": int(sum(1 for r in rows if r["in_table_s6b_top10pct"])),
-        "hepatoblasts_hnf4a_foxa1_score": float(by_pair["HNF4A-FOXA1"]["signature_score"]),
-        "hepatoblasts_hnf4a_foxa1_pct_lo": float(by_pair["HNF4A-FOXA1"]["percentile_lo"]),
-        "hepatoblasts_hnf4a_foxa1_pct_hi": float(by_pair["HNF4A-FOXA1"]["percentile_hi"]),
-        "hepatoblasts_hnf4a_foxa2_pct_lo": float(by_pair["HNF4A-FOXA2"]["percentile_lo"]),
-        "hepatoblasts_hnf4a_foxa2_pct_hi": float(by_pair["HNF4A-FOXA2"]["percentile_hi"]),
-        "hepatoblasts_hnf1a_foxa2_pct_lo": float(by_pair["HNF1A-FOXA2"]["percentile_lo"]),
-        "hepatoblasts_hnf1a_foxa2_pct_hi": float(by_pair["HNF1A-FOXA2"]["percentile_hi"]),
-        "astrocytes_sox9_nfib_score": float(by_pair["SOX9-NFIB"]["signature_score"]),
-        "astrocytes_sox9_nfib_pct_lo": float(by_pair["SOX9-NFIB"]["percentile_lo"]),
-        "astrocytes_sox9_nfib_pct_hi": float(by_pair["SOX9-NFIB"]["percentile_hi"]),
-        "astrocytes_sox9_nfia_pct_lo": float(by_pair["SOX9-NFIA"]["percentile_lo"]),
-        "astrocytes_sox9_nfia_pct_hi": float(by_pair["SOX9-NFIA"]["percentile_hi"]),
-        "inhibitory_ascl1_dlx2_pct_lo": float(by_pair["ASCL1-DLX2"]["percentile_lo"]),
-        "inhibitory_ascl1_dlx2_pct_hi": float(by_pair["ASCL1-DLX2"]["percentile_hi"]),
+        "table_s6b_n_known_doubles_in_top10pct": int(sum(1 for r in rows if r["in_table_s6b_top10pct"])),
+        "table_s6b_hepatoblasts_hnf4a_foxa1_pct_hi": float(by_pair["HNF4A-FOXA1"]["percentile_hi"]),
+        "table_s6b_hepatoblasts_hnf4a_foxa2_pct_hi": float(by_pair["HNF4A-FOXA2"]["percentile_hi"]),
+        "table_s6b_hepatoblasts_hnf1a_foxa2_pct_hi": float(by_pair["HNF1A-FOXA2"]["percentile_hi"]),
+        "table_s6b_astrocytes_sox9_nfib_pct_lo": float(by_pair["SOX9-NFIB"]["percentile_lo"]),
+        "table_s6b_astrocytes_sox9_nfib_pct_hi": float(by_pair["SOX9-NFIB"]["percentile_hi"]),
+        "table_s6b_astrocytes_sox9_nfia_pct_lo": float(by_pair["SOX9-NFIA"]["percentile_lo"]),
+        "table_s6b_astrocytes_sox9_nfia_pct_hi": float(by_pair["SOX9-NFIA"]["percentile_hi"]),
+        "hepatoblasts_hnf4a_foxa1_s3_pct_lo": float(by_pair["HNF4A-FOXA1"]["denovo_s3_pct_lo"]),
+        "hepatoblasts_hnf4a_foxa1_s3_pct_hi": float(by_pair["HNF4A-FOXA1"]["denovo_s3_pct_hi"]),
+        "hepatoblasts_hnf4a_foxa2_s3_pct_lo": float(by_pair["HNF4A-FOXA2"]["denovo_s3_pct_lo"]),
+        "hepatoblasts_hnf4a_foxa2_s3_pct_hi": float(by_pair["HNF4A-FOXA2"]["denovo_s3_pct_hi"]),
+        "hepatoblasts_hnf1a_foxa2_s3_pct_lo": float(by_pair["HNF1A-FOXA2"]["denovo_s3_pct_lo"]),
+        "hepatoblasts_hnf1a_foxa2_s3_pct_hi": float(by_pair["HNF1A-FOXA2"]["denovo_s3_pct_hi"]),
+        "astrocytes_sox9_nfib_s3_pct_lo": float(by_pair["SOX9-NFIB"]["denovo_s3_pct_lo"]),
+        "astrocytes_sox9_nfib_s3_pct_hi": float(by_pair["SOX9-NFIB"]["denovo_s3_pct_hi"]),
+        "astrocytes_sox9_nfia_s3_pct_lo": float(by_pair["SOX9-NFIA"]["denovo_s3_pct_lo"]),
+        "astrocytes_sox9_nfia_s3_pct_hi": float(by_pair["SOX9-NFIA"]["denovo_s3_pct_hi"]),
+        "inhibitory_ascl1_dlx2_s3_pct_lo": float(by_pair["ASCL1-DLX2"]["denovo_s3_pct_lo"]),
+        "inhibitory_ascl1_dlx2_s3_pct_hi": float(by_pair["ASCL1-DLX2"]["denovo_s3_pct_hi"]),
         "hepatoblasts_s3_loom_spearman_vs_s6b": float(s3_spearman["Hepatoblasts"]),
         "astrocytes_s3_loom_spearman_vs_s6b": float(s3_spearman["Astrocytes"]),
         "inhibitory_s3_loom_spearman_vs_s6b": float(s3_spearman["Inhibitory neurons"]),

@@ -221,15 +221,15 @@ def main() -> None:
                 rasterized=True,
             )
         elif gene == "LIN28A":
-            vmin = float(np.percentile(vals_lin, 10.0))
-            vmax = float(np.percentile(vals_lin, 99.5))
+            vmin = float(np.percentile(vals_lin, 35.0))
+            vmax = float(np.percentile(vals_lin, 99.6))
+            lin_norm = PowerNorm(gamma=1.35, vmin=vmin, vmax=vmax)
             ax.scatter(
                 umap[ord_i, 0],
                 umap[ord_i, 1],
                 c=vals_lin[ord_i],
                 cmap=luminous_reds,
-                vmin=vmin,
-                vmax=vmax,
+                norm=lin_norm,
                 s=0.13,
                 alpha=0.95,
                 edgecolors="none",
@@ -263,12 +263,12 @@ def main() -> None:
     c_y0 = pos_bot.y0 + 0.5 * ((pos_top.y1 - pos_bot.y0) - c_h)
     add_compact_colorbar(fig, pos_top.x1 + 0.011, c_y0, 0.010, c_h, luminous_reds)
 
-    # Panel D: Diffusion pseudotime (ascending draw order, pure pale-cream stem core -> smooth crimson tendrils)
+    # Panel D: Diffusion pseudotime (ascending draw order, pure pale-cream stem core including cluster 4 -> smooth crimson tendrils)
     ax_d = fig.add_subplot(gs[2])
     dpt_order = np.argsort(dpt, kind="mergesort")
-    dpt_vmin = 0.020
+    dpt_vmin = float(np.percentile(dpt[stem_mask], 97.0))
     dpt_vmax = float(np.percentile(dpt, 99.6))
-    dpt_norm = PowerNorm(gamma=0.65, vmin=dpt_vmin, vmax=dpt_vmax)
+    dpt_norm = PowerNorm(gamma=0.80, vmin=dpt_vmin, vmax=dpt_vmax)
     ax_d.scatter(
         umap[dpt_order, 0],
         umap[dpt_order, 1],

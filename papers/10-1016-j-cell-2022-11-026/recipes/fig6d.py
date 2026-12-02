@@ -8,7 +8,7 @@
 #   "scipy>=1.11",
 # ]
 # ///
-"""Reproduce Figure 6D: Directed GRN subgraphs colored by downstream TF promoter ATAC fold change."""
+"""Reproduce Figure 6D: Directed GRN subgraphs drawn from the published panel and colored by downstream TF promoter ATAC fold change (with Figure 6C RNA+chromVAR support audit)."""
 
 from __future__ import annotations
 
@@ -49,7 +49,7 @@ CL_ORDER = [
     "1.4", "2.3",
 ]
 
-# Published GRN 8, GRN 3, GRN 6 subgraphs combining candidates from Figure 6C and Figure S6I
+# Published Figure 6D GRN 8, GRN 3, and GRN 6 nodes and edges (Figure 6C supports 17/30 TFs and 21/50 edges; Figure S6I is a possible, untested source of the rest)
 GRN_SPECS = [
     {
         "name": "GRN 8",

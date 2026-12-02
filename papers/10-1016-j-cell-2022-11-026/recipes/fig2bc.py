@@ -317,7 +317,7 @@ def draw_callout_box(
 
     Returns (center_x, y_top, y_bot).
     """
-    pad_y = 0.022
+    pad_y = 0.024
     total_h = len(lines) * line_h + 2 * pad_y
     y_bot = y_top - total_h
     ax.add_patch(
@@ -327,14 +327,15 @@ def draw_callout_box(
             total_h,
             facecolor="white",
             edgecolor=outer_color,
-            lw=1.0,
+            lw=1.05,
             zorder=3,
+            clip_on=False,
         )
     )
     if inner_boxes:
         for r0, r1, col, inset in inner_boxes:
-            iy_top = y_top - pad_y - r0 * line_h + 0.008
-            iy_bot = y_top - pad_y - (r1 + 1) * line_h - 0.008
+            iy_top = y_top - pad_y - r0 * line_h + 0.009
+            iy_bot = y_top - pad_y - (r1 + 1) * line_h - 0.009
             ax.add_patch(
                 Rectangle(
                     (x_left + inset, iy_bot),
@@ -342,8 +343,9 @@ def draw_callout_box(
                     iy_top - iy_bot,
                     facecolor="none",
                     edgecolor=col,
-                    lw=0.85,
+                    lw=0.90,
                     zorder=4,
+                    clip_on=False,
                 )
             )
     for i, txt in enumerate(lines):
@@ -358,6 +360,7 @@ def draw_callout_box(
             fontstyle="italic",
             color="#111111",
             zorder=5,
+            clip_on=False,
         )
     return x_left + 0.5 * width, y_top, y_bot
 
@@ -479,13 +482,13 @@ def main() -> None:
     dpt_vmax = float(np.percentile(tf_dpt, 99.0))
     dpt_vmin = float(np.percentile(tf_dpt, 5.0))
 
-    fig = plt.figure(figsize=(17.2, 8.8), dpi=220)
-    outer = fig.add_gridspec(1, 2, wspace=0.08, left=0.018, right=0.988, top=0.945, bottom=0.020)
+    fig = plt.figure(figsize=(17.2, 9.6), dpi=220)
+    outer = fig.add_gridspec(1, 2, wspace=0.08, left=0.018, right=0.988, top=0.948, bottom=0.028)
 
     def draw_top_and_heat(spec, panel_letter: str, pdata: dict, programs: list[tuple[int, str, tuple[str, ...]]]):
         gs = spec.subgridspec(
             5, 2,
-            height_ratios=[0.065, 0.065, 1.0, 0.72, 1.05],
+            height_ratios=[0.065, 0.065, 1.0, 0.72, 1.24],
             width_ratios=[1.0, 1.02],
             hspace=0.025, wspace=0.02,
         )
@@ -526,14 +529,14 @@ def main() -> None:
         ax_txt.set_xlim(0, 1)
         ax_txt.set_ylim(len(programs) - 0.5, -0.5)
         ax_txt.axis("off")
-        ax_txt.text(0.01, -0.78, "gene program (top GO:BP)", fontsize=9.2, fontweight="bold", va="bottom")
-        ax_txt.text(0.81, -0.78, "FDR", fontsize=9.2, fontweight="bold", va="bottom")
+        ax_txt.text(0.01, -0.78, "gene program (top GO:BP)", fontsize=9.6, fontweight="bold", va="bottom")
+        ax_txt.text(0.81, -0.78, "FDR", fontsize=9.6, fontweight="bold", va="bottom")
         for row_i, (pid, _, _) in enumerate(programs):
             info = prog_go[pid]
             qv = info["fdr"]
             q_str = f"{qv:.1E}" if qv < 0.1 else f"{qv:.2f}"
-            ax_txt.text(0.01, row_i, info["display_label"], fontsize=8.0, va="center", ha="left")
-            ax_txt.text(0.81, row_i, q_str, fontsize=8.0, va="center", ha="left")
+            ax_txt.text(0.01, row_i, info["display_label"], fontsize=8.5, va="center", ha="left")
+            ax_txt.text(0.81, row_i, q_str, fontsize=8.5, va="center", ha="left")
 
         # Dedicated full-width bottom annotation axis aligned to heatmap columns on the left
         ax_bot = fig.add_subplot(gs[4, :])
@@ -544,81 +547,81 @@ def main() -> None:
     ax_nmf_b, ax_bot_b = draw_top_and_heat(outer[0], "B", data_b, PANEL_B_PROGRAMS)
     # Match heatmap column coordinate scale so x in [0, 179] aligns exactly beneath ax_nmf_b!
     # Since width_ratios=[1.0, 1.02] + wspace=0.02, full width = 180 * (1 + 1.02 + 0.02) = 367.2
-    ax_bot_b.set_xlim(-0.5, 367.0)
-    ax_bot_b.set_ylim(0.0, 1.0)
+    ax_bot_b.set_xlim(-0.5, 367.5)
+    ax_bot_b.set_ylim(-0.22, 1.02)
 
     def link_b(col_1based: float, bx: float, by: float) -> None:
-        ax_bot_b.plot([col_1based - 1.0, bx], [1.0, by], color="black", lw=0.65, zorder=2)
+        ax_bot_b.plot([col_1based - 1.0, bx], [1.02, by], color="black", lw=0.65, zorder=2)
 
     # Col 1 (far left): GATA1/TCF7L2, TBXT/DMRTA2, SOX5/13/6, GLIS1(2)/GLIS3
-    cx, yt, yb = draw_callout_box(ax_bot_b, 0, 0.90, 44, ["GATA1", "TCF7L2"], ANN_GREEN, line_h=0.078, fontsize=7.0, pad_x=2.5)
+    cx, yt, yb = draw_callout_box(ax_bot_b, 0, 0.92, 46, ["GATA1", "TCF7L2"], ANN_GREEN, line_h=0.086, fontsize=8.1, pad_x=2.4)
     link_b(17.5, cx, yt)
-    cx, yt, yb = draw_callout_box(ax_bot_b, 0, yb - 0.03, 44, ["TBXT", "DMRTA2"], ANN_GREY, line_h=0.078, fontsize=7.0, pad_x=2.5)
+    cx, yt, yb = draw_callout_box(ax_bot_b, 0, yb - 0.032, 46, ["TBXT", "DMRTA2"], ANN_GREY, line_h=0.086, fontsize=8.1, pad_x=2.4)
     link_b(37.5, cx + 10, yt)
-    cx, yt, yb = draw_callout_box(ax_bot_b, 10, yb - 0.03, 40, ["SOX5", "SOX13", "SOX6"], ANN_ORANGE, line_h=0.076, fontsize=7.0, pad_x=2.5)
+    cx, yt, yb = draw_callout_box(ax_bot_b, 4, yb - 0.032, 43, ["SOX5", "SOX13", "SOX6"], ANN_ORANGE, line_h=0.084, fontsize=8.1, pad_x=2.4)
     link_b(39.5, cx + 8, yt)
-    cx, yt, yb = draw_callout_box(ax_bot_b, 10, yb - 0.03, 46, ["GLIS1 (2)", "GLIS3"], ANN_ORANGE, line_h=0.078, fontsize=7.0, pad_x=2.5)
+    cx, yt, yb = draw_callout_box(ax_bot_b, 4, yb - 0.032, 45, ["GLIS1 (2)", "GLIS3"], ANN_ORANGE, line_h=0.086, fontsize=8.1, pad_x=2.4)
     link_b(43.0, cx + 14, yt)
 
     # Col 2: FLI1/BHLHA9/MSGN1/MESP1/HAND1 + NEUROD4/NEUROG1
-    cx, yt, yb = draw_callout_box(ax_bot_b, 52, 0.90, 46, ["FLI1", "BHLHA9", "MSGN1", "MESP1", "HAND1"], ANN_GREY, line_h=0.076, fontsize=7.0, pad_x=2.5)
+    cx, yt, yb = draw_callout_box(ax_bot_b, 51, 0.92, 49, ["FLI1", "BHLHA9", "MSGN1", "MESP1", "HAND1"], ANN_GREY, line_h=0.085, fontsize=8.1, pad_x=2.4)
     link_b(101.0, cx, yt)
-    cx, yt, yb = draw_callout_box(ax_bot_b, 52, yb - 0.035, 50, ["NEUROD4", "NEUROG1"], ANN_ORANGE, inner_boxes=[(0, 1, ANN_RED, 2.2)], line_h=0.078, fontsize=7.0, pad_x=4.0)
+    cx, yt, yb = draw_callout_box(ax_bot_b, 51, yb - 0.036, 50, ["NEUROD4", "NEUROG1"], ANN_ORANGE, inner_boxes=[(0, 1, ANN_RED, 2.0)], line_h=0.086, fontsize=8.1, pad_x=3.8)
     link_b(108.5, cx + 16, yt)
 
     # Col 3: MSC/TCF21/ASCL2/MYOG/MYF5/MYF6/TWIST2
     cx, yt, yb = draw_callout_box(
-        ax_bot_b, 106, 0.90, 46,
+        ax_bot_b, 104, 0.92, 47,
         ["MSC", "TCF21", "ASCL2", "MYOG", "MYF5", "MYF6", "TWIST2"],
         ANN_GREY,
-        inner_boxes=[(0, 5, ANN_BLUE, 2.0), (4, 5, ANN_ORANGE, 3.8)],
-        line_h=0.076, fontsize=7.0, pad_x=4.5,
+        inner_boxes=[(0, 5, ANN_BLUE, 1.8), (4, 5, ANN_ORANGE, 3.4)],
+        line_h=0.085, fontsize=8.0, pad_x=4.4,
     )
     link_b(113.0, cx, yt)
 
     # Col 4: NKX2.5/2.6, ASCL3/4/1, FERD3L/NEUROD1
     cx, yt, yb = draw_callout_box(
-        ax_bot_b, 156, 0.90, 48,
+        ax_bot_b, 154, 0.92, 49,
         ["NKX2.5", "NKX2.6", "ASCL3", "ASCL4", "ASCL1", "FERD3L", "NEUROD1"],
         ANN_GREY,
-        inner_boxes=[(0, 1, ANN_ORANGE, 2.0), (2, 4, ANN_ORANGE, 2.0)],
-        line_h=0.076, fontsize=7.0, pad_x=3.5,
+        inner_boxes=[(0, 1, ANN_ORANGE, 1.8), (2, 4, ANN_ORANGE, 1.8)],
+        line_h=0.085, fontsize=8.0, pad_x=3.4,
     )
     link_b(132.0, cx, yt)
 
     # Col 5: LHX9(2)..LHX6(3) (10 lines)
     cx, yt, yb = draw_callout_box(
-        ax_bot_b, 208, 0.90, 51,
+        ax_bot_b, 206, 0.92, 52,
         ["LHX9 (2)", "LHX2", "LMX1B (3)", "LMX1A", "LHX1", "LHX5", "LHX3 (3)", "LHX4", "LHX8 (2)", "LHX6 (3)"],
         ANN_ORANGE,
-        line_h=0.074, fontsize=6.8, pad_x=2.5,
+        line_h=0.083, fontsize=7.9, pad_x=2.4,
     )
     link_b(148.0, cx, yt)
 
     # Col 6: HOXA10..CDX4 (8 lines)
     cx, yt, yb = draw_callout_box(
-        ax_bot_b, 263, 0.90, 52,
+        ax_bot_b, 261, 0.92, 53,
         ["HOXA10", "HOXA11", "HOXC12", "HOXB8 (2)", "HOXD8 (2)", "HOXA7", "HOXB9", "CDX4"],
         ANN_ORANGE,
-        inner_boxes=[(0, 1, ANN_RED, 2.0), (3, 4, ANN_RED, 2.0), (5, 7, ANN_RED, 2.0)],
-        line_h=0.076, fontsize=6.9, pad_x=3.5,
+        inner_boxes=[(0, 1, ANN_RED, 1.8), (3, 4, ANN_RED, 1.8), (5, 7, ANN_RED, 1.8)],
+        line_h=0.085, fontsize=7.9, pad_x=3.4,
     )
     link_b(163.5, cx, yt)
 
     # Col 7: EBF1..4 + GRHL1/GRHL3(3)/TFAP2A(2)/TFAP2B
     cx, yt, yb = draw_callout_box(
-        ax_bot_b, 319, 0.90, 45,
+        ax_bot_b, 318, 0.92, 46,
         ["EBF1", "EBF3", "EBF2", "EBF4"],
         ANN_ORANGE,
-        line_h=0.076, fontsize=7.0, pad_x=2.5,
+        line_h=0.085, fontsize=8.0, pad_x=2.4,
     )
     link_b(171.5, cx, yt)
     cx, yt, yb = draw_callout_box(
-        ax_bot_b, 316, yb - 0.035, 50,
+        ax_bot_b, 316, yb - 0.036, 51,
         ["GRHL1", "GRHL3 (3)", "TFAP2A (2)", "TFAP2B"],
         ANN_ORANGE,
-        inner_boxes=[(0, 1, ANN_RED, 2.0), (1, 2, ANN_GREEN, 3.6)],
-        line_h=0.076, fontsize=6.9, pad_x=4.5,
+        inner_boxes=[(0, 1, ANN_RED, 1.8), (1, 2, ANN_GREEN, 3.3)],
+        line_h=0.085, fontsize=7.9, pad_x=4.4,
     )
     link_b(177.5, cx, yt)
 
@@ -626,63 +629,63 @@ def main() -> None:
     ax_nmf_c, ax_bot_c = draw_top_and_heat(outer[1], "C", data_c, PANEL_C_PROGRAMS)
     # Full width = 218 * (1 + 1.02 + 0.02) = 444.7
     ax_bot_c.set_xlim(-0.5, 444.5)
-    ax_bot_c.set_ylim(0.0, 1.0)
+    ax_bot_c.set_ylim(-0.22, 1.02)
 
     def link_c(nmf_order_1based: float, bx: float, by: float) -> None:
-        ax_bot_c.plot([nmf_order_1based - 1214.0, bx], [1.0, by], color="black", lw=0.65, zorder=2)
+        ax_bot_c.plot([nmf_order_1based - 1214.0, bx], [1.02, by], color="black", lw=0.65, zorder=2)
 
     # Col 1 (stacked 3): NR5A2(3)/NR5A1, MITF(6)/TFEC(2)/TFEB, PAX2(3)/PAX5(8)/PAX8(2)
-    cx, yt, yb = draw_callout_box(ax_bot_c, 0, 0.90, 68, ["NR5A2 (3)", "NR5A1"], ANN_ORANGE, line_h=0.078, fontsize=7.1, pad_x=3.5)
+    cx, yt, yb = draw_callout_box(ax_bot_c, 0, 0.92, 70, ["NR5A2 (3)", "NR5A1"], ANN_ORANGE, line_h=0.086, fontsize=8.2, pad_x=3.5)
     link_c(1226.5, cx, yt)
-    cx, yt, yb = draw_callout_box(ax_bot_c, 16, yb - 0.035, 62, ["MITF (6)", "TFEC (2)", "TFEB"], ANN_ORANGE, line_h=0.078, fontsize=7.1, pad_x=3.5)
+    cx, yt, yb = draw_callout_box(ax_bot_c, 14, yb - 0.036, 66, ["MITF (6)", "TFEC (2)", "TFEB"], ANN_ORANGE, line_h=0.086, fontsize=8.2, pad_x=3.5)
     link_c(1239.0, cx + 12, yt)
     cx, yt, yb = draw_callout_box(
-        ax_bot_c, 28, yb - 0.035, 66,
+        ax_bot_c, 24, yb - 0.036, 68,
         ["PAX2 (3)", "PAX5 (8)", "PAX8 (2)"],
         ANN_ORANGE,
-        inner_boxes=[(0, 1, ANN_RED, 2.5)],
-        line_h=0.078, fontsize=7.1, pad_x=5.0,
+        inner_boxes=[(0, 1, ANN_RED, 2.4)],
+        line_h=0.086, fontsize=8.2, pad_x=5.0,
     )
     link_c(1260.0, cx + 18, yt)
 
     # Col 2: KLF5(2)/KLF1/KLF2/KLF4/KLF17
-    cx, yt, yb = draw_callout_box(ax_bot_c, 98, 0.90, 62, ["KLF5 (2)", "KLF1", "KLF2", "KLF4", "KLF17"], ANN_ORANGE, line_h=0.076, fontsize=7.1, pad_x=3.5)
+    cx, yt, yb = draw_callout_box(ax_bot_c, 98, 0.92, 64, ["KLF5 (2)", "KLF1", "KLF2", "KLF4", "KLF17"], ANN_ORANGE, line_h=0.085, fontsize=8.2, pad_x=3.5)
     link_c(1318.5, cx, yt)
 
     # Col 3: ETV4/ETV1(4)/FOXP2(2)/FOXP1(3)/FOXP3(2)/FOXP4(3)/ISL1/ISL2
     cx, yt, yb = draw_callout_box(
-        ax_bot_c, 166, 0.90, 74,
+        ax_bot_c, 166, 0.92, 75,
         ["ETV4", "ETV1 (4)", "FOXP2 (2)", "FOXP1 (3)", "FOXP3 (2)", "FOXP4 (3)", "ISL1", "ISL2"],
         ANN_ORANGE,
-        inner_boxes=[(1, 2, ANN_BLUE, 2.5), (5, 7, ANN_GREEN, 2.5)],
-        line_h=0.076, fontsize=7.0, pad_x=5.0,
+        inner_boxes=[(1, 2, ANN_BLUE, 2.4), (5, 7, ANN_GREEN, 2.4)],
+        line_h=0.085, fontsize=8.1, pad_x=5.0,
     )
     link_c(1367.0, cx, yt)
 
     # Col 4 (stacked 3): FOSB(2)/FOS, ESRRG(3)/ESRRB/NANOG(2), HNF4A(5)/HNF4G(2)
-    cx, yt, yb = draw_callout_box(ax_bot_c, 246, 0.90, 68, ["FOSB (2)", "FOS"], ANN_ORANGE, line_h=0.078, fontsize=7.1, pad_x=3.5)
+    cx, yt, yb = draw_callout_box(ax_bot_c, 246, 0.92, 70, ["FOSB (2)", "FOS"], ANN_ORANGE, line_h=0.086, fontsize=8.2, pad_x=3.5)
     link_c(1372.0, cx, yt)
     cx, yt, yb = draw_callout_box(
-        ax_bot_c, 246, yb - 0.035, 78,
+        ax_bot_c, 246, yb - 0.036, 80,
         ["ESRRG (3)", "ESRRB", "NANOG (2)"],
         ANN_ORANGE,
-        inner_boxes=[(1, 2, ANN_BLUE, 2.4), (1, 2, ANN_RED, 4.6)],
-        line_h=0.078, fontsize=7.1, pad_x=6.5,
+        inner_boxes=[(1, 2, ANN_BLUE, 2.3), (1, 2, ANN_RED, 4.4)],
+        line_h=0.086, fontsize=8.2, pad_x=6.4,
     )
     link_c(1382.5, cx + 10, yt)
-    cx, yt, yb = draw_callout_box(ax_bot_c, 266, yb - 0.035, 76, ["HNF4A (5)", "HNF4G (2)"], ANN_ORANGE, line_h=0.078, fontsize=7.1, pad_x=3.5)
+    cx, yt, yb = draw_callout_box(ax_bot_c, 264, yb - 0.036, 78, ["HNF4A (5)", "HNF4G (2)"], ANN_ORANGE, line_h=0.086, fontsize=8.2, pad_x=3.5)
     link_c(1398.0, cx + 14, yt)
 
     # Col 5 (far right): NR1H3/NR1I2/NR1H2(2)/NR1I3/PPARD/ESRRA(2)
     cx, yt, yb = draw_callout_box(
-        ax_bot_c, 348, 0.90, 82,
+        ax_bot_c, 348, 0.92, 86,
         ["NR1H3", "NR1I2", "NR1H2 (2)", "NR1I3", "PPARD", "ESRRA (2)"],
         ANN_ORANGE,
-        line_h=0.076, fontsize=7.1, pad_x=3.5,
+        line_h=0.085, fontsize=8.2, pad_x=3.5,
     )
     link_c(1426.5, cx, yt)
 
-    fig.savefig(out_dir / "plot.png", dpi=220)
+    fig.savefig(out_dir / "plot.png", dpi=220, pad_inches=0.12)
     plt.close(fig)
 
     metrics = {

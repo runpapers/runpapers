@@ -10,7 +10,7 @@
 #   "scipy>=1.11",
 # ]
 # ///
-"""Reproduce Figure 7E-I: Top predicted double TF combinations for five target cell types from Table S6A-S6B with Cao S8 specificity and independent S3 Loom CelliD cross-validation."""
+"""Figure 7E-I: Top predicted double TF combinations for five target cell types redrawn from published Table S6A-S6B and published callouts alongside stratified Cao S3 Loom CelliD recomputation."""
 
 from __future__ import annotations
 
@@ -31,6 +31,7 @@ from _comb_pred import (
     build_s6_cluster_profiles,
     compute_s6_level_ranges,
     double_s3_spearman_vs_s6b,
+    hgt_score,
     load_cao2020_signatures_and_spec_tfs,
     load_table_s6_clusters,
     load_table_s6_scores,
@@ -169,10 +170,11 @@ def main() -> None:
     sigs, ct_spec_tfs, _, sig_sizes = load_cao2020_signatures_and_spec_tfs(
         data_dir, out_dir, hvgs, tf_genes_all, target_cts, n_features=200, max_spec_tfs=100, seed=seed
     )
-    _, _, overlaps_s3, _, _ = score_double_combinations(
+    _, _, overlaps_s3, _, has_spec_s3 = score_double_combinations(
         cl_prof_s6a, cl_genes_list, sigs, ct_spec_tfs, target_cts, n_top=200
     )
 
+    n_univ = len(hvgs)
     n_total_pairs = n_cl * (n_cl - 1) // 2  # 66,430
     top_records = []
     panel_summaries = {}
@@ -185,9 +187,9 @@ def main() -> None:
             "axes.linewidth": 0.9,
         }
     )
-    fig = plt.figure(figsize=(14.4, 7.8), dpi=300)
+    fig = plt.figure(figsize=(14.4, 8.0), dpi=300)
     # Use gridspec with generous horizontal space so right-side hub bracket annotations never touch adjacent axes
-    gs = fig.add_gridspec(2, 3, left=0.05, right=0.88, top=0.92, bottom=0.08, wspace=0.98, hspace=0.38)
+    gs = fig.add_gridspec(2, 3, left=0.05, right=0.88, top=0.92, bottom=0.10, wspace=0.98, hspace=0.38)
     ax_list = [
         fig.add_subplot(gs[0, 0]),
         fig.add_subplot(gs[0, 1]),
@@ -435,8 +437,12 @@ def main() -> None:
                     clip_on=False,
                 )
 
+        ov_f = overlaps_s3[has_spec_s3[:, idx_p], idx_p]
+        s3_max_k = int(ov_f.max()) if len(ov_f) > 0 else 0
+        s3_max_sc = hgt_score(s3_max_k, n_univ, len(sigs[ct]), 200)
         panel_summaries[letter] = {
-            "max_score": float(levels[0]["score"]),
+            "table_s6b_max_score": float(levels[0]["score"]),
+            "s3_loom_max_score": float(s3_max_sc),
             "n_levels_ge90": int(len(levels)),
             "verified_callout_pairs": int(verified_pairs_n),
             "total_callout_pairs": int(total_pairs_n),
@@ -447,6 +453,16 @@ def main() -> None:
 
     pd.DataFrame(top_records).to_csv(out_dir / "fig7efghi_top_double_predictions.csv", index=False)
 
+    fig.text(
+        0.47,
+        0.014,
+        "Redrawn from published Table S6B scores and published Figure 7E-I callouts",
+        ha="center",
+        va="bottom",
+        fontsize=8.8,
+        color="#444444",
+    )
+
     fig.savefig(out_dir / "fig7efghi.png", dpi=300, bbox_inches="tight", facecolor="white")
     fig.savefig(out_dir / "fig7efghi.pdf", bbox_inches="tight", facecolor="white")
     plt.close(fig)
@@ -456,24 +472,24 @@ def main() -> None:
         "n_tf_orfs_clustered": int(n_orfs),
         "n_double_clusters": int(n_cl),
         "n_total_double_pairs": int(n_total_pairs),
-        "hepatoblasts_max_score": float(panel_summaries["E"]["max_score"]),
-        "bronchiolar_max_score": float(panel_summaries["F"]["max_score"]),
-        "vascular_endothelial_max_score": float(panel_summaries["G"]["max_score"]),
-        "metanephric_max_score": float(panel_summaries["H"]["max_score"]),
-        "trophoblast_giant_max_score": float(panel_summaries["I"]["max_score"]),
-        "all_79_callout_pairs_verified_in_s6b": bool(
-            all(v["verified_callout_pairs"] == v["total_callout_pairs"] for v in panel_summaries.values())
+        "table_s6b_hepatoblasts_max_score": float(panel_summaries["E"]["table_s6b_max_score"]),
+        "table_s6b_bronchiolar_max_score": float(panel_summaries["F"]["table_s6b_max_score"]),
+        "table_s6b_vascular_endothelial_max_score": float(panel_summaries["G"]["table_s6b_max_score"]),
+        "table_s6b_metanephric_max_score": float(panel_summaries["H"]["table_s6b_max_score"]),
+        "table_s6b_trophoblast_giant_max_score": float(panel_summaries["I"]["table_s6b_max_score"]),
+        "typo_check_79_published_callouts_in_s6a_s6b": int(
+            sum(v["verified_callout_pairs"] for v in panel_summaries.values())
         ),
-        "total_verified_callout_pairs": int(sum(v["verified_callout_pairs"] for v in panel_summaries.values())),
+        "hepatoblasts_s3_loom_max_score": float(panel_summaries["E"]["s3_loom_max_score"]),
+        "bronchiolar_s3_loom_max_score": float(panel_summaries["F"]["s3_loom_max_score"]),
+        "vascular_endothelial_s3_loom_max_score": float(panel_summaries["G"]["s3_loom_max_score"]),
+        "metanephric_s3_loom_max_score": float(panel_summaries["H"]["s3_loom_max_score"]),
+        "trophoblast_giant_s3_loom_max_score": float(panel_summaries["I"]["s3_loom_max_score"]),
         "hepatoblasts_s3_loom_spearman_vs_s6b": float(panel_summaries["E"]["s3_loom_spearman_vs_s6b"]),
         "bronchiolar_s3_loom_spearman_vs_s6b": float(panel_summaries["F"]["s3_loom_spearman_vs_s6b"]),
         "vascular_endothelial_s3_loom_spearman_vs_s6b": float(panel_summaries["G"]["s3_loom_spearman_vs_s6b"]),
         "metanephric_s3_loom_spearman_vs_s6b": float(panel_summaries["H"]["s3_loom_spearman_vs_s6b"]),
         "trophoblast_giant_s3_loom_spearman_vs_s6b": float(panel_summaries["I"]["s3_loom_spearman_vs_s6b"]),
-        "metanephric_displayed_includes_cdx1": bool("CDX1" in panel_summaries["H"]["displayed_tfs"]),
-        "trophoblast_displayed_includes_grhl3_hopx": bool(
-            {"GRHL3", "HOPX"}.issubset(set(panel_summaries["I"]["displayed_tfs"]))
-        ),
         "cellid_s3_loom_sig_sizes_in_hvg": sig_sizes,
     }
     (out_dir / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n")

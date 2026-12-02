@@ -172,7 +172,7 @@ def main() -> None:
     rg_score, n_hvgs_1121, n_perturb_cells = verify_perturb_rg_signature(DATA_DIR, OUT_DIR)
     df["perturb_rg_sig_z"] = df["TF_key"].map(rg_score)
 
-    # 5. Average rank across all 5 screens (requiring all 5 screens present, matching Table S1B)
+    # 5. Average rank across all 5 screens (3 live GEO barcode screens + 2 external Table S1B columns)
     screen_cols = ["arrayed_rank", "reporter_rank", "flowfish_2_rank", "flowfish_10_rank", "scrna_rank"]
     df["average_rank"] = df[screen_cols].mean(axis=1, skipna=False)
 
@@ -236,6 +236,7 @@ def main() -> None:
 
     # Live-computed top-9 from GSE216595 9-gene radial-glia signature (unique genes)
     rg_by_gene = sub_rg.groupby("Gene Name")["perturb_rg_sig_z"].max().sort_values(ascending=False)
+    rg_top9_genes = set(rg_by_gene.head(9).index)
     rg_top10_genes = set(rg_by_gene.head(10).index)
 
     pub_top9 = {"NFIB", "RFX4", "NFIC", "EOMES", "OTX1", "LHX2", "PAX6", "FOS", "ASCL1"}
@@ -279,6 +280,7 @@ def main() -> None:
         "perturb_rg_sig_vs_flowfish_10_spearman_rho": round(float(r_rg_ff10.statistic), 4),
         "perturb_rg_sig_vs_flowfish_10_p_lt_1e3": bool(r_rg_ff10.pvalue < 1e-3),
         "perturb_rg_sig_vs_flowfish_2_spearman_rho": round(float(r_rg_ff2.statistic), 4),
+        "gse216595_rg_proxy_top9_overlap_with_pub": int(len(rg_top9_genes & pub_scrna_top9)),
         "perturb_rg_sig_top10_overlap_with_pub_scrna": int(len(rg_top10_genes & pub_scrna_top9)),
     }
     (OUT_DIR / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n")

@@ -552,7 +552,7 @@ needs = { memory_gb = 16, gpu = false, minutes = 6 }
 
 [[recipes]]
 id = "fig7d"
-title = "Percentile rank ranges of known double TF combinations from Table S6A-S6B with Cao S3 Loom cross-validation"
+title = "Known double TF percentile rank ranges redrawn from published Table S6B scores with Cao S3 Loom recomputation audit"
 panel = "Figure 7D"
 script = "recipes/fig7d.py"
 data = ["tfatlas-diff-h5ad", "cao2020-s3-gene-count-loom", "cao2020-s8-de-genes", "mmc7-table-s6-xlsx"]
@@ -560,7 +560,7 @@ needs = { memory_gb = 32, gpu = false, minutes = 12 }
 
 [[recipes]]
 id = "fig7efghi"
-title = "Top predicted double TF combinations for five human fetal reference cell types from Table S6A-S6B with Cao S8 specificity"
+title = "Top predicted double TF combinations for five fetal cell types redrawn from published Table S6B scores and Figure 7E-I callouts"
 panel = "Figure 7E-I"
 script = "recipes/fig7efghi.py"
 data = ["tfatlas-diff-h5ad", "cao2020-s3-gene-count-loom", "cao2020-s8-de-genes", "mmc7-table-s6-xlsx"]
@@ -568,7 +568,7 @@ needs = { memory_gb = 32, gpu = false, minutes = 12 }
 
 [[recipes]]
 id = "fig7j"
-title = "Percentile rank ranges of known triple TF combinations from Table S6C-S6D with Cao S3 Loom scoring"
+title = "Known triple TF percentile rank ranges redrawn from published Table S6D scores beside separate Cao S3 Loom recomputation panel"
 panel = "Figure 7J"
 script = "recipes/fig7j.py"
 data = ["tfatlas-diff-h5ad", "cao2020-s3-gene-count-loom", "cao2020-s8-de-genes", "mmc7-table-s6-xlsx"]
