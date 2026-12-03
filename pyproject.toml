@@ -35,3 +35,8 @@ only-include = [
   "vocab",
   "skills/runpapers",
 ]
+
+[tool.uv]
+# Rebuild when the code changes, not only when this file does: `uvx --from <repo> runpapers` (usertest, docs)
+# otherwise kept running a stale cached build because the version stays the same between releases.
+cache-keys = [{ file = "pyproject.toml" }, { file = "src/**/*" }, { git = { commit = true } }]
