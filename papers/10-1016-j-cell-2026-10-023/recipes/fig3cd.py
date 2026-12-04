@@ -10,7 +10,15 @@
 #   "opencv-python-headless>=4.10",
 # ]
 # ///
-"""Reproduce Figure 3C-D: Striosome compartment enrichment z-scores and STR TAC3-PLPP4 GABA depletion."""
+"""Reproduce Figure 3C-D: Striosome compartment enrichment z-scores and STR TAC3-PLPP4 GABA depletion.
+
+Methodological note: The 10,000-iteration label permutation shuffles cell-type labels across
+striatal neurons (Neighborhood != 'Nonneuron' inside STR). This is an interpretive departure
+from the literal STAR Methods p. 7349.e7 wording ('all cells inside the striatum manual
+annotation polygons'), because the Figure 3 notebook was not released and including non-neuronal
+glia/vascular cells in the shuffle pool inflates Striosome z-scores to ~45-58 (marmoset),
+~68-73 (macaque), and ~59-67 (human) while compressing human Matrix depletion (-12.7 / -13.4).
+"""
 from __future__ import annotations
 
 import json

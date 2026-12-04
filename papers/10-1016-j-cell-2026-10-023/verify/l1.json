@@ -1,8 +1,8 @@
 {
  "level": "L1",
- "pack_hash": "7af212ad201a9049087750416c785f229c3e40edc119565f34814ba08c6d8488",
+ "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
  "version": "0.1.0",
- "at": "2026-12-04T17:30:14-05:00",
+ "at": "2026-12-04T18:28:35-05:00",
  "rp_version": "0.1.0",
  "platform": "Linux x86_64 py3.13.18",
  "lint": [],
@@ -11,7 +11,7 @@
    "panel": "Figure 1D",
    "status": "ok",
    "seconds": 14.5,
-   "peak_rss_mb": 1047,
+   "peak_rss_mb": 1056,
    "pass": true,
    "checks": [
     {
@@ -81,8 +81,8 @@
    "recipe_hash": "84ee752e7e5a6e49de23652588e92739ebcd3251e987f0d800e64a79e64ab7ad",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "7af212ad201a9049087750416c785f229c3e40edc119565f34814ba08c6d8488",
-   "at": "2026-12-04T17:30:28-05:00"
+   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
+   "at": "2026-12-04T18:28:49-05:00"
   },
   "fig1abc": {
    "panel": "Figure 1A-C",
@@ -131,7 +131,7 @@
      "source": "STAR Methods p. e6 (4,025,134) and Figure 1C (4.0M human cells)",
      "kind": "tally",
      "required": true,
-     "note": "QC-passing human spatial cells (abc_atlas_visualization == True and Group_entropy <= 0.7 yields 4,023,337 in ABC 20261101, within 0.045% of Table S6 sum 4,025,134)."
+     "note": "QC-passing human spatial cells (abc_atlas_visualization == True and Group_entropy <= 0.7; both public releases give 4,023,337, within 0.045% of Table S6 sum 4,025,134)."
     },
     {
      "metric": "marmoset_n_sections",
@@ -214,8 +214,8 @@
    "recipe_hash": "185c3ce14aff078e8b4f362e1932eae21ee53d851d8c6427b213499797311fb6",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7af212ad201a9049087750416c785f229c3e40edc119565f34814ba08c6d8488",
-   "at": "2026-12-04T17:29:59-05:00"
+   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
+   "at": "2026-12-04T18:28:18-05:00"
   },
   "fig1e": {
    "panel": "Figure 1E",
@@ -487,14 +487,14 @@
    "recipe_hash": "d33e30f05e716be686362939bc9bfd203ff8afc5c1decf3629752fba97d56f38",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7af212ad201a9049087750416c785f229c3e40edc119565f34814ba08c6d8488",
-   "at": "2026-12-04T17:29:59-05:00"
+   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
+   "at": "2026-12-04T18:28:18-05:00"
   },
   "fig1f": {
    "panel": "Figure 1F",
    "status": "ok",
-   "seconds": 37.2,
-   "peak_rss_mb": 2171,
+   "seconds": 41.9,
+   "peak_rss_mb": 2172,
    "pass": true,
    "checks": [
     {
@@ -727,13 +727,13 @@
    ],
    "code_hashes": {
     "recipes/_bg_spatial_t1.py": "a58387864aadbd6c735bedfaae67797ab9db34a8cb9fc8c296ccf283cba60f67",
-    "recipes/fig1f.py": "5e95e305130d8d5cac521a5bae06aee3f7a81008d30dd7e8bc3569add85edf54"
+    "recipes/fig1f.py": "5ab66b57a15ea537343f88aa16e2a71940bc96ce2afe2714d69cf01570893ffa"
    },
-   "recipe_hash": "4b6ad06fd5c3d63cf0e76b3b1c556713493afe4d923a53f6e4e2cc74e89b39f5",
+   "recipe_hash": "ea206bafd2b75c7553f8218ddbeddb322a91642cf3968d92ab8dd4b9414ded9f",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7af212ad201a9049087750416c785f229c3e40edc119565f34814ba08c6d8488",
-   "at": "2026-12-04T17:29:59-05:00"
+   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
+   "at": "2026-12-04T18:28:18-05:00"
   },
   "fig2a": {
    "panel": "Figure 2A",
@@ -809,14 +809,14 @@
    "recipe_hash": "eb638a3699b7d7ee9a4689a278e0fb20ce54d28bee339b5fa18db2e526958c47",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7af212ad201a9049087750416c785f229c3e40edc119565f34814ba08c6d8488",
-   "at": "2026-12-04T17:29:59-05:00"
+   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
+   "at": "2026-12-04T18:28:18-05:00"
   },
   "fig2b": {
    "panel": "Figure 2B",
    "status": "ok",
-   "seconds": 7.6,
-   "peak_rss_mb": 510,
+   "seconds": 7.4,
+   "peak_rss_mb": 526,
    "pass": true,
    "checks": [
     {
@@ -872,8 +872,8 @@
    "recipe_hash": "944175c4595ca1da1bed2d2a55725acef21e9410a4bac4561e19bbb61346a09b",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "7af212ad201a9049087750416c785f229c3e40edc119565f34814ba08c6d8488",
-   "at": "2026-12-04T17:30:36-05:00"
+   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
+   "at": "2026-12-04T18:28:57-05:00"
   },
   "fig2c": {
    "panel": "Figure 2C",
@@ -977,14 +977,14 @@
    "recipe_hash": "b5fec4e7d9d77c342d6c0fd5d9feeb0f41e9673690bde727725b5e79b4f3de35",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7af212ad201a9049087750416c785f229c3e40edc119565f34814ba08c6d8488",
-   "at": "2026-12-04T17:29:59-05:00"
+   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
+   "at": "2026-12-04T18:28:18-05:00"
   },
   "fig2d": {
    "panel": "Figure 2D",
    "status": "ok",
-   "seconds": 32.6,
-   "peak_rss_mb": 2579,
+   "seconds": 29.2,
+   "peak_rss_mb": 2593,
    "pass": true,
    "checks": [
     {
@@ -1110,8 +1110,8 @@
    "recipe_hash": "9b4a3ad41cf28bb23636afeae882bfb2e67fcd6f7a833cfd8482189183126341",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "7af212ad201a9049087750416c785f229c3e40edc119565f34814ba08c6d8488",
-   "at": "2026-12-04T17:31:09-05:00"
+   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
+   "at": "2026-12-04T18:29:26-05:00"
   },
   "fig3ab": {
    "panel": "Figure 3A-B",
@@ -1201,14 +1201,14 @@
    "recipe_hash": "5d277817560f7971cd080142fa5ce55a4a2592f2751cb27966e2e3cc5460e7e9",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7af212ad201a9049087750416c785f229c3e40edc119565f34814ba08c6d8488",
-   "at": "2026-12-04T17:29:59-05:00"
+   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
+   "at": "2026-12-04T18:28:18-05:00"
   },
   "fig3cd": {
    "panel": "Figure 3C-D",
    "status": "ok",
-   "seconds": 67.3,
-   "peak_rss_mb": 4664,
+   "seconds": 61.6,
+   "peak_rss_mb": 4715,
    "pass": true,
    "checks": [
     {
@@ -1223,7 +1223,7 @@
      "source": "STAR Methods p. 7349.e7",
      "kind": "tally",
      "required": true,
-     "note": ""
+     "note": "Shuffle pool uses striatal neurons (Neighborhood != Nonneuron inside STR), an interpretive departure from literal Methods wording ('all cells'); shuffling all STR cells including glia yields Striosome mean z of ~45-58 (marmoset), ~68-73 (macaque), ~59-67 (human) and compresses human Matrix depletion to -12.7/-13.4."
     },
     {
      "metric": "striosome_d1_enriched_all_species",
@@ -1300,210 +1300,210 @@
      "expected": 30.5,
      "observed": 38.17,
      "tolerance": {
-      "abs": 3.0
+      "abs": 3.5
      },
      "ok": false,
-     "detail": "|38.17 - 30.5| = 7.67 (allowed 3.0)",
+     "detail": "|38.17 - 30.5| = 7.67 (allowed 3.5)",
      "source": "Figure 3C mean z-score tick, p. 7335",
      "kind": "discrepancy",
      "required": false,
-     "note": "Observed +38.2 (+7.7 offset vs pixel-calibrated tick 30.5); residual offset reflects unpublished striosome DBSCAN eps and per-section exclusion boundary."
+     "note": "Neuron-only STR shuffle (departing from literal 'all cells' Methods wording; all-cells sensitivity yields +45.3 to +58.7) gives +38.2 (+7.7 offset vs tick 30.5) due to unpublished striosome DBSCAN eps and section exclusion boundary."
     },
     {
      "metric": "mean_z_marmoset_strio_d2",
      "expected": 33.8,
      "observed": 36.45,
      "tolerance": {
-      "abs": 3.0
+      "abs": 3.5
      },
      "ok": true,
-     "detail": "|36.45 - 33.8| = 2.65 (allowed 3.0)",
+     "detail": "|36.45 - 33.8| = 2.65 (allowed 3.5)",
      "source": "Figure 3C mean z-score tick, p. 7335",
      "kind": "figure",
      "required": true,
-     "note": ""
+     "note": "Neuron-only STR shuffle pool (all-cells sensitivity: +44.2 to +50.8)."
     },
     {
      "metric": "mean_z_marmoset_str_tac3",
      "expected": -4.1,
      "observed": -4.36,
      "tolerance": {
-      "abs": 3.0
+      "abs": 3.5
      },
      "ok": true,
-     "detail": "|-4.36 - -4.1| = 0.26 (allowed 3.0)",
+     "detail": "|-4.36 - -4.1| = 0.26 (allowed 3.5)",
      "source": "Figure 3C mean z-score tick, p. 7335",
      "kind": "figure",
      "required": true,
-     "note": ""
+     "note": "Neuron-only STR shuffle pool (all-cells sensitivity: -3.8 to -4.3)."
     },
     {
      "metric": "mean_z_marmoset_mat_d1",
      "expected": -16.1,
      "observed": -15.098,
      "tolerance": {
-      "abs": 3.0
+      "abs": 3.5
      },
      "ok": true,
-     "detail": "|-15.098 - -16.1| = 1.002 (allowed 3.0)",
+     "detail": "|-15.098 - -16.1| = 1.002 (allowed 3.5)",
      "source": "Figure 3C mean z-score tick, p. 7335",
      "kind": "figure",
      "required": true,
-     "note": ""
+     "note": "Neuron-only STR shuffle pool (all-cells sensitivity: -12.2 to -14.2)."
     },
     {
      "metric": "mean_z_marmoset_mat_d2",
      "expected": -10.7,
      "observed": -12.306,
      "tolerance": {
-      "abs": 3.0
+      "abs": 3.5
      },
      "ok": true,
-     "detail": "|-12.306 - -10.7| = 1.606 (allowed 3.0)",
+     "detail": "|-12.306 - -10.7| = 1.606 (allowed 3.5)",
      "source": "Figure 3C mean z-score tick, p. 7335",
      "kind": "figure",
      "required": true,
-     "note": ""
+     "note": "Neuron-only STR shuffle pool (all-cells sensitivity: -8.9 to -10.7)."
     },
     {
      "metric": "mean_z_macaque_strio_d1",
      "expected": 54.8,
      "observed": 61.564,
      "tolerance": {
-      "abs": 3.0
+      "abs": 3.5
      },
      "ok": false,
-     "detail": "|61.564 - 54.8| = 6.764 (allowed 3.0)",
+     "detail": "|61.564 - 54.8| = 6.764 (allowed 3.5)",
      "source": "Figure 3C mean z-score tick, p. 7335",
      "kind": "discrepancy",
      "required": false,
-     "note": "Observed +61.6 (+6.8 offset vs pixel-calibrated tick 54.8); residual offset reflects unpublished striosome DBSCAN eps and per-section exclusion boundary."
+     "note": "Neuron-only STR shuffle (departing from literal 'all cells' Methods wording; all-cells sensitivity yields +68.3 to +72.0) gives +61.6 (+6.8 offset vs tick 54.8) due to unpublished striosome DBSCAN eps and section exclusion boundary."
     },
     {
      "metric": "mean_z_macaque_strio_d2",
      "expected": 56.5,
      "observed": 57.724,
      "tolerance": {
-      "abs": 3.0
+      "abs": 3.5
      },
      "ok": true,
-     "detail": "|57.724 - 56.5| = 1.224 (allowed 3.0)",
+     "detail": "|57.724 - 56.5| = 1.224 (allowed 3.5)",
      "source": "Figure 3C mean z-score tick, p. 7335",
      "kind": "figure",
      "required": true,
-     "note": ""
+     "note": "Neuron-only STR shuffle pool (all-cells sensitivity: +66.8 to +68.0)."
     },
     {
      "metric": "mean_z_macaque_str_tac3",
      "expected": -8.2,
      "observed": -8.047,
      "tolerance": {
-      "abs": 3.0
+      "abs": 3.5
      },
      "ok": true,
-     "detail": "|-8.047 - -8.2| = 0.153 (allowed 3.0)",
+     "detail": "|-8.047 - -8.2| = 0.153 (allowed 3.5)",
      "source": "Figure 3C mean z-score tick, p. 7335",
      "kind": "figure",
      "required": true,
-     "note": ""
+     "note": "Neuron-only STR shuffle pool (all-cells sensitivity: -6.7 to -6.9)."
     },
     {
      "metric": "mean_z_macaque_mat_d1",
      "expected": -26.4,
      "observed": -28.161,
      "tolerance": {
-      "abs": 3.0
+      "abs": 3.5
      },
      "ok": true,
-     "detail": "|-28.161 - -26.4| = 1.761 (allowed 3.0)",
+     "detail": "|-28.161 - -26.4| = 1.761 (allowed 3.5)",
      "source": "Figure 3C mean z-score tick, p. 7335",
      "kind": "figure",
      "required": true,
-     "note": ""
+     "note": "Neuron-only STR shuffle pool (all-cells sensitivity: -22.2 to -24.5)."
     },
     {
      "metric": "mean_z_macaque_mat_d2",
      "expected": -28.4,
      "observed": -30.151,
      "tolerance": {
-      "abs": 3.0
+      "abs": 3.5
      },
      "ok": true,
-     "detail": "|-30.151 - -28.4| = 1.751 (allowed 3.0)",
+     "detail": "|-30.151 - -28.4| = 1.751 (allowed 3.5)",
      "source": "Figure 3C mean z-score tick, p. 7335",
      "kind": "figure",
      "required": true,
-     "note": ""
+     "note": "Neuron-only STR shuffle pool (all-cells sensitivity: -23.7 to -25.6)."
     },
     {
      "metric": "mean_z_human_strio_d1",
      "expected": 40.4,
      "observed": 49.789,
      "tolerance": {
-      "abs": 3.0
+      "abs": 3.5
      },
      "ok": false,
-     "detail": "|49.789 - 40.4| = 9.389 (allowed 3.0)",
+     "detail": "|49.789 - 40.4| = 9.389 (allowed 3.5)",
      "source": "Figure 3C mean z-score tick, p. 7335",
      "kind": "discrepancy",
      "required": false,
-     "note": "Observed +49.8 (+9.4 offset vs pixel-calibrated tick 40.4); residual offset reflects unpublished striosome DBSCAN eps and per-section exclusion boundary."
+     "note": "Neuron-only STR shuffle (departing from literal 'all cells' Methods wording; all-cells sensitivity yields +58.6 to +61.4) gives +49.8 (+9.4 offset vs tick 40.4) due to unpublished striosome DBSCAN eps and section exclusion boundary."
     },
     {
      "metric": "mean_z_human_strio_d2",
      "expected": 40.0,
      "observed": 54.448,
      "tolerance": {
-      "abs": 3.0
+      "abs": 3.5
      },
      "ok": false,
-     "detail": "|54.448 - 40.0| = 14.45 (allowed 3.0)",
+     "detail": "|54.448 - 40.0| = 14.45 (allowed 3.5)",
      "source": "Figure 3C mean z-score tick, p. 7335",
      "kind": "discrepancy",
      "required": false,
-     "note": "Observed +54.4 (+14.4 offset vs pixel-calibrated tick 40.0); residual offset reflects unpublished striosome DBSCAN eps and per-section exclusion boundary."
+     "note": "Neuron-only STR shuffle (departing from literal 'all cells' Methods wording; all-cells sensitivity yields +60.3 to +66.4) gives +54.4 (+14.4 offset vs tick 40.0) due to unpublished striosome DBSCAN eps and section exclusion boundary."
     },
     {
      "metric": "mean_z_human_str_tac3",
      "expected": -5.8,
      "observed": -9.624,
      "tolerance": {
-      "abs": 3.0
+      "abs": 3.5
      },
      "ok": false,
-     "detail": "|-9.624 - -5.8| = 3.824 (allowed 3.0)",
+     "detail": "|-9.624 - -5.8| = 3.824 (allowed 3.5)",
      "source": "Figure 3C mean z-score tick, p. 7335",
      "kind": "discrepancy",
      "required": false,
-     "note": "Observed -9.6 (-3.8 offset vs pixel-calibrated tick -5.8); residual offset reflects unpublished striosome DBSCAN eps and per-section exclusion boundary."
+     "note": "Neuron-only STR shuffle (departing from literal 'all cells' Methods wording; all-cells sensitivity yields -8.4 to -8.9) gives -9.6 (-3.8 offset vs tick -5.8) due to unpublished striosome DBSCAN eps and section exclusion boundary."
     },
     {
      "metric": "mean_z_human_mat_d1",
      "expected": -16.5,
      "observed": -18.034,
      "tolerance": {
-      "abs": 3.0
+      "abs": 3.5
      },
      "ok": true,
-     "detail": "|-18.034 - -16.5| = 1.534 (allowed 3.0)",
+     "detail": "|-18.034 - -16.5| = 1.534 (allowed 3.5)",
      "source": "Figure 3C mean z-score tick, p. 7335",
      "kind": "figure",
      "required": true,
-     "note": ""
+     "note": "Neuron-only STR shuffle pool (all-cells sensitivity compresses depletion to -12.7 / -13.4)."
     },
     {
      "metric": "mean_z_human_mat_d2",
      "expected": -19.8,
      "observed": -22.705,
      "tolerance": {
-      "abs": 3.0
+      "abs": 3.5
      },
      "ok": true,
-     "detail": "|-22.705 - -19.8| = 2.905 (allowed 3.0)",
+     "detail": "|-22.705 - -19.8| = 2.905 (allowed 3.5)",
      "source": "Figure 3C mean z-score tick, p. 7335",
      "kind": "figure",
      "required": true,
-     "note": ""
+     "note": "Neuron-only STR shuffle pool (all-cells sensitivity compresses depletion to -13.4 / -13.9)."
     }
    ],
    "figures": [
@@ -1511,13 +1511,13 @@
    ],
    "code_hashes": {
     "recipes/_bg_spatial_t2.py": "49ad65e4e6c5a7f3a5c59cd06fe7bbde5faf85792da49b227fd2d86c5b5a02f6",
-    "recipes/fig3cd.py": "8b18c07241ed05b35493b49a84eb00cfb0056e20c33552f79daaea62d2967b55"
+    "recipes/fig3cd.py": "3843959bfad53474d138a48933a21e29b7915a2c0b92e94fea260841900710d7"
    },
-   "recipe_hash": "bf1a67fdfc3079a3ca355643a100ed36f5d164f4ce49fc8d9748dae83f4864ff",
+   "recipe_hash": "ef6030b0946896fde2497cbd44a157af3d84090b39534901741a11d313ce60ca",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7af212ad201a9049087750416c785f229c3e40edc119565f34814ba08c6d8488",
-   "at": "2026-12-04T17:29:59-05:00"
+   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
+   "at": "2026-12-04T18:28:18-05:00"
   },
   "fig3e": {
    "panel": "Figure 3E",
@@ -1593,14 +1593,14 @@
    "recipe_hash": "3f22374faa0968831ca0b2ce9bc09ddaea09dadbd6622490fd3c3b2682380fca",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7af212ad201a9049087750416c785f229c3e40edc119565f34814ba08c6d8488",
-   "at": "2026-12-04T17:29:59-05:00"
+   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
+   "at": "2026-12-04T18:28:18-05:00"
   },
   "fig3f": {
    "panel": "Figure 3F",
    "status": "ok",
-   "seconds": 219.6,
-   "peak_rss_mb": 5248,
+   "seconds": 216.0,
+   "peak_rss_mb": 5281,
    "pass": true,
    "checks": [
     {
@@ -1882,6 +1882,48 @@
      "kind": "discrepancy",
      "required": false,
      "note": "Exact count depends on unpublished DBSCAN eps and global marker subset formula; cv2 masks + saga top-40+curated CV correlate strongly per plane with Table S10 (r=0.91, rho=0.91)."
+    },
+    {
+     "metric": "exopatch_showcase_marmoset_z12",
+     "expected": 85,
+     "observed": 58,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": false,
+     "detail": "58 != 85",
+     "source": "Table S10 (marmoset z=12); Figure 3F",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Observed 58 vs 85 on marmoset showcase z=12 under uniform eps=85 um + saga top-40+curated CV (all-gene CV yields 75 vs 85); shortfall reflects unpublished DBSCAN eps and global marker subset formula."
+    },
+    {
+     "metric": "exopatch_showcase_macaque_z8",
+     "expected": 119,
+     "observed": 120,
+     "tolerance": {
+      "abs": 2
+     },
+     "ok": true,
+     "detail": "|120 - 119| = 1 (allowed 2)",
+     "source": "Table S10 (macaque z=8); Figure 3F",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "exopatch_showcase_human_z8",
+     "expected": 130,
+     "observed": 84,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": false,
+     "detail": "84 != 130",
+     "source": "Table S10 (human z=8); Figure 3F",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Observed 84 vs 130 on human showcase z=8 (13 vs ~40 in top-left caudate piece). That piece contains 1,492 Striosome SPNs (173 high-score, median 5-NN 102.7 um), which form 9 masks under uniform eps=185 um (matching global 54.3% vs 54.7% outside and 50.5% vs 50.6% near); dropping those left-edge masks uniformly requires min_samples=20 or min_poly_cells=30, breaking global near-mask (26-31% vs 50.6%) and inflating total candidates to 2,683-4,643."
     }
    ],
    "figures": [
@@ -1889,13 +1931,13 @@
    ],
    "code_hashes": {
     "recipes/_bg_spatial_t2.py": "49ad65e4e6c5a7f3a5c59cd06fe7bbde5faf85792da49b227fd2d86c5b5a02f6",
-    "recipes/fig3f.py": "30d7673fe8abb848f1879fc225d67a3da25b11850e158a631451d05e07e309b1"
+    "recipes/fig3f.py": "ade930a205856a0e1e1eb4e98f5a585d1d9f5e6c66762af53a751669c79ed3be"
    },
-   "recipe_hash": "da91dd124c305026ba2b91be67183723de9dc2f701fd13f71331efb72684c227",
+   "recipe_hash": "262269a055851bf3781116ac0b86ffda58ce8cdf745b11ee897b4a01c4479c94",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7af212ad201a9049087750416c785f229c3e40edc119565f34814ba08c6d8488",
-   "at": "2026-12-04T17:29:59-05:00"
+   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
+   "at": "2026-12-04T18:28:18-05:00"
   },
   "fig3hij": {
    "panel": "Figure 3H-J",
@@ -1999,8 +2041,8 @@
    "recipe_hash": "d5e5898170226be32fe3b0bcdc780b994a128596176f27ef9a34e304b734cea2",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7af212ad201a9049087750416c785f229c3e40edc119565f34814ba08c6d8488",
-   "at": "2026-12-04T17:29:59-05:00"
+   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
+   "at": "2026-12-04T18:28:18-05:00"
   },
   "fig4a": {
    "panel": "Figure 4A",
@@ -2104,8 +2146,8 @@
    "recipe_hash": "0ccb6f2d2f1802410fa39e4d9f6a61ad46c14932a7d272ac9bcc27dc2015427e",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7af212ad201a9049087750416c785f229c3e40edc119565f34814ba08c6d8488",
-   "at": "2026-12-04T17:29:59-05:00"
+   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
+   "at": "2026-12-04T18:28:18-05:00"
   },
   "fig4bc": {
    "panel": "Figure 4B-C",
@@ -2279,8 +2321,8 @@
    "recipe_hash": "7ffeb0c7dae0ccb62a44aeb9489ad0bdaaec40473633c31a0d46d95c9f264f97",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7af212ad201a9049087750416c785f229c3e40edc119565f34814ba08c6d8488",
-   "at": "2026-12-04T17:29:59-05:00"
+   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
+   "at": "2026-12-04T18:28:18-05:00"
   },
   "fig4de": {
    "panel": "Figure 4D-E",
@@ -2412,8 +2454,8 @@
    "recipe_hash": "477a512cb61ef8cc72453c24b519107cead2f9aa943fd63a69d05f502b34542e",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7af212ad201a9049087750416c785f229c3e40edc119565f34814ba08c6d8488",
-   "at": "2026-12-04T17:29:59-05:00"
+   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
+   "at": "2026-12-04T18:28:18-05:00"
   },
   "fig5abcdef": {
    "panel": "Figure 5A-F",
@@ -2531,8 +2573,8 @@
    "recipe_hash": "061e9c53c72fa05c312071901dfd3751bd9cf32b07e984bbb5c051392fbd2192",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7af212ad201a9049087750416c785f229c3e40edc119565f34814ba08c6d8488",
-   "at": "2026-12-04T17:29:59-05:00"
+   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
+   "at": "2026-12-04T18:28:18-05:00"
   },
   "fig5ghi": {
    "panel": "Figure 5G-I",
@@ -2636,8 +2678,8 @@
    "recipe_hash": "4c9ccb23a332f513a9528c35cf4756a181ab2713907a665e075f7d5ab9d94d0b",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7af212ad201a9049087750416c785f229c3e40edc119565f34814ba08c6d8488",
-   "at": "2026-12-04T17:30:00-05:00"
+   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
+   "at": "2026-12-04T18:28:18-05:00"
   },
   "fig5jkl": {
    "panel": "Figure 5J-L",
@@ -2699,8 +2741,8 @@
    "recipe_hash": "fc16ccb814fcff14ba87cd180646d408530745f26b2808eb8e8a871c0d8a23e5",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7af212ad201a9049087750416c785f229c3e40edc119565f34814ba08c6d8488",
-   "at": "2026-12-04T17:30:00-05:00"
+   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
+   "at": "2026-12-04T18:28:18-05:00"
   },
   "fig6ab": {
    "panel": "Figure 6A-B",
@@ -2790,8 +2832,8 @@
    "recipe_hash": "47068423f5ee354df480d3bab2f34954559adce6340fffefec8e881419d9658f",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7af212ad201a9049087750416c785f229c3e40edc119565f34814ba08c6d8488",
-   "at": "2026-12-04T17:30:00-05:00"
+   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
+   "at": "2026-12-04T18:28:18-05:00"
   },
   "fig6c": {
    "panel": "Figure 6C",
@@ -2867,8 +2909,8 @@
    "recipe_hash": "e9bc6660e4caca1517d53aaec071fed70a0de84a10a78df1698dd6c10bba4399",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7af212ad201a9049087750416c785f229c3e40edc119565f34814ba08c6d8488",
-   "at": "2026-12-04T17:30:00-05:00"
+   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
+   "at": "2026-12-04T18:28:18-05:00"
   },
   "fig6def": {
    "panel": "Figure 6D-F",
@@ -2944,8 +2986,8 @@
    "recipe_hash": "948680e02550dc93dcf5daaeb33207394076dacffa84e54a4c47c1d41b4cde60",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7af212ad201a9049087750416c785f229c3e40edc119565f34814ba08c6d8488",
-   "at": "2026-12-04T17:30:00-05:00"
+   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
+   "at": "2026-12-04T18:28:18-05:00"
   },
   "fig7a": {
    "panel": "Figure 7A",
@@ -3035,8 +3077,8 @@
    "recipe_hash": "02a7f56b78785a32b14c39e3b743d3b7b2d146c42792009c64af891470d48d98",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7af212ad201a9049087750416c785f229c3e40edc119565f34814ba08c6d8488",
-   "at": "2026-12-04T17:30:00-05:00"
+   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
+   "at": "2026-12-04T18:28:18-05:00"
   },
   "fig7b": {
    "panel": "Figure 7B",
@@ -3084,8 +3126,8 @@
    "recipe_hash": "f580c89136ca8e06e23c6f0106879b8ae771623a68e617a79f442fa23bbb62fc",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7af212ad201a9049087750416c785f229c3e40edc119565f34814ba08c6d8488",
-   "at": "2026-12-04T17:30:00-05:00"
+   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
+   "at": "2026-12-04T18:28:18-05:00"
   },
   "fig7c": {
    "panel": "Figure 7C",
@@ -3287,8 +3329,8 @@
    "recipe_hash": "86bed21a02b3852681224e032877e7694dfc7725671ac552a1d3c93c1a0a7441",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7af212ad201a9049087750416c785f229c3e40edc119565f34814ba08c6d8488",
-   "at": "2026-12-04T17:30:00-05:00"
+   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
+   "at": "2026-12-04T18:28:18-05:00"
   },
   "fig7d": {
    "panel": "Figure 7D",
@@ -3364,8 +3406,8 @@
    "recipe_hash": "46636e265ad28d3666a992c2e41a1559cc6b2f4f22e98cbd5802ba276458b29b",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7af212ad201a9049087750416c785f229c3e40edc119565f34814ba08c6d8488",
-   "at": "2026-12-04T17:30:00-05:00"
+   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
+   "at": "2026-12-04T18:28:18-05:00"
   }
  },
  "pass": true,

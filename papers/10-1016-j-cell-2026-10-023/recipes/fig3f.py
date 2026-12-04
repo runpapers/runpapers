@@ -150,6 +150,10 @@ def main() -> None:
         metrics[f"exopatch_pct_{sp}"] = round(exo_pct_of_strio, 3)
         metrics[f"outside_mask_pct_{sp}"] = round(outside_pct, 2)
         metrics[f"near_of_outside_pct_{sp}"] = round(near_of_out_pct, 2)
+        z_show = ROSTRAL_Z_3F[sp]
+        metrics[f"exopatch_showcase_{sp}_z{z_show}"] = int(
+            strio_only.loc[strio_only["slab_z_order"] == z_show, "exo_candidate"].sum()
+        )
 
         summary_rows.append(
             {
