@@ -788,9 +788,11 @@ class TagsAndVocabTests(unittest.TestCase):
         self.assertEqual(verify.status(pk_rel)["stage"], "released")
 
         # Title "Atlas of spatial..." sorts alphabetically BEFORE "Cross-species...", while stage="runs" is lower than "released".
+        newer_runs_preprint = "10.1101/2025.11.22.688128"
         pk_runs = self._add_pack(
             newer_runs_doi,
             pmid="61000002",
+            preprint_doi=newer_runs_preprint,
             title="Atlas of spatial organization in marmoset putamen",
             first_author="Maya Newer",
             year=2026,
@@ -804,9 +806,12 @@ class TagsAndVocabTests(unittest.TestCase):
                 'collection = ["BICAN basal ganglia 2026"]\n'
             ),
         )
-        # Recipe title on pk_runs mentions "astrocyte" so astrocyte scores higher on pk_runs than pk_rel in both Python and JS.
+        # Recipe title on pk_runs mentions "astrocyte" and PMCID is set only on the unreleased pack (not in collections/*.toml).
         (pk_runs.dir / "pack.toml").write_text(
-            (pk_runs.dir / "pack.toml").read_text().replace('title = "Summary counts"', 'title = "Astrocyte spatial counts"')
+            (pk_runs.dir / "pack.toml")
+            .read_text()
+            .replace('pmid = "61000002"\n', 'pmid = "61000002"\npmcid = "PMC22222222"\n')
+            .replace('title = "Summary counts"', 'title = "Astrocyte spatial counts"')
         )
         pk_runs = self.reg.pack(newer_runs_doi)
         self.assertTrue(verify.run_l1(pk_runs, ci=False, quiet=True, keep_out=ops.l1_out(self.reg, pk_runs))["pass"])
@@ -834,13 +839,20 @@ class TagsAndVocabTests(unittest.TestCase):
             mcp_marm = mcp_server.handle_tool_call(lcat, "search_papers", {"species": ["marmoset"]})
             self.assertEqual([m["doi"] for m in mcp_marm["structuredContent"]["matches"]], expected_marmoset_dois)
 
-            # Query parity across released and unreleased packs (equal tag match, gene weight, recipe weight, PMCID).
+            # Query parity across released and unreleased packs (equal tag match, gene weight, recipe weight, PMCID/URLs/punctuation/%).
             query_expectations = [
                 ("putamen", [newer_runs_doi, older_rel_doi, *expected_marmoset_dois[2:]]),
                 ("MERFISH", [newer_runs_doi, older_rel_doi]),
                 ("SMYD2", [older_rel_doi]),
                 ("astrocyte", [newer_runs_doi, older_rel_doi]),
                 ("PMC11111111", [older_rel_doi]),
+                ("PMCID: PMC11111111", [older_rel_doi]),
+                ("https://pmc.ncbi.nlm.nih.gov/articles/PMC11111111/", [older_rel_doi]),
+                (f"https://www.doi.org/{older_rel_doi}", [older_rel_doi]),
+                (f"doi.org/{older_rel_doi}", [older_rel_doi]),
+                (f"{older_rel_doi}.", [older_rel_doi]),
+                ("50%", []),
+                ("10% striatal", []),
             ]
             for q_str, want_q_dois in query_expectations:
                 self.assertEqual([e["doi"] for e in search.filter_search_index(sidx, query=q_str)["entries"]], want_q_dois, q_str)
@@ -945,6 +957,88 @@ class TagsAndVocabTests(unittest.TestCase):
             sdir_zerostats,
             [newer_runs_doi, older_rel_doi, "10.9999/planned.marm.voted", "10.9999/planned.marm.low"],
         )
+
+        # 5. Production build (`include_unreleased=False`) preserves unreleased pack preprint_doi, pmcid, and collections
+        #    in `index.json["planned"]` so standalone RemoteCatalog matches `papers/search.json` / `search.js` 100%,
+        #    without leaking unreleased `profile` or `recipes`.
+        (self.root / "collections" / "bican-2026.toml").write_text(
+            f'[[paper]]\ndoi = "{newer_runs_doi}"\ntitle = "Atlas of spatial organization in marmoset putamen"\nyear = 2026\n'
+            '[[paper]]\ndoi = "10.9999/planned.marm.low"\ntitle = "Zeta planned marmoset putamen"\nyear = 2026\n'
+            'summary = "Planned marmoset putamen summary."\n'
+            '[paper.tags]\nspecies = ["Marmoset"]\ntissue_cell = ["Putamen"]\n'
+        )
+        sdir_prod, n_prod = site.build(self.reg, out=self.tmp / "site-prod", base_url="http://127.0.0.1", include_unreleased=False)
+        self.assertEqual(n_prod, 1)
+        sidx_prod = json.loads((sdir_prod / "papers" / "search.json").read_text())
+        idx_prod = json.loads((sdir_prod / "index.json").read_text())
+        unrel_planned = next(p for p in idx_prod["planned"] if p["doi"] == newer_runs_doi)
+        self.assertEqual(unrel_planned["status"], "in_progress")
+        self.assertEqual(unrel_planned["preprint_doi"], newer_runs_preprint)
+        self.assertEqual(unrel_planned["pmcid"], "PMC22222222")
+        self.assertNotIn("profile", unrel_planned)
+        self.assertNotIn("recipes", unrel_planned)
+
+        httpd = site.serve(sdir_prod, port=0, quiet=True)
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        try:
+            prod_url = f"http://127.0.0.1:{httpd.server_address[1]}"
+            rcat_prod = catalog.RemoteCatalog(prod_url, cache_dir=self.tmp / "rcache-prod")
+            saved_home = os.environ.pop("RUNPAPERS_HOME", None)
+            old_cwd = os.getcwd()
+            try:
+                os.chdir(self.tmp)
+                for prod_page_kw, prod_cli_args, prod_mcp_args in (
+                    ({"query": newer_runs_preprint}, [newer_runs_preprint], {"query": newer_runs_preprint}),
+                    ({"query": "PMCID: PMC22222222"}, ["PMCID: PMC22222222"], {"query": "PMCID: PMC22222222"}),
+                    ({"collection": ["bican-2026"]}, ["--collection", "bican-2026"], {"collection": ["bican-2026"]}),
+                    ({"query": "Planned marmoset putamen summary"}, ["Planned marmoset putamen summary"], {"query": "Planned marmoset putamen summary"}),
+                ):
+                    want_prod = [e["doi"] for e in search.filter_search_index(sidx_prod, **prod_page_kw)["entries"]]
+                    self.assertTrue(want_prod, prod_page_kw)
+                    self.assertEqual(self._cli_search_dois([*prod_cli_args, "--source", prod_url]), want_prod, prod_cli_args)
+                    mcp_rem = mcp_server.handle_tool_call(rcat_prod, "search_papers", prod_mcp_args)
+                    self.assertEqual([m["doi"] for m in mcp_rem["structuredContent"]["matches"]], want_prod, prod_mcp_args)
+            finally:
+                os.chdir(old_cwd)
+                if saved_home is not None:
+                    os.environ["RUNPAPERS_HOME"] = saved_home
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
+
+        # 6. Emergency release hold (`active_hold`) routes the held pack to `in_progress` even when `include_unreleased=True`,
+        #    maintaining 100% parity across `search.js`, `rp search --json`, and MCP `search_papers`.
+        hold_reason = "Temporarily held while checking donor metadata."
+        rel_doc = json.loads((pk_rel.dir / "verify" / "release.json").read_text())
+        rel_doc["hold"] = {"active": True, "reason": hold_reason}
+        write_json(pk_rel.dir / "verify" / "release.json", rel_doc)
+        sdir_held, n_held_avail = site.build(self.reg, out=self.tmp / "site-held-unrel", base_url="http://127.0.0.1", include_unreleased=True)
+        self.assertEqual(n_held_avail, 1)
+        sidx_held = json.loads((sdir_held / "papers" / "search.json").read_text())
+        held_entry = next(e for e in sidx_held["entries"] if e["doi"] == older_rel_doi)
+        self.assertEqual(held_entry["status"], "in_progress")
+        self.assertEqual(held_entry["status_reason"], hold_reason)
+        self.assertIsNone(held_entry["url"])
+        lcat_held = catalog.LocalCatalog(self.reg)
+        for held_kw, held_cli, held_mcp in (
+            ({"species": ["marmoset"]}, ["--species", "marmoset"], {"species": ["marmoset"]}),
+            ({"query": "SMYD2"}, ["SMYD2"], {"query": "SMYD2"}),
+            ({"query": "putamen"}, ["putamen"], {"query": "putamen"}),
+        ):
+            want_held = [e["doi"] for e in search.filter_search_index(sidx_held, **held_kw)["entries"]]
+            self.assertEqual(self._cli_search_dois(held_cli), want_held, held_cli)
+            mcp_held = mcp_server.handle_tool_call(lcat_held, "search_papers", held_mcp)
+            self.assertEqual([m["doi"] for m in mcp_held["structuredContent"]["matches"]], want_held, held_mcp)
+            if shutil.which("node"):
+                js_held = (
+                    "const assert = require('node:assert/strict');"
+                    "const fs = require('node:fs');"
+                    f"const S = require({json.dumps(str(sdir_held / 'search.js'))});"
+                    f"const data = JSON.parse(fs.readFileSync({json.dumps(str(sdir_held / 'papers' / 'search.json'))}, 'utf8'));"
+                    f"assert.deepEqual(S.filterSearchIndex(data, {json.dumps(held_kw)}).entries.map(e => e.doi), {json.dumps(want_held)});"
+                )
+                proc_h = subprocess.run(["node", "-e", js_held], capture_output=True, text=True)
+                self.assertEqual(proc_h.returncode, 0, proc_h.stdout + "\n" + proc_h.stderr)
 
     # Real repository check: 10.1016/j.cell.2026.10.012 carries verified five-group tags without changing its content hash,
     # all 28 BICAN collection entries pass lint, /papers/ builds cleanly, and `node --test tests/search_ui.test.mjs` passes.

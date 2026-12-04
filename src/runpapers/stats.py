@@ -725,6 +725,67 @@ def load_stats_papers(reg, stats_path=None):
     return stats_data, stats_papers, alias_to_canon
 
 
+def pack_public_usage(pk, pub_at, stats_papers, use_as_of):
+    raw_u = stats_papers.get(pk.doi) if isinstance(stats_papers, dict) else None
+    first_rel = (
+        (raw_u.get("first_released") if isinstance(raw_u, dict) else None)
+        or first_released_date(pk.doi, pk, ())
+        or (str(pub_at)[:10] if pub_at else None)
+    )
+    is_new = is_new_on(first_rel, use_as_of) if first_rel else False
+    return public_usage(raw_u, is_new=is_new, first_released=first_rel, as_of=use_as_of)
+
+
+def load_catalog_state(reg, *, stats_path=None, intake_path=None):
+    if intake_path is not None:
+        inp = Path(intake_path)
+    else:
+        env_inp = os.environ.get("RUNPAPERS_INTAKE", "").strip()
+        inp = Path(env_inp) if env_inp else (reg.root / "build" / "intake.json")
+    intake_data = read_json(inp) if inp.is_file() else None
+    stats_data, stats_papers, alias_to_canon = load_stats_papers(reg, stats_path=stats_path)
+    if isinstance(intake_data, dict):
+        web_votes_map = requests_log.normalize_votes_map(intake_data.get("votes"), reg=reg)
+    else:
+        web_votes_map = requests_log.normalize_votes_map(
+            {d: s.get("website_votes") for d, s in stats_papers.items() if isinstance(s, dict) and int(s.get("website_votes") or 0) > 0},
+            reg=reg,
+        )
+    closed_np = requests_log.closed_not_planned_issues(reg)
+    gh_in_progress = requests_log.in_progress_github_issues(reg)
+    raw_reqs = requests_log.summary(reg, website_votes=web_votes_map)
+    req_web_votes = {r["doi"]: int(r.get("website_votes") or 0) for r in raw_reqs}
+    req_gh_votes = {r["doi"]: int(r.get("github_votes") or 0) for r in raw_reqs}
+    req_issues = {r["doi"]: r.get("issue") for r in raw_reqs if r.get("issue")}
+    for d, r_ip in gh_in_progress.items():
+        if r_ip.get("url"):
+            req_issues.setdefault(d, r_ip["url"])
+    for d, cinfo in closed_np.items():
+        if cinfo.get("url"):
+            req_issues.setdefault(d, cinfo["url"])
+
+    def split_votes_for(doi):
+        s_obj = stats_papers.get(doi) if isinstance(stats_papers, dict) else None
+        wv = web_votes_map.get(doi, req_web_votes.get(doi, int((s_obj or {}).get("website_votes") or 0)))
+        closed_gv = int((closed_np.get(doi) or {}).get("votes") or 0)
+        gv = (req_gh_votes.get(doi, 0) + closed_gv) if (doi in req_gh_votes or closed_gv > 0) else int((s_obj or {}).get("github_votes") or 0)
+        return wv, gv, wv + gv
+
+    return {
+        "intake_data": intake_data,
+        "stats_data": stats_data,
+        "stats_papers": stats_papers,
+        "alias_to_canon": alias_to_canon,
+        "web_votes_map": web_votes_map,
+        "closed_np": closed_np,
+        "gh_in_progress": gh_in_progress,
+        "req_rows": raw_reqs,
+        "req_issues": req_issues,
+        "split_votes_for": split_votes_for,
+        "use_as_of": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d"),
+    }
+
+
 def compile_public_stats(reg, stats_dir, as_of_date, status_map=None, all_events=None):
     sdir = Path(stats_dir)
     alias_to_canonical, canonical_to_aliases = doi_alias_map(reg)

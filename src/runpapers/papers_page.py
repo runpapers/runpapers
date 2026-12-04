@@ -65,7 +65,8 @@ const STOPWORDS = new Set([
 "do", "does", "for", "from", "how", "in", "into", "is", "of", "on", "or", "paper", "papers",
 "show", "study", "studies", "that", "the", "their", "to", "using", "what", "which", "with"
 ]);
-const ID_PREFIX_RX = /^(?:https?:\/\/(?:dx\.)?doi\.org\/|https?:\/\/pubmed\.ncbi\.nlm\.nih\.gov\/|doi:|pmid:)/i;
+const ID_PREFIX_RX = /^(?:(?:https?:\/\/)?(?:(?:dx|www)\.)?doi\.org\/|https?:\/\/(?:www\.)?(?:pubmed\.ncbi\.nlm\.nih\.gov|ncbi\.nlm\.nih\.gov\/pubmed)\/|https?:\/\/(?:www\.)?(?:pmc\.ncbi\.nlm\.nih\.gov\/articles|ncbi\.nlm\.nih\.gov\/pmc\/articles)\/|doi:|pmid:|pmcid:)/i;
+const DOI_PREFIX_RX = /^(?:(?:https?:\/\/)?(?:(?:dx|www)\.)?doi\.org\/|doi[:\s]\s*)/i;
 const rxCache = new Map();
 function escapeRx(s) {
 return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -214,25 +215,41 @@ return out;
 }
 return { groups, byLabel, bySlug, resolve, resolveSlug, matchingSlugs, expand };
 }
+function safeDecodeUri(s) {
+if (s.indexOf("%") === -1) return s;
+try {
+return decodeURIComponent(s);
+} catch (_err) {
+return s.replace(/%([0-9A-Fa-f]{2})/g, function (_m, hex) {
+const code = parseInt(hex, 16);
+return code < 128 ? String.fromCharCode(code) : _m;
+});
+}
+}
+function cleanTrailingDoi(s) {
+let t = s.replace(/[.,;:]+$/, "");
+while (t.endsWith(")") && t.split(")").length > t.split("(").length) {
+t = t.slice(0, -1).replace(/[.,;:]+$/, "");
+}
+while (t.endsWith("]") && t.split("]").length > t.split("[").length) {
+t = t.slice(0, -1).replace(/[.,;:]+$/, "");
+}
+return t;
+}
 function normalizeDoiCandidate(s) {
-const clean = decodeURIComponent(String(s || "").trim())
-.replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, "")
-.replace(/^doi:\s*/i, "")
-.replace(/[.,;:)\]]+$/, "")
-.trim()
-.toLowerCase();
+const d = String(s || "").trim().replace(/^["']+|["']+$/g, "").replace(DOI_PREFIX_RX, "");
+const clean = cleanTrailingDoi(safeDecodeUri(d).trim()).toLowerCase();
 return /^10\.\d{4,9}\/\S+$/.test(clean) ? clean : null;
 }
 function parseIdentifier(raw) {
-const s = String(raw || "").trim();
-if (!s) return null;
-const pmUrl = s.match(/^https?:\/\/pubmed\.ncbi\.nlm\.nih\.gov\/(\d{1,9})\/?$/i);
-if (pmUrl) return { kind: "pmid", value: pmUrl[1] };
-const pmPref = s.match(/^pmid:\s*(\d{1,9})$/i);
-if (pmPref) return { kind: "pmid", value: pmPref[1] };
-if (/^\d{1,9}$/.test(s)) return { kind: "pmid", value: s };
-if (/^pmc\d+$/i.test(s)) return { kind: "pmcid", value: s.toUpperCase() };
-const doi = normalizeDoiCandidate(s);
+const t = String(raw || "").trim().replace(/^["']+|["']+$/g, "");
+if (!t) return null;
+const low = cleanTrailingDoi(t).toLowerCase();
+const pmMatch = low.match(/^(?:pmid:\s*|https?:\/\/(?:www\.)?(?:pubmed\.ncbi\.nlm\.nih\.gov|ncbi\.nlm\.nih\.gov\/pubmed)\/)?(\d{1,9})\/?$/);
+if (pmMatch) return { kind: "pmid", value: pmMatch[1] };
+const pmcMatch = low.match(/^(?:pmcid:\s*|https?:\/\/(?:www\.)?(?:ncbi\.nlm\.nih\.gov\/pmc\/articles|pmc\.ncbi\.nlm\.nih\.gov\/articles)\/)?(pmc\d+)\/?$/);
+if (pmcMatch) return { kind: "pmcid", value: pmcMatch[1].toUpperCase() };
+const doi = normalizeDoiCandidate(t);
 if (doi) return { kind: "doi", value: doi };
 return null;
 }
@@ -241,7 +258,7 @@ const direct = parseIdentifier(raw);
 if (direct && (direct.kind === "doi" || direct.kind === "pmid")) return direct.value;
 const s = String(raw || "").trim();
 const mDoi = s.match(/10\.\d{4,9}\/[^\s<>",;)\]]+/i);
-if (mDoi) return mDoi[0].toLowerCase();
+if (mDoi) return cleanTrailingDoi(safeDecodeUri(mDoi[0])).toLowerCase();
 const mPmid = s.match(/\bpmid[:\s]+(\d{5,9})\b/i);
 if (mPmid) return mPmid[1];
 return null;
@@ -268,7 +285,7 @@ if (!raw) continue;
 const tok = raw
 .replace(ID_PREFIX_RX, "")
 .replace(/\/+$/, "")
-.replace(/^[,;()[\]{}"']+|[,;()[\]{}"']+$/g, "")
+.replace(/^[.,;:()[\]{}"']+|[.,;:()[\]{}"']+$/g, "")
 .toLowerCase();
 if (tok) out.push(tok);
 }

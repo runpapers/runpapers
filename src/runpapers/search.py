@@ -17,7 +17,15 @@ _STOPWORDS = frozenset({
     "show", "study", "studies", "that", "the", "their", "to", "using", "what", "which", "with",
 })
 
-_ID_PREFIX_RX = re.compile(r"^(?:https?://(?:dx\.)?doi\.org/|https?://pubmed\.ncbi\.nlm\.nih\.gov/|doi:|pmid:)", re.I)
+_ID_PREFIX_RX = re.compile(
+    r"^(?:"
+    r"(?:https?://)?(?:(?:dx|www)\.)?doi\.org/|"
+    r"https?://(?:www\.)?(?:pubmed\.ncbi\.nlm\.nih\.gov|ncbi\.nlm\.nih\.gov/pubmed)/|"
+    r"https?://(?:www\.)?(?:pmc\.ncbi\.nlm\.nih\.gov/articles|ncbi\.nlm\.nih\.gov/pmc/articles)/|"
+    r"doi:|pmid:|pmcid:"
+    r")",
+    re.I,
+)
 
 
 def _default_vocab(voc=None):
@@ -39,7 +47,7 @@ def query_tokens(query):
     """Whitespace tokens normalized for `search_text` matching (preserving DOI slashes and gene/assay hyphens)."""
     out = []
     for raw in (query or "").strip().split():
-        tok = _ID_PREFIX_RX.sub("", raw.strip()).rstrip("/").strip(",;()[]{}\"'").lower()
+        tok = _ID_PREFIX_RX.sub("", raw.strip()).rstrip("/").strip(".,;:()[]{}\"'").lower()
         if tok:
             out.append(tok)
     return out
@@ -209,26 +217,48 @@ def _group_filter_ok(group, wanted_list, tag_slugs_map, voc):
     return bool(have & target_slugs)
 
 
-def _id_match(entry, query):
-    q = (query or "").strip()
-    if not q:
-        return False
+def _clean_trailing_doi(t):
+    t = t.rstrip(".,;:")
+    while t.endswith(")") and t.count(")") > t.count("("):
+        t = t[:-1].rstrip(".,;:")
+    while t.endswith("]") and t.count("]") > t.count("["):
+        t = t[:-1].rstrip(".,;:")
+    return t
+
+
+def _parse_search_id(raw):
+    t = _clean_trailing_doi(str(raw or "").strip().strip("\"'"))
+    if not t:
+        return None, None
     try:
-        kind, val = ids.parse_id(q)
+        kind, val = ids.parse_id(t)
     except ids.IdError:
+        return None, None
+    if kind == "doi":
+        val = _clean_trailing_doi(val)
+        if not ids.DOI_RX.match(val):
+            return None, None
+    return kind, val
+
+
+def _id_match(entry, query):
+    kind, val = _parse_search_id(query)
+    if not kind:
         return False
     if kind == "doi":
-        dois = {entry.get("doi", "")}
+        dois = {str(entry.get("doi") or "").lower()}
         if entry.get("preprint_doi"):
             try:
                 dois.add(ids.normalize_doi(entry["preprint_doi"]))
             except ids.IdError:
-                pass
+                dois.add(str(entry["preprint_doi"]).strip().lower())
         for d in entry.get("other_dois") or []:
+            if not d:
+                continue
             try:
                 dois.add(ids.normalize_doi(d))
             except ids.IdError:
-                pass
+                dois.add(str(d).strip().lower())
         return val in dois
     if kind == "pmid":
         return str(entry.get("pmid") or "") == val

@@ -16,12 +16,8 @@ from pathlib import Path
 from . import DEFAULT_BASE, __version__, ids, papers_page, requests_log, search, stats, vocab
 from .recipes import check_tolerance, format_expected
 from .registry import read_json, sha256_file
-from .requests_log import closed_not_planned_issues
-from .requests_log import in_progress_github_issues
 from .requests_log import issue_url as requests_issue_url
 from .requests_log import normalize_public_status_key
-from .requests_log import normalize_votes_map
-from .requests_log import summary as requests_summary
 from .verify import PUBLIC_TARGETS, _measured_mem_gb, _measured_minutes, fits_ci, now, record, resources, status
 from .workspace import shipped
 
@@ -3640,7 +3636,11 @@ def _human_request_status(status_key, reason=None):
 
 
 def _request_details(r, planned_entry=None):
-    p = {k: r.get(k) for k in (*requests_log.META_KEYS, "tags") if r.get(k)}
+    p = {
+        k: r.get(k)
+        for k in (*requests_log.META_KEYS, "preprint_doi", "other_dois", "collection", "collections", "summary", "tags")
+        if r.get(k)
+    }
     p.update({k: v for k, v in (planned_entry or {}).items() if v})
     if r.get("title") and r.get("title") != r.get("doi"):
         p.setdefault("title", r["title"])
@@ -3838,16 +3838,19 @@ def build(
     install = install_cmd or cfg.get("install_cmd") or "uvx runpapers"
     repo = reg.config.get("publish", {}).get("github_repo", "runpapers/runpapers")
     hf_org = reg.config.get("publish", {}).get("hf_org", "RunPapers")
-    from .catalog import _planned_entry, _published_at, parse_skill_frontmatter
+    from .catalog import _planned_entry, _published_at, _unreleased_planned_fields, parse_skill_frontmatter
     from .release import active_hold, current, figures_pdf_meta, latest_published, materialize_published
     voc = vocab.load(root=reg.root)
-    if intake_path is not None:
-        inp = Path(intake_path)
-    else:
-        env_inp = os.environ.get("RUNPAPERS_INTAKE", "").strip()
-        inp = Path(env_inp) if env_inp else (reg.root / "build" / "intake.json")
-    intake_data = read_json(inp) if inp.is_file() else None
-    web_votes_map = {}
+    ctx = stats.load_catalog_state(reg, stats_path=stats_path, intake_path=intake_path)
+    intake_data = ctx["intake_data"]
+    stats_papers = ctx["stats_papers"]
+    alias_to_canon = ctx["alias_to_canon"]
+    web_votes_map = ctx["web_votes_map"]
+    closed_np = ctx["closed_np"]
+    gh_in_progress = ctx["gh_in_progress"]
+    raw_reqs = ctx["req_rows"]
+    req_issues = ctx["req_issues"]
+    _split_votes_for = ctx["split_votes_for"]
     approved_comments_map = {}
     feedback_map = {}
     turnstile_sitekey = ""
@@ -3861,7 +3864,6 @@ def build(
             except ids.IdError:
                 continue
             feedback_map[nd] = {k: max(0, int(counts.get(k) or 0)) for k in ("up", "down")}
-        web_votes_map = normalize_votes_map(intake_data.get("votes"), reg=reg)
         for raw_d, items in (intake_data.get("approved_comments") or {}).items():
             if str(raw_d).startswith("st-") or not isinstance(items, list):
                 continue
@@ -3874,41 +3876,7 @@ def build(
                 merged_cm = [*approved_comments_map.get(nd, ()), *cleaned]
                 merged_cm.sort(key=lambda c: str(c.get("date") or ""))
                 approved_comments_map[nd] = merged_cm
-
-    stats_data, stats_papers, alias_to_canon = stats.load_stats_papers(reg, stats_path=stats_path)
-    if intake_data is None:
-        web_votes_map = normalize_votes_map(
-            {
-                raw_d: s_obj.get("website_votes")
-                for raw_d, s_obj in stats_papers.items()
-                if isinstance(s_obj, dict) and int(s_obj.get("website_votes") or 0) > 0
-            },
-            reg=reg,
-        )
     use_as_of = str(as_of)[:10] if as_of else _today_utc()
-
-    closed_np = closed_not_planned_issues(reg)
-    gh_in_progress = in_progress_github_issues(reg)
-    raw_reqs = requests_summary(reg, website_votes=web_votes_map)
-    req_web_votes = {r["doi"]: int(r.get("website_votes") or 0) for r in raw_reqs}
-    req_gh_votes = {r["doi"]: int(r.get("github_votes") or 0) for r in raw_reqs}
-    req_issues = {r["doi"]: r.get("issue") for r in raw_reqs if r.get("issue")}
-    for d, r_ip in gh_in_progress.items():
-        if r_ip.get("url"):
-            req_issues.setdefault(d, r_ip["url"])
-    for d, cinfo in closed_np.items():
-        if cinfo.get("url"):
-            req_issues.setdefault(d, cinfo["url"])
-
-    def _split_votes_for(doi):
-        s_obj = stats_papers.get(doi) if isinstance(stats_papers, dict) else None
-        wv = web_votes_map.get(doi, req_web_votes.get(doi, int((s_obj or {}).get("website_votes") or 0)))
-        closed_gv = int((closed_np.get(doi) or {}).get("votes") or 0)
-        if doi in req_gh_votes or closed_gv > 0:
-            gv = req_gh_votes.get(doi, 0) + closed_gv
-        else:
-            gv = int((s_obj or {}).get("github_votes") or 0)
-        return wv, gv, wv + gv
 
     out = Path(out or reg.root / "build" / "site")
     if out.exists():
@@ -3927,7 +3895,7 @@ def build(
     unreleased_packs = {}
     for pk in reg.packs():
         latest_rel = latest_published(pk)
-        if latest_rel is None and not include_unreleased:
+        if active_hold(pk) is not None or (latest_rel is None and not include_unreleased):
             unreleased_packs[pk.doi] = pk
             continue
 
@@ -3962,14 +3930,8 @@ def build(
             pack_res = resources(pk, l1_dir)
 
         pub_at = (card_rel or {}).get("published_at") or _published_at(src_pk)
-        raw_u = stats_papers.get(pk.doi) if isinstance(stats_papers, dict) else None
-        first_rel = (
-            (raw_u.get("first_released") if isinstance(raw_u, dict) else None)
-            or stats.first_released_date(pk.doi, pk, ())
-            or (str(pub_at)[:10] if pub_at else None)
-        )
-        pack_is_new = stats.is_new_on(first_rel, use_as_of) if first_rel else False
-        card_usage = _public_usage(raw_u, is_new=pack_is_new, first_released=first_rel, as_of=use_as_of)
+        card_usage = stats.pack_public_usage(pk, pub_at, stats_papers, use_as_of)
+        pack_is_new = bool(card_usage.get("is_new"))
         pack_wv, pack_gv, pack_votes = _split_votes_for(pk.doi)
         cl_path = src_pk.dir / "CHANGELOG.md"
         cl_sections = (
@@ -4087,15 +4049,7 @@ def build(
             continue
         if d in unreleased_packs:
             upk = unreleased_packs[d]
-            h_info = active_hold(upk)
-            h_reason = str(h_info.get("reason") or "").strip() if h_info else None
-            merged_tags = upk.tags if any(upk.tags.values()) else p.get("tags")
-            planned[d] = {
-                **p,
-                "tags": vocab.normalize_tags(merged_tags),
-                "status": "in_progress",
-                **({"status_reason": h_reason} if h_reason else {}),
-            }
+            planned[d] = _unreleased_planned_fields(p, upk, active_hold(upk))
         elif d in gh_in_progress:
             planned[d] = {**p, "status": "in_progress"}
         else:
@@ -4322,8 +4276,11 @@ def build(
         "planned": [
             {
                 "doi": d,
-                **{k: p.get(k) for k in ("title", "pmid", "first_author", "senior_author", "journal", "year",
-                                         "collection", "tags", "status", "status_reason")},
+                **{k: p.get(k) for k in (
+                    "title", "pmid", "pmcid", "preprint_doi", "other_dois",
+                    "first_author", "senior_author", "journal", "year",
+                    "collection", "collections", "summary", "tags", "status", "status_reason",
+                )},
                 "website_votes": _split_votes_for(d)[0],
                 "github_votes": _split_votes_for(d)[1],
                 "votes": _split_votes_for(d)[2],

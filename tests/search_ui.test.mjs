@@ -310,11 +310,32 @@ test("searching marmoset, Callithrix, DOI, PMID, or SMYD2 finds 10.1016/j.cell.2
       `expected ${targetDoi} in available results for ${q}`,
     );
   }
-  // Unique identifier queries match only 10.1016/j.cell.2026.10.012.
-  for (const exactQ of [targetDoi, "43020019", "PMID: 43020019", "10.64898/2025.12.15.694496"]) {
+  // Unique identifier queries (including PMCID, PMC URLs, www.doi.org, bare doi.org, percent-encoded DOI, and trailing sentence punctuation) match only 10.1016/j.cell.2026.10.012.
+  for (const exactQ of [
+    targetDoi,
+    `${targetDoi}.`,
+    `https://www.doi.org/${targetDoi}`,
+    `doi.org/${targetDoi}`,
+    `doi ${targetDoi}`,
+    "https://doi.org/10.1016%2Fj.cell.2026.10.012",
+    "43020019",
+    "PMID: 43020019",
+    "https://www.ncbi.nlm.nih.gov/pubmed/43020019/",
+    "PMC13786409",
+    "PMCID: PMC13786409",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC13786409/",
+    "10.64898/2025.12.15.694496",
+  ]) {
     const res = SearchUI.filterSearchIndex(searchData, { query: exactQ });
     assert.deepEqual(res.entries.map((e) => e.doi), [targetDoi], `exact ID match for ${exactQ}`);
   }
+  // Literal `%` queries ("50%", "10% striatal") and `/papers/?q=50%25` never throw URIError and render zero-results state cleanly.
+  assert.deepEqual(SearchUI.filterSearchIndex(searchData, { query: "50%" }).entries, []);
+  assert.deepEqual(SearchUI.filterSearchIndex(searchData, { query: "10% striatal" }).entries, []);
+  const pctDom = createMiniDom("?q=50%25");
+  const pctCtrl = SearchUI.initPapersPage(pctDom.doc, pctDom.win);
+  assert.equal(pctCtrl.getState().query, "50%");
+  assert.ok(pctDom.results.walk().some((n) => n.className === "zero-box"));
   // Gene query "SMYD2" returns 10.1016/j.cell.2026.10.012 and only available packs whose search_text contains "smyd2".
   const smyd2Entries = SearchUI.filterSearchIndex(searchData, { query: "SMYD2" }).entries;
   assert.ok(smyd2Entries.some((e) => e.doi === targetDoi && e.status === "available"));
@@ -564,6 +585,36 @@ test("search.js, rp search --json, and MCP search_papers return identical DOIs o
       js: { query: "astrocyte" },
       cli: ["astrocyte"],
       mcp: { query: "astrocyte" },
+    },
+    {
+      js: { query: "PMCID: PMC13786409" },
+      cli: ["PMCID: PMC13786409"],
+      mcp: { query: "PMCID: PMC13786409" },
+    },
+    {
+      js: { query: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13786409/" },
+      cli: ["https://pmc.ncbi.nlm.nih.gov/articles/PMC13786409/"],
+      mcp: { query: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13786409/" },
+    },
+    {
+      js: { query: "https://www.doi.org/10.1016/j.cell.2026.10.012" },
+      cli: ["https://www.doi.org/10.1016/j.cell.2026.10.012"],
+      mcp: { query: "https://www.doi.org/10.1016/j.cell.2026.10.012" },
+    },
+    {
+      js: { query: "doi.org/10.1016/j.cell.2026.10.012" },
+      cli: ["doi.org/10.1016/j.cell.2026.10.012"],
+      mcp: { query: "doi.org/10.1016/j.cell.2026.10.012" },
+    },
+    {
+      js: { query: "10.1016/j.cell.2026.10.012." },
+      cli: ["10.1016/j.cell.2026.10.012."],
+      mcp: { query: "10.1016/j.cell.2026.10.012." },
+    },
+    {
+      js: { query: "50%" },
+      cli: ["50%"],
+      mcp: { query: "50%" },
     },
   ];
 

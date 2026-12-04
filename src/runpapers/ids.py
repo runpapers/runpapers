@@ -11,7 +11,8 @@ import urllib.parse
 DOI_RX = re.compile(r"^10\.\d{4,9}/\S+$")
 _SAFE = set("abcdefghijklmnopqrstuvwxyz0123456789.-_")
 _DOI_PREFIXES = ("https://doi.org/", "http://doi.org/", "https://dx.doi.org/", "http://dx.doi.org/",
-                 "https://www.doi.org/", "doi.org/", "doi:", "doi ")
+                 "https://www.doi.org/", "http://www.doi.org/", "dx.doi.org/", "www.doi.org/",
+                 "doi.org/", "doi:", "doi ")
 
 
 class IdError(ValueError):
