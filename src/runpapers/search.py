@@ -39,7 +39,7 @@ def query_tokens(query):
     """Whitespace tokens normalized for `search_text` matching (preserving DOI slashes and gene/assay hyphens)."""
     out = []
     for raw in (query or "").strip().split():
-        tok = _ID_PREFIX_RX.sub("", raw.strip()).strip(",;()[]{}\"'").lower()
+        tok = _ID_PREFIX_RX.sub("", raw.strip()).rstrip("/").strip(",;()[]{}\"'").lower()
         if tok:
             out.append(tok)
     return out
@@ -250,13 +250,11 @@ def _token_in_search_text(tok, search_text, voc):
 
 def score_entry(entry, query="", voc=None, match_all_tokens=True):
     v = _default_vocab(voc)
-    avail = public_status(entry) == "available"
-    stage_bonus = (STAGE_RANK.get(entry.get("stage", "runs" if avail else "planned"), 0) * 0.08) if avail else 0.0
     q = (query or "").strip()
     if not q:
-        return 1.0 + stage_bonus
+        return 1.0
     if _id_match(entry, q):
-        return 1000.0 + stage_bonus
+        return 1000.0
 
     stext = entry.get("search_text") or build_search_text(entry, voc=v)
     if match_all_tokens:
@@ -278,8 +276,16 @@ def score_entry(entry, query="", voc=None, match_all_tokens=True):
     ]
     title = [entry.get("title") or ""]
     authors = [entry.get("first_author") or "", entry.get("senior_author") or "", entry.get("slug") or ""]
-    summary = [entry.get("summary") or "", *(entry.get("collections") or []), entry.get("journal") or ""]
-    rec_texts = [f"{r.get('id', '')} {r.get('panel', '')} {r.get('title', '')}" for r in (entry.get("recipes") or []) if isinstance(r, dict)]
+    cols = [
+        *(entry.get("collections") or []),
+        *([entry["collection"]] if isinstance(entry.get("collection"), str) else []),
+    ]
+    summary = [entry.get("summary") or "", *cols, entry.get("journal") or ""]
+    rec_texts = (
+        [str(rt) for rt in entry["recipe_texts"]]
+        if isinstance(entry.get("recipe_texts"), list)
+        else [f"{r.get('id', '')} {r.get('panel', '')} {r.get('title', '')}" for r in (entry.get("recipes") or []) if isinstance(r, dict)]
+    )
     rec_texts.extend(str(p) for p in (entry.get("panels") or []))
     id_texts = [
         entry.get("doi") or "",
@@ -321,7 +327,7 @@ def score_entry(entry, query="", voc=None, match_all_tokens=True):
     if match_all_tokens and matched < len(tokens) and not all(_token_in_search_text(t, stext, v) for t in query_tokens(q)):
         return 0.0
     coverage = matched / len(tokens)
-    return round(total * (0.5 + 0.5 * coverage) + stage_bonus, 4)
+    return round(total * (0.5 + 0.5 * coverage), 4)
 
 
 class _DescStr:
@@ -338,15 +344,30 @@ class _DescStr:
         return self.s == other.s
 
 
+def _is_num(val):
+    return isinstance(val, (int, float)) and not isinstance(val, bool)
+
+
 def _usage_total(entry):
     u = entry.get("usage")
     if not isinstance(u, dict):
         return None
-    for key in ("score_30d", "total_30d", "total"):
-        if isinstance(u.get(key), (int, float)):
+    for key in ("score_30d", "total_30d", "used_30d", "total"):
+        if _is_num(u.get(key)):
             return float(u[key])
-    nums = [float(u[k]) for k in ("human_views", "agent_views", "downloads") if isinstance(u.get(k), (int, float))]
-    return sum(nums) if nums else None
+    total = 0.0
+    found = False
+    if _is_num(u.get("people_views")):
+        total += float(u["people_views"])
+        found = True
+    elif _is_num(u.get("human_views")):
+        total += float(u["human_views"])
+        found = True
+    for k in ("agent_views", "downloads"):
+        if _is_num(u.get(k)):
+            total += float(u[k])
+            found = True
+    return total if found else None
 
 
 def _newest_key(e):
@@ -445,6 +466,26 @@ def build_search_entry(entry, voc=None, repo="runpapers/runpapers"):
     st = public_status(entry)
     tags = vocab.normalize_tags(entry.get("tags"))
     tslugs = entry_tag_slugs(entry, voc=v)
+    prof_raw = entry.get("profile") or {}
+    prof = {
+        k: [str(x) for x in prof_raw[k] if str(x).strip()]
+        for k in ("species", "tissues", "assays", "cell_types", "key_genes")
+        if prof_raw.get(k)
+    }
+    cols = list(dict.fromkeys(
+        str(c).strip()
+        for c in [*(entry.get("collections") or []), *([entry["collection"]] if isinstance(entry.get("collection"), str) else [])]
+        if c and str(c).strip()
+    ))
+    recipe_texts = (
+        [str(rt) for rt in entry["recipe_texts"]]
+        if isinstance(entry.get("recipe_texts"), list)
+        else [
+            f"{r.get('id', '')} {r.get('panel', '')} {r.get('title', '')}".strip()
+            for r in (entry.get("recipes") or [])
+            if isinstance(r, dict)
+        ]
+    )
     panels = list(dict.fromkeys(
         str(p).strip()
         for p in (entry.get("panels") or [r.get("panel") for r in (entry.get("recipes") or []) if isinstance(r, dict)])
@@ -454,6 +495,7 @@ def build_search_entry(entry, voc=None, repo="runpapers/runpapers"):
     return {
         "doi": doi,
         "pmid": str(entry["pmid"]) if entry.get("pmid") else None,
+        "pmcid": str(entry["pmcid"]).upper() if entry.get("pmcid") else None,
         "preprint_doi": str(entry["preprint_doi"]) if entry.get("preprint_doi") else None,
         "other_dois": list(entry.get("other_dois") or []),
         "slug": slug,
@@ -464,6 +506,9 @@ def build_search_entry(entry, voc=None, repo="runpapers/runpapers"):
         "journal": entry.get("journal") or "",
         "year": entry_year(entry) or None,
         "summary": entry.get("summary") or "",
+        "collections": cols,
+        "profile": prof,
+        "recipe_texts": recipe_texts,
         "panels": panels,
         "status": st,
         "status_reason": entry.get("status_reason") if st in ("not_possible", "in_progress") else None,

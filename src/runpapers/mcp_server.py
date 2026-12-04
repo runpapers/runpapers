@@ -246,6 +246,7 @@ def handle_tool_call(catalog, name, arguments):
                     "votes": int(e.get("votes") or 0),
                     "issue_url": e.get("issue_url"),
                     "published_at": e.get("published_at"),
+                    "usage": e.get("usage"),
                     "stage": e.get("stage") or ("released" if search.public_status(e) == "available" else "planned"),
                     "badges": e.get("badges", {}),
                     "summary": e.get("summary", ""),

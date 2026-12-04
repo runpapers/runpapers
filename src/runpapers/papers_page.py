@@ -284,16 +284,19 @@ const parsed = parseIdentifier(query);
 if (!parsed) return false;
 if (parsed.kind === "doi") {
 if (String(entry.doi || "").toLowerCase() === parsed.value) return true;
-if (entry.preprint_doi && String(entry.preprint_doi).toLowerCase() === parsed.value) return true;
+if (entry.preprint_doi && (normalizeDoiCandidate(entry.preprint_doi) || String(entry.preprint_doi).toLowerCase()) === parsed.value) return true;
 if (Array.isArray(entry.other_dois)) {
 for (const od of entry.other_dois) {
-if (od && String(od).toLowerCase() === parsed.value) return true;
+if (od && (normalizeDoiCandidate(od) || String(od).toLowerCase()) === parsed.value) return true;
 }
 }
 return false;
 }
 if (parsed.kind === "pmid") {
 return String(entry.pmid || "") === parsed.value;
+}
+if (parsed.kind === "pmcid") {
+return String(entry.pmcid || "").toUpperCase() === parsed.value;
 }
 return false;
 }
@@ -327,31 +330,53 @@ if (!tokenInSearchText(t, stext, vocIdx)) return 0.0;
 }
 const toks = tokenize(q);
 const useToks = toks.length ? toks : qToks;
+const prof = (entry.profile && typeof entry.profile === "object") ? entry.profile : {};
+const genes = new Set(Array.isArray(prof.key_genes) ? prof.key_genes.map((x) => String(x).toLowerCase()) : []);
 const tagVals = [];
 for (const g of GROUPS) {
 for (const lbl of (entry.tags && entry.tags[g]) || []) tagVals.push(lbl);
 }
+for (const pk of ["species", "tissues", "assays", "cell_types"]) {
+if (Array.isArray(prof[pk])) {
+for (const pv of prof[pk]) tagVals.push(pv);
+}
+}
 const idTexts = [
 entry.doi || "",
 entry.pmid || "",
+entry.pmcid || "",
 entry.preprint_doi || "",
 ...(Array.isArray(entry.other_dois) ? entry.other_dois : []),
 ];
 const titles = [entry.title || ""];
 const authors = [entry.first_author || "", entry.senior_author || "", entry.slug || ""];
-const summaries = [entry.summary || "", entry.journal || ""];
-const panels = Array.isArray(entry.panels) ? entry.panels : [];
+const cols = [
+...(Array.isArray(entry.collections) ? entry.collections : []),
+...(typeof entry.collection === "string" ? [entry.collection] : []),
+];
+const summaries = [entry.summary || "", ...cols, entry.journal || ""];
+const recTexts = [
+...(Array.isArray(entry.recipe_texts) ? entry.recipe_texts : []),
+...(Array.isArray(entry.panels) ? entry.panels : []),
+];
 let total = 0.0;
 let matched = 0;
 for (const tok of useToks) {
 const variants = vocIdx.expand(tok);
 let s = 0.0;
+let geneHit = genes.has(tok);
+if (!geneHit && genes.size) {
+for (const v of variants) {
+if (genes.has(v)) { geneHit = true; break; }
+}
+}
+if (geneHit) s += 8.0;
 if (valueMatches(variants, idTexts)) s += 6.0;
 if (valueMatches(variants, tagVals)) s += 5.0;
 if (valueMatches(variants, titles)) s += 4.0;
 if (valueMatches(variants, authors)) s += 3.0;
 if (valueMatches(variants, summaries)) s += 2.0;
-if (valueMatches(variants, panels)) s += 1.5;
+if (valueMatches(variants, recTexts)) s += 1.5;
 if (s === 0.0 && tokenInSearchText(tok, stext, vocIdx)) s += 2.0;
 if (s > 0.0) {
 matched += 1;

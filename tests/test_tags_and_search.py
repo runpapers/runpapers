@@ -118,8 +118,13 @@ collection = ["BICAN basal ganglia 2026"]
 
 class TagsAndVocabTests(unittest.TestCase):
     def setUp(self):
-        self._saved = {k: os.environ.get(k) for k in ("RUNPAPERS_HOME", "RUNPAPERS_CACHE", "RUNPAPERS_NO_CAP")}
+        self._saved = {
+            k: os.environ.get(k)
+            for k in ("RUNPAPERS_HOME", "RUNPAPERS_CACHE", "RUNPAPERS_NO_CAP", "RUNPAPERS_STATS", "RUNPAPERS_INTAKE")
+        }
         self.addCleanup(self._restore_env)
+        os.environ.pop("RUNPAPERS_STATS", None)
+        os.environ.pop("RUNPAPERS_INTAKE", None)
         self.tmp = Path(tempfile.mkdtemp(prefix="rp-tags-test-"))
         self.addCleanup(shutil.rmtree, self.tmp, True)
         self.root = self.tmp / "reg"
@@ -729,6 +734,217 @@ class TagsAndVocabTests(unittest.TestCase):
         finally:
             httpd.shutdown()
             httpd.server_close()
+
+    def test_multi_pack_stats_and_stage_parity_across_cli_mcp_and_search_js(self):
+        from runpapers.registry import write_json
+
+        # Remove the default fixture pack so we control exact pack stages, timestamps, and titles.
+        shutil.rmtree(self.dir)
+        older_rel_doi = "10.9999/released.cross.2026"
+        older_preprint = "10.1101/2025.01.01.111111"
+        newer_runs_doi = "10.9999/unreleased.atlas.2026"
+
+        pk_rel = self._add_pack(
+            older_rel_doi,
+            pmid="61000001",
+            preprint_doi=older_preprint,
+            title="Cross-species atlas of primate putamen",
+            first_author="Nora Older",
+            year=2026,
+            key_genes=["SMYD2", "DRD2"],
+            cell_types=["D2 SPN", "astrocyte"],
+            tags_toml=(
+                'species = ["Human", "Marmoset"]\n'
+                'tissue_cell = ["Putamen"]\n'
+                'data_type = ["Single-nucleus multiome", "Spatial transcriptomics"]\n'
+                'disease = ["None (healthy donors)"]\n'
+                'collection = ["BICAN basal ganglia 2026"]\n'
+            ),
+        )
+        # Add PMCID on pk_rel to verify PMCID parity across search.py and search.js.
+        (pk_rel.dir / "pack.toml").write_text(
+            (pk_rel.dir / "pack.toml").read_text().replace('pmid = "61000001"\n', 'pmid = "61000001"\npmcid = "PMC11111111"\n')
+        )
+        pk_rel = self.reg.pack(older_rel_doi)
+        self.assertTrue(verify.run_l1(pk_rel, ci=False, quiet=True, keep_out=ops.l1_out(self.reg, pk_rel))["pass"])
+        verify.record_review(pk_rel, "pass", "critic")
+        verify.record_signoff(pk_rel, "approve", "RunPapers")
+        write_json(pk_rel.dir / "verify" / "usertest.json", {
+            "runs": [
+                {"agent": "claude", "pack_hash": pk_rel.content_hash(), "pass": True},
+                {"agent": "agy", "pack_hash": pk_rel.content_hash(), "pass": True},
+            ],
+        })
+        write_json(pk_rel.dir / "verify" / "release.json", {
+            "releases": [{
+                "version": "0.1.0",
+                "pack_hash": pk_rel.content_hash(),
+                "built": "2026-11-30T12:00:00Z",
+                "published": {
+                    "zenodo": {"at": "2026-11-30T12:00:00Z", "doi": "10.5281/zenodo.999001", "url": "https://zenodo.org/records/999001"},
+                },
+            }],
+        })
+        self.assertEqual(verify.status(pk_rel)["stage"], "released")
+
+        # Title "Atlas of spatial..." sorts alphabetically BEFORE "Cross-species...", while stage="runs" is lower than "released".
+        pk_runs = self._add_pack(
+            newer_runs_doi,
+            pmid="61000002",
+            title="Atlas of spatial organization in marmoset putamen",
+            first_author="Maya Newer",
+            year=2026,
+            key_genes=["DRD1", "DRD2"],
+            cell_types=["D1 SPN", "astrocyte"],
+            tags_toml=(
+                'species = ["Human", "Marmoset"]\n'
+                'tissue_cell = ["Putamen"]\n'
+                'data_type = ["Spatial transcriptomics"]\n'
+                'disease = ["None (healthy donors)"]\n'
+                'collection = ["BICAN basal ganglia 2026"]\n'
+            ),
+        )
+        # Recipe title on pk_runs mentions "astrocyte" so astrocyte scores higher on pk_runs than pk_rel in both Python and JS.
+        (pk_runs.dir / "pack.toml").write_text(
+            (pk_runs.dir / "pack.toml").read_text().replace('title = "Summary counts"', 'title = "Astrocyte spatial counts"')
+        )
+        pk_runs = self.reg.pack(newer_runs_doi)
+        self.assertTrue(verify.run_l1(pk_runs, ci=False, quiet=True, keep_out=ops.l1_out(self.reg, pk_runs))["pass"])
+        l1_runs_path = pk_runs.dir / "verify" / "l1.json"
+        l1_runs = json.loads(l1_runs_path.read_text())
+        l1_runs["at"] = "2026-12-04T15:00:00Z"
+        write_json(l1_runs_path, l1_runs)
+        self.assertEqual(verify.status(pk_runs)["stage"], "runs")
+
+        (self.root / "collections" / "bican-2026.toml").write_text(
+            '[[paper]]\ndoi = "10.9999/planned.marm.low"\ntitle = "Zeta planned marmoset putamen"\nyear = 2026\n'
+            '[paper.tags]\nspecies = ["Marmoset"]\ntissue_cell = ["Putamen"]\n'
+            '[[paper]]\ndoi = "10.9999/planned.marm.voted"\ntitle = "Beta planned marmoset putamen"\nyear = 2026\n'
+            '[paper.tags]\nspecies = ["Marmoset"]\ntissue_cell = ["Putamen"]\n'
+        )
+
+        def assert_all_surfaces(sdir_cur, expected_marmoset_dois):
+            sidx = json.loads((sdir_cur / "papers" / "search.json").read_text())
+            lcat = catalog.LocalCatalog(self.reg)
+            self.assertEqual(
+                [e["doi"] for e in search.filter_search_index(sidx, species=["marmoset"])["entries"]],
+                expected_marmoset_dois,
+            )
+            self.assertEqual(self._cli_search_dois(["--species", "marmoset"]), expected_marmoset_dois)
+            mcp_marm = mcp_server.handle_tool_call(lcat, "search_papers", {"species": ["marmoset"]})
+            self.assertEqual([m["doi"] for m in mcp_marm["structuredContent"]["matches"]], expected_marmoset_dois)
+
+            # Query parity across released and unreleased packs (equal tag match, gene weight, recipe weight, PMCID).
+            query_expectations = [
+                ("putamen", [newer_runs_doi, older_rel_doi, *expected_marmoset_dois[2:]]),
+                ("MERFISH", [newer_runs_doi, older_rel_doi]),
+                ("SMYD2", [older_rel_doi]),
+                ("astrocyte", [newer_runs_doi, older_rel_doi]),
+                ("PMC11111111", [older_rel_doi]),
+            ]
+            for q_str, want_q_dois in query_expectations:
+                self.assertEqual([e["doi"] for e in search.filter_search_index(sidx, query=q_str)["entries"]], want_q_dois, q_str)
+                self.assertEqual(self._cli_search_dois([q_str]), want_q_dois, q_str)
+                mcp_q = mcp_server.handle_tool_call(lcat, "search_papers", {"query": q_str})
+                self.assertEqual([m["doi"] for m in mcp_q["structuredContent"]["matches"]], want_q_dois, q_str)
+
+            if shutil.which("node"):
+                js_check = (
+                    "const assert = require('node:assert/strict');"
+                    "const fs = require('node:fs');"
+                    f"const S = require({json.dumps(str(sdir_cur / 'search.js'))});"
+                    f"const data = JSON.parse(fs.readFileSync({json.dumps(str(sdir_cur / 'papers' / 'search.json'))}, 'utf8'));"
+                    f"assert.deepEqual(S.filterSearchIndex(data, {{species: ['marmoset']}}).entries.map(e => e.doi), {json.dumps(expected_marmoset_dois)});"
+                    + "".join(
+                        f"assert.deepEqual(S.filterSearchIndex(data, {{query: {json.dumps(qs)}}}).entries.map(e => e.doi), {json.dumps(wd)});"
+                        for qs, wd in query_expectations
+                    )
+                )
+                proc = subprocess.run(["node", "-e", js_check], capture_output=True, text=True)
+                self.assertEqual(proc.returncode, 0, proc.stdout + "\n" + proc.stderr)
+
+        # 1. No stats.json: zero usage ties break by published_at descending (newer_runs_doi ahead of older_rel_doi).
+        sdir_nostats, _ = site.build(self.reg, out=self.tmp / "site-nostats", base_url="http://127.0.0.1", include_unreleased=True)
+        assert_all_surfaces(
+            sdir_nostats,
+            [newer_runs_doi, older_rel_doi, "10.9999/planned.marm.voted", "10.9999/planned.marm.low"],
+        )
+
+        # 2. build/stats.json has non-zero usage on older_rel_doi (plus preprint alias merge) and omits newer_runs_doi,
+        #    plus website_votes on planned.marm.low when intake.json is absent -> older_rel_doi ranks first!
+        write_json(self.root / "build" / "stats.json", {
+            "as_of": "2026-12-04",
+            "papers": {
+                older_rel_doi: {
+                    "status": "Available",
+                    "first_released": "2026-11-30",
+                    "people_views": 100,
+                    "human_views": 100,
+                    "agent_views": 30,
+                    "downloads": 20,
+                    "downloads_breakdown": {"rp_get": 5, "zenodo": 10, "huggingface": 5, "github": 0},
+                    "used_30d": 150,
+                },
+                older_preprint: {
+                    "status": "Available",
+                    "people_views": 10,
+                    "human_views": 10,
+                    "agent_views": 2,
+                    "downloads": 0,
+                    "downloads_breakdown": {"rp_get": 0, "zenodo": 0, "huggingface": 0, "github": 0},
+                    "used_30d": 12,
+                },
+                "10.9999/planned.marm.low": {
+                    "status": "Requested",
+                    "website_votes": 4,
+                    "github_votes": 0,
+                    "votes": 4,
+                    "used_30d": 0,
+                },
+            },
+        })
+        sdir_stats, _ = site.build(self.reg, out=self.tmp / "site-stats", base_url="http://127.0.0.1", include_unreleased=True)
+        assert_all_surfaces(
+            sdir_stats,
+            [older_rel_doi, newer_runs_doi, "10.9999/planned.marm.low", "10.9999/planned.marm.voted"],
+        )
+        det_rel = catalog.LocalCatalog(self.reg).paper_detail(older_rel_doi)
+        self.assertEqual(det_rel["usage"]["total_30d"], 162)
+        det_runs = catalog.LocalCatalog(self.reg).paper_detail(newer_runs_doi)
+        self.assertEqual(det_runs["usage"]["total_30d"], 0)
+
+        # 3. RUNPAPERS_STATS pointing to a non-existent path overrides build/stats.json cleanly -> back to newest tie-break.
+        os.environ["RUNPAPERS_STATS"] = str(self.tmp / "missing-override-stats.json")
+        try:
+            sdir_override, _ = site.build(self.reg, out=self.tmp / "site-override", base_url="http://127.0.0.1", include_unreleased=True)
+            assert_all_surfaces(
+                sdir_override,
+                [newer_runs_doi, older_rel_doi, "10.9999/planned.marm.voted", "10.9999/planned.marm.low"],
+            )
+        finally:
+            os.environ.pop("RUNPAPERS_STATS", None)
+
+        # 4. Zero usage in stats.json on older_rel_doi and omitted newer_runs_doi still breaks ties by newest first.
+        write_json(self.root / "build" / "stats.json", {
+            "as_of": "2026-12-04",
+            "papers": {
+                older_rel_doi: {
+                    "status": "Available",
+                    "first_released": "2026-11-30",
+                    "people_views": 0,
+                    "human_views": 0,
+                    "agent_views": 0,
+                    "downloads": 0,
+                    "downloads_breakdown": {"rp_get": 0, "zenodo": 0, "huggingface": 0, "github": 0},
+                    "used_30d": 0,
+                },
+            },
+        })
+        sdir_zerostats, _ = site.build(self.reg, out=self.tmp / "site-zerostats", base_url="http://127.0.0.1", include_unreleased=True)
+        assert_all_surfaces(
+            sdir_zerostats,
+            [newer_runs_doi, older_rel_doi, "10.9999/planned.marm.voted", "10.9999/planned.marm.low"],
+        )
 
     # Real repository check: 10.1016/j.cell.2026.10.012 carries verified five-group tags without changing its content hash,
     # all 28 BICAN collection entries pass lint, /papers/ builds cleanly, and `node --test tests/search_ui.test.mjs` passes.

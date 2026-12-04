@@ -329,7 +329,7 @@ def c_search(a):
     )
     rows = [{"score": sc, **{k: e.get(k) for k in ("doi", "pmid", "title", "first_author", "journal", "year", "slug",
                                                    "packed", "status", "status_reason", "votes", "issue_url",
-                                                   "stage", "badges", "tags", "profile", "data_terms", "published_at")}}
+                                                   "stage", "badges", "tags", "profile", "data_terms", "published_at", "usage")}}
             for sc, e in hits]
     txt = "\n".join(
         f"{(r.get('status') or r.get('stage') or 'available'):13} {(r.get('slug') or ''):16} {r['doi']:32} {(r.get('title') or '')[:60]}"

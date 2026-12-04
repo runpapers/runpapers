@@ -297,14 +297,28 @@ test("searching marmoset, Callithrix, DOI, PMID, or SMYD2 finds 10.1016/j.cell.2
   ]) {
     const res = SearchUI.filterSearchIndex(searchData, { query: q });
     assert.ok(res.entries.length >= 1, `expected match for ${q}`);
-    assert.equal(res.entries[0].doi, targetDoi, `available pack must rank first for ${q}`);
-    assert.equal(res.entries[0].status, "available");
+    assert.equal(res.entries[0].status, "available", `available pack must rank first for ${q}`);
+    const firstNonAvail = res.entries.findIndex((e) => e.status !== "available");
+    if (firstNonAvail !== -1) {
+      assert.ok(
+        res.entries.slice(firstNonAvail).every((e) => e.status !== "available"),
+        `all available packs must precede non-available papers for ${q}`,
+      );
+    }
+    assert.ok(
+      res.entries.some((e) => e.doi === targetDoi && e.status === "available"),
+      `expected ${targetDoi} in available results for ${q}`,
+    );
   }
-  // Exact ID / pack-gene queries match only 10.1016/j.cell.2026.10.012.
-  for (const exactQ of [targetDoi, "43020019", "SMYD2"]) {
+  // Unique identifier queries match only 10.1016/j.cell.2026.10.012.
+  for (const exactQ of [targetDoi, "43020019", "PMID: 43020019", "10.64898/2025.12.15.694496"]) {
     const res = SearchUI.filterSearchIndex(searchData, { query: exactQ });
-    assert.deepEqual(res.entries.map((e) => e.doi), [targetDoi]);
+    assert.deepEqual(res.entries.map((e) => e.doi), [targetDoi], `exact ID match for ${exactQ}`);
   }
+  // Gene query "SMYD2" returns 10.1016/j.cell.2026.10.012 and only available packs whose search_text contains "smyd2".
+  const smyd2Entries = SearchUI.filterSearchIndex(searchData, { query: "SMYD2" }).entries;
+  assert.ok(smyd2Entries.some((e) => e.doi === targetDoi && e.status === "available"));
+  assert.ok(smyd2Entries.every((e) => e.status === "available" && e.search_text.includes("smyd2")));
   // `other_dois` on promoted packs match in browser `search.js` with exact parity to `search.py` and MCP `search_papers`.
   const otherDoiData = {
     vocab: searchData.vocab,
@@ -536,30 +550,144 @@ test("search.js, rp search --json, and MCP search_papers return identical DOIs o
       cli: ["Callithrix", "--tissue-cell", "putamen"],
       mcp: { query: "Callithrix", tissue_cell: ["putamen"] },
     },
+    {
+      js: { query: "MERFISH" },
+      cli: ["MERFISH"],
+      mcp: { query: "MERFISH" },
+    },
+    {
+      js: { query: "SMYD2" },
+      cli: ["SMYD2"],
+      mcp: { query: "SMYD2" },
+    },
+    {
+      js: { query: "astrocyte" },
+      cli: ["astrocyte"],
+      mcp: { query: "astrocyte" },
+    },
   ];
 
-  const env = { ...process.env, RUNPAPERS_HOME: ROOT, PYTHONPATH: path.join(ROOT, "src") };
-  for (const c of cases) {
-    const jsDois = SearchUI.filterSearchIndex(searchData, c.js).entries.map((e) => e.doi);
-    const cliOut = execFileSync(PYTHON, ["-m", "runpapers.cli", "search", ...c.cli, "--limit", "100", "--json"], {
+  function assertParity(sData, envObj, label) {
+    const batchPy = `
+import contextlib, io, json, sys
+from runpapers import catalog, cli, mcp_server
+from runpapers.registry import Registry
+
+root = sys.argv[1]
+cases = json.loads(sys.argv[2])
+cat = catalog.LocalCatalog(Registry(root))
+cli_out = []
+mcp_out = []
+for c in cases:
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(io.StringIO()):
+        cli.main(["search", *c["cli"], "--limit", "100", "--json"])
+    cli_out.append([r["doi"] for r in json.loads(buf.getvalue())])
+    res = mcp_server.handle_tool_call(cat, "search_papers", {**c["mcp"], "limit": 100})
+    mcp_out.append([m["doi"] for m in res["structuredContent"]["matches"]])
+print(json.dumps({"cli": cli_out, "mcp": mcp_out}))
+`;
+    const batchRaw = execFileSync(PYTHON, ["-c", batchPy, ROOT, JSON.stringify(cases)], {
       cwd: ROOT,
-      env,
+      env: envObj,
       encoding: "utf8",
     });
-    const cliDois = JSON.parse(cliOut).map((r) => r.doi);
-    assert.deepEqual(jsDois, cliDois, JSON.stringify(c.js));
-
-    const mcpPy = `
-import json
-from runpapers import catalog, mcp_server
-from runpapers.registry import Registry
-cat = catalog.LocalCatalog(Registry(${JSON.stringify(ROOT)}))
-res = mcp_server.handle_tool_call(cat, "search_papers", ${JSON.stringify({ ...c.mcp, limit: 100 })})
-print(json.dumps([m["doi"] for m in res["structuredContent"]["matches"]]))
-`;
-    const mcpOut = execFileSync(PYTHON, ["-c", mcpPy], { cwd: ROOT, env, encoding: "utf8" });
-    assert.deepEqual(jsDois, JSON.parse(mcpOut), JSON.stringify(c.mcp));
+    const batch = JSON.parse(batchRaw);
+    for (let i = 0; i < cases.length; i += 1) {
+      const c = cases[i];
+      const jsDois = SearchUI.filterSearchIndex(sData, c.js).entries.map((e) => e.doi);
+      assert.deepEqual(jsDois, batch.cli[i], `${label} CLI: ${JSON.stringify(c.js)}`);
+      assert.deepEqual(jsDois, batch.mcp[i], `${label} MCP: ${JSON.stringify(c.mcp)}`);
+    }
   }
+
+  // 1. Default repo environment (uses build/stats.json when present, else zero-usage fallback) + direct CLI subprocess check.
+  const defaultEnv = { ...process.env, RUNPAPERS_HOME: ROOT, PYTHONPATH: path.join(ROOT, "src") };
+  const subprocCliOut = execFileSync(
+    PYTHON,
+    ["-m", "runpapers.cli", "search", "--species", "marmoset", "--limit", "100", "--json"],
+    { cwd: ROOT, env: defaultEnv, encoding: "utf8" },
+  );
+  assert.deepEqual(
+    SearchUI.filterSearchIndex(searchData, { species: ["marmoset"] }).entries.map((e) => e.doi),
+    JSON.parse(subprocCliOut).map((r) => r.doi),
+  );
+  assertParity(searchData, defaultEnv, "default");
+
+  // 2. Explicit clean-CI state: stats.json absent (RUNPAPERS_STATS pointing to a missing file).
+  const missingStatsPath = path.join(tmpRoot, "nonexistent-stats.json");
+  const missingIntakePath = path.join(tmpRoot, "nonexistent-intake.json");
+  const siteNoStatsDir = path.join(tmpRoot, "site-no-stats");
+  const noStatsEnv = {
+    ...defaultEnv,
+    RUNPAPERS_STATS: missingStatsPath,
+    RUNPAPERS_INTAKE: missingIntakePath,
+  };
+  execFileSync(
+    PYTHON,
+    [
+      "-c",
+      "import sys; from pathlib import Path; from runpapers import registry, site; " +
+        "site.build(registry.Registry(Path(sys.argv[1])), out=Path(sys.argv[2]), base_url='https://runpapers.com', include_unreleased=True, l1_dir=Path(sys.argv[3]))",
+      ROOT,
+      siteNoStatsDir,
+      emptyL1Dir,
+    ],
+    { cwd: ROOT, env: noStatsEnv, stdio: "pipe" },
+  );
+  const noStatsData = JSON.parse(fs.readFileSync(path.join(siteNoStatsDir, "papers", "search.json"), "utf8"));
+  assertParity(noStatsData, noStatsEnv, "no-stats");
+
+  // 3. Partial stats.json state: older pack (10.1016/j.cell.2026.10.012) has non-zero usage while newer available pack is omitted/0.
+  const partialStatsPath = path.join(tmpRoot, "partial-stats.json");
+  fs.writeFileSync(
+    partialStatsPath,
+    JSON.stringify({
+      as_of: "2026-12-04",
+      papers: {
+        "10.1016/j.cell.2026.10.012": {
+          status: "Available",
+          first_released: "2026-11-30",
+          is_new: true,
+          people_views: 120,
+          human_views: 120,
+          agent_views: 42,
+          downloads: 30,
+          downloads_breakdown: { rp_get: 10, zenodo: 12, huggingface: 5, github: 3 },
+          used_30d: 192,
+        },
+        "10.1016/j.cell.2026.10.008": {
+          status: "Requested",
+          website_votes: 6,
+          github_votes: 0,
+          votes: 6,
+          used_30d: 0,
+        },
+      },
+    }),
+  );
+  const sitePartialStatsDir = path.join(tmpRoot, "site-partial-stats");
+  const partialStatsEnv = {
+    ...defaultEnv,
+    RUNPAPERS_STATS: partialStatsPath,
+    RUNPAPERS_INTAKE: missingIntakePath,
+  };
+  execFileSync(
+    PYTHON,
+    [
+      "-c",
+      "import sys; from pathlib import Path; from runpapers import registry, site; " +
+        "site.build(registry.Registry(Path(sys.argv[1])), out=Path(sys.argv[2]), base_url='https://runpapers.com', include_unreleased=True, l1_dir=Path(sys.argv[3]))",
+      ROOT,
+      sitePartialStatsDir,
+      emptyL1Dir,
+    ],
+    { cwd: ROOT, env: partialStatsEnv, stdio: "pipe" },
+  );
+  const partialStatsData = JSON.parse(fs.readFileSync(path.join(sitePartialStatsDir, "papers", "search.json"), "utf8"));
+  const marmPartialDois = SearchUI.filterSearchIndex(partialStatsData, { species: ["marmoset"] }).entries.map((e) => e.doi);
+  assert.equal(marmPartialDois[0], "10.1016/j.cell.2026.10.012");
+  assertParity(partialStatsData, partialStatsEnv, "partial-stats");
 });
 
 test("exact zero counts, download hover breakdown, 7-day New window, and 0-usage tie-breaking work in search.js", () => {

@@ -2,6 +2,7 @@
 
 Used by `rp search`, `rp mcp`, and `rp meeting` so every feature works both inside a contributor's git
 checkout and standalone via `uvx runpapers` against `index.json` + SHA-256-verified `pack.json` files."""
+import datetime as dt
 import hashlib
 import json
 import os
@@ -12,7 +13,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from . import DEFAULT_BASE, data, ids, newpack, requests_log, verify, vocab, workspace
+from . import DEFAULT_BASE, data, ids, newpack, requests_log, stats, verify, vocab, workspace
 from .registry import Registry, find_root, read_json, recipe_needs_from_meta, sha256_file, write_json
 
 INDEX_TTL_SECONDS = 3600
@@ -255,25 +256,93 @@ def _local_figures_pdf(reg, pk):
 
 
 class LocalCatalog(_BaseCatalog):
-    def __init__(self, reg):
+    def __init__(self, reg, stats_path=None):
         self.reg = reg
+        self.stats_path = stats_path
         self.source_str = str(reg.root)
         self.github_repo = reg.config.get("publish", {}).get("github_repo", "runpapers/runpapers")
 
     def vocab(self):
         return vocab.load(root=self.reg.root)
 
+    def _stats_and_requests(self):
+        _, stats_papers, alias_to_canon = stats.load_stats_papers(self.reg, stats_path=self.stats_path)
+        env_inp = os.environ.get("RUNPAPERS_INTAKE", "").strip()
+        inp = Path(env_inp) if env_inp else (self.reg.root / "build" / "intake.json")
+        intake_data = read_json(inp) if inp.is_file() else None
+        if isinstance(intake_data, dict):
+            web_votes_map = requests_log.normalize_votes_map(intake_data.get("votes"), reg=self.reg)
+        else:
+            web_votes_map = requests_log.normalize_votes_map(
+                {
+                    raw_d: s_obj.get("website_votes")
+                    for raw_d, s_obj in stats_papers.items()
+                    if isinstance(s_obj, dict) and int(s_obj.get("website_votes") or 0) > 0
+                },
+                reg=self.reg,
+            )
+        closed_np = requests_log.closed_not_planned_issues(self.reg)
+        gh_in_progress = requests_log.in_progress_github_issues(self.reg)
+        req_rows = requests_log.summary(self.reg, website_votes=web_votes_map)
+        req_web_votes = {r["doi"]: int(r.get("website_votes") or 0) for r in req_rows}
+        req_gh_votes = {r["doi"]: int(r.get("github_votes") or 0) for r in req_rows}
+        req_issues = {r["doi"]: r.get("issue") for r in req_rows if r.get("issue")}
+        for d, r_ip in gh_in_progress.items():
+            if r_ip.get("url"):
+                req_issues.setdefault(d, r_ip["url"])
+        for d, cinfo in closed_np.items():
+            if cinfo.get("url"):
+                req_issues.setdefault(d, cinfo["url"])
+
+        def split_votes_for(doi):
+            s_obj = stats_papers.get(doi) if isinstance(stats_papers, dict) else None
+            wv = web_votes_map.get(doi, req_web_votes.get(doi, int((s_obj or {}).get("website_votes") or 0)))
+            closed_gv = int((closed_np.get(doi) or {}).get("votes") or 0)
+            if doi in req_gh_votes or closed_gv > 0:
+                gv = req_gh_votes.get(doi, 0) + closed_gv
+            else:
+                gv = int((s_obj or {}).get("github_votes") or 0)
+            return wv, gv, wv + gv
+
+        use_as_of = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
+        return {
+            "stats_papers": stats_papers,
+            "alias_to_canon": alias_to_canon,
+            "web_votes_map": web_votes_map,
+            "closed_np": closed_np,
+            "gh_in_progress": gh_in_progress,
+            "req_rows": req_rows,
+            "req_issues": req_issues,
+            "split_votes_for": split_votes_for,
+            "use_as_of": use_as_of,
+        }
+
+    def _pack_usage(self, pk, pub_at, stats_papers, use_as_of):
+        raw_u = stats_papers.get(pk.doi) if isinstance(stats_papers, dict) else None
+        first_rel = (
+            (raw_u.get("first_released") if isinstance(raw_u, dict) else None)
+            or stats.first_released_date(pk.doi, pk, ())
+            or (str(pub_at)[:10] if pub_at else None)
+        )
+        pack_is_new = stats.is_new_on(first_rel, use_as_of) if first_rel else False
+        return stats.public_usage(raw_u, is_new=pack_is_new, first_released=first_rel, as_of=use_as_of)
+
     def entries(self, include_planned=True):
         from .release import active_hold
-        req_rows = requests_log.summary(self.reg)
-        reqs = {r["doi"]: r["votes"] for r in req_rows}
-        req_issues = {r["doi"]: r.get("issue") for r in req_rows if r.get("issue")}
+        ctx = self._stats_and_requests()
+        alias_to_canon = ctx["alias_to_canon"]
+        closed_np = ctx["closed_np"]
+        gh_in_progress = ctx["gh_in_progress"]
+        req_issues = ctx["req_issues"]
+        split_votes_for = ctx["split_votes_for"]
         out = []
         seen_dois = set()
         for pk in self.reg.packs():
             st = verify.status(pk)
             h_info = active_hold(pk)
             terms = sorted({d.get("license", "").strip() for d in pk.data if d.get("license", "").strip()})
+            pub_at = None if h_info else _published_at(pk)
+            wv, gv, tot_v = split_votes_for(pk.doi)
             seen_dois.add(pk.doi)
             out.append({
                 **pk.card(),
@@ -285,43 +354,96 @@ class LocalCatalog(_BaseCatalog):
                 "data_terms": terms,
                 "figures_pdf": _local_figures_pdf(self.reg, pk),
                 "packed": True,
-                "votes": reqs.get(pk.doi, 0),
+                "website_votes": wv,
+                "github_votes": gv,
+                "votes": tot_v,
                 "issue_url": req_issues.get(pk.doi),
-                "published_at": None if h_info else _published_at(pk),
-                "usage": None,
+                "published_at": pub_at,
+                "usage": None if h_info else self._pack_usage(pk, pub_at, ctx["stats_papers"], ctx["use_as_of"]),
             })
         if include_planned:
             for d, p in self.reg.planned().items():
-                if d not in seen_dois:
-                    seen_dois.add(d)
-                    out.append(_planned_entry(d, p, votes=reqs.get(d, 0), repo=self.github_repo, issue_url=req_issues.get(d)))
-            for r in req_rows:
+                if d in seen_dois or d in alias_to_canon:
+                    continue
+                seen_dois.add(d)
+                if d in gh_in_progress:
+                    p_eff = {**p, "status": "in_progress"}
+                else:
+                    p_eff = {**p, "status": requests_log.normalize_public_status_key(p.get("status"))}
+                if d in closed_np and d not in gh_in_progress:
+                    cinfo = closed_np[d]
+                    reason = str(cinfo.get("reason") or cinfo.get("note") or "request closed as not planned").strip()
+                    p_eff["status"] = "not_possible"
+                    p_eff.setdefault("status_reason", reason)
+                wv, gv, tot_v = split_votes_for(d)
+                pe = _planned_entry(d, p_eff, votes=tot_v, repo=self.github_repo, issue_url=req_issues.get(d))
+                pe["website_votes"] = wv
+                pe["github_votes"] = gv
+                out.append(pe)
+            for r in ctx["req_rows"]:
                 d = r["doi"]
-                if d not in seen_dois:
+                if d in seen_dois or d in alias_to_canon:
+                    continue
+                seen_dois.add(d)
+                p_req = {k: r.get(k) for k in (*requests_log.META_KEYS, "tags") if r.get(k)}
+                p_req["title"] = r.get("title") or p_req.get("title") or d
+                p_req["status"] = "in_progress" if d in gh_in_progress else "requested"
+                wv, gv, tot_v = int(r.get("website_votes") or 0), int(r.get("github_votes") or 0), int(r.get("votes") or 0)
+                pe = _planned_entry(d, p_req, votes=tot_v, repo=self.github_repo, issue_url=r.get("issue"))
+                pe["website_votes"] = wv
+                pe["github_votes"] = gv
+                out.append(pe)
+            for d, cinfo in closed_np.items():
+                if d in seen_dois or d in alias_to_canon or d in gh_in_progress:
+                    continue
+                if d in ctx["web_votes_map"] or cinfo.get("reason"):
                     seen_dois.add(d)
-                    out.append(_planned_entry(d, {"title": r.get("title") or d}, votes=r.get("votes", 0),
-                                              repo=self.github_repo, issue_url=r.get("issue")))
+                    wv, gv, tot_v = split_votes_for(d)
+                    reason = str(cinfo.get("reason") or cinfo.get("note") or "request closed as not planned").strip()
+                    np_meta = requests_log.request_meta(self.reg).get(d, {})
+                    p_np = {
+                        **{k: v for k, v in np_meta.items() if k != "title"},
+                        "title": np_meta.get("title") or d,
+                        "status": "not_possible",
+                        "status_reason": reason,
+                    }
+                    pe = _planned_entry(d, p_np, votes=tot_v, repo=self.github_repo, issue_url=cinfo.get("url"))
+                    pe["website_votes"] = wv
+                    pe["github_votes"] = gv
+                    out.append(pe)
         return out
 
     def paper_detail(self, ident):
         doi = self.resolve_known(ident)
         if not doi:
             raise KeyError(f"unknown paper {ident!r}: not in packs or planned collections")
-        req_rows = requests_log.summary(self.reg)
-        reqs = {r["doi"]: r["votes"] for r in req_rows}
-        req_by_doi = {r["doi"]: r for r in req_rows}
+        ctx = self._stats_and_requests()
+        req_by_doi = {r["doi"]: r for r in ctx["req_rows"]}
+        wv, gv, tot_v = ctx["split_votes_for"](doi)
         pdir = self.reg.pack_dir(doi)
         if not (pdir / "pack.toml").is_file():
             planned_map = self.reg.planned()
             req_row = req_by_doi.get(doi) or {}
-            p = planned_map.get(doi) or {"title": req_row.get("title") or doi}
-            e = _planned_entry(doi, p, votes=reqs.get(doi, 0), repo=self.github_repo, issue_url=req_row.get("issue"))
+            p = dict(planned_map.get(doi) or {k: req_row.get(k) for k in (*requests_log.META_KEYS, "tags") if req_row.get(k)})
+            p.setdefault("title", req_row.get("title") or doi)
+            if doi in ctx["gh_in_progress"]:
+                p["status"] = "in_progress"
+            elif doi in ctx["closed_np"]:
+                cinfo = ctx["closed_np"][doi]
+                p["status"] = "not_possible"
+                p.setdefault("status_reason", str(cinfo.get("reason") or cinfo.get("note") or "request closed as not planned").strip())
+            else:
+                p["status"] = requests_log.normalize_public_status_key(p.get("status"))
+            e = _planned_entry(doi, p, votes=tot_v, repo=self.github_repo, issue_url=ctx["req_issues"].get(doi))
+            e["website_votes"] = wv
+            e["github_votes"] = gv
             return {**e, "verification_warning": "Not packed yet (planned).",
                     "request_hint": f"Use request_paper(id={doi!r}) or `rp request {doi}` to vote for this paper."}
         from .release import active_hold
         pk = self.reg.pack(doi)
         st = verify.status(pk)
         h_info = active_hold(pk)
+        pub_at = _published_at(pk)
         terms = sorted({d.get("license", "").strip() for d in pk.data if d.get("license", "").strip()})
         refs = [f for f in pk.files() if f.startswith("references/") and workspace.shipped(f)]
         warn_msg = (
@@ -344,10 +466,12 @@ class LocalCatalog(_BaseCatalog):
             "available_references": refs,
             "workspace_command": f"uvx runpapers get {doi}",
             "packed": True,
-            "votes": reqs.get(doi, 0),
-            "issue_url": (req_by_doi.get(doi) or {}).get("issue"),
-            "published_at": _published_at(pk),
-            "usage": None,
+            "website_votes": wv,
+            "github_votes": gv,
+            "votes": tot_v,
+            "issue_url": ctx["req_issues"].get(doi),
+            "published_at": pub_at,
+            "usage": None if h_info else self._pack_usage(pk, pub_at, ctx["stats_papers"], ctx["use_as_of"]),
         }
 
     def list_recipes(self, ident, max_memory_gb=None, gpu=None, include_targets=True):
@@ -497,8 +621,15 @@ class RemoteCatalog(_BaseCatalog):
                 d = r["doi"]
                 if d not in seen_dois:
                     seen_dois.add(d)
-                    out.append(_planned_entry(d, {"title": r.get("title") or d}, votes=r.get("votes", 0),
-                                              repo=self.github_repo, issue_url=r.get("issue")))
+                    p_req = {k: r.get(k) for k in (*requests_log.META_KEYS, "tags", "status", "status_reason") if r.get(k)}
+                    p_req["title"] = r.get("title") or p_req.get("title") or d
+                    pe = _planned_entry(d, p_req, votes=r.get("votes", 0),
+                                        repo=self.github_repo, issue_url=r.get("issue"))
+                    if "website_votes" in r:
+                        pe["website_votes"] = int(r.get("website_votes") or 0)
+                    if "github_votes" in r:
+                        pe["github_votes"] = int(r.get("github_votes") or 0)
+                    out.append(pe)
         return out
 
     def _pack_listing(self, doi):

@@ -639,6 +639,92 @@ def is_new_on(first_released, as_of_date):
     return 0 <= delta <= 7
 
 
+def public_usage(raw_usage=None, *, is_new=None, first_released=None, as_of=None):
+    u = raw_usage if isinstance(raw_usage, dict) else {}
+    people = int(u.get("people_views", u.get("human_views", 0)) or 0)
+    agents = int(u.get("agent_views", 0) or 0)
+    bd_raw = u.get("downloads_breakdown") if isinstance(u.get("downloads_breakdown"), dict) else {}
+    rp_get = int(bd_raw.get("rp_get", 0) or 0)
+    zenodo = int(bd_raw.get("zenodo", 0) or 0)
+    hf = int(bd_raw.get("huggingface", 0) or 0)
+    gh = int(bd_raw.get("github", 0) or 0)
+    downloads = int(u["downloads"] or 0) if ("downloads" in u and u.get("downloads") is not None) else (rp_get + zenodo + hf + gh)
+    total_all = people + agents + downloads
+    if isinstance(u.get("used_30d"), (int, float)) and not isinstance(u.get("used_30d"), bool):
+        used_30d = int(u["used_30d"])
+    elif isinstance(u.get("total_30d"), (int, float)) and not isinstance(u.get("total_30d"), bool):
+        used_30d = int(u["total_30d"])
+    elif isinstance(u.get("score_30d"), (int, float)) and not isinstance(u.get("score_30d"), bool):
+        used_30d = int(u["score_30d"])
+    else:
+        used_30d = total_all
+    flag_new = bool(is_new) if is_new is not None else bool(u.get("is_new", False))
+    out = {
+        "people_views": people,
+        "human_views": people,
+        "agent_views": agents,
+        "downloads": downloads,
+        "downloads_breakdown": {
+            "rp_get": rp_get,
+            "zenodo": zenodo,
+            "huggingface": hf,
+            "github": gh,
+        },
+        "used_30d": used_30d,
+        "total_30d": used_30d,
+        "is_new": flag_new,
+    }
+    fr = first_released or u.get("first_released")
+    if fr:
+        out["first_released"] = str(fr)[:10]
+    ao = as_of or u.get("as_of")
+    if ao:
+        out["as_of"] = str(ao)[:10]
+    return out
+
+
+def load_stats_papers(reg, stats_path=None):
+    if stats_path is not None:
+        sp = Path(stats_path)
+    else:
+        env_sp = os.environ.get("RUNPAPERS_STATS", "").strip()
+        sp = Path(env_sp) if env_sp else (reg.root / "build" / "stats.json")
+    stats_data = read_json(sp) if sp.is_file() else None
+    raw_stats_papers = (stats_data.get("papers") or {}) if isinstance(stats_data, dict) else {}
+    alias_to_canon, _ = doi_alias_map(reg)
+    stats_papers = {}
+    for raw_k, s_obj in raw_stats_papers.items():
+        if not isinstance(s_obj, dict):
+            continue
+        ck = alias_to_canon.get(raw_k, raw_k)
+        if ck not in stats_papers:
+            stats_papers[ck] = json.loads(json.dumps(s_obj))
+        else:
+            prev_s = stats_papers[ck]
+            prev_bd = prev_s.get("downloads_breakdown") or {}
+            cur_bd = s_obj.get("downloads_breakdown") or {}
+            pv = int(prev_s.get("people_views", prev_s.get("human_views", 0)) or 0) + int(s_obj.get("people_views", s_obj.get("human_views", 0)) or 0)
+            av = int(prev_s.get("agent_views", 0) or 0) + int(s_obj.get("agent_views", 0) or 0)
+            rg = int(prev_bd.get("rp_get", 0) or 0) + int(cur_bd.get("rp_get", 0) or 0)
+            zen = max(int(prev_bd.get("zenodo", 0) or 0), int(cur_bd.get("zenodo", 0) or 0))
+            hf = int(prev_bd.get("huggingface", 0) or 0) + int(cur_bd.get("huggingface", 0) or 0)
+            gh = int(prev_bd.get("github", 0) or 0) + int(cur_bd.get("github", 0) or 0)
+            frs = [str(x)[:10] for x in (prev_s.get("first_released"), s_obj.get("first_released")) if x and DATE_RE.fullmatch(str(x)[:10])]
+            prev_s.update({
+                "people_views": pv,
+                "human_views": pv,
+                "agent_views": av,
+                "downloads": rg + zen + hf + gh,
+                "downloads_breakdown": {"rp_get": rg, "zenodo": zen, "huggingface": hf, "github": gh},
+                "used_30d": int(prev_s.get("used_30d", 0) or 0) + int(s_obj.get("used_30d", 0) or 0),
+                "website_votes": int(prev_s.get("website_votes", 0) or 0) + int(s_obj.get("website_votes", 0) or 0),
+                "github_votes": int(prev_s.get("github_votes", 0) or 0) + int(s_obj.get("github_votes", 0) or 0),
+                "first_released": min(frs) if frs else prev_s.get("first_released"),
+            })
+            prev_s["votes"] = prev_s["website_votes"] + prev_s["github_votes"]
+    return stats_data, stats_papers, alias_to_canon
+
+
 def compile_public_stats(reg, stats_dir, as_of_date, status_map=None, all_events=None):
     sdir = Path(stats_dir)
     alias_to_canonical, canonical_to_aliases = doi_alias_map(reg)
