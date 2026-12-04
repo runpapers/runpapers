@@ -1,0 +1,395 @@
+# Pre-build factual audit for Hewitt, Turner, Johansen et al., Cell 189(23), 7330-7349.e1-e9 (2026-11-12).
+
+doi = "10.1016/j.cell.2026.10.023"
+pmid = "43020020"
+preprint_doi = "10.1101/2025.11.22.688128"
+title = "Spatial transcriptomics reveals molecular organization of human and nonhuman primate basal ganglia"
+checked_at = "2026-12-04"
+collection = "bican-2026"
+feasible = true
+estimated_open_bytes = 63037798622
+needs_cluster = true
+needs_gpu = false
+
+[[sources]]
+name = "Allen HMBA Releases S3 (Hewitt_Turner_Cell2026: slab DRD1 transcripts, SPN PCA AnnData objects, manual region GeoJSONs, hemisphere polygons, taxonomy lookups, and snRNA-seq group counts)"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/"
+access = "open"
+terms = "Allen Institute Terms of Use (noncommercial research use, citation required; 37.86 GB required for DRD1 transcript NPZs, SPN PCA h5ad files, and 141 region/hemisphere GeoJSONs plus lookups; optional Cirro release h5ad snapshots also hosted at 72.00 GB)."
+terms_url = "https://alleninstitute.org/legal/terms-of-use"
+retrieved_at = "2026-12-04"
+
+[[sources]]
+name = "Allen Brain Cell (ABC) Atlas S3 (HMBA-BG spatial 20261101 matrices and metadata; HMBA-BG-taxonomy and HMBA-10xMultiome-BG-Cross-Species 20261031)"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/"
+access = "open"
+terms = "Allen Institute Terms of Use (noncommercial research use, citation required; 25.18 GB across compact batch-normalized-ln spatial h5ad matrices, spatial cell/coordinate/mapping CSVs, consensus taxonomy CSVs, and cross-species snRNA-seq log2 h5ad)."
+terms_url = "https://alleninstitute.org/legal/terms-of-use"
+retrieved_at = "2026-12-04"
+
+[[sources]]
+name = "Cell article and Supplemental Tables S2, S4-S6, S9-S11 plus Document S1 on Elsevier Open CDN"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0092867426012730-mmc1.pdf"
+access = "open"
+terms = "Creative Commons Attribution 4.0 International License (CC BY 4.0); verified via Crossref vor license for DOI 10.1016/j.cell.2026.10.023 (mmc1.pdf Document S1 plus mmc2.csv, mmc3.xlsx, mmc4.xlsx, mmc5.xlsx, mmc6.xlsx, mmc7.csv, mmc8.csv totaling 122,795 bytes for the 7 data tables; mmc9.pdf also hosted)."
+terms_url = "https://creativecommons.org/licenses/by/4.0/"
+retrieved_at = "2026-12-04"
+
+[[sources]]
+name = "Author GitHub repository (AllenInstitute/BG_HMBA_Spatial, commit d4f237d)"
+url = "https://github.com/AllenInstitute/BG_HMBA_Spatial"
+access = "open"
+terms = "Allen Institute Software License (BSD-2-Clause plus clause 3 prohibiting commercial redistribution or use without permission); figure notebooks and plotting utilities used as methodological reference only, with all pack recipes written clean-room in MIT pure-Python PEP 723."
+terms_url = "https://github.com/AllenInstitute/BG_HMBA_Spatial/blob/main/LICENSE"
+retrieved_at = "2026-12-04"
+
+[[sources]]
+name = "Brain Image Library (BIL) raw spatial transcriptomics imaging and DAPI archive (DOI 10.35077/g.1211)"
+url = "https://doi.org/10.35077/g.1211"
+access = "missing"
+terms = "Public catalog page at api.brainimagelibrary.org/web/view?bildid=g.1211 reports that dataset downloads are currently unavailable, and download.brainimagelibrary.org returns no route to host as of 2026-12-04; required only for excluded wet-lab DAPI microscopy panel Figure 3G."
+terms_url = "https://api.brainimagelibrary.org/web/view?bildid=g.1211"
+retrieved_at = "2026-12-04"
+
+# --- Figure 1 (6 panels: all 6 open reproducible) ---
+
+[[panels]]
+figure = "Figure 1A"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Common marmoset (CJ23.56.004) 5 staggered sub-cellular DRD1 transcript NPZ views (3.34 GB) and 46 coronal Xenium Group montages with hemisphere GeoJSON outlines and region dots (sagittal CCF reference inset noted as schematic)."
+
+[[panels]]
+figure = "Figure 1B"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Rhesus macaque (QM23.50.001) 5 staggered sub-cellular DRD1 transcript NPZ views (17.41 GB) and 32 coronal MERSCOPE Group montages with hemisphere JSON outlines and region dots (sagittal CCF reference inset noted as schematic)."
+
+[[panels]]
+figure = "Figure 1C"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Human (H22.30.001) 5 staggered sub-cellular DRD1 transcript NPZ views (6.84 GB) and 19 coronal MERSCOPE Group montages with hemisphere JSON outlines and region dots (BS.3 brainstem sections ordered caudally; sagittal CCF inset noted as schematic)."
+
+[[panels]]
+figure = "Figure 1D"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Cross-species consensus snRNA-seq taxonomy UMAP (HMBA-BG-taxonomy 20261031 cell_2d_embedding_coordinates.csv, 86.7 MB) paired with matching marmoset striatal Xenium section colored by Group."
+
+[[panels]]
+figure = "Figure 1E"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "40-Group neuronal log10 proportion radar plot across marmoset, macaque, and human spatial data plus 6x6 spatial-vs-snRNA-seq Pearson correlation matrix (lower triangle neurons, upper triangle non-neurons)."
+
+[[panels]]
+figure = "Figure 1F"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "61-Group consensus taxonomy dendrogram with de novo per-species log10 spatial cell-count bars and stacked basal ganglia regional proportion bars across STR, GPe, GPi, SN, STH, and Adjacent."
+
+# --- Figure 2 (4 panels: all 4 open reproducible) ---
+
+[[panels]]
+figure = "Figure 2A"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Spatial distribution of dorsal-biased STRd Cholinergic GABA and ventral-biased STR Cholinergic GABA interneurons across marmoset, macaque, and human coronal sections with striatal outlines."
+
+[[panels]]
+figure = "Figure 2B"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Marmoset GPin-BF Cholinergic GABA localization in the medullary lamina between GPe and GPi across 4 coronal sections (z = 21, 22, 23, 25) with upper-right whole-section zoom-out insets."
+
+[[panels]]
+figure = "Figure 2C"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "2D log2 enrichment histograms of Oligo OPALIN (gray matter) versus Oligo PLEKHG1 (white matter) across marmoset, macaque, and human coronal sections with STR, GPe, and GPi outlines."
+
+[[panels]]
+figure = "Figure 2D"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Macaque Astrocyte cluster composition barplot (Macaque-257, -231, -232 >90%) and 3x5 coronal log2 enrichment histograms across striatal gray matter, extrastriatal gray matter, and white matter."
+
+# --- Figure 3 (10 panels: 9 open reproducible, 1 wet-lab microscopy panel excluded) ---
+
+[[panels]]
+figure = "Figure 3A"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Ten predominant striatal neuronal Groups mapped on one rostral and one caudal coronal slab-plane in marmoset, macaque, and human."
+
+[[panels]]
+figure = "Figure 3B"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "2D spatial compartment polygon masks (Striosome, ICj, NUDAP) computed by density thresholding and morphological closing across rostral and caudal striatal sections in all three primates."
+
+[[panels]]
+figure = "Figure 3C"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Within-striatum 10,000-shuffle permutation enrichment z-scores for neuronal Groups inside striosome masks across marmoset, macaque, and human."
+
+[[panels]]
+figure = "Figure 3D"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Zoomed coronal views showing depletion of STR TAC3-PLPP4 GABA interneurons inside striosome compartment boundaries across marmoset, macaque, and human."
+
+[[panels]]
+figure = "Figure 3E"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Spatial distribution of OT ICj Granule cells inside ICj and ICjM masks versus scattered exo-compartment granule cells (17% marmoset, 8% macaque, 39% human)."
+
+[[panels]]
+figure = "Figure 3F"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "5-fold StratifiedGroupKFold logistic regression striosome-like log-odds score maps and candidate exo-patch SPNs passing distance and score thresholds across all three species."
+
+[[panels]]
+figure = "Figure 3G"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Single-cell DAPI nuclear microscopy images with segmentation polygon outlines and individual transcript dots (10 um scale); raw microscopy archive at Brain Image Library (DOI 10.35077/g.1211) is currently offline."
+
+[[panels]]
+figure = "Figure 3H"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Human striosome radial core-annulus organization highlighting D1 striosome clusters (Human-86, 87, 88) and D2 striosome clusters (Human-220, 471, 189, 541) across three striosomes."
+
+[[panels]]
+figure = "Figure 3I"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Spatial expression of GPC4 across the three human striosomes shown in Figure 3H from human batch-normalized log-expression data."
+
+[[panels]]
+figure = "Figure 3J"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Four-gene marker dotplot (DRD1, CNTN5, GPC4, COL5A3) across human striosome core and annulus clusters."
+
+# --- Figure 4 (5 panels: all 5 open reproducible) ---
+
+[[panels]]
+figure = "Figure 4A"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Marmoset rostral-to-caudal montage of 14 coronal striatal sections showing 12-level contour plots of the gradient principal component (PCg) in SPNs from SPNs_with_PCA_batch_log1p."
+
+[[panels]]
+figure = "Figure 4B"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Four dorsal SPN Groups (D1/D2 Matrix and D1/D2 Striosome) colored by PCg value in marmoset, macaque, and human showing shared gradient orientation."
+
+[[panels]]
+figure = "Figure 4C"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Rostral-to-caudal mean PCg correlation profiles and 2D gradient-angle quiver plots across dorsal SPN Groups in marmoset, macaque, and human."
+
+[[panels]]
+figure = "Figure 4D"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Spatial maps of min-max normalized expression for gradient marker genes CNR1, GDA, TESPA1, and PROX1 in dorsal striatum across species."
+
+[[panels]]
+figure = "Figure 4E"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "16-bin projected-distance depth expression heatmaps with half-maximum markers for 13 spatially graded striatal genes per species."
+
+# --- Figure 5 (12 panels: all 12 open reproducible) ---
+
+[[panels]]
+figure = "Figure 5A"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Marmoset rostral striatum PCg 12-level contour plot (z = 11) with selected ventral SPN cell-type inset."
+
+[[panels]]
+figure = "Figure 5B"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Macaque rostral striatum PCg 12-level contour plot (z = 7) with selected ventral SPN cell-type inset."
+
+[[panels]]
+figure = "Figure 5C"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Human rostral striatum PCg 12-level contour plot (z = 7) with selected ventral SPN cell-type inset."
+
+[[panels]]
+figure = "Figure 5D"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Marmoset caudal striatum PCg 12-level contour plot (z = 24) with selected ventral SPN cell-type inset."
+
+[[panels]]
+figure = "Figure 5E"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Macaque caudal striatum PCg 12-level contour plot (z = 16) with selected ventral SPN cell-type inset."
+
+[[panels]]
+figure = "Figure 5F"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Human caudal striatum PCg 12-level contour plot (z = 16, rotated caudate tail orientation with putamen reference outline) and cell-type inset."
+
+[[panels]]
+figure = "Figure 5G"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Marmoset rostral NACsmd putative STRv D1 SPN cluster (Marmoset-95) spatial overlay on PCg contours and cluster fraction per contour bin curve."
+
+[[panels]]
+figure = "Figure 5H"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Macaque rostral NACsmd putative STRv D1 SPN clusters (Macaque-9, -10) spatial overlay on PCg contours and cluster fraction per contour bin curve."
+
+[[panels]]
+figure = "Figure 5I"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Human rostral NACsmd putative STRv D1 SPN clusters (Human-215, -216) spatial overlay on PCg contours and cluster fraction per contour bin curve."
+
+[[panels]]
+figure = "Figure 5J"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Marmoset caudal AStr STRv D2 SPN clusters, D1/D2 spatial proportion histogram, contour-bin fraction curve, and STR D1/D2 Subclass stacked barplot."
+
+[[panels]]
+figure = "Figure 5K"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Macaque caudal AStr STRv D2 SPN clusters, D1/D2 spatial proportion histogram, contour-bin fraction curve, and STR D1/D2 Subclass stacked barplot."
+
+[[panels]]
+figure = "Figure 5L"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Human caudal AStr STRv D2 SPN clusters, D1/D2 spatial proportion histogram, contour-bin fraction curve, and STR D1/D2 Subclass stacked barplot."
+
+# --- Figure 6 (6 panels: all 6 open reproducible) ---
+
+[[panels]]
+figure = "Figure 6A"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Rostral-to-caudal coronal montages of subthalamic nucleus (STH PVALB-PITX2 Glut) sections across marmoset, macaque, and human."
+
+[[panels]]
+figure = "Figure 6B"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Dominant ventromedial and dorsolateral STH clusters and 80% kernel density estimate contours in marmoset, macaque, and human."
+
+[[panels]]
+figure = "Figure 6C"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Cross-species snRNA-seq (HMBA-10xMultiome-BG-Cross-Species-log2.h5ad, 15.83 GB) 15-gene differential expression dotplot across the 7 dominant STH clusters."
+
+[[panels]]
+figure = "Figure 6D"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Non-spatial expression PCA projected onto STH coronal space showing longitudinal and transverse plus rostral-caudal axes in marmoset, macaque, and human."
+
+[[panels]]
+figure = "Figure 6E"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "LOWESS-smoothed gene expression profiles along the longitudinal major axis of the STH in marmoset, macaque, and human."
+
+[[panels]]
+figure = "Figure 6F"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Spatial expression maps of ADCYAP1 across the ventromedial-to-dorsolateral STH axis in marmoset, macaque, and human."
+
+# --- Figure 7 (4 panels: all 4 open reproducible) ---
+
+[[panels]]
+figure = "Figure 7A"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Rostral-to-caudal coronal montages of globus pallidus (GP) cell Groups with slab-break indicators and marmoset hemisphere inset across all three primates."
+
+[[panels]]
+figure = "Figure 7B"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Coronal GPi Core and Shell cell maps with GPe/GPi outlines and radial Shell-minus-Core proportion contrast histograms across marmoset, macaque, and human (left horizontal GPi schematic noted)."
+
+[[panels]]
+figure = "Figure 7C"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Spatial expression maps of TAFA4 and SLC17A6, 3-species spatial marker dotplot (MEIS1, SLC17A6, FOXP2, TAFA4), and snRNA-seq expressolog profiles with MetaNeighbor conservation AUROCs."
+
+[[panels]]
+figure = "Figure 7D"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "GPe prototypic (GPe MEIS2-SOX6 GABA) versus arkypallidal (GPe SOX6-CTXND1 GABA) stacked proportion bars, 2D spatial proportion histograms, and 3-species FOXP2/MEIS2/LHX6 marker dotplot."
