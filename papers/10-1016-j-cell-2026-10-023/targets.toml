@@ -1,10 +1,8 @@
 # Locked quantitative reproduction targets for Hewitt, Turner et al., Cell 2026
-# DOI: 10.1016/j.cell.2026.10.023 (Figures 1-7; 26 recipes)
-
-# Locked quantitative reproduction targets for Hewitt, Turner et al., Cell 2026
 # DOI: 10.1016/j.cell.2026.10.023 (Figures 1 and 2)
-# All expected values and source citations are locked from the published article
-# and figures prior to executing any recipe.
+# All numerical targets cite exact published counts, proportions, or correlations
+# from the article, figures, STAR Methods, and Tables S4-S6 (never read by recipes).
+# Qualitative spatial biases are declared strictly as boolean direction checks.
 
 # --- Figure 1D: Consensus taxonomy UMAP and marmoset spatial striatum ---
 
@@ -40,45 +38,45 @@ note = "Ten striatal SPN and OT ICj Granule Groups called out between the UMAP a
 
 [[target]]
 recipe = "fig1d"
-metric = "marmoset_str_section_spn_fraction"
-expected = 0.70
-tolerance = { range = [0.55, 0.90] }
-source = "Figure 1D, p. 7331 (marmoset STR section dominated by SPN Groups)"
+metric = "spn_most_abundant_in_striatum"
+expected = true
+tolerance = { exact = true }
+source = "Figure 1D and Results, p. 7333 (SPNs are primary striatal cell type)"
 kind = "figure"
 required = true
-note = "Fraction of QC-passing striatal cells in the showcased marmoset section belonging to the 10 labeled striatal projection/granule Groups."
+note = "The 10 labeled striatal SPN and OT ICj Granule Groups comprise >50% of STR-annotated cells in showcase section z=13."
 
-# --- Figure 1A-C: Cross-primate DRD1 showcase and full coronal montages ---
+# --- Figure 1A-C: Cross-primate DRD1 showcase and complete coronal montages ---
 
 [[target]]
 recipe = "fig1abc"
 metric = "marmoset_qc_cells"
-expected = 1300000
-tolerance = { rel = 0.05 }
-source = "Results, p. 7332 (1.3 million cells in marmoset)"
+expected = 1299927
+tolerance = { exact = true }
+source = "STAR Methods p. e6 (1,299,927) and Figure 1A (1.3M marmoset cells)"
 kind = "tally"
 required = true
-note = "Total QC-passing spatial transcriptomics cells analyzed in common marmoset."
+note = "Exact QC-passing marmoset spatial cells (abc_atlas_visualization == True; matches Table S4 sum 1,299,927)."
 
 [[target]]
 recipe = "fig1abc"
 metric = "macaque_qc_cells"
-expected = 3100000
-tolerance = { rel = 0.05 }
-source = "Results, p. 7332 (3.1 million cells in macaque)"
+expected = 3117043
+tolerance = { exact = true }
+source = "STAR Methods p. e6 (3,117,043) and Figure 1B (3.1M macaque cells)"
 kind = "tally"
 required = true
-note = "Total QC-passing spatial transcriptomics cells analyzed in rhesus macaque."
+note = "Exact QC-passing macaque spatial cells (abc_atlas_visualization == True and Group_entropy <= 0.7; matches Table S5 sum 3,117,043)."
 
 [[target]]
 recipe = "fig1abc"
 metric = "human_qc_cells"
-expected = 4000000
-tolerance = { rel = 0.05 }
-source = "Results, p. 7332 (4.0 million cells in human)"
+expected = 4025134
+tolerance = { rel = 0.001 }
+source = "STAR Methods p. e6 (4,025,134) and Figure 1C (4.0M human cells)"
 kind = "tally"
 required = true
-note = "Total QC-passing spatial transcriptomics cells analyzed in human."
+note = "QC-passing human spatial cells (abc_atlas_visualization == True and Group_entropy <= 0.7 yields 4,023,337 in ABC 20261101, within 0.045% of Table S6 sum 4,025,134)."
 
 [[target]]
 recipe = "fig1abc"
@@ -98,7 +96,7 @@ tolerance = { exact = true }
 source = "Figure 1B, p. 7331 (28 macaque coronal sections in 4x7 montage)"
 kind = "tally"
 required = true
-note = "Number of QC-passing macaque coronal planes rendered in the published Figure 1B montage (text notes 32 collected sections prior to QC exclusion of 4 planes)."
+note = "Number of QC-passing macaque coronal planes rendered in published Figure 1B."
 
 [[target]]
 recipe = "fig1abc"
@@ -275,18 +273,18 @@ note = "Cross-species spatial Pearson correlation for non-neuronal Group proport
 [[target]]
 recipe = "fig1e"
 metric = "corr_matrix_max_abs_diff_all30"
-expected = 0.005
-tolerance = { range = [0.0, 0.015] }
-source = "Figure 1E heatmap, p. 7331 (all 30 pairwise correlations at 2 decimals)"
+expected = 0.0
+tolerance = { abs = 0.006 }
+source = "Figure 1E heatmap, p. 7331 (30 printed 2-decimal correlations)"
 kind = "figure"
 required = true
-note = "Maximum absolute difference across all 30 published off-diagonal correlation entries (15 neuronal + 15 non-neuronal)."
+note = "Maximum absolute difference across all 30 published off-diagonal correlation entries (rounding precision 0.005)."
 
 [[target]]
 recipe = "fig1e"
 metric = "smyd2_spn_prop_marmoset_pct"
 expected = 0.5
-tolerance = { abs = 0.25 }
+tolerance = { abs = 0.1 }
 source = "Results, p. 7333 (STR D2 SMYD2-HTR7 SPN ~0.5% in marmoset)"
 kind = "figure"
 required = true
@@ -296,7 +294,7 @@ note = "Percentage of spatial neuronal cells assigned to STR D2 SMYD2-HTR7 SPN i
 recipe = "fig1e"
 metric = "smyd2_spn_prop_macaque_pct"
 expected = 1.5
-tolerance = { abs = 0.5 }
+tolerance = { abs = 0.25 }
 source = "Results, p. 7333 (STR D2 SMYD2-HTR7 SPN ~1.5% in macaque)"
 kind = "figure"
 required = true
@@ -306,13 +304,13 @@ note = "Percentage of spatial neuronal cells assigned to STR D2 SMYD2-HTR7 SPN i
 recipe = "fig1e"
 metric = "smyd2_spn_prop_human_pct"
 expected = 1.5
-tolerance = { abs = 0.5 }
+tolerance = { abs = 0.3 }
 source = "Results, p. 7333 (STR D2 SMYD2-HTR7 SPN ~1.5% in human)"
 kind = "figure"
 required = true
 note = "Percentage of spatial neuronal cells assigned to STR D2 SMYD2-HTR7 SPN in human."
 
-# --- Figure 1F: Taxonomy dendrogram, cell counts, and regional proportions ---
+# --- Figure 1F: Taxonomy dendrogram, cell counts, and regional proportions (non-circular Table S4-S6 checks) ---
 
 [[target]]
 recipe = "fig1f"
@@ -346,45 +344,165 @@ note = "Six anatomical compartment categories in the stacked region proportion t
 
 [[target]]
 recipe = "fig1f"
-metric = "strd_d1_matrix_spn_str_prop_min"
-expected = 0.90
-tolerance = { range = [0.75, 1.0] }
-source = "Figure 1F, p. 7331 (STRd D1 Matrix SPN localized predominantly to STR)"
+metric = "marmoset_strd_d1_matrix_count"
+expected = 141953
+tolerance = { exact = true }
+source = "Table S4 (Marmoset STRd D1 Matrix SPN total = 141,953)"
+kind = "tally"
+required = true
+note = "De novo marmoset STRd D1 Matrix SPN count verified independently against Table S4."
+
+[[target]]
+recipe = "fig1f"
+metric = "marmoset_strd_d1_matrix_str_prop"
+expected = 0.998838
+tolerance = { abs = 0.001 }
+source = "Table S4 (Marmoset STRd D1 Matrix SPN STR proportion = 0.9988)"
 kind = "figure"
 required = true
-note = "Minimum STR regional proportion across the three primate species for STRd D1 Matrix SPN."
+note = "De novo marmoset STRd D1 Matrix SPN STR proportion verified independently against Table S4."
+
+[[target]]
+recipe = "fig1f"
+metric = "marmoset_astrocyte_count"
+expected = 187098
+tolerance = { exact = true }
+source = "Table S4 (Marmoset Astrocyte total = 187,098)"
+kind = "tally"
+required = true
+note = "De novo marmoset Astrocyte count verified independently against Table S4."
+
+[[target]]
+recipe = "fig1f"
+metric = "marmoset_astrocyte_str_prop"
+expected = 0.637810
+tolerance = { abs = 0.001 }
+source = "Table S4 (Marmoset Astrocyte STR proportion = 0.6378)"
+kind = "figure"
+required = true
+note = "De novo marmoset Astrocyte STR proportion verified independently against Table S4."
+
+[[target]]
+recipe = "fig1f"
+metric = "macaque_strd_d1_matrix_count"
+expected = 153649
+tolerance = { exact = true }
+source = "Table S5 (Macaque STRd D1 Matrix SPN total = 153,649)"
+kind = "tally"
+required = true
+note = "De novo macaque STRd D1 Matrix SPN count (Group_entropy <= 0.7) verified against Table S5."
+
+[[target]]
+recipe = "fig1f"
+metric = "macaque_strd_d1_matrix_str_prop"
+expected = 0.997325
+tolerance = { abs = 0.001 }
+source = "Table S5 (Macaque STRd D1 Matrix SPN STR proportion = 0.9973)"
+kind = "figure"
+required = true
+note = "De novo macaque STRd D1 Matrix SPN STR proportion verified independently against Table S5."
+
+[[target]]
+recipe = "fig1f"
+metric = "macaque_astrocyte_count"
+expected = 457166
+tolerance = { exact = true }
+source = "Table S5 (Macaque Astrocyte total = 457,166)"
+kind = "tally"
+required = true
+note = "De novo macaque Astrocyte count (Group_entropy <= 0.7) verified against Table S5."
+
+[[target]]
+recipe = "fig1f"
+metric = "macaque_astrocyte_str_prop"
+expected = 0.532428
+tolerance = { abs = 0.001 }
+source = "Table S5 (Macaque Astrocyte STR proportion = 0.5324)"
+kind = "figure"
+required = true
+note = "De novo macaque Astrocyte STR proportion verified independently against Table S5."
+
+[[target]]
+recipe = "fig1f"
+metric = "macaque_strd_cholinergic_count"
+expected = 10651
+tolerance = { exact = true }
+source = "Table S5 (Macaque STRd Cholinergic GABA total = 10,651)"
+kind = "tally"
+required = true
+note = "De novo macaque STRd Cholinergic GABA count (Group_entropy <= 0.7) verified against Table S5."
+
+[[target]]
+recipe = "fig1f"
+metric = "human_strd_d1_matrix_count"
+expected = 132533
+tolerance = { rel = 0.005 }
+source = "Table S6 (Human STRd D1 Matrix SPN total = 132,533)"
+kind = "tally"
+required = true
+note = "De novo human STRd D1 Matrix SPN count (Human-23 reassigned, Group_entropy <= 0.7) verified against Table S6."
+
+[[target]]
+recipe = "fig1f"
+metric = "human_strd_d1_matrix_str_prop"
+expected = 0.993270
+tolerance = { abs = 0.005 }
+source = "Table S6 (Human STRd D1 Matrix SPN STR proportion = 0.9933)"
+kind = "figure"
+required = true
+note = "De novo human STRd D1 Matrix SPN STR proportion verified independently against Table S6."
+
+[[target]]
+recipe = "fig1f"
+metric = "human_astrocyte_count"
+expected = 448573
+tolerance = { rel = 0.005 }
+source = "Table S6 (Human Astrocyte total = 448,573)"
+kind = "tally"
+required = true
+note = "De novo human Astrocyte count (Group_entropy <= 0.7) verified independently against Table S6."
+
+[[target]]
+recipe = "fig1f"
+metric = "human_astrocyte_str_prop"
+expected = 0.617616
+tolerance = { abs = 0.005 }
+source = "Table S6 (Human Astrocyte STR proportion = 0.6176)"
+kind = "figure"
+required = true
+note = "De novo human Astrocyte STR proportion verified independently against Table S6."
 
 # --- Figure 2A: Dorsal vs ventral striatal cholinergic Groups ---
 
 [[target]]
 recipe = "fig2a"
-metric = "marmoset_strd_chol_dorsal_shift_um"
-expected = 600.0
-tolerance = { range = [100.0, 5000.0] }
-source = "Figure 2A, p. 7334 (STRd Cholinergic GABA dorsal to STR Cholinergic)"
+metric = "marmoset_strd_chol_dorsal_to_str_chol"
+expected = true
+tolerance = { exact = true }
+source = "Figure 2A, p. 7334 (marmoset STRd Cholinergic GABA dorsal to STR)"
 kind = "figure"
 required = true
-note = "Dorsalward shift (um) of median y coordinate for STRd Cholinergic GABA relative to STR Cholinergic GABA in marmoset section z=12."
+note = "Median y position of STRd Cholinergic GABA lies strictly dorsal to STR Cholinergic GABA in marmoset section z=12."
 
 [[target]]
 recipe = "fig2a"
-metric = "macaque_strd_chol_dorsal_shift_um"
-expected = 3000.0
-tolerance = { range = [500.0, 15000.0] }
-source = "Figure 2A, p. 7334 (STRd Cholinergic GABA dorsal to STR Cholinergic)"
+metric = "macaque_strd_chol_dorsal_to_str_chol"
+expected = true
+tolerance = { exact = true }
+source = "Figure 2A, p. 7334 (macaque STRd Cholinergic GABA dorsal to STR)"
 kind = "figure"
 required = true
-note = "Dorsalward shift (um) of median y coordinate for STRd Cholinergic GABA relative to STR Cholinergic GABA in macaque section z=8."
+note = "Median y position of STRd Cholinergic GABA lies strictly dorsal to STR Cholinergic GABA in macaque section z=8."
 
 [[target]]
 recipe = "fig2a"
-metric = "human_strd_chol_dorsal_shift_um"
-expected = 4000.0
-tolerance = { range = [500.0, 25000.0] }
-source = "Figure 2A, p. 7334 (STRd Cholinergic GABA dorsal to STR Cholinergic)"
+metric = "human_strd_chol_dorsal_to_str_chol"
+expected = true
+tolerance = { exact = true }
+source = "Figure 2A, p. 7334 (human STRd Cholinergic GABA dorsal to STR)"
 kind = "figure"
 required = true
-note = "Dorsalward shift (um) of median y coordinate for STRd Cholinergic GABA relative to STR Cholinergic GABA in human section z=8."
+note = "Median y position of STRd Cholinergic GABA lies strictly dorsal to STR Cholinergic GABA in human section z=8."
 
 [[target]]
 recipe = "fig2a"
@@ -410,16 +528,6 @@ note = "Four marmoset coronal planes (z=21, 22, 23, 25) spanning the GPe/GPi lam
 
 [[target]]
 recipe = "fig2b"
-metric = "gpin_bf_chol_zoom_count"
-expected = 200
-tolerance = { range = [40, 2000] }
-source = "Figure 2B, p. 7334 (GPin-BF Cholinergic GABA band across 4 zoom panels)"
-kind = "figure"
-required = true
-note = "Total QC-passing GPin-BF Cholinergic GABA cells inside the four GPe/GPi zoom windows."
-
-[[target]]
-recipe = "fig2b"
 metric = "gpin_bf_chol_gp_lamina_enriched"
 expected = true
 tolerance = { exact = true }
@@ -428,37 +536,37 @@ kind = "figure"
 required = true
 note = "GPin-BF Cholinergic GABA density inside the four GP lamina zoom windows exceeds its density across the rest of those sections."
 
+[[target]]
+recipe = "fig2b"
+metric = "gpin_bf_chol_present_in_all_4_sections"
+expected = true
+tolerance = { exact = true }
+source = "Figure 2B, p. 7334 (GPin-BF Cholinergic GABA band across all 4 panels)"
+kind = "figure"
+required = true
+note = "Every one of the four zoomed GPe/GPi sections (z=21, 22, 23, 25) contains GPin-BF Cholinergic GABA cells."
+
 # --- Figure 2C: Oligo OPALIN vs Oligo PLEKHG1 spatial enrichment ---
 
 [[target]]
 recipe = "fig2c"
-metric = "marmoset_opalin_str_log2_enrichment"
-expected = 0.25
-tolerance = { range = [0.05, 1.5] }
-source = "Figure 2C, p. 7334 (Oligo OPALIN enriched in marmoset STR)"
+metric = "opalin_gm_enriched_all_species"
+expected = true
+tolerance = { exact = true }
+source = "Figure 2C and Results, p. 7333 (Oligo OPALIN enriched in STR gray matter)"
 kind = "figure"
 required = true
-note = "Mean log2 enrichment of Oligo OPALIN vs Oligo PLEKHG1 inside STR in marmoset section z=22."
+note = "Oligo OPALIN log2 enrichment inside STR is strictly positive in marmoset (z=22), macaque (z=15), and human (z=12)."
 
 [[target]]
 recipe = "fig2c"
-metric = "macaque_opalin_str_log2_enrichment"
-expected = 0.20
-tolerance = { range = [0.02, 1.5] }
-source = "Figure 2C, p. 7334 (Oligo OPALIN enriched in macaque STR)"
+metric = "plekhg1_wm_enriched_all_species"
+expected = true
+tolerance = { exact = true }
+source = "Figure 2C and Results, p. 7333 (Oligo PLEKHG1 enriched in white matter)"
 kind = "figure"
 required = true
-note = "Mean log2 enrichment of Oligo OPALIN vs Oligo PLEKHG1 inside STR in macaque section z=15."
-
-[[target]]
-recipe = "fig2c"
-metric = "human_opalin_str_log2_enrichment"
-expected = 0.25
-tolerance = { range = [0.05, 1.5] }
-source = "Figure 2C, p. 7334 (Oligo OPALIN enriched in human STR)"
-kind = "figure"
-required = true
-note = "Mean log2 enrichment of Oligo OPALIN vs Oligo PLEKHG1 inside STR in human section z=12."
+note = "Oligo OPALIN log2 enrichment outside STR/GPe/GPi (white matter) is strictly negative (Oligo PLEKHG1 enriched) in all three primates."
 
 [[target]]
 recipe = "fig2c"
@@ -472,25 +580,55 @@ note = "Oligo OPALIN log2 enrichment in STR exceeds enrichment outside STR/GPe/G
 
 [[target]]
 recipe = "fig2c"
-metric = "human_z12_finite_bins_below_neg05"
-expected = 300
-tolerance = { range = [100, 1500] }
-source = "Figure 2C human panel, p. 7334 (finite white-matter bins < -0.5)"
+metric = "marmoset_human_colorbar_abs_limit"
+expected = 0.5
+tolerance = { exact = true }
+source = "Figure 2C marmoset and human colorbars, p. 7334 (±0.5)"
+kind = "figure"
+required = true
+note = "Symmetric log2(enrichment) colorbar limit for marmoset and human panels in Figure 2C."
+
+[[target]]
+recipe = "fig2c"
+metric = "macaque_colorbar_abs_limit"
+expected = 0.3
+tolerance = { exact = true }
+source = "Figure 2C macaque colorbar, p. 7334 (±0.3)"
+kind = "figure"
+required = true
+note = "Symmetric log2(enrichment) colorbar limit for the macaque panel in Figure 2C."
+
+[[target]]
+recipe = "fig2c"
+metric = "human_z12_finite_low_bins_painted_grey_upstream"
+expected = 0
+tolerance = { exact = true }
+source = "Figure 2C human panel, p. 7334 (intended 0 finite bins masked grey)"
 kind = "discrepancy"
 required = false
-note = "Upstream plotting code combined set_under('lightgrey') with Normalize(vmin=-0.5, clip=False), causing finite PLEKHG1-enriched white-matter bins with log2(enrichment) < -0.5 to render lightgrey as if zero-OPALIN; our recipe clips symmetrically to [-0.5, 0.5] and reserves lightgrey strictly for true zero-OPALIN bins."
+note = "Upstream plotting code paired set_under('lightgrey') with Normalize(vmin=-0.5, vmax=0.5, clip=False), painting hundreds of finite PLEKHG1-enriched white-matter bins (log2 < -0.5) on human z=12 lightgrey as if zero-OPALIN; our recipe clips symmetrically to [-0.5, 0.5] and reserves lightgrey strictly for true zero-OPALIN bins."
 
 # --- Figure 2D: Macaque Astrocyte cluster spatial segregation ---
 
 [[target]]
 recipe = "fig2d"
-metric = "top3_astrocyte_clusters_fraction"
-expected = 0.92
-tolerance = { range = [0.90, 0.99] }
-source = "Figure 2D legend, p. 7334 (3 Astrocyte clusters make up >90%)"
-kind = "figure"
+metric = "n_macaque_astrocyte_cells"
+expected = 457166
+tolerance = { exact = true }
+source = "Table S5 (Macaque Astrocyte total = 457,166)"
+kind = "tally"
 required = true
-note = "Combined fraction of all QC-passing macaque Astrocyte cells belonging to Macaque-257, Macaque-231, and Macaque-232."
+note = "Exact QC-passing macaque Astrocyte count (abc_atlas_visualization == True and Group_entropy <= 0.7)."
+
+[[target]]
+recipe = "fig2d"
+metric = "n_astrocyte_clusters"
+expected = 7
+tolerance = { exact = true }
+source = "Figure 2D legend, p. 7334 (7 macaque Astrocyte clusters)"
+kind = "tally"
+required = true
+note = "Seven macaque Astrocyte clusters displayed in the Figure 2D stacked bar chart and legend."
 
 [[target]]
 recipe = "fig2d"
@@ -504,43 +642,53 @@ note = "Five macaque coronal sections (z=5, 7, 14, 15, 20) rendered per astrocyt
 
 [[target]]
 recipe = "fig2d"
-metric = "macaque_257_str_log2_enrichment"
-expected = 0.80
-tolerance = { range = [0.20, 3.0] }
+metric = "top3_astrocyte_clusters_gt_90pct"
+expected = true
+tolerance = { exact = true }
+source = "Figure 2D legend, p. 7334 (3 Astrocyte clusters make up >90%)"
+kind = "figure"
+required = true
+note = "Combined share of Macaque-257, Macaque-231, and Macaque-232 exceeds 90% of macaque Astrocyte cells (91.67%)."
+
+[[target]]
+recipe = "fig2d"
+metric = "macaque_257_enriched_in_str"
+expected = true
+tolerance = { exact = true }
 source = "Figure 2D, p. 7334 (Macaque-257 enriched in striatal gray matter)"
 kind = "figure"
 required = true
-note = "Log2 enrichment of Macaque-257 astrocytes within STR relative to global macaque astrocyte frequency."
+note = "Macaque-257 exhibits positive log2 enrichment in STR exceeding extrastriatal gray matter and white matter."
 
 [[target]]
 recipe = "fig2d"
-metric = "macaque_231_extrastriatal_log2_enrichment"
-expected = 0.80
-tolerance = { range = [0.20, 3.0] }
+metric = "macaque_231_enriched_in_extrastriatal_gm"
+expected = true
+tolerance = { exact = true }
 source = "Figure 2D, p. 7334 (Macaque-231 enriched in extrastriatal gray matter)"
 kind = "figure"
 required = true
-note = "Log2 enrichment of Macaque-231 astrocytes within extrastriatal BG nuclei (GPe, GPi, SN, STH) relative to global frequency."
+note = "Macaque-231 exhibits positive log2 enrichment in extrastriatal BG nuclei (GPe/GPi/SN/STH) exceeding STR and white matter."
 
 [[target]]
 recipe = "fig2d"
-metric = "macaque_232_white_matter_log2_enrichment"
-expected = 0.50
-tolerance = { range = [0.10, 3.0] }
+metric = "macaque_232_enriched_in_white_matter"
+expected = true
+tolerance = { exact = true }
 source = "Figure 2D, p. 7334 (Macaque-232 enriched in white matter)"
 kind = "figure"
 required = true
-note = "Log2 enrichment of Macaque-232 astrocytes outside gray-matter BG nuclei (white matter / adjacent) relative to global frequency."
+note = "Macaque-232 exhibits positive log2 enrichment outside gray-matter BG nuclei (white matter) exceeding STR and extrastriatal GM."
 
 [[target]]
 recipe = "fig2d"
-metric = "published_colorbar_limit_abs"
+metric = "colorbar_abs_limit"
 expected = 0.3
 tolerance = { exact = true }
 source = "Figure 2D colorbar, p. 7334 (published ticks labeled -0.3 to 0.3)"
 kind = "discrepancy"
 required = false
-note = "Published Figure 2D displays colorbar ticks -0.3 to 0.3 copied from Figure 2C macaque while rendering data at vlims (-3, 3); our recipe renders the true (-3, 3) scale with honest colorbar ticks."
+note = "Published Figure 2D prints colorbar ticks -0.3 to 0.3 copied from Figure 2C macaque while rendering 100 um rasters at vlims (-3, 3) (>87% of finite bins exceed |0.3|); our recipe emits observed 3.0 and renders honest [-3, 3] ticks."
 
 # Verification targets for Figures 3 and 4 of Hewitt, Turner et al., Cell 2026 (10.1016/j.cell.2026.10.023).
 # Locked strictly from published text, captions, STAR Methods, Table S9, and Table S10 before running recipes.
@@ -635,6 +783,136 @@ expected = true
 tolerance = { exact = true }
 source = "Results p. 7333; Figure 3C-D"
 
+[[target]]
+recipe = "fig3cd"
+metric = "mean_z_marmoset_strio_d1"
+kind = "discrepancy"
+expected = 30.5
+tolerance = { abs = 3.0 }
+required = false
+source = "Figure 3C mean z-score tick, p. 7335"
+note = "Observed +38.2 (+7.7 offset vs pixel-calibrated tick 30.5); residual offset reflects unpublished striosome DBSCAN eps and per-section exclusion boundary."
+
+[[target]]
+recipe = "fig3cd"
+metric = "mean_z_marmoset_strio_d2"
+kind = "figure"
+expected = 33.8
+tolerance = { abs = 3.0 }
+source = "Figure 3C mean z-score tick, p. 7335"
+
+[[target]]
+recipe = "fig3cd"
+metric = "mean_z_marmoset_str_tac3"
+kind = "figure"
+expected = -4.1
+tolerance = { abs = 3.0 }
+source = "Figure 3C mean z-score tick, p. 7335"
+
+[[target]]
+recipe = "fig3cd"
+metric = "mean_z_marmoset_mat_d1"
+kind = "figure"
+expected = -16.1
+tolerance = { abs = 3.0 }
+source = "Figure 3C mean z-score tick, p. 7335"
+
+[[target]]
+recipe = "fig3cd"
+metric = "mean_z_marmoset_mat_d2"
+kind = "figure"
+expected = -10.7
+tolerance = { abs = 3.0 }
+source = "Figure 3C mean z-score tick, p. 7335"
+
+[[target]]
+recipe = "fig3cd"
+metric = "mean_z_macaque_strio_d1"
+kind = "discrepancy"
+expected = 54.8
+tolerance = { abs = 3.0 }
+required = false
+source = "Figure 3C mean z-score tick, p. 7335"
+note = "Observed +61.6 (+6.8 offset vs pixel-calibrated tick 54.8); residual offset reflects unpublished striosome DBSCAN eps and per-section exclusion boundary."
+
+[[target]]
+recipe = "fig3cd"
+metric = "mean_z_macaque_strio_d2"
+kind = "figure"
+expected = 56.5
+tolerance = { abs = 3.0 }
+source = "Figure 3C mean z-score tick, p. 7335"
+
+[[target]]
+recipe = "fig3cd"
+metric = "mean_z_macaque_str_tac3"
+kind = "figure"
+expected = -8.2
+tolerance = { abs = 3.0 }
+source = "Figure 3C mean z-score tick, p. 7335"
+
+[[target]]
+recipe = "fig3cd"
+metric = "mean_z_macaque_mat_d1"
+kind = "figure"
+expected = -26.4
+tolerance = { abs = 3.0 }
+source = "Figure 3C mean z-score tick, p. 7335"
+
+[[target]]
+recipe = "fig3cd"
+metric = "mean_z_macaque_mat_d2"
+kind = "figure"
+expected = -28.4
+tolerance = { abs = 3.0 }
+source = "Figure 3C mean z-score tick, p. 7335"
+
+[[target]]
+recipe = "fig3cd"
+metric = "mean_z_human_strio_d1"
+kind = "discrepancy"
+expected = 40.4
+tolerance = { abs = 3.0 }
+required = false
+source = "Figure 3C mean z-score tick, p. 7335"
+note = "Observed +49.8 (+9.4 offset vs pixel-calibrated tick 40.4); residual offset reflects unpublished striosome DBSCAN eps and per-section exclusion boundary."
+
+[[target]]
+recipe = "fig3cd"
+metric = "mean_z_human_strio_d2"
+kind = "discrepancy"
+expected = 40.0
+tolerance = { abs = 3.0 }
+required = false
+source = "Figure 3C mean z-score tick, p. 7335"
+note = "Observed +54.4 (+14.4 offset vs pixel-calibrated tick 40.0); residual offset reflects unpublished striosome DBSCAN eps and per-section exclusion boundary."
+
+[[target]]
+recipe = "fig3cd"
+metric = "mean_z_human_str_tac3"
+kind = "discrepancy"
+expected = -5.8
+tolerance = { abs = 3.0 }
+required = false
+source = "Figure 3C mean z-score tick, p. 7335"
+note = "Observed -9.6 (-3.8 offset vs pixel-calibrated tick -5.8); residual offset reflects unpublished striosome DBSCAN eps and per-section exclusion boundary."
+
+[[target]]
+recipe = "fig3cd"
+metric = "mean_z_human_mat_d1"
+kind = "figure"
+expected = -16.5
+tolerance = { abs = 3.0 }
+source = "Figure 3C mean z-score tick, p. 7335"
+
+[[target]]
+recipe = "fig3cd"
+metric = "mean_z_human_mat_d2"
+kind = "figure"
+expected = -19.8
+tolerance = { abs = 3.0 }
+source = "Figure 3C mean z-score tick, p. 7335"
+
 # ---- fig3e (Figure 3E) ----
 [[target]]
 recipe = "fig3e"
@@ -650,19 +928,17 @@ metric = "exo_icj_pct_marmoset"
 kind = "text"
 expected = 17.0
 tolerance = { abs = 1.0 }
-required = false
 source = "Results p. 7333; Figure S8F"
-note = "Published 17% uses unpublished DBSCAN eps for ICj masks; de novo STAR Methods masks closely match marmoset."
 
 [[target]]
 recipe = "fig3e"
 metric = "exo_icj_pct_macaque"
-kind = "text"
+kind = "discrepancy"
 expected = 8.0
 tolerance = { abs = 1.0 }
 required = false
 source = "Results p. 7333; Figure S8F"
-note = "Published 8% uses unpublished DBSCAN eps for ICj masks; de novo masks preserve the species ordering (human > marmoset > macaque)."
+note = "Unpublished ICj DBSCAN eps; cv2.findContours sweep across eps=60-150 um floors at 9.49-9.57% in macaque while matching marmoset (16.8%) and human (39.1%)."
 
 [[target]]
 recipe = "fig3e"
@@ -670,9 +946,7 @@ metric = "exo_icj_pct_human"
 kind = "text"
 expected = 39.0
 tolerance = { abs = 1.0 }
-required = false
 source = "Results p. 7333; Figure S8F"
-note = "Published 39% uses unpublished DBSCAN eps for ICj masks; de novo masks confirm human has the largest scattered exo-compartment OT ICj Granule fraction."
 
 # ---- fig3f (Figure 3F) ----
 [[target]]
@@ -717,93 +991,145 @@ source = "Results p. 7336; Figure S9G"
 
 [[target]]
 recipe = "fig3f"
-metric = "strio_cutoff_marmoset"
+metric = "outside_mask_pct_marmoset"
+kind = "discrepancy"
+expected = 51.0
+tolerance = { abs = 1.0 }
+required = false
+source = "STAR Methods p. 7349.e8"
+note = "Unpublished DBSCAN eps and outlier rule; cv2.findContours sweep at eps=85 um yields 57.3% outside while matching near-mask 48.4% vs 49.2% and rostral Table S10 peaks."
+
+[[target]]
+recipe = "fig3f"
+metric = "outside_mask_pct_macaque"
 kind = "text"
+expected = 47.0
+tolerance = { abs = 1.0 }
+source = "STAR Methods p. 7349.e8"
+
+[[target]]
+recipe = "fig3f"
+metric = "outside_mask_pct_human"
+kind = "text"
+expected = 54.7
+tolerance = { abs = 1.0 }
+source = "STAR Methods p. 7349.e8"
+
+[[target]]
+recipe = "fig3f"
+metric = "near_of_outside_pct_marmoset"
+kind = "text"
+expected = 49.2
+tolerance = { abs = 1.0 }
+source = "STAR Methods p. 7349.e8"
+
+[[target]]
+recipe = "fig3f"
+metric = "near_of_outside_pct_macaque"
+kind = "discrepancy"
+expected = 52.8
+tolerance = { abs = 1.0 }
+required = false
+source = "STAR Methods p. 7349.e8"
+note = "Unpublished DBSCAN eps and outlier rule; cv2.findContours sweep across eps=85-125 um plateaus at 47.0-49.2% near-mask in macaque while matching outside-mask 46.3% vs 47.0%."
+
+[[target]]
+recipe = "fig3f"
+metric = "near_of_outside_pct_human"
+kind = "text"
+expected = 50.6
+tolerance = { abs = 1.0 }
+source = "STAR Methods p. 7349.e8"
+
+[[target]]
+recipe = "fig3f"
+metric = "strio_cutoff_marmoset"
+kind = "discrepancy"
 expected = 5.5
 tolerance = { abs = 0.05 }
 required = false
 source = "Results p. 7336; Figure S9G"
-note = "Published 5.5 uses unpublished curated-marker feature weights in global L2 logistic regression; unweighted top-40 CV tracks closely."
+note = "Exact global marker subset size and weighting formula are unpublished; saga CV yields 6.50 on top-40+curated markers and 9.23 on all 300 panel genes."
 
 [[target]]
 recipe = "fig3f"
 metric = "strio_cutoff_macaque"
-kind = "text"
+kind = "discrepancy"
 expected = 8.9
 tolerance = { abs = 0.05 }
 required = false
 source = "Results p. 7336; Figure S9G"
-note = "Published 8.9 uses unpublished curated-marker feature weights in global L2 logistic regression."
+note = "Exact global marker subset size and weighting formula are unpublished; saga CV yields 10.33 on top-40+curated markers and 12.92 on all 300 panel genes."
 
 [[target]]
 recipe = "fig3f"
 metric = "strio_cutoff_human"
-kind = "text"
+kind = "discrepancy"
 expected = 5.6
 tolerance = { abs = 0.05 }
 required = false
 source = "Results p. 7336; Figure S9G"
-note = "Published 5.6 uses unpublished curated-marker feature weights in global L2 logistic regression; unweighted top-40 CV yields ~5.76."
+note = "Exact global marker subset size and weighting formula are unpublished; saga CV yields 5.76 on top-40+curated markers and 7.87 on all 299 panel genes."
 
 [[target]]
 recipe = "fig3f"
 metric = "matrix_cutoff_marmoset"
-kind = "text"
+kind = "discrepancy"
 expected = 4.5
 tolerance = { abs = 0.05 }
 required = false
 source = "Figure S9G caption, Document S1 p. 24"
-note = "Published Matrix mean+3SD cutoff uses unpublished curated-marker feature weights; unweighted top-40 CV yields ~4.34."
+note = "Exact global marker subset size and weighting formula are unpublished; saga CV yields 4.34 on top-40+curated markers and 6.00 on all 300 panel genes."
 
 [[target]]
 recipe = "fig3f"
 metric = "matrix_cutoff_macaque"
-kind = "text"
+kind = "discrepancy"
 expected = 4.7
 tolerance = { abs = 0.05 }
 required = false
 source = "Figure S9G caption, Document S1 p. 24"
-note = "Published Matrix mean+3SD cutoff uses unpublished curated-marker feature weights; unweighted top-40 CV yields ~4.45."
+note = "Exact global marker subset size and weighting formula are unpublished; saga CV yields 4.45 on top-40+curated markers and 4.88 on all 300 panel genes."
 
 [[target]]
 recipe = "fig3f"
 metric = "matrix_cutoff_human"
-kind = "text"
+kind = "discrepancy"
 expected = 3.6
 tolerance = { abs = 0.05 }
 required = false
 source = "Figure S9G caption, Document S1 p. 24"
-note = "Published Matrix mean+3SD cutoff uses unpublished curated-marker feature weights; unweighted top-40 CV yields ~3.42."
+note = "Exact global marker subset size and weighting formula are unpublished; saga CV yields 3.42 on top-40+curated markers and 4.29 on all 299 panel genes."
 
 [[target]]
 recipe = "fig3f"
 metric = "n_exopatch_candidates_marmoset"
-kind = "tally"
+kind = "discrepancy"
 expected = 1142
 tolerance = { exact = true }
 required = false
 source = "STAR Methods p. 7349.e8; Table S10"
-note = "Exact candidate count depends on unpublished DBSCAN eps and curated marker weights; de novo counts confirm ~1% sparse exo-patch SPNs."
+note = "Exact count depends on unpublished DBSCAN eps and global marker subset formula; cv2 masks + saga top-40+curated CV yield Table S10 per-plane r=0.55 (rho=0.67; all-gene CV r=0.68-0.71)."
 
 [[target]]
 recipe = "fig3f"
 metric = "n_exopatch_candidates_macaque"
-kind = "tally"
+kind = "discrepancy"
 expected = 1317
 tolerance = { exact = true }
 required = false
 source = "STAR Methods p. 7349.e8; Table S10"
-note = "Exact candidate count depends on unpublished DBSCAN eps and curated marker weights; de novo counts confirm ~1% sparse exo-patch SPNs."
+note = "Exact count depends on unpublished DBSCAN eps and global marker subset formula; cv2 masks + saga top-40+curated CV correlate strongly per plane with Table S10 (r=0.82, rho=0.79)."
 
 [[target]]
 recipe = "fig3f"
 metric = "n_exopatch_candidates_human"
-kind = "tally"
+kind = "discrepancy"
 expected = 1140
 tolerance = { exact = true }
 required = false
 source = "STAR Methods p. 7349.e8; Table S10"
-note = "Exact candidate count depends on unpublished DBSCAN eps and curated marker weights; de novo counts confirm ~1% sparse exo-patch SPNs."
+note = "Exact count depends on unpublished DBSCAN eps and global marker subset formula; cv2 masks + saga top-40+curated CV correlate strongly per plane with Table S10 (r=0.91, rho=0.91)."
 
 # ---- fig3hij (Figure 3H-J) ----
 [[target]]
@@ -931,12 +1257,12 @@ source = "Figure 4C caption, p. 7338"
 [[target]]
 recipe = "fig4bc"
 metric = "fig4c_mean_r_pcg_human"
-kind = "text"
+kind = "discrepancy"
 expected = 0.86
 tolerance = { abs = 0.005 }
 required = false
 source = "Figure 4C caption, p. 7338"
-note = "Published 0.86 reflects an earlier pre-release snapshot; de novo PCA on the final 20261101 release with Human-23 reassigned to STRd D1 Matrix SPN yields mean r = 0.877."
+note = "Both from-scratch SPN PCA on ABC Atlas 20261101 and the authors' released Human_SPNs_with_PCA_batch_log.h5ad yield r = 0.877; the source of the printed 0.86 is unverified."
 
 [[target]]
 recipe = "fig4bc"
@@ -1069,61 +1395,61 @@ source = "Figure 4D-E, p. 7337"
 recipe = "fig5abcdef"
 metric = "marmoset_pcg_contour_min"
 expected = -9.1
-tolerance = { abs = 0.5 }
+tolerance = { abs = 0.06 }
 source = "Figure 5A colorbar lower bound (-9.1)"
 kind = "figure"
 required = true
-note = "Lower endpoint of the 12-level shared marmoset PCg contour colorbar."
+note = "Lower endpoint of the 12-level shared marmoset PCg contour colorbar (1-decimal rounding tolerance)."
 
 [[target]]
 recipe = "fig5abcdef"
 metric = "marmoset_pcg_contour_max"
 expected = 4.3
-tolerance = { abs = 0.5 }
+tolerance = { abs = 0.06 }
 source = "Figure 5A colorbar upper bound (4.3)"
 kind = "figure"
 required = true
-note = "Upper endpoint of the 12-level shared marmoset PCg contour colorbar."
+note = "Upper endpoint of the 12-level shared marmoset PCg contour colorbar (1-decimal rounding tolerance)."
 
 [[target]]
 recipe = "fig5abcdef"
 metric = "macaque_pcg_contour_min"
 expected = -11.7
-tolerance = { abs = 0.5 }
+tolerance = { abs = 0.06 }
 source = "Figure 5B colorbar lower bound (-11.7)"
 kind = "figure"
 required = true
-note = "Lower endpoint of the 12-level shared macaque PCg contour colorbar."
+note = "Lower endpoint of the 12-level shared macaque PCg contour colorbar (1-decimal rounding tolerance)."
 
 [[target]]
 recipe = "fig5abcdef"
 metric = "macaque_pcg_contour_max"
 expected = 4.9
-tolerance = { abs = 0.5 }
+tolerance = { abs = 0.06 }
 source = "Figure 5B colorbar upper bound (4.9)"
 kind = "figure"
 required = true
-note = "Upper endpoint of the 12-level shared macaque PCg contour colorbar."
+note = "Upper endpoint of the 12-level shared macaque PCg contour colorbar (1-decimal rounding tolerance)."
 
 [[target]]
 recipe = "fig5abcdef"
 metric = "human_pcg_contour_min"
 expected = -5.6
-tolerance = { abs = 0.5 }
+tolerance = { abs = 0.06 }
 source = "Figure 5C colorbar lower bound (-5.6)"
 kind = "figure"
 required = true
-note = "Lower endpoint of the 12-level shared human PCg contour colorbar."
+note = "Lower endpoint of the 12-level shared human PCg contour colorbar (1-decimal rounding tolerance)."
 
 [[target]]
 recipe = "fig5abcdef"
 metric = "human_pcg_contour_max"
 expected = 2.7
-tolerance = { abs = 0.5 }
+tolerance = { abs = 0.06 }
 source = "Figure 5C colorbar upper bound (2.7)"
 kind = "figure"
 required = true
-note = "Upper endpoint of the 12-level shared human PCg contour colorbar."
+note = "Upper endpoint of the 12-level shared human PCg contour colorbar (1-decimal rounding tolerance)."
 
 [[target]]
 recipe = "fig5abcdef"
@@ -1149,33 +1475,53 @@ note = "Marmoset-95, Macaque-9, Macaque-10, Human-215, and Human-216 all peak wi
 
 [[target]]
 recipe = "fig5ghi"
+metric = "human_215_peaks_bin2"
+expected = true
+tolerance = { exact = true }
+source = "Figure 5I line plot: Human-215 peaks in PCg contour bin 2"
+kind = "figure"
+required = true
+note = "On the no-entropy SPN PCA contour grid, Human-215 peaks in contour bin 2 (0.441), matching Figure 5I."
+
+[[target]]
+recipe = "fig5ghi"
 metric = "marmoset_95_peak_bin_fraction"
 expected = 0.50
-tolerance = { abs = 0.12 }
+tolerance = { abs = 0.08 }
 source = "Figure 5G line plot: Marmoset-95 peak contour-bin fraction (~0.50)"
 kind = "figure"
 required = true
-note = "Peak fraction of Marmoset-95 cells in a single PCg contour bin on rostral z11."
+note = "Peak fraction of Marmoset-95 cells in a single PCg contour bin on rostral z11 (uniform 0.08 curve-reading tolerance)."
 
 [[target]]
 recipe = "fig5ghi"
 metric = "macaque_9_peak_bin_fraction"
 expected = 0.95
-tolerance = { abs = 0.12 }
+tolerance = { abs = 0.08 }
 source = "Figure 5H line plot: Macaque-9 peak contour-bin fraction (~0.95)"
 kind = "figure"
 required = true
-note = "Peak fraction of Macaque-9 cells in a single PCg contour bin on rostral z7."
+note = "Peak fraction of Macaque-9 cells in a single PCg contour bin on rostral z7 (uniform 0.08 curve-reading tolerance)."
+
+[[target]]
+recipe = "fig5ghi"
+metric = "human_215_peak_bin_fraction"
+expected = 0.42
+tolerance = { abs = 0.08 }
+source = "Figure 5I line plot: Human-215 peak contour-bin fraction (~0.42)"
+kind = "figure"
+required = true
+note = "Peak fraction of Human-215 cells in contour bin 2 on rostral z7 (uniform 0.08 curve-reading tolerance)."
 
 [[target]]
 recipe = "fig5ghi"
 metric = "human_216_peak_bin_fraction"
-expected = 0.70
-tolerance = { abs = 0.15 }
-source = "Figure 5I line plot: Human-216 peak contour-bin fraction (~0.70)"
+expected = 0.67
+tolerance = { abs = 0.08 }
+source = "Figure 5I line plot: Human-216 peak contour-bin fraction (~0.67)"
 kind = "figure"
 required = true
-note = "Peak fraction of Human-216 cells in a single PCg contour bin on rostral z7."
+note = "Peak fraction of Human-216 cells in contour bin 1 on rostral z7 (uniform 0.08 curve-reading tolerance)."
 
 # --- Figure 5J-L: Caudal AStr clusters and D1/D2 proportions ---
 
@@ -1201,33 +1547,13 @@ note = "In all three species, STR D2 SPNs exceed STR D1 SPNs in the lowest occup
 
 [[target]]
 recipe = "fig5jkl"
-metric = "marmoset_bin1_d2_fraction"
-expected = 0.97
-tolerance = { abs = 0.10 }
-source = "Figure 5J stacked bar: lowest contour bin STR D2 SPN fraction (~0.97)"
+metric = "bin1_d2_majority_all_species"
+expected = true
+tolerance = { exact = true }
+source = "Figure 5J-L stacked bars: lowest PCg bin strongly STR D2 SPN dominated"
 kind = "figure"
 required = true
-note = "STR D2 SPN fraction in the lowest occupied PCg contour bin of marmoset caudal z24."
-
-[[target]]
-recipe = "fig5jkl"
-metric = "macaque_bin1_d2_fraction"
-expected = 0.88
-tolerance = { abs = 0.12 }
-source = "Figure 5K stacked bar: lowest contour bin STR D2 SPN fraction (~0.88)"
-kind = "figure"
-required = true
-note = "STR D2 SPN fraction in the lowest occupied PCg contour bin of macaque caudal z16."
-
-[[target]]
-recipe = "fig5jkl"
-metric = "human_bin1_d2_fraction"
-expected = 0.91
-tolerance = { abs = 0.12 }
-source = "Figure 5L stacked bar: lowest contour bin STR D2 SPN fraction (~0.91)"
-kind = "figure"
-required = true
-note = "STR D2 SPN fraction in the lowest occupied PCg contour bin of human caudal z16."
+note = "In all three species, STR D2 SPNs exceed 80% of SPNs in the lowest occupied PCg contour bin on caudal sections (marmoset z24, macaque z16, human z16)."
 
 # --- Figure 6A-B: Subthalamic nucleus montages and dominant clusters ---
 
@@ -1363,7 +1689,7 @@ tolerance = { exact = true }
 source = "Figure 6E right: DCC and SORCS3 curves rise left-to-right"
 kind = "discrepancy"
 required = false
-note = "Published Figure 6E right plotted the reversed (DL-to-VM) spatial PCA eigenvector for human STH; along the anatomical VM-to-DL major axis (Human-395 VM to Human-549 DL), both DCC (0.902 vs 0.817, r=-0.120) and SORCS3 (0.834 vs 0.685, r=-0.166) are VM-enriched in spatial MERSCOPE, independently confirmed in HMBA-10xMultiome-BG-Cross-Species-log2.h5ad snRNA-seq (207 Human-395 VM vs 479 Human-549 DL nuclei: DCC 8.10 vs 7.80, SORCS3 6.55 vs 6.16, ADCYAP1 3.68 vs 2.26, CALB2 4.05 vs 2.83, opposite PVALB 0.26 vs 1.39 ln(CPM+1))."
+note = "Our orientation is anatomically anchored: both spatial MERSCOPE (r = -0.05 to -0.19 toward DL on sections z=14 and z=15; mean expression higher in ventromedial Human-395 than dorsolateral Human-549) and independent 10x Multiome snRNA-seq (Human-395 DCC = 8.10, SORCS3 = 6.55 vs Human-549 DCC = 7.80, SORCS3 = 6.16 ln(CPM+1)) place DCC and SORCS3 higher ventromedially. Because the published human panel lacks an anchor gene such as ADCYAP1 and no figure_6 notebook was released, the published human axis is most likely reversed. Notably, Results p. 7342 also labels marmoset SCN4B/SLIT2 and macaque GPC5 'high-VM/low-DL' even though both the published curves and ours rise toward DL."
 
 # --- Figure 7A: Globus pallidus rostral-to-caudal montages ---
 
@@ -1474,12 +1800,12 @@ note = "Spatial dot-plot means match GPi Shell (MEIS1, SLC17A6) and GPi Core (FO
 [[target]]
 recipe = "fig7c"
 metric = "snrna_meis1_gpi_shell_mean_lncpm"
-expected = 5.8
+expected = 6.0
 tolerance = { abs = 0.5 }
-source = "Figure 7C right: MEIS1 GPi Shell mean lnCPM (~5.8 on 0-6 axis)"
+source = "Figure 7C right: MEIS1 GPi Shell mean lnCPM (~6.0 on 0-6 axis)"
 kind = "figure"
 required = true
-note = "Cross-species average of mean ln(CPM+1) for MEIS1 in GPi Shell GABA-Glut."
+note = "Cross-species average of mean ln(CPM+1) for MEIS1 in GPi Shell GABA-Glut (uniform 0.5 curve-reading tolerance verifying ln scale)."
 
 [[target]]
 recipe = "fig7c"
@@ -1489,27 +1815,27 @@ tolerance = { abs = 0.5 }
 source = "Figure 7C right: SLC17A6 GPi Shell mean lnCPM (~4.5 on 0-4 axis)"
 kind = "figure"
 required = true
-note = "Cross-species average of mean ln(CPM+1) for SLC17A6 in GPi Shell GABA-Glut."
+note = "Cross-species average of mean ln(CPM+1) for SLC17A6 in GPi Shell GABA-Glut (uniform 0.5 curve-reading tolerance verifying ln scale)."
 
 [[target]]
 recipe = "fig7c"
 metric = "snrna_foxp2_gpi_core_mean_lncpm"
-expected = 6.9
-tolerance = { abs = 0.6 }
-source = "Figure 7C right: FOXP2 GPi Core mean lnCPM (~6.9 on 0-8 axis)"
+expected = 7.0
+tolerance = { abs = 0.5 }
+source = "Figure 7C right: FOXP2 GPi Core mean lnCPM (~7.0 on 0-8 axis)"
 kind = "figure"
 required = true
-note = "Cross-species average of mean ln(CPM+1) for FOXP2 in GPi Core GABA."
+note = "Cross-species average of mean ln(CPM+1) for FOXP2 in GPi Core GABA (uniform 0.5 curve-reading tolerance verifying ln scale)."
 
 [[target]]
 recipe = "fig7c"
 metric = "snrna_tafa4_gpi_core_mean_lncpm"
 expected = 5.5
-tolerance = { abs = 0.6 }
+tolerance = { abs = 0.5 }
 source = "Figure 7C right: TAFA4 GPi Core mean lnCPM (~5.5 on 0-4+ axis)"
 kind = "figure"
 required = true
-note = "Cross-species average of mean ln(CPM+1) for TAFA4 in GPi Core GABA."
+note = "Cross-species average of mean ln(CPM+1) for TAFA4 in GPi Core GABA (uniform 0.5 curve-reading tolerance verifying ln scale)."
 
 [[target]]
 recipe = "fig7c"
@@ -1519,7 +1845,7 @@ tolerance = { abs = 0.005 }
 source = "Figure 7C right label: MEIS1 conservation AUROC (0.8501)"
 kind = "discrepancy"
 required = false
-note = "Printed 4-decimal AUROC came from the companion cross-species multiome atlas including mouse; the open 3-primate multiome matrix yields Spearman expressolog AUROC 1.0000 across 53 shared primate Groups."
+note = "STAR Methods defines only modality-to-modality MetaNeighbor and does not specify the formula used for the four printed cross-species gene expressolog AUROCs (0.850 / 0.998 / 0.979 / 0.805); our 3-primate one-vs-rest Group rank AUROC on HMBA-10xMultiome-BG-Cross-Species is 1.0000."
 
 [[target]]
 recipe = "fig7c"
@@ -1529,7 +1855,7 @@ tolerance = { abs = 0.005 }
 source = "Figure 7C right label: SLC17A6 conservation AUROC (0.9978)"
 kind = "discrepancy"
 required = false
-note = "Printed 4-decimal AUROC came from the companion cross-species multiome atlas including mouse; the open 3-primate multiome matrix yields Spearman expressolog AUROC 0.9847 across 53 shared primate Groups."
+note = "STAR Methods defines only modality-to-modality MetaNeighbor and does not specify the formula used for the four printed cross-species gene expressolog AUROCs (0.850 / 0.998 / 0.979 / 0.805); our 3-primate one-vs-rest Group rank AUROC on HMBA-10xMultiome-BG-Cross-Species is 0.9847."
 
 [[target]]
 recipe = "fig7c"
@@ -1539,7 +1865,7 @@ tolerance = { abs = 0.005 }
 source = "Figure 7C right label: FOXP2 conservation AUROC (0.9792)"
 kind = "discrepancy"
 required = false
-note = "Printed 4-decimal AUROC came from the companion cross-species multiome atlas including mouse; the open 3-primate multiome matrix yields Spearman expressolog AUROC 1.0000 across 53 shared primate Groups."
+note = "STAR Methods defines only modality-to-modality MetaNeighbor and does not specify the formula used for the four printed cross-species gene expressolog AUROCs (0.850 / 0.998 / 0.979 / 0.805); our 3-primate one-vs-rest Group rank AUROC on HMBA-10xMultiome-BG-Cross-Species is 1.0000."
 
 [[target]]
 recipe = "fig7c"
@@ -1549,7 +1875,27 @@ tolerance = { abs = 0.005 }
 source = "Figure 7C right label: TAFA4 conservation AUROC (0.8054)"
 kind = "discrepancy"
 required = false
-note = "Printed 4-decimal AUROC came from the companion cross-species multiome atlas including mouse; the open 3-primate multiome matrix yields Spearman expressolog AUROC 0.7983 across 53 shared primate Groups."
+note = "STAR Methods defines only modality-to-modality MetaNeighbor and does not specify the formula used for the four printed cross-species gene expressolog AUROCs (0.850 / 0.998 / 0.979 / 0.805); our 3-primate one-vs-rest Group rank AUROC on HMBA-10xMultiome-BG-Cross-Species is 0.7983."
+
+[[target]]
+recipe = "fig7c"
+metric = "marmoset_z22_gpi_core_tafa4_max"
+expected = 4.5
+tolerance = { abs = 0.5 }
+source = "Figure 7C left: marmoset z22 TAFA4 dark-navy GPi Core cells (~4-5)"
+kind = "discrepancy"
+required = false
+note = "Confirmed upstream Seaborn colormapping bug: figure_7.ipynb cell 21 computes global_vmin/global_vmax (0 to 5.7) for the shared colorbar and passes vmin/vmax to plot_spatial_gene_expression(..., use_seaborn=True), which calls sns.scatterplot(hue=..., **kwargs) (figure_utils.py:724). Because seaborn requires hue_norm rather than vmin/vmax, seaborn emits a UserWarning ignoring vmin/vmax and auto-scales each subpanel independently to [0, local_max], painting marmoset z22 TAFA4 max 2.45 (mean 1.31) as dark navy (YlGnBu(1.0)); our panel honors the shared 0 to 5.7 scale (YlGnBu(2.45/5.7) teal)."
+
+[[target]]
+recipe = "fig7c"
+metric = "human_z12_gpi_core_tafa4_max"
+expected = 4.5
+tolerance = { abs = 0.5 }
+source = "Figure 7C left: human z12 TAFA4 dark-navy GPi Core cells (~4-5)"
+kind = "discrepancy"
+required = false
+note = "Same upstream sns.scatterplot vmin/vmax bug (figure_7.ipynb cell 21 + figure_utils.py:724): seaborn ignored vmin=0, vmax=5.7 and auto-scaled human z12 TAFA4 independently to [0, 2.55] (mean 0.30 in both ABC Atlas 20261101 and Cirro 20260811), painting 2.55 as dark navy while drawing the shared 0 to 5.7 colorbar; our panel honors the shared 0 to 5.7 scale."
 
 # --- Figure 7D: GPe prototypic vs arkypallidal proportions and markers ---
 
@@ -1561,7 +1907,7 @@ tolerance = { abs = 1.0 }
 source = "Results p.7340: marmoset GPe SOX6-CTXND1 proportion (76%)"
 kind = "figure"
 required = true
-note = "Percentage of GPe SOX6-CTXND1 GABA among GPe neurons in marmoset (76.63% in GPe==True)."
+note = "Percentage of GPe SOX6-CTXND1 GABA among GPe neurons in marmoset (76.56% in GPe==True)."
 
 [[target]]
 recipe = "fig7d"

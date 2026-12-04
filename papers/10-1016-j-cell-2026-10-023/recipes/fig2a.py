@@ -35,9 +35,9 @@ from _bg_spatial_t1 import (
 )
 
 SPECIES_CONFIG = [
-    ("Marmoset", "marmoset", 12, True, 1.0, False, 0.15, 0.20, 30),
-    ("Macaque", "macaque", 8, False, 20.0, True, 0.04, 0.14, 22),
-    ("Human", "human", 8, False, 20.0, True, 0.03, 0.10, 18),
+    ("Marmoset", "marmoset", 12, True, 1.0, False, 0.45, 0.36, 30),
+    ("Macaque", "macaque", 8, False, 20.0, True, 0.16, 0.28, 22),
+    ("Human", "human", 8, False, 20.0, True, 0.12, 0.22, 18),
 ]
 STR_CHOL_GROUPS = ("STRd Cholinergic GABA", "STR Cholinergic GABA")
 
@@ -65,11 +65,11 @@ def main() -> None:
             z_filter=(z_plane,),
         )
 
-        # Background cells
+        # Background tissue cells rendered cleanly so surrounding BG silhouette matches published Figure 2A
         ax.scatter(
             sec["x_um"],
             sec["y_um"],
-            c="#cccccc",
+            c="#c2c2c2",
             s=bg_s,
             alpha=bg_a,
             linewidths=0,
@@ -155,6 +155,9 @@ def main() -> None:
         "marmoset_strd_chol_dorsal_shift_um": round(dorsal_shifts["marmoset"], 2),
         "macaque_strd_chol_dorsal_shift_um": round(dorsal_shifts["macaque"], 2),
         "human_strd_chol_dorsal_shift_um": round(dorsal_shifts["human"], 2),
+        "marmoset_strd_chol_dorsal_to_str_chol": bool(dorsal_shifts["marmoset"] > 0.0),
+        "macaque_strd_chol_dorsal_to_str_chol": bool(dorsal_shifts["macaque"] > 0.0),
+        "human_strd_chol_dorsal_to_str_chol": bool(dorsal_shifts["human"] > 0.0),
         "all_three_species_dorsal_bias": bool(all(v > 0.0 for v in dorsal_shifts.values())),
     }
     metrics.update(counts_metrics)

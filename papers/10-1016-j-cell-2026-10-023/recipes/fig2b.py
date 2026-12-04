@@ -60,13 +60,14 @@ def main() -> None:
         z_filter=MARMOSET_Z_PLANES,
     )
 
-    fig, axes = plt.subplots(1, len(MARMOSET_Z_PLANES), figsize=(14.5, 4.3), dpi=300)
-    plt.subplots_adjust(wspace=0.06, left=0.04, right=0.96, top=0.90, bottom=0.10)
+    fig, axes = plt.subplots(1, len(MARMOSET_Z_PLANES), figsize=(14.8, 5.0), dpi=300)
+    plt.subplots_adjust(wspace=0.06, left=0.04, right=0.96, top=0.72, bottom=0.10)
 
     total_zoom_gpin = 0
     total_zoom_cells = 0
     total_outside_gpin = 0
     total_outside_cells = 0
+    per_section_zoom_counts: list[int] = []
 
     for idx, z in enumerate(MARMOSET_Z_PLANES):
         ax = axes[idx]
@@ -87,6 +88,7 @@ def main() -> None:
         total_zoom_cells += int(in_zoom.sum())
         total_outside_gpin += int(len(fg_all) - len(fg_zoom))
         total_outside_cells += int(len(sec) - int(in_zoom.sum()))
+        per_section_zoom_counts.append(int(len(fg_zoom)))
 
         # Main zoomed panel
         sec_zoom = sec[in_zoom]
@@ -105,7 +107,8 @@ def main() -> None:
                 data_dir, "marmoset", barcode, region, swap_coords=True, rotate_midline=True, scale_factor=1.0
             )
             for poly in polys:
-                ax.plot(poly[:, 0], poly[:, 1], color=REGION_COLORS[region], lw=1.5, zorder=2)
+                ring = np.vstack([poly, poly[:1]]) if not np.allclose(poly[0], poly[-1]) else poly
+                ax.plot(ring[:, 0], ring[:, 1], color=REGION_COLORS[region], lw=1.5, zorder=2)
 
         ax.scatter(
             fg_zoom["x_um"],
@@ -126,31 +129,36 @@ def main() -> None:
         draw_scalebar(
             ax,
             length_data=1000.0,
-            label="1 mm" if idx == 0 else "",
+            label="1 mm",
             loc="lower left",
             pad_x=0.07,
             pad_y=0.07,
             lw=1.6,
-            fontsize=9.5,
+            fontsize=9.0,
         )
 
-        # Label GPe and GPi inside the first panel as in published Figure 2B
+        # Label GPe and GPi inside the first panel matching published Figure 2B
         if idx == 0:
-            gpe_polys = load_manual_annotation_polygons(
+            if gpe_polys := load_manual_annotation_polygons(
                 data_dir, "marmoset", barcode, "GPe", swap_coords=True, rotate_midline=True, scale_factor=1.0
-            )
-            gpi_polys = load_manual_annotation_polygons(
+            ):
+                ax.text(zx0 + 0.78 * (zx1 - zx0), zy0 + 0.62 * (zy1 - zy0), "GPe", color="#111111", fontsize=11.0, ha="center", va="center", zorder=5)
+            if gpi_polys := load_manual_annotation_polygons(
                 data_dir, "marmoset", barcode, "GPi", swap_coords=True, rotate_midline=True, scale_factor=1.0
-            )
-            if gpe_polys:
-                # Place GPe label visibly inside the dorsal GPe lobe clear of the upper-right inset
-                ax.text(zx0 + 0.34 * (zx1 - zx0), zy0 + 0.87 * (zy1 - zy0), "GPe", color=REGION_COLORS["GPe"], fontsize=9.5, fontweight="bold", ha="center", va="center", zorder=5)
-            if gpi_polys:
+            ):
                 c_gpi = gpi_polys[0].mean(axis=0)
-                ax.text(c_gpi[0], c_gpi[1], "GPi", color=REGION_COLORS["GPi"], fontsize=9.5, fontweight="bold", ha="center", va="center", zorder=5)
+                ax.text(c_gpi[0], c_gpi[1] - 250.0, "GPi", color="#111111", fontsize=11.0, ha="center", va="center", zorder=5)
 
-        # Upper-right full-section inset with black dashed zoom rectangle
-        ax_ins = inset_axes(ax, width="36%", height="36%", loc="upper right", borderpad=0.25)
+        # Position complete-section inset cleanly above upper-right of the zoomed scatter cloud
+        ax_ins = inset_axes(
+            ax,
+            width="42%",
+            height="46%",
+            loc="upper right",
+            bbox_to_anchor=(0.02, 0.30, 1.0, 1.0),
+            bbox_transform=ax.transAxes,
+            borderpad=0.0,
+        )
         ax_ins.scatter(
             sec["x_um"],
             sec["y_um"],
@@ -166,13 +174,14 @@ def main() -> None:
                 data_dir, "marmoset", barcode, region, swap_coords=True, rotate_midline=True, scale_factor=1.0
             )
             for poly in polys:
-                ax_ins.plot(poly[:, 0], poly[:, 1], color=REGION_COLORS[region], lw=0.65, zorder=2)
+                ring = np.vstack([poly, poly[:1]]) if not np.allclose(poly[0], poly[-1]) else poly
+                ax_ins.plot(ring[:, 0], ring[:, 1], color=REGION_COLORS[region], lw=0.75, zorder=2)
 
         rect = Rectangle(
             (zx0, zy0),
             zx1 - zx0,
             zy1 - zy0,
-            linewidth=0.9,
+            linewidth=0.95,
             edgecolor="black",
             facecolor="none",
             linestyle="--",
@@ -180,20 +189,21 @@ def main() -> None:
         )
         ax_ins.add_patch(rect)
         ax_ins.set_aspect("equal", adjustable="box")
+        draw_scalebar(ax_ins, length_data=1000.0, label="", loc="lower left", pad_x=0.08, pad_y=0.08, lw=0.9)
         ax_ins.set_xticks([])
         ax_ins.set_yticks([])
         for sp_name in ax_ins.spines.values():
-            sp_name.set_linewidth(0.6)
-            sp_name.set_color("#555555")
+            sp_name.set_linewidth(0.85)
+            sp_name.set_color("#222222")
         ax_ins.set_facecolor("white")
 
     # Panel label, species label, and R -> C arrow
-    fig.text(0.012, 0.91, "B", fontsize=20, fontweight="bold")
-    fig.text(0.045, 0.91, "Marmoset — GPin-BF Cholinergic GABA", fontsize=12, fontweight="bold", color="#222222")
+    fig.text(0.012, 0.94, "B", fontsize=20, fontweight="bold")
+    fig.text(0.045, 0.94, "Marmoset — GPin-BF Cholinergic GABA", fontsize=12, fontweight="bold", color="#222222")
     fig.text(0.045, 0.04, "R", fontsize=11, fontweight="bold", va="center")
     fig.text(0.955, 0.04, "C", fontsize=11, fontweight="bold", va="center", ha="right")
     arrow_ax = fig.add_axes([0.065, 0.025, 0.87, 0.03])
-    arrow_ax.annotate("", xy=(1.0, 0.5), xytext=(0.0, 0.5), arrowprops=dict(arrowstyle="->", color="black", lw=1.2))
+    arrow_ax.annotate("", xy=(1.0, 0.5), xytext=(0.0, 0.5), arrowprops=dict(arrowstyle="-|>", color="black", lw=1.2))
     arrow_ax.axis("off")
 
     fig.savefig(out_dir / "fig2b.png", dpi=300, bbox_inches="tight", facecolor="white")
@@ -211,6 +221,7 @@ def main() -> None:
             "gpin_bf_chol_total_4sections": total_zoom_gpin + total_outside_gpin,
             "gpin_bf_chol_zoom_enrichment_ratio": round(float(enrich_ratio), 3),
             "gpin_bf_chol_gp_lamina_enriched": bool(zoom_frac > outside_frac),
+            "gpin_bf_chol_present_in_all_4_sections": bool(all(c > 0 for c in per_section_zoom_counts)),
         },
     )
 

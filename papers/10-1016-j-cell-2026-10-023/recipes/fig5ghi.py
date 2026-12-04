@@ -162,6 +162,7 @@ def main() -> None:
 
     metrics = {
         "nacsmd_clusters_peak_low_pcg_all_species": bool(all(all_low_flags)),
+        "human_215_peaks_bin2": bool(peak_bins["Human-215"] == 2),
         "marmoset_95_peak_bin_fraction": float(peak_fracs["Marmoset-95"]),
         "macaque_9_peak_bin_fraction": float(peak_fracs["Macaque-9"]),
         "macaque_10_peak_bin_fraction": float(peak_fracs["Macaque-10"]),

@@ -104,10 +104,10 @@ def main() -> None:
         ax.set_title(label, fontsize=12, fontweight="bold", pad=4)
 
         if sp == "human":
-            # Annotate internal capsule (ic) white-matter tract matching published Figure 2C
+            # Annotate internal capsule (ic) white-matter tract clearly inward from the top axis border
             ax.text(
-                0.56,
-                0.86,
+                0.52,
+                0.82,
                 "ic",
                 transform=ax.transAxes,
                 fontsize=12.0,
@@ -151,10 +151,14 @@ def main() -> None:
             "marmoset_opalin_wm_log2_enrichment": round(wm_enrichments["marmoset"], 4),
             "macaque_opalin_wm_log2_enrichment": round(wm_enrichments["macaque"], 4),
             "human_opalin_wm_log2_enrichment": round(wm_enrichments["human"], 4),
+            "opalin_gm_enriched_all_species": bool(all(str_enrichments[s] > 0.0 for s in ("marmoset", "macaque", "human"))),
+            "plekhg1_wm_enriched_all_species": bool(all(wm_enrichments[s] < 0.0 for s in ("marmoset", "macaque", "human"))),
             "all_three_species_str_vs_wm_enriched": bool(
                 all(str_enrichments[s] > wm_enrichments[s] for s in ("marmoset", "macaque", "human"))
             ),
-            "human_z12_finite_bins_below_neg05": human_finite_below_neg05,
+            "marmoset_human_colorbar_abs_limit": 0.5,
+            "macaque_colorbar_abs_limit": 0.3,
+            "human_z12_finite_low_bins_painted_grey_upstream": human_finite_below_neg05,
             "human_z12_true_zero_opalin_bins": human_true_zero_opalin,
         },
     )

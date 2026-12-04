@@ -175,13 +175,17 @@ def main() -> None:
     fig = plt.figure(figsize=(15.2, 6.4), dpi=300)
     gs = fig.add_gridspec(1, 2, width_ratios=[1.35, 1.0], wspace=0.48)
 
-    # Left: Polar radar plot of spatial neuronal proportions (log10 scale, ticks 0.001..1)
+    # Left: Polar radar plot of spatial neuronal proportions (dynamic log10 floor matching published 0.001 at ~0.56R)
     ax_rad = fig.add_subplot(gs[0, 0], polar=True)
     n_g = len(neur_order)
     angles = np.linspace(0.0, 2.0 * np.pi, n_g, endpoint=False)
     angles_closed = np.concatenate([angles, [angles[0]]])
 
-    r_min, r_max = -4.2, 0.0  # log10 scale from ~6e-5 to 1.0
+    sp_vals_all = np.concatenate([neur_df[f"{sp}_Spatial"].to_numpy() for sp in SPECIES_LIST])
+    pos_vals = sp_vals_all[sp_vals_all > 0]
+    r_min = float(np.floor(np.min(np.log10(pos_vals)))) if len(pos_vals) else -6.0
+    r_min = min(r_min, -6.0)
+    r_max = 0.0
     for sp in SPECIES_LIST:
         vals = np.log10(np.maximum(neur_df[f"{sp}_Spatial"].to_numpy(), 10.0**r_min))
         vals_closed = np.concatenate([vals, [vals[0]]])
@@ -203,6 +207,7 @@ def main() -> None:
     ax_rad.spines["polar"].set_linewidth(0.9)
 
     # Place short Group labels outside rim with bold highlight on STR D2 SMYD2
+    label_r = 0.08 * (r_max - r_min)
     for ang, grp in zip(angles, neur_order):
         short = GROUP_SHORT_NAMES.get(grp, grp)
         deg = np.degrees(ang) % 360.0
@@ -210,7 +215,7 @@ def main() -> None:
         va = "bottom" if 20 < deg < 160 else ("top" if 200 < deg < 340 else "center")
         fw = "bold" if grp == "STR D2 SMYD2-HTR7 SPN" else "normal"
         fs = 7.4 if grp == "STR D2 SMYD2-HTR7 SPN" else 6.8
-        ax_rad.text(ang, 0.34, short, fontsize=fs, fontweight=fw, ha=ha, va=va, color="#111111")
+        ax_rad.text(ang, label_r, short, fontsize=fs, fontweight=fw, ha=ha, va=va, color="#111111")
 
     ax_rad.set_title("Neuron Groups", fontsize=16, pad=36)
     ax_rad.legend(loc="upper left", bbox_to_anchor=(-0.22, 1.15), frameon=True, fontsize=9.0)

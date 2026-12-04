@@ -89,17 +89,26 @@ def _draw_6a_montage(
     stacked = np.vstack(all_pts)
     x0, x1 = float(stacked[:, 0].min()), float(stacked[:, 0].max())
     y0, y1 = float(stacked[:, 1].min()), float(stacked[:, 1].max())
-    pad = max(x1 - x0, y1 - y0) * 0.08
-    xlim = (x0 - pad, x1 + pad)
-    ylim = (y1 + pad, y0 - pad) if invert_y else (y0 - pad, y1 + pad)
+    span = max(x1 - x0, y1 - y0)
+    cx_box = 0.5 * (x0 + x1)
+    cy_box = 0.5 * (y0 + y1)
+    half = 0.5 * span * 1.16
+    xlim = (cx_box - half, cx_box + half)
+    ylim = (cy_box + half, cy_box - half) if invert_y else (cy_box - half, cy_box + half)
 
-    # Place staggered framed coronal panels inside bbox
+    # Place staggered overlapping square coronal frames inside bbox (matching Figure 6A)
     w_tot = bbox.width
     h_tot = bbox.height
-    stagger_y = h_tot * 0.045
+    stagger_y = h_tot * (0.12 if n == 2 else 0.045)
     panel_h = h_tot - stagger_y * max(n - 1, 1)
-    overlap = 0.012 if n > 2 else 0.008
-    panel_w = (w_tot + overlap * (n - 1)) / n
+    fig_w, fig_h = fig.get_size_inches()
+    panel_w_sq = panel_h * (fig_h / fig_w)
+    if n == 2:
+        overlap = panel_w_sq * 0.22
+        panel_w = panel_w_sq
+    else:
+        overlap = 0.012
+        panel_w = min(panel_w_sq, (w_tot + overlap * (n - 1)) / n)
 
     # Draw right-to-left so rostral sections sit cleanly in front like Figure 6A
     axes_list = []

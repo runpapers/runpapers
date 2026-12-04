@@ -248,7 +248,7 @@ def main() -> None:
 
     for col_i, sp in enumerate(species_order):
         # Panel 4D: 2x2 shared genes
-        sub_gs = outer[0, col_i].subgridspec(2, 2, wspace=0.06, hspace=0.12)
+        sub_gs = outer[0, col_i].subgridspec(2, 2, wspace=0.08, hspace=0.22)
         xy = spatial_cache[sp]["xy"]
         xmin, ymin = xy.min(axis=0)
         xmax, ymax = xy.max(axis=0)
@@ -277,7 +277,7 @@ def main() -> None:
             ax_d.set_ylim(ymax + pad_y, ymin - pad_y)
             ax_d.set_aspect("equal")
             ax_d.axis("off")
-            ax_d.text(0.02, 0.98, g, transform=ax_d.transAxes, ha="left", va="top", fontsize=9.2)
+            ax_d.text(-0.08, 1.02, g, transform=ax_d.transAxes, ha="left", va="bottom", fontsize=9.2)
             t2.add_scale_bar(ax_d, 2000.0, label="", x_frac=0.04, y_frac=0.05, lw=1.4, show_label=False)
 
         # Panel 4E: 16-bin depth heatmap with interpolation="none" and white half-max dots
@@ -328,7 +328,7 @@ def main() -> None:
     fig.text(0.01, 0.975, "D", fontsize=14, fontweight="bold", va="top")
     fig.text(0.01, 0.415, "E", fontsize=14, fontweight="bold", va="top")
 
-    fig.subplots_adjust(left=0.11, right=0.985, top=0.955, bottom=0.065)
+    fig.subplots_adjust(left=0.11, right=0.985, top=0.935, bottom=0.065)
     fig.savefig(out_dir / "fig4de.png", dpi=300)
     plt.close(fig)
 

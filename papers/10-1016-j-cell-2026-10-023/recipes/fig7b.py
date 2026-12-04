@@ -30,7 +30,7 @@ from _bg_spatial_t3 import (
 )
 
 # Exact z-planes, row layout, and radial bin widths (um) verified against author figure_7.ipynb
-# Note: Human uses 350 um (caption '600' is an upstream typo proven in pre-flight pixel forensics).
+# Note: Human uses 350 um (caption '600' is an upstream typo confirmed in author code).
 FIG7B_CONFIG = {
     "marmoset": {"rows": {0: 22, 1: 23, 2: 25}, "radial_z": 22, "bin_size": 100.0},
     "macaque": {"rows": {1: 15, 2: 19}, "radial_z": 15, "bin_size": 200.0},

@@ -81,9 +81,9 @@ SPECIES_META = {
         "prefix": "marmoset_xenium",
         "bnraw": "Xenium-CJ23.56.004-BG-batch-normalized-raw.h5ad",
         "ln": "Xenium-CJ23.56.004-BG-batch-normalized-ln.h5ad",
-        "strio_eps_um": 95.0,
+        "strio_eps_um": 85.0,
         "icj_eps_um": 55.0,
-        "nudap_eps_um": 95.0,
+        "nudap_eps_um": 85.0,
         "bin_um": 20.0,
         "far_cutoff_um": 100.0,
         "rostral_z": 11,
@@ -94,8 +94,8 @@ SPECIES_META = {
         "bnraw": "MERSCOPE-QM23.50.001-BG-batch-normalized-raw.h5ad",
         "ln": "MERSCOPE-QM23.50.001-BG-batch-normalized-ln.h5ad",
         "strio_eps_um": 100.0,
-        "icj_eps_um": 100.0,
-        "nudap_eps_um": 120.0,
+        "icj_eps_um": 130.0,
+        "nudap_eps_um": 100.0,
         "bin_um": 50.0,
         "far_cutoff_um": 200.0,
         "rostral_z": 8,
@@ -106,8 +106,8 @@ SPECIES_META = {
         "bnraw": "MERSCOPE-H22.30.001-BG-batch-normalized-raw.h5ad",
         "ln": "MERSCOPE-H22.30.001-BG-batch-normalized-ln.h5ad",
         "strio_eps_um": 185.0,
-        "icj_eps_um": 100.0,
-        "nudap_eps_um": 185.0,
+        "icj_eps_um": 110.0,
+        "nudap_eps_um": 125.0,
         "bin_um": 80.0,
         "far_cutoff_um": 400.0,
         "rostral_z": 8,
@@ -139,6 +139,7 @@ def load_species_metadata(
     use_rotated_marmoset: bool = True,
     include_str: bool = True,
     include_cluster: bool = True,
+    include_neighborhood: bool = False,
     apply_entropy_filter: bool = True,
 ) -> pd.DataFrame:
     """Load QC-filtered per-cell spatial metadata for one species from ABC Atlas 20261101 CSVs.
@@ -154,6 +155,8 @@ def load_species_metadata(
     mmc_cols = ["cell_label", "Group", "Group_entropy"]
     if include_cluster or species == "human":
         mmc_cols.append("Cluster")
+    if include_neighborhood:
+        mmc_cols.append("Neighborhood")
     mmc = pd.read_csv(data_dir / f"{pref}_mmc_results.csv", usecols=mmc_cols)
     spec = pd.read_csv(
         data_dir / f"{pref}_specimen_metadata.csv",
@@ -432,10 +435,15 @@ def build_compartment_polygons(
     *,
     min_samples: int = 10,
     closing_iters: int = 1,
-    knn_pct: float = 95.0,
+    knn_z_max: float = 3.0,
 ) -> list:
-    """Construct 2D compartment polygon masks from cell coordinates per STAR Methods p. 7349.e7."""
-    import contourpy
+    """Construct 2D compartment polygon masks from cell coordinates per STAR Methods p. 7349.e7.
+
+    Filters extreme 5-NN spatial outliers, clusters with DBSCAN (min_samples=10), bins to a
+    binary raster (20/50/80 um), applies scipy binary_closing + binary_fill_holes, and traces
+    crisp external contours via cv2.findContours converted to Shapely polygons.
+    """
+    import cv2
     from shapely.geometry import MultiPolygon, Polygon
     from shapely.ops import unary_union
     from sklearn.cluster import DBSCAN
@@ -446,7 +454,7 @@ def build_compartment_polygons(
     k = min(6, len(xy))
     dists, _ = tree.query(xy, k=k)
     d5 = dists[:, -1]
-    xy_f = xy[d5 <= np.percentile(d5, knn_pct)]
+    xy_f = xy[d5 <= float(d5.mean() + knn_z_max * d5.std())]
     if len(xy_f) < min_samples:
         return []
     labels = DBSCAN(eps=eps_um, min_samples=min_samples).fit_predict(xy_f)
@@ -457,30 +465,32 @@ def build_compartment_polygons(
     pad = 3.0 * bin_um
     xmin, ymin = xy_c.min(axis=0) - pad
     xmax, ymax = xy_c.max(axis=0) + pad
-    nx = max(4, int(np.ceil((xmax - xmin) / bin_um)))
-    ny = max(4, int(np.ceil((ymax - ymin) / bin_um)))
-    ix = np.clip(((xy_c[:, 0] - xmin) / bin_um).astype(int), 0, nx - 1)
-    iy = np.clip(((xy_c[:, 1] - ymin) / bin_um).astype(int), 0, ny - 1)
+    nx = max(4, int(np.ceil((xmax - xmin) / bin_um)) + 1)
+    ny = max(4, int(np.ceil((ymax - ymin) / bin_um)) + 1)
+    ix = np.clip(np.floor((xy_c[:, 0] - xmin) / bin_um).astype(int), 0, nx - 1)
+    iy = np.clip(np.floor((xy_c[:, 1] - ymin) / bin_um).astype(int), 0, ny - 1)
     grid = np.zeros((ny, nx), dtype=bool)
     grid[iy, ix] = True
 
     closed = ndimage.binary_closing(grid, structure=np.ones((3, 3), dtype=bool), iterations=closing_iters)
-    filled = ndimage.binary_fill_holes(closed)
+    filled = ndimage.binary_fill_holes(closed).astype(np.uint8)
 
-    cx = xmin + (np.arange(nx) + 0.5) * bin_um
-    cy = ymin + (np.arange(ny) + 0.5) * bin_um
-    lines = contourpy.contour_generator(x=cx, y=cy, z=filled.astype(float)).lines(0.5)
+    contours, _ = cv2.findContours(filled, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     polys: list[Polygon] = []
-    for ln in lines:
-        if len(ln) >= 4:
-            p = Polygon(ln)
-            if not p.is_valid:
-                p = p.buffer(0)
-            if not p.is_empty and p.area > 0:
-                if isinstance(p, MultiPolygon):
-                    polys.extend([g for g in p.geoms if g.area > 0])
-                else:
-                    polys.append(p)
+    for cnt in contours:
+        if len(cnt) < 3:
+            continue
+        pts = cnt.reshape(-1, 2).astype(np.float64)
+        wx = xmin + (pts[:, 0] + 0.5) * bin_um
+        wy = ymin + (pts[:, 1] + 0.5) * bin_um
+        p = Polygon(np.column_stack([wx, wy]))
+        if not p.is_valid:
+            p = p.buffer(0)
+        if not p.is_empty and p.area > 0:
+            if isinstance(p, MultiPolygon):
+                polys.extend([g for g in p.geoms if g.area > 0])
+            else:
+                polys.append(p)
     if not polys:
         return []
     merged = unary_union(polys)

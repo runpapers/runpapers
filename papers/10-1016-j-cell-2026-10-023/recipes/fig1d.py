@@ -53,33 +53,35 @@ def _draw_soft_hull(ax: plt.Axes, xy: np.ndarray, facecolor: str, edgecolor: str
 
 
 def _pick_spatial_anchor(sub: pd.DataFrame, group: str) -> tuple[float, float]:
-    """Choose a visually representative dense cluster location for each callout Group."""
+    """Choose monotonically ordered spatial anchor points so right-side callout lines never cross."""
     g = sub[sub["Group"] == group]
     if g.empty:
         return float(sub["x_um"].median()), float(sub["y_um"].median())
     x = g["x_um"].to_numpy()
     y = g["y_um"].to_numpy()
     if group == "STRd D2 Matrix SPN":
-        mask = (y > np.percentile(y, 70)) & (x < np.percentile(x, 60))
+        mask = (y > np.percentile(y, 86)) & (x < np.percentile(x, 48))
     elif group == "STRd D2 Striosome SPN":
-        mask = (y > np.percentile(y, 75)) & (x < np.percentile(x, 55))
+        mask = (y > np.percentile(y, 76)) & (y < np.percentile(y, 85)) & (x < np.percentile(x, 45))
     elif group == "STRd D1 Striosome SPN":
-        mask = (y > np.percentile(y, 75)) & (x < np.percentile(x, 55))
+        mask = (y > np.percentile(y, 68)) & (y < np.percentile(y, 76)) & (x < np.percentile(x, 42))
     elif group == "STRd D1 Matrix SPN":
-        mask = (y > np.percentile(y, 60)) & (x < np.percentile(x, 45))
-    elif group == "STRv D2 SPN":
-        mask = (y > np.percentile(y, 55)) & (x < np.percentile(x, 40))
+        mask = (y > np.percentile(y, 55)) & (y < np.percentile(y, 66)) & (x < np.percentile(x, 38))
     elif group == "STRv D1 SPN":
-        mask = (y > np.percentile(y, 55)) & (x < np.percentile(x, 35))
+        # Upper-medial dorsal edge of ventral STR (strictly above OT ICj island)
+        mask = (y > np.percentile(y, 82)) & (x < np.percentile(x, 35))
     elif group == "OT ICj Granule":
         # Medial-ventral ICj island on left edge
-        mask = (x < np.percentile(x, 35)) & (y > np.percentile(y, 50))
+        mask = (x < np.percentile(x, 30)) & (y > np.percentile(y, 55))
     elif group == "STR D2 SMYD2-HTR7 SPN":
-        mask = (y > np.percentile(y, 35)) & (y < np.percentile(y, 65))
-    elif group == "STR D1D2 eSPN":
-        mask = (x > np.percentile(x, 65)) & (y < np.percentile(y, 45))
+        # Mid-lower striatum strictly below OT ICj and above NUDAP/D1D2
+        mask = (y > np.percentile(y, 20)) & (y < np.percentile(y, 35)) & (x < np.percentile(x, 52))
     elif group == "STRv D1 NUDAP eSPN":
-        mask = (x < np.percentile(x, 40)) & (y < np.percentile(y, 35))
+        # Lower-left magenta NUDAP patch
+        mask = (x < np.percentile(x, 35)) & (y < np.percentile(y, 28))
+    elif group == "STR D1D2 eSPN":
+        # Lower-ventral eSPN cluster strictly below NUDAP anchor
+        mask = (x > np.percentile(x, 35)) & (x < np.percentile(x, 65)) & (y < np.percentile(y, 20))
     else:
         mask = np.ones(len(g), dtype=bool)
     if mask.sum() >= 3:
@@ -207,15 +209,16 @@ def main() -> None:
     ax_umap.set_title("Group snRNA-seq UMAP", fontsize=15, pad=6)
 
     # Right: All QC-passing cells in marmoset showcase section z=13 (fills dorsal internal capsule notch)
+    # Render non-SPN/glial cells lightly with smaller markers so white-matter internal capsule stays pale and airy
     non_spn = marm[~marm["Group"].isin(SPN_CALLOUT_GROUPS)]
     spn_only = marm[marm["Group"].isin(SPN_CALLOUT_GROUPS)]
 
     ax_sp.scatter(
         non_spn["x_um"],
         non_spn["y_um"],
-        c=non_spn["Group"].map(GROUP_COLORS).fillna("#999999").tolist(),
-        s=0.8,
-        alpha=0.60,
+        c=non_spn["Group"].map(GROUP_COLORS).fillna("#bbbbbb").tolist(),
+        s=0.30,
+        alpha=0.35,
         linewidths=0,
         rasterized=True,
         zorder=1,
@@ -263,22 +266,24 @@ def main() -> None:
     ax_mid.set_ylim(0.0, 1.0)
     ax_mid.axis("off")
 
+    # Monotonically ordered callout labels so zero leader lines cross on left or right
+    # (STRv D2 SPN links to the UMAP cluster only, matching published Figure 1D where STRv D1 SPN anchors ventral STR)
     label_specs = [
-        ("STRd D2 Matrix SPN", "STRd D2 Matrix SPN", 0.94, 0.08, 0.92),
-        ("STRv D2 SPN", "STRv D2 SPN", 0.87, 0.22, 0.78),
-        ("STRd D2 Striosome SPN", "STRd D2 Striosome SPN", 0.80, 0.03, 0.97),
-        ("STRd D1 Striosome SPN", "STRd D1 Striosome\nSPN", 0.71, 0.14, 0.86),
-        ("STRd D1 Matrix SPN", "STRd D1 Matrix\nSPN", 0.61, 0.19, 0.81),
-        ("STRv D1 SPN", "STRv D1 SPN", 0.52, 0.24, 0.76),
-        ("OT ICj Granule", "OT ICj\nGranule", 0.41, 0.30, 0.70),
-        ("STR D2 SMYD2-HTR7 SPN", "STR D2 SMYD2-\nHTR7 SPN", 0.25, 0.18, 0.82),
-        ("STR D1D2 eSPN", "STR D1D2 eSPN", 0.14, 0.20, 0.80),
-        ("STRv D1 NUDAP eSPN", "STRv D1 NUDAP eSPN", 0.06, 0.08, 0.92),
+        ("STRd D2 Matrix SPN", "STRd D2 Matrix SPN", 0.94, 0.08, 0.92, True),
+        ("STRd D2 Striosome SPN", "STRd D2 Striosome SPN", 0.87, 0.03, 0.97, True),
+        ("STRv D2 SPN", "STRv D2 SPN", 0.80, 0.22, 0.78, False),
+        ("STRd D1 Striosome SPN", "STRd D1 Striosome\nSPN", 0.71, 0.14, 0.86, True),
+        ("STRd D1 Matrix SPN", "STRd D1 Matrix\nSPN", 0.61, 0.19, 0.81, True),
+        ("STRv D1 SPN", "STRv D1 SPN", 0.52, 0.24, 0.76, True),
+        ("OT ICj Granule", "OT ICj\nGranule", 0.41, 0.30, 0.70, True),
+        ("STR D2 SMYD2-HTR7 SPN", "STR D2 SMYD2-\nHTR7 SPN", 0.26, 0.18, 0.82, True),
+        ("STRv D1 NUDAP eSPN", "STRv D1 NUDAP eSPN", 0.15, 0.08, 0.92, True),
+        ("STR D1D2 eSPN", "STR D1D2 eSPN", 0.06, 0.20, 0.80, True),
     ]
 
     umap_grp_centers = centroids.groupby("Group")[["x", "y"]].mean()
 
-    for grp, disp_text, y_pos, x_left, x_right in label_specs:
+    for grp, disp_text, y_pos, x_left, x_right, draw_right in label_specs:
         col = GROUP_COLORS[grp]
         ax_mid.text(
             0.50,
@@ -305,17 +310,18 @@ def main() -> None:
         fig.add_artist(con_l)
 
         # Right leader line to spatial tissue anchor
-        sx, sy = _pick_spatial_anchor(str_cells, grp)
-        con_r = ConnectionPatch(
-            xyA=(x_right, y_pos),
-            coordsA=ax_mid.transData,
-            xyB=(sx, sy),
-            coordsB=ax_sp.transData,
-            color="#222222",
-            lw=0.85,
-            zorder=5,
-        )
-        fig.add_artist(con_r)
+        if draw_right:
+            sx, sy = _pick_spatial_anchor(str_cells, grp)
+            con_r = ConnectionPatch(
+                xyA=(x_right, y_pos),
+                coordsA=ax_mid.transData,
+                xyB=(sx, sy),
+                coordsB=ax_sp.transData,
+                color="#222222",
+                lw=0.85,
+                zorder=5,
+            )
+            fig.add_artist(con_r)
 
     fig.text(0.015, 0.94, "D", fontsize=22, fontweight="bold")
     fig.savefig(out_dir / "fig1d.png", dpi=300, bbox_inches="tight", facecolor="white")
@@ -331,6 +337,7 @@ def main() -> None:
             "marmoset_section_total_qc_cells": int(len(marm)),
             "marmoset_str_section_cells": int(len(str_cells)),
             "marmoset_str_section_spn_fraction": round(spn_frac, 4),
+            "spn_most_abundant_in_striatum": bool(spn_frac > 0.5),
         },
     )
 

@@ -178,7 +178,7 @@ def main() -> None:
                 show_label=(gi == 3),
             )
             if gi == 0:
-                ax_b.text(-0.24, 0.96, species_titles[sp], transform=ax_b.transAxes, ha="left", va="top", fontsize=9.5, fontweight="bold")
+                ax_b.text(1.03, 1.24, species_titles[sp], transform=ax_b.transAxes, ha="center", va="bottom", fontsize=10.5, fontweight="bold")
 
         # Panel 4C: R-C mean PCg + overlaid gradient-direction arrows
         ax_c = fig.add_subplot(outer[1, col_i])
@@ -236,7 +236,7 @@ def main() -> None:
     fig.text(0.01, 0.975, "B", fontsize=14, fontweight="bold", va="top")
     fig.text(0.01, 0.365, "C", fontsize=14, fontweight="bold", va="top")
 
-    fig.subplots_adjust(left=0.06, right=0.985, top=0.95, bottom=0.085)
+    fig.subplots_adjust(left=0.06, right=0.985, top=0.895, bottom=0.085)
     fig.savefig(out_dir / "fig4bc.png", dpi=300)
     plt.close(fig)
 

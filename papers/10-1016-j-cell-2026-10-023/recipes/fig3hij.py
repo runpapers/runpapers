@@ -7,7 +7,7 @@
 #   "scikit-learn>=1.4",
 #   "matplotlib>=3.9",
 #   "shapely>=2.0",
-#   "contourpy>=1.2",
+#   "opencv-python-headless>=4.10",
 #   "h5py>=3.10",
 #   "anndata>=0.10",
 # ]

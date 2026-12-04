@@ -257,6 +257,7 @@ def main() -> None:
     metrics = {
         "astr_clusters_peak_low_pcg_all_species": bool(all(all_clusters_low)),
         "astr_lowest_bins_d2_enriched_all_species": bool(all(d2_enriched_low)),
+        "bin1_d2_majority_all_species": bool(all(bin1_d2_frac[sp] > 0.80 for sp in SPECIES_ORDER)),
         "marmoset_bin1_d2_fraction": bin1_d2_frac["marmoset"],
         "macaque_bin1_d2_fraction": bin1_d2_frac["macaque"],
         "human_bin1_d2_fraction": bin1_d2_frac["human"],

@@ -60,11 +60,10 @@ def _build_taxonomy_tree(terms_df: pd.DataFrame, group_order: list[str]) -> dict
 
 
 def _draw_taxonomy_dendrogram(ax: plt.Axes, tree: dict[str, dict[str, str]], group_order: list[str]) -> None:
-    """Draw a 4-level hierarchical tree (Root -> Neighborhood -> Class -> Subclass -> Group)."""
+    """Draw a 4-level orthogonal rectangular tree with black node markers (matching published Figure 1F)."""
     n = len(group_order)
     y_levels = {"Root": 4.0, "Neighborhood": 3.0, "Class": 2.0, "Subclass": 1.0, "Group": 0.0}
 
-    # Compute x positions (mean of descendant leaves)
     x_group = {g: float(i) for i, g in enumerate(group_order)}
 
     def _group_children(level: str) -> dict[str, list[float]]:
@@ -79,34 +78,56 @@ def _draw_taxonomy_dendrogram(ax: plt.Axes, tree: dict[str, dict[str, str]], gro
     nei_xs = {k: float(np.mean(v)) for k, v in _group_children("Neighborhood").items()}
     root_x = float(np.mean(list(nei_xs.values())))
 
-    def _connect(px: float, py: float, cx: float, cy: float) -> None:
-        # Smooth cubic curve from parent (px, py) to child (cx, cy)
-        t = np.linspace(0.0, 1.0, 20)
-        xs = px + (cx - px) * (3 * t**2 - 2 * t**3)
-        ys = py + (cy - py) * t
-        ax.plot(xs, ys, color="#333333", lw=0.75, zorder=2)
+    def _draw_orthogonal_parent(px: float, py: float, child_xs: list[float], cy: float) -> None:
+        # Vertical stem from parent down to branching bar, horizontal bar spanning children, vertical drops to children
+        ymid = 0.55 * py + 0.45 * cy
+        ax.plot([px, px], [py, ymid], color="#222222", lw=0.85, zorder=2)
+        if len(child_xs) > 1:
+            ax.plot([min(child_xs), max(child_xs)], [ymid, ymid], color="#222222", lw=0.85, zorder=2)
+        for cx in child_xs:
+            ax.plot([cx, cx], [ymid, cy], color="#222222", lw=0.85, zorder=2)
 
     # Root -> Neighborhood
-    for nk, nx in nei_xs.items():
-        _connect(root_x, y_levels["Root"], nx, y_levels["Neighborhood"])
+    _draw_orthogonal_parent(root_x, y_levels["Root"], list(nei_xs.values()), y_levels["Neighborhood"])
+
     # Neighborhood -> Class
-    seen_nc: set[tuple[str, str]] = set()
+    nc_map: dict[str, list[float]] = {}
     for g in group_order:
         nk, ck = tree[g]["Neighborhood"], tree[g]["Class"]
-        if (nk, ck) not in seen_nc:
-            seen_nc.add((nk, ck))
-            _connect(nei_xs[nk], y_levels["Neighborhood"], cls_xs[ck], y_levels["Class"])
+        nc_map.setdefault(nk, [])
+        if cls_xs[ck] not in nc_map[nk]:
+            nc_map[nk].append(cls_xs[ck])
+    for nk, cxs in nc_map.items():
+        _draw_orthogonal_parent(nei_xs[nk], y_levels["Neighborhood"], cxs, y_levels["Class"])
+
     # Class -> Subclass
-    seen_cs: set[tuple[str, str]] = set()
+    cs_map: dict[str, list[float]] = {}
     for g in group_order:
         ck, sk = tree[g]["Class"], tree[g]["Subclass"]
-        if (ck, sk) not in seen_cs:
-            seen_cs.add((ck, sk))
-            _connect(cls_xs[ck], y_levels["Class"], sub_xs[sk], y_levels["Subclass"])
+        cs_map.setdefault(ck, [])
+        if sub_xs[sk] not in cs_map[ck]:
+            cs_map[ck].append(sub_xs[sk])
+    for ck, sxs in cs_map.items():
+        _draw_orthogonal_parent(cls_xs[ck], y_levels["Class"], sxs, y_levels["Subclass"])
+
     # Subclass -> Group
+    sg_map: dict[str, list[float]] = {}
     for g in group_order:
         sk = tree[g]["Subclass"]
-        _connect(sub_xs[sk], y_levels["Subclass"], x_group[g], y_levels["Group"])
+        sg_map.setdefault(sk, []).append(x_group[g])
+    for sk, gxs in sg_map.items():
+        _draw_orthogonal_parent(sub_xs[sk], y_levels["Subclass"], gxs, y_levels["Group"])
+
+    # Small black circular node dots at every internal and leaf node
+    node_xs = [root_x] + list(nei_xs.values()) + list(cls_xs.values()) + list(sub_xs.values()) + list(x_group.values())
+    node_ys = (
+        [y_levels["Root"]]
+        + [y_levels["Neighborhood"]] * len(nei_xs)
+        + [y_levels["Class"]] * len(cls_xs)
+        + [y_levels["Subclass"]] * len(sub_xs)
+        + [y_levels["Group"]] * len(x_group)
+    )
+    ax.scatter(node_xs, node_ys, c="#111111", s=7.5, zorder=4)
 
     # Horizontal dotted level guides and level labels on the left
     for lvl in ("Neighborhood", "Class", "Subclass", "Group"):
@@ -248,20 +269,33 @@ def main() -> None:
     fig.savefig(out_dir / "fig1f.png", dpi=300, bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
-    strd_str_props = {
-        sp.lower(): float(props_by_sp[sp].loc["STRd D1 Matrix SPN", "STR"])
-        for sp in SPECIES_LIST
-    }
+    # Emit de novo per-species Group counts and STR proportions for independent Table S4/S5/S6 verification
     write_metrics(
         out_dir,
         {
             "n_dendrogram_groups": len(GROUP_DENDROGRAM_ORDER),
             "n_taxonomy_levels": 4,
             "n_annotated_regions": len(REGION_ORDER),
-            "strd_d1_matrix_spn_str_prop_marmoset": round(strd_str_props["marmoset"], 4),
-            "strd_d1_matrix_spn_str_prop_macaque": round(strd_str_props["macaque"], 4),
-            "strd_d1_matrix_spn_str_prop_human": round(strd_str_props["human"], 4),
-            "strd_d1_matrix_spn_str_prop_min": round(min(strd_str_props.values()), 4),
+            "marmoset_strd_d1_matrix_count": int(counts_by_sp["Marmoset"]["STRd D1 Matrix SPN"]),
+            "marmoset_strd_d1_matrix_str_prop": round(float(props_by_sp["Marmoset"].loc["STRd D1 Matrix SPN", "STR"]), 6),
+            "marmoset_astrocyte_count": int(counts_by_sp["Marmoset"]["Astrocyte"]),
+            "marmoset_astrocyte_str_prop": round(float(props_by_sp["Marmoset"].loc["Astrocyte", "STR"]), 6),
+            "marmoset_oligo_opalin_count": int(counts_by_sp["Marmoset"]["Oligo OPALIN"]),
+            "marmoset_oligo_opalin_str_prop": round(float(props_by_sp["Marmoset"].loc["Oligo OPALIN", "STR"]), 6),
+            "macaque_strd_d1_matrix_count": int(counts_by_sp["Macaque"]["STRd D1 Matrix SPN"]),
+            "macaque_strd_d1_matrix_str_prop": round(float(props_by_sp["Macaque"].loc["STRd D1 Matrix SPN", "STR"]), 6),
+            "macaque_astrocyte_count": int(counts_by_sp["Macaque"]["Astrocyte"]),
+            "macaque_astrocyte_str_prop": round(float(props_by_sp["Macaque"].loc["Astrocyte", "STR"]), 6),
+            "macaque_oligo_opalin_count": int(counts_by_sp["Macaque"]["Oligo OPALIN"]),
+            "macaque_oligo_opalin_str_prop": round(float(props_by_sp["Macaque"].loc["Oligo OPALIN", "STR"]), 6),
+            "macaque_strd_cholinergic_count": int(counts_by_sp["Macaque"]["STRd Cholinergic GABA"]),
+            "macaque_strd_cholinergic_str_prop": round(float(props_by_sp["Macaque"].loc["STRd Cholinergic GABA", "STR"]), 6),
+            "human_strd_d1_matrix_count": int(counts_by_sp["Human"]["STRd D1 Matrix SPN"]),
+            "human_strd_d1_matrix_str_prop": round(float(props_by_sp["Human"].loc["STRd D1 Matrix SPN", "STR"]), 6),
+            "human_astrocyte_count": int(counts_by_sp["Human"]["Astrocyte"]),
+            "human_astrocyte_str_prop": round(float(props_by_sp["Human"].loc["Astrocyte", "STR"]), 6),
+            "human_oligo_opalin_count": int(counts_by_sp["Human"]["Oligo OPALIN"]),
+            "human_oligo_opalin_str_prop": round(float(props_by_sp["Human"].loc["Oligo OPALIN", "STR"]), 6),
         },
     )
 

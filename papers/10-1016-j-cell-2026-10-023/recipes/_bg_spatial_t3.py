@@ -217,11 +217,14 @@ def load_species_obs(
     need_annot: bool = False,
     need_grid: bool = False,
     need_pixel: bool = False,
+    entropy_filter: bool = True,
     marmoset_entropy_filter: bool = False,
 ) -> pd.DataFrame:
     """Load QC-filtered per-cell metadata and coordinates from ABC Atlas 20261101 CSVs.
 
     Applies mandatory species QC rules and reassigns Human-23 to STRd D1 Matrix SPN.
+    Set entropy_filter=False for the Figure 5 SPN PCA cohort (matching the released
+    SPNs_with_PCA_batch_log cohort, which filters on abc_atlas_visualization only).
     """
     files = SPECIES_FILES[species]
 
@@ -240,7 +243,7 @@ def load_species_obs(
     mmc["cell_label"] = mmc["cell_label"].astype(str)
 
     df = cm.merge(mmc, on="cell_label", how="inner")
-    if species != "marmoset" or marmoset_entropy_filter:
+    if entropy_filter and (species != "marmoset" or marmoset_entropy_filter):
         df = df[df["Group_entropy"] <= 0.7].copy()
 
     # Mandatory post-mapping reassignment documented in STAR Methods (p. e6)
@@ -492,25 +495,36 @@ def compute_smooth_field(
 
 
 def compute_spn_pcg_bundle(data_dir: Path, species: str) -> dict:
-    """Compute from-scratch SPN PCg and 12-level shared species contours from ABC Atlas 20261101."""
+    """Compute from-scratch SPN PCg and 12-level shared species contours from ABC Atlas 20261101.
+
+    Uses the no-entropy SPN set (abc_atlas_visualization == True with Human-23 reassigned
+    to STRd D1 Matrix SPN), retains all macaque panel features with mean > 0.25 (256 features),
+    standardizes ln expression with sample SD (ddof=1), and assigns contour bins via pd.cut.
+    """
     from scipy.interpolate import RegularGridInterpolator
     from sklearn.decomposition import PCA
 
-    obs_all = load_species_obs(data_dir, species, marmoset_entropy_filter=False)
+    obs_all = load_species_obs(data_dir, species, entropy_filter=False)
     spn = obs_all[obs_all["Group"].isin(SPN_GROUPS)].copy().reset_index(drop=True)
 
-    # Filter clean genes with mean batch-normalized raw expression > 0.25
+    # Filter features with mean batch-normalized raw expression > 0.25.
+    # Retain all macaque panel features above 0.25 (256 features) matching the SPN PCA pipeline;
+    # exclude DRD2 in human if present.
     bnraw_path = data_dir / SPECIES_FILES[species]["bnraw"]
-    raw_mat, clean_genes = extract_h5ad_expression(bnraw_path, spn["cell_label"], clean_only=True)
+    use_clean = species == "marmoset"
+    raw_mat, panel_genes = extract_h5ad_expression(bnraw_path, spn["cell_label"], clean_only=use_clean)
     gene_means = raw_mat.mean(axis=0)
-    keep_genes = [g for g, m in zip(clean_genes, gene_means) if m > 0.25]
+    keep_genes = [
+        g for g, m in zip(panel_genes, gene_means)
+        if m > 0.25 and not (species == "human" and g == "DRD2")
+    ]
     del raw_mat
 
-    # Extract batch-normalized ln expression for retained genes, z-score, and run 10-PC PCA
+    # Extract batch-normalized ln expression for retained features, z-score (ddof=1), and run 10-PC PCA
     ln_path = data_dir / SPECIES_FILES[species]["ln"]
-    ln_mat, _ = extract_h5ad_expression(ln_path, spn["cell_label"], genes=keep_genes, clean_only=True)
+    ln_mat, _ = extract_h5ad_expression(ln_path, spn["cell_label"], genes=keep_genes, clean_only=use_clean)
     mean_v = ln_mat.mean(axis=0, dtype=np.float64)
-    std_v = ln_mat.std(axis=0, dtype=np.float64)
+    std_v = ln_mat.std(axis=0, ddof=1, dtype=np.float64)
     std_v[std_v == 0.0] = 1.0
     z_mat = ((ln_mat.astype(np.float64) - mean_v) / std_v).astype(np.float32)
     del ln_mat
@@ -529,7 +543,7 @@ def compute_spn_pcg_bundle(data_dir: Path, species: str) -> dict:
 
     if species == "marmoset":
         spn = center_marmoset_spn_coords(spn)
-        # Also align full section observations to the same per-section SPN center for inset plotting
+        # Also align all section observations to the same per-section SPN center for inset plotting
         obs_all = obs_all.copy()
         spn_shift = (
             spn.groupby("brain_section_barcode", sort=False)
@@ -581,8 +595,8 @@ def compute_spn_pcg_bundle(data_dir: Path, species: str) -> dict:
         pts = np.column_stack([spn["y_spn"].to_numpy()[mask], spn["x_spn"].to_numpy()[mask]])
         contour_vals[mask] = interp(pts)
     spn["contour_coord"] = contour_vals
-    bins = np.digitize(contour_vals, levels[1:-1], right=True)
-    bins = np.where(np.isfinite(contour_vals), bins, -1)
+    bins_cut = pd.cut(contour_vals, bins=levels, include_lowest=True, labels=False)
+    bins = np.where(pd.notna(bins_cut), np.nan_to_num(bins_cut, nan=-1).astype(int), -1)
     spn["contour_bin"] = bins
 
     return {

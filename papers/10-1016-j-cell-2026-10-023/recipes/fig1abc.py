@@ -187,7 +187,7 @@ def _plot_montage(
     scalebar_len: float,
     show_region_legend: bool = False,
 ) -> int:
-    """Plot a full coronal montage grid with hemisphere outlines, Group colors, and region dots."""
+    """Plot a complete coronal montage grid with hemisphere outlines, Group colors, and region dots."""
     planes = sorted(obs[order_col].dropna().unique())
     n_planes = len(planes)
     nrows = int(np.ceil(n_planes / ncols))
@@ -402,7 +402,7 @@ def main() -> None:
         hum_drd1.append(xy)
         hum_out.append(hem)
 
-    # 2. Render full 3-species Figure 1A-C sequentially to keep peak RAM low
+    # 2. Render complete 3-species Figure 1A-C sequentially to keep peak RAM low
     fig = plt.figure(figsize=(13.5, 22.0), dpi=250)
     outer = fig.add_gridspec(6, 1, height_ratios=[1.15, 2.2, 1.15, 2.3, 1.15, 2.1], hspace=0.14)
 

@@ -7,7 +7,7 @@
 #   "scikit-learn>=1.4",
 #   "matplotlib>=3.9",
 #   "shapely>=2.0",
-#   "contourpy>=1.2",
+#   "opencv-python-headless>=4.10",
 # ]
 # ///
 """Reproduce Figure 3C-D: Striosome compartment enrichment z-scores and STR TAC3-PLPP4 GABA depletion."""
@@ -69,10 +69,12 @@ def main() -> None:
 
     for sp in species_order:
         meta = t2.SPECIES_META[sp]
-        df = t2.load_species_metadata(data_dir, sp, use_rotated_marmoset=True, include_str=True)
+        df = t2.load_species_metadata(
+            data_dir, sp, use_rotated_marmoset=True, include_str=True, include_neighborhood=True
+        )
         str_df = df[df["STR"].astype(bool)].copy()
 
-        # Per-section 10,000-shuffle label permutation enrichment inside STR
+        # Per-section 10,000-shuffle label permutation enrichment among neuronal cells inside STR
         for z_val, sec in str_df.groupby("slab_z_order"):
             strio_sec = sec[sec["Group"].isin(t2.STRIOSOME_GROUPS)]
             polys = t2.build_compartment_polygons(
@@ -80,16 +82,10 @@ def main() -> None:
             )
             if not polys:
                 continue
-            xy = sec[["x_um", "y_um"]].to_numpy()
-            inside, _ = t2.classify_points_vs_polygons(xy, polys, compute_distance=False)
-            n_total = len(sec)
-            n_in = int(inside.sum())
-            if n_in == 0 or n_in == n_total:
-                continue
-
+            xy_all = sec[["x_um", "y_um"]].to_numpy()
             if int(z_val) == ROSTRAL_Z_3D[sp]:
                 bx0, by0, bx1, by1 = ZOOM_BOXES_3D[sp]
-                in_box = (xy[:, 0] >= bx0) & (xy[:, 0] <= bx1) & (xy[:, 1] >= by0) & (xy[:, 1] <= by1)
+                in_box = (xy_all[:, 0] >= bx0) & (xy_all[:, 0] <= bx1) & (xy_all[:, 1] >= by0) & (xy_all[:, 1] <= by1)
                 sub_box = sec.loc[in_box]
                 tac3_box = sub_box[sub_box["Group"] == "STR TAC3-PLPP4 GABA"]
                 zoom_data[sp] = {
@@ -99,7 +95,15 @@ def main() -> None:
                     "box": (bx0, by0, bx1, by1),
                 }
 
-            grp_arr = sec["Group"].to_numpy()
+            sec_neu = sec[sec["Neighborhood"] != "Nonneuron"]
+            xy = sec_neu[["x_um", "y_um"]].to_numpy()
+            inside, _ = t2.classify_points_vs_polygons(xy, polys, compute_distance=False)
+            n_total = len(sec_neu)
+            n_in = int(inside.sum())
+            if n_in == 0 or n_in == n_total:
+                continue
+
+            grp_arr = sec_neu["Group"].to_numpy()
             for g in FIG3C_GROUPS:
                 g_mask = grp_arr == g
                 k_grp = int(g_mask.sum())
@@ -192,7 +196,7 @@ def main() -> None:
                 continue
             ax_c.hlines(yi, st["min"], st["max"], color=colors[g], linewidth=4.8, zorder=2)
             ax_c.vlines(st["mean"], yi - 0.34, yi + 0.34, color="black", linewidth=1.8, zorder=3)
-        ax_c.set_xlim(-55, 120)
+        ax_c.set_xlim(-55, 125)
         ax_c.set_ylim(-0.7, len(FIG3C_GROUPS) - 0.3)
         ax_c.set_xticks([-50, 0, 50, 100])
         ax_c.xaxis.tick_top()

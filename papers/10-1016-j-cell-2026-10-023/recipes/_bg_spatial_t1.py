@@ -312,7 +312,7 @@ def load_species_obs(
     data_dir: Path,
     species: str,
     qc: bool = True,
-    entropy_max: float | None = None,
+    entropy_max: float | str | None = "auto",
     need_coords: bool = False,
     need_specimen: bool = False,
     annot_cols: Iterable[str] | None = None,
@@ -321,11 +321,19 @@ def load_species_obs(
 ) -> pd.DataFrame:
     """Load harmonized spatial cell metadata from ABC Atlas 20261101 CSV tables.
 
-    Always applies the published Human-23 cluster reassignment
+    When qc=True and entropy_max='auto', applies abc_atlas_visualization == True
+    and (for macaque and human) Group_entropy <= 0.7, matching the published QC
+    convention across Figures 1 and 2 (marmoset uses abc_atlas_visualization only).
+    Always applies the mandatory Human-23 cluster reassignment
     (Cluster == 'Human-23' -> Group = 'STRd D1 Matrix SPN') for human data.
     """
     sp = species.lower()
     prefix = _species_prefix(sp)
+
+    if entropy_max == "auto":
+        eff_entropy_max: float | None = 0.7 if (qc and sp in ("macaque", "human")) else None
+    else:
+        eff_entropy_max = entropy_max
 
     meta_cols = ["cell_label", "brain_section_barcode", "abc_atlas_visualization"]
     meta = pd.read_csv(data_dir / f"{prefix}_cell_metadata.csv", usecols=meta_cols)
@@ -351,7 +359,7 @@ def load_species_obs(
     req_mmc = ["cell_label"] + list(mmc_cols)
     if sp == "human" and "Cluster" not in req_mmc:
         req_mmc.append("Cluster")
-    if entropy_max is not None and "Group_entropy" not in req_mmc:
+    if eff_entropy_max is not None and "Group_entropy" not in req_mmc:
         req_mmc.append("Group_entropy")
     req_mmc = list(dict.fromkeys(req_mmc))
     mmc = pd.read_csv(data_dir / f"{prefix}_mmc_results.csv", usecols=req_mmc)
@@ -360,8 +368,8 @@ def load_species_obs(
     if sp == "human" and "Group" in meta.columns and "Cluster" in meta.columns:
         meta.loc[meta["Cluster"] == "Human-23", "Group"] = "STRd D1 Matrix SPN"
 
-    if entropy_max is not None:
-        meta = meta[meta["Group_entropy"] <= entropy_max].copy()
+    if eff_entropy_max is not None:
+        meta = meta[meta["Group_entropy"] <= eff_entropy_max].copy()
 
     if need_coords:
         if sp == "marmoset":

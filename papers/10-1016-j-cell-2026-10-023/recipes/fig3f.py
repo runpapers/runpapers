@@ -7,7 +7,7 @@
 #   "scikit-learn>=1.4",
 #   "matplotlib>=3.9",
 #   "shapely>=2.0",
-#   "contourpy>=1.2",
+#   "opencv-python-headless>=4.10",
 #   "h5py>=3.10",
 #   "anndata>=0.10",
 # ]
@@ -36,6 +36,11 @@ import _bg_spatial_t2 as t2
 
 N_CV_FOLDS = 5
 ROSTRAL_Z_3F = {"marmoset": 12, "macaque": 8, "human": 8}
+CURATED_MARKERS = {
+    "marmoset": ["KCNIP1", "BACH2", "SPON1", "GRIN3A", "PHACTR2"],
+    "macaque": ["KCNIP1", "BACH2", "SPON1", "TSHZ1", "BRINP3", "GALNTL6"],
+    "human": ["KCNIP1", "BACH2", "LOXHD1"],
+}
 
 
 def main() -> None:
@@ -69,30 +74,33 @@ def main() -> None:
         ln_path = data_dir / meta["ln"]
         _, var_symbols = t2.read_h5ad_index_and_symbols(ln_path)
         clean_idx = np.flatnonzero(t2.clean_gene_mask(var_symbols))
+        clean_syms = [str(var_symbols[i]) for i in clean_idx]
         X_all = t2.extract_csr_subset(ln_path, spn["cell_label"].to_numpy(), clean_idx)
 
-        # Global L2 model across all slab-planes to select top 20 positive + top 20 negative marker genes
-        clf_global = LogisticRegression(C=10.0, solver="lbfgs", max_iter=500, random_state=seed)
+        # Global L2 model (C=10, saga, max_iter=500) across all slab-planes to select top 20 positive
+        # and top 20 negative markers unioned with STAR Methods curated species-specific markers
+        clf_global = LogisticRegression(C=10.0, solver="saga", max_iter=500, random_state=seed)
         clf_global.fit(X_all, y)
         coefs = clf_global.coef_[0]
-        top_pos = np.argsort(coefs)[::-1][:20]
-        top_neg = np.argsort(coefs)[:20]
-        top40_local = np.concatenate([top_pos, top_neg])
-        X_top40 = X_all[:, top40_local]
+        top_pos = list(np.argsort(coefs)[::-1][:20])
+        top_neg = list(np.argsort(coefs)[:20])
+        cur_local = [clean_syms.index(g) for g in CURATED_MARKERS[sp] if g in clean_syms]
+        selected_local = sorted(set(top_pos + top_neg + cur_local))
+        X_sel = X_all[:, selected_local]
         del X_all
 
         # 5-fold StratifiedGroupKFold out-of-fold log-odds decision scores grouped by slab_z_order
         cv = StratifiedGroupKFold(n_splits=N_CV_FOLDS, shuffle=True, random_state=seed)
-        clf_cv = LogisticRegression(C=10.0, solver="lbfgs", max_iter=500, random_state=seed)
+        clf_cv = LogisticRegression(C=10.0, solver="saga", max_iter=500, random_state=seed)
         scores = cross_val_predict(
             clf_cv,
-            X_top40,
+            X_sel,
             y,
             groups=spn["slab_z_order"].to_numpy(),
             cv=cv,
             method="decision_function",
         ).astype(np.float64)
-        del X_top40
+        del X_sel
 
         spn["score"] = scores
         strio_scores = scores[y == 1]
@@ -171,18 +179,18 @@ def main() -> None:
                 }
             )
 
-        # Cache rostral STR section for plotting
+        # Cache rostral STR section for plotting (left column shows ONLY Striosome-Group SPNs per Figure 3F)
         z_rost = ROSTRAL_Z_3F[sp]
         sec_str = df[(df["slab_z_order"] == z_rost) & (df["STR"].astype(bool))]
         spn_rost = spn[(spn["slab_z_order"] == z_rost) & (spn["STR"].astype(bool))].copy()
-        spn_rost_sorted = spn_rost.sort_values("score", ascending=True)
+        strio_rost = spn_rost[spn_rost["Group"].isin(t2.STRIOSOME_GROUPS)].sort_values("score", ascending=True)
         high_in_near = spn_rost[(spn_rost["Group"].isin(t2.STRIOSOME_GROUPS)) & spn_rost["high_score"] & (~spn_rost["far_outside"])]
         high_away = spn_rost[spn_rost["exo_candidate"]]
 
         plot_cache[sp] = {
             "bg_xy": sec_str[["x_um", "y_um"]].to_numpy(),
-            "score_xy": spn_rost_sorted[["x_um", "y_um"]].to_numpy(),
-            "score_val": spn_rost_sorted["score"].to_numpy(),
+            "score_xy": strio_rost[["x_um", "y_um"]].to_numpy(),
+            "score_val": strio_rost["score"].to_numpy(),
             "in_near_xy": high_in_near[["x_um", "y_um"]].to_numpy(),
             "away_xy": high_away[["x_um", "y_um"]].to_numpy(),
             "polys": rostral_polys,

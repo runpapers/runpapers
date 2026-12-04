@@ -415,6 +415,18 @@ def main() -> None:
         and all(sp_dot_means[(sp, "GPi Core GABA", "FOXP2")] > sp_dot_means[(sp, "GPi Shell GABA-Glut", "FOXP2")] for sp in ("macaque", "human"))
     )
 
+    # Measure GPi Core TAFA4 max and mean on marmoset z22 and human z12
+    tafa4_core_stats = {}
+    for sp in ("marmoset", "human"):
+        df_s = sp_sec_data[sp]["df"]
+        vals_t = sp_sec_data[sp]["expr"]["TAFA4"]
+        is_core = (df_s["Group"] == "GPi Core GABA").to_numpy()
+        tafa4_core_stats[sp] = {
+            "max": float(vals_t[is_core].max()),
+            "mean": float(vals_t[is_core].mean()),
+            "n_core": int(is_core.sum()),
+        }
+
     metrics = {
         "gpi_shell_markers_enriched_snrna": bool(shell_snrna_ok),
         "gpi_core_markers_enriched_snrna": bool(core_snrna_ok),
@@ -427,6 +439,11 @@ def main() -> None:
         "slc17a6_conservation_auroc": snrna["spearman_auroc_3primate"]["SLC17A6"],
         "foxp2_conservation_auroc": snrna["spearman_auroc_3primate"]["FOXP2"],
         "tafa4_conservation_auroc": snrna["spearman_auroc_3primate"]["TAFA4"],
+        "marmoset_z22_gpi_core_tafa4_max": tafa4_core_stats["marmoset"]["max"],
+        "marmoset_z22_gpi_core_tafa4_mean": tafa4_core_stats["marmoset"]["mean"],
+        "human_z12_gpi_core_tafa4_max": tafa4_core_stats["human"]["max"],
+        "human_z12_gpi_core_tafa4_mean": tafa4_core_stats["human"]["mean"],
+        "spatial_map_global_vmax": float(global_max),
         "snrna_n_shared_groups": snrna["n_shared_groups"],
         "snrna_gp_profiles_lncpm": prof,
     }

@@ -94,7 +94,7 @@ def main() -> None:
     fig = plt.figure(figsize=(17.2, 8.2), dpi=300)
     outer = fig.add_gridspec(1, 4, width_ratios=[0.62, 0.85, 5.4, 0.22], wspace=0.12)
 
-    # Left: stacked bar chart with exact published cluster colors and full frame
+    # Left: stacked bar chart with exact published cluster colors and outer frame
     ax_bar = fig.add_subplot(outer[0, 0])
     tab20 = plt.get_cmap("tab20")
     bar_colors = [
@@ -160,6 +160,7 @@ def main() -> None:
         "WM\n(Macaque-232)",
     ]
 
+    finite_vals_all: list[np.ndarray] = []
     for row_i, cl in enumerate(ASTRO_CLUSTERS):
         g_prop = cluster_props[cl]
         for col_i, z in enumerate(MACAQUE_SECTIONS):
@@ -169,6 +170,7 @@ def main() -> None:
             is_cl = (sub["Cluster"] == cl).to_numpy()
 
             enr, tot, _, ext = compute_log2_enrichment_grid(xy, is_cl, g_prop, BINSIZE_UM)
+            finite_vals_all.append(enr[np.isfinite(enr)])
             sm = plot_log2_enrichment_grid(ax, enr, tot, ext, vlims=VLIMS, cmap_name="PiYG_r")
             last_sm = sm
 
@@ -216,20 +218,36 @@ def main() -> None:
     fig.savefig(out_dir / "fig2d.png", dpi=300, bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
+    all_finite = np.concatenate(finite_vals_all) if finite_vals_all else np.array([])
+    pct_exceed_03 = float(np.mean(np.abs(all_finite) > 0.3) * 100.0) if len(all_finite) else 0.0
+
+    # Check compartment specificity (each cluster's enrichment > 0 and highest in its published compartment)
+    enr_257_extra = _region_log2_enr("Macaque-257", in_extra_gm)
+    enr_257_wm = _region_log2_enr("Macaque-257", in_wm)
+    enr_231_str = _region_log2_enr("Macaque-231", in_str)
+    enr_231_wm = _region_log2_enr("Macaque-231", in_wm)
+    enr_232_str = _region_log2_enr("Macaque-232", in_str)
+    enr_232_extra = _region_log2_enr("Macaque-232", in_extra_gm)
+
     write_metrics(
         out_dir,
         {
             "n_macaque_astrocyte_cells": n_astro_total,
+            "n_astrocyte_clusters": len(ordered_clusters),
             "n_macaque_sections": len(MACAQUE_SECTIONS),
             "macaque_257_prop": round(float(cluster_props["Macaque-257"]), 4),
             "macaque_231_prop": round(float(cluster_props["Macaque-231"]), 4),
             "macaque_232_prop": round(float(cluster_props["Macaque-232"]), 4),
             "top3_astrocyte_clusters_fraction": round(top3_frac, 4),
+            "top3_astrocyte_clusters_gt_90pct": bool(top3_frac > 0.90),
             "macaque_257_str_log2_enrichment": round(enr_257_str, 4),
             "macaque_231_extrastriatal_log2_enrichment": round(enr_231_extra, 4),
             "macaque_232_white_matter_log2_enrichment": round(enr_232_wm, 4),
-            "rendered_vlims_abs": 3.0,
-            "published_colorbar_limit_abs": 0.3,
+            "macaque_257_enriched_in_str": bool(enr_257_str > 0 and enr_257_str > enr_257_extra and enr_257_str > enr_257_wm),
+            "macaque_231_enriched_in_extrastriatal_gm": bool(enr_231_extra > 0 and enr_231_extra > enr_231_str and enr_231_extra > enr_231_wm),
+            "macaque_232_enriched_in_white_matter": bool(enr_232_wm > 0 and enr_232_wm > enr_232_str and enr_232_wm > enr_232_extra),
+            "colorbar_abs_limit": 3.0,
+            "pct_finite_bins_exceeding_0p3": round(pct_exceed_03, 2),
         },
     )
 
