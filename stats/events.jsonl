@@ -32,3 +32,4 @@
 {"date": "2026-12-01", "doi": "10.1038/s41586-025-09997-7", "from": "In progress", "to": "Available", "reason": "released v0.1.0", "issue": "https://github.com/runpapers/runpapers/issues/1", "version": "0.1.0"}
 {"date": "2026-12-02", "doi": "10.1016/j.cell.2022.11.026", "from": "Requested", "to": "In progress", "reason": "pack in registry", "issue": "https://github.com/runpapers/runpapers/issues/2"}
 {"date": "2026-12-02", "doi": "10.1016/j.cell.2022.11.026", "from": "In progress", "to": "Available", "reason": "released v0.1.0", "issue": "https://github.com/runpapers/runpapers/issues/2", "version": "0.1.0"}
+{"date": "2026-12-04", "doi": "10.1016/j.cell.2026.10.023", "from": "Requested", "to": "In progress", "reason": "pack in registry", "issue": null}
