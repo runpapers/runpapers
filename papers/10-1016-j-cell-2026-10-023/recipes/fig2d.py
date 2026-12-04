@@ -1,0 +1,238 @@
+# /// script
+# requires-python = ">=3.11,<3.12"
+# dependencies = [
+#   "matplotlib>=3.8",
+#   "numpy>=1.26",
+#   "pandas>=2.2,<3",
+# ]
+# ///
+# SPDX-License-Identifier: MIT
+"""Reproduce Figure 2D: Spatial segregation of macaque Astrocyte clusters across coronal sections."""
+
+from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+from _bg_spatial_t1 import (
+    REGION_COLORS,
+    compute_log2_enrichment_grid,
+    draw_scalebar,
+    load_manual_annotation_polygons,
+    load_species_obs,
+    plot_log2_enrichment_grid,
+    write_metrics,
+)
+
+ASTRO_CLUSTERS = ["Macaque-257", "Macaque-231", "Macaque-232"]
+MACAQUE_SECTIONS = [5, 7, 14, 15, 20]
+OUTLINE_REGIONS = ("STR", "GPe", "GPi", "SN", "STH")
+BINSIZE_UM = 100.0
+VLIMS = (-3.0, 3.0)
+
+# Exact published stacked-bar colors for the 7 macaque Astrocyte clusters (Figure 2D)
+PUBLISHED_ASTRO_COLORS: dict[str, str] = {
+    "Macaque-257": "#9edae5",
+    "Macaque-231": "#1f77b4",
+    "Macaque-232": "#ffbb78",
+    "Macaque-233": "#d62728",
+    "Macaque-234": "#8c564b",
+    "Macaque-236": "#bcbd22",
+    "Macaque-235": "#f7b6d2",
+}
+
+
+def main() -> None:
+    data_dir = Path(os.environ["RP_DATA_DIR"])
+    out_dir = Path(os.environ["RP_OUT_DIR"])
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    obs = load_species_obs(
+        data_dir,
+        "macaque",
+        qc=True,
+        need_coords=True,
+        need_specimen=True,
+        annot_cols=("STR", "GPe", "GPi", "SN", "STH", "Basal ganglia and adjacent"),
+        mmc_cols=("Group", "Cluster"),
+    )
+    astro = obs[obs["Group"] == "Astrocyte"].copy()
+    n_astro_total = int(len(astro))
+
+    # Global macaque astrocyte cluster proportions across ALL QC sections
+    cluster_counts = astro["Cluster"].value_counts()
+    cluster_props = (cluster_counts / n_astro_total).to_dict()
+    ordered_clusters = list(cluster_counts.index)
+
+    top3_frac = float(sum(cluster_props.get(c, 0.0) for c in ASTRO_CLUSTERS))
+
+    # Compute regional log2 enrichments for the 3 showcase clusters across all QC astrocytes
+    in_str = astro["STR"].to_numpy()
+    in_extra_gm = (astro["GPe"] | astro["GPi"] | astro["SN"] | astro["STH"]).to_numpy()
+    in_wm = ~(astro["STR"] | astro["GPe"] | astro["GPi"] | astro["SN"] | astro["STH"]).to_numpy()
+
+    def _region_log2_enr(cluster_name: str, mask: np.ndarray) -> float:
+        p_global = cluster_props[cluster_name]
+        p_reg = float((astro.loc[mask, "Cluster"] == cluster_name).mean())
+        return float(np.log2(p_reg / p_global))
+
+    enr_257_str = _region_log2_enr("Macaque-257", in_str)
+    enr_231_extra = _region_log2_enr("Macaque-231", in_extra_gm)
+    enr_232_wm = _region_log2_enr("Macaque-232", in_wm)
+
+    # Render Figure 2D: left stacked bar + dedicated cluster legend column, right 3x5 spatial enrichment grid + honest colorbar
+    fig = plt.figure(figsize=(17.2, 8.2), dpi=300)
+    outer = fig.add_gridspec(1, 4, width_ratios=[0.62, 0.85, 5.4, 0.22], wspace=0.12)
+
+    # Left: stacked bar chart with exact published cluster colors and full frame
+    ax_bar = fig.add_subplot(outer[0, 0])
+    tab20 = plt.get_cmap("tab20")
+    bar_colors = [
+        PUBLISHED_ASTRO_COLORS.get(c, tab20(i / max(len(ordered_clusters) - 1, 1)))
+        for i, c in enumerate(ordered_clusters)
+    ]
+    bottom = 0.0
+    handles = []
+    for c_name, col in zip(ordered_clusters, bar_colors):
+        val = cluster_props[c_name]
+        b = ax_bar.bar([0], [val], bottom=bottom, width=0.58, color=col, edgecolor="none", label=c_name)
+        handles.append(b[0])
+        bottom += val
+    ax_bar.set_xlim(-0.55, 0.55)
+    ax_bar.set_ylim(0.0, 1.0)
+    ax_bar.set_xticks([0])
+    ax_bar.set_xticklabels(["Astrocytes"], fontsize=11)
+    ax_bar.set_ylabel("Proportion", fontsize=11)
+    for sp_obj in ax_bar.spines.values():
+        sp_obj.set_linewidth(0.8)
+        sp_obj.set_color("#333333")
+
+    # Dedicated legend column positioned lower-left alongside the stacked bar, matching published Figure 2D
+    ax_leg = fig.add_subplot(outer[0, 1])
+    ax_leg.axis("off")
+    ax_leg.legend(
+        handles=handles,
+        labels=ordered_clusters,
+        title="Cluster",
+        loc="lower left",
+        bbox_to_anchor=(-0.08, 0.02),
+        frameon=False,
+        fontsize=9.2,
+        title_fontsize=10.2,
+        handlelength=1.2,
+        labelspacing=0.40,
+    )
+
+    # Right: 3x5 enrichment grid
+    grid = outer[0, 2].subgridspec(3, len(MACAQUE_SECTIONS), wspace=0.05, hspace=0.14)
+    last_sm = None
+
+    # Pre-load section subsets and region polygons once per section
+    sec_cache: dict[int, tuple[pd.DataFrame, dict[str, list[np.ndarray]], tuple[float, float, float, float]]] = {}
+    for z in MACAQUE_SECTIONS:
+        sub = astro[astro["z_order"] == z]
+        xy = sub[["x_um", "y_um"]].to_numpy()
+        x_min, x_max = float(np.nanmin(xy[:, 0])), float(np.nanmax(xy[:, 0]))
+        y_min, y_max = float(np.nanmin(xy[:, 1])), float(np.nanmax(xy[:, 1]))
+        dx = (x_max - x_min) * 0.05
+        dy = (y_max - y_min) * 0.05
+        polys_by_reg = {
+            reg: load_manual_annotation_polygons(
+                data_dir, "macaque", z, reg, swap_coords=True, rotate_midline=False, scale_factor=20.0
+            )
+            for reg in OUTLINE_REGIONS
+        }
+        sec_cache[z] = (sub, polys_by_reg, (x_min - dx, x_max + dx, y_min - dy, y_max + dy))
+
+    row_labels = [
+        "GM STR\n(Macaque-257)",
+        "GM exSTR\n(Macaque-231)",
+        "WM\n(Macaque-232)",
+    ]
+
+    for row_i, cl in enumerate(ASTRO_CLUSTERS):
+        g_prop = cluster_props[cl]
+        for col_i, z in enumerate(MACAQUE_SECTIONS):
+            ax = fig.add_subplot(grid[row_i, col_i])
+            sub, polys_by_reg, (xl0, xl1, yl0, yl1) = sec_cache[z]
+            xy = sub[["x_um", "y_um"]].to_numpy()
+            is_cl = (sub["Cluster"] == cl).to_numpy()
+
+            enr, tot, _, ext = compute_log2_enrichment_grid(xy, is_cl, g_prop, BINSIZE_UM)
+            sm = plot_log2_enrichment_grid(ax, enr, tot, ext, vlims=VLIMS, cmap_name="PiYG_r")
+            last_sm = sm
+
+            for reg in OUTLINE_REGIONS:
+                for poly in polys_by_reg[reg]:
+                    ax.plot(poly[:, 0], poly[:, 1], color=REGION_COLORS[reg], lw=1.25, zorder=3)
+
+            ax.set_xlim(xl0, xl1)
+            ax.set_ylim(yl0, yl1)
+            ax.invert_yaxis()
+            ax.set_xticks([])
+            ax.set_yticks([])
+            for sp_obj in ax.spines.values():
+                sp_obj.set_visible(False)
+
+            if col_i == 0:
+                ax.set_ylabel(row_labels[row_i], fontsize=9.5, fontweight="bold", labelpad=4)
+            if row_i == 2:
+                draw_scalebar(
+                    ax,
+                    length_data=2000.0,
+                    label="2 mm" if col_i == 0 else "",
+                    loc="lower left",
+                    pad_x=0.06,
+                    pad_y=0.06,
+                    lw=1.5,
+                    fontsize=8.5,
+                )
+
+    # Honest [-3, 3] colorbar (published Fig 2D had a -0.3..0.3 copy-paste tick typo)
+    ax_cbar = fig.add_subplot(outer[0, 3])
+    cb = fig.colorbar(last_sm, cax=ax_cbar)
+    cb.set_ticks([-3, -2, -1, 0, 1, 2, 3])
+    cb.set_label("log2(enrichment)", fontsize=11)
+    cb.ax.tick_params(labelsize=9.5)
+
+    # Panel title and bottom R -> C directional arrow beneath the 2 mm scale bars
+    fig.text(0.012, 0.94, "D", fontsize=21, fontweight="bold")
+    fig.text(0.35, 0.035, "R", fontsize=12, fontweight="bold", va="center")
+    fig.text(0.84, 0.035, "C", fontsize=12, fontweight="bold", va="center", ha="right")
+    arrow_ax = fig.add_axes([0.37, 0.020, 0.45, 0.03])
+    arrow_ax.annotate("", xy=(1.0, 0.5), xytext=(0.0, 0.5), arrowprops=dict(arrowstyle="-|>", color="black", lw=1.3))
+    arrow_ax.axis("off")
+
+    fig.savefig(out_dir / "fig2d.png", dpi=300, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+
+    write_metrics(
+        out_dir,
+        {
+            "n_macaque_astrocyte_cells": n_astro_total,
+            "n_macaque_sections": len(MACAQUE_SECTIONS),
+            "macaque_257_prop": round(float(cluster_props["Macaque-257"]), 4),
+            "macaque_231_prop": round(float(cluster_props["Macaque-231"]), 4),
+            "macaque_232_prop": round(float(cluster_props["Macaque-232"]), 4),
+            "top3_astrocyte_clusters_fraction": round(top3_frac, 4),
+            "macaque_257_str_log2_enrichment": round(enr_257_str, 4),
+            "macaque_231_extrastriatal_log2_enrichment": round(enr_231_extra, 4),
+            "macaque_232_white_matter_log2_enrichment": round(enr_232_wm, 4),
+            "rendered_vlims_abs": 3.0,
+            "published_colorbar_limit_abs": 0.3,
+        },
+    )
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,37 @@
+# Five-group controlled vocabulary tags for Hewitt, Turner, Johansen et al., Cell 2026
+# DOI: 10.1016/j.cell.2026.10.023 | PMID: 43020020 | Preprint: 10.1101/2025.11.22.688128
+# Verified against vocab/*.toml via runpapers.spec.validate_tags_table().
+#
+# Notes on specific tag choices:
+# - species: Primary spatial donors are Human (H22.30.001, MERSCOPE), Macaque (QM23.50.001, MERSCOPE),
+#   and Marmoset (CJ23.56.004, Xenium). Mouse ("Mouse", Mus musculus) IS present in vocab/species.toml
+#   and is explicitly analyzed in Results (p. 7343, GPe prototypic proportion 77%), STAR Methods ("Mouse data",
+#   p. e8, ABC Atlas MERFISH-C57BL6J-638850-imputed), Key Resources Table (p. e1), and Figures S11A, S17B, S17D.
+#   Note: collections/bican-2026.toml currently lists ["Human", "Macaque", "Marmoset"] without "Mouse" and
+#   data_type = ["Spatial transcriptomics"] without "Single-nucleus RNA-seq"; pack tags.toml includes both
+#   verified terms for accurate search recall.
+# - tissue_cell: Flat controlled labels (vocab/tissue_cell.toml has no ontology roll-ups); includes
+#   Basal ganglia, Striatum, and all 6 primary BG nuclei analyzed across Figures 1-7.
+# - data_type: Spatial transcriptomics (Xenium, MERSCOPE, comparative mouse MERFISH) and Single-nucleus RNA-seq
+#   (HMBA-10xMultiome-BG-Cross-Species snRNA-seq reference used in Figures 1D, 1E, 6C, 7C).
+# - disease: "None (healthy donors)" verified from STAR Methods p. e2 (H22.30.001 control human donor with no
+#   neuropsychiatric/neurological conditions, HIV/HBV/HCV negative, natural causes; healthy adult macaque and marmoset).
+# - collection: "BICAN basal ganglia 2026" (slug: bican-2026).
+
+species = ["Human", "Macaque", "Marmoset", "Mouse"]
+tissue_cell = [
+  "Basal ganglia",
+  "Striatum",
+  "Caudate nucleus",
+  "Putamen",
+  "Nucleus accumbens",
+  "Globus pallidus",
+  "Subthalamic nucleus",
+  "Substantia nigra",
+]
+data_type = [
+  "Spatial transcriptomics",
+  "Single-nucleus RNA-seq",
+]
+disease = ["None (healthy donors)"]
+collection = ["BICAN basal ganglia 2026"]

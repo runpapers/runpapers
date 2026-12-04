@@ -1,0 +1,2095 @@
+spec = "runpapers/0.2"
+
+[paper]
+doi = "10.1016/j.cell.2026.10.023"
+pmid = "43020020"
+preprint_doi = "10.1101/2025.11.22.688128"
+title = "Spatial transcriptomics reveals molecular organization of human and nonhuman primate basal ganglia"
+first_author = "Madeleine N. Hewitt"
+senior_author = "Stephanie C. Seeman"
+journal = "Cell"
+year = 2026
+license = "CC-BY-4.0"
+collections = ["bican-2026"]
+
+[pack]
+version = "0.1.0"
+summary = "Cross-primate cellular-resolution spatial transcriptomics atlas of the basal ganglia across common marmoset (Xenium; 1.3M cells, 46 sections), rhesus macaque (MERSCOPE; 3.1M cells, 28 QC sections), and human (MERSCOPE; 4.0M cells, 19 sections), anchored to a 61-Group consensus taxonomy and profiling striatal compartments, exo-patch SPNs, continuous SPN gradients, NACsmd and AStr subregions, subthalamic nucleus gradients, and globus pallidus core-shell and prototypic-arkypallidal architecture across 46 panels in 26 pure-Python recipes."
+license = "CC-BY-4.0"
+code_license = "MIT"
+maintainers = [{ name = "RunPapers maintainers", orcid = "" }]
+
+[profile]
+species = ["Homo sapiens", "Macaca mulatta", "Callithrix jacchus", "Mus musculus"]
+tissues = ["basal ganglia", "striatum", "caudate nucleus", "putamen", "nucleus accumbens", "globus pallidus", "subthalamic nucleus", "substantia nigra"]
+assays = ["Xenium spatial transcriptomics", "MERSCOPE spatial transcriptomics", "10x Genomics snRNA-seq", "10x Multiome snRNA-seq"]
+cell_types = ["spiny projection neuron", "D1 SPN", "D2 SPN", "eccentric SPN", "STR D2 SMYD2-HTR7 SPN", "OT ICj Granule", "cholinergic interneuron", "PVALB interneuron", "oligodendrocyte", "astrocyte", "subthalamic glutamatergic neuron", "GPi Core GABA", "GPi Shell GABA-Glut", "GPe SOX6-CTXND1 GABA", "GPe MEIS2-SOX6 GABA"]
+key_genes = ["DRD1", "DRD2", "SMYD2", "HTR7", "OPALIN", "PLEKHG1", "CHAT", "TAC3", "PVALB", "KCNIP1", "GPC4", "CNTN5", "COL5A3", "CNR1", "GDA", "TESPA1", "PROX1", "ADCYAP1", "DCC", "SORCS3", "TAFA4", "SLC17A6", "MEIS1", "FOXP2", "MEIS2", "LHX6"]
+
+# --- Open data assets (130 files from Allen ABC Atlas and HMBA Releases S3) ---
+
+[[data]]
+id = "hmba-annotation-lookup"
+title = "HMBA BG consensus taxonomy annotation lookup and palette"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/HMBA-BG-annotation-lookup-20260528/annotation_lookup_table_final.csv"
+filename = "annotation_lookup_table_final.csv"
+size = 6573
+md5 = "4a3df14eff1ca7e5906f3a7470a32186"
+sha256 = "fe1239f6874b468ea380b39ceb607b38e1393f2fc9de03a91ff393dcd511d5a7"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "hmba-multiome-cross-species-log2-h5ad"
+title = "Cross-species snRNA-seq log2(CPM+1) expression matrix (20261031)"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/expression_matrices/HMBA-10xMultiome-BG-Cross-Species/20261031/HMBA-10xMultiome-BG-Cross-Species-log2.h5ad"
+filename = "HMBA-10xMultiome-BG-Cross-Species-log2.h5ad"
+size = 15833210094
+md5 = "095b9a64cfbc6c5ed1f5e20130e1d23c"
+sha256 = "d5549a4402b13fc21e7d199e5e525a874f4aacdf2382f44361f63d7b1b2c2e18"
+source = "Allen ABC Atlas S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "hmba-rnaseq-counts-species"
+title = "HMBA BG snRNA-seq Group cell counts per species"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/HMBA_BG_rnaseq_cell_counts/group_counts_per_species.csv"
+filename = "group_counts_per_species.csv"
+size = 5134
+md5 = "f6bce064046c4d5f2d5b11211bc0ea99"
+sha256 = "adb3ca3a69c3dd9c0fd8e8915863064e87e25043a9176292dd3a1b60f2c03459"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "hum-tx-cx13-s5"
+title = "Human MERSCOPE sub-cellular transcript cache (CX.13 Set5)"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/human_BG_MERSCOPE_slab_transcripts/human_CX.13_Set5.npz"
+filename = "human_CX.13_Set5.npz"
+size = 532331685
+md5 = "c54fa19678741ea067d19156beb0f851"
+sha256 = "cc53e40c6706306437244291386145db12d21cacf18fa5038a533ec625328b0c"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "hum-tx-cx17-s3"
+title = "Human MERSCOPE sub-cellular transcript cache (CX.17 Set3)"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/human_BG_MERSCOPE_slab_transcripts/human_CX.17_Set3.npz"
+filename = "human_CX.17_Set3.npz"
+size = 1925021347
+md5 = "2f708db65e7137bc720689125d66336f"
+sha256 = "877e582e3fd766a81ec5ab8575ca5a9f82220f39d6bf387833d24035f3aef052"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "hum-tx-cx17-s5"
+title = "Human MERSCOPE sub-cellular transcript cache (CX.17 Set5)"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/human_BG_MERSCOPE_slab_transcripts/human_CX.17_Set5.npz"
+filename = "human_CX.17_Set5.npz"
+size = 1896277588
+md5 = "5a556730ab0866bf01a792e234ef6bee"
+sha256 = "1cbcb9a083d418c5ccd56f039248bec05167613f96894402186b0a93f0b47f21"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "hum-tx-cx17-s7"
+title = "Human MERSCOPE sub-cellular transcript cache (CX.17 Set7)"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/human_BG_MERSCOPE_slab_transcripts/human_CX.17_Set7.npz"
+filename = "human_CX.17_Set7.npz"
+size = 1600363281
+md5 = "e1463d0ff724fb660942e7ab7fbbeabf"
+sha256 = "65886f68781055449fa091fb35e67ba98f9586174b968ea5eb94bc3cba81cb7c"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "hum-tx-cx19-s7"
+title = "Human MERSCOPE sub-cellular transcript cache (CX.19 Set7)"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/human_BG_MERSCOPE_slab_transcripts/human_CX.19_Set7.npz"
+filename = "human_CX.19_Set7.npz"
+size = 882273780
+md5 = "315e3d960b32ed53f55cd13b40df6799"
+sha256 = "b66fc8853d0b9b0ef1488d67ccce46ca371c9df7cc36b3a560ac8a0e988027b0"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "human-merscope-bnraw-h5ad"
+title = "Human MERSCOPE batch-normalized raw CSR expression matrix (20261101)"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/expression_matrices/HMBA-BG-MERSCOPE-Human/20261101/MERSCOPE-H22.30.001-BG-batch-normalized-raw.h5ad"
+filename = "MERSCOPE-H22.30.001-BG-batch-normalized-raw.h5ad"
+size = 895362688
+md5 = "e0cd6ea0c8cff88815c2930c316220d2"
+sha256 = "9d3bcc88e1873474bca0eb8caad6bf8cdf75d958620f018103fa23780f63d7d3"
+source = "Allen ABC Atlas S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "human-merscope-cell-anatomical-annotations"
+title = "Human MERSCOPE per-cell anatomical region flags (20261101)"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-BG-MERSCOPE-Human/20261101/cell_anatomical_annotations.csv"
+filename = "human_merscope_cell_anatomical_annotations.csv"
+size = 447831754
+md5 = "8f175791cbc9fbf75cf1c84da9554fac"
+sha256 = "f31c764c4cf38a0acc859d557c431d8f33fc813f8161413c0b5575a0038f70f6"
+source = "Allen ABC Atlas S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "human-merscope-cell-metadata"
+title = "Human MERSCOPE per-cell metadata (20261101)"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-BG-MERSCOPE-Human/20261101/cell_metadata.csv"
+filename = "human_merscope_cell_metadata.csv"
+size = 1161102639
+md5 = "0f11d2fc6038ba6dc20625a89f67852f"
+sha256 = "9f32054ca955a00435bb294321d64907f6f1308a57f234580f12290def86c816"
+source = "Allen ABC Atlas S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "human-merscope-cirro-spatial-grid"
+title = "Human MERSCOPE Cirro spatial grid coordinates (20261101)"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-BG-MERSCOPE-Human/20261101/cirro_spatial_grid.csv"
+filename = "human_merscope_cirro_spatial_grid.csv"
+size = 445314295
+md5 = "a4891e021d5d7899d924489672555027"
+sha256 = "d81a71b0bca17c023325a584bc4957182a8e5980086376bf7970c0a340f59c1d"
+source = "Allen ABC Atlas S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "human-merscope-ln-h5ad"
+title = "Human MERSCOPE H22.30.001 batch-normalized log expression matrix"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/expression_matrices/HMBA-BG-MERSCOPE-Human/20261101/MERSCOPE-H22.30.001-BG-batch-normalized-ln.h5ad"
+filename = "MERSCOPE-H22.30.001-BG-batch-normalized-ln.h5ad"
+size = 888758008
+md5 = "2d2157e140e91bcf82000a031096eee0"
+sha256 = "fb70bd0b086cfae837b3895ad302ac7526c70c347cbcb415d93ac0263292b858"
+source = "Allen ABC Atlas S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "human-merscope-mmc-results"
+title = "Human MERSCOPE MapMyCells taxonomy assignments (20261101)"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-BG-MERSCOPE-Human/20261101/mmc_results.csv"
+filename = "human_merscope_mmc_results.csv"
+size = 897845944
+md5 = "e66a650dcb3aa8275356ba2c573a47a9"
+sha256 = "4108ecf68bc2d399304569a74e2e896973ce10c1a0825e945781aa0ca97bbd1c"
+source = "Allen ABC Atlas S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "human-merscope-slab-plane-coordinates"
+title = "Human MERSCOPE slab-plane coordinates (20261101)"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-BG-MERSCOPE-Human/20261101/slab_plane_coordinates.csv"
+filename = "human_merscope_slab_plane_coordinates.csv"
+size = 679537687
+md5 = "9f66ddd3dd44ba970c1367d196f37630"
+sha256 = "c1d762ec240d2450ac282d99ac683ff18f0a9c02c4023d8aacc764c287040d1a"
+source = "Allen ABC Atlas S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "human-merscope-specimen-metadata"
+title = "Human MERSCOPE specimen and section metadata"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-BG-MERSCOPE-Human/20261101/specimen_metadata.csv"
+filename = "human_merscope_specimen_metadata.csv"
+size = 21441
+md5 = "915d40a569717652c36659951944936a"
+sha256 = "33f81c19ffafed41c6e5cf598c6063c45b8beb6a98181fb14876562a8b2ddec3"
+source = "Allen ABC Atlas S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "human-slab-polygons"
+title = "Human H22.30.001 hemisphere slab outline polygons"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/human_bg_spatial_hemisphere_outlines/H22.30.001_slab_polygons.json"
+filename = "H22.30.001_slab_polygons.json"
+size = 18676
+md5 = "308c778bad02530629a57e0e7ec39268"
+sha256 = "5bcb2ef6a638cce02b89eb452475a26cc679ca1e275303a72dd01e246e22f5cf"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "mac-tx-cx42-s5"
+title = "Macaque MERSCOPE sub-cellular transcript cache (CX42 Set5)"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/macaque_BG_MERSCOPE_slab_transcripts/macaque_CX42_Set5.npz"
+filename = "macaque_CX42_Set5.npz"
+size = 3081307649
+md5 = "e5177f4a53144a634461daa065591ea5"
+sha256 = "b26ba10e311a5323c2f3d6fc1e49a349025d4dc3f78f993674142859af12828d"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "mac-tx-cx43-s11"
+title = "Macaque MERSCOPE sub-cellular transcript cache (CX43 Set11)"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/macaque_BG_MERSCOPE_slab_transcripts/macaque_CX43_Set11.npz"
+filename = "macaque_CX43_Set11.npz"
+size = 3555519477
+md5 = "d81b40111f260be1d1607813c2ef8ca8"
+sha256 = "49f77d54003786933f5050b2612f4a91b30a90453b5c86ae26da82dfd56d355c"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "mac-tx-cx43-s7"
+title = "Macaque MERSCOPE sub-cellular transcript cache (CX43 Set7)"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/macaque_BG_MERSCOPE_slab_transcripts/macaque_CX43_Set7.npz"
+filename = "macaque_CX43_Set7.npz"
+size = 3293824040
+md5 = "6cd5bbb45b36b6c90077f8bc31c2e262"
+sha256 = "5ece4c79788d65295c22d5c12cfd7c90acca222d5f60aeaefe3ca35c817fdfb5"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "mac-tx-cx43-s9"
+title = "Macaque MERSCOPE sub-cellular transcript cache (CX43 Set9)"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/macaque_BG_MERSCOPE_slab_transcripts/macaque_CX43_Set9.npz"
+filename = "macaque_CX43_Set9.npz"
+size = 3389495758
+md5 = "f9907b73f6da75af7c6b99e495c9da1f"
+sha256 = "c2ec237978b21b9607366a161a8fa58a9193e51650962e68546090f23be2aa0a"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "mac-tx-cx45-s9"
+title = "Macaque MERSCOPE sub-cellular transcript cache (CX45 Set9)"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/macaque_BG_MERSCOPE_slab_transcripts/macaque_CX45_Set9.npz"
+filename = "macaque_CX45_Set9.npz"
+size = 4089217906
+md5 = "6f32db36b88847e5821b8bc1476b5c14"
+sha256 = "6adfceda994e5dcf2a130fb62a4f02a3ab6c69ee5e8172c6ef913b28c800e9e1"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "macaque-merscope-bnraw-h5ad"
+title = "Macaque MERSCOPE batch-normalized raw CSR expression matrix (20261101)"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/expression_matrices/HMBA-BG-MERSCOPE-Macaque/20261101/MERSCOPE-QM23.50.001-BG-batch-normalized-raw.h5ad"
+filename = "MERSCOPE-QM23.50.001-BG-batch-normalized-raw.h5ad"
+size = 1912165291
+md5 = "de98b7bfb6c7f2bd562f80b2aef592ea"
+sha256 = "f9ea6ac29387e2d6c48d0fd992ff7e9b9eee905e74f2a58b603c7a230263cf17"
+source = "Allen ABC Atlas S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "macaque-merscope-cell-anatomical-annotations"
+title = "Macaque MERSCOPE cell anatomical region annotations"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-BG-MERSCOPE-Macaque/20261101/cell_anatomical_annotations.csv"
+filename = "macaque_merscope_cell_anatomical_annotations.csv"
+size = 274879587
+md5 = "b39a006e38e28243ac911e49faa7acbe"
+sha256 = "1dea2b8f7eff52956720adb43bcce32d9e420ed82b78abb2f3507bb91dc52b4d"
+source = "Allen ABC Atlas S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "macaque-merscope-cell-metadata"
+title = "Macaque MERSCOPE cell metadata"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-BG-MERSCOPE-Macaque/20261101/cell_metadata.csv"
+filename = "macaque_merscope_cell_metadata.csv"
+size = 725084143
+md5 = "44fc4a84d2fe6961d337b8f2d40e6fd1"
+sha256 = "bf5a03ef9e6d58159b804c012da59cbb05aa711ade1c69c18032e4c963457873"
+source = "Allen ABC Atlas S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "macaque-merscope-cirro-spatial-grid"
+title = "Macaque MERSCOPE Cirro spatial grid coordinates (20261101)"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-BG-MERSCOPE-Macaque/20261101/cirro_spatial_grid.csv"
+filename = "macaque_merscope_cirro_spatial_grid.csv"
+size = 503832789
+md5 = "a2f631c0c9792af03f4554a9d7f7435f"
+sha256 = "ed77be78ea4d6f925824bd7aa6e8142c7a696b056194e0bea4efccd5c76eca3e"
+source = "Allen ABC Atlas S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "macaque-merscope-ln-h5ad"
+title = "Macaque MERSCOPE batch-normalized log1p CSR expression matrix (20261101)"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/expression_matrices/HMBA-BG-MERSCOPE-Macaque/20261101/MERSCOPE-QM23.50.001-BG-batch-normalized-ln.h5ad"
+filename = "MERSCOPE-QM23.50.001-BG-batch-normalized-ln.h5ad"
+size = 1877333944
+md5 = "fdcb72c5b5f0a4cca96282efbf416dc0"
+sha256 = "0be520d14325abe90a705bc4d833e9afee2e334506e32725cc50cd9d7b3ebd42"
+source = "Allen ABC Atlas S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "macaque-merscope-mmc-results"
+title = "Macaque MERSCOPE MapMyCells taxonomy mapping results"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-BG-MERSCOPE-Macaque/20261101/mmc_results.csv"
+filename = "macaque_merscope_mmc_results.csv"
+size = 513883099
+md5 = "3f69e17c8e1a85c91d46098bddeb6425"
+sha256 = "a8f30768a970a40fcb101e1920f4cdf1af7e2ca859551c596f77b5b1c502a069"
+source = "Allen ABC Atlas S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "macaque-merscope-slab-plane-coordinates"
+title = "Macaque MERSCOPE slab-plane spatial coordinates"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-BG-MERSCOPE-Macaque/20261101/slab_plane_coordinates.csv"
+filename = "macaque_merscope_slab_plane_coordinates.csv"
+size = 438159839
+md5 = "2e8d330bf2c61701d9dca9bea9424e89"
+sha256 = "6a3e677d09a781d86810ff2e76b6ea357f5d4151d0bcec8277e4227f0b04eece"
+source = "Allen ABC Atlas S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "macaque-merscope-specimen-metadata"
+title = "Macaque MERSCOPE specimen and section metadata"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-BG-MERSCOPE-Macaque/20261101/specimen_metadata.csv"
+filename = "macaque_merscope_specimen_metadata.csv"
+size = 20087
+md5 = "628d8597759619803fb33c1dd4db96db"
+sha256 = "00d82361c07236df63f255678918259f1698ca14ef2b64c38b7860f2b7f27100"
+source = "Allen ABC Atlas S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "macaque-slab-polygons"
+title = "Macaque QM23.50.001 hemisphere slab outline polygons"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/macaque_bg_spatial_hemisphere_outlines/QM23.50.001_slab_polygons.json"
+filename = "QM23.50.001_slab_polygons.json"
+size = 3805
+md5 = "b486a33e6e170cbb6190545cebf900b6"
+sha256 = "ee03aa73ae141d72912a973d482aeef00f44a7a9896d951cd48981f8aea06f96"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marm-tx-1382036586"
+title = "Marmoset Xenium sub-cellular transcript cache (barcode 1382036586)"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_BG_Xenium_slab_transcripts/1382036586_transcripts.npz"
+filename = "1382036586_transcripts.npz"
+size = 843736131
+md5 = "317f5042c178addff54ecb3af69960b1"
+sha256 = "53124a84e243e75834c1c69c3b4f081874e539a550ed8d67aa8a0e7dde2b1315"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marm-tx-1382036910"
+title = "Marmoset Xenium sub-cellular transcript cache (barcode 1382036910)"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_BG_Xenium_slab_transcripts/1382036910_transcripts.npz"
+filename = "1382036910_transcripts.npz"
+size = 457207508
+md5 = "606afac4d498e4a42ad4f44cad406c03"
+sha256 = "f23dea352df722bd3d3dae99787aaf2f9e0e857b7f6e862dd503271da2354dca"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marm-tx-1382037649"
+title = "Marmoset Xenium sub-cellular transcript cache (barcode 1382037649)"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_BG_Xenium_slab_transcripts/1382037649_transcripts.npz"
+filename = "1382037649_transcripts.npz"
+size = 641040466
+md5 = "d360cc267183331f6739f6fcf1357e40"
+sha256 = "3e8fbcf92db660e176da204b6a81620f3590d642751f1d875c1580d001788e63"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marm-tx-1382042618"
+title = "Marmoset Xenium sub-cellular transcript cache (barcode 1382042618)"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_BG_Xenium_slab_transcripts/1382042618_transcripts.npz"
+filename = "1382042618_transcripts.npz"
+size = 553174082
+md5 = "2041d339203cc4fd8a10029ca4f69aaf"
+sha256 = "78570575790a06c6d2b972016a1b850c7499e0be3a657b745530c8e8ee1b3e85"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marm-tx-1388175041"
+title = "Marmoset Xenium sub-cellular transcript cache (barcode 1388175041)"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_BG_Xenium_slab_transcripts/1388175041_transcripts.npz"
+filename = "1388175041_transcripts.npz"
+size = 849092346
+md5 = "fdf1fbe6a96246993e8f9b491d0c0309"
+sha256 = "62a698e289c9d99966598bd8bc3982306e7677b6c09abf0b193c8511ebe00484"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-xenium-bnraw-h5ad"
+title = "Marmoset Xenium batch-normalized raw CSR expression matrix (20261101)"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/expression_matrices/HMBA-BG-Xenium-Marmoset/20261101/Xenium-CJ23.56.004-BG-batch-normalized-raw.h5ad"
+filename = "Xenium-CJ23.56.004-BG-batch-normalized-raw.h5ad"
+size = 310442586
+md5 = "1c4e90d85fd2ac18f83db6b91d92e1db"
+sha256 = "897827c79b8f8ba58aad82656852a712c380d83c116238f47e50c5fa961c443f"
+source = "Allen ABC Atlas S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-xenium-cell-anatomical-annotations"
+title = "Marmoset Xenium cell anatomical region annotations"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-BG-Xenium-Marmoset/20261101/cell_anatomical_annotations.csv"
+filename = "marmoset_xenium_cell_anatomical_annotations.csv"
+size = 116341195
+md5 = "7329a993f5fb86d173241951acc70f46"
+sha256 = "e96d17e4203df34aea9d41cffd401073dc8395eda19df6a556a2536467072792"
+source = "Allen ABC Atlas S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-xenium-cell-metadata"
+title = "Marmoset Xenium cell metadata"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-BG-Xenium-Marmoset/20261101/cell_metadata.csv"
+filename = "marmoset_xenium_cell_metadata.csv"
+size = 377866647
+md5 = "14ac4cbb5c6c162a0701800165fec30a"
+sha256 = "25b7a2b0d4e56b235eec26decdc4ab029d89125887a2a81bc5d2c88d438e6c97"
+source = "Allen ABC Atlas S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-xenium-cirro-spatial-grid"
+title = "Marmoset Xenium Cirro spatial grid coordinates (20261101)"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-BG-Xenium-Marmoset/20261101/cirro_spatial_grid.csv"
+filename = "marmoset_xenium_cirro_spatial_grid.csv"
+size = 144409947
+md5 = "344ba8d0bcd7b4538831c792ca08b3a3"
+sha256 = "bc62939bd05850917484e90ac7a25da18c5fad8062134be32e51d930ea2eca1e"
+source = "Allen ABC Atlas S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-xenium-ln-h5ad"
+title = "Marmoset Xenium CJ23.56.004 batch-normalized log expression matrix"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/expression_matrices/HMBA-BG-Xenium-Marmoset/20261101/Xenium-CJ23.56.004-BG-batch-normalized-ln.h5ad"
+filename = "Xenium-CJ23.56.004-BG-batch-normalized-ln.h5ad"
+size = 304447174
+md5 = "edcb54ac977ef0ca7fd9a11c154c01c1"
+sha256 = "a4f98cfbc3950fe7685288992fb6ab4f76e665a0fbbe036ffc4d559b4775d3a6"
+source = "Allen ABC Atlas S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-xenium-mmc-results"
+title = "Marmoset Xenium MapMyCells taxonomy mapping results"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-BG-Xenium-Marmoset/20261101/mmc_results.csv"
+filename = "marmoset_xenium_mmc_results.csv"
+size = 215449792
+md5 = "37751335034ff06283193a6740eca3a6"
+sha256 = "24855ebb78b47d72acc540d25365ba2981e17a439bc930ea24438219b5d33c80"
+source = "Allen ABC Atlas S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-xenium-rotated-coordinates"
+title = "Marmoset Xenium rotated coronal coordinates"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-BG-Xenium-Marmoset/20261101/rotated_coordinates.csv"
+filename = "marmoset_xenium_rotated_coordinates.csv"
+size = 94588351
+md5 = "1523b4add5a07fa1203ae82f871f8718"
+sha256 = "7de60d94bb6ca1c4f3d90d303a7515f7e6007e5654bad8c1fba07044387140b8"
+source = "Allen ABC Atlas S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-xenium-slab-plane-coordinates"
+title = "Marmoset Xenium slab-plane spatial coordinates"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-BG-Xenium-Marmoset/20261101/slab_plane_coordinates.csv"
+filename = "marmoset_xenium_slab_plane_coordinates.csv"
+size = 131291862
+md5 = "e383e33ab1a7554df193f7a88150c701"
+sha256 = "c87b6ffb42ce01533242d1250b4c8114598c71aecb4f575b7ae6f4d0aa5ddfc5"
+source = "Allen ABC Atlas S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-xenium-specimen-metadata"
+title = "Marmoset Xenium specimen and section metadata"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-BG-Xenium-Marmoset/20261101/specimen_metadata.csv"
+filename = "marmoset_xenium_specimen_metadata.csv"
+size = 10589
+md5 = "1888500c784766bed4bc4d600a685ea0"
+sha256 = "fcfccedfa1cffe1b3c8d695e4d6e9245e6b206b9dab831d8f663568a60e9539c"
+source = "Allen ABC Atlas S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "taxonomy-cell-clusters"
+title = "HMBA BG consensus taxonomy cell-to-cluster membership"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-BG-taxonomy/20261031/cell_to_cluster_membership.csv"
+filename = "cell_to_cluster_membership.csv"
+size = 110529161
+md5 = "3620bd471aa8d70448cb4ff79e42285c"
+sha256 = "5be7352100c6e88f7beced1c02423daf966ac395aad1bc0348589ad882670c6b"
+source = "Allen ABC Atlas S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "taxonomy-cluster-terms"
+title = "HMBA BG consensus taxonomy cluster-to-term membership"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-BG-taxonomy/20261031/cluster_to_cluster_annotation_membership.csv"
+filename = "cluster_to_cluster_annotation_membership.csv"
+size = 569375
+md5 = "8e8ed27a867312b0786d6dd880a6c99e"
+sha256 = "4145d1394b197eacb0a2fa2af5474555474036c91a7b097136fc266a5103a901"
+source = "Allen ABC Atlas S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "taxonomy-terms"
+title = "HMBA BG consensus taxonomy annotation terms and colors"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-BG-taxonomy/20261031/cluster_annotation_term.csv"
+filename = "cluster_annotation_term.csv"
+size = 206520
+md5 = "e745bf6aacd66da64761610e27ff74a3"
+sha256 = "4874a2e4e9fee552692048f40c4851b6d9cdf233339461fc49978ef3edf076e9"
+source = "Allen ABC Atlas S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "taxonomy-umap-2d"
+title = "HMBA BG consensus taxonomy 2D UMAP coordinates"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-BG-taxonomy/20261031/cell_2d_embedding_coordinates.csv"
+filename = "cell_2d_embedding_coordinates.csv"
+size = 86731088
+md5 = "79e534cfa3e62ff870627ab4eb945020"
+sha256 = "55c54f4fe657938ed9e4afd514d24ec0d95f5fe7d5b9fa5df22a823345fe3528"
+source = "Allen ABC Atlas S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "human-annot-09"
+title = "Human manual anatomical annotation GeoJSON: H22.30.001_slab-CX.17_set-03_zpos-8_manual_annotations_v20250617.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/human_annotations/H22.30.001_slab-CX.17_set-03_zpos-8_manual_annotations_v20250617.geojson"
+filename = "H22.30.001_slab-CX.17_set-03_zpos-8_manual_annotations_v20250617.geojson"
+size = 10304
+md5 = "5c714828a20b7202eb8f46c6b5a93d08"
+sha256 = "faca7d9b67542e6393cef113b9a5e3090410461e22c3a0e8b938cdb68f099818"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "human-annot-11"
+title = "Human manual anatomical annotation GeoJSON: H22.30.001_slab-CX.17_set-07_zpos-10_manual_annotations_v20250617.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/human_annotations/H22.30.001_slab-CX.17_set-07_zpos-10_manual_annotations_v20250617.geojson"
+filename = "H22.30.001_slab-CX.17_set-07_zpos-10_manual_annotations_v20250617.geojson"
+size = 7060
+md5 = "bbc39108e341b43a9ce0fca4ab803e84"
+sha256 = "8d649fd2e9e4dbbd713b90e255931a8ec1f89c76ce9cd78c72312c1375945bdb"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "human-annot-12"
+title = "Human manual anatomical annotation GeoJSON: H22.30.001_slab-CX.19_set-03_zpos-11_manual_annotations_v20250617.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/human_annotations/H22.30.001_slab-CX.19_set-03_zpos-11_manual_annotations_v20250617.geojson"
+filename = "H22.30.001_slab-CX.19_set-03_zpos-11_manual_annotations_v20250617.geojson"
+size = 4560
+md5 = "d332720e971b9da227338d26d9632dbf"
+sha256 = "fbfc66f20dba89b774f3bc9df8805ee6630d6fa21813d047142fb908d03c1ac2"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "human-annot-13"
+title = "Human manual anatomical annotation GeoJSON: H22.30.001_slab-CX.19_set-05_zpos-12_manual_annotations_v20250617.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/human_annotations/H22.30.001_slab-CX.19_set-05_zpos-12_manual_annotations_v20250617.geojson"
+filename = "H22.30.001_slab-CX.19_set-05_zpos-12_manual_annotations_v20250617.geojson"
+size = 5678
+md5 = "bd03a100d168d96dd289255991f755a5"
+sha256 = "180714e00ebde7344f426600da7bde565ac2dc7cca859d7b8ca920d9ce26f300"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "human-annot-14"
+title = "Human manual anatomical annotation GeoJSON: H22.30.001_slab-CX.19_set-07_zpos-13_manual_annotations_v20250617.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/human_annotations/H22.30.001_slab-CX.19_set-07_zpos-13_manual_annotations_v20250617.geojson"
+filename = "H22.30.001_slab-CX.19_set-07_zpos-13_manual_annotations_v20250617.geojson"
+size = 5390
+md5 = "1029ecca7d518fa0e0e1f89c676c940c"
+sha256 = "46bebdbce62b995047aafba0a4045da03c4f9695432576ad9caa7e166e4889d5"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "human-annot-15"
+title = "Human manual anatomical annotation GeoJSON: H22.30.001_slab-CX.20_set-01_zpos-14_manual_annotations_v20250617.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/human_annotations/H22.30.001_slab-CX.20_set-01_zpos-14_manual_annotations_v20250617.geojson"
+filename = "H22.30.001_slab-CX.20_set-01_zpos-14_manual_annotations_v20250617.geojson"
+size = 2219
+md5 = "d56444017c29c71b35bc3e2e27df3a5d"
+sha256 = "1cd1c998c8a1e3ae1bc6df4de6f5649123496bdfe4335f472959e5fe4d299fe6"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "human-annot-16"
+title = "Human manual anatomical annotation GeoJSON: H22.30.001_slab-CX.20_set-03_zpos-15_manual_annotations_v20250617.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/human_annotations/H22.30.001_slab-CX.20_set-03_zpos-15_manual_annotations_v20250617.geojson"
+filename = "H22.30.001_slab-CX.20_set-03_zpos-15_manual_annotations_v20250617.geojson"
+size = 2574
+md5 = "c617c63b8375f9d1db7c8fe63804fdce"
+sha256 = "592c586f49411de4dc92522972aec466028689ef17be26151d9baa40de5f0e6b"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "macaque-annot-05"
+title = "Macaque manual anatomical annotation GeoJSON: QM23.50.001_slab-CX.43_set-03_zpos-5_manual_annotations_v20250312.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/macaque_annotations/QM23.50.001_slab-CX.43_set-03_zpos-5_manual_annotations_v20250312.geojson"
+filename = "QM23.50.001_slab-CX.43_set-03_zpos-5_manual_annotations_v20250312.geojson"
+size = 1894
+md5 = "1aaa2112384621220b2227b5afc0ced3"
+sha256 = "a99efa43eadcf25abb6c52732cd2186cb1671910a0ea8c0566889cf41863d2f2"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "macaque-annot-07"
+title = "Macaque manual anatomical annotation GeoJSON: QM23.50.001_slab-CX.43_set-07_zpos-7_manual_annotations_v20250312.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/macaque_annotations/QM23.50.001_slab-CX.43_set-07_zpos-7_manual_annotations_v20250312.geojson"
+filename = "QM23.50.001_slab-CX.43_set-07_zpos-7_manual_annotations_v20250312.geojson"
+size = 2560
+md5 = "d06821f57bcfcb7f33219fa267e75100"
+sha256 = "8735ff43585d931b75435dfbf68704c2c079bba5b8dcf1b2054b3e20fc922fc9"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "macaque-annot-08"
+title = "Macaque manual anatomical annotation GeoJSON: QM23.50.001_slab-CX.43_set-09_zpos-8_manual_annotations_v20250312.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/macaque_annotations/QM23.50.001_slab-CX.43_set-09_zpos-8_manual_annotations_v20250312.geojson"
+filename = "QM23.50.001_slab-CX.43_set-09_zpos-8_manual_annotations_v20250312.geojson"
+size = 2748
+md5 = "58fe4514f2bb898d09c5ae0c7f985424"
+sha256 = "0390827ba6ef5fdf2c3c200ceee459ebabc96d1accc389983fa79418e07c2fc0"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "macaque-annot-14"
+title = "Macaque manual anatomical annotation GeoJSON: QM23.50.001_slab-CX.44_set-07_zpos-14_manual_annotations_v20250312.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/macaque_annotations/QM23.50.001_slab-CX.44_set-07_zpos-14_manual_annotations_v20250312.geojson"
+filename = "QM23.50.001_slab-CX.44_set-07_zpos-14_manual_annotations_v20250312.geojson"
+size = 4431
+md5 = "6d6e66d86d70dda9c5f3928f0e327389"
+sha256 = "3d24f818b6fbaf06ce5c08da780f811d66a9608fd6d379dfd5d7f007567b039d"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "macaque-annot-15"
+title = "Macaque manual anatomical annotation GeoJSON: QM23.50.001_slab-CX.44_set-09_zpos-15_manual_annotations_v20250312.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/macaque_annotations/QM23.50.001_slab-CX.44_set-09_zpos-15_manual_annotations_v20250312.geojson"
+filename = "QM23.50.001_slab-CX.44_set-09_zpos-15_manual_annotations_v20250312.geojson"
+size = 5625
+md5 = "f2d3215a89b451f0e423ef44805b0abc"
+sha256 = "8293ef5d0c0ab0287f09ffcf15b61f496b5932e8c272f41ee0c25a7f89046296"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "macaque-annot-18"
+title = "Macaque manual anatomical annotation GeoJSON: QM23.50.001_slab-CX.45_set-03_zpos-18_manual_annotations_v20250312.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/macaque_annotations/QM23.50.001_slab-CX.45_set-03_zpos-18_manual_annotations_v20250312.geojson"
+filename = "QM23.50.001_slab-CX.45_set-03_zpos-18_manual_annotations_v20250312.geojson"
+size = 6712
+md5 = "3c040ac73c11d3bfefe17d392f48bbcd"
+sha256 = "117e883bdb5e587a4ff3e635711da0ae74c537e9fde935966edff2b77ef083e0"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "macaque-annot-19"
+title = "Macaque manual anatomical annotation GeoJSON: QM23.50.001_slab-CX.45_set-05_zpos-19_manual_annotations_v20250312.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/macaque_annotations/QM23.50.001_slab-CX.45_set-05_zpos-19_manual_annotations_v20250312.geojson"
+filename = "QM23.50.001_slab-CX.45_set-05_zpos-19_manual_annotations_v20250312.geojson"
+size = 6011
+md5 = "c067b5e25318118b6a8998658d8842f2"
+sha256 = "b4719a51c8436733ceeed48ac48f445efc688ca18b03df9152d945985c6d1b63"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "macaque-annot-20"
+title = "Macaque manual anatomical annotation GeoJSON: QM23.50.001_slab-CX.45_set-07_zpos-20_manual_annotations_v20250312.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/macaque_annotations/QM23.50.001_slab-CX.45_set-07_zpos-20_manual_annotations_v20250312.geojson"
+filename = "QM23.50.001_slab-CX.45_set-07_zpos-20_manual_annotations_v20250312.geojson"
+size = 5557
+md5 = "55ca63c447c904192a2456221335f394"
+sha256 = "246e869d0be95f62af82b7d595ca182a593ac2c4893d24ee30a9ac4342add58f"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "macaque-annot-21"
+title = "Macaque manual anatomical annotation GeoJSON: QM23.50.001_slab-CX.45_set-09_zpos-21_manual_annotations_v20250312.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/macaque_annotations/QM23.50.001_slab-CX.45_set-09_zpos-21_manual_annotations_v20250312.geojson"
+filename = "QM23.50.001_slab-CX.45_set-09_zpos-21_manual_annotations_v20250312.geojson"
+size = 6113
+md5 = "bdcbc654e3b46445fc72e939c871b927"
+sha256 = "01c5ceeed106155e01bb255146a479bb449a603f478cb7289d8a9f206fee12ee"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "macaque-annot-22"
+title = "Macaque manual anatomical annotation GeoJSON: QM23.50.001_slab-CX.45_set-11_zpos-22_manual_annotations_v20250312.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/macaque_annotations/QM23.50.001_slab-CX.45_set-11_zpos-22_manual_annotations_v20250312.geojson"
+filename = "QM23.50.001_slab-CX.45_set-11_zpos-22_manual_annotations_v20250312.geojson"
+size = 4483
+md5 = "abb1026bcb5aead96f70e2d3dbce02ff"
+sha256 = "f40636a3ca1411fd7b1d455bc8c3a01306e9fad3364de340534b993590aa8cf7"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-annot-03"
+title = "Marmoset manual anatomical annotation GeoJSON: output-XETG00044__0030468__1382042618__20240807__205659_manual_annotations_v20250402.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_BG_manual_annotations_for_rotation/output-XETG00044__0030468__1382042618__20240807__205659_manual_annotations_v20250402.geojson"
+filename = "output-XETG00044__0030468__1382042618__20240807__205659_manual_annotations_v20250402.geojson"
+size = 4165
+md5 = "e478dfa333e1e53ccac400f047bcecb1"
+sha256 = "06829b4962f3b516e34462811803ba44b5bbd3436639f2fbfe65329eb8ad8a16"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-annot-08"
+title = "Marmoset manual anatomical annotation GeoJSON: output-XETG00044__0036262__1386593676__20240826__203547_manual_annotations_v20250402.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_BG_manual_annotations_for_rotation/output-XETG00044__0036262__1386593676__20240826__203547_manual_annotations_v20250402.geojson"
+filename = "output-XETG00044__0036262__1386593676__20240826__203547_manual_annotations_v20250402.geojson"
+size = 9429
+md5 = "7c0503dc74d499b1ca8aa425a73e88c1"
+sha256 = "3972ccbd1287cb241773615a34495f3728b01f7bffdacfb5d759448fb65ffdac"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-annot-13"
+title = "Marmoset manual anatomical annotation GeoJSON: output-XETG00210__0040270__1386591926__20240909__174007_manual_annotations_v20250402.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_BG_manual_annotations_for_rotation/output-XETG00210__0040270__1386591926__20240909__174007_manual_annotations_v20250402.geojson"
+filename = "output-XETG00210__0040270__1386591926__20240909__174007_manual_annotations_v20250402.geojson"
+size = 6265
+md5 = "af45b473109a6b064c5e99f0094cdf96"
+sha256 = "fa7f63d5f3245ad76ff0c8620897de280e8246ea8e90395291ec0efc1b0ab9b4"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-annot-15"
+title = "Marmoset manual anatomical annotation GeoJSON: output-XETG00210__0042833__1386592095__20240909__174007_manual_annotations_v20250402.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_BG_manual_annotations_for_rotation/output-XETG00210__0042833__1386592095__20240909__174007_manual_annotations_v20250402.geojson"
+filename = "output-XETG00210__0042833__1386592095__20240909__174007_manual_annotations_v20250402.geojson"
+size = 9660
+md5 = "2b9f0bf32ba3d5670acf57822fbd6c13"
+sha256 = "c7ca89223493d4ee9c6c3cf6feef640dd9bae3e23d85eb1a7e83a007e5d8fe25"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-annot-18"
+title = "Marmoset manual anatomical annotation GeoJSON: output-XETG00210__0045768__1386594304__20240829__182602_manual_annotations_v20250402.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_BG_manual_annotations_for_rotation/output-XETG00210__0045768__1386594304__20240829__182602_manual_annotations_v20250402.geojson"
+filename = "output-XETG00210__0045768__1386594304__20240829__182602_manual_annotations_v20250402.geojson"
+size = 8487
+md5 = "49dea1abdf2edcdfb7b4735029db0703"
+sha256 = "a6f21828564232b3aa413911dbbc121971b1e9035889b54e793d8277463e1efe"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-annot-20"
+title = "Marmoset manual anatomical annotation GeoJSON: output-XETG00214__0040035__1386592502__20240821__185339_manual_annotations_v20250402.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_BG_manual_annotations_for_rotation/output-XETG00214__0040035__1386592502__20240821__185339_manual_annotations_v20250402.geojson"
+filename = "output-XETG00214__0040035__1386592502__20240821__185339_manual_annotations_v20250402.geojson"
+size = 8563
+md5 = "9ba8cdece2aff469a023ac77e2547496"
+sha256 = "178c25d6f2a394997161f35d7d6735a2f2ec6634c667fe8b3bf779761f0133e8"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-annot-21"
+title = "Marmoset manual anatomical annotation GeoJSON: output-XETG00214__0040267__1386592917__20240826__203808_manual_annotations_v20250402.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_BG_manual_annotations_for_rotation/output-XETG00214__0040267__1386592917__20240826__203808_manual_annotations_v20250402.geojson"
+filename = "output-XETG00214__0040267__1386592917__20240826__203808_manual_annotations_v20250402.geojson"
+size = 9046
+md5 = "d11a326d35aee2cbf082af7cce7edd0c"
+sha256 = "6a6a163f97809fe561873a4b81e9f8e042eac90f0b57d7516c4f2f37d3708917"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-annot-22"
+title = "Marmoset manual anatomical annotation GeoJSON: output-XETG00214__0040662__1382036586__20240808__214011_manual_annotations_v20250402.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_BG_manual_annotations_for_rotation/output-XETG00214__0040662__1382036586__20240808__214011_manual_annotations_v20250402.geojson"
+filename = "output-XETG00214__0040662__1382036586__20240808__214011_manual_annotations_v20250402.geojson"
+size = 6192
+md5 = "c634835caf197d77f9b516df5ba113d9"
+sha256 = "3c00cb25f46062875d491100cc9ef78c3485f819a5c29fd95bc50e6c0269dfa8"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-annot-23"
+title = "Marmoset manual anatomical annotation GeoJSON: output-XETG00214__0040736__1386591529__20240828__215041_manual_annotations_v20250402.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_BG_manual_annotations_for_rotation/output-XETG00214__0040736__1386591529__20240828__215041_manual_annotations_v20250402.geojson"
+filename = "output-XETG00214__0040736__1386591529__20240828__215041_manual_annotations_v20250402.geojson"
+size = 6097
+md5 = "ab302919bcff8aae8461b326b13ecd36"
+sha256 = "a75557351716ac0eb9050d5f37e89710623ba2cf1c8a2196cd4db13947dde6c9"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-annot-31"
+title = "Marmoset manual anatomical annotation GeoJSON: output-XETG00214__0046158__1386593903__20240828__215041_manual_annotations_v20250402.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_BG_manual_annotations_for_rotation/output-XETG00214__0046158__1386593903__20240828__215041_manual_annotations_v20250402.geojson"
+filename = "output-XETG00214__0046158__1386593903__20240828__215041_manual_annotations_v20250402.geojson"
+size = 7289
+md5 = "e64a118ee16d5a0cebc64138dddb61ae"
+sha256 = "737f16e2d0939d769b756d46b1d1e7d2295e94f17a5bfd5240f8604bb7ac52e2"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-annot-34"
+title = "Marmoset manual anatomical annotation GeoJSON: output-XETG00220__0030744__1382036910__20240812__195521_manual_annotations_v20250402.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_BG_manual_annotations_for_rotation/output-XETG00220__0030744__1382036910__20240812__195521_manual_annotations_v20250402.geojson"
+filename = "output-XETG00220__0030744__1382036910__20240812__195521_manual_annotations_v20250402.geojson"
+size = 5119
+md5 = "6f295a3e4ba1edc6ec1b733a1864cdfd"
+sha256 = "6658721cb6ea3a421c94b04ec8488b141158157916229be03cbccf6f53ce4f35"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-annot-36"
+title = "Marmoset manual anatomical annotation GeoJSON: output-XETG00220__0030814__1382037649__20240802__175738_manual_annotations_v20250402.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_BG_manual_annotations_for_rotation/output-XETG00220__0030814__1382037649__20240802__175738_manual_annotations_v20250402.geojson"
+filename = "output-XETG00220__0030814__1382037649__20240802__175738_manual_annotations_v20250402.geojson"
+size = 5092
+md5 = "964ec39739c1dacb3176c98e6e58d898"
+sha256 = "8179c124f657147ac4ebb154c1a0d50377a15a8a751ad74a2bbd7591a60bdf59"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-annot-38"
+title = "Marmoset manual anatomical annotation GeoJSON: output-XETG00220__0036748__1386593056__20240826__204131_manual_annotations_v20250402.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_BG_manual_annotations_for_rotation/output-XETG00220__0036748__1386593056__20240826__204131_manual_annotations_v20250402.geojson"
+filename = "output-XETG00220__0036748__1386593056__20240826__204131_manual_annotations_v20250402.geojson"
+size = 8470
+md5 = "666aef3dd82e627aef2be427f279ae56"
+sha256 = "b9833e2b1472fca24152d335b81578152eb11a5b185a4d06496309b5f6212146"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-annot-41"
+title = "Marmoset manual anatomical annotation GeoJSON: output-XETG00220__0040317__1386593326__20240826__204131_manual_annotations_v20250402.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_BG_manual_annotations_for_rotation/output-XETG00220__0040317__1386593326__20240826__204131_manual_annotations_v20250402.geojson"
+filename = "output-XETG00220__0040317__1386593326__20240826__204131_manual_annotations_v20250402.geojson"
+size = 8199
+md5 = "b6db5f1ce9f9f81821cf0f0fb90b3cb6"
+sha256 = "81f8cbd3c7310b138a331948a3043f37e9fcffba9e2f1ffef8108b913c93ded8"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-annot-42"
+title = "Marmoset manual anatomical annotation GeoJSON: output-XETG00220__0040798__1386592139__20240821__185028_manual_annotations_v20250402.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_BG_manual_annotations_for_rotation/output-XETG00220__0040798__1386592139__20240821__185028_manual_annotations_v20250402.geojson"
+filename = "output-XETG00220__0040798__1386592139__20240821__185028_manual_annotations_v20250402.geojson"
+size = 8810
+md5 = "fce80ca963c68f558869440f12d08b46"
+sha256 = "54b757eb214eee34aaab0153e748f83379b59d3fb7978b83d4f5a6b24e02ed23"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-annot-43"
+title = "Marmoset manual anatomical annotation GeoJSON: output-XETG00220__0042669__1386594266__20240829__184010_manual_annotations_v20250402.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_BG_manual_annotations_for_rotation/output-XETG00220__0042669__1386594266__20240829__184010_manual_annotations_v20250402.geojson"
+filename = "output-XETG00220__0042669__1386594266__20240829__184010_manual_annotations_v20250402.geojson"
+size = 8400
+md5 = "684be85c8b6203c4bb5777a4083d5649"
+sha256 = "a285895af317f5c0d880e278f406e76d0feb8aafbbab2edbf0c6024e2d4d9a59"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-annot-46"
+title = "Marmoset manual anatomical annotation GeoJSON: output-XETG00220__0045517__1388175041__20240912__175636_manual_annotations_v20250402.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_BG_manual_annotations_for_rotation/output-XETG00220__0045517__1388175041__20240912__175636_manual_annotations_v20250402.geojson"
+filename = "output-XETG00220__0045517__1388175041__20240912__175636_manual_annotations_v20250402.geojson"
+size = 4640
+md5 = "21133c4ff24dbf88c77c62698901a50d"
+sha256 = "79e048ac4130a3a244cd44619bc1386188264e8b279272006284decb454739ae"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-01"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.01.06_1382042951.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.01.06_1382042951.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.01.06_1382042951.geojson"
+size = 2334
+md5 = "9490434901b02e2f685672353cd848df"
+sha256 = "57a5e31a1c834d0898eef7cffeb2eb0a6959fe7f5a49b9590c921cb445a8463f"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-02"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.02.06_1382042748.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.02.06_1382042748.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.02.06_1382042748.geojson"
+size = 1896
+md5 = "200249f58231967fba725ebda114c580"
+sha256 = "65bb39c67dfdc1e12487d523f51e6975053e091c5881c5572664e87c1ff5fad8"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-03"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.03.07_1382042618.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.03.07_1382042618.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.03.07_1382042618.geojson"
+size = 2678
+md5 = "e310a58104622d9d242a20677f9d2889"
+sha256 = "4b90a1088f152f692b280b60c611c7d4cdf14e2eb74fdbd356dca157541d0103"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-04"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.04.06_1382042399.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.04.06_1382042399.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.04.06_1382042399.geojson"
+size = 2168
+md5 = "d0f16a137a28345232a28919c6ae5d63"
+sha256 = "3258e121934b3d6471b5ed6b0eff7bd260c3cdd580d6016bcfa53aca7342cc21"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-05"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.05.06_1382042114.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.05.06_1382042114.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.05.06_1382042114.geojson"
+size = 2068
+md5 = "b6aaa4476953671434152722a371c322"
+sha256 = "ba7a8d588c9b6082e99cd23777f3e3f6767b85378021197a72cbf26e8b938c10"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-06"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.06.06_1382041784.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.06.06_1382041784.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.06.06_1382041784.geojson"
+size = 1807
+md5 = "b5f39324689eee75ea55aed564846f23"
+sha256 = "1c215b3a3fe9c9c80485a0ae692084e81083520d6ea98d3ebe52ee529b20f014"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-07"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.07.06_1382041594.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.07.06_1382041594.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.07.06_1382041594.geojson"
+size = 2428
+md5 = "899bc21bfafb6d2481731c4f9fe7b1d8"
+sha256 = "f6d8a5a93e8d38d7c166a724ad90b18a89611be4a2000045d4af7305ecbbe8f3"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-08"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.08.06_1382041428.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.08.06_1382041428.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.08.06_1382041428.geojson"
+size = 2600
+md5 = "6de88a3a3cb47a2d373bca05faad2a7f"
+sha256 = "b66b894ad0c000572fda58f8e858be9b5923410d25ad7764c21211ea57d764cd"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-09"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.09.07_1382040851.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.09.07_1382040851.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.09.07_1382040851.geojson"
+size = 2688
+md5 = "1b41cffdeec9b910c573e6c5ec21ce32"
+sha256 = "e5ed1541c28682a9265bad368aee56c3a1d6840c2de6af906c91069a1025be06"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-10"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.10.07_1382039944.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.10.07_1382039944.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.10.07_1382039944.geojson"
+size = 2777
+md5 = "1aeab7e612c63900d51b666adcb11a3a"
+sha256 = "6fc5750b787926f710a6fa38d745f424162f559e089c3f9ee7dcfb7335db51e7"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-11"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.13.07_1382037934.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.13.07_1382037934.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.13.07_1382037934.geojson"
+size = 2517
+md5 = "aad821833fe182897c045c02f1b48fed"
+sha256 = "1667f5f0b71ea54b6a1e4b06788391a1e1e7918ffc91401f08b9f4c4a5501dd1"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-12"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.14.06_1382037649.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.14.06_1382037649.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.14.06_1382037649.geojson"
+size = 3032
+md5 = "6e6ac9f58511e9b17115223e604ba147"
+sha256 = "59641a7d4d00c4c314765b497c040bcdaddef4238b9504e8bbbfaefdee8674ff"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-13"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.15.06_1382036910.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.15.06_1382036910.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.15.06_1382036910.geojson"
+size = 3359
+md5 = "e4bccee2ee5b3f897ad208ce83cb74aa"
+sha256 = "9df030227c16c7da5581638b4ad02b2722c4a2ba999e5c3dea9f0a386ced8ec5"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-14"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.16.06_1382036586.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.16.06_1382036586.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.16.06_1382036586.geojson"
+size = 2225
+md5 = "24836399d3247a1b1bfcd15e46c9090a"
+sha256 = "fcda4bcd6363735c2baaeaf09ea83fb53f3cedbd7f61e6093eafff43285f0afa"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-15"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.17.06_1382036345.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.17.06_1382036345.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.17.06_1382036345.geojson"
+size = 2603
+md5 = "1342e54a29cc230b6a18457807818256"
+sha256 = "b39467ae90558e0f46fd0e2c749ef24566be4f4738b9e3bb7de2568d7a50d6b7"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-16"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.18.07_1382036092.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.18.07_1382036092.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.18.07_1382036092.geojson"
+size = 2865
+md5 = "7bf56dbf8bae947c536d7cd5cb4e2d5b"
+sha256 = "17646d17687d6c9f1728b6a19c354b16d0e690fa475637d809b0da9d2e5c9a44"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-17"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.19.06_1382035806.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.19.06_1382035806.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.19.06_1382035806.geojson"
+size = 2517
+md5 = "c281a58af0edf3b7119bd0d2df046430"
+sha256 = "d1c3b6837a45c93b5bcff49c5afa4d841261cab5d35be41bcbd8b49433ecf640"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-18"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.20.07_1382034446.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.20.07_1382034446.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.20.07_1382034446.geojson"
+size = 2601
+md5 = "01777e6b5e829c8cf5ef27c0653c5ca2"
+sha256 = "9c2257381f651674f106aac9f36667e2b3c41df49cb57a73ff210fb40c1bd1dc"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-19"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.22.06_1382033286.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.22.06_1382033286.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.42.22.06_1382033286.geojson"
+size = 3399
+md5 = "e0a4d9eb61b14cb20225866390820bdb"
+sha256 = "b4c62346cc9989f42d78aa7e18c350cbc0680b44f6b54fa0e40e9a2092a9ae59"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-20"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.01.07_1386591529.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.01.07_1386591529.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.01.07_1386591529.geojson"
+size = 4359
+md5 = "6df052ac97bb318ebf12719e4d3032e0"
+sha256 = "550c966ef3dee358ddbf9b3080a96b092593b457437725cecfb3766e29d4922f"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-21"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.04.06_1386591926.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.04.06_1386591926.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.04.06_1386591926.geojson"
+size = 3661
+md5 = "7a0e7efd35a8355c592000b8c13b6c4c"
+sha256 = "202a7bf079c1e89cc863ab03e0f88ce94bfe56b23203aac9eacca60539233e54"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-22"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.05.07_1386592095.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.05.07_1386592095.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.05.07_1386592095.geojson"
+size = 2698
+md5 = "cf961e45d0da48f5a96209f6bbda87f8"
+sha256 = "93fa7dfa1f273b828cedc2b76ce73b1c1c00be54b394ef2a959c9c89d8fa7356"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-23"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.06.06_1386592139.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.06.06_1386592139.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.06.06_1386592139.geojson"
+size = 3483
+md5 = "37bcf47fc58480c75cc6beeba459eb6b"
+sha256 = "205b59561452488456f856509143dfd132155c4f70ed5ac336070dc5bd511e92"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-24"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.08.07_1386592502.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.08.07_1386592502.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.08.07_1386592502.geojson"
+size = 3306
+md5 = "a28d5ac4306a1c9a2bd6b14aaef4a7a0"
+sha256 = "52feb8e5c56a3a90b1c4e70a57e9eda09618cc7be40ae867be1857e8e0782db5"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-25"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.10.06_1386592917.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.10.06_1386592917.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.10.06_1386592917.geojson"
+size = 2342
+md5 = "727301896e3ce88524b91e7b8bb1a786"
+sha256 = "70ed3db8bbc919c8eaa7c6ae2e86eb19605bb128982c891c553a6587965c0809"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-26"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.11.06_1386593056.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.11.06_1386593056.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.11.06_1386593056.geojson"
+size = 2510
+md5 = "1073110483c99ee8a02548c59a06a690"
+sha256 = "6dfff7b7594410ef324f5c813b0789e6019d7eaa3eb6b78ffa30eda21b9af8ba"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-27"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.12.06_1386593326.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.12.06_1386593326.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.12.06_1386593326.geojson"
+size = 3216
+md5 = "c3611651b085c21a03f70d38a1efdab5"
+sha256 = "4cec1863a642f3d05f94fb5deb70a887795ac786c4d7d392e66c7388f1316465"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-28"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.13.07_1386593508.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.13.07_1386593508.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.13.07_1386593508.geojson"
+size = 3223
+md5 = "a2eddee1d7996abe354331ab436c5b24"
+sha256 = "eb2e426240b275db4fb1d1fd0b8935d931e72cabacd61191b805ff1c92fb03d7"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-29"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.15.06_1386593676.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.15.06_1386593676.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.15.06_1386593676.geojson"
+size = 3477
+md5 = "72596c4f105ff19631d19fb13781c920"
+sha256 = "6853444d658c05b4df88257655a2ecfcfe357345be08b609cbfc71ae7764edb1"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-30"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.17.06_1386593903.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.17.06_1386593903.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.17.06_1386593903.geojson"
+size = 3228
+md5 = "a2e405d001ee6a463aa8694b4f30596e"
+sha256 = "8584d904b731e0433d3e7cf38dfb3a0d143d93a5fcd7c8f1d1a06eeddd850c40"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-31"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.19.07_1386594266.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.19.07_1386594266.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.19.07_1386594266.geojson"
+size = 3308
+md5 = "1511fccd103182c4c715bec1b8f87bf3"
+sha256 = "9e283f446abfc8969727a6857e705a08eceddf8bfba2647c5457fe0c3a4fc6a1"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-32"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.20.06_1386594304.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.20.06_1386594304.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.20.06_1386594304.geojson"
+size = 2877
+md5 = "06ffde0b9db3b1015c00e05ed60b7183"
+sha256 = "a11a48b1f27f00deb0ce499a2c3732ce136c05c868733a716d2ec6e00d8a96cf"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-33"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.21.07_1386594431.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.21.07_1386594431.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.43.21.07_1386594431.geojson"
+size = 3828
+md5 = "44b0ae774006fc2340eb1472f7c88460"
+sha256 = "982b383bf9d41b99daecf0be25cf5284da4d8dd80da253b7b3dc95af4ab1fe69"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-34"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.01.06_1387987396.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.01.06_1387987396.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.01.06_1387987396.geojson"
+size = 3208
+md5 = "d464d0ea259b6a2f28458681d9bc354c"
+sha256 = "67eb226a9144657679b40bf2e842456a5139ae18054892674275b8d0c6433525"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-35"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.03.07_1388172948.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.03.07_1388172948.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.03.07_1388172948.geojson"
+size = 3745
+md5 = "1e02d4494c9ee37e202b535cdd7d116e"
+sha256 = "9e060446b790c9baf7210458b7fb1b593ff2133a21e5add7dd1429bee91c1786"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-36"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.04.07_1388173119.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.04.07_1388173119.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.04.07_1388173119.geojson"
+size = 4022
+md5 = "caa368b2621895756acdd949bef157c3"
+sha256 = "b3d3f618f6bd68bd3c8a08a4a3455953d4e26fa0f21d44084279c49433d07761"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-37"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.05.06_1388173354.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.05.06_1388173354.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.05.06_1388173354.geojson"
+size = 4184
+md5 = "9c748b0ab661b002f1023292a11475f0"
+sha256 = "5d19294e8271330bd2795b9023fd3f3a1cc84b167f548fd40ad3a1593c9e6b1e"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-38"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.06.06_1388173549.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.06.06_1388173549.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.06.06_1388173549.geojson"
+size = 3226
+md5 = "6d7f7b612edff846298f6be874a5bd97"
+sha256 = "9ef307f72850b2834ce3ef55dec9a647f7d82790e1db1cb343705e694dfb7df4"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-39"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.07.07_1388173977.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.07.07_1388173977.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.07.07_1388173977.geojson"
+size = 2866
+md5 = "38d9312822537edfa2a44da867782233"
+sha256 = "44f87031a5dea8d37f82abae92f8264088027e3d8088eae7688e7e10affc28a9"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-40"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.08.07_1388174236.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.08.07_1388174236.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.08.07_1388174236.geojson"
+size = 3659
+md5 = "4758490b515fb240f4ddfb65de5e2a67"
+sha256 = "1f5c37fa3ea3052cbc5dae6668148062f19d2aabb84aad49304757acd22bb4ae"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-41"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.09.06_1388174372.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.09.06_1388174372.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.09.06_1388174372.geojson"
+size = 3746
+md5 = "65d7eff7c827e455571b7112fe4d0a03"
+sha256 = "bda399739531668b6ff7063ee28478ab6c2ca65dafbb88f326a440802115ea45"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-42"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.10.06_1388174589.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.10.06_1388174589.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.10.06_1388174589.geojson"
+size = 3833
+md5 = "e7c8fa4b7324eaac13ff680d8ec2f75b"
+sha256 = "1b43e92646602db5c08766e57bfc679da3c28b8fc6f670bce862a58e8f753438"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-43"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.11.07_1388175041.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.11.07_1388175041.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.11.07_1388175041.geojson"
+size = 3039
+md5 = "44be8c55e12497d627062074e7a9623b"
+sha256 = "0c3f5ad2c44002bca4702685a73bcb2c68af346ee535c7a55b3489d0b58c4d1a"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-44"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.12.06_1388175124.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.12.06_1388175124.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.12.06_1388175124.geojson"
+size = 2253
+md5 = "600762303a63a285687ca108025b5358"
+sha256 = "47137c4c0952f9067786229eb35cd82b6598ced09d6fe41fc964a9c3fd00c564"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-45"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.13.06_1388175280.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.13.06_1388175280.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.13.06_1388175280.geojson"
+size = 2869
+md5 = "43099742c969e299eb0702a258d448f6"
+sha256 = "8fbc5d3524f1bb09e8aae17e616b74005c2449ded59061744bd734fa86066a4a"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-46"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.14.07_1388175626.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.14.07_1388175626.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.14.07_1388175626.geojson"
+size = 4098
+md5 = "c6c169e655f3141d12163a3166abb430"
+sha256 = "a52b65f072138bfd20b573349ff5e1c94e5f602736f4b7c4a95d1edbd9503bc6"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "marmoset-outline-47"
+title = "Marmoset hemisphere outline GeoJSON: marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.15.07_1388176147.geojson"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/marmoset_hmba_bg_spatial_hemisphere_outlines/marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.15.07_1388176147.geojson"
+filename = "marmoset_hemisphere_outline_rotated_coords_CJ23.56.004.CX.44.15.07_1388176147.geojson"
+size = 2343
+md5 = "8cff35c514296dd5239dab649968bfbc"
+sha256 = "71115c4ad87170f9d395573085f19bf2bcea297a927e1458503bb0e1e8444021"
+source = "Allen HMBA Releases S3"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+# --- Reproducible recipes (lead desktop CI recipe fig1d first) ---
+
+[[recipes]]
+id = "fig1d"
+title = "Consensus snRNA-seq taxonomy UMAP (1,435 clusters, 61 Groups) and marmoset striatal spatial cells"
+panel = "Figure 1D"
+script = "recipes/fig1d.py"
+data = [
+  "taxonomy-umap-2d",
+  "taxonomy-cell-clusters",
+  "taxonomy-cluster-terms",
+  "taxonomy-terms",
+  "marmoset-xenium-cell-metadata",
+  "marmoset-xenium-mmc-results",
+  "marmoset-xenium-cell-anatomical-annotations",
+  "marmoset-xenium-rotated-coordinates",
+  "marmoset-xenium-specimen-metadata",
+]
+needs = { memory_gb = 6, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig1abc"
+title = "Cross-primate DRD1 transcript density showcases and complete coronal spatial montages"
+panel = "Figure 1A-C"
+script = "recipes/fig1abc.py"
+data = [
+  "marmoset-xenium-cell-metadata",
+  "marmoset-xenium-mmc-results",
+  "marmoset-xenium-cell-anatomical-annotations",
+  "marmoset-xenium-rotated-coordinates",
+  "marmoset-xenium-specimen-metadata",
+  "macaque-merscope-cell-metadata",
+  "macaque-merscope-mmc-results",
+  "macaque-merscope-cell-anatomical-annotations",
+  "macaque-merscope-slab-plane-coordinates",
+  "macaque-merscope-specimen-metadata",
+  "macaque-slab-polygons",
+  "human-merscope-cell-metadata",
+  "human-merscope-mmc-results",
+  "human-merscope-cell-anatomical-annotations",
+  "human-merscope-slab-plane-coordinates",
+  "human-merscope-specimen-metadata",
+  "human-slab-polygons",
+  "marm-tx-1382042618",
+  "marm-tx-1382037649",
+  "marm-tx-1382036910",
+  "marm-tx-1382036586",
+  "marm-tx-1388175041",
+  "mac-tx-cx42-s5",
+  "mac-tx-cx43-s7",
+  "mac-tx-cx43-s9",
+  "mac-tx-cx43-s11",
+  "mac-tx-cx45-s9",
+  "hum-tx-cx13-s5",
+  "hum-tx-cx17-s3",
+  "hum-tx-cx17-s5",
+  "hum-tx-cx17-s7",
+  "hum-tx-cx19-s7",
+  "marmoset-outline-01",
+  "marmoset-outline-02",
+  "marmoset-outline-03",
+  "marmoset-outline-04",
+  "marmoset-outline-05",
+  "marmoset-outline-06",
+  "marmoset-outline-07",
+  "marmoset-outline-08",
+  "marmoset-outline-09",
+  "marmoset-outline-10",
+  "marmoset-outline-11",
+  "marmoset-outline-12",
+  "marmoset-outline-13",
+  "marmoset-outline-14",
+  "marmoset-outline-15",
+  "marmoset-outline-16",
+  "marmoset-outline-17",
+  "marmoset-outline-18",
+  "marmoset-outline-19",
+  "marmoset-outline-20",
+  "marmoset-outline-21",
+  "marmoset-outline-22",
+  "marmoset-outline-23",
+  "marmoset-outline-24",
+  "marmoset-outline-25",
+  "marmoset-outline-26",
+  "marmoset-outline-27",
+  "marmoset-outline-28",
+  "marmoset-outline-29",
+  "marmoset-outline-30",
+  "marmoset-outline-31",
+  "marmoset-outline-32",
+  "marmoset-outline-33",
+  "marmoset-outline-34",
+  "marmoset-outline-35",
+  "marmoset-outline-36",
+  "marmoset-outline-37",
+  "marmoset-outline-38",
+  "marmoset-outline-39",
+  "marmoset-outline-40",
+  "marmoset-outline-41",
+  "marmoset-outline-42",
+  "marmoset-outline-43",
+  "marmoset-outline-44",
+  "marmoset-outline-45",
+  "marmoset-outline-46",
+  "marmoset-outline-47",
+  "marmoset-annot-03",
+  "marmoset-annot-36",
+  "marmoset-annot-34",
+  "marmoset-annot-22",
+  "marmoset-annot-46",
+]
+needs = { memory_gb = 32, gpu = false, minutes = 25 }
+
+[[recipes]]
+id = "fig1e"
+title = "Cross-species neuronal Group radar proportions and 6x6 spatial-vs-snRNA-seq correlation matrix"
+panel = "Figure 1E"
+script = "recipes/fig1e.py"
+data = [
+  "hmba-rnaseq-counts-species",
+  "hmba-annotation-lookup",
+  "marmoset-xenium-cell-metadata",
+  "marmoset-xenium-mmc-results",
+  "marmoset-xenium-cell-anatomical-annotations",
+  "macaque-merscope-cell-metadata",
+  "macaque-merscope-mmc-results",
+  "macaque-merscope-cell-anatomical-annotations",
+  "human-merscope-cell-metadata",
+  "human-merscope-mmc-results",
+  "human-merscope-cell-anatomical-annotations",
+]
+needs = { memory_gb = 16, gpu = false, minutes = 10 }
+
+[[recipes]]
+id = "fig1f"
+title = "Four-level consensus taxonomy dendrogram aligned with per-species cell counts and regional proportions"
+panel = "Figure 1F"
+script = "recipes/fig1f.py"
+data = [
+  "taxonomy-terms",
+  "marmoset-xenium-cell-metadata",
+  "marmoset-xenium-mmc-results",
+  "marmoset-xenium-cell-anatomical-annotations",
+  "macaque-merscope-cell-metadata",
+  "macaque-merscope-mmc-results",
+  "macaque-merscope-cell-anatomical-annotations",
+  "human-merscope-cell-metadata",
+  "human-merscope-mmc-results",
+  "human-merscope-cell-anatomical-annotations",
+]
+needs = { memory_gb = 16, gpu = false, minutes = 10 }
+
+[[recipes]]
+id = "fig2a"
+title = "Dorsal versus ventral spatial bias of striatal cholinergic Groups across three primates"
+panel = "Figure 2A"
+script = "recipes/fig2a.py"
+data = [
+  "marmoset-xenium-cell-metadata",
+  "marmoset-xenium-mmc-results",
+  "marmoset-xenium-rotated-coordinates",
+  "marmoset-xenium-specimen-metadata",
+  "marmoset-annot-36",
+  "macaque-merscope-cell-metadata",
+  "macaque-merscope-mmc-results",
+  "macaque-merscope-slab-plane-coordinates",
+  "macaque-merscope-specimen-metadata",
+  "macaque-annot-08",
+  "human-merscope-cell-metadata",
+  "human-merscope-mmc-results",
+  "human-merscope-slab-plane-coordinates",
+  "human-merscope-specimen-metadata",
+  "human-annot-09",
+]
+needs = { memory_gb = 16, gpu = false, minutes = 8 }
+
+[[recipes]]
+id = "fig2b"
+title = "Laminar localization of GPin-BF Cholinergic GABA cells between GPe and GPi in marmoset"
+panel = "Figure 2B"
+script = "recipes/fig2b.py"
+data = [
+  "marmoset-xenium-cell-metadata",
+  "marmoset-xenium-mmc-results",
+  "marmoset-xenium-rotated-coordinates",
+  "marmoset-xenium-specimen-metadata",
+  "marmoset-annot-13",
+  "marmoset-annot-15",
+  "marmoset-annot-42",
+  "marmoset-annot-21",
+]
+needs = { memory_gb = 4, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig2c"
+title = "Gray-matter versus white-matter spatial enrichment of Oligo OPALIN and Oligo PLEKHG1 across primates"
+panel = "Figure 2C"
+script = "recipes/fig2c.py"
+data = [
+  "marmoset-xenium-cell-metadata",
+  "marmoset-xenium-mmc-results",
+  "marmoset-xenium-cell-anatomical-annotations",
+  "marmoset-xenium-rotated-coordinates",
+  "marmoset-xenium-specimen-metadata",
+  "marmoset-annot-15",
+  "macaque-merscope-cell-metadata",
+  "macaque-merscope-mmc-results",
+  "macaque-merscope-cell-anatomical-annotations",
+  "macaque-merscope-slab-plane-coordinates",
+  "macaque-merscope-specimen-metadata",
+  "macaque-annot-15",
+  "human-merscope-cell-metadata",
+  "human-merscope-mmc-results",
+  "human-merscope-cell-anatomical-annotations",
+  "human-merscope-slab-plane-coordinates",
+  "human-merscope-specimen-metadata",
+  "human-annot-13",
+]
+needs = { memory_gb = 16, gpu = false, minutes = 8 }
+
+[[recipes]]
+id = "fig2d"
+title = "Anatomical segregation of top three macaque Astrocyte clusters across five coronal sections"
+panel = "Figure 2D"
+script = "recipes/fig2d.py"
+data = [
+  "macaque-merscope-cell-metadata",
+  "macaque-merscope-mmc-results",
+  "macaque-merscope-cell-anatomical-annotations",
+  "macaque-merscope-slab-plane-coordinates",
+  "macaque-merscope-specimen-metadata",
+  "macaque-annot-05",
+  "macaque-annot-07",
+  "macaque-annot-14",
+  "macaque-annot-15",
+  "macaque-annot-20",
+]
+needs = { memory_gb = 6, gpu = false, minutes = 8 }
+
+[[recipes]]
+id = "fig3ab"
+title = "Ten striatal neuronal Groups and de novo compartment polygon masks across rostral and caudal planes"
+panel = "Figure 3A-B"
+script = "recipes/fig3ab.py"
+data = [
+    "hmba-annotation-lookup",
+    "human-annot-09",
+    "marmoset-xenium-cell-metadata",
+    "marmoset-xenium-mmc-results",
+    "marmoset-xenium-cell-anatomical-annotations",
+    "marmoset-xenium-rotated-coordinates",
+    "marmoset-xenium-specimen-metadata",
+    "macaque-merscope-cell-metadata",
+    "macaque-merscope-mmc-results",
+    "macaque-merscope-cell-anatomical-annotations",
+    "macaque-merscope-slab-plane-coordinates",
+    "macaque-merscope-specimen-metadata",
+    "human-merscope-cell-metadata",
+    "human-merscope-mmc-results",
+    "human-merscope-cell-anatomical-annotations",
+    "human-merscope-slab-plane-coordinates",
+    "human-merscope-specimen-metadata",
+]
+needs = { memory_gb = 16, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig3cd"
+title = "Within-striatum 10,000-permutation striosome enrichment z-scores and STR TAC3-PLPP4 GABA depletion maps"
+panel = "Figure 3C-D"
+script = "recipes/fig3cd.py"
+data = [
+    "hmba-annotation-lookup",
+    "marmoset-xenium-cell-metadata",
+    "marmoset-xenium-mmc-results",
+    "marmoset-xenium-cell-anatomical-annotations",
+    "marmoset-xenium-rotated-coordinates",
+    "marmoset-xenium-specimen-metadata",
+    "macaque-merscope-cell-metadata",
+    "macaque-merscope-mmc-results",
+    "macaque-merscope-cell-anatomical-annotations",
+    "macaque-merscope-slab-plane-coordinates",
+    "macaque-merscope-specimen-metadata",
+    "human-merscope-cell-metadata",
+    "human-merscope-mmc-results",
+    "human-merscope-cell-anatomical-annotations",
+    "human-merscope-slab-plane-coordinates",
+    "human-merscope-specimen-metadata",
+]
+needs = { memory_gb = 16, gpu = false, minutes = 8 }
+
+[[recipes]]
+id = "fig3e"
+title = "OT ICj Granule cells inside ICj/ICjM masks versus scattered exo-compartment cells across three species"
+panel = "Figure 3E"
+script = "recipes/fig3e.py"
+data = [
+    "marmoset-xenium-cell-metadata",
+    "marmoset-xenium-mmc-results",
+    "marmoset-xenium-cell-anatomical-annotations",
+    "marmoset-xenium-rotated-coordinates",
+    "marmoset-xenium-specimen-metadata",
+    "macaque-merscope-cell-metadata",
+    "macaque-merscope-mmc-results",
+    "macaque-merscope-cell-anatomical-annotations",
+    "macaque-merscope-slab-plane-coordinates",
+    "macaque-merscope-specimen-metadata",
+    "human-merscope-cell-metadata",
+    "human-merscope-mmc-results",
+    "human-merscope-cell-anatomical-annotations",
+    "human-merscope-slab-plane-coordinates",
+    "human-merscope-specimen-metadata",
+]
+needs = { memory_gb = 16, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig3f"
+title = "Cross-validated L2 logistic regression striosome-like scores and two-criteria candidate exo-patch SPNs"
+panel = "Figure 3F"
+script = "recipes/fig3f.py"
+data = [
+    "marmoset-xenium-cell-metadata",
+    "marmoset-xenium-mmc-results",
+    "marmoset-xenium-cell-anatomical-annotations",
+    "marmoset-xenium-rotated-coordinates",
+    "marmoset-xenium-specimen-metadata",
+    "marmoset-xenium-ln-h5ad",
+    "macaque-merscope-cell-metadata",
+    "macaque-merscope-mmc-results",
+    "macaque-merscope-cell-anatomical-annotations",
+    "macaque-merscope-slab-plane-coordinates",
+    "macaque-merscope-specimen-metadata",
+    "macaque-merscope-ln-h5ad",
+    "human-merscope-cell-metadata",
+    "human-merscope-mmc-results",
+    "human-merscope-cell-anatomical-annotations",
+    "human-merscope-slab-plane-coordinates",
+    "human-merscope-specimen-metadata",
+    "human-merscope-ln-h5ad",
+]
+needs = { memory_gb = 24, gpu = false, minutes = 15 }
+
+[[recipes]]
+id = "fig3hij"
+title = "Radial core-annulus human striosome clusters, spatial GPC4 expression, and four-gene cluster dot plot"
+panel = "Figure 3H-J"
+script = "recipes/fig3hij.py"
+data = [
+    "human-merscope-cell-metadata",
+    "human-merscope-mmc-results",
+    "human-merscope-cell-anatomical-annotations",
+    "human-merscope-slab-plane-coordinates",
+    "human-merscope-specimen-metadata",
+    "human-merscope-ln-h5ad",
+]
+needs = { memory_gb = 16, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig4a"
+title = "Marmoset SPN gradient principal component (PCg) 12-level contour montage across 14 coronal sections"
+panel = "Figure 4A"
+script = "recipes/fig4a.py"
+data = [
+    "marmoset-xenium-cell-metadata",
+    "marmoset-xenium-mmc-results",
+    "marmoset-xenium-rotated-coordinates",
+    "marmoset-xenium-specimen-metadata",
+    "marmoset-xenium-bnraw-h5ad",
+    "marmoset-xenium-ln-h5ad",
+]
+needs = { memory_gb = 20, gpu = false, minutes = 6 }
+
+[[recipes]]
+id = "fig4bc"
+title = "Dorsal SPN Group PCg maps and rostral-caudal gradient value and direction correlations across three species"
+panel = "Figure 4B-C"
+script = "recipes/fig4bc.py"
+data = [
+    "hmba-annotation-lookup",
+    "marmoset-xenium-cell-metadata",
+    "marmoset-xenium-mmc-results",
+    "marmoset-xenium-slab-plane-coordinates",
+    "marmoset-xenium-specimen-metadata",
+    "marmoset-xenium-bnraw-h5ad",
+    "marmoset-xenium-ln-h5ad",
+    "macaque-merscope-cell-metadata",
+    "macaque-merscope-mmc-results",
+    "macaque-merscope-slab-plane-coordinates",
+    "macaque-merscope-specimen-metadata",
+    "macaque-merscope-bnraw-h5ad",
+    "macaque-merscope-ln-h5ad",
+    "human-merscope-cell-metadata",
+    "human-merscope-mmc-results",
+    "human-merscope-slab-plane-coordinates",
+    "human-merscope-specimen-metadata",
+    "human-merscope-bnraw-h5ad",
+    "human-merscope-ln-h5ad",
+]
+needs = { memory_gb = 24, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "fig4de"
+title = "Conserved four-gene spatial gradient maps and 16-bin projected gradient-depth heatmaps across three species"
+panel = "Figure 4D-E"
+script = "recipes/fig4de.py"
+data = [
+    "marmoset-xenium-cell-metadata",
+    "marmoset-xenium-mmc-results",
+    "marmoset-xenium-slab-plane-coordinates",
+    "marmoset-xenium-specimen-metadata",
+    "marmoset-xenium-bnraw-h5ad",
+    "marmoset-xenium-ln-h5ad",
+    "macaque-merscope-cell-metadata",
+    "macaque-merscope-mmc-results",
+    "macaque-merscope-slab-plane-coordinates",
+    "macaque-merscope-specimen-metadata",
+    "macaque-merscope-bnraw-h5ad",
+    "macaque-merscope-ln-h5ad",
+    "human-merscope-cell-metadata",
+    "human-merscope-mmc-results",
+    "human-merscope-slab-plane-coordinates",
+    "human-merscope-specimen-metadata",
+    "human-merscope-bnraw-h5ad",
+    "human-merscope-ln-h5ad",
+]
+needs = { memory_gb = 24, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "fig5abcdef"
+title = "Rostral and caudal striatal PCg contour maps and cell-type insets"
+panel = "Figure 5A-F"
+script = "recipes/fig5abcdef.py"
+data = ["marmoset-xenium-cell-metadata", "marmoset-xenium-mmc-results", "marmoset-xenium-rotated-coordinates", "marmoset-xenium-specimen-metadata", "macaque-merscope-cell-metadata", "macaque-merscope-mmc-results", "macaque-merscope-slab-plane-coordinates", "macaque-merscope-specimen-metadata", "human-merscope-cell-metadata", "human-merscope-mmc-results", "human-merscope-slab-plane-coordinates", "human-merscope-specimen-metadata", "marmoset-xenium-bnraw-h5ad", "macaque-merscope-bnraw-h5ad", "human-merscope-bnraw-h5ad", "marmoset-xenium-ln-h5ad", "macaque-merscope-ln-h5ad", "human-merscope-ln-h5ad"]
+needs = { memory_gb = 24, gpu = false, minutes = 6 }
+
+[[recipes]]
+id = "fig5ghi"
+title = "Rostral NACsmd specialized STRv D1 SPN clusters and PCg contour distributions"
+panel = "Figure 5G-I"
+script = "recipes/fig5ghi.py"
+data = ["marmoset-xenium-cell-metadata", "marmoset-xenium-mmc-results", "marmoset-xenium-rotated-coordinates", "marmoset-xenium-specimen-metadata", "macaque-merscope-cell-metadata", "macaque-merscope-mmc-results", "macaque-merscope-slab-plane-coordinates", "macaque-merscope-specimen-metadata", "human-merscope-cell-metadata", "human-merscope-mmc-results", "human-merscope-slab-plane-coordinates", "human-merscope-specimen-metadata", "marmoset-xenium-bnraw-h5ad", "macaque-merscope-bnraw-h5ad", "human-merscope-bnraw-h5ad", "marmoset-xenium-ln-h5ad", "macaque-merscope-ln-h5ad", "human-merscope-ln-h5ad"]
+needs = { memory_gb = 24, gpu = false, minutes = 6 }
+
+[[recipes]]
+id = "fig5jkl"
+title = "Caudal AStr specialized STRv D2 SPN clusters, D1/D2 histograms, and Subclass proportions"
+panel = "Figure 5J-L"
+script = "recipes/fig5jkl.py"
+data = ["marmoset-xenium-cell-metadata", "marmoset-xenium-mmc-results", "marmoset-xenium-rotated-coordinates", "marmoset-xenium-specimen-metadata", "macaque-merscope-cell-metadata", "macaque-merscope-mmc-results", "macaque-merscope-slab-plane-coordinates", "macaque-merscope-specimen-metadata", "human-merscope-cell-metadata", "human-merscope-mmc-results", "human-merscope-slab-plane-coordinates", "human-merscope-specimen-metadata", "marmoset-xenium-bnraw-h5ad", "macaque-merscope-bnraw-h5ad", "human-merscope-bnraw-h5ad", "marmoset-xenium-ln-h5ad", "macaque-merscope-ln-h5ad", "human-merscope-ln-h5ad"]
+needs = { memory_gb = 24, gpu = false, minutes = 6 }
+
+[[recipes]]
+id = "fig6ab"
+title = "Subthalamic nucleus coronal montages, dominant clusters, and 80% KDE contours"
+panel = "Figure 6A-B"
+script = "recipes/fig6ab.py"
+data = ["marmoset-xenium-cell-metadata", "marmoset-xenium-mmc-results", "marmoset-xenium-rotated-coordinates", "marmoset-xenium-specimen-metadata", "macaque-merscope-cell-metadata", "macaque-merscope-mmc-results", "macaque-merscope-slab-plane-coordinates", "macaque-merscope-specimen-metadata", "human-merscope-cell-metadata", "human-merscope-mmc-results", "human-merscope-slab-plane-coordinates", "human-merscope-specimen-metadata", "marmoset-xenium-cell-anatomical-annotations", "macaque-merscope-cell-anatomical-annotations", "human-merscope-cell-anatomical-annotations", "macaque-slab-polygons", "human-slab-polygons", "marmoset-outline-29", "marmoset-outline-30", "marmoset-outline-31", "marmoset-outline-32", "marmoset-annot-08", "marmoset-annot-31", "marmoset-annot-43", "marmoset-annot-18", "macaque-annot-18", "macaque-annot-19", "macaque-annot-20", "macaque-annot-21", "macaque-annot-22", "human-annot-15", "human-annot-16"]
+needs = { memory_gb = 16, gpu = false, minutes = 4 }
+
+[[recipes]]
+id = "fig6c"
+title = "Subthalamic nucleus cluster differential gene expression in cross-species snRNA-seq"
+panel = "Figure 6C"
+script = "recipes/fig6c.py"
+data = ["hmba-multiome-cross-species-log2-h5ad", "taxonomy-cell-clusters"]
+needs = { memory_gb = 32, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig6def"
+title = "Subthalamic nucleus expression PCA, longitudinal LOWESS gene gradients, and ADCYAP1 maps"
+panel = "Figure 6D-F"
+script = "recipes/fig6def.py"
+data = ["marmoset-xenium-cell-metadata", "marmoset-xenium-mmc-results", "marmoset-xenium-rotated-coordinates", "marmoset-xenium-specimen-metadata", "macaque-merscope-cell-metadata", "macaque-merscope-mmc-results", "macaque-merscope-slab-plane-coordinates", "macaque-merscope-specimen-metadata", "human-merscope-cell-metadata", "human-merscope-mmc-results", "human-merscope-slab-plane-coordinates", "human-merscope-specimen-metadata", "marmoset-xenium-cell-anatomical-annotations", "macaque-merscope-cell-anatomical-annotations", "human-merscope-cell-anatomical-annotations", "marmoset-xenium-ln-h5ad", "macaque-merscope-ln-h5ad", "human-merscope-ln-h5ad"]
+needs = { memory_gb = 16, gpu = false, minutes = 4 }
+
+[[recipes]]
+id = "fig7a"
+title = "Globus pallidus rostral-to-caudal coronal montages across primates"
+panel = "Figure 7A"
+script = "recipes/fig7a.py"
+data = ["marmoset-xenium-cell-metadata", "marmoset-xenium-mmc-results", "marmoset-xenium-rotated-coordinates", "marmoset-xenium-specimen-metadata", "macaque-merscope-cell-metadata", "macaque-merscope-mmc-results", "macaque-merscope-slab-plane-coordinates", "macaque-merscope-specimen-metadata", "human-merscope-cell-metadata", "human-merscope-mmc-results", "human-merscope-slab-plane-coordinates", "human-merscope-specimen-metadata", "marmoset-xenium-cell-anatomical-annotations", "macaque-merscope-cell-anatomical-annotations", "human-merscope-cell-anatomical-annotations", "marmoset-outline-20", "marmoset-outline-21", "marmoset-outline-22", "marmoset-outline-23", "marmoset-outline-24", "marmoset-outline-25", "marmoset-outline-26", "marmoset-outline-27", "marmoset-annot-23", "marmoset-annot-13", "marmoset-annot-15", "marmoset-annot-42", "marmoset-annot-20", "marmoset-annot-21", "marmoset-annot-38", "marmoset-annot-41", "macaque-annot-14", "macaque-annot-15", "macaque-annot-18", "macaque-annot-19", "macaque-annot-20", "human-annot-11", "human-annot-12", "human-annot-13", "human-annot-14"]
+needs = { memory_gb = 16, gpu = false, minutes = 4 }
+
+[[recipes]]
+id = "fig7b"
+title = "GPi Core and Shell coronal maps and concentric radial contrast histograms"
+panel = "Figure 7B"
+script = "recipes/fig7b.py"
+data = ["marmoset-xenium-cell-metadata", "marmoset-xenium-mmc-results", "marmoset-xenium-rotated-coordinates", "marmoset-xenium-specimen-metadata", "macaque-merscope-cell-metadata", "macaque-merscope-mmc-results", "macaque-merscope-slab-plane-coordinates", "macaque-merscope-specimen-metadata", "human-merscope-cell-metadata", "human-merscope-mmc-results", "human-merscope-slab-plane-coordinates", "human-merscope-specimen-metadata", "marmoset-xenium-cell-anatomical-annotations", "macaque-merscope-cell-anatomical-annotations", "human-merscope-cell-anatomical-annotations", "marmoset-annot-15", "marmoset-annot-42", "marmoset-annot-21", "macaque-annot-15", "macaque-annot-19", "human-annot-13"]
+needs = { memory_gb = 16, gpu = false, minutes = 3 }
+
+[[recipes]]
+id = "fig7c"
+title = "GPi Core and Shell marker gene spatial maps, dot plots, and snRNA-seq expressologs"
+panel = "Figure 7C"
+script = "recipes/fig7c.py"
+data = ["marmoset-xenium-cell-metadata", "marmoset-xenium-mmc-results", "marmoset-xenium-rotated-coordinates", "marmoset-xenium-specimen-metadata", "macaque-merscope-cell-metadata", "macaque-merscope-mmc-results", "macaque-merscope-slab-plane-coordinates", "macaque-merscope-specimen-metadata", "human-merscope-cell-metadata", "human-merscope-mmc-results", "human-merscope-slab-plane-coordinates", "human-merscope-specimen-metadata", "marmoset-xenium-cell-anatomical-annotations", "macaque-merscope-cell-anatomical-annotations", "human-merscope-cell-anatomical-annotations", "marmoset-xenium-ln-h5ad", "macaque-merscope-ln-h5ad", "human-merscope-ln-h5ad", "marmoset-annot-15", "macaque-annot-15", "human-annot-13", "hmba-multiome-cross-species-log2-h5ad", "taxonomy-cell-clusters", "taxonomy-cluster-terms"]
+needs = { memory_gb = 32, gpu = false, minutes = 15 }
+
+[[recipes]]
+id = "fig7d"
+title = "GPe prototypic versus arkypallidal proportions, 2D spatial histograms, and marker dot plot"
+panel = "Figure 7D"
+script = "recipes/fig7d.py"
+data = ["marmoset-xenium-cell-metadata", "marmoset-xenium-mmc-results", "marmoset-xenium-rotated-coordinates", "marmoset-xenium-specimen-metadata", "macaque-merscope-cell-metadata", "macaque-merscope-mmc-results", "macaque-merscope-slab-plane-coordinates", "macaque-merscope-specimen-metadata", "human-merscope-cell-metadata", "human-merscope-mmc-results", "human-merscope-slab-plane-coordinates", "human-merscope-specimen-metadata", "marmoset-xenium-cell-anatomical-annotations", "macaque-merscope-cell-anatomical-annotations", "human-merscope-cell-anatomical-annotations", "marmoset-xenium-cirro-spatial-grid", "macaque-merscope-cirro-spatial-grid", "human-merscope-cirro-spatial-grid", "marmoset-xenium-ln-h5ad", "macaque-merscope-ln-h5ad", "human-merscope-ln-h5ad"]
+needs = { memory_gb = 16, gpu = false, minutes = 4 }

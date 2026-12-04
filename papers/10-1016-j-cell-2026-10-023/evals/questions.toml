@@ -1,0 +1,63 @@
+# Held-out evaluation questions for Hewitt, Turner et al., Cell 2026 (DOI: 10.1016/j.cell.2026.10.023)
+# All six questions are level = "new", independently double-verified from open ABC Atlas 20261101 files,
+# and have zero overlap with targets.toml or SKILL.md.
+
+[[question]]
+id = "q1_marmoset_str_tac3_count"
+ask = "In the common marmoset Xenium spatial atlas (marmoset_xenium_cell_metadata.csv filtered to abc_atlas_visualization == True, without Group_entropy filtering, joined on cell_label with marmoset_xenium_mmc_results.csv and marmoset_xenium_cell_anatomical_annotations.csv), how many striatal cells (STR == True) are assigned to the interneuron Group 'STR TAC3-PLPP4 GABA'?"
+answer = 8573
+tolerance = { exact = true }
+kind = "number"
+level = "new"
+source = "Double-verified on marmoset_xenium_{cell_metadata,mmc_results,cell_anatomical_annotations}.csv (1,299,927 QC cells): pandas merge + boolean mask -> 8,573; independent stdlib csv.DictReader set intersection -> 8,573."
+public = true
+
+[[question]]
+id = "q2_marmoset_gpi_core_count"
+ask = "In the common marmoset Xenium spatial atlas (marmoset_xenium_cell_metadata.csv filtered to abc_atlas_visualization == True, without Group_entropy filtering, joined on cell_label with marmoset_xenium_mmc_results.csv and marmoset_xenium_cell_anatomical_annotations.csv), how many cells inside the internal globus pallidus (GPi == True) are assigned to the Group 'GPi Core GABA'?"
+answer = 809
+tolerance = { exact = true }
+kind = "number"
+level = "new"
+source = "Double-verified on marmoset_xenium_{cell_metadata,mmc_results,cell_anatomical_annotations}.csv (1,299,927 QC cells): pandas merge + boolean mask -> 809; independent stdlib csv.DictReader set intersection -> 809."
+public = true
+
+[[question]]
+id = "q3_marmoset_striosome_d1_d2_ratio"
+ask = "In the common marmoset Xenium spatial atlas (marmoset_xenium_cell_metadata.csv and marmoset_xenium_mmc_results.csv filtered to abc_atlas_visualization == True and Group_entropy <= 0.7), what is the ratio of STRd D1 Striosome SPN cells to STRd D2 Striosome SPN cells across all coronal sections?"
+answer = 2.74
+tolerance = { abs = 0.01 }
+kind = "number"
+level = "new"
+source = "Double-verified on marmoset_xenium_{cell_metadata,mmc_results}.csv (abc_atlas_visualization == True and Group_entropy <= 0.7): 60,345 STRd D1 Striosome SPN / 22,023 STRd D2 Striosome SPN = 2.7401 via two independent CSV join scripts."
+public = true
+
+[[question]]
+id = "q4_marmoset_kcnip1_d1_striosome_mean"
+ask = "In the common marmoset Xenium batch-normalized log expression matrix (Xenium-CJ23.56.004-BG-batch-normalized-ln.h5ad joined by cell_label to marmoset_xenium_cell_metadata.csv and marmoset_xenium_mmc_results.csv, filtered to abc_atlas_visualization == True and Group_entropy <= 0.7), what is the mean expression of KCNIP1 (matched via var['gene_symbol'] == 'KCNIP1') across all STRd D1 Striosome SPN cells?"
+answer = 0.691
+tolerance = { abs = 0.005 }
+kind = "number"
+level = "new"
+source = "Double-verified on Xenium-CJ23.56.004-BG-batch-normalized-ln.h5ad + marmoset_xenium_{cell_metadata,mmc_results}.csv (60,345 STRd D1 Striosome SPN cells): CSR slice and independent anndata.read_h5ad lookup both yield 0.6909."
+public = true
+
+[[question]]
+id = "q5_marmoset_sth_dl_cluster_pct"
+ask = "In the common marmoset Xenium spatial atlas (marmoset_xenium_cell_metadata.csv filtered to abc_atlas_visualization == True, without Group_entropy filtering, joined with marmoset_xenium_mmc_results.csv, marmoset_xenium_cell_anatomical_annotations.csv, and marmoset_xenium_specimen_metadata.csv), what percentage of STH PVALB-PITX2 Glut neurons inside the manually annotated STH region (STH == True) across coronal sections slab_z_order 29 to 32 belong to cluster 'Marmoset-1470'?"
+answer = 57.86
+tolerance = { abs = 0.1 }
+kind = "number"
+level = "new"
+source = "Double-verified on marmoset_xenium_{cell_metadata,mmc_results,cell_anatomical_annotations,specimen_metadata}.csv: 850 / 1,469 = 57.8625% via pandas merge and independent stdlib csv script."
+public = true
+
+[[question]]
+id = "q6_macaque_caudal_strv_d2_d1_ratio"
+ask = "In the rhesus macaque MERSCOPE spatial atlas (macaque_merscope_cell_metadata.csv and macaque_merscope_mmc_results.csv filtered to abc_atlas_visualization == True and Group_entropy <= 0.7, joined with macaque_merscope_specimen_metadata.csv), what is the ratio of STRv D2 SPN cells to STRv D1 SPN cells on caudal striatal coronal section slab_z_order == 16?"
+answer = 1.83
+tolerance = { abs = 0.02 }
+kind = "number"
+level = "new"
+source = "Double-verified on macaque_merscope_{cell_metadata,mmc_results,specimen_metadata}.csv: 5,690 STRv D2 SPN / 3,110 STRv D1 SPN = 1.8296 via pandas merge and independent stdlib csv script."
+public = true

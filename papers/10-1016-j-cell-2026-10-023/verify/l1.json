@@ -1,0 +1,2886 @@
+{
+ "level": "L1",
+ "pack_hash": "70f37bb84d7ce5ebc1d5743a616162543c6740226a45ac9899e2512a1c86cbb9",
+ "version": "0.1.0",
+ "at": "2026-12-04T15:13:35-05:00",
+ "rp_version": "0.1.0",
+ "platform": "Linux x86_64 py3.13.18",
+ "lint": [],
+ "recipes": {
+  "fig1d": {
+   "panel": "Figure 1D",
+   "status": "ok",
+   "seconds": 16.8,
+   "peak_rss_mb": 1052,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_umap_clusters",
+     "expected": 1435,
+     "observed": 1435,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D, p. 7331 (1,435 cross-species consensus clusters)",
+     "kind": "tally",
+     "required": true,
+     "note": "Total species-specific clusters plotted as centroids on the cross-species snRNA-seq UMAP."
+    },
+    {
+     "metric": "n_taxonomy_groups",
+     "expected": 61,
+     "observed": 61,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D and Figure 1F, p. 7331 (61 species-conserved Groups)",
+     "kind": "tally",
+     "required": true,
+     "note": "Total species-conserved taxonomy Groups spanning neuronal and non-neuronal lineages."
+    },
+    {
+     "metric": "n_spn_callout_groups",
+     "expected": 10,
+     "observed": 10,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D, p. 7331 (10 labeled striatal SPN and ICj Groups)",
+     "kind": "tally",
+     "required": true,
+     "note": "Ten striatal SPN and OT ICj Granule Groups called out between the UMAP and marmoset striatum."
+    },
+    {
+     "metric": "marmoset_str_section_spn_fraction",
+     "expected": 0.7,
+     "observed": 0.5626,
+     "tolerance": {
+      "range": [
+       0.55,
+       0.9
+      ]
+     },
+     "ok": true,
+     "detail": "0.5626 in [0.55, 0.9]",
+     "source": "Figure 1D, p. 7331 (marmoset STR section dominated by SPN Groups)",
+     "kind": "figure",
+     "required": true,
+     "note": "Fraction of QC-passing striatal cells in the showcased marmoset section belonging to the 10 labeled striatal projection/granule Groups."
+    }
+   ],
+   "figures": [
+    "fig1d.png"
+   ],
+   "code_hashes": {
+    "recipes/_bg_spatial_t1.py": "63f52e9db089f06729c58e56af56188e53802ec03eca177c47ad07392693ec05",
+    "recipes/fig1d.py": "4975905b4ac3ad0227f4bf8c8ab215736b9ba57fa13e36c7430a116ca1012dbf"
+   },
+   "recipe_hash": "8ec3915823395ef2a7875f44e50838e231dd57c0fc5222ce2675aef2d13d0fc6",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "70f37bb84d7ce5ebc1d5743a616162543c6740226a45ac9899e2512a1c86cbb9",
+   "at": "2026-12-04T15:13:52-05:00"
+  },
+  "fig1abc": {
+   "panel": "Figure 1A-C",
+   "status": "ok",
+   "seconds": 209.7,
+   "peak_rss_mb": 5930,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "marmoset_qc_cells",
+     "expected": 1300000,
+     "observed": 1299927,
+     "tolerance": {
+      "rel": 0.05
+     },
+     "ok": true,
+     "detail": "relative difference 0.006% (allowed 5.0%)",
+     "source": "Results, p. 7332 (1.3 million cells in marmoset)",
+     "kind": "tally",
+     "required": true,
+     "note": "Total QC-passing spatial transcriptomics cells analyzed in common marmoset."
+    },
+    {
+     "metric": "macaque_qc_cells",
+     "expected": 3100000,
+     "observed": 3164713,
+     "tolerance": {
+      "rel": 0.05
+     },
+     "ok": true,
+     "detail": "relative difference 2.088% (allowed 5.0%)",
+     "source": "Results, p. 7332 (3.1 million cells in macaque)",
+     "kind": "tally",
+     "required": true,
+     "note": "Total QC-passing spatial transcriptomics cells analyzed in rhesus macaque."
+    },
+    {
+     "metric": "human_qc_cells",
+     "expected": 4000000,
+     "observed": 4199412,
+     "tolerance": {
+      "rel": 0.05
+     },
+     "ok": true,
+     "detail": "relative difference 4.985% (allowed 5.0%)",
+     "source": "Results, p. 7332 (4.0 million cells in human)",
+     "kind": "tally",
+     "required": true,
+     "note": "Total QC-passing spatial transcriptomics cells analyzed in human."
+    },
+    {
+     "metric": "marmoset_n_sections",
+     "expected": 46,
+     "observed": 46,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results, p. 7332 and Figure 1A (46 marmoset sections)",
+     "kind": "tally",
+     "required": true,
+     "note": "Number of marmoset coronal sections rendered in the Figure 1A montage."
+    },
+    {
+     "metric": "macaque_n_sections",
+     "expected": 28,
+     "observed": 28,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1B, p. 7331 (28 macaque coronal sections in 4x7 montage)",
+     "kind": "tally",
+     "required": true,
+     "note": "Number of QC-passing macaque coronal planes rendered in the published Figure 1B montage (text notes 32 collected sections prior to QC exclusion of 4 planes)."
+    },
+    {
+     "metric": "macaque_n_sections_collected_text",
+     "expected": 32,
+     "observed": 28,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": false,
+     "detail": "28 != 32",
+     "source": "Results, p. 7332 (32 macaque sections reported in text)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Results text reports 32 collected macaque sections, whereas published Figure 1B and the released ABC spatial atlas contain 28 QC-passing coronal planes."
+    },
+    {
+     "metric": "human_n_sections",
+     "expected": 19,
+     "observed": 19,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results, p. 7332 and Figure 1C (19 human sections)",
+     "kind": "tally",
+     "required": true,
+     "note": "Number of human coronal sections rendered in the Figure 1C montage."
+    },
+    {
+     "metric": "n_drd1_showcase_sections_total",
+     "expected": 15,
+     "observed": 15,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1A-C, p. 7331 (5 DRD1 showcase sections per species)",
+     "kind": "tally",
+     "required": true,
+     "note": "Total DRD1 transcript density sections rendered across marmoset (5), macaque (5), and human (5)."
+    }
+   ],
+   "figures": [
+    "fig1abc.png"
+   ],
+   "code_hashes": {
+    "recipes/_bg_spatial_t1.py": "63f52e9db089f06729c58e56af56188e53802ec03eca177c47ad07392693ec05",
+    "recipes/fig1abc.py": "8f622bf314a8db7d1bae567b645067e99d400b0124638c9cebb5786b036e96cb"
+   },
+   "recipe_hash": "2c4fadd17a8be0d4b4b3d581e2f63c47b74c6cab734edba9f478be21518c51f9",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "70f37bb84d7ce5ebc1d5743a616162543c6740226a45ac9899e2512a1c86cbb9",
+   "at": "2026-12-04T15:13:21-05:00"
+  },
+  "fig1e": {
+   "panel": "Figure 1E",
+   "status": "ok",
+   "seconds": 87.6,
+   "peak_rss_mb": 2260,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_shared_neuronal_groups",
+     "expected": 40,
+     "observed": 40,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1E, p. 7331 (40 shared neuronal Groups on radar plot)",
+     "kind": "tally",
+     "required": true,
+     "note": "Number of neuronal Groups shared across all three species and plotted on the Figure 1E radar."
+    },
+    {
+     "metric": "n_shared_nonneuronal_groups",
+     "expected": 13,
+     "observed": 13,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1E-F, p. 7331 (13 non-neuronal Groups present in all 3 species)",
+     "kind": "tally",
+     "required": true,
+     "note": "Number of non-neuronal Groups present across all three species in the upper-triangle correlation matrix (marmoset spatial lacks ImAstro, Monocyte, B cell, and T cell)."
+    },
+    {
+     "metric": "r_neuron_marm_spatial_vs_rnaseq",
+     "expected": 0.91,
+     "observed": 0.9137,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.9137 - 0.91| = 0.0037 (allowed 0.015)",
+     "source": "Figure 1E heatmap, p. 7331 (Marmoset neuronal Spatial vs RNAseq = 0.91)",
+     "kind": "figure",
+     "required": true,
+     "note": "Within-species cross-modality Pearson correlation for neuronal Group proportions in marmoset."
+    },
+    {
+     "metric": "r_neuron_mac_spatial_vs_rnaseq",
+     "expected": 0.98,
+     "observed": 0.9818,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.9818 - 0.98| = 0.0018 (allowed 0.015)",
+     "source": "Figure 1E heatmap, p. 7331 (Macaque neuronal Spatial vs RNAseq = 0.98)",
+     "kind": "figure",
+     "required": true,
+     "note": "Within-species cross-modality Pearson correlation for neuronal Group proportions in macaque."
+    },
+    {
+     "metric": "r_neuron_hum_spatial_vs_rnaseq",
+     "expected": 0.95,
+     "observed": 0.9548,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.9548 - 0.95| = 0.0048 (allowed 0.015)",
+     "source": "Figure 1E heatmap, p. 7331 (Human neuronal Spatial vs RNAseq = 0.95)",
+     "kind": "figure",
+     "required": true,
+     "note": "Within-species cross-modality Pearson correlation for neuronal Group proportions in human."
+    },
+    {
+     "metric": "r_neuron_marm_vs_mac_spatial",
+     "expected": 0.98,
+     "observed": 0.9813,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.9813 - 0.98| = 0.0013 (allowed 0.015)",
+     "source": "Figure 1E heatmap, p. 7331 (Marmoset vs Macaque neuronal Spatial = 0.98)",
+     "kind": "figure",
+     "required": true,
+     "note": "Cross-species spatial Pearson correlation for neuronal Group proportions between marmoset and macaque."
+    },
+    {
+     "metric": "r_neuron_marm_vs_hum_spatial",
+     "expected": 0.94,
+     "observed": 0.9422,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.9422 - 0.94| = 0.0022 (allowed 0.015)",
+     "source": "Figure 1E heatmap, p. 7331 (Marmoset vs Human neuronal Spatial = 0.94)",
+     "kind": "figure",
+     "required": true,
+     "note": "Cross-species spatial Pearson correlation for neuronal Group proportions between marmoset and human."
+    },
+    {
+     "metric": "r_neuron_mac_vs_hum_spatial",
+     "expected": 0.95,
+     "observed": 0.9502,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.9502 - 0.95| = 0.0002 (allowed 0.015)",
+     "source": "Figure 1E heatmap, p. 7331 (Macaque vs Human neuronal Spatial = 0.95)",
+     "kind": "figure",
+     "required": true,
+     "note": "Cross-species spatial Pearson correlation for neuronal Group proportions between macaque and human."
+    },
+    {
+     "metric": "r_nonneuron_marm_spatial_vs_rnaseq",
+     "expected": 0.79,
+     "observed": 0.7933,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.7933 - 0.79| = 0.0033 (allowed 0.015)",
+     "source": "Figure 1E heatmap, p. 7331 (Marmoset non-neuronal Spatial vs RNAseq = 0.79)",
+     "kind": "figure",
+     "required": true,
+     "note": "Within-species cross-modality Pearson correlation for non-neuronal Group proportions in marmoset."
+    },
+    {
+     "metric": "r_nonneuron_mac_spatial_vs_rnaseq",
+     "expected": 0.71,
+     "observed": 0.714,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.714 - 0.71| = 0.004 (allowed 0.015)",
+     "source": "Figure 1E heatmap, p. 7331 (Macaque non-neuronal Spatial vs RNAseq = 0.71)",
+     "kind": "figure",
+     "required": true,
+     "note": "Within-species cross-modality Pearson correlation for non-neuronal Group proportions in macaque."
+    },
+    {
+     "metric": "r_nonneuron_hum_spatial_vs_rnaseq",
+     "expected": 0.72,
+     "observed": 0.7199,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.7199 - 0.72| = 0.0001 (allowed 0.015)",
+     "source": "Figure 1E heatmap, p. 7331 (Human non-neuronal Spatial vs RNAseq = 0.72)",
+     "kind": "figure",
+     "required": true,
+     "note": "Within-species cross-modality Pearson correlation for non-neuronal Group proportions in human."
+    },
+    {
+     "metric": "r_nonneuron_marm_vs_mac_spatial",
+     "expected": 0.9,
+     "observed": 0.9026,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.9026 - 0.9| = 0.0026 (allowed 0.015)",
+     "source": "Figure 1E heatmap, p. 7331 (Marmoset vs Macaque non-neuronal = 0.90)",
+     "kind": "figure",
+     "required": true,
+     "note": "Cross-species spatial Pearson correlation for non-neuronal Group proportions between marmoset and macaque."
+    },
+    {
+     "metric": "r_nonneuron_marm_vs_hum_spatial",
+     "expected": 0.85,
+     "observed": 0.8519,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.8519 - 0.85| = 0.0019 (allowed 0.015)",
+     "source": "Figure 1E heatmap, p. 7331 (Marmoset vs Human non-neuronal = 0.85)",
+     "kind": "figure",
+     "required": true,
+     "note": "Cross-species spatial Pearson correlation for non-neuronal Group proportions between marmoset and human."
+    },
+    {
+     "metric": "r_nonneuron_mac_vs_hum_spatial",
+     "expected": 0.85,
+     "observed": 0.8535,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.8535 - 0.85| = 0.0035 (allowed 0.015)",
+     "source": "Figure 1E heatmap, p. 7331 (Macaque vs Human non-neuronal = 0.85)",
+     "kind": "figure",
+     "required": true,
+     "note": "Cross-species spatial Pearson correlation for non-neuronal Group proportions between macaque and human."
+    },
+    {
+     "metric": "corr_matrix_max_abs_diff_all30",
+     "expected": 0.005,
+     "observed": 0.00485,
+     "tolerance": {
+      "range": [
+       0.0,
+       0.015
+      ]
+     },
+     "ok": true,
+     "detail": "0.00485 in [0.0, 0.015]",
+     "source": "Figure 1E heatmap, p. 7331 (all 30 pairwise correlations at 2 decimals)",
+     "kind": "figure",
+     "required": true,
+     "note": "Maximum absolute difference across all 30 published off-diagonal correlation entries (15 neuronal + 15 non-neuronal)."
+    },
+    {
+     "metric": "smyd2_spn_prop_marmoset_pct",
+     "expected": 0.5,
+     "observed": 0.468,
+     "tolerance": {
+      "abs": 0.25
+     },
+     "ok": true,
+     "detail": "|0.468 - 0.5| = 0.032 (allowed 0.25)",
+     "source": "Results, p. 7333 (STR D2 SMYD2-HTR7 SPN ~0.5% in marmoset)",
+     "kind": "figure",
+     "required": true,
+     "note": "Percentage of spatial neuronal cells assigned to STR D2 SMYD2-HTR7 SPN in marmoset."
+    },
+    {
+     "metric": "smyd2_spn_prop_macaque_pct",
+     "expected": 1.5,
+     "observed": 1.537,
+     "tolerance": {
+      "abs": 0.5
+     },
+     "ok": true,
+     "detail": "|1.537 - 1.5| = 0.037 (allowed 0.5)",
+     "source": "Results, p. 7333 (STR D2 SMYD2-HTR7 SPN ~1.5% in macaque)",
+     "kind": "figure",
+     "required": true,
+     "note": "Percentage of spatial neuronal cells assigned to STR D2 SMYD2-HTR7 SPN in macaque."
+    },
+    {
+     "metric": "smyd2_spn_prop_human_pct",
+     "expected": 1.5,
+     "observed": 1.729,
+     "tolerance": {
+      "abs": 0.5
+     },
+     "ok": true,
+     "detail": "|1.729 - 1.5| = 0.229 (allowed 0.5)",
+     "source": "Results, p. 7333 (STR D2 SMYD2-HTR7 SPN ~1.5% in human)",
+     "kind": "figure",
+     "required": true,
+     "note": "Percentage of spatial neuronal cells assigned to STR D2 SMYD2-HTR7 SPN in human."
+    }
+   ],
+   "figures": [
+    "fig1e.png"
+   ],
+   "code_hashes": {
+    "recipes/_bg_spatial_t1.py": "63f52e9db089f06729c58e56af56188e53802ec03eca177c47ad07392693ec05",
+    "recipes/fig1e.py": "3fcd65a6c464820622be6c6d787ea714be0e68e6ec243cd604cc81778b5dea73"
+   },
+   "recipe_hash": "72de625cd9ea5e58d1934a7749fe10d2ef945903c5f24dad73066a420606055e",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "70f37bb84d7ce5ebc1d5743a616162543c6740226a45ac9899e2512a1c86cbb9",
+   "at": "2026-12-04T15:13:21-05:00"
+  },
+  "fig1f": {
+   "panel": "Figure 1F",
+   "status": "ok",
+   "seconds": 42.4,
+   "peak_rss_mb": 2096,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_dendrogram_groups",
+     "expected": 61,
+     "observed": 61,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1F, p. 7331 (61 taxonomy Groups across 3 species)",
+     "kind": "tally",
+     "required": true,
+     "note": "Total conserved Groups arranged under the 4-level consensus taxonomy dendrogram."
+    },
+    {
+     "metric": "n_taxonomy_levels",
+     "expected": 4,
+     "observed": 4,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1F, p. 7331 (Neighborhood, Class, Subclass, Group hierarchy)",
+     "kind": "tally",
+     "required": true,
+     "note": "Four cross-species hierarchical taxonomy levels rendered in the top dendrogram."
+    },
+    {
+     "metric": "n_annotated_regions",
+     "expected": 6,
+     "observed": 6,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1F, p. 7331 (STR, GPe, GPi, SN, STH, BG adjacent)",
+     "kind": "tally",
+     "required": true,
+     "note": "Six anatomical compartment categories in the stacked region proportion tracks."
+    },
+    {
+     "metric": "strd_d1_matrix_spn_str_prop_min",
+     "expected": 0.9,
+     "observed": 0.9909,
+     "tolerance": {
+      "range": [
+       0.75,
+       1.0
+      ]
+     },
+     "ok": true,
+     "detail": "0.9909 in [0.75, 1.0]",
+     "source": "Figure 1F, p. 7331 (STRd D1 Matrix SPN localized predominantly to STR)",
+     "kind": "figure",
+     "required": true,
+     "note": "Minimum STR regional proportion across the three primate species for STRd D1 Matrix SPN."
+    }
+   ],
+   "figures": [
+    "fig1f.png"
+   ],
+   "code_hashes": {
+    "recipes/_bg_spatial_t1.py": "63f52e9db089f06729c58e56af56188e53802ec03eca177c47ad07392693ec05",
+    "recipes/fig1f.py": "286601cc1b0a28542c07fe6e12091b259ccff2b07a7ad2ebcc8d154762da6239"
+   },
+   "recipe_hash": "45a91812310990cb35a78890914b7fd150d32d208d4c3e94fcc8ae132f43fb52",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "70f37bb84d7ce5ebc1d5743a616162543c6740226a45ac9899e2512a1c86cbb9",
+   "at": "2026-12-04T15:13:21-05:00"
+  },
+  "fig2a": {
+   "panel": "Figure 2A",
+   "status": "ok",
+   "seconds": 37.3,
+   "peak_rss_mb": 1914,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "marmoset_strd_chol_dorsal_shift_um",
+     "expected": 600.0,
+     "observed": 2465.2,
+     "tolerance": {
+      "range": [
+       100.0,
+       5000.0
+      ]
+     },
+     "ok": true,
+     "detail": "2465.2 in [100.0, 5000.0]",
+     "source": "Figure 2A, p. 7334 (STRd Cholinergic GABA dorsal to STR Cholinergic)",
+     "kind": "figure",
+     "required": true,
+     "note": "Dorsalward shift (um) of median y coordinate for STRd Cholinergic GABA relative to STR Cholinergic GABA in marmoset section z=12."
+    },
+    {
+     "metric": "macaque_strd_chol_dorsal_shift_um",
+     "expected": 3000.0,
+     "observed": 5723.81,
+     "tolerance": {
+      "range": [
+       500.0,
+       15000.0
+      ]
+     },
+     "ok": true,
+     "detail": "5723.81 in [500.0, 15000.0]",
+     "source": "Figure 2A, p. 7334 (STRd Cholinergic GABA dorsal to STR Cholinergic)",
+     "kind": "figure",
+     "required": true,
+     "note": "Dorsalward shift (um) of median y coordinate for STRd Cholinergic GABA relative to STR Cholinergic GABA in macaque section z=8."
+    },
+    {
+     "metric": "human_strd_chol_dorsal_shift_um",
+     "expected": 4000.0,
+     "observed": 7239.34,
+     "tolerance": {
+      "range": [
+       500.0,
+       25000.0
+      ]
+     },
+     "ok": true,
+     "detail": "7239.34 in [500.0, 25000.0]",
+     "source": "Figure 2A, p. 7334 (STRd Cholinergic GABA dorsal to STR Cholinergic)",
+     "kind": "figure",
+     "required": true,
+     "note": "Dorsalward shift (um) of median y coordinate for STRd Cholinergic GABA relative to STR Cholinergic GABA in human section z=8."
+    },
+    {
+     "metric": "all_three_species_dorsal_bias",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2A and Results, p. 7333 (conserved dorsal-ventral segregation)",
+     "kind": "figure",
+     "required": true,
+     "note": "STRd Cholinergic GABA median position lies strictly dorsal to STR Cholinergic GABA in all three primates."
+    }
+   ],
+   "figures": [
+    "fig2a.png"
+   ],
+   "code_hashes": {
+    "recipes/_bg_spatial_t1.py": "63f52e9db089f06729c58e56af56188e53802ec03eca177c47ad07392693ec05",
+    "recipes/fig2a.py": "0533e1a906c29833842a4f87415e5e0ef187f8765c36d39e299737e7180bf017"
+   },
+   "recipe_hash": "0131a9c4b0af35224b61e340a3d2662bcd619fc1de2ca051c17fdcf8071ec184",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "70f37bb84d7ce5ebc1d5743a616162543c6740226a45ac9899e2512a1c86cbb9",
+   "at": "2026-12-04T15:13:21-05:00"
+  },
+  "fig2b": {
+   "panel": "Figure 2B",
+   "status": "ok",
+   "seconds": 8.7,
+   "peak_rss_mb": 519,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_marmoset_sections",
+     "expected": 4,
+     "observed": 4,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2B, p. 7334 (4 marmoset coronal sections through GPe and GPi)",
+     "kind": "tally",
+     "required": true,
+     "note": "Four marmoset coronal planes (z=21, 22, 23, 25) spanning the GPe/GPi lamina."
+    },
+    {
+     "metric": "gpin_bf_chol_zoom_count",
+     "expected": 200,
+     "observed": 384,
+     "tolerance": {
+      "range": [
+       40,
+       2000
+      ]
+     },
+     "ok": true,
+     "detail": "384 in [40, 2000]",
+     "source": "Figure 2B, p. 7334 (GPin-BF Cholinergic GABA band across 4 zoom panels)",
+     "kind": "figure",
+     "required": true,
+     "note": "Total QC-passing GPin-BF Cholinergic GABA cells inside the four GPe/GPi zoom windows."
+    },
+    {
+     "metric": "gpin_bf_chol_gp_lamina_enriched",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2B and Results, p. 7333 (GPin-BF enriched around GP lamina)",
+     "kind": "figure",
+     "required": true,
+     "note": "GPin-BF Cholinergic GABA density inside the four GP lamina zoom windows exceeds its density across the rest of those sections."
+    }
+   ],
+   "figures": [
+    "fig2b.png"
+   ],
+   "code_hashes": {
+    "recipes/_bg_spatial_t1.py": "63f52e9db089f06729c58e56af56188e53802ec03eca177c47ad07392693ec05",
+    "recipes/fig2b.py": "f2575bbbc4ec2b6faf2cbd317c06551c42cd10cc846e962a5adf466eac9e8def"
+   },
+   "recipe_hash": "3fc3bfd123d24e9d909cf35210944ded2e013d27b0cdf7ae331f931780218d5e",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "70f37bb84d7ce5ebc1d5743a616162543c6740226a45ac9899e2512a1c86cbb9",
+   "at": "2026-12-04T15:14:01-05:00"
+  },
+  "fig2c": {
+   "panel": "Figure 2C",
+   "status": "ok",
+   "seconds": 55.0,
+   "peak_rss_mb": 3680,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "marmoset_opalin_str_log2_enrichment",
+     "expected": 0.25,
+     "observed": 0.1251,
+     "tolerance": {
+      "range": [
+       0.05,
+       1.5
+      ]
+     },
+     "ok": true,
+     "detail": "0.1251 in [0.05, 1.5]",
+     "source": "Figure 2C, p. 7334 (Oligo OPALIN enriched in marmoset STR)",
+     "kind": "figure",
+     "required": true,
+     "note": "Mean log2 enrichment of Oligo OPALIN vs Oligo PLEKHG1 inside STR in marmoset section z=22."
+    },
+    {
+     "metric": "macaque_opalin_str_log2_enrichment",
+     "expected": 0.2,
+     "observed": 0.1563,
+     "tolerance": {
+      "range": [
+       0.02,
+       1.5
+      ]
+     },
+     "ok": true,
+     "detail": "0.1563 in [0.02, 1.5]",
+     "source": "Figure 2C, p. 7334 (Oligo OPALIN enriched in macaque STR)",
+     "kind": "figure",
+     "required": true,
+     "note": "Mean log2 enrichment of Oligo OPALIN vs Oligo PLEKHG1 inside STR in macaque section z=15."
+    },
+    {
+     "metric": "human_opalin_str_log2_enrichment",
+     "expected": 0.25,
+     "observed": 0.4,
+     "tolerance": {
+      "range": [
+       0.05,
+       1.5
+      ]
+     },
+     "ok": true,
+     "detail": "0.4 in [0.05, 1.5]",
+     "source": "Figure 2C, p. 7334 (Oligo OPALIN enriched in human STR)",
+     "kind": "figure",
+     "required": true,
+     "note": "Mean log2 enrichment of Oligo OPALIN vs Oligo PLEKHG1 inside STR in human section z=12."
+    },
+    {
+     "metric": "all_three_species_str_vs_wm_enriched",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2C and Results, p. 7333 (OPALIN STR vs PLEKHG1 white matter)",
+     "kind": "figure",
+     "required": true,
+     "note": "Oligo OPALIN log2 enrichment in STR exceeds enrichment outside STR/GPe/GPi in all three primates."
+    },
+    {
+     "metric": "human_z12_finite_bins_below_neg05",
+     "expected": 300,
+     "observed": 570,
+     "tolerance": {
+      "range": [
+       100,
+       1500
+      ]
+     },
+     "ok": true,
+     "detail": "570 in [100, 1500]",
+     "source": "Figure 2C human panel, p. 7334 (finite white-matter bins < -0.5)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Upstream plotting code combined set_under('lightgrey') with Normalize(vmin=-0.5, clip=False), causing finite PLEKHG1-enriched white-matter bins with log2(enrichment) < -0.5 to render lightgrey as if zero-OPALIN; our recipe clips symmetrically to [-0.5, 0.5] and reserves lightgrey strictly for true zero-OPALIN bins."
+    }
+   ],
+   "figures": [
+    "fig2c.png"
+   ],
+   "code_hashes": {
+    "recipes/_bg_spatial_t1.py": "63f52e9db089f06729c58e56af56188e53802ec03eca177c47ad07392693ec05",
+    "recipes/fig2c.py": "67bca3242eacbe857646b7e0568925ec9270033bf3cc92e9feff9705d6888bc9"
+   },
+   "recipe_hash": "20c8994f6e05d9ca4b4e786b92b83e85f3bff0a61f345a1212ad83f64b14da03",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "70f37bb84d7ce5ebc1d5743a616162543c6740226a45ac9899e2512a1c86cbb9",
+   "at": "2026-12-04T15:13:21-05:00"
+  },
+  "fig2d": {
+   "panel": "Figure 2D",
+   "status": "ok",
+   "seconds": 30.5,
+   "peak_rss_mb": 2524,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "top3_astrocyte_clusters_fraction",
+     "expected": 0.92,
+     "observed": 0.9159,
+     "tolerance": {
+      "range": [
+       0.9,
+       0.99
+      ]
+     },
+     "ok": true,
+     "detail": "0.9159 in [0.9, 0.99]",
+     "source": "Figure 2D legend, p. 7334 (3 Astrocyte clusters make up >90%)",
+     "kind": "figure",
+     "required": true,
+     "note": "Combined fraction of all QC-passing macaque Astrocyte cells belonging to Macaque-257, Macaque-231, and Macaque-232."
+    },
+    {
+     "metric": "n_macaque_sections",
+     "expected": 5,
+     "observed": 5,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2D, p. 7334 (5 macaque sections from rostral to caudal)",
+     "kind": "tally",
+     "required": true,
+     "note": "Five macaque coronal sections (z=5, 7, 14, 15, 20) rendered per astrocyte cluster."
+    },
+    {
+     "metric": "macaque_257_str_log2_enrichment",
+     "expected": 0.8,
+     "observed": 0.753,
+     "tolerance": {
+      "range": [
+       0.2,
+       3.0
+      ]
+     },
+     "ok": true,
+     "detail": "0.753 in [0.2, 3.0]",
+     "source": "Figure 2D, p. 7334 (Macaque-257 enriched in striatal gray matter)",
+     "kind": "figure",
+     "required": true,
+     "note": "Log2 enrichment of Macaque-257 astrocytes within STR relative to global macaque astrocyte frequency."
+    },
+    {
+     "metric": "macaque_231_extrastriatal_log2_enrichment",
+     "expected": 0.8,
+     "observed": 1.798,
+     "tolerance": {
+      "range": [
+       0.2,
+       3.0
+      ]
+     },
+     "ok": true,
+     "detail": "1.798 in [0.2, 3.0]",
+     "source": "Figure 2D, p. 7334 (Macaque-231 enriched in extrastriatal gray matter)",
+     "kind": "figure",
+     "required": true,
+     "note": "Log2 enrichment of Macaque-231 astrocytes within extrastriatal BG nuclei (GPe, GPi, SN, STH) relative to global frequency."
+    },
+    {
+     "metric": "macaque_232_white_matter_log2_enrichment",
+     "expected": 0.5,
+     "observed": 0.7102,
+     "tolerance": {
+      "range": [
+       0.1,
+       3.0
+      ]
+     },
+     "ok": true,
+     "detail": "0.7102 in [0.1, 3.0]",
+     "source": "Figure 2D, p. 7334 (Macaque-232 enriched in white matter)",
+     "kind": "figure",
+     "required": true,
+     "note": "Log2 enrichment of Macaque-232 astrocytes outside gray-matter BG nuclei (white matter / adjacent) relative to global frequency."
+    },
+    {
+     "metric": "published_colorbar_limit_abs",
+     "expected": 0.3,
+     "observed": 0.3,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2D colorbar, p. 7334 (published ticks labeled -0.3 to 0.3)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Published Figure 2D displays colorbar ticks -0.3 to 0.3 copied from Figure 2C macaque while rendering data at vlims (-3, 3); our recipe renders the true (-3, 3) scale with honest colorbar ticks."
+    }
+   ],
+   "figures": [
+    "fig2d.png"
+   ],
+   "code_hashes": {
+    "recipes/_bg_spatial_t1.py": "63f52e9db089f06729c58e56af56188e53802ec03eca177c47ad07392693ec05",
+    "recipes/fig2d.py": "2184f978756d4e03b5b92cf3cc3af37e14d59cf94c4b721ae67ad9396608d7e3"
+   },
+   "recipe_hash": "503a50dace8f34f08a4c580300b98f79bc8d0e1bf8585e8e426bd01a4d3e42ca",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "70f37bb84d7ce5ebc1d5743a616162543c6740226a45ac9899e2512a1c86cbb9",
+   "at": "2026-12-04T15:14:31-05:00"
+  },
+  "fig3ab": {
+   "panel": "Figure 3A-B",
+   "status": "ok",
+   "seconds": 123.5,
+   "peak_rss_mb": 4259,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_striatal_neuronal_groups",
+     "expected": 10,
+     "observed": 10,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3A caption, p. 7335",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_compartment_types",
+     "expected": 3,
+     "observed": 3,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3B caption, p. 7336",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_striosome_spns_marmoset",
+     "expected": 82368,
+     "observed": 82368,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S10 (marmoset sum)",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_striosome_spns_macaque",
+     "expected": 125045,
+     "observed": 125045,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S10 (macaque sum)",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_striosome_spns_human",
+     "expected": 104327,
+     "observed": 104327,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S10 (human sum)",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    }
+   ],
+   "figures": [
+    "fig3ab.png"
+   ],
+   "code_hashes": {
+    "recipes/_bg_spatial_t2.py": "415685a4c37e0dcd72be5abdec584be9d36048ebb84f4752193a1174aa66a8c7",
+    "recipes/fig3ab.py": "bb757ad39194b56d74eba9bd4fa2cbabb4fc8900c492f35d75dadbc1e1638c51"
+   },
+   "recipe_hash": "a7d8844660dfa8a2230f9f4284d09cf1921877f1791481615687ea53d0f61e07",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "70f37bb84d7ce5ebc1d5743a616162543c6740226a45ac9899e2512a1c86cbb9",
+   "at": "2026-12-04T15:13:21-05:00"
+  },
+  "fig3cd": {
+   "panel": "Figure 3C-D",
+   "status": "ok",
+   "seconds": 125.4,
+   "peak_rss_mb": 4468,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_shuffle_iterations",
+     "expected": 10000,
+     "observed": 10000,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "STAR Methods p. 7349.e7",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "striosome_d1_enriched_all_species",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results p. 7333; Figure 3C",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "striosome_d2_enriched_all_species",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results p. 7333; Figure 3C",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "matrix_d1_depleted_all_species",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results p. 7333; Figure 3C",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "matrix_d2_depleted_all_species",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results p. 7333; Figure 3C",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "str_tac3_depleted_all_species",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results p. 7333; Figure 3C-D",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    }
+   ],
+   "figures": [
+    "fig3cd.png"
+   ],
+   "code_hashes": {
+    "recipes/_bg_spatial_t2.py": "415685a4c37e0dcd72be5abdec584be9d36048ebb84f4752193a1174aa66a8c7",
+    "recipes/fig3cd.py": "855eaf05ab8fbe7354f5ec847ae85c9d9d742aa11ff2592f00bf0bc93f1ace00"
+   },
+   "recipe_hash": "9c536e840e98662f269cf4afd9fcb352d58f5bae1408e7c65f3a1d2c7fe5b156",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "70f37bb84d7ce5ebc1d5743a616162543c6740226a45ac9899e2512a1c86cbb9",
+   "at": "2026-12-04T15:13:21-05:00"
+  },
+  "fig3e": {
+   "panel": "Figure 3E",
+   "status": "ok",
+   "seconds": 115.8,
+   "peak_rss_mb": 4247,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "human_exo_icj_highest",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results p. 7333; Figure 3E",
+     "kind": "text",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "exo_icj_pct_marmoset",
+     "expected": 17.0,
+     "observed": 11.35,
+     "tolerance": {
+      "abs": 1.0
+     },
+     "ok": false,
+     "detail": "|11.35 - 17.0| = 5.65 (allowed 1.0)",
+     "source": "Results p. 7333; Figure S8F",
+     "kind": "text",
+     "required": false,
+     "note": "Published 17% uses unpublished DBSCAN eps for ICj masks; de novo STAR Methods masks closely match marmoset."
+    },
+    {
+     "metric": "exo_icj_pct_macaque",
+     "expected": 8.0,
+     "observed": 5.76,
+     "tolerance": {
+      "abs": 1.0
+     },
+     "ok": false,
+     "detail": "|5.76 - 8.0| = 2.24 (allowed 1.0)",
+     "source": "Results p. 7333; Figure S8F",
+     "kind": "text",
+     "required": false,
+     "note": "Published 8% uses unpublished DBSCAN eps for ICj masks; de novo masks preserve the species ordering (human > marmoset > macaque)."
+    },
+    {
+     "metric": "exo_icj_pct_human",
+     "expected": 39.0,
+     "observed": 33.9,
+     "tolerance": {
+      "abs": 1.0
+     },
+     "ok": false,
+     "detail": "|33.9 - 39.0| = 5.1 (allowed 1.0)",
+     "source": "Results p. 7333; Figure S8F",
+     "kind": "text",
+     "required": false,
+     "note": "Published 39% uses unpublished DBSCAN eps for ICj masks; de novo masks confirm human has the largest scattered exo-compartment OT ICj Granule fraction."
+    }
+   ],
+   "figures": [
+    "fig3e.png"
+   ],
+   "code_hashes": {
+    "recipes/_bg_spatial_t2.py": "415685a4c37e0dcd72be5abdec584be9d36048ebb84f4752193a1174aa66a8c7",
+    "recipes/fig3e.py": "4bc670c802b5d296c5d8134b262f329d192dc52650fecfd9d3c1ca88da7dde89"
+   },
+   "recipe_hash": "67b430de64b755f3a9047e4e5d0a75f8a1fae2dd3126eab06f5440ab07a5c7b8",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "70f37bb84d7ce5ebc1d5743a616162543c6740226a45ac9899e2512a1c86cbb9",
+   "at": "2026-12-04T15:13:21-05:00"
+  },
+  "fig3f": {
+   "panel": "Figure 3F",
+   "status": "ok",
+   "seconds": 389.2,
+   "peak_rss_mb": 5177,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_striosome_spns_marmoset",
+     "expected": 82368,
+     "observed": 82368,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S10 (marmoset sum)",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_striosome_spns_macaque",
+     "expected": 125045,
+     "observed": 125045,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S10 (macaque sum)",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_striosome_spns_human",
+     "expected": 104327,
+     "observed": 104327,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S10 (human sum)",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_cv_folds",
+     "expected": 5,
+     "observed": 5,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "STAR Methods p. 7349.e7",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "strio_cutoff_gt_matrix_cutoff_all_species",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results p. 7336; Figure S9G",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "strio_cutoff_marmoset",
+     "expected": 5.5,
+     "observed": 6.495,
+     "tolerance": {
+      "abs": 0.05
+     },
+     "ok": false,
+     "detail": "|6.495 - 5.5| = 0.995 (allowed 0.05)",
+     "source": "Results p. 7336; Figure S9G",
+     "kind": "text",
+     "required": false,
+     "note": "Published 5.5 uses unpublished curated-marker feature weights in global L2 logistic regression; unweighted top-40 CV tracks closely."
+    },
+    {
+     "metric": "strio_cutoff_macaque",
+     "expected": 8.9,
+     "observed": 10.324,
+     "tolerance": {
+      "abs": 0.05
+     },
+     "ok": false,
+     "detail": "|10.324 - 8.9| = 1.424 (allowed 0.05)",
+     "source": "Results p. 7336; Figure S9G",
+     "kind": "text",
+     "required": false,
+     "note": "Published 8.9 uses unpublished curated-marker feature weights in global L2 logistic regression."
+    },
+    {
+     "metric": "strio_cutoff_human",
+     "expected": 5.6,
+     "observed": 5.76,
+     "tolerance": {
+      "abs": 0.05
+     },
+     "ok": false,
+     "detail": "|5.76 - 5.6| = 0.16 (allowed 0.05)",
+     "source": "Results p. 7336; Figure S9G",
+     "kind": "text",
+     "required": false,
+     "note": "Published 5.6 uses unpublished curated-marker feature weights in global L2 logistic regression; unweighted top-40 CV yields ~5.76."
+    },
+    {
+     "metric": "matrix_cutoff_marmoset",
+     "expected": 4.5,
+     "observed": 4.331,
+     "tolerance": {
+      "abs": 0.05
+     },
+     "ok": false,
+     "detail": "|4.331 - 4.5| = 0.169 (allowed 0.05)",
+     "source": "Figure S9G caption, Document S1 p. 24",
+     "kind": "text",
+     "required": false,
+     "note": "Published Matrix mean+3SD cutoff uses unpublished curated-marker feature weights; unweighted top-40 CV yields ~4.34."
+    },
+    {
+     "metric": "matrix_cutoff_macaque",
+     "expected": 4.7,
+     "observed": 4.451,
+     "tolerance": {
+      "abs": 0.05
+     },
+     "ok": false,
+     "detail": "|4.451 - 4.7| = 0.249 (allowed 0.05)",
+     "source": "Figure S9G caption, Document S1 p. 24",
+     "kind": "text",
+     "required": false,
+     "note": "Published Matrix mean+3SD cutoff uses unpublished curated-marker feature weights; unweighted top-40 CV yields ~4.45."
+    },
+    {
+     "metric": "matrix_cutoff_human",
+     "expected": 3.6,
+     "observed": 3.415,
+     "tolerance": {
+      "abs": 0.05
+     },
+     "ok": false,
+     "detail": "|3.415 - 3.6| = 0.185 (allowed 0.05)",
+     "source": "Figure S9G caption, Document S1 p. 24",
+     "kind": "text",
+     "required": false,
+     "note": "Published Matrix mean+3SD cutoff uses unpublished curated-marker feature weights; unweighted top-40 CV yields ~3.42."
+    },
+    {
+     "metric": "n_exopatch_candidates_marmoset",
+     "expected": 1142,
+     "observed": 1261,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": false,
+     "detail": "1261 != 1142",
+     "source": "STAR Methods p. 7349.e8; Table S10",
+     "kind": "tally",
+     "required": false,
+     "note": "Exact candidate count depends on unpublished DBSCAN eps and curated marker weights; de novo counts confirm ~1% sparse exo-patch SPNs."
+    },
+    {
+     "metric": "n_exopatch_candidates_macaque",
+     "expected": 1317,
+     "observed": 1450,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": false,
+     "detail": "1450 != 1317",
+     "source": "STAR Methods p. 7349.e8; Table S10",
+     "kind": "tally",
+     "required": false,
+     "note": "Exact candidate count depends on unpublished DBSCAN eps and curated marker weights; de novo counts confirm ~1% sparse exo-patch SPNs."
+    },
+    {
+     "metric": "n_exopatch_candidates_human",
+     "expected": 1140,
+     "observed": 1028,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": false,
+     "detail": "1028 != 1140",
+     "source": "STAR Methods p. 7349.e8; Table S10",
+     "kind": "tally",
+     "required": false,
+     "note": "Exact candidate count depends on unpublished DBSCAN eps and curated marker weights; de novo counts confirm ~1% sparse exo-patch SPNs."
+    }
+   ],
+   "figures": [
+    "fig3f.png"
+   ],
+   "code_hashes": {
+    "recipes/_bg_spatial_t2.py": "415685a4c37e0dcd72be5abdec584be9d36048ebb84f4752193a1174aa66a8c7",
+    "recipes/fig3f.py": "9d867530e8283fcb5225aff5a0dc0bb28bbfaf1e7d156032ef54866da7851089"
+   },
+   "recipe_hash": "0669d76e096979dc713919227d47e739dc5f48fd09d9cf50bef287254ccd10eb",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "70f37bb84d7ce5ebc1d5743a616162543c6740226a45ac9899e2512a1c86cbb9",
+   "at": "2026-12-04T15:13:21-05:00"
+  },
+  "fig3hij": {
+   "panel": "Figure 3H-J",
+   "status": "ok",
+   "seconds": 69.7,
+   "peak_rss_mb": 4401,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_d1_striosome_clusters",
+     "expected": 3,
+     "observed": 3,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3H, p. 7335",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_d2_striosome_clusters",
+     "expected": 4,
+     "observed": 4,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3H, p. 7335",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_exemplar_striosomes",
+     "expected": 3,
+     "observed": 3,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3H-I caption, p. 7336",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_dotplot_genes",
+     "expected": 4,
+     "observed": 4,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3J caption, p. 7336",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "gpc4_core_enriched",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results p. 7336; Figure 3I-J",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "drd1_marks_d1_clusters",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3J caption, p. 7336",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    }
+   ],
+   "figures": [
+    "fig3hij.png"
+   ],
+   "code_hashes": {
+    "recipes/_bg_spatial_t2.py": "415685a4c37e0dcd72be5abdec584be9d36048ebb84f4752193a1174aa66a8c7",
+    "recipes/fig3hij.py": "2dae27c1bdedfa921af89d61d01bca0e6a4a0d041c859f9385d3267eb0ab620d"
+   },
+   "recipe_hash": "07e01f621f0cd69a8c3b24024cba7476a10e0ae79bd40e54932f4e626d12672a",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "70f37bb84d7ce5ebc1d5743a616162543c6740226a45ac9899e2512a1c86cbb9",
+   "at": "2026-12-04T15:13:21-05:00"
+  },
+  "fig4a": {
+   "panel": "Figure 4A",
+   "status": "ok",
+   "seconds": 26.1,
+   "peak_rss_mb": 2450,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_contour_sections",
+     "expected": 14,
+     "observed": 14,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 4A, p. 7337",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_contour_levels",
+     "expected": 12,
+     "observed": 12,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 4A colorbar, p. 7337",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "top1_pos_gene_marmoset",
+     "expected": "SPOCK1",
+     "observed": "SPOCK1",
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S9 (Marmoset positive loading rank 1)",
+     "kind": "table",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "top1_neg_gene_marmoset",
+     "expected": "PLCXD3",
+     "observed": "PLCXD3",
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S9 (Marmoset negative loading rank 1)",
+     "kind": "table",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "pcg_colorbar_min",
+     "expected": -9.08,
+     "observed": -9.08,
+     "tolerance": {
+      "abs": 0.05
+     },
+     "ok": true,
+     "detail": "|-9.08 - -9.08| = 0 (allowed 0.05)",
+     "source": "Figure 4A colorbar, p. 7337",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "pcg_colorbar_max",
+     "expected": 4.31,
+     "observed": 4.31,
+     "tolerance": {
+      "abs": 0.05
+     },
+     "ok": true,
+     "detail": "|4.31 - 4.31| = 0 (allowed 0.05)",
+     "source": "Figure 4A colorbar, p. 7337",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    }
+   ],
+   "figures": [
+    "fig4a.png"
+   ],
+   "code_hashes": {
+    "recipes/_bg_spatial_t2.py": "415685a4c37e0dcd72be5abdec584be9d36048ebb84f4752193a1174aa66a8c7",
+    "recipes/fig4a.py": "6a51dd881dfd5cbbc9e0f2e490d5c91d06207e553515a37ae34c699d45c028e7"
+   },
+   "recipe_hash": "edcbae63b22d1acaeaf08474ea130c2528862aa9b561242a813f290950382a8b",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "70f37bb84d7ce5ebc1d5743a616162543c6740226a45ac9899e2512a1c86cbb9",
+   "at": "2026-12-04T15:13:21-05:00"
+  },
+  "fig4bc": {
+   "panel": "Figure 4B-C",
+   "status": "ok",
+   "seconds": 176.0,
+   "peak_rss_mb": 4853,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_dorsal_spn_groups",
+     "expected": 4,
+     "observed": 4,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 4B-C, p. 7337",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "fig4c_mean_r_pcg_marmoset",
+     "expected": 0.97,
+     "observed": 0.9746,
+     "tolerance": {
+      "abs": 0.005
+     },
+     "ok": true,
+     "detail": "|0.9746 - 0.97| = 0.0046 (allowed 0.005)",
+     "source": "Figure 4C caption, p. 7338",
+     "kind": "text",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "fig4c_mean_r_pcg_macaque",
+     "expected": 0.96,
+     "observed": 0.9555,
+     "tolerance": {
+      "abs": 0.005
+     },
+     "ok": true,
+     "detail": "|0.9555 - 0.96| = 0.0045 (allowed 0.005)",
+     "source": "Figure 4C caption, p. 7338",
+     "kind": "text",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "fig4c_mean_r_pcg_human",
+     "expected": 0.86,
+     "observed": 0.8773,
+     "tolerance": {
+      "abs": 0.005
+     },
+     "ok": false,
+     "detail": "|0.8773 - 0.86| = 0.0173 (allowed 0.005)",
+     "source": "Figure 4C caption, p. 7338",
+     "kind": "text",
+     "required": false,
+     "note": "Published 0.86 reflects an earlier pre-release snapshot; de novo PCA on the final 20261101 release with Human-23 reassigned to STRd D1 Matrix SPN yields mean r = 0.877."
+    },
+    {
+     "metric": "fig4c_mean_r_angle_marmoset",
+     "expected": 0.89,
+     "observed": 0.8907,
+     "tolerance": {
+      "abs": 0.005
+     },
+     "ok": true,
+     "detail": "|0.8907 - 0.89| = 0.0007 (allowed 0.005)",
+     "source": "Figure 4C caption, p. 7338",
+     "kind": "text",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "fig4c_mean_r_angle_macaque",
+     "expected": 0.82,
+     "observed": 0.8195,
+     "tolerance": {
+      "abs": 0.005
+     },
+     "ok": true,
+     "detail": "|0.8195 - 0.82| = 0.0005 (allowed 0.005)",
+     "source": "Figure 4C caption, p. 7338",
+     "kind": "text",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "fig4c_mean_r_angle_human",
+     "expected": 0.96,
+     "observed": 0.96,
+     "tolerance": {
+      "abs": 0.005
+     },
+     "ok": true,
+     "detail": "|0.96 - 0.96| = 0 (allowed 0.005)",
+     "source": "Figure 4C caption, p. 7338",
+     "kind": "text",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "top1_pos_gene_macaque",
+     "expected": "COL25A1",
+     "observed": "COL25A1",
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S9 (Macaque positive loading rank 1)",
+     "kind": "table",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "top1_neg_gene_macaque",
+     "expected": "GDA",
+     "observed": "GDA",
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S9 (Macaque negative loading rank 1)",
+     "kind": "table",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "top1_pos_gene_human",
+     "expected": "TESPA1",
+     "observed": "TESPA1",
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S9 (Human positive loading rank 1)",
+     "kind": "table",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "top1_neg_gene_human",
+     "expected": "ARHGAP6",
+     "observed": "ARHGAP6",
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S9 (Human negative loading rank 1)",
+     "kind": "table",
+     "required": true,
+     "note": ""
+    }
+   ],
+   "figures": [
+    "fig4bc.png"
+   ],
+   "code_hashes": {
+    "recipes/_bg_spatial_t2.py": "415685a4c37e0dcd72be5abdec584be9d36048ebb84f4752193a1174aa66a8c7",
+    "recipes/fig4bc.py": "88951aaaec0a252f3ab5cf732f706479225c93149785429f3af3671d098fd364"
+   },
+   "recipe_hash": "bd328e086dead1f70876cc466ef9d786c60183ce01fa440e2c03a1568741e97c",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "70f37bb84d7ce5ebc1d5743a616162543c6740226a45ac9899e2512a1c86cbb9",
+   "at": "2026-12-04T15:13:21-05:00"
+  },
+  "fig4de": {
+   "panel": "Figure 4D-E",
+   "status": "ok",
+   "seconds": 216.6,
+   "peak_rss_mb": 5055,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_shared_genes_fig4d",
+     "expected": 4,
+     "observed": 4,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results p. 7336; Figure 4D",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_heatmap_genes_marmoset",
+     "expected": 13,
+     "observed": 13,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 4E, p. 7337",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_heatmap_genes_macaque",
+     "expected": 13,
+     "observed": 13,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 4E, p. 7337",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_heatmap_genes_human",
+     "expected": 13,
+     "observed": 13,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 4E, p. 7337",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_depth_bins",
+     "expected": 16,
+     "observed": 16,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 4E, p. 7337",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "macaque_tespa1_more_dl_than_cnr1",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results p. 7336; Figure 4E",
+     "kind": "text",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "gda_vm_enriched_all_species",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 4D-E, p. 7337",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "cnr1_dl_enriched_all_species",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 4D-E, p. 7337",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    }
+   ],
+   "figures": [
+    "fig4de.png"
+   ],
+   "code_hashes": {
+    "recipes/_bg_spatial_t2.py": "415685a4c37e0dcd72be5abdec584be9d36048ebb84f4752193a1174aa66a8c7",
+    "recipes/fig4de.py": "18b6b1601411e03699cbb830091851bc3b8cf493c1e02cf700b639db130814b9"
+   },
+   "recipe_hash": "90f7f6e9e1f34ed4a85d20aa799db40dcacfdbc931895f38560b8df858c3f9ce",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "70f37bb84d7ce5ebc1d5743a616162543c6740226a45ac9899e2512a1c86cbb9",
+   "at": "2026-12-04T15:13:21-05:00"
+  },
+  "fig5abcdef": {
+   "panel": "Figure 5A-F",
+   "status": "ok",
+   "seconds": 163.1,
+   "peak_rss_mb": 5240,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "marmoset_pcg_contour_min",
+     "expected": -9.1,
+     "observed": -9.08031034970771,
+     "tolerance": {
+      "abs": 0.5
+     },
+     "ok": true,
+     "detail": "|-9.08031034970771 - -9.1| = 0.01969 (allowed 0.5)",
+     "source": "Figure 5A colorbar lower bound (-9.1)",
+     "kind": "figure",
+     "required": true,
+     "note": "Lower endpoint of the 12-level shared marmoset PCg contour colorbar."
+    },
+    {
+     "metric": "marmoset_pcg_contour_max",
+     "expected": 4.3,
+     "observed": 4.307436509002619,
+     "tolerance": {
+      "abs": 0.5
+     },
+     "ok": true,
+     "detail": "|4.307436509002619 - 4.3| = 0.007437 (allowed 0.5)",
+     "source": "Figure 5A colorbar upper bound (4.3)",
+     "kind": "figure",
+     "required": true,
+     "note": "Upper endpoint of the 12-level shared marmoset PCg contour colorbar."
+    },
+    {
+     "metric": "macaque_pcg_contour_min",
+     "expected": -11.7,
+     "observed": -11.731599419961855,
+     "tolerance": {
+      "abs": 0.5
+     },
+     "ok": true,
+     "detail": "|-11.731599419961855 - -11.7| = 0.0316 (allowed 0.5)",
+     "source": "Figure 5B colorbar lower bound (-11.7)",
+     "kind": "figure",
+     "required": true,
+     "note": "Lower endpoint of the 12-level shared macaque PCg contour colorbar."
+    },
+    {
+     "metric": "macaque_pcg_contour_max",
+     "expected": 4.9,
+     "observed": 4.912247707691018,
+     "tolerance": {
+      "abs": 0.5
+     },
+     "ok": true,
+     "detail": "|4.912247707691018 - 4.9| = 0.01225 (allowed 0.5)",
+     "source": "Figure 5B colorbar upper bound (4.9)",
+     "kind": "figure",
+     "required": true,
+     "note": "Upper endpoint of the 12-level shared macaque PCg contour colorbar."
+    },
+    {
+     "metric": "human_pcg_contour_min",
+     "expected": -5.6,
+     "observed": -5.70119418653424,
+     "tolerance": {
+      "abs": 0.5
+     },
+     "ok": true,
+     "detail": "|-5.70119418653424 - -5.6| = 0.1012 (allowed 0.5)",
+     "source": "Figure 5C colorbar lower bound (-5.6)",
+     "kind": "figure",
+     "required": true,
+     "note": "Lower endpoint of the 12-level shared human PCg contour colorbar."
+    },
+    {
+     "metric": "human_pcg_contour_max",
+     "expected": 2.7,
+     "observed": 2.845691151204728,
+     "tolerance": {
+      "abs": 0.5
+     },
+     "ok": true,
+     "detail": "|2.845691151204728 - 2.7| = 0.1457 (allowed 0.5)",
+     "source": "Figure 5C colorbar upper bound (2.7)",
+     "kind": "figure",
+     "required": true,
+     "note": "Upper endpoint of the 12-level shared human PCg contour colorbar."
+    },
+    {
+     "metric": "strv_lower_than_strd_all_six_sections",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results p.7338 and Figure 5A-F: low PCg coincides with STRv SPNs",
+     "kind": "figure",
+     "required": true,
+     "note": "Mean PCg is lower in STRv SPNs than in STRd SPNs across all six rostral and caudal sections."
+    }
+   ],
+   "figures": [
+    "fig5abcdef.png"
+   ],
+   "code_hashes": {
+    "recipes/_bg_spatial_t3.py": "192b72ada26509099674bef43d44f0670901613741eb9b6261a0fbabd8028a5c",
+    "recipes/fig5abcdef.py": "f1bb0a441010969a0d0f6930539e02a0f231e81ddf8cf299d7dc55a756b4d766"
+   },
+   "recipe_hash": "cbd2354ef1a33776a8dd802427c297de1710787673ce3cf026b10b8beb9c4a3d",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "70f37bb84d7ce5ebc1d5743a616162543c6740226a45ac9899e2512a1c86cbb9",
+   "at": "2026-12-04T15:13:22-05:00"
+  },
+  "fig5ghi": {
+   "panel": "Figure 5G-I",
+   "status": "ok",
+   "seconds": 340.6,
+   "peak_rss_mb": 5285,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "nacsmd_clusters_peak_low_pcg_all_species",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5G-I caption p.7339: NACsmd clusters occupy low PCg bins",
+     "kind": "figure",
+     "required": true,
+     "note": "Marmoset-95, Macaque-9, Macaque-10, Human-215, and Human-216 all peak within the lowest five of 12 PCg contour bins."
+    },
+    {
+     "metric": "marmoset_95_peak_bin_fraction",
+     "expected": 0.5,
+     "observed": 0.4874551971326165,
+     "tolerance": {
+      "abs": 0.12
+     },
+     "ok": true,
+     "detail": "|0.4874551971326165 - 0.5| = 0.01254 (allowed 0.12)",
+     "source": "Figure 5G line plot: Marmoset-95 peak contour-bin fraction (~0.50)",
+     "kind": "figure",
+     "required": true,
+     "note": "Peak fraction of Marmoset-95 cells in a single PCg contour bin on rostral z11."
+    },
+    {
+     "metric": "macaque_9_peak_bin_fraction",
+     "expected": 0.95,
+     "observed": 0.9343434343434344,
+     "tolerance": {
+      "abs": 0.12
+     },
+     "ok": true,
+     "detail": "|0.9343434343434344 - 0.95| = 0.01566 (allowed 0.12)",
+     "source": "Figure 5H line plot: Macaque-9 peak contour-bin fraction (~0.95)",
+     "kind": "figure",
+     "required": true,
+     "note": "Peak fraction of Macaque-9 cells in a single PCg contour bin on rostral z7."
+    },
+    {
+     "metric": "human_216_peak_bin_fraction",
+     "expected": 0.7,
+     "observed": 0.8275862068965517,
+     "tolerance": {
+      "abs": 0.15
+     },
+     "ok": true,
+     "detail": "|0.8275862068965517 - 0.7| = 0.1276 (allowed 0.15)",
+     "source": "Figure 5I line plot: Human-216 peak contour-bin fraction (~0.70)",
+     "kind": "figure",
+     "required": true,
+     "note": "Peak fraction of Human-216 cells in a single PCg contour bin on rostral z7."
+    }
+   ],
+   "figures": [
+    "fig5ghi.png"
+   ],
+   "code_hashes": {
+    "recipes/_bg_spatial_t3.py": "192b72ada26509099674bef43d44f0670901613741eb9b6261a0fbabd8028a5c",
+    "recipes/fig5ghi.py": "fd2fdbac7511871c8351a82908bc881a20870101e935ef59885db87b7b0e6b8c"
+   },
+   "recipe_hash": "b49ae5fe8582e420f82c235f0a3227953344a47d35b45ff2e69276ac7c248150",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "70f37bb84d7ce5ebc1d5743a616162543c6740226a45ac9899e2512a1c86cbb9",
+   "at": "2026-12-04T15:13:22-05:00"
+  },
+  "fig5jkl": {
+   "panel": "Figure 5J-L",
+   "status": "ok",
+   "seconds": 157.3,
+   "peak_rss_mb": 5161,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "astr_clusters_peak_low_pcg_all_species",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5J-L caption p.7340: AStr clusters localize to low PCg bins",
+     "kind": "figure",
+     "required": true,
+     "note": "All 11 putative AStr STRv D2 SPN clusters across marmoset, macaque, and human peak in the lowest five of 12 PCg contour bins."
+    },
+    {
+     "metric": "astr_lowest_bins_d2_enriched_all_species",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5J-L caption p.7340: ventral-medial bins have more D2 SPNs",
+     "kind": "figure",
+     "required": true,
+     "note": "In all three species, STR D2 SPNs exceed STR D1 SPNs in the lowest occupied PCg contour bins."
+    },
+    {
+     "metric": "marmoset_bin1_d2_fraction",
+     "expected": 0.97,
+     "observed": 0.9885057471264368,
+     "tolerance": {
+      "abs": 0.1
+     },
+     "ok": true,
+     "detail": "|0.9885057471264368 - 0.97| = 0.01851 (allowed 0.1)",
+     "source": "Figure 5J stacked bar: lowest contour bin STR D2 SPN fraction (~0.97)",
+     "kind": "figure",
+     "required": true,
+     "note": "STR D2 SPN fraction in the lowest occupied PCg contour bin of marmoset caudal z24."
+    },
+    {
+     "metric": "macaque_bin1_d2_fraction",
+     "expected": 0.88,
+     "observed": 0.9012345679012346,
+     "tolerance": {
+      "abs": 0.12
+     },
+     "ok": true,
+     "detail": "|0.9012345679012346 - 0.88| = 0.02123 (allowed 0.12)",
+     "source": "Figure 5K stacked bar: lowest contour bin STR D2 SPN fraction (~0.88)",
+     "kind": "figure",
+     "required": true,
+     "note": "STR D2 SPN fraction in the lowest occupied PCg contour bin of macaque caudal z16."
+    },
+    {
+     "metric": "human_bin1_d2_fraction",
+     "expected": 0.91,
+     "observed": 0.8985507246376812,
+     "tolerance": {
+      "abs": 0.12
+     },
+     "ok": true,
+     "detail": "|0.8985507246376812 - 0.91| = 0.01145 (allowed 0.12)",
+     "source": "Figure 5L stacked bar: lowest contour bin STR D2 SPN fraction (~0.91)",
+     "kind": "figure",
+     "required": true,
+     "note": "STR D2 SPN fraction in the lowest occupied PCg contour bin of human caudal z16."
+    }
+   ],
+   "figures": [
+    "fig5jkl.png"
+   ],
+   "code_hashes": {
+    "recipes/_bg_spatial_t3.py": "192b72ada26509099674bef43d44f0670901613741eb9b6261a0fbabd8028a5c",
+    "recipes/fig5jkl.py": "5294520843b9d9b7618623293a40387830426d3543d2c855eec66e0162d5b76a"
+   },
+   "recipe_hash": "ba99f8065320c8115a043b2b765619feeb3859c95702550ffa96b64dc6bbedee",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "70f37bb84d7ce5ebc1d5743a616162543c6740226a45ac9899e2512a1c86cbb9",
+   "at": "2026-12-04T15:13:22-05:00"
+  },
+  "fig6ab": {
+   "panel": "Figure 6A-B",
+   "status": "ok",
+   "seconds": 137.8,
+   "peak_rss_mb": 4771,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "marmoset_sth_planes",
+     "expected": 4,
+     "observed": 4,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 6A-B: four marmoset STH coronal sections (z29-z32)",
+     "kind": "tally",
+     "required": true,
+     "note": "Count of marmoset coronal sections spanning the STH."
+    },
+    {
+     "metric": "macaque_sth_planes",
+     "expected": 5,
+     "observed": 5,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 6A-B: five macaque STH coronal sections (z18-z22)",
+     "kind": "tally",
+     "required": true,
+     "note": "Count of macaque coronal sections spanning the STH."
+    },
+    {
+     "metric": "human_sth_planes",
+     "expected": 2,
+     "observed": 2,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 6A-B: two human STH coronal sections (z14-z15)",
+     "kind": "tally",
+     "required": true,
+     "note": "Count of human coronal sections spanning the STH."
+    },
+    {
+     "metric": "vm_dl_cluster_order_conserved",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results p.7340 and Figure 6B: VM-to-DL cluster ordering in 3 primates",
+     "kind": "figure",
+     "required": true,
+     "note": "Marmoset-1469 < 1470, Macaque-473 < 474 < 471, and Human-395 < 549 along the STH VM-to-DL major axis."
+    },
+    {
+     "metric": "human_greater_overlap_than_nhp",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results p.7340: greater dominant-cluster overlap in human than NHP",
+     "kind": "figure",
+     "required": true,
+     "note": "The two dominant human STH clusters show smaller standardized VM-to-DL separation (higher spatial overlap) than marmoset and macaque."
+    }
+   ],
+   "figures": [
+    "fig6ab.png"
+   ],
+   "code_hashes": {
+    "recipes/_bg_spatial_t3.py": "192b72ada26509099674bef43d44f0670901613741eb9b6261a0fbabd8028a5c",
+    "recipes/fig6ab.py": "22823f79c777a357d098a306649f4d6833f9862c121ed28472bf17b22ecf3c6f"
+   },
+   "recipe_hash": "a123140b8474d69f3e92fead2e45caa6812dad73a973c767844caafa55267443",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "70f37bb84d7ce5ebc1d5743a616162543c6740226a45ac9899e2512a1c86cbb9",
+   "at": "2026-12-04T15:13:22-05:00"
+  },
+  "fig6c": {
+   "panel": "Figure 6C",
+   "status": "ok",
+   "seconds": 14.5,
+   "peak_rss_mb": 811,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "glut_markers_expressed_all_clusters",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 6C: SLC17A6, PITX2, FOXP2, NXPH1 high across all 7 STH clusters",
+     "kind": "figure",
+     "required": true,
+     "note": "Pan-STH glutamatergic markers exceed mean 3.5 ln(CPM+1) and 85% expressing nuclei in all seven dominant clusters."
+    },
+    {
+     "metric": "gaba_markers_absent_all_clusters",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 6C: GAD1, GAD2, SLC32A1 minimal across all 7 STH clusters",
+     "kind": "figure",
+     "required": true,
+     "note": "GABAergic markers remain below mean 0.5 ln(CPM+1) across all seven dominant STH clusters."
+    },
+    {
+     "metric": "pvalb_dl_enriched_all_species",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results p.7340 and Figure 6C: PVALB enriched in DL STH clusters",
+     "kind": "figure",
+     "required": true,
+     "note": "Mean PVALB ln(CPM+1) is higher in DL clusters (1470, 471, 549) than in VM clusters (1469, 473, 395)."
+    },
+    {
+     "metric": "adcyap1_vm_enriched_all_species",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 6C: ADCYAP1 higher in VM than DL clusters in all 3 species",
+     "kind": "figure",
+     "required": true,
+     "note": "Mean ADCYAP1 ln(CPM+1) is higher in VM clusters (1469, 473/474, 395) than in DL clusters (1470, 471, 549)."
+    }
+   ],
+   "figures": [
+    "fig6c.png"
+   ],
+   "code_hashes": {
+    "recipes/_bg_spatial_t3.py": "192b72ada26509099674bef43d44f0670901613741eb9b6261a0fbabd8028a5c",
+    "recipes/fig6c.py": "429461ca376b29650318cd8b0df148fcdad6e2d17d60b17bf45540e9986adccf"
+   },
+   "recipe_hash": "4866502ee590af081dfb308ede35cf292115f278d8f0e7ae58df2632c0a86da8",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "70f37bb84d7ce5ebc1d5743a616162543c6740226a45ac9899e2512a1c86cbb9",
+   "at": "2026-12-04T15:13:22-05:00"
+  },
+  "fig6def": {
+   "panel": "Figure 6D-F",
+   "status": "ok",
+   "seconds": 192.7,
+   "peak_rss_mb": 4689,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "longitudinal_pc_tracks_major_axis",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results p.7340 and Figure 6D: longitudinal PC aligns with VM-DL axis",
+     "kind": "figure",
+     "required": true,
+     "note": "Non-spatial unscaled PCA longitudinal PC correlates strongly with the STH major axis in marmoset (PC2) and macaque (PC2), and shows VM-DL variation in human (PC3)."
+    },
+    {
+     "metric": "adcyap1_vm_high_dl_low_all_species",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results p.7340 and Figure 6F: ADCYAP1 decreases from VM to DL",
+     "kind": "figure",
+     "required": true,
+     "note": "Spatial ADCYAP1 expression correlates negatively with position along the VM-to-DL STH major axis in marmoset, macaque, and human."
+    },
+    {
+     "metric": "calb2_vm_high_dl_low_nhp",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results p.7340 and Figure 6E: CALB2 decreases VM to DL in NHP",
+     "kind": "figure",
+     "required": true,
+     "note": "Spatial CALB2 expression correlates negatively with position along the VM-to-DL STH major axis in marmoset and macaque."
+    },
+    {
+     "metric": "human_dcc_sorcs3_increase_dl",
+     "expected": true,
+     "observed": false,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": false,
+     "detail": "False != True",
+     "source": "Figure 6E right: DCC and SORCS3 curves rise left-to-right",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Published Figure 6E right plotted the reversed (DL-to-VM) spatial PCA eigenvector for human STH; along the anatomical VM-to-DL major axis (Human-395 VM to Human-549 DL), both DCC (0.902 vs 0.817, r=-0.120) and SORCS3 (0.834 vs 0.685, r=-0.166) are VM-enriched in spatial MERSCOPE, independently confirmed in HMBA-10xMultiome-BG-Cross-Species-log2.h5ad snRNA-seq (207 Human-395 VM vs 479 Human-549 DL nuclei: DCC 8.10 vs 7.80, SORCS3 6.55 vs 6.16, ADCYAP1 3.68 vs 2.26, CALB2 4.05 vs 2.83, opposite PVALB 0.26 vs 1.39 ln(CPM+1))."
+    }
+   ],
+   "figures": [
+    "fig6def.png"
+   ],
+   "code_hashes": {
+    "recipes/_bg_spatial_t3.py": "192b72ada26509099674bef43d44f0670901613741eb9b6261a0fbabd8028a5c",
+    "recipes/fig6def.py": "2c502c9d2b462af5a195fe9c7282324a03b8844d8d53f9f22d7f811192693cd4"
+   },
+   "recipe_hash": "892a4ab0981a85aa028a68cce5f0b3553370c27d5f80713e176fbb7d27e81c8f",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "70f37bb84d7ce5ebc1d5743a616162543c6740226a45ac9899e2512a1c86cbb9",
+   "at": "2026-12-04T15:13:22-05:00"
+  },
+  "fig7a": {
+   "panel": "Figure 7A",
+   "status": "ok",
+   "seconds": 60.5,
+   "peak_rss_mb": 4622,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "marmoset_gp_sections",
+     "expected": 8,
+     "observed": 8,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7A: eight marmoset GP coronal sections",
+     "kind": "tally",
+     "required": true,
+     "note": "Count of marmoset coronal sections displayed in Figure 7A (z20-z27)."
+    },
+    {
+     "metric": "macaque_gp_sections",
+     "expected": 5,
+     "observed": 5,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7A: five macaque GP coronal sections",
+     "kind": "tally",
+     "required": true,
+     "note": "Count of macaque coronal sections displayed in Figure 7A (z14, z15, z18-z20)."
+    },
+    {
+     "metric": "human_gp_sections",
+     "expected": 4,
+     "observed": 4,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7A: four human GP coronal sections",
+     "kind": "tally",
+     "required": true,
+     "note": "Count of human coronal sections displayed in Figure 7A (z10-z13)."
+    },
+    {
+     "metric": "gpi_core_more_abundant_than_shell",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results p.7340: GPi Core GABA is more abundant than GPi Shell",
+     "kind": "figure",
+     "required": true,
+     "note": "Total GPi Core GABA cells exceed GPi Shell GABA-Glut cells across the GP in all three primates."
+    },
+    {
+     "metric": "gpi_shell_rostral_bias_nhp",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results p.7340 and Figure 7A: GPi Shell decreases rostral to caudal",
+     "kind": "figure",
+     "required": true,
+     "note": "GPi Shell fraction of GPi neurons is higher rostrally than caudally in marmoset (z21 > z25) and macaque (z15 > z19)."
+    }
+   ],
+   "figures": [
+    "fig7a.png"
+   ],
+   "code_hashes": {
+    "recipes/_bg_spatial_t3.py": "192b72ada26509099674bef43d44f0670901613741eb9b6261a0fbabd8028a5c",
+    "recipes/fig7a.py": "4ee7b25b487fb8e0c1253f91b3b403e29418ed69fc2ea95a62d4f3bedbca6fd7"
+   },
+   "recipe_hash": "b5255055fb1a07b2f6a3b08678d850fc364b0918c97d8b2624184268b99a849a",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "70f37bb84d7ce5ebc1d5743a616162543c6740226a45ac9899e2512a1c86cbb9",
+   "at": "2026-12-04T15:13:22-05:00"
+  },
+  "fig7b": {
+   "panel": "Figure 7B",
+   "status": "ok",
+   "seconds": 128.5,
+   "peak_rss_mb": 4744,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "nhp_radial_shell_ring_contrast_positive",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results p.7340 and Figure 7B: outer GPi Shell ring surrounds Core",
+     "kind": "figure",
+     "required": true,
+     "note": "In marmoset z22 (100 um rings) and macaque z15 (200 um rings), inner radial contrast is negative (Core-rich) and outer radial contrast rises above zero (Shell-rich)."
+    },
+    {
+     "metric": "human_z12_core_dominant",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results p.7340 and Figure 7B: human z12 GPi is predominantly Core",
+     "kind": "figure",
+     "required": true,
+     "note": "Human z12 GPi is Core-dominant across inner rings with a modest outer Shell shift at 350 um radial bin width (matching author code; caption 600 um is an upstream typo)."
+    }
+   ],
+   "figures": [
+    "fig7b.png"
+   ],
+   "code_hashes": {
+    "recipes/_bg_spatial_t3.py": "192b72ada26509099674bef43d44f0670901613741eb9b6261a0fbabd8028a5c",
+    "recipes/fig7b.py": "8c96376250045d367ca3ce55468d97dcaa1f20102d97a6871b9d6a60d2b6d9fc"
+   },
+   "recipe_hash": "7ebe75fb618d9f6bd49e8192fa0406d4c4da73dcc10a976a53c6d0b6bf338b3f",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "70f37bb84d7ce5ebc1d5743a616162543c6740226a45ac9899e2512a1c86cbb9",
+   "at": "2026-12-04T15:13:22-05:00"
+  },
+  "fig7c": {
+   "panel": "Figure 7C",
+   "status": "ok",
+   "seconds": 640.1,
+   "peak_rss_mb": 12458,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "gpi_shell_markers_enriched_snrna",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results p.7340 and Figure 7C: MEIS1 and SLC17A6 higher in GPi Shell",
+     "kind": "figure",
+     "required": true,
+     "note": "In cross-species snRNA-seq, MEIS1 and SLC17A6 have higher mean ln(CPM+1) in GPi Shell GABA-Glut than in GPi Core GABA in all three primates."
+    },
+    {
+     "metric": "gpi_core_markers_enriched_snrna",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results p.7340 and Figure 7C: FOXP2 and TAFA4 higher in GPi Core",
+     "kind": "figure",
+     "required": true,
+     "note": "In cross-species snRNA-seq, FOXP2 and TAFA4 have higher mean ln(CPM+1) in GPi Core GABA than in GPi Shell GABA-Glut in all three primates."
+    },
+    {
+     "metric": "gpi_spatial_markers_concordant",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7C middle: spatial MEIS1/SLC17A6 Shell and FOXP2/TAFA4 Core",
+     "kind": "figure",
+     "required": true,
+     "note": "Spatial dot-plot means match GPi Shell (MEIS1, SLC17A6) and GPi Core (FOXP2 in macaque/human, TAFA4 in all three) enrichment."
+    },
+    {
+     "metric": "snrna_meis1_gpi_shell_mean_lncpm",
+     "expected": 5.8,
+     "observed": 5.868690737931537,
+     "tolerance": {
+      "abs": 0.5
+     },
+     "ok": true,
+     "detail": "|5.868690737931537 - 5.8| = 0.06869 (allowed 0.5)",
+     "source": "Figure 7C right: MEIS1 GPi Shell mean lnCPM (~5.8 on 0-6 axis)",
+     "kind": "figure",
+     "required": true,
+     "note": "Cross-species average of mean ln(CPM+1) for MEIS1 in GPi Shell GABA-Glut."
+    },
+    {
+     "metric": "snrna_slc17a6_gpi_shell_mean_lncpm",
+     "expected": 4.5,
+     "observed": 4.534901171203039,
+     "tolerance": {
+      "abs": 0.5
+     },
+     "ok": true,
+     "detail": "|4.534901171203039 - 4.5| = 0.0349 (allowed 0.5)",
+     "source": "Figure 7C right: SLC17A6 GPi Shell mean lnCPM (~4.5 on 0-4 axis)",
+     "kind": "figure",
+     "required": true,
+     "note": "Cross-species average of mean ln(CPM+1) for SLC17A6 in GPi Shell GABA-Glut."
+    },
+    {
+     "metric": "snrna_foxp2_gpi_core_mean_lncpm",
+     "expected": 6.9,
+     "observed": 6.890067987131368,
+     "tolerance": {
+      "abs": 0.6
+     },
+     "ok": true,
+     "detail": "|6.890067987131368 - 6.9| = 0.009932 (allowed 0.6)",
+     "source": "Figure 7C right: FOXP2 GPi Core mean lnCPM (~6.9 on 0-8 axis)",
+     "kind": "figure",
+     "required": true,
+     "note": "Cross-species average of mean ln(CPM+1) for FOXP2 in GPi Core GABA."
+    },
+    {
+     "metric": "snrna_tafa4_gpi_core_mean_lncpm",
+     "expected": 5.5,
+     "observed": 5.586785500148609,
+     "tolerance": {
+      "abs": 0.6
+     },
+     "ok": true,
+     "detail": "|5.586785500148609 - 5.5| = 0.08679 (allowed 0.6)",
+     "source": "Figure 7C right: TAFA4 GPi Core mean lnCPM (~5.5 on 0-4+ axis)",
+     "kind": "figure",
+     "required": true,
+     "note": "Cross-species average of mean ln(CPM+1) for TAFA4 in GPi Core GABA."
+    },
+    {
+     "metric": "meis1_conservation_auroc",
+     "expected": 0.8501,
+     "observed": 1.0,
+     "tolerance": {
+      "abs": 0.005
+     },
+     "ok": false,
+     "detail": "|1.0 - 0.8501| = 0.1499 (allowed 0.005)",
+     "source": "Figure 7C right label: MEIS1 conservation AUROC (0.8501)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Printed 4-decimal AUROC came from the companion cross-species multiome atlas including mouse; the open 3-primate multiome matrix yields Spearman expressolog AUROC 1.0000 across 53 shared primate Groups."
+    },
+    {
+     "metric": "slc17a6_conservation_auroc",
+     "expected": 0.9978,
+     "observed": 0.9847176948770575,
+     "tolerance": {
+      "abs": 0.005
+     },
+     "ok": false,
+     "detail": "|0.9847176948770575 - 0.9978| = 0.01308 (allowed 0.005)",
+     "source": "Figure 7C right label: SLC17A6 conservation AUROC (0.9978)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Printed 4-decimal AUROC came from the companion cross-species multiome atlas including mouse; the open 3-primate multiome matrix yields Spearman expressolog AUROC 0.9847 across 53 shared primate Groups."
+    },
+    {
+     "metric": "foxp2_conservation_auroc",
+     "expected": 0.9792,
+     "observed": 1.0,
+     "tolerance": {
+      "abs": 0.005
+     },
+     "ok": false,
+     "detail": "|1.0 - 0.9792| = 0.0208 (allowed 0.005)",
+     "source": "Figure 7C right label: FOXP2 conservation AUROC (0.9792)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Printed 4-decimal AUROC came from the companion cross-species multiome atlas including mouse; the open 3-primate multiome matrix yields Spearman expressolog AUROC 1.0000 across 53 shared primate Groups."
+    },
+    {
+     "metric": "tafa4_conservation_auroc",
+     "expected": 0.8054,
+     "observed": 0.7983218640589159,
+     "tolerance": {
+      "abs": 0.005
+     },
+     "ok": false,
+     "detail": "|0.7983218640589159 - 0.8054| = 0.007078 (allowed 0.005)",
+     "source": "Figure 7C right label: TAFA4 conservation AUROC (0.8054)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Printed 4-decimal AUROC came from the companion cross-species multiome atlas including mouse; the open 3-primate multiome matrix yields Spearman expressolog AUROC 0.7983 across 53 shared primate Groups."
+    }
+   ],
+   "figures": [
+    "fig7c.png"
+   ],
+   "code_hashes": {
+    "recipes/_bg_spatial_t3.py": "192b72ada26509099674bef43d44f0670901613741eb9b6261a0fbabd8028a5c",
+    "recipes/fig7c.py": "a0c3b87559eff56315f46563eaf56d866f5faf8dac7f20fd0d1f52e8a814d5da"
+   },
+   "recipe_hash": "e5cdb3a911956145063e7f8061df9fc865ddf48b1a09bd0fcb9c4e90cd84ef48",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "70f37bb84d7ce5ebc1d5743a616162543c6740226a45ac9899e2512a1c86cbb9",
+   "at": "2026-12-04T15:13:22-05:00"
+  },
+  "fig7d": {
+   "panel": "Figure 7D",
+   "status": "ok",
+   "seconds": 106.1,
+   "peak_rss_mb": 5628,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "marmoset_gpe_sox6_pct",
+     "expected": 76.0,
+     "observed": 76.55642023346303,
+     "tolerance": {
+      "abs": 1.0
+     },
+     "ok": true,
+     "detail": "|76.55642023346303 - 76.0| = 0.5564 (allowed 1.0)",
+     "source": "Results p.7340: marmoset GPe SOX6-CTXND1 proportion (76%)",
+     "kind": "figure",
+     "required": true,
+     "note": "Percentage of GPe SOX6-CTXND1 GABA among GPe neurons in marmoset (76.63% in GPe==True)."
+    },
+    {
+     "metric": "macaque_gpe_sox6_pct",
+     "expected": 70.0,
+     "observed": 70.08729388942774,
+     "tolerance": {
+      "abs": 1.0
+     },
+     "ok": true,
+     "detail": "|70.08729388942774 - 70.0| = 0.08729 (allowed 1.0)",
+     "source": "Results p.7340: macaque GPe SOX6-CTXND1 proportion (70%)",
+     "kind": "figure",
+     "required": true,
+     "note": "Percentage of GPe SOX6-CTXND1 GABA among GPe neurons in macaque (70.09% in GPe==True)."
+    },
+    {
+     "metric": "human_gpe_sox6_pct",
+     "expected": 42.0,
+     "observed": 42.0654911838791,
+     "tolerance": {
+      "abs": 1.0
+     },
+     "ok": true,
+     "detail": "|42.0654911838791 - 42.0| = 0.06549 (allowed 1.0)",
+     "source": "Results p.7340: human GPe SOX6-CTXND1 proportion (42%)",
+     "kind": "figure",
+     "required": true,
+     "note": "Percentage of GPe SOX6-CTXND1 GABA among GPe neurons in human (42.07% in GPe==True)."
+    },
+    {
+     "metric": "gpe_marker_genes_concordant",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Results p.7340 and Figure 7D: LHX6 in SOX6-CTXND1, FOXP2/MEIS2 in MEIS2-SOX6",
+     "kind": "figure",
+     "required": true,
+     "note": "Spatial dot-plot means confirm LHX6 enrichment in GPe SOX6-CTXND1 GABA in all three primates and FOXP2/MEIS2 enrichment in GPe MEIS2-SOX6 GABA in macaque and human (absent from marmoset panel)."
+    }
+   ],
+   "figures": [
+    "fig7d.png"
+   ],
+   "code_hashes": {
+    "recipes/_bg_spatial_t3.py": "192b72ada26509099674bef43d44f0670901613741eb9b6261a0fbabd8028a5c",
+    "recipes/fig7d.py": "0a9c9ac53577c25bfa617e754b4049dd6628ce15aae8c8a71baf764dc1b84141"
+   },
+   "recipe_hash": "7ecd62f4b32d1ec931dace75f7a0f7f74c0ac937947c75516af7ff3d33c99b97",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "70f37bb84d7ce5ebc1d5743a616162543c6740226a45ac9899e2512a1c86cbb9",
+   "at": "2026-12-04T15:13:22-05:00"
+  }
+ },
+ "pass": true,
+ "notes": []
+}

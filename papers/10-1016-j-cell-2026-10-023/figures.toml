@@ -1,0 +1,27 @@
+# Main-figure titles and non-reproduced panel inventory for Hewitt, Turner et al., Cell 2026
+# DOI: 10.1016/j.cell.2026.10.023 (Figures 1-7; 46 of 47 main panels reproduced across 26 recipes)
+
+[titles]
+"1" = "Cross-species basal ganglia spatial transcriptomics atlas"
+"2" = "Spatial specialization of interneurons and non-neurons in the BG"
+"3" = "Discrete cell types and compartments of the striatum"
+"4" = "Continuous gene expression variation in the striatum"
+"5" = "Molecularly distinct subregions in the ventral striatum"
+"6" = "Spatial organization of the subthalamic nucleus"
+"7" = "Cell-type localization in the globus pallidus"
+
+[[not_reproduced]]
+panels = "1A-1C (sagittal CCF reference insets)"
+reason = "Template sagittal anatomical reference schematics with overlaid basal ganglia common coordinate framework (CCF) outlines to the left of the DRD1 showcase strips; the DRD1 transcript density strips and coronal montages in Figures 1A-1C are reproduced by recipe fig1abc"
+
+[[not_reproduced]]
+panels = "3G"
+reason = "Single-cell DAPI nuclear stain microscopy with overlaid cell segmentation polygon outlines and individual transcript dots (raw imaging hosted at Brain Image Library 10.35077/g.1211, currently unavailable)"
+
+[[not_reproduced]]
+panels = "5F (putamen slab-photo outline)"
+reason = "Approximate gray putamen reference outline drawn manually from an unreleased human slab-face photograph; the rotated caudate-tail PCg contour map and cell-type inset in Figure 5F are reproduced by recipe fig5abcdef"
+
+[[not_reproduced]]
+panels = "7B (left horizontal schematic)"
+reason = "Schematic top-down horizontal diagram of GPe and GPi slicing planes; all six coronal views and all three radial Shell-minus-Core contrast maps in Figure 7B are reproduced by recipe fig7b"
