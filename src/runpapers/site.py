@@ -1693,6 +1693,14 @@ def _group_data_by_source(data_items):
     return grouped
 
 
+def _split_data_group(grp):
+    if len(grp) <= 25:
+        return grp, 0, ""
+    rem = grp[3:]
+    rem_sz = fmt_bytes(sum(int(d.get("size") or 0) for d in rem if d.get("access") != "controlled")) if any(d.get("access") != "controlled" for d in rem) else "controlled access"
+    return grp[:3], len(rem), rem_sz
+
+
 def _extract_unsupported_questions(pk):
     explicit = pk.meta.get("pack", {}).get("unsupported_questions") or pk.meta.get("pack", {}).get("cannot_answer")
     if isinstance(explicit, list):
@@ -2138,13 +2146,12 @@ def paper_md(card, base, install="uvx runpapers", results=None, repo="runpapers/
         f"Terms: {terms}", "",
     ]
     for (src_val, _), grp in _group_data_by_source(card.get("data", [])).items():
-        for d in grp[:3] if len(grp) > 25 else grp:
+        shown, n_rem, rem_sz = _split_data_group(grp)
+        for d in shown:
             sz = "controlled access" if d.get("access") == "controlled" else fmt_bytes(d.get("size", 0))
             lines.append(f"- **{d.get('title') or d['id']}** (`{d['id']}`, {sz}) — {d.get('source', '')}")
-        if len(grp) > 25:
-            rem = grp[3:]
-            rem_sz = fmt_bytes(sum(int(d.get("size") or 0) for d in rem if d.get("access") != "controlled")) if any(d.get("access") != "controlled" for d in rem) else "controlled access"
-            lines.append(f"- *...and {len(rem):,} additional files ({rem_sz}) from {src_val} — all listed with checksums in `pack.toml`.*")
+        if n_rem:
+            lines.append(f"- *...and {n_rem:,} additional files ({rem_sz}) from {src_val} — all listed with checksums in `pack.toml`.*")
     tag_lines = [f"- **{vocab.GROUP_TITLES[g]}:** {', '.join(card['tags'][g])}"
                  for g in vocab.GROUPS if (card.get("tags") or {}).get(g)]
     if tag_lines:
@@ -2920,9 +2927,15 @@ def paper_html(card, base, install, figs, results=None, repo="runpapers/runpaper
     file_rows = []
     for (src_val, lic_val), grp in grouped.items():
         file_rows.append(f'<tr class="data-src"><th colspan="2">{e(src_val)} · {linkify(lic_val)}</th></tr>')
-        for d in grp:
+        shown, n_rem, rem_sz = _split_data_group(grp)
+        for d in shown:
             sz = "controlled" if d.get("access") == "controlled" else fmt_bytes(d.get("size", 0))
             file_rows.append(f"<tr><td>{e(d.get('title') or d['id'])}</td><td class=num>{e(sz)}</td></tr>")
+        if n_rem:
+            file_rows.append(
+                f'<tr><td class="mut" colspan="2">...and {n_rem:,} additional files ({e(rem_sz)}) from {e(src_val)} '
+                f'— all listed with checksums in <code>pack.toml</code>.</td></tr>'
+            )
     files_block = (
         f'<details class="more"><summary>All {len(data_items)} source files <span>(each downloaded only when a figure needs it)</span></summary>'
         f'<div class="tscroll"><table><tr><th>File</th><th class=num>Size</th></tr>{"".join(file_rows)}</table></div></details>'
@@ -3567,58 +3580,36 @@ and non-profit; we never see your questions and never run a model for you.</p>
 
 
 def about_md(install, repo="runpapers/runpapers"):
-    lines = [
-        "# About RunPapers", "",
-        "RunPapers makes published papers usable by any scientist, programmer or not. For each paper we build a pack: the "
-        "paper's numbers, the original data's location, and tested instructions for AI agents. You copy one prompt into your "
-        "own agent (Claude Code, Codex, Antigravity or another one that can run commands), and in a few minutes it reproduces "
-        "a figure from the original data and shows the paper's numbers next to its own. Then it is your analyst: ask it new "
-        "questions about the same data. We check every pack against the paper before it is listed. RunPapers is free, open "
-        "source and non-profit; we never see your questions and never run a model for you.", "",
-        "## How we check every pack before listing", "",
-        "- Every figure script re-runs from the original public data and matches the numbers printed in the paper.",
-        "- A second reviewer who did not build the pack compares every reproduced panel side by side with the published figure.",
-        "- Fresh AI agents from multiple providers reproduce a figure and answer held-out test questions from the copied prompt alone before release.",
-        "- Discrepancies inside a published paper are documented openly rather than hidden.", "",
-        "## Original data and terms", "",
-        "RunPapers never re-hosts raw data. Your agent downloads files straight from their original public repositories with size "
-        "and checksum verification, and each dataset keeps its source terms (for example, the Allen Brain Cell Atlas is under the "
-        "Allen Institute Terms of Use: noncommercial research use with citation required, https://alleninstitute.org/terms-of-use/). "
-        "Controlled-access datasets are never downloaded automatically.", "",
-        "## How we count", "",
-        "Every available paper shows its real usage numbers from day one, including zero (`0 views by people, 0 by AI agents, "
-        "0 downloads`), updated nightly without cookies or personal data storage:", "",
-        "- **Paper statuses and history:** Every known paper has one of four public statuses — **Requested** (an open community "
-        "request, ordered by votes), **In progress** (while we build and check the pack against the published figures; internal "
-        "build steps are never shown), **Available** (checked and archived, with a **New** label for 7 days after its first "
-        "release), or **Not possible** (with the reason, such as closed data or restrictive terms). Every status change is "
-        "appended permanently to an open history log on the repository's `stats` branch.",
-        "- **Views by people:** Browser page views of HTML pages, counted at most once per visitor per page per hour using a "
-        "daily-salted hash of address and browser (one-way, and it changes every day); that hash is kept for at most 2 hours to "
-        "recognise a repeat visit, then deleted. No cookies are set and no IP addresses or personal identifiers are kept "
-        "anywhere.",
-        "- **Views by AI agents:** Fetches of a paper's `AGENT.md` setup instructions (which every copied prompt makes) or its "
-        "plain-text `.md` twin by user-triggered AI agents and command-line clients, counted at most once per client per hour. "
-        "Automated search-engine and AI-training crawlers are recorded separately for internal diagnostics and are never shown in "
-        "public counts.",
-        f"- **Downloads:** Completed pack fetches via `rp get` (`{install} get`) plus unique downloads on Zenodo, dataset "
-        "downloads on Hugging Face, and release archive downloads on GitHub, shown as one total with the four-source breakdown on hover.",
-        "- **Votes and reader comments:** Votes on requested papers are shown as one combined number equal to website votes on "
-        "`runpapers.com` (counted at most once per browser and network per day without sign-in or cookies) plus thumbs-up "
-        "reactions on the paper's GitHub request issue, with both sources kept separate internally and shown on hover "
-        "(`N on runpapers.com, M on GitHub`). Reader comments require no account or email, appear as soon as they are "
-        "posted, and show only the date, optional display name, and comment text; maintainers remove spam, abuse and "
-        "personal details. Each paper page also asks \"Did this pack work for you?\": a thumbs up or down counts once per "
-        "browser and network per paper per day.",
-        "- **Self-tests and spike checks:** Automated end-to-end health checks (`st-*` self-test requests) and internal "
-        "verification runs are never counted. Any day where a paper's traffic exceeds 10 times its usual daily baseline is held "
-        "out of public totals for maintainer review.", "",
-        "## Open source and citing", "",
-        f"Code and packs: https://github.com/{repo} · Zenodo: https://zenodo.org/communities/runpapers · Hugging Face: https://huggingface.co/RunPapers. "
-        f"Request or vote for a paper on the Requests page or with `{install} request <DOI or PMID>`. "
-        "Cite the original paper first, the data repository per its terms, and the pack's archive DOI.",
-    ]
-    return "\n".join(lines) + "\n"
+    return f"""# About RunPapers
+
+RunPapers makes published papers usable by any scientist, programmer or not. For each paper we build a pack: the paper's numbers, the original data's location, and tested instructions for AI agents. You copy one prompt into your own agent (Claude Code, Codex, Antigravity or another one that can run commands), and in a few minutes it reproduces a figure from the original data and shows the paper's numbers next to its own. Then it is your analyst: ask it new questions about the same data. We check every pack against the paper before it is listed. RunPapers is free, open source and non-profit; we never see your questions and never run a model for you.
+
+## How we check every pack before listing
+
+- Every figure script re-runs from the original public data and matches the numbers printed in the paper.
+- A second reviewer who did not build the pack compares every reproduced panel side by side with the published figure.
+- Fresh AI agents from multiple providers reproduce a figure and answer held-out test questions from the copied prompt alone before release.
+- Discrepancies inside a published paper are documented openly rather than hidden.
+
+## Original data and terms
+
+RunPapers never re-hosts raw data. Your agent downloads files straight from their original public repositories with size and checksum verification, and each dataset keeps its source terms (for example, the Allen Brain Cell Atlas is under the Allen Institute Terms of Use: noncommercial research use with citation required, https://alleninstitute.org/terms-of-use/). Controlled-access datasets are never downloaded automatically.
+
+## How we count
+
+Every available paper shows its real usage numbers from day one, including zero (`0 views by people, 0 by AI agents, 0 downloads`), updated nightly without cookies or personal data storage:
+
+- **Paper statuses and history:** Every known paper has one of four public statuses — **Requested** (an open community request, ordered by votes), **In progress** (while we build and check the pack against the published figures; internal build steps are never shown), **Available** (checked and archived, with a **New** label for 7 days after its first release), or **Not possible** (with the reason, such as closed data or restrictive terms). Every status change is appended permanently to an open history log on the repository's `stats` branch.
+- **Views by people:** Browser page views of HTML pages, counted at most once per visitor per page per hour using a daily-salted hash of address and browser (one-way, and it changes every day); that hash is kept for at most 2 hours to recognise a repeat visit, then deleted. No cookies are set and no IP addresses or personal identifiers are kept anywhere.
+- **Views by AI agents:** Fetches of a paper's `AGENT.md` setup instructions (which every copied prompt makes) or its plain-text `.md` twin by user-triggered AI agents and command-line clients, counted at most once per client per hour. Automated search-engine and AI-training crawlers are recorded separately for internal diagnostics and are never shown in public counts.
+- **Downloads:** Completed pack fetches via `rp get` (`{install} get`) plus unique downloads on Zenodo, dataset downloads on Hugging Face, and release archive downloads on GitHub, shown as one total with the four-source breakdown on hover.
+- **Votes and reader comments:** Votes on requested papers are shown as one combined number equal to website votes on `runpapers.com` (counted at most once per browser and network per day without sign-in or cookies) plus thumbs-up reactions on the paper's GitHub request issue, with both sources kept separate internally and shown on hover (`N on runpapers.com, M on GitHub`). Reader comments require no account or email, appear as soon as they are posted, and show only the date, optional display name, and comment text; maintainers remove spam, abuse and personal details. Each paper page also asks "Did this pack work for you?": a thumbs up or down counts once per browser and network per paper per day.
+- **Self-tests and spike checks:** Automated end-to-end health checks (`st-*` self-test requests) and internal verification runs are never counted. Any day where a paper's traffic exceeds 10 times its usual daily baseline is held out of public totals for maintainer review.
+
+## Open source and citing
+
+Code and packs: https://github.com/{repo} · Zenodo: https://zenodo.org/communities/runpapers · Hugging Face: https://huggingface.co/RunPapers. Request or vote for a paper on the Requests page or with `{install} request <DOI or PMID>`. Cite the original paper first, the data repository per its terms, and the pack's archive DOI.
+"""
 
 
 def _human_request_status(status_key, reason=None):

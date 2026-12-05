@@ -2250,6 +2250,12 @@ class SiteV1Tests(unittest.TestCase):
         self.assertIn("- **Cell metadata** (`meta_1`, 2.0 MB) — Archive Beta", md_25)
         # Archive Alpha appeared first, so all 25 Alpha bullets precede Archive Beta.
         self.assertLess(md_25.index("`grid_25`"), md_25.index("`meta_1`"))
+        html_25 = site.paper_html({**base_card, "data": small_data}, "https://runpapers.com", "uvx runpapers", [])
+        self.assertNotIn("additional files", html_25)
+        for i in range(1, 26):
+            self.assertIn(f"<tr><td>Grid {i:02d}</td><td class=num>600 KB</td></tr>", html_25)
+        self.assertIn("<tr><td>Cell metadata</td><td class=num>2.0 MB</td></tr>", html_25)
+        self.assertLess(html_25.index("Grid 25"), html_25.index("Cell metadata"))
 
         # 2. Groups with > 25 files (e.g. 2,041 ~625 KB NRRDs) emit first 3 bullets + 1 summary bullet and keep index.md < 15 KB.
         large_data = [
@@ -2294,29 +2300,49 @@ class SiteV1Tests(unittest.TestCase):
         self.assertIn("- **Raw donor FASTQ** (`raw_seq`, controlled access) — NeMO Controlled", md_large)
         self.assertLess(len(md_large.encode("utf-8")), 15_000)
 
-        # 3. End-to-end `site.build` writes compact `index.md` and `AGENT.md` (< 15 KB) for a pack with > 25 data entries.
+        # 3. End-to-end `site.build` on a 2,041-file pack writes compact `index.md` (< 15 KB) and `index.html` (< 40 KB,
+        # keeping total first-load page + shared assets well below Spec 002's 300 KB ceiling).
         pdir = self.reg.pack_dir(self.DOI_RELEASED)
         extra_toml = "".join(
-            f'[[data]]\nid = "proj_{i:02d}"\ntitle = "Projection {i:02d}"\n'
-            f'url = "https://example.org/proj_{i:02d}.nrrd"\nsize = 625000\n'
-            f'sha256 = "{"a" * 64}"\nsource = "Allen Connectivity"\nlicense = "Allen Institute Terms of Use"\n'
-            for i in range(1, 31)
+            f'[[data]]\nid = "proj_{i:04d}"\ntitle = "Projection {i:04d}"\n'
+            f'url = "https://example.org/proj_{i:04d}.nrrd"\nsize = 625000\n'
+            f'sha256 = "{"a" * 64}"\nsource = "Allen & Connectivity"\nlicense = "Allen Institute Terms of Use"\n'
+            for i in range(1, 2042)
         )
         (pdir / "pack.toml").write_text((pdir / "pack.toml").read_text() + extra_toml)
         sdir, _ = site.build(self.reg, out=self.tmp / "site-large-group", base_url="https://runpapers.com", include_unreleased=True)
         rel_slug = ids.doi_slug(self.DOI_RELEASED)
-        built_md = (sdir / "papers" / rel_slug / "index.md").read_text()
+        built_md_path = sdir / "papers" / rel_slug / "index.md"
+        built_html_path = sdir / "papers" / rel_slug / "index.html"
+        built_md = built_md_path.read_text()
+        built_html = built_html_path.read_text()
         built_agent = (sdir / "papers" / rel_slug / "AGENT.md").read_text()
+        rem_2038_sz = site.fmt_bytes(2038 * 625_000)
+
         self.assertIn(f"- **Donor counts** (`counts`, {len(CSV)} B) — Public Archive", built_md)
-        self.assertIn("- **Projection 01** (`proj_01`, 625 KB) — Allen Connectivity", built_md)
-        self.assertIn("- **Projection 03** (`proj_03`, 625 KB) — Allen Connectivity", built_md)
-        self.assertNotIn("`proj_04`", built_md)
+        self.assertIn("- **Projection 0001** (`proj_0001`, 625 KB) — Allen & Connectivity", built_md)
+        self.assertIn("- **Projection 0003** (`proj_0003`, 625 KB) — Allen & Connectivity", built_md)
+        self.assertNotIn("`proj_0004`", built_md)
         self.assertIn(
-            f"- *...and 27 additional files ({site.fmt_bytes(27 * 625_000)}) from Allen Connectivity — all listed with checksums in `pack.toml`.*",
+            f"- *...and 2,038 additional files ({rem_2038_sz}) from Allen & Connectivity — all listed with checksums in `pack.toml`.*",
             built_md,
         )
-        self.assertLess(len(built_md.encode("utf-8")), 15_000)
+
+        self.assertIn(f"<tr><td>Donor counts</td><td class=num>{len(CSV)} B</td></tr>", built_html)
+        for i in (1, 2, 3):
+            self.assertIn(f"<tr><td>Projection {i:04d}</td><td class=num>625 KB</td></tr>", built_html)
+        self.assertNotIn("Projection 0004", built_html)
+        self.assertNotIn("Projection 2041", built_html)
+        self.assertIn(
+            f'...and 2,038 additional files ({rem_2038_sz}) from Allen &amp; Connectivity — all listed with checksums in <code>pack.toml</code>.',
+            built_html,
+        )
+
+        self.assertLess(built_md_path.stat().st_size, 15_000)
         self.assertLess(len(built_agent.encode("utf-8")), 15_000)
+        self.assertLess(built_html_path.stat().st_size, 40_000)
+        first_load_bytes, _ = self._first_load_bytes(sdir, built_html_path)
+        self.assertLess(first_load_bytes, 300_000)
 
 
 if __name__ == "__main__":
