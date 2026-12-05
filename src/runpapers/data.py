@@ -1,20 +1,27 @@
 """Fetching a pack's data from its original repository into a local cache, with resume and checksum checks.
 Controlled-access data is never fetched automatically; the user gets the access instructions instead."""
+import concurrent.futures
 import contextlib
 import hashlib
+import http.client
 import json
 import os
 import re
 import shutil
 import sys
 import tempfile
+import threading
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
 from . import DEFAULT_BASE, ids
 
 UA = f"runpapers/0.2 (+{DEFAULT_BASE})"
+SMALL_FILE_MAX_BYTES = 25_000_000
+MAX_FETCH_WORKERS = 8
+_SLEEP = time.sleep
 
 # Keep user-agent classification in exact parity with deploy/cloudflare/worker.js (kindOf).
 _AGENTS_RE = re.compile(
@@ -187,39 +194,34 @@ def cleanup_temp_dir(path, *, env=None):
             parent.rmdir()
 
 
+def _move_path(src, dst):
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        os.replace(src, dst)
+    except OSError:
+        shutil.move(str(src), str(dst))
+
+
 def _merge_or_replace_dir(legacy_dir, slug_dir):
     if legacy_dir == slug_dir or not legacy_dir.is_dir():
         return
     if not slug_dir.exists():
-        slug_dir.parent.mkdir(parents=True, exist_ok=True)
-        try:
-            os.replace(legacy_dir, slug_dir)
-        except OSError:
-            shutil.move(str(legacy_dir), str(slug_dir))
+        _move_path(legacy_dir, slug_dir)
         return
     for item in sorted(legacy_dir.rglob("*")):
-        rel = item.relative_to(legacy_dir)
-        target = slug_dir / rel
+        target = slug_dir / item.relative_to(legacy_dir)
         if item.is_dir():
             target.mkdir(parents=True, exist_ok=True)
         elif item.is_file():
             if not target.exists():
-                target.parent.mkdir(parents=True, exist_ok=True)
-                try:
-                    os.replace(item, target)
-                except OSError:
-                    shutil.move(str(item), str(target))
+                _move_path(item, target)
             elif target.is_file() and target.stat().st_size == item.stat().st_size:
                 item.unlink(missing_ok=True)
     for sub in sorted((p for p in legacy_dir.rglob("*") if p.is_dir()), reverse=True):
-        try:
+        with contextlib.suppress(OSError):
             sub.rmdir()
-        except OSError:
-            pass
-    try:
+    with contextlib.suppress(OSError):
         legacy_dir.rmdir()
-    except OSError:
-        pass
 
 
 def migrate_legacy_dir(parent_dir, doi):
@@ -229,12 +231,9 @@ def migrate_legacy_dir(parent_dir, doi):
     legacy_dir = base / ids.doi_relpath(doi)
     if legacy_dir != slug_dir and legacy_dir.is_dir():
         _merge_or_replace_dir(legacy_dir, slug_dir)
-        legacy_parent = legacy_dir.parent
-        if legacy_parent != base:
-            try:
-                legacy_parent.rmdir()
-            except OSError:
-                pass
+        if legacy_dir.parent != base:
+            with contextlib.suppress(OSError):
+                legacy_dir.parent.rmdir()
     return slug_dir
 
 
@@ -247,10 +246,8 @@ def migrate_usertest_dir(parent_dir, doi):
         if legacy_dir != slug_dir and legacy_dir.is_dir():
             _merge_or_replace_dir(legacy_dir, slug_dir)
             if legacy_dir.parent != base:
-                try:
+                with contextlib.suppress(OSError):
                     legacy_dir.parent.rmdir()
-                except OSError:
-                    pass
     return slug_dir
 
 
@@ -261,21 +258,11 @@ def rewrite_legacy_verify_paths(pack):
     v_dir = pack.dir / "verify"
     if not v_dir.is_dir():
         return []
-    slug = pack.slug
-    rel = ids.doi_relpath(pack.doi)
-    flat_rel = rel.replace("/", "_")
-    pairs = [
-        (f"papers/{rel}", f"papers/{slug}"),
-        (f"build/l1/{rel}", f"build/l1/{slug}"),
-        (f"build/release/{rel}", f"build/release/{slug}"),
-        (f"build/gallery/{rel}", f"build/gallery/{slug}"),
-        (f"refs/{rel}", f"refs/{slug}"),
-        (f"data/{rel}", f"data/{slug}"),
-        (f"releases/{rel}", f"releases/{slug}"),
-        (f"packs/{rel}", f"packs/{slug}"),
-        (f"usertest/{flat_rel}", f"usertest/{slug}"),
-        (f"usertest/{rel}", f"usertest/{slug}"),
-    ]
+    slug, rel = pack.slug, ids.doi_relpath(pack.doi)
+    prefixes = ("papers", "build/l1", "build/release", "build/gallery", "refs", "data", "releases", "packs")
+    pairs = [*(
+        (f"{p}/{rel}", f"{p}/{slug}") for p in prefixes
+    ), (f"usertest/{rel.replace('/', '_')}", f"usertest/{slug}"), (f"usertest/{rel}", f"usertest/{slug}")]
 
     def _transform(val):
         if isinstance(val, str):
@@ -363,13 +350,54 @@ def _download(url, dest, size, quiet=False):
     os.replace(part, dest)
 
 
+def _bad_checksum(eid, dest):
+    bad = dest.with_name(dest.name + ".bad")
+    if dest.exists():
+        os.replace(dest, bad)
+    dest.with_name(dest.name + ".part").unlink(missing_ok=True)
+    raise SystemExit(f"{eid}: checksum or size mismatch after download (kept as {bad}); "
+                     f"the source file may have changed: report it to the pack maintainers")
+
+
+def _fetch_one(e, dest, quiet=False, cancel=None, log_each=True, clean_part=False):
+    part, sz = dest.with_name(dest.name + ".part"), int(e.get("size") or 0)
+    stop = lambda: bool(cancel and cancel.is_set())
+    if stop():
+        return
+    if clean_part:
+        part.unlink(missing_ok=True)
+    if not quiet and log_each:
+        print(f"fetching {e['id']} ({sz / 1e6:.0f} MB) from {e.get('source', e['url'])}", file=sys.stderr)
+    for attempt in range(3):
+        if stop():
+            break
+        try:
+            _download(e["url"], dest, sz, quiet)
+            break
+        except (OSError, http.client.HTTPException) as ex:
+            if isinstance(ex, urllib.error.HTTPError):
+                ex.close()
+            if clean_part or stop():
+                part.unlink(missing_ok=True)
+            if stop():
+                return
+            if attempt == 2:
+                raise SystemExit(f"download failed for {e['id']}: {ex}")
+            (cancel.wait if cancel and time.sleep is _SLEEP else time.sleep)(3 * (attempt + 1))
+    if stop():
+        part.unlink(missing_ok=True)
+        return
+    if not verified(dest, e):
+        _bad_checksum(e["id"], dest)
+
+
 def fetch(pack, only=None, quiet=False, dest_dir=None, **_ignored):
     """Make requested open data files (or all open files when only is None) present and verified. Returns {id: path} and notes."""
     if isinstance(only, str):
         only = None
     dd = Path(dest_dir) if dest_dir else data_dir(pack.doi)
     dd.mkdir(parents=True, exist_ok=True)
-    paths, notes = {}, []
+    paths, notes, small, large, dups, seen = {}, [], [], [], [], set()
     for e in pack.data:
         if only is not None and e["id"] not in only:
             continue
@@ -377,21 +405,37 @@ def fetch(pack, only=None, quiet=False, dest_dir=None, **_ignored):
             notes.append(f"{e['id']}: controlled access. {e.get('access_note', 'Apply to the repository named in source; RunPapers never downloads it.')}")
             continue
         dest = dd / filename(e)
-        if not verified(dest, e):
-            if not quiet:
-                print(f"fetching {e['id']} ({int(e['size']) / 1e6:.0f} MB) from {e.get('source', e['url'])}", file=sys.stderr)
-            for attempt in range(3):
-                try:
-                    _download(e["url"], dest, int(e["size"]), quiet)
-                    break
-                except OSError as ex:  # network hiccup: resume from the .part file
-                    if attempt == 2:
-                        raise SystemExit(f"download failed for {e['id']}: {ex}")
-                    time.sleep(3 * (attempt + 1))
-            if not verified(dest, e):
-                bad = dest.with_name(dest.name + ".bad")
-                os.replace(dest, bad)
-                raise SystemExit(f"{e['id']}: checksum or size mismatch after download (kept as {bad}); "
-                                 f"the source file may have changed: report it to the pack maintainers")
         paths[e["id"]] = str(dest)
+        if not verified(dest, e):
+            if dest in seen:
+                dups.append((e, dest))
+            else:
+                seen.add(dest)
+                (small if int(e.get("size") or 0) <= SMALL_FILE_MAX_BYTES else large).append((e, dest))
+    if small:
+        workers, log_each = min(MAX_FETCH_WORKERS, len(small)), len(small) <= 25
+        if not quiet and not log_each:
+            print(f"fetching {len(small)} files ({sum(int(e.get('size') or 0) for e, _ in small) / 1e6:.0f} MB) with {workers} workers...", file=sys.stderr)
+        cancel, errs = threading.Event(), {}
+        pool = concurrent.futures.ThreadPoolExecutor(max_workers=workers)
+        try:
+            futs = {pool.submit(_fetch_one, e, d, quiet, cancel, log_each, True): i for i, (e, d) in enumerate(small)}
+            for fut in concurrent.futures.as_completed(futs):
+                try:
+                    fut.result()
+                except BaseException as exc:
+                    errs[futs[fut]] = exc
+                    cancel.set()
+        finally:
+            pool.shutdown(wait=True, cancel_futures=True)
+            if errs:
+                for _, d in small:
+                    d.with_name(d.name + ".part").unlink(missing_ok=True)
+        if errs:
+            raise errs[min(errs)]
+    for e, dest in large:
+        _fetch_one(e, dest, quiet)
+    for e, dest in dups:
+        if not verified(dest, e):
+            _bad_checksum(e["id"], dest)
     return paths, notes

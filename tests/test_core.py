@@ -1118,10 +1118,6 @@ source = "Fig 6B interval"
         self.assertIsNone(forbidden.search(newpack.SKILL_TEMPLATE))
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class FakeZenodo:
     """A tiny stand-in for the Zenodo deposit API (create, upload, metadata, publish, new version)."""
     def __init__(self):
@@ -1458,3 +1454,233 @@ class Release(Base):
         git("commit", "-q", "-m", "Delete leaked file")
         findings = release.prepublish_scan(self.reg)
         self.assertIn(("error", "git history"), {(s, w) for s, w, _ in findings})
+
+
+class DataFetchConcurrency(Base):
+    def test_concurrent_small_fetch_order_and_sequential_large_resume(self):
+        import http.server
+        import socketserver
+        import threading
+        from unittest import mock
+        from runpapers import data
+
+        self.assertEqual(data.SMALL_FILE_MAX_BYTES, 25_000_000)
+        self.assertEqual(data.MAX_FETCH_WORKERS, 8)
+
+        blobs = {f"small_{i:02d}.bin": f"payload-{i:02d}-".encode() * 20 for i in range(16)}
+        large_blob = b"LARGE-CHUNK-" * 300  # 3600 B (> patched 1024 B threshold)
+        blobs["large_0.bin"] = large_blob
+        cached_blob = b"already-verified-small"
+
+        lock = threading.Lock()
+        in_flight = 0
+        peak_small = 0
+        peak_during_large = 0
+        overlap_ready = threading.Event()
+        requests_seen = []
+
+        class ThreadedHTTPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
+            daemon_threads = True
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *_args):
+                pass
+
+            def do_GET(self):
+                nonlocal in_flight, peak_small, peak_during_large
+                name = self.path.lstrip("/")
+                body = blobs[name]
+                rng = self.headers.get("Range")
+                with lock:
+                    in_flight += 1
+                    requests_seen.append((name, rng))
+                    if name.startswith("small_"):
+                        peak_small = max(peak_small, in_flight)
+                        if in_flight >= 4:
+                            overlap_ready.set()
+                    else:
+                        peak_during_large = max(peak_during_large, in_flight)
+                try:
+                    if name.startswith("small_"):
+                        overlap_ready.wait(timeout=1.5)
+                    if rng and rng.startswith("bytes="):
+                        start = int(rng.split("=", 1)[1].split("-", 1)[0])
+                        chunk = body[start:]
+                        self.send_response(206)
+                        self.send_header("Content-Length", str(len(chunk)))
+                        self.end_headers()
+                        self.wfile.write(chunk)
+                    else:
+                        self.send_response(200)
+                        self.send_header("Content-Length", str(len(body)))
+                        self.end_headers()
+                        self.wfile.write(body)
+                finally:
+                    with lock:
+                        in_flight -= 1
+
+        srv = ThreadedHTTPServer(("127.0.0.1", 0), Handler)
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        base_url = f"http://127.0.0.1:{srv.server_port}"
+
+        dest_dir = self.tmp / "concurrent-cache"
+        dest_dir.mkdir(parents=True, exist_ok=True)
+        (dest_dir / "cached_0.bin").write_bytes(cached_blob)
+        # Seed partial file for large_0 to verify sequential Range-resume preserved for > threshold files.
+        (dest_dir / "large_0.bin.part").write_bytes(large_blob[:1000])
+        # Seed stale .part for a small file to verify small-file fetch cleans it and fetches fresh.
+        (dest_dir / "small_00.bin.part").write_bytes(b"stale-garbage")
+
+        # Interleave controlled, cached, small, and large entries to verify exact pack.data return ordering.
+        entries = [
+            {"id": "small_00", "filename": "small_00.bin", "url": f"{base_url}/small_00.bin", "size": len(blobs["small_00.bin"]), "sha256": hashlib.sha256(blobs["small_00.bin"]).hexdigest(), "source": "TestRepo"},
+            {"id": "ctrl_raw", "url": f"{base_url}/never", "access": "controlled", "source": "dbGaP", "access_note": "Controlled."},
+            {"id": "cached_0", "filename": "cached_0.bin", "url": f"{base_url}/never_cached", "size": len(cached_blob), "sha256": hashlib.sha256(cached_blob).hexdigest(), "source": "TestRepo"},
+            {"id": "large_0", "filename": "large_0.bin", "url": f"{base_url}/large_0.bin", "size": len(large_blob), "sha256": hashlib.sha256(large_blob).hexdigest(), "source": "TestRepo"},
+        ]
+        for i in range(1, 16):
+            fn = f"small_{i:02d}.bin"
+            entries.append({
+                "id": f"small_{i:02d}",
+                "filename": fn,
+                "url": f"{base_url}/{fn}",
+                "size": len(blobs[fn]),
+                "sha256": hashlib.sha256(blobs[fn]).hexdigest(),
+                "source": "TestRepo",
+            })
+
+        class DummyPack:
+            doi = DOI
+            data = entries
+
+        with mock.patch.object(data, "SMALL_FILE_MAX_BYTES", 1024):
+            paths, notes = data.fetch(DummyPack, quiet=True, dest_dir=dest_dir)
+
+        expected_ids = ["small_00", "cached_0", "large_0", *(f"small_{i:02d}" for i in range(1, 16))]
+        self.assertEqual(list(paths.keys()), expected_ids)
+        self.assertEqual(len(notes), 1)
+        self.assertIn("ctrl_raw: controlled access", notes[0])
+        self.assertGreaterEqual(peak_small, 2)
+        self.assertLessEqual(peak_small, data.MAX_FETCH_WORKERS)
+        self.assertEqual(peak_during_large, 1)
+        self.assertIn(("large_0.bin", "bytes=1000-"), requests_seen)
+        self.assertIn(("small_00.bin", None), requests_seen)
+        self.assertFalse(any(n == "never_cached" for n, _ in requests_seen))
+        self.assertEqual(list(dest_dir.glob("*.part")), [])
+
+        for e in entries:
+            if e.get("access") == "controlled":
+                continue
+            p = Path(paths[e["id"]])
+            self.assertTrue(p.is_file(), e["id"])
+            self.assertTrue(p.with_name(p.name + ".ok").is_file(), e["id"])
+            self.assertTrue(data.verified(p, e), e["id"])
+
+        # Second fetch hits zero network requests and preserves `only` filter order.
+        requests_seen.clear()
+        paths2, _ = data.fetch(DummyPack, only={"small_05", "small_00"}, quiet=True, dest_dir=dest_dir)
+        self.assertEqual(list(paths2.keys()), ["small_00", "small_05"])
+        self.assertEqual(requests_seen, [])
+
+    def test_concurrent_small_fetch_retries_and_failure_cleanup(self):
+        import http.server
+        import socketserver
+        import threading
+        from unittest import mock
+        from runpapers import data
+
+        good_a = b"good-file-a" * 10
+        good_b = b"good-file-b" * 10
+        counts = {}
+        lock = threading.Lock()
+
+        class ThreadedHTTPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
+            daemon_threads = True
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *_args):
+                pass
+
+            def do_GET(self):
+                name = self.path.lstrip("/")
+                with lock:
+                    counts[name] = counts.get(name, 0) + 1
+                    c = counts[name]
+                if name == "flaky.bin" and c <= 2:
+                    self.send_response(503)
+                    self.end_headers()
+                    return
+                if name == "always_500.bin":
+                    self.send_response(500)
+                    self.end_headers()
+                    return
+                if name == "corrupt.bin":
+                    bad_bytes = b"x" * len(good_a)
+                    self.send_response(200)
+                    self.send_header("Content-Length", str(len(bad_bytes)))
+                    self.end_headers()
+                    self.wfile.write(bad_bytes)
+                    return
+                payload = good_a if name in ("flaky.bin", "good_a.bin") else good_b
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+
+        srv = ThreadedHTTPServer(("127.0.0.1", 0), Handler)
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        base_url = f"http://127.0.0.1:{srv.server_port}"
+
+        # 1. Transient failures retry up to 3 attempts and succeed cleanly.
+        sleeps = []
+        d1 = self.tmp / "retry-ok"
+        class FlakyPack:
+            doi = DOI
+            data = [
+                {"id": "flaky", "filename": "flaky.bin", "url": f"{base_url}/flaky.bin", "size": len(good_a), "sha256": hashlib.sha256(good_a).hexdigest()},
+                {"id": "good_b", "filename": "good_b.bin", "url": f"{base_url}/good_b.bin", "size": len(good_b), "sha256": hashlib.sha256(good_b).hexdigest()},
+            ]
+        with mock.patch.object(data.time, "sleep", sleeps.append):
+            paths, _ = data.fetch(FlakyPack, quiet=True, dest_dir=d1)
+        self.assertEqual(list(paths.keys()), ["flaky", "good_b"])
+        self.assertEqual(sleeps, [3, 6])
+        self.assertEqual(counts["flaky.bin"], 3)
+        self.assertEqual(list(d1.glob("*.part")), [])
+
+        # 2. Permanent 3-attempt download failure raises clean SystemExit and leaves zero .part files.
+        d2 = self.tmp / "retry-fail"
+        class FailPack:
+            doi = DOI
+            data = [
+                {"id": "good_a", "filename": "good_a.bin", "url": f"{base_url}/good_a.bin", "size": len(good_a), "sha256": hashlib.sha256(good_a).hexdigest()},
+                {"id": "broken", "filename": "always_500.bin", "url": f"{base_url}/always_500.bin", "size": len(good_a), "sha256": hashlib.sha256(good_a).hexdigest()},
+            ]
+        with mock.patch.object(data.time, "sleep", lambda _s: None):
+            with self.assertRaises(SystemExit) as ctx:
+                data.fetch(FailPack, quiet=True, dest_dir=d2)
+        self.assertIn("download failed for broken", str(ctx.exception))
+        self.assertEqual(counts["always_500.bin"], 3)
+        self.assertEqual(list(d2.glob("*.part")), [])
+
+        # 3. Checksum mismatch moves corrupt file to .bad, raises clean SystemExit, and leaves zero .part files.
+        d3 = self.tmp / "checksum-fail"
+        class CorruptPack:
+            doi = DOI
+            data = [
+                {"id": "good_a", "filename": "good_a.bin", "url": f"{base_url}/good_a.bin", "size": len(good_a), "sha256": hashlib.sha256(good_a).hexdigest()},
+                {"id": "corrupt", "filename": "corrupt.bin", "url": f"{base_url}/corrupt.bin", "size": len(good_a), "sha256": hashlib.sha256(good_a).hexdigest()},
+            ]
+        with self.assertRaises(SystemExit) as ctx2:
+            data.fetch(CorruptPack, quiet=True, dest_dir=d3)
+        self.assertIn("corrupt: checksum or size mismatch after download", str(ctx2.exception))
+        self.assertTrue((d3 / "corrupt.bin.bad").is_file())
+        self.assertFalse((d3 / "corrupt.bin").exists())
+        self.assertEqual(list(d3.glob("*.part")), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

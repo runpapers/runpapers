@@ -2187,6 +2187,137 @@ class SiteV1Tests(unittest.TestCase):
                 },
             )
 
+    def test_paper_md_groups_data_by_source_and_summarizes_groups_over_25_files(self):
+        base_card = {
+            "doi": "10.1016/j.cell.2026.99.001",
+            "slug": "10-1016-j-cell-2026-99-001",
+            "pmid": "99887766",
+            "title": "Mesoscale connectivity atlas",
+            "authors": ["Ada Lovelace", "Alan Turing"],
+            "journal": "Cell",
+            "year": 2026,
+            "paper_license": "CC-BY-4.0",
+            "version": "0.1.0",
+            "pack_license": "CC-BY-4.0",
+            "summary": "Synthetic pack card for data Markdown rendering tests.",
+            "recipes": [
+                {
+                    "id": "fig6",
+                    "panel": "Figure 6F-I",
+                    "title": "Connectome projection density",
+                    "data": ["allen_0001"],
+                    "needs": {"memory_gb": 8, "gpu": False, "minutes": 5},
+                }
+            ],
+            "resources": {
+                "disk_bytes": 2_000_000_000,
+                "data_bytes": 1_280_000_000,
+                "memory_gb": 8,
+                "gpu": False,
+                "recipe_minutes": 5,
+            },
+            "tags": {"species": ["Mouse"], "tissue_cell": ["Striatum"]},
+            "usage": {
+                "people_views": 0,
+                "agent_views": 0,
+                "downloads": 0,
+                "downloads_breakdown": {"rp_get": 0, "zenodo": 0, "huggingface": 0, "github": 0},
+            },
+        }
+
+        # 1. Groups with <= 25 files emit all individual bullets in first-seen (source, license) order with zero summary lines.
+        small_data = []
+        for i in range(1, 26):
+            small_data.append({
+                "id": f"grid_{i:02d}",
+                "title": f"Grid {i:02d}",
+                "size": 600_000,
+                "source": "Archive Alpha",
+                "license": "CC-BY-4.0",
+            })
+            if i == 1:
+                small_data.append({
+                    "id": "meta_1",
+                    "title": "Cell metadata",
+                    "size": 2_000_000,
+                    "source": "Archive Beta",
+                    "license": "CC0-1.0",
+                })
+        md_25 = site.paper_md({**base_card, "data": small_data}, "https://runpapers.com")
+        self.assertNotIn("additional files", md_25)
+        for i in range(1, 26):
+            self.assertIn(f"- **Grid {i:02d}** (`grid_{i:02d}`, 600 KB) — Archive Alpha", md_25)
+        self.assertIn("- **Cell metadata** (`meta_1`, 2.0 MB) — Archive Beta", md_25)
+        # Archive Alpha appeared first, so all 25 Alpha bullets precede Archive Beta.
+        self.assertLess(md_25.index("`grid_25`"), md_25.index("`meta_1`"))
+
+        # 2. Groups with > 25 files (e.g. 2,041 ~625 KB NRRDs) emit first 3 bullets + 1 summary bullet and keep index.md < 15 KB.
+        large_data = [
+            {
+                "id": f"allen_{i:04d}",
+                "title": f"Allen projection {i:04d}",
+                "size": 625_000,
+                "source": "Allen Mouse Brain Connectivity Atlas",
+                "license": "Allen Institute Terms of Use",
+            }
+            for i in range(1, 2042)
+        ] + [
+            {
+                "id": "portal_h5ad",
+                "title": "Striatal atlas h5ad",
+                "size": 591_000_000,
+                "source": "Striatal Zones Portal",
+                "license": "CC-BY-4.0",
+            },
+            {
+                "id": "raw_seq",
+                "title": "Raw donor FASTQ",
+                "access": "controlled",
+                "source": "NeMO Controlled",
+                "license": "Controlled",
+            },
+        ]
+        md_large = site.paper_md({**base_card, "data": large_data}, "https://runpapers.com")
+        for i in (1, 2, 3):
+            self.assertIn(
+                f"- **Allen projection {i:04d}** (`allen_{i:04d}`, 625 KB) — Allen Mouse Brain Connectivity Atlas",
+                md_large,
+            )
+        self.assertNotIn("`allen_0004`", md_large)
+        self.assertNotIn("`allen_2041`", md_large)
+        rem_sz = site.fmt_bytes(2038 * 625_000)
+        self.assertIn(
+            f"- *...and 2,038 additional files ({rem_sz}) from Allen Mouse Brain Connectivity Atlas — all listed with checksums in `pack.toml`.*",
+            md_large,
+        )
+        self.assertIn("- **Striatal atlas h5ad** (`portal_h5ad`, 591 MB) — Striatal Zones Portal", md_large)
+        self.assertIn("- **Raw donor FASTQ** (`raw_seq`, controlled access) — NeMO Controlled", md_large)
+        self.assertLess(len(md_large.encode("utf-8")), 15_000)
+
+        # 3. End-to-end `site.build` writes compact `index.md` and `AGENT.md` (< 15 KB) for a pack with > 25 data entries.
+        pdir = self.reg.pack_dir(self.DOI_RELEASED)
+        extra_toml = "".join(
+            f'[[data]]\nid = "proj_{i:02d}"\ntitle = "Projection {i:02d}"\n'
+            f'url = "https://example.org/proj_{i:02d}.nrrd"\nsize = 625000\n'
+            f'sha256 = "{"a" * 64}"\nsource = "Allen Connectivity"\nlicense = "Allen Institute Terms of Use"\n'
+            for i in range(1, 31)
+        )
+        (pdir / "pack.toml").write_text((pdir / "pack.toml").read_text() + extra_toml)
+        sdir, _ = site.build(self.reg, out=self.tmp / "site-large-group", base_url="https://runpapers.com", include_unreleased=True)
+        rel_slug = ids.doi_slug(self.DOI_RELEASED)
+        built_md = (sdir / "papers" / rel_slug / "index.md").read_text()
+        built_agent = (sdir / "papers" / rel_slug / "AGENT.md").read_text()
+        self.assertIn(f"- **Donor counts** (`counts`, {len(CSV)} B) — Public Archive", built_md)
+        self.assertIn("- **Projection 01** (`proj_01`, 625 KB) — Allen Connectivity", built_md)
+        self.assertIn("- **Projection 03** (`proj_03`, 625 KB) — Allen Connectivity", built_md)
+        self.assertNotIn("`proj_04`", built_md)
+        self.assertIn(
+            f"- *...and 27 additional files ({site.fmt_bytes(27 * 625_000)}) from Allen Connectivity — all listed with checksums in `pack.toml`.*",
+            built_md,
+        )
+        self.assertLess(len(built_md.encode("utf-8")), 15_000)
+        self.assertLess(len(built_agent.encode("utf-8")), 15_000)
+
 
 if __name__ == "__main__":
     unittest.main()

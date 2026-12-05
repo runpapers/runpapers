@@ -502,9 +502,6 @@ else openFeedback();
 })();
 """
 
-FORMS_CSS = """
-"""
-
 FORMS_JS = r"""(function () {
 "use strict";
 const TURNSTILE_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
@@ -1686,6 +1683,16 @@ def _data_sources(card):
     return list(dict.fromkeys(d.get("source", "").strip() for d in card.get("data", []) if d.get("source", "").strip()))
 
 
+def _group_data_by_source(data_items):
+    grouped = {}
+    for d in data_items or ():
+        grouped.setdefault(
+            ((d.get("source") or "original repository").strip(), (d.get("license") or "not recorded").strip()),
+            [],
+        ).append(d)
+    return grouped
+
+
 def _extract_unsupported_questions(pk):
     explicit = pk.meta.get("pack", {}).get("unsupported_questions") or pk.meta.get("pack", {}).get("cannot_answer")
     if isinstance(explicit, list):
@@ -2029,24 +2036,29 @@ def _figures_pdf_label(fpdf):
     return f"All reproduced figures ({', '.join(bits)})"
 
 
-def _figures_pdf_html(card):
+def _figures_pdf_links(card):
     fpdf = card.get("figures_pdf")
     if not isinstance(fpdf, dict) or not fpdf.get("url"):
-        return ""
-    label = _figures_pdf_label(fpdf)
+        return None
     mirror = fpdf.get("mirror_url") or (fpdf.get("hf_url") if fpdf.get("hf_url") != fpdf.get("url") else None)
+    return _figures_pdf_label(fpdf), fpdf["url"], mirror
+
+
+def _figures_pdf_html(card):
+    info = _figures_pdf_links(card)
+    if not info:
+        return ""
+    label, url, mirror = info
     mirror_bit = f' · <a href="{e(mirror)}" rel="noopener">Hugging Face mirror</a>' if mirror else ""
-    return f'<p class="pdf-line"><a href="{e(fpdf["url"])}" rel="noopener"><b>{e(label)}</b></a>{mirror_bit}</p>\n'
+    return f'<p class="pdf-line"><a href="{e(url)}" rel="noopener"><b>{e(label)}</b></a>{mirror_bit}</p>\n'
 
 
 def _figures_pdf_md_lines(card):
-    fpdf = card.get("figures_pdf")
-    if not isinstance(fpdf, dict) or not fpdf.get("url"):
+    info = _figures_pdf_links(card)
+    if not info:
         return []
-    label = _figures_pdf_label(fpdf)
-    mirror = fpdf.get("mirror_url") or (fpdf.get("hf_url") if fpdf.get("hf_url") != fpdf.get("url") else None)
-    mirror_bit = f" · [Hugging Face mirror]({mirror})" if mirror else ""
-    return [f"**[{label}]({fpdf['url']})**{mirror_bit}", ""]
+    label, url, mirror = info
+    return [f"**[{label}]({url})**{f' · [Hugging Face mirror]({mirror})' if mirror else ''}", ""]
 
 
 def paper_md(card, base, install="uvx runpapers", results=None, repo="runpapers/runpapers"):
@@ -2125,9 +2137,14 @@ def paper_md(card, base, install="uvx runpapers", results=None, repo="runpapers/
         f"Data stay in their original archive ({sources}); your agent downloads files directly with checksum verification.",
         f"Terms: {terms}", "",
     ]
-    for d in card.get("data", []):
-        sz = "controlled access" if d.get("access") == "controlled" else fmt_bytes(d.get("size", 0))
-        lines.append(f"- **{d.get('title') or d['id']}** (`{d['id']}`, {sz}) — {d.get('source', '')}")
+    for (src_val, _), grp in _group_data_by_source(card.get("data", [])).items():
+        for d in grp[:3] if len(grp) > 25 else grp:
+            sz = "controlled access" if d.get("access") == "controlled" else fmt_bytes(d.get("size", 0))
+            lines.append(f"- **{d.get('title') or d['id']}** (`{d['id']}`, {sz}) — {d.get('source', '')}")
+        if len(grp) > 25:
+            rem = grp[3:]
+            rem_sz = fmt_bytes(sum(int(d.get("size") or 0) for d in rem if d.get("access") != "controlled")) if any(d.get("access") != "controlled" for d in rem) else "controlled access"
+            lines.append(f"- *...and {len(rem):,} additional files ({rem_sz}) from {src_val} — all listed with checksums in `pack.toml`.*")
     tag_lines = [f"- **{vocab.GROUP_TITLES[g]}:** {', '.join(card['tags'][g])}"
                  for g in vocab.GROUPS if (card.get("tags") or {}).get(g)]
     if tag_lines:
@@ -2899,13 +2916,7 @@ def paper_html(card, base, install, figs, results=None, repo="runpapers/runpaper
     total_bytes = sum(int(d.get("size") or 0) for d in data_items if d.get("access") != "controlled")
     src_li = "; ".join(e(s_) for s_ in sources) or "the original public repository"
     terms_li = "; ".join(linkify(t) for t in terms) or "see the original repository"
-    lic_index = {}
-    grouped = {}
-    for d in data_items:
-        src_val = (d.get("source") or "original repository").strip()
-        lic_val = (d.get("license") or "not recorded").strip()
-        lic_index.setdefault(lic_val, len(lic_index) + 1)
-        grouped.setdefault((src_val, lic_val), []).append(d)
+    grouped = _group_data_by_source(data_items)
     file_rows = []
     for (src_val, lic_val), grp in grouped.items():
         file_rows.append(f'<tr class="data-src"><th colspan="2">{e(src_val)} · {linkify(lic_val)}</th></tr>')
@@ -3176,23 +3187,6 @@ def _pack_cite(card, base):
 
 def _pack_cite_html(card, base):
     return linkify(_pack_cite(card, base))
-
-
-def _release_html(card):
-    r = card.get("release")
-    new_html = '<span class="flag-new">New</span>' if _card_is_new(card) else ""
-    if not r:
-        return f'<p class="small">{new_html}</p>' if new_html else ""
-    links = [f'archived on Zenodo: <a href="https://doi.org/{e(r["doi"])}" rel="noopener">doi:{e(r["doi"])}</a>' if r.get("doi") else "",
-             f'<a href="{e(r["huggingface"])}" rel="noopener">Hugging Face dataset</a>' if r.get("huggingface") else "",
-             (f'<a href="{e(r["github"])}" rel="noopener">'
-              f'{"GitHub release" if "/releases/" in str(r["github"]) else "Source on GitHub"}</a>') if r.get("github") else ""]
-    prefix = f"{new_html} " if new_html else ""
-    link_part = f": {' · '.join(x for x in links if x)}" if any(links) else ""
-    rel_line = f'<p class="small">{prefix}Released v{e(r["version"])}{link_part}</p>'
-    if r.get("update_in_progress"):
-        rel_line += f'\n<p class="small mut">Version v{e(r["version"])} (an update is being checked).</p>'
-    return rel_line
 
 
 def _published_releases_manifest(pk, github_repo="runpapers/runpapers", hf_org="RunPapers"):
@@ -3884,7 +3878,7 @@ def build(
     out.mkdir(parents=True)
     (out / "papers").mkdir(parents=True, exist_ok=True)
     tokens_css = _copy_brand_assets(out, reg.root)
-    (out / "style.css").write_text(minify_css(tokens_css + FONT_FACES_CSS + CSS + FORMS_CSS + papers_page.PAPERS_SHARED_CSS))
+    (out / "style.css").write_text(minify_css(tokens_css + FONT_FACES_CSS + CSS + papers_page.PAPERS_SHARED_CSS))
     (out / "site.js").write_text(minify_js(SITE_JS))
     (out / "search.js").write_text(minify_js(papers_page.SEARCH_JS))
     (out / "forms.js").write_text(minify_js(FORMS_JS))
@@ -4056,24 +4050,14 @@ def build(
             planned[d] = {**p, "status": normalize_public_status_key(p.get("status"))}
     for d, upk in unreleased_packs.items():
         if d not in card_dois and d not in planned:
-            h_info = active_hold(upk)
-            h_reason = str(h_info.get("reason") or "").strip() if h_info else None
-            planned[d] = {
+            planned[d] = _unreleased_planned_fields({
                 "doi": d,
-                "pmid": upk.paper.get("pmid"),
-                "pmcid": upk.paper.get("pmcid"),
-                "preprint_doi": upk.preprint_doi,
-                "other_dois": upk.other_dois,
                 "title": upk.title,
                 "first_author": upk.paper.get("first_author"),
                 "senior_author": upk.paper.get("senior_author"),
                 "journal": upk.paper.get("journal"),
                 "year": upk.paper.get("year"),
-                "collections": upk.paper.get("collections", []),
-                "tags": upk.tags,
-                "status": "in_progress",
-                **({"status_reason": h_reason} if h_reason else {}),
-            }
+            }, upk, active_hold(upk))
 
     for d, cinfo in closed_np.items():
         if d in card_dois or d in in_progress_dois:
