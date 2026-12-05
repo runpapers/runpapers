@@ -1718,7 +1718,7 @@ tolerance = { exact = true }
 source = "Results p.7340 and Figure 6D: longitudinal PC aligns with VM-DL axis"
 kind = "figure"
 required = true
-note = "StandardScaler-scaled non-spatial PCA longitudinal 0-based PC aligns with the STH major axis across marmoset (PC2), macaque (PC2), and human (PC3)."
+note = "StandardScaler-scaled non-spatial PCA longitudinal 0-based PC aligns with the STH major axis across marmoset (PC2), macaque (PC2), and human (PC3). Scaling (scale=True) and 0-based PC naming follow gradient_utils.py defaults (run_pca_on_spatial_cells, add_pcs_to_obs), while which PC appears in each Figure 6D panel was inferred by visual comparison because no figure_6 notebook was released."
 
 [[target]]
 recipe = "fig6def"
@@ -1749,6 +1749,16 @@ source = "Figure 6E right: DCC and SORCS3 curves rise left-to-right"
 kind = "discrepancy"
 required = false
 note = "Figure 6E right is rendered in the published left-to-right orientation for visual parity, while metrics remain anatomically anchored along VM-to-DL: both spatial MERSCOPE (r = -0.05 to -0.19 toward DL on sections z=14 and z=15; mean expression higher in ventromedial Human-395 than dorsolateral Human-549) and independent 10x Multiome snRNA-seq (Human-395 DCC = 8.10, SORCS3 = 6.55 vs Human-549 DCC = 7.80, SORCS3 = 6.16 ln(CPM+1)) place DCC and SORCS3 higher ventromedially. Because the published human panel lacks an anchor gene such as ADCYAP1 and no figure_6 notebook was released, the published human axis is most likely reversed. Notably, Results p. 7342 also labels marmoset SCN4B/SLIT2 and macaque GPC5 'high-VM/low-DL' even though both the published curves and ours rise toward DL."
+
+[[target]]
+recipe = "fig6def"
+metric = "marmoset_scn4b_right_endpoint"
+expected = 1.0
+tolerance = { abs = 0.05 }
+source = "Figure 6E left: marmoset SCN4B holds at 1.0 from ~0.85 to 1.0"
+kind = "discrepancy"
+required = false
+note = "Because no figure_6 notebook was released, Figure 6E LOWESS settings (batch-normalized-raw, frac=0.25, it=3, y/ymax, per-panel autoscaling) were chosen by visual comparison after testing 16 axis, single-plane vs multi-plane, expression-layer, per-gene z-score, binning, and LOWESS variants. While the human panel matches closely, five NHP curve shape differences remain: (1) marmoset DRD2 shows a published secondary peak near 1.0 around 0.35 and a -0.25 tail vs our steady decline with a shoulder near 0.4 to -0.13; (2) marmoset SCN4B starts near 0.33 and holds at 1.0 from ~0.85 onward vs starting near 0.05 and ending near 0.76 here; (3) macaque DRD2 drops fastest and stays lowest from ~0.3 onward vs rising above HTR2C and TACR1 toward the end here; (4) macaque GPC5 plateaus by ~0.7 vs rising to the end here; and (5) macaque TACR1 starts below its maximum and peaks near 0.1 vs starting at its maximum here."
 
 # --- Figure 7A: Globus pallidus rostral-to-caudal montages ---
 

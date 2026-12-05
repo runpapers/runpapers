@@ -263,6 +263,7 @@ def main() -> None:
     ax_sch.axis("off")
 
     gene_corrs = {}
+    curve_diag = {}
     for idx, sp in enumerate(SPECIES_ORDER):
         ax = fig.add_subplot(gs_e[0, idx + 1])
         d = sp_data[sp]
@@ -273,6 +274,7 @@ def main() -> None:
         t_grid = np.linspace(0.0, 1.0, 100)
 
         sp_corrs = {}
+        sp_curves = {}
         for gname, gcol in FIG6E_GENES[sp]:
             vals_ln = d["expr"][:, d["gene_idx"][gname]].astype(np.float64)
             sp_corrs[gname] = float(pearsonr(vals_ln, t_anat).statistic)
@@ -281,6 +283,12 @@ def main() -> None:
             y_interp = np.interp(t_grid, sm_xy[:, 0], sm_xy[:, 1])
             ymax = float(np.max(y_interp))
             y_norm = y_interp / max(ymax, 1e-9)
+            sp_curves[gname] = {
+                "start": float(y_norm[0]),
+                "at_0p7": float(np.interp(0.7, t_grid, y_norm)),
+                "end": float(y_norm[-1]),
+                "min": float(np.min(y_norm)),
+            }
             ax.plot(t_grid, y_norm, color=gcol, linewidth=1.35, label=gname)
 
         # Also record ADCYAP1 & CALB2 anatomical VM->DL correlations even when not plotted (human)
@@ -289,6 +297,7 @@ def main() -> None:
                 vals = d["expr"][:, d["gene_idx"][extra_g]].astype(np.float64)
                 sp_corrs[extra_g] = float(pearsonr(vals, t_anat).statistic)
         gene_corrs[sp] = sp_corrs
+        curve_diag[sp] = sp_curves
 
         ax.set_xlim(0.0, 1.0)
         ax.autoscale(axis="y")
@@ -378,6 +387,8 @@ def main() -> None:
         "adcyap1_vm_high_dl_low_all_species": bool(adcyap1_ok),
         "calb2_vm_high_dl_low_nhp": bool(calb2_ok),
         "human_dcc_sorcs3_increase_dl": bool(hum_dcc_sorcs3_ok),
+        "marmoset_scn4b_right_endpoint": float(curve_diag["marmoset"]["SCN4B"]["end"]),
+        "fig6e_curve_diagnostics": curve_diag,
         "pca_spatial_corrs": {
             sp: {
                 "r_long_major": sp_data[sp]["r_long_maj"],

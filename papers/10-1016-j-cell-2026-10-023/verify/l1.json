@@ -1,8 +1,8 @@
 {
  "level": "L1",
- "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
+ "pack_hash": "9da48d5539e7592628e0fed73669432e5d90c6b4f1563e45cee7528b8258e1e1",
  "version": "0.1.0",
- "at": "2026-12-05T02:18:35-05:00",
+ "at": "2026-12-05T03:04:59-05:00",
  "rp_version": "0.1.0",
  "platform": "Linux x86_64 py3.13.18",
  "lint": [],
@@ -11,7 +11,7 @@
    "panel": "Figure 1D",
    "status": "ok",
    "seconds": 14.4,
-   "peak_rss_mb": 1057,
+   "peak_rss_mb": 1058,
    "pass": true,
    "checks": [
     {
@@ -81,8 +81,8 @@
    "recipe_hash": "84ee752e7e5a6e49de23652588e92739ebcd3251e987f0d800e64a79e64ab7ad",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
-   "at": "2026-12-05T02:18:50-05:00"
+   "pack_hash": "9da48d5539e7592628e0fed73669432e5d90c6b4f1563e45cee7528b8258e1e1",
+   "at": "2026-12-05T03:05:13-05:00"
   },
   "fig1abc": {
    "panel": "Figure 1A-C",
@@ -214,8 +214,8 @@
    "recipe_hash": "185c3ce14aff078e8b4f362e1932eae21ee53d851d8c6427b213499797311fb6",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
-   "at": "2026-12-05T02:18:12-05:00"
+   "pack_hash": "9da48d5539e7592628e0fed73669432e5d90c6b4f1563e45cee7528b8258e1e1",
+   "at": "2026-12-05T03:04:35-05:00"
   },
   "fig1e": {
    "panel": "Figure 1E",
@@ -487,8 +487,8 @@
    "recipe_hash": "d33e30f05e716be686362939bc9bfd203ff8afc5c1decf3629752fba97d56f38",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
-   "at": "2026-12-05T02:18:12-05:00"
+   "pack_hash": "9da48d5539e7592628e0fed73669432e5d90c6b4f1563e45cee7528b8258e1e1",
+   "at": "2026-12-05T03:04:35-05:00"
   },
   "fig1f": {
    "panel": "Figure 1F",
@@ -732,8 +732,8 @@
    "recipe_hash": "ea206bafd2b75c7553f8218ddbeddb322a91642cf3968d92ab8dd4b9414ded9f",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
-   "at": "2026-12-05T02:18:12-05:00"
+   "pack_hash": "9da48d5539e7592628e0fed73669432e5d90c6b4f1563e45cee7528b8258e1e1",
+   "at": "2026-12-05T03:04:35-05:00"
   },
   "fig2a": {
    "panel": "Figure 2A",
@@ -809,14 +809,14 @@
    "recipe_hash": "eb638a3699b7d7ee9a4689a278e0fb20ce54d28bee339b5fa18db2e526958c47",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
-   "at": "2026-12-05T02:18:12-05:00"
+   "pack_hash": "9da48d5539e7592628e0fed73669432e5d90c6b4f1563e45cee7528b8258e1e1",
+   "at": "2026-12-05T03:04:35-05:00"
   },
   "fig2b": {
    "panel": "Figure 2B",
    "status": "ok",
    "seconds": 7.4,
-   "peak_rss_mb": 516,
+   "peak_rss_mb": 513,
    "pass": true,
    "checks": [
     {
@@ -872,8 +872,8 @@
    "recipe_hash": "944175c4595ca1da1bed2d2a55725acef21e9410a4bac4561e19bbb61346a09b",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
-   "at": "2026-12-05T02:18:57-05:00"
+   "pack_hash": "9da48d5539e7592628e0fed73669432e5d90c6b4f1563e45cee7528b8258e1e1",
+   "at": "2026-12-05T03:05:20-05:00"
   },
   "fig2c": {
    "panel": "Figure 2C",
@@ -1005,14 +1005,14 @@
    "recipe_hash": "20941eab925f72206e51fa423301d72689099c9686b6e3a621078d8659f9e0b4",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
-   "at": "2026-12-05T02:18:12-05:00"
+   "pack_hash": "9da48d5539e7592628e0fed73669432e5d90c6b4f1563e45cee7528b8258e1e1",
+   "at": "2026-12-05T03:04:35-05:00"
   },
   "fig2d": {
    "panel": "Figure 2D",
    "status": "ok",
-   "seconds": 28.9,
-   "peak_rss_mb": 2646,
+   "seconds": 29.8,
+   "peak_rss_mb": 2597,
    "pass": true,
    "checks": [
     {
@@ -1138,8 +1138,8 @@
    "recipe_hash": "8e0f6cc800f7d4fe40ea8643c86bbd484eca027e773183a1d766219e90f50206",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
-   "at": "2026-12-05T02:19:26-05:00"
+   "pack_hash": "9da48d5539e7592628e0fed73669432e5d90c6b4f1563e45cee7528b8258e1e1",
+   "at": "2026-12-05T03:05:50-05:00"
   },
   "fig3ab": {
    "panel": "Figure 3A-B",
@@ -1229,8 +1229,8 @@
    "recipe_hash": "e1354f25d95e1f1e5391822639988ae27bde034408fa47c45cd3703d2c07b97d",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
-   "at": "2026-12-05T02:18:12-05:00"
+   "pack_hash": "9da48d5539e7592628e0fed73669432e5d90c6b4f1563e45cee7528b8258e1e1",
+   "at": "2026-12-05T03:04:35-05:00"
   },
   "fig3cd": {
    "panel": "Figure 3C-D",
@@ -1544,8 +1544,8 @@
    "recipe_hash": "8a7f4883ac7791d748ac47b68c57699c73541190b27827c860bcd12ca1019bbe",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
-   "at": "2026-12-05T02:18:12-05:00"
+   "pack_hash": "9da48d5539e7592628e0fed73669432e5d90c6b4f1563e45cee7528b8258e1e1",
+   "at": "2026-12-05T03:04:35-05:00"
   },
   "fig3e": {
    "panel": "Figure 3E",
@@ -1621,8 +1621,8 @@
    "recipe_hash": "02e57a00442d9209e5c5c492662856f54c98df66bc367997d6833cb200825204",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
-   "at": "2026-12-05T02:18:12-05:00"
+   "pack_hash": "9da48d5539e7592628e0fed73669432e5d90c6b4f1563e45cee7528b8258e1e1",
+   "at": "2026-12-05T03:04:35-05:00"
   },
   "fig3f": {
    "panel": "Figure 3F",
@@ -1964,8 +1964,8 @@
    "recipe_hash": "8184a2476f43e5bd95f7b42d065276e208eb810cb8895389e4f3c63240ad4336",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
-   "at": "2026-12-05T02:18:12-05:00"
+   "pack_hash": "9da48d5539e7592628e0fed73669432e5d90c6b4f1563e45cee7528b8258e1e1",
+   "at": "2026-12-05T03:04:36-05:00"
   },
   "fig3hij": {
    "panel": "Figure 3H-J",
@@ -2069,8 +2069,8 @@
    "recipe_hash": "31acd89038fcdf72b8c4c2d454a88ead4abc631b4eb4900a6aba599c56854b69",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
-   "at": "2026-12-05T02:18:12-05:00"
+   "pack_hash": "9da48d5539e7592628e0fed73669432e5d90c6b4f1563e45cee7528b8258e1e1",
+   "at": "2026-12-05T03:04:36-05:00"
   },
   "fig4a": {
    "panel": "Figure 4A",
@@ -2174,8 +2174,8 @@
    "recipe_hash": "afcd2813b5075765e7352554e28127f5bb0c24b1d43f1bb6f24755ffe7cff48a",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
-   "at": "2026-12-05T02:18:12-05:00"
+   "pack_hash": "9da48d5539e7592628e0fed73669432e5d90c6b4f1563e45cee7528b8258e1e1",
+   "at": "2026-12-05T03:04:36-05:00"
   },
   "fig4bc": {
    "panel": "Figure 4B-C",
@@ -2349,8 +2349,8 @@
    "recipe_hash": "964e3bf2de1cf8b54b28a1f930d94c43908c71c094b6e3d0107adb57fad89c0e",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
-   "at": "2026-12-05T02:18:12-05:00"
+   "pack_hash": "9da48d5539e7592628e0fed73669432e5d90c6b4f1563e45cee7528b8258e1e1",
+   "at": "2026-12-05T03:04:36-05:00"
   },
   "fig4de": {
    "panel": "Figure 4D-E",
@@ -2482,8 +2482,8 @@
    "recipe_hash": "554803ba865dacf053de06a2f7b811ec7543f770b3a838ef6ba7ef067f90ee61",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
-   "at": "2026-12-05T02:18:12-05:00"
+   "pack_hash": "9da48d5539e7592628e0fed73669432e5d90c6b4f1563e45cee7528b8258e1e1",
+   "at": "2026-12-05T03:04:36-05:00"
   },
   "fig5abcdef": {
    "panel": "Figure 5A-F",
@@ -2601,8 +2601,8 @@
    "recipe_hash": "8847f70aabaa16403cc1fc27d0d7f9fb6de36d829558804c47b717e67eda4d98",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
-   "at": "2026-12-05T02:18:12-05:00"
+   "pack_hash": "9da48d5539e7592628e0fed73669432e5d90c6b4f1563e45cee7528b8258e1e1",
+   "at": "2026-12-05T03:04:36-05:00"
   },
   "fig5ghi": {
    "panel": "Figure 5G-I",
@@ -2706,8 +2706,8 @@
    "recipe_hash": "71137ce290d46252802e3050a1f34eac8a937e1b0e6101547e794c8e3b82b1b1",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
-   "at": "2026-12-05T02:18:12-05:00"
+   "pack_hash": "9da48d5539e7592628e0fed73669432e5d90c6b4f1563e45cee7528b8258e1e1",
+   "at": "2026-12-05T03:04:36-05:00"
   },
   "fig5jkl": {
    "panel": "Figure 5J-L",
@@ -2769,8 +2769,8 @@
    "recipe_hash": "284eb9cba3f9d4e236e50e56cabb78ae8cce8cbd9cc427dc9133175e4f6e04b0",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
-   "at": "2026-12-05T02:18:12-05:00"
+   "pack_hash": "9da48d5539e7592628e0fed73669432e5d90c6b4f1563e45cee7528b8258e1e1",
+   "at": "2026-12-05T03:04:36-05:00"
   },
   "fig6ab": {
    "panel": "Figure 6A-B",
@@ -2860,8 +2860,8 @@
    "recipe_hash": "63d90fdde5668ffc4c2277a3e2f057a1a8db806595a043eb7fc71093ed5e2e8b",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
-   "at": "2026-12-05T02:18:12-05:00"
+   "pack_hash": "9da48d5539e7592628e0fed73669432e5d90c6b4f1563e45cee7528b8258e1e1",
+   "at": "2026-12-05T03:04:36-05:00"
   },
   "fig6c": {
    "panel": "Figure 6C",
@@ -2937,14 +2937,14 @@
    "recipe_hash": "a9f4ffd3d5f0222f255aba4a03701e4909fa2353d35bdeb31a476c6d1db5552a",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
-   "at": "2026-12-05T02:18:12-05:00"
+   "pack_hash": "9da48d5539e7592628e0fed73669432e5d90c6b4f1563e45cee7528b8258e1e1",
+   "at": "2026-12-05T03:04:36-05:00"
   },
   "fig6def": {
    "panel": "Figure 6D-F",
    "status": "ok",
-   "seconds": 110.4,
-   "peak_rss_mb": 4765,
+   "seconds": 245.3,
+   "peak_rss_mb": 4824,
    "pass": true,
    "checks": [
     {
@@ -2959,7 +2959,7 @@
      "source": "Results p.7340 and Figure 6D: longitudinal PC aligns with VM-DL axis",
      "kind": "figure",
      "required": true,
-     "note": "StandardScaler-scaled non-spatial PCA longitudinal 0-based PC aligns with the STH major axis across marmoset (PC2), macaque (PC2), and human (PC3)."
+     "note": "StandardScaler-scaled non-spatial PCA longitudinal 0-based PC aligns with the STH major axis across marmoset (PC2), macaque (PC2), and human (PC3). Scaling (scale=True) and 0-based PC naming follow gradient_utils.py defaults (run_pca_on_spatial_cells, add_pcs_to_obs), while which PC appears in each Figure 6D panel was inferred by visual comparison because no figure_6 notebook was released."
     },
     {
      "metric": "adcyap1_vm_high_dl_low_all_species",
@@ -3002,6 +3002,20 @@
      "kind": "discrepancy",
      "required": false,
      "note": "Figure 6E right is rendered in the published left-to-right orientation for visual parity, while metrics remain anatomically anchored along VM-to-DL: both spatial MERSCOPE (r = -0.05 to -0.19 toward DL on sections z=14 and z=15; mean expression higher in ventromedial Human-395 than dorsolateral Human-549) and independent 10x Multiome snRNA-seq (Human-395 DCC = 8.10, SORCS3 = 6.55 vs Human-549 DCC = 7.80, SORCS3 = 6.16 ln(CPM+1)) place DCC and SORCS3 higher ventromedially. Because the published human panel lacks an anchor gene such as ADCYAP1 and no figure_6 notebook was released, the published human axis is most likely reversed. Notably, Results p. 7342 also labels marmoset SCN4B/SLIT2 and macaque GPC5 'high-VM/low-DL' even though both the published curves and ours rise toward DL."
+    },
+    {
+     "metric": "marmoset_scn4b_right_endpoint",
+     "expected": 1.0,
+     "observed": 0.7626453541918191,
+     "tolerance": {
+      "abs": 0.05
+     },
+     "ok": false,
+     "detail": "|0.7626453541918191 - 1.0| = 0.2374 (allowed 0.05)",
+     "source": "Figure 6E left: marmoset SCN4B holds at 1.0 from ~0.85 to 1.0",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Because no figure_6 notebook was released, Figure 6E LOWESS settings (batch-normalized-raw, frac=0.25, it=3, y/ymax, per-panel autoscaling) were chosen by visual comparison after testing 16 axis, single-plane vs multi-plane, expression-layer, per-gene z-score, binning, and LOWESS variants. While the human panel matches closely, five NHP curve shape differences remain: (1) marmoset DRD2 shows a published secondary peak near 1.0 around 0.35 and a -0.25 tail vs our steady decline with a shoulder near 0.4 to -0.13; (2) marmoset SCN4B starts near 0.33 and holds at 1.0 from ~0.85 onward vs starting near 0.05 and ending near 0.76 here; (3) macaque DRD2 drops fastest and stays lowest from ~0.3 onward vs rising above HTR2C and TACR1 toward the end here; (4) macaque GPC5 plateaus by ~0.7 vs rising to the end here; and (5) macaque TACR1 starts below its maximum and peaks near 0.1 vs starting at its maximum here."
     }
    ],
    "figures": [
@@ -3009,13 +3023,13 @@
    ],
    "code_hashes": {
     "recipes/_bg_spatial_t3.py": "d8533f887ab5496179735cabac47775640a37f6f569d41b338fa9c2403fc7070",
-    "recipes/fig6def.py": "79514b8599209e261ca05e5c41fdc1baf9dd27f8df79c8c2137fad6af0ab7b88"
+    "recipes/fig6def.py": "497af9e01ebbe25bfb79e2ac79f73e0352a85b81b68bba07e5484d2ec5e87837"
    },
-   "recipe_hash": "fe98d7cf2b2d7af8eb614fd6158528bef069f577411ee364905de9c49b1745a7",
+   "recipe_hash": "96d2768bc4974a4d3196828e317dffd0006e2f94efced611d36dca6e525b6e20",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
-   "at": "2026-12-05T02:18:12-05:00"
+   "pack_hash": "9da48d5539e7592628e0fed73669432e5d90c6b4f1563e45cee7528b8258e1e1",
+   "at": "2026-12-05T03:04:36-05:00"
   },
   "fig7a": {
    "panel": "Figure 7A",
@@ -3105,8 +3119,8 @@
    "recipe_hash": "d8fda5a8abf6973f3f35d3430cd015785da341bbf1ee0e4a8b80d17809fb7dcb",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
-   "at": "2026-12-05T02:18:12-05:00"
+   "pack_hash": "9da48d5539e7592628e0fed73669432e5d90c6b4f1563e45cee7528b8258e1e1",
+   "at": "2026-12-05T03:04:36-05:00"
   },
   "fig7b": {
    "panel": "Figure 7B",
@@ -3154,8 +3168,8 @@
    "recipe_hash": "475774680e37d827b12fc5c84238770470768c97199c50e9bff7d9ea0e5e851a",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
-   "at": "2026-12-05T02:18:12-05:00"
+   "pack_hash": "9da48d5539e7592628e0fed73669432e5d90c6b4f1563e45cee7528b8258e1e1",
+   "at": "2026-12-05T03:04:36-05:00"
   },
   "fig7c": {
    "panel": "Figure 7C",
@@ -3357,8 +3371,8 @@
    "recipe_hash": "1a28be0a8697867cd7c0f83052b803ef00d31d3b78c2561ebdd0b1ac7e4af96d",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
-   "at": "2026-12-05T02:18:13-05:00"
+   "pack_hash": "9da48d5539e7592628e0fed73669432e5d90c6b4f1563e45cee7528b8258e1e1",
+   "at": "2026-12-05T03:04:36-05:00"
   },
   "fig7d": {
    "panel": "Figure 7D",
@@ -3434,8 +3448,8 @@
    "recipe_hash": "a870be5db0b7c82b4ade468e37997fec8defb2849c3d1bd7968226936bc17c5e",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
-   "at": "2026-12-05T02:18:13-05:00"
+   "pack_hash": "9da48d5539e7592628e0fed73669432e5d90c6b4f1563e45cee7528b8258e1e1",
+   "at": "2026-12-05T03:04:36-05:00"
   }
  },
  "pass": true,
