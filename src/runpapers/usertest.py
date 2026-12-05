@@ -1,11 +1,4 @@
-"""L3 naive-user tests: a fresh agent session, in an empty folder, gets only the paper page's copy-prompt plus
-the held-out questions. It must reproduce the first laptop-runnable panel and answer; we grade its answers.json and
-the recipe's own target check. Runs the user's real CLIs headless (claude -p, agy -p, codex exec).
-
-Supports external private held-out questions (`extra_evals` TOML outside the public repository): the naive agent is
-graded on both public `evals/questions.toml` and private `extra_evals`, while committed `verify/usertest.json` records
-only aggregate counts (`score`, `public_evals_passed`, `private_evals_passed`) and redacts private question IDs,
-prompts, expected answers, and raw agent answers."""
+"""Clean-room multi-agent user tests (`claude -p`, `agy -p`, `codex exec`)."""
 import argparse
 import atexit
 import json

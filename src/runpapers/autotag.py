@@ -1,10 +1,4 @@
-"""Tags for requested papers outside a curated collection, with no AI: the paper's PubMed record (MeSH headings,
-author keywords, title, abstract) matched against the controlled vocabulary in `vocab/`.
-
-Only terms already in the vocabulary are ever assigned, so tags stay the same five filterable groups everywhere.
-Matching is deliberately strict: short or generic synonyms that name many things in free text ("AD", "brain",
-"spatial", "control") are skipped, species come from MeSH when PubMed has indexed the paper, and "None (healthy
-donors)" and Collection are never guessed. Curated collection tags always win over these."""
+"""Controlled-vocabulary tag matching for requested papers from PubMed metadata."""
 import re
 import time
 import urllib.parse

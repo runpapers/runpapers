@@ -1455,6 +1455,100 @@ class Release(Base):
         findings = release.prepublish_scan(self.reg)
         self.assertIn(("error", "git history"), {(s, w) for s, w, _ in findings})
 
+    def test_prepublish_scoped_grant_ip_blocklist_and_upstream_accessions(self):
+        import contextlib
+        import io
+        import zipfile
+        from unittest import mock
+        from runpapers import cli, release
+
+        subprocess.run(["git", "init", "-q", "-b", "main", str(self.root)], check=True)
+        git = lambda *args: subprocess.run(
+            ["git", "-C", str(self.root), "-c", "user.name=RunPapers", "-c", "user.email=noreply@runpapers.org", *args],
+            check=True, capture_output=True, text=True,
+        )
+
+        # 1. Standard HGNC gene symbols and benign tokens never trigger false positives.
+        hgnc_line = "Genes: WIF1, SLC1A2, MOXD1, DPP6, ANK3, FOXG1, LHX2, NR2F1, GLRA2, GSE1; miR-124, miR-219, prog1 = 1, exp(-0.001)\n"
+        (self.dir / "SKILL.md").write_text(SKILL + "\n" + hgnc_line)
+        git("add", "-A")
+        git("commit", "-q", "-m", "Clean baseline with HGNC symbols")
+        self.assertEqual(release.prepublish_scan(self.reg), [])
+
+        # 2. Built-in internal construct/program prefixes fail hard in papers/, site/, build/site/, and release zips.
+        slug_a = ids.doi_slug(DOI)
+        site_page_a = self.root / "site" / "papers" / slug_a / "index.html"
+        site_page_a.parent.mkdir(parents=True, exist_ok=True)
+        site_page_a.write_text("<p>internal tag " + "prog" + "1-draft</p>\n")
+        by_where = {(s, w) for s, w, _ in release.prepublish_scan(self.reg)}
+        self.assertIn(("error", f"site/papers/{slug_a}/index.html"), by_where)
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as ctx_cli:
+                cli.main(["ops", "prepublish"])
+        self.assertEqual(ctx_cli.exception.code, 1)
+        site_page_a.unlink()
+
+        rel_zip = self.root / "build" / "release" / slug_a / "bundle.zip"
+        rel_zip.parent.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(rel_zip, "w") as zf:
+            zf.writestr("pack/SKILL.md", "Plan " + "EXP" + "-0001\n")
+        by_where_zip = {(s, w) for s, w, _ in release.prepublish_scan(self.reg)}
+        self.assertIn(("error", f"build/release/{slug_a}/bundle.zip:pack/SKILL.md"), by_where_zip)
+        rel_zip.unlink()
+
+        # 3. Hashed construct IDs, multi-word phrases (singular/plural/hyphenated), and external vs upstream-declared GSE accessions.
+        extra_toks = release._RESTRICTED_TOKEN_DIGESTS | {
+            release._scoped_tok_digest("sy enhancer chr"),
+            release._scoped_tok_digest("tag 999t"),
+            release._scoped_tok_digest("tag999t"),
+            release._scoped_tok_digest("synthetic promoter swap"),
+            release._scoped_tok_digest("artifact cliff"),
+        }
+        extra_accs = release._RESTRICTED_ACC_DIGESTS | {release._scoped_acc_digest("gse999991")}
+
+        doi_b = "10.9999/upstream.geo.2026"
+        slug_b = ids.doi_slug(doi_b)
+        dir_b = self.reg.pack_dir(doi_b)
+        dir_b.mkdir(parents=True, exist_ok=True)
+        (dir_b / "pack.toml").write_text(
+            f'spec = "runpapers/0.2"\n[paper]\ndoi = "{doi_b}"\ntitle = "GEO paper"\naccessions = ["GSE999991"]\n'
+        )
+        (dir_b / "SKILL.md").write_text("Primary paper dataset GSE999991_counts.h5ad\n")
+        site_page_b = self.root / "build" / "site" / "papers" / slug_b / "index.html"
+        site_page_b.parent.mkdir(parents=True, exist_ok=True)
+        site_page_b.write_text("<p>Deposited at GSE999991.</p>\n")
+
+        with (
+            mock.patch.object(release, "_RESTRICTED_TOKEN_DIGESTS", extra_toks),
+            mock.patch.object(release, "_RESTRICTED_ACC_DIGESTS", extra_accs),
+        ):
+            # Pack B declared GSE999991 in [paper].accessions -> clean!
+            self.assertEqual(release.prepublish_scan(self.reg), [])
+
+            # Undeclared Pack A mentioning GSE999991 (or adding it in [[data]]) fails hard!
+            for sample in (
+                "External cohort GSE999991_matrix.txt.gz",
+                "Construct my_SY_enhancer_chr12_core",
+                "Cassette tag-999T and tag999Ts",
+                "Hypothesis: synthetic-promoter-swaps and artifact cliffs",
+            ):
+                (self.dir / "SKILL.md").write_text(SKILL + "\n" + sample + "\n")
+                errs = [x for x in release.prepublish_scan(self.reg) if x[0] == "error" and x[1] == f"papers/{slug_a}/SKILL.md"]
+                self.assertTrue(errs, f"expected hard error for {sample!r}")
+
+            # Declaring GSE999991 in requests/triage/<slug_a>.toml [[sources]] also authorizes Pack A for GSE999991.
+            (self.dir / "SKILL.md").write_text(SKILL + "\nUpstream series GSE999991.\n")
+            triage_a = self.root / "requests" / "triage" / f"{slug_a}.toml"
+            triage_a.parent.mkdir(parents=True, exist_ok=True)
+            triage_a.write_text(
+                f'doi = "{DOI}"\ntitle = "T"\nchecked_at = "2026-12-05"\nfeasible = true\n'
+                f'[[sources]]\nname = "GEO GSE999991"\nurl = "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE999991"\n'
+                f'access = "open"\nterms = "open"\nterms_url = "https://example.org"\nretrieved_at = "2026-12-05"\n'
+            )
+            git("add", "-A")
+            git("commit", "-q", "-m", "Authorize upstream accession via triage")
+            self.assertEqual(release.prepublish_scan(self.reg), [])
+
 
 class DataFetchConcurrency(Base):
     def test_concurrent_small_fetch_order_and_sequential_large_resume(self):

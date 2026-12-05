@@ -1,13 +1,4 @@
-"""Verification levels, records and the pipeline stage of each paper.
-
-Badges (each record in papers/<DOI as a name>/verify/ is bound to the pack's content hash; a change makes it 'stale'):
-  runs         L1: lint passes and every recipe meets its targets on this content (CI for recipes within CI limits;
-               HPC runs recorded with `rp verify --record` for heavier or GPU recipes)
-  checked      an independent critic compared every reproduced panel with the published one (agent review)
-  reproduces   L2: a named human signed off the paper after the critic's check (once per paper)
-  agent-tested L3: fresh agents from >= 2 families, given only the copy-prompt, reproduced and answered the test questions
-  endorsed     an author of the paper approved the pack (ORCID-matched)
-"""
+"""Verification records and resource summaries."""
 import datetime as dt
 import json
 import os

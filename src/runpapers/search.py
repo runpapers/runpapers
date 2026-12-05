@@ -1,7 +1,4 @@
-"""Five-group tag search, vocabulary synonym expansion, and request-aware ranking.
-
-Shared across `rp search`, MCP `search_papers`, `rp meeting`, and `papers/search.json` so CLI, MCP, and
-the website return identical matching DOIs and rank available packs ahead of requested papers."""
+"""Five-group tag search, vocabulary synonym expansion, and request-aware ranking."""
 import functools
 import re
 

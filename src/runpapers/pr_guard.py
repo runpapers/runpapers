@@ -1,9 +1,4 @@
-"""Per-contributor open pull-request cap for external GitHub pull requests.
-
-Enforces a maximum of 2 simultaneous open pull requests per outside contributor (`OWNER`, `MEMBER`, and
-`COLLABORATOR` are exempt). Designed to run from the trusted default branch without ever checking out untrusted
-fork pull-request code, reading metadata from `GITHUB_EVENT_PATH` (or explicit CLI arguments) and using an
-injectable HTTP requester for offline unit testing. Standard library only."""
+"""Per-contributor open pull-request cap for external GitHub pull requests."""
 import argparse
 import json
 import os

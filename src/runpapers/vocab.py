@@ -1,8 +1,4 @@
-"""Controlled five-group tag vocabulary (`vocab/*.toml`): loader, validator, slug/label resolver, and synonym expander.
-
-RunPapers uses exactly five tag groups (species, tissue_cell, data_type, disease, collection) with plain biologist
-labels, optional `scientific_name` on species, and optional `synonyms` for search. No ontology CURIEs or parent-region
-hierarchies are required or exposed."""
+"""Controlled five-group tag vocabulary (`vocab/*.toml`) loader and validator."""
 import difflib
 import re
 import tomllib

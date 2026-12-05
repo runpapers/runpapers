@@ -1,12 +1,4 @@
-"""Librarian request-triage schema (`requests/triage/<DOI as a name>.toml`) and `triage lint` validator.
-
-Every requested paper gets a public, reproducible fact audit before pack scaffolding (`rp new`): canonical lowercase
-DOI and aliases (`pmid`, `pmcid`, `preprint_doi`), open vs controlled-access data sources with quoted source terms,
-URLs and retrieval dates, per-panel reproducibility and compute needs, or a plain-sentence `not_possible_reason`
-when no main-figure panels have usable open data.
-
-Standard library only; runnable standalone via `python3 -m runpapers.triage lint [<doi> | --all] [--json]`.
-"""
+"""Request-triage schema (`requests/triage/<slug>.toml`) and `triage lint` validator."""
 import argparse
 import datetime
 import json

@@ -1,9 +1,6 @@
-"""Releases and publishing. A release is one pack version, frozen: a zip with the pack, the reproduced outputs and
-every verification record, plus metadata for archives. Publishing sends it to GitHub (repository, tag, release),
-Zenodo (a citable DOI) and Hugging Face (the agent-ready dataset). Credentials are read from the environment or
-~/.config/runpapers/<name>_token and never written anywhere else.
-
-Nothing here runs without a passing sign-off and passing naive-user tests on the exact content being released."""
+"""Releases and publishing."""
+import base64
+import contextlib
 import hashlib
 import http.client
 import json
@@ -12,6 +9,7 @@ import re
 import shutil
 import subprocess
 import time
+import tomllib
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -250,6 +248,71 @@ def targets(reg):
 
 
 _BINARY_NO_EMAIL_SCAN = (".woff2", ".ttf", ".otf", ".png", ".ico", ".ase", ".pdf", ".zip")
+_SCOPED_IP_SALT = b"rp-scoped-ip-v1:"
+_unpack6 = lambda s: frozenset(b[i:i + 6] for b in (base64.b85decode(s),) for i in range(0, len(b), 6))
+_RESTRICTED_TOKEN_DIGESTS = _unpack6(
+    "f>U-D2$BzSWe*muuykhxJ?Vy6#(oX`wldxeZ3TGY5^LR;Uz2ec8zf?~C4qrzG2}<jBIYS;7%Di6bjF~+r^<XNMxJ%~lI|z^qx_MAbgJ~-YNWc0On<ZprO|NCy9S}$(1?5|<WLvk"
+)
+_RESTRICTED_ACC_DIGESTS = _unpack6("7STK45%9(fuFYfQP<=WNC11;0?fPSSA}F4+2UQF#z!Mz65IHKdU^{YcaL+%4")
+_scoped_tok_digest = lambda k: hashlib.sha256(_SCOPED_IP_SALT + k.encode()).digest()[:6]
+_scoped_acc_digest = lambda a: hashlib.pbkdf2_hmac("sha256", a.encode(), _SCOPED_IP_SALT, 25_000)[:6]
+
+
+def _gse_set(v):
+    if isinstance(v, str):
+        return set(re.findall(r"(?<![a-z])gse\d{4,}(?!\d)", v.lower()))
+    return set().union(*(_gse_set(x) for x in v)) if isinstance(v, (list, tuple, set)) else set()
+
+
+def _pack_upstream_accessions(reg):
+    out, proot = {}, reg.root / "papers"
+    if not proot.is_dir():
+        return out
+    akeys = ("accessions", "upstream_accessions", "accession", "upstream_accession")
+    for pdir in sorted(proot.iterdir()):
+        pt = pdir / "pack.toml"
+        if not pt.is_file():
+            continue
+        acc = set()
+        for tf, secs in ((pt, ("paper", "pack")), (reg.root / "requests" / "triage" / f"{pdir.name}.toml", (None,))):
+            if tf.is_file():
+                with contextlib.suppress(OSError, tomllib.TOMLDecodeError):
+                    doc = tomllib.loads(tf.read_text(encoding="utf-8", errors="replace"))
+                    for s in secs:
+                        tb = doc if s is None else (doc.get(s) or {})
+                        if isinstance(tb, dict):
+                            acc |= _gse_set([tb.get(k) for k in akeys])
+                    if secs == (None,):
+                        acc |= _gse_set([[x.get(k) for k in ("url", "name", "accession", "accessions")] for x in (doc.get("sources") or ()) if isinstance(x, dict)])
+        out[pdir.name] = acc
+    return out
+
+
+def _allowed_accessions_for_rel(rel, by_slug, union_allowed):
+    parts = PurePosixPath(rel.split(":", 1)[0]).parts
+    for pfx, idx, min_n in ((("papers",), 1, 2), (("site", "papers"), 2, 4), (("build", "site", "papers"), 3, 5), (("build", "release"), 2, 3)):
+        if len(parts) >= min_n and parts[:len(pfx)] == pfx:
+            return by_slug.get(parts[idx], ())
+    return union_allowed
+
+
+def _scan_scoped_ip(text, allowed_acc, acc_cache):
+    low, td, tset = text.lower(), _scoped_tok_digest, _RESTRICTED_TOKEN_DIGESTS
+    for g1, g2 in re.findall(r"([a-z0-9]+)-(?=([a-z0-9]*))", low):
+        if td(g1[-5:] + "-") in tset or (len(g2) >= 3 and td(g1[-3:] + "-" + g2[:3]) in tset):
+            return f"{g1}-{g2[:16]}"
+    for acc in re.findall(r"gse\d{4,}(?!\d)", low):
+        if acc not in allowed_acc and acc_cache.setdefault(acc, _scoped_acc_digest(acc)) in _RESTRICTED_ACC_DIGESTS:
+            return acc.upper()
+    ws = re.findall(r"[a-z0-9]+", low)
+    for i, w in enumerate(ws):
+        if td(w.rstrip("s")) in tset or td(w[-7:]) in tset or td(w[:8]) in tset:
+            return w
+        if i + 1 < len(ws) and (td(f"{w[-3:]} {ws[i + 1].rstrip('s')}") in tset or td(f"{w} {ws[i + 1].rstrip('s')}") in tset):
+            return f"{w} {ws[i + 1]}"
+        if i + 2 < len(ws) and (td(f"{w[-2:]} {ws[i + 1]} {ws[i + 2][:3]}") in tset or td(f"{w} {ws[i + 1]} {ws[i + 2].rstrip('s')}") in tset):
+            return f"{w} {ws[i + 1]} {ws[i + 2]}"
+    return None
 _NON_EMAIL_SUFFIXES = (
     "noreply@anthropic.com", ".md", ".py", ".txt", ".json", ".toml", ".csv", ".yml", ".yaml", ".html", ".png", ".svg",
 )
@@ -298,7 +361,15 @@ def prepublish_scan(reg, extra_words=()):
                     r"|\b(hf_[A-Za-z0-9]{30,}|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})\b|-----BEGIN [A-Z ]*PRIVATE KEY-----")
     email_rx = re.compile(r"\b[A-Za-z0-9._%+-]+@(?!runpapers\.(?:org|com)\b|anthropic\.com\b|example\.org\b|users\.noreply\.github\.com\b)[A-Za-z0-9.-]+\.[a-z]{2,}\b")
     priv_hashes = _private_reference_hashes(reg)
-    found = []
+    by_slug = _pack_upstream_accessions(reg)
+    union_allowed = set().union(*by_slug.values()) if by_slug else set()
+    acc_cache, scoped_seen, found = {}, set(), []
+
+    def _check_scoped(rel, text):
+        hit = _scan_scoped_ip(text, _allowed_accessions_for_rel(rel, by_slug, union_allowed), acc_cache)
+        if hit:
+            found.append(("error", rel, f"restricted unpublished construct, phrase, or external accession: {hit!r}"))
+
     files = subprocess.run(
         ["git", "-C", str(reg.root), "ls-files"],
         capture_output=True,
@@ -329,10 +400,24 @@ def prepublish_scan(reg, extra_words=()):
             found.append(("error", f, f"private text: {m.group(0)[:40]!r}"))
             break
         if p.suffix.lower() not in _BINARY_NO_EMAIL_SCAN:
+            if f.startswith(("papers/", "site/")):
+                scoped_seen.add(f)
+                _check_scoped(f, text)
             for m in email_rx.finditer(text):
                 if _is_private_email(m.group(0)):
                     found.append(("warn", f, f"e-mail address: {m.group(0)}"))
                     break
+
+    for top_sub in ("papers", "site"):
+        tdir = reg.root / top_sub
+        if tdir.is_dir():
+            for p in sorted(tdir.rglob("*")):
+                if p.is_file() and p.suffix.lower() not in _BINARY_NO_EMAIL_SCAN:
+                    rel = p.relative_to(reg.root).as_posix()
+                    if rel not in scoped_seen:
+                        scoped_seen.add(rel)
+                        with contextlib.suppress(OSError):
+                            _check_scoped(rel, p.read_text(encoding="utf-8", errors="replace"))
 
     for pub_sub in ("release", "site"):
         sdir = reg.root / "build" / pub_sub
@@ -356,15 +441,17 @@ def prepublish_scan(reg, extra_words=()):
                             if PurePosixPath(info.filename).name == "review.pdf" or "refs" in zparts:
                                 found.append(("error", f"{rel}:{info.filename}", "private review.pdf or refs/ file inside release zip"))
                                 break
-                            is_pdf_member = info.filename.lower().endswith(".pdf")
-                            if priv_hashes or is_pdf_member:
-                                raw_member = zf.read(info.filename)
-                                if is_pdf_member and _has_review_pdf_marker(raw_member):
-                                    found.append(("error", f"{rel}:{info.filename}", "archive member carries private review-only marker"))
-                                    break
-                                if priv_hashes and hashlib.sha256(raw_member).hexdigest() in priv_hashes:
-                                    found.append(("error", f"{rel}:{info.filename}", "archive member matches private refs/ image or review.pdf"))
-                                    break
+                            msuf = PurePosixPath(info.filename).suffix.lower()
+                            is_pdf_member = msuf == ".pdf"
+                            raw_member = zf.read(info.filename) if (priv_hashes or is_pdf_member or msuf not in _BINARY_NO_EMAIL_SCAN) else b""
+                            if is_pdf_member and _has_review_pdf_marker(raw_member):
+                                found.append(("error", f"{rel}:{info.filename}", "archive member carries private review-only marker"))
+                                break
+                            if priv_hashes and raw_member and hashlib.sha256(raw_member).hexdigest() in priv_hashes:
+                                found.append(("error", f"{rel}:{info.filename}", "archive member matches private refs/ image or review.pdf"))
+                                break
+                            if msuf not in _BINARY_NO_EMAIL_SCAN:
+                                _check_scoped(f"{rel}:{info.filename}", raw_member.decode("utf-8", errors="replace"))
                 except zipfile.BadZipFile:
                     pass
                 continue
@@ -374,6 +461,9 @@ def prepublish_scan(reg, extra_words=()):
             if p.suffix.lower() == ".pdf" and _has_review_pdf_marker(p.read_bytes()):
                 found.append(("error", rel, "staged PDF carries private review-only marker"))
                 continue
+            if p.suffix.lower() not in _BINARY_NO_EMAIL_SCAN:
+                with contextlib.suppress(OSError):
+                    _check_scoped(rel, p.read_text(encoding="utf-8", errors="replace"))
     hist = subprocess.run(
         ["git", "-C", str(reg.root), "log", "--exclude=refs/heads/pre-public-*", "--all", "-p",
          "--format=%an <%ae> %cn <%ce>"],

@@ -1,8 +1,4 @@
-"""Static `/papers/` search & filter page (`papers/index.html`, `papers/index.md`) and self-hosted `/search.js`.
-
-Uses the five controlled tag groups only (Species, Tissue/cell, Data type, Disease, Collection) with zero external
-libraries, full server-side HTML readability without JavaScript, DOM-safe client updates (`createElement`/`textContent`),
-bidirectional URL query sync, and available-before-requested ordering."""
+"""Static `/papers/` search & filter page and self-hosted `/search.js`."""
 import datetime
 import html
 import json
