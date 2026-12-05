@@ -3,10 +3,10 @@
   {
    "version": "0.1.0",
    "pack_hash": "9da48d5539e7592628e0fed73669432e5d90c6b4f1563e45cee7528b8258e1e1",
-   "built": "2026-12-05T07:46:32-05:00",
+   "built": "2026-12-05T08:18:58-05:00",
    "rp_version": "0.1.0",
    "zip": "runpapers-10-1016-j-cell-2026-10-023-v0.1.0.zip",
-   "zip_sha256": "c95cac57a628def56210606ed2ad0b5a42ac151482f2db8282df4d36d4eadb3a",
+   "zip_sha256": "408420d13dea51bbf54a206b3b9c4271069fe7cd30e2f84e814482b01634188a",
    "zip_bytes": 63758528,
    "figures_pdf": "runpapers-10-1016-j-cell-2026-10-023-v0.1.0-figures.pdf",
    "figures_pdf_sha256": "985631a214fc9f866d32de4445764608ee381f1a331000f90255e8ca4a7d0a9e",
@@ -20,8 +20,36 @@
     "In the common marmoset Xenium spatial atlas (marmoset_xenium_cell_metadata.csv filtered to abc_atlas_visualization == True, without Group_entropy filtering, joined with marmoset_xenium_mmc_results.csv, marmoset_xenium_cell_anatomical_annotations.csv, and marmoset_xenium_specimen_metadata.csv), what percentage of STH PVALB-PITX2 Glut neurons inside the manually annotated STH region (STH == True) across coronal sections slab_z_order 29 to 32 belong to cluster 'Marmoset-1470'?",
     "In the rhesus macaque MERSCOPE spatial atlas (macaque_merscope_cell_metadata.csv and macaque_merscope_mmc_results.csv filtered to abc_atlas_visualization == True and Group_entropy <= 0.7, joined with macaque_merscope_specimen_metadata.csv), what is the ratio of STRv D2 SPN cells to STRv D1 SPN cells on caudal striatal coronal section slab_z_order == 16?"
    ],
-   "published": {}
+   "published": {
+    "zenodo-draft": {
+     "at": "2026-12-05T08:27:34-05:00",
+     "draft_id": 24863047,
+     "reserved_doi": "10.5281/zenodo.24863047",
+     "url": "https://zenodo.org/deposit/24863047",
+     "preview_file": "runpapers-10-1016-j-cell-2026-10-023-v0.1.0-figures.pdf",
+     "files": [
+      "runpapers-10-1016-j-cell-2026-10-023-v0.1.0-figures.pdf",
+      "runpapers-10-1016-j-cell-2026-10-023-v0.1.0.zip"
+     ],
+     "draft": true,
+     "community": "runpapers"
+    },
+    "huggingface-preview": {
+     "at": "2026-12-05T08:27:58-05:00",
+     "repo": "RunPapers/10-1016-j-cell-2026-10-023",
+     "url": "https://huggingface.co/datasets/RunPapers/10-1016-j-cell-2026-10-023",
+     "figures_pdf": "runpapers-10-1016-j-cell-2026-10-023-v0.1.0-figures.pdf",
+     "private": true,
+     "commit": "https://huggingface.co/datasets/RunPapers/10-1016-j-cell-2026-10-023/commit/44889783c879a8f2b1ac8ecea834d4e087edb175"
+    }
+   }
   }
  ],
- "pack_hash": "9da48d5539e7592628e0fed73669432e5d90c6b4f1563e45cee7528b8258e1e1"
+ "pack_hash": "9da48d5539e7592628e0fed73669432e5d90c6b4f1563e45cee7528b8258e1e1",
+ "zenodo": {
+  "zenodo": {
+   "draft_id": 24863047,
+   "reserved_doi": "10.5281/zenodo.24863047"
+  }
+ }
 }
