@@ -15,6 +15,14 @@ panels = "1A"
 reason = "Experimental workflow and tissue dissection schematic"
 
 [[not_reproduced]]
+panels = "2E (stylized coronal internal-capsule outline)"
+reason = "Stylized coronal caudate-putamen and internal-capsule line-art outline drawn behind the aligned 19-donor zone centroids; the aligned 19-donor zone centroids and principal axes in Figure 2E are reproduced by recipe fig2efg over the empirical donor s5 tissue outline"
+
+[[not_reproduced]]
+panels = "3I, 3L (stylized coronal internal-capsule outlines)"
+reason = "Stylized coronal caudate-putamen and internal-capsule line-art outlines drawn behind the aligned 19-donor zone centroids; the aligned 19-donor zone centroids and principal axes in Figures 3I and 3L are reproduced by recipes fig3ij and fig3klm over the empirical donor s5 tissue outline"
+
+[[not_reproduced]]
 panels = "4A"
 reason = "Schematic illustration of k-nearest-neighbor zonal label assignment"
 
