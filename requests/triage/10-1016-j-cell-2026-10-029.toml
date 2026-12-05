@@ -1,0 +1,607 @@
+# Pre-build factual audit for Kraft, Lee, Gao et al., Cell 189(23), 7350-7368.e1-e13 (2026-11-12).
+
+doi = "10.1016/j.cell.2026.10.029"
+pmid = "43020021"
+title = "Mesoscale molecular architecture of the striatum across cell types and adult aging"
+checked_at = "2026-12-05"
+collection = "bican-2026"
+feasible = true
+estimated_open_bytes = 141983457631
+needs_cluster = true
+needs_gpu = false
+
+[[sources]]
+name = "Striatal Zones Portal Google Cloud Storage bucket (Macosko Lab, Broad Institute: human Slide-tags, mouse and macaque spatial atlases, posterior striatum, and 143-donor CAP population snRNA-seq)"
+url = "https://storage.googleapis.com/striatalzones/"
+access = "open"
+terms = "Public open-access Google Cloud Storage bucket linked from https://braincelldata.org/striatalzones/ (585.29 GB across 763 data and code objects; 140.70 GB non-redundant files required for main Figures 1-7: D1 Matrix zone reference, metadata CSVs, 26 high-quality by-celltype Seurat qs objects, mouse spatial h5ad/metadata, and 5 zone-filtered population aging h5ad files). Published under NIH/BICAN open data sharing with attribution to Kraft, Lee et al., Cell 2026."
+terms_url = "https://braincelldata.org/striatalzones/"
+retrieved_at = "2026-12-05"
+
+[[sources]]
+name = "Cell article, Document S1 (mmc1.pdf), and Supplemental Tables S2-S6 (mmc2-mmc6.xlsx) on Elsevier Open CDN"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0092867426012791-mmc1.pdf"
+access = "open"
+terms = "Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International License (CC BY-NC-ND 4.0); verified via Crossref vor license for DOI 10.1016/j.cell.2026.10.029 (mmc1.pdf Document S1 28.20 MB plus mmc2.xlsx through mmc6.xlsx totaling 1,136,600 bytes; noncommercial reproduction with attribution and no redistribution of modified article files)."
+terms_url = "https://creativecommons.org/licenses/by-nc-nd/4.0/"
+retrieved_at = "2026-12-05"
+
+[[sources]]
+name = "Author GitHub repository (MacoskoLab/striatalzones, tag v1.0.0, commit 303c5d5899af821db854fe44aa9d26689ec4eee8)"
+url = "https://github.com/MacoskoLab/striatalzones"
+access = "open"
+terms = "MIT License (Copyright 2026 Broad Institute of MIT and Harvard); contains 26 R scripts for the spatially constrained CellChat v2 ligand-receptor sensitivity pipeline and Figure 5K-N (also mirrored at gs://striatalzones/code/LR_sensitivity_code_release.zip)."
+terms_url = "https://github.com/MacoskoLab/striatalzones/blob/main/LICENSE"
+retrieved_at = "2026-12-05"
+
+[[sources]]
+name = "NeMO Archive collection nemo:dat-aqicdbo (BICAN parent collection nemo:col-n6b0x7w)"
+url = "https://assets.nemoarchive.org/dat-aqicdbo"
+access = "open"
+terms = "Creative Commons Attribution 4.0 International License (CC BY 4.0) under BICAN/BICCN Terms of Use; as of 2026-12-05 the collection landing page lists no direct download URLs or storage breakdown, so all processed matrices and metadata are fetched directly from gs://striatalzones/."
+terms_url = "https://biccn.org/terms-of-use"
+retrieved_at = "2026-12-05"
+
+[[sources]]
+name = "TRADEtools transcriptome-wide impact software reference (ajaynadig/TRADEtools, Zenodo concept DOI 10.5281/zenodo.14993815)"
+url = "https://doi.org/10.5281/zenodo.14993815"
+access = "open"
+terms = "Creative Commons Attribution 4.0 International License (CC BY 4.0) on Zenodo (concept DOI resolves to version 0.99.1, record 10.5281/zenodo.14993816, 1,313,890 bytes); methodological reference for TWI estimation in Figures 4D and 7C."
+terms_url = "https://creativecommons.org/licenses/by/4.0/"
+retrieved_at = "2026-12-05"
+
+[[sources]]
+name = "CellChat v2.2.0 human ligand-receptor database (jinworks/CellChat, commit 75253cd0c9e68410e6e721a6d3a0419a1d7e358f)"
+url = "https://raw.githubusercontent.com/jinworks/CellChat/75253cd0c9e68410e6e721a6d3a0419a1d7e358f/data/CellChatDB.human.rda"
+access = "open"
+terms = "GNU General Public License v3.0 (GPL-3.0); CellChatDB.human.rda (1,519,587 bytes, Secreted Signaling and Cell-Cell Contact subsets) used as input data for Figure 5K-N."
+terms_url = "https://github.com/jinworks/CellChat/blob/main/LICENSE"
+retrieved_at = "2026-12-05"
+
+[[sources]]
+name = "Allen Mouse Brain CCFv3 annotations and Mouse Brain Connectivity Atlas 100-um projection density grids (2,041 experiments in Table S6)"
+url = "https://download.alleninstitute.org/informatics-archive/current-release/mouse_ccf/annotation/ccf_2017/annotation_25.nrrd"
+access = "open"
+terms = "Allen Institute Terms of Use (noncommercial research use, citation required); CCFv3 annotation_25.nrrd (4,035,363 bytes) and annotation_100.nrrd (202,483 bytes) on download.alleninstitute.org, plus 2,041 anterograde projection_density 100-um NRRD volumes (~1.25 GB total) via https://api.brain-map.org/grid_data/download_file/<id>?image=projection_density&resolution=100."
+terms_url = "https://alleninstitute.org/legal/terms-of-use"
+retrieved_at = "2026-12-05"
+
+[[sources]]
+name = "NCBI Gene Orthologs and MGI Mouse-Human Homology reference (Bakken et al. 2021 1:1 ortholog methodology)"
+url = "https://ftp.ncbi.nlm.nih.gov/gene/DATA/gene_orthologs.gz"
+access = "open"
+terms = "Public domain (NCBI/NIH public FTP data; 131.5 MB) and MGI open homology report (HOM_MouseHumanSequence.rpt, 15.1 MB), following AllenInstitute/BICCN_M1_Evo build_gene_orthologies.r for cross-species 1:1 ortholog mapping in Figure 6C-E."
+terms_url = "https://www.ncbi.nlm.nih.gov/home/about/policies/"
+retrieved_at = "2026-12-05"
+
+# --- Figure 1 (11 panels: 10 open reproducible, 1 schematic excluded) ---
+
+[[panels]]
+figure = "Figure 1A"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "BioRender experimental workflow schematic of Slide-tags spatial profiling across 19 postmortem human striatal sections."
+
+[[panels]]
+figure = "Figure 1B"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Log-scale total and spatially placed nuclei counts per major cell class (8 paired bars including OPC) from Human_Slidetags_cell_metadata_high_quality.csv.gz."
+
+[[panels]]
+figure = "Figure 1C"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "UMAP embedding of human striatal SPN single-nucleus expression profiles colored by subtype from high_quality_by_celltype SPN Seurat qs files."
+
+[[panels]]
+figure = "Figure 1D"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Normalized 16-gene marker expression heatmap defining human SPN subtypes from high_quality_by_celltype SPN Seurat qs files."
+
+[[panels]]
+figure = "Figure 1E"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Representative-donor spatial map of diffusely distributed SPN subtypes from Human_Slidetags_cell_metadata_high_quality.csv.gz."
+
+[[panels]]
+figure = "Figure 1F"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Representative-donor spatial map of highly compartmentalized SPN subtypes with zoom box from Human_Slidetags_cell_metadata_high_quality.csv.gz."
+
+[[panels]]
+figure = "Figure 1G"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Magnified spatial view of clustered SPN populations inside the Figure 1F zoom box."
+
+[[panels]]
+figure = "Figure 1H"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Inhomogeneous pair correlation g_inhom(r) curves and first-intercept cluster radii (117, 204, 317, 451 um) across 18 donors (excluding s20)."
+
+[[panels]]
+figure = "Figure 1I"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Striatal compartment cell-type composition across matrix, striosome, and island-like microcompartments from cell metadata."
+
+[[panels]]
+figure = "Figure 1J"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Interneuron compartment enrichment log2 fold-change across donors (including TAC3-PLPP4 depletion in striosomes)."
+
+[[panels]]
+figure = "Figure 1K"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "DBSCAN microcompartment spatial hulls overlaid on representative donor striatal coordinates."
+
+# --- Figure 2 (12 panels: all 12 open reproducible) ---
+
+[[panels]]
+figure = "Figure 2A"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "UMAP embedding of 58,693 human D1 matrix SPNs across 19 donors colored by six unsupervised spatial zones."
+
+[[panels]]
+figure = "Figure 2B"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Spatial distribution of the six D1 matrix SPN zones in a representative human donor."
+
+[[panels]]
+figure = "Figure 2C"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Spatial montage of six D1 matrix SPN zones across all 19 human donors."
+
+[[panels]]
+figure = "Figure 2D"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Representative human donor D1 matrix SPNs plotted individually for each of the six spatial zones."
+
+[[panels]]
+figure = "Figure 2E"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Aligned centroid positions of the six zones across all 19 donors in common dorsal-ventral (Z1-Z4) and caudate-putamen axes."
+
+[[panels]]
+figure = "Figure 2F"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Normalized expression heatmap of 17 discrete marker genes defining the six D1 matrix SPN zones."
+
+[[panels]]
+figure = "Figure 2G"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Representative-donor spatial expression maps of six zone-defining D1 matrix SPN marker genes."
+
+[[panels]]
+figure = "Figure 2H"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "UpSet plot and pie chart classifying 199 zonal D1 matrix DEGs into single-zone (78), gradient (87), and discrete multi-zone (34) patterns."
+
+[[panels]]
+figure = "Figure 2I"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Scatterplot of projected dorsal-ventral versus caudate-putamen expression slopes across all 199 zonal DEGs."
+
+[[panels]]
+figure = "Figure 2J"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Distribution of donor-median expression slopes along dorsal-ventral and caudate-putamen axes."
+
+[[panels]]
+figure = "Figure 2K"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Spline-smoothed expression heatmap of zonal DEGs across the dorsal-ventral and caudate-putamen axes."
+
+[[panels]]
+figure = "Figure 2L"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Nine single-donor spatial expression maps illustrating gradient and discrete multi-zone DEGs."
+
+# --- Figure 3 (13 panels: all 13 open reproducible) ---
+
+[[panels]]
+figure = "Figure 3A"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "UMAP embedding of unsupervised D2 matrix SPN clusters across 19 donors from STR_D2_Matrix_SPN.qs."
+
+[[panels]]
+figure = "Figure 3B"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Spatial map of the six D2 matrix SPN zones in a representative donor."
+
+[[panels]]
+figure = "Figure 3C"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Spatial 50%-HDR kernel density contour overlap between independently clustered D1 and D2 matrix zones across 19 donors."
+
+[[panels]]
+figure = "Figure 3D"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "UMAP embedding of unsupervised D1 striosome SPN clusters across 19 donors from STRd_D1_Striosome_SPN.qs."
+
+[[panels]]
+figure = "Figure 3E"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Spatial maps of D1 striosome SPN clusters across three representative human donors."
+
+[[panels]]
+figure = "Figure 3F"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "4x6 spatial contour overlap matrix comparing D1 striosome clusters against D1 matrix zones."
+
+[[panels]]
+figure = "Figure 3G"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "UMAP embedding of unsupervised D1D2 eSPN clusters across 19 donors from STR_D1D2_eSPN.qs."
+
+[[panels]]
+figure = "Figure 3H"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "4x6 spatial contour overlap matrix comparing D1D2 eSPN clusters against D1 matrix zones."
+
+[[panels]]
+figure = "Figure 3I"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Aligned 19-donor cluster centroids for D1 striosome, D2 striosome, and D1D2 eSPN populations."
+
+[[panels]]
+figure = "Figure 3J"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "4x20 normalized expression heatmaps of conserved zonal marker genes across D1 striosome, D2 striosome, and D1D2 eSPNs."
+
+[[panels]]
+figure = "Figure 3K"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "UMAP embedding of unsupervised gray-matter astrocyte clusters across 19 donors from Astrocyte_GM.qs."
+
+[[panels]]
+figure = "Figure 3L"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Aligned 19-donor spatial centroids of gray-matter astrocyte clusters."
+
+[[panels]]
+figure = "Figure 3M"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "4x13 normalized expression heatmap of zone-specific marker genes across gray-matter astrocyte clusters."
+
+# --- Figure 4 (6 panels: 5 open reproducible, 1 schematic excluded) ---
+
+[[panels]]
+figure = "Figure 4A"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Conceptual schematic illustrating kNN assignment of spatial zone identities to all cell types from nearest D1 matrix SPNs."
+
+[[panels]]
+figure = "Figure 4B"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Stacked proportional composition of major striatal cell classes across the six spatial zones."
+
+[[panels]]
+figure = "Figure 4C"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Per-donor boxplots of neuronal subtype fractions and D1/D2 SPN ratio across the six spatial zones with Holm-corrected paired t tests."
+
+[[panels]]
+figure = "Figure 4D"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Transcriptome-wide impact (TWI with leave-one-donor-out jackknife SE) across 16 striatal cell types computed via DESeq2/ashr and TRADE."
+
+[[panels]]
+figure = "Figure 4E"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Normalized zonal marker expression heatmaps across D1 striosome SPNs, D1D2 eSPNs, astrocytes, PVALB and TAC3 interneurons, and oligodendrocytes."
+
+[[panels]]
+figure = "Figure 4F"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Normalized expression heatmap of 30 core SPN zonal signature genes shared across matrix, striosome, and D1D2 eSPNs."
+
+# --- Figure 5 (14 panels: all 14 open reproducible) ---
+
+[[panels]]
+figure = "Figure 5A"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "GSEA volcano plot comparing zone 1 versus zone 4 D1 matrix SPNs (synaptic plasticity vs chaperone-mediated protein folding)."
+
+[[panels]]
+figure = "Figure 5B"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Synaptic plasticity UCell module score boxplots across all six zones and representative-donor spatial map in D1 matrix SPNs."
+
+[[panels]]
+figure = "Figure 5C"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Chaperone-mediated protein folding UCell module score boxplots across all six zones and representative-donor spatial map in D1 matrix SPNs."
+
+[[panels]]
+figure = "Figure 5D"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Paired donor mean expression of synaptic plasticity (GRID2IP, GRIN2A, PTN) and proteostasis (HSPA5, HSPA8, HSP90AB1) genes in zone 1 vs zone 4."
+
+[[panels]]
+figure = "Figure 5E"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "GSEA volcano plot (with broken axes) comparing dorsal versus ventral astrocyte clusters (TGF-beta vs Smoothened signaling)."
+
+[[panels]]
+figure = "Figure 5F"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "TGF-beta signaling UCell module score boxplots across the six zones in gray-matter astrocytes."
+
+[[panels]]
+figure = "Figure 5G"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Smoothened (SMO) signaling UCell module score boxplots across the six zones in gray-matter astrocytes."
+
+[[panels]]
+figure = "Figure 5H"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Paired donor mean expression of TGFB2, TGFBR3, SMO, and PTCH1 in astrocytes from zones 1 and 4."
+
+[[panels]]
+figure = "Figure 5I"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Within-donor scaled expression delta for high- vs low-UCell astrocytes (intrinsic expression and SHH in SPNs within 200 um)."
+
+[[panels]]
+figure = "Figure 5J"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Downstream transcriptional effector dotplot comparing high- versus low-TGF-beta and high- versus low-SMO astrocytes."
+
+[[panels]]
+figure = "Figure 5K"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Zone 1 spatially constrained (200 um) CellChat v2 ligand-receptor network among striatal cell types (MacoskoLab/striatalzones pipeline)."
+
+[[panels]]
+figure = "Figure 5L"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Zone 4 spatially constrained (200 um) CellChat v2 ligand-receptor network among striatal cell types (1,496 significant pairs total)."
+
+[[panels]]
+figure = "Figure 5M"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Pathway-family summary bars of zone-enriched spatially constrained ligand-receptor interactions."
+
+[[panels]]
+figure = "Figure 5N"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Donor-paired Zone 1 minus Zone 4 deltas for Ephrin and Semaphorin ligand-receptor interactions."
+
+# --- Figure 6 (9 panels: all 9 open reproducible) ---
+
+[[panels]]
+figure = "Figure 6A"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Mouse Slide-tags striatal atlas cell-class composition barplot (669,918 total / 593,473 spatial nuclei; top mouse diagram noted as schematic element)."
+
+[[panels]]
+figure = "Figure 6B"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "UMAP of 18,322 mouse D1 matrix SPNs across 4 zones (mA-mD) plus single coronal/sagittal native and CCFv3 spatial maps."
+
+[[panels]]
+figure = "Figure 6C"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "6x4 mouse-to-human zone correspondence heatmaps via ortholog centroid Pearson correlation and UCell scoring (1,000 permutations)."
+
+[[panels]]
+figure = "Figure 6D"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Row-normalized expression heatmaps of 15 conserved mouse and human zonal marker orthologs."
+
+[[panels]]
+figure = "Figure 6E"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Spatial expression maps of Prkg1/PRKG1 and Rxrg/RXRG in mouse (CCFv3 AP +5.1 mm) and human striatum."
+
+[[panels]]
+figure = "Figure 6F"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Allen Mouse Brain Connectivity Atlas 2,041-injection source x 5,607-voxel projection matrix and 5-slice molecular vs projection k=4 parcellation (ARI 0.40)."
+
+[[panels]]
+figure = "Figure 6G"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Striatal projection-strength percentile maps for four representative afferent anatomical sources overlaid with zone outlines."
+
+[[panels]]
+figure = "Figure 6H"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Adjusted Rand Index (ARI) barplot comparing the 57-node connectivity model against individual afferent source compartments."
+
+[[panels]]
+figure = "Figure 6I"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "10,000-draw rotation, smooth gradient, and spatially compact permutation null distributions evaluating connectivity-zone alignment."
+
+# --- Figure 7 (9 panels: 8 open reproducible, 1 schematic excluded) ---
+
+[[panels]]
+figure = "Figure 7A"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Conceptual schematic of hierarchical MapMyCells zonal identity imputation onto the 131-donor population snRNA-seq cohort."
+
+[[panels]]
+figure = "Figure 7B"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Normalized zonal marker expression heatmap comparing imputed 131-donor snRNA-seq against Slide-tags reference."
+
+[[panels]]
+figure = "Figure 7C"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Aging transcriptome-wide impact (TWI) comparing dorsal (zone 1/D) versus ventral (zone 4/V) compartments with 1,000 swap permutations."
+
+[[panels]]
+figure = "Figure 7D"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Per-decade aging logFC trajectories across zones for 1,244 D1 matrix SPN DEGs and 661 astrocyte DEGs (limma-voom/dream)."
+
+[[panels]]
+figure = "Figure 7E"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Gene Ontology enrichment bars for independent component IC1 (76.7% variance) of zonal aging programs."
+
+[[panels]]
+figure = "Figure 7F"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Lifespan donor expression scatterplots and OLS fits for four representative zone-divergent aging genes across 131 donors."
+
+[[panels]]
+figure = "Figure 7G"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "6x6 dotplot of zonal marker enrichment among aging DEGs across zones."
+
+[[panels]]
+figure = "Figure 7H"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Pearson correlation between aging logFC and baseline zone-1 enrichment across 9,242 expressed genes (logCPM > 3)."
+
+[[panels]]
+figure = "Figure 7I"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Baseline versus aging change in between-zone expression variance demonstrating progressive age-related attenuation of striatal zonation (Spearman rho = -0.59, p = 0.0041)."
