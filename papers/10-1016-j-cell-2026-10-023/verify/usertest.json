@@ -1,0 +1,149 @@
+{
+ "runs": [
+  {
+   "agent": "claude",
+   "family": "anthropic",
+   "model": "claude-sonnet-5-5",
+   "effort": "high",
+   "at": "2026-12-05T07:24:38-05:00",
+   "pack_hash": "9da48d5539e7592628e0fed73669432e5d90c6b4f1563e45cee7528b8258e1e1",
+   "version": "0.1.0",
+   "recipe": "fig1d",
+   "recipe_pass": true,
+   "answers": {
+    "q1_marmoset_str_tac3_count": {
+     "ok": true,
+     "answer": 8573.0,
+     "detail": "exact match"
+    },
+    "q2_marmoset_gpi_core_count": {
+     "ok": true,
+     "answer": 809.0,
+     "detail": "exact match"
+    },
+    "q3_marmoset_striosome_d1_d2_ratio": {
+     "ok": true,
+     "answer": 2.740089906007356,
+     "detail": "|2.740089906007356 - 2.74| = 8.991e-05 (allowed 0.01)"
+    },
+    "q4_marmoset_kcnip1_d1_striosome_mean": {
+     "ok": true,
+     "answer": 0.6908565759658813,
+     "detail": "|0.6908565759658813 - 0.691| = 0.0001434 (allowed 0.005)"
+    },
+    "q5_marmoset_sth_dl_cluster_pct": {
+     "ok": true,
+     "answer": 57.86249149081007,
+     "detail": "|57.86249149081007 - 57.86| = 0.002491 (allowed 0.1)"
+    },
+    "q6_macaque_caudal_strv_d2_d1_ratio": {
+     "ok": true,
+     "answer": 1.8295819935691318,
+     "detail": "|1.8295819935691318 - 1.83| = 0.000418 (allowed 0.02)"
+    }
+   },
+   "score": "6/6",
+   "public_evals_passed": "6/6",
+   "pass": true,
+   "seconds": 82,
+   "error": null,
+   "run_id": "usertest/10-1016-j-cell-2026-10-023/claude-20261205-072316"
+  },
+  {
+   "agent": "agy",
+   "family": "google",
+   "model": "gemini-4-neon-high",
+   "at": "2026-12-05T07:27:56-05:00",
+   "pack_hash": "9da48d5539e7592628e0fed73669432e5d90c6b4f1563e45cee7528b8258e1e1",
+   "version": "0.1.0",
+   "recipe": "fig1d",
+   "recipe_pass": true,
+   "answers": {
+    "q1_marmoset_str_tac3_count": {
+     "ok": true,
+     "answer": 8573.0,
+     "detail": "exact match"
+    },
+    "q2_marmoset_gpi_core_count": {
+     "ok": true,
+     "answer": 809.0,
+     "detail": "exact match"
+    },
+    "q3_marmoset_striosome_d1_d2_ratio": {
+     "ok": true,
+     "answer": 2.74009,
+     "detail": "|2.74009 - 2.74| = 9e-05 (allowed 0.01)"
+    },
+    "q4_marmoset_kcnip1_d1_striosome_mean": {
+     "ok": true,
+     "answer": 0.690856,
+     "detail": "|0.690856 - 0.691| = 0.000144 (allowed 0.005)"
+    },
+    "q5_marmoset_sth_dl_cluster_pct": {
+     "ok": true,
+     "answer": 57.862491,
+     "detail": "|57.862491 - 57.86| = 0.002491 (allowed 0.1)"
+    },
+    "q6_macaque_caudal_strv_d2_d1_ratio": {
+     "ok": true,
+     "answer": 1.829582,
+     "detail": "|1.829582 - 1.83| = 0.000418 (allowed 0.02)"
+    }
+   },
+   "score": "6/6",
+   "public_evals_passed": "6/6",
+   "pass": true,
+   "seconds": 198,
+   "error": null,
+   "run_id": "usertest/10-1016-j-cell-2026-10-023/agy-20261205-072438"
+  },
+  {
+   "agent": "codex",
+   "family": "openai",
+   "model": "default",
+   "at": "2026-12-05T07:32:08-05:00",
+   "pack_hash": "9da48d5539e7592628e0fed73669432e5d90c6b4f1563e45cee7528b8258e1e1",
+   "version": "0.1.0",
+   "recipe": "fig1d",
+   "recipe_pass": true,
+   "answers": {
+    "q1_marmoset_str_tac3_count": {
+     "ok": true,
+     "answer": 8573.0,
+     "detail": "exact match"
+    },
+    "q2_marmoset_gpi_core_count": {
+     "ok": true,
+     "answer": 809.0,
+     "detail": "exact match"
+    },
+    "q3_marmoset_striosome_d1_d2_ratio": {
+     "ok": true,
+     "answer": 2.740089906007356,
+     "detail": "|2.740089906007356 - 2.74| = 8.991e-05 (allowed 0.01)"
+    },
+    "q4_marmoset_kcnip1_d1_striosome_mean": {
+     "ok": true,
+     "answer": 0.6908564844585036,
+     "detail": "|0.6908564844585036 - 0.691| = 0.0001435 (allowed 0.005)"
+    },
+    "q5_marmoset_sth_dl_cluster_pct": {
+     "ok": true,
+     "answer": 57.86249149081007,
+     "detail": "|57.86249149081007 - 57.86| = 0.002491 (allowed 0.1)"
+    },
+    "q6_macaque_caudal_strv_d2_d1_ratio": {
+     "ok": true,
+     "answer": 1.8295819935691318,
+     "detail": "|1.8295819935691318 - 1.83| = 0.000418 (allowed 0.02)"
+    }
+   },
+   "score": "6/6",
+   "public_evals_passed": "6/6",
+   "pass": true,
+   "seconds": 252,
+   "error": null,
+   "run_id": "usertest/10-1016-j-cell-2026-10-023/codex-20261205-072756"
+  }
+ ]
+}
