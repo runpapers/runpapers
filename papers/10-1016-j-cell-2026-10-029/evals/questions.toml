@@ -1,0 +1,61 @@
+# Held-out test questions with double-verified answers (never copied to users' workspaces).
+
+[[question]]
+id = "q_m_c2_mb_pct"
+ask = "Among zonal D1 matrix SPNs in mouse C2 (mouse_striatum_atlas_cell_metadata_ALL_2026-08-22.csv.gz, zone not null), what percentage belong to zone mB?"
+answer = 46.62
+tolerance = { abs = 0.05 }
+kind = "number"
+level = "new"
+source = "Computed independently via pandas and csv.DictReader on mouse_striatum_atlas_cell_metadata_ALL_2026-08-22.csv.gz (1,578 / 3,385)"
+public = true
+
+[[question]]
+id = "q_m_numi_ratio_mc_ma"
+ask = "Across all 18,322 mouse zonal D1 matrix SPNs, what is the ratio of median nUMI in zone mC to median nUMI in zone mA?"
+answer = 0.82
+tolerance = { abs = 0.02 }
+kind = "number"
+level = "new"
+source = "Computed independently via pandas and numpy on mouse_striatum_atlas_cell_metadata_ALL_2026-08-22.csv.gz (14,148 / 17,187)"
+public = true
+
+[[question]]
+id = "q_m_sagittal_hq_spatial"
+ask = "How many high-quality spatially placed nuclei (high_quality == True and has_spatial == True) were profiled across the mouse sagittal sections (S1 and S2 combined)?"
+answer = 103414
+tolerance = { abs = 10 }
+kind = "number"
+level = "new"
+source = "Computed independently via pandas and csv.DictReader on mouse_striatum_atlas_cell_metadata_ALL_2026-08-22.csv.gz"
+public = false
+
+[[question]]
+id = "q_h_d1_z1_pct"
+ask = "Among all 58,693 human D1 matrix SPNs in Human_Slidetags_D1_Matrix_SPN_zone_reference.h5ad, what percentage belong to dorsal Zone 1 (D1_Matrix_Zone == 1)?"
+answer = 21.85
+tolerance = { abs = 0.05 }
+kind = "number"
+level = "new"
+source = "Computed independently via anndata backed='r' and raw h5py on Human_Slidetags_D1_Matrix_SPN_zone_reference.h5ad (12,822 / 58,693)"
+public = true
+
+[[question]]
+id = "q_h_donors_gt50k_spatial"
+ask = "Across the 19 human donors in Human_Slidetags_cell_metadata_all_cells.csv.gz, how many donors have more than 50,000 spatially placed nuclei (Spatially_Placed == True)?"
+answer = 14
+tolerance = { exact = true }
+kind = "number"
+level = "new"
+source = "Computed independently via pandas and streaming gzip+csv.DictReader on Human_Slidetags_cell_metadata_all_cells.csv.gz"
+public = false
+
+[[question]]
+id = "q_h_s2_gradient_pct"
+ask = "Among the 199 human D1 matrix zonal DEGs in table_s2_d1_matrix_zonal_de_genes.xlsx, what percentage are classified as multi-zone gradient (classification == 'gradient')?"
+answer = 43.72
+tolerance = { abs = 0.05 }
+kind = "number"
+level = "reproduce"
+source = "Verified independently via stdlib zipfile+XML parsing of table_s2_d1_matrix_zonal_de_genes.xlsx (87 / 199) and published Figure 2H"
+public = true

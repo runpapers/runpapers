@@ -1,0 +1,14 @@
+species = ["Human", "Macaque", "Mouse"]
+tissue_cell = [
+  "Striatum",
+  "Caudate nucleus",
+  "Putamen",
+  "Nucleus accumbens",
+  "Basal ganglia",
+]
+data_type = [
+  "Spatial transcriptomics",
+  "Single-nucleus RNA-seq",
+]
+disease = ["None (healthy donors)"]
+collection = ["BICAN basal ganglia 2026"]
