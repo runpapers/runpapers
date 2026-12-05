@@ -11,7 +11,7 @@
 #   "statsmodels>=0.14",
 # ]
 # ///
-"""Reproduce Figure 6D-F: STH unscaled PCA, longitudinal LOWESS gene gradients, and spatial ADCYAP1."""
+"""Reproduce Figure 6D-F: STH scaled PCA, longitudinal LOWESS gene gradients, and spatial ADCYAP1."""
 
 from __future__ import annotations
 
@@ -22,6 +22,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy.stats import pearsonr
 from sklearn.decomposition import PCA
+from sklearn.preprocessing import StandardScaler
 from statsmodels.nonparametric.smoothers_lowess import lowess
 
 from _bg_spatial_t3 import (
@@ -33,7 +34,6 @@ from _bg_spatial_t3 import (
     extract_h5ad_expression,
     get_paths,
     load_species_obs,
-    normalize_sth_major_per_section,
     save_metrics,
     setup_mpl,
 )
@@ -44,7 +44,7 @@ STH_PLANES = {
     "human": [14, 15],
 }
 
-# 1-based PC numbers shown in Figure 6D (top = longitudinal, bottom = transverse + R-C)
+# 0-based PC indices shown in Figure 6D (top = longitudinal, bottom = transverse + R-C)
 FIG6D_PCS = {
     "marmoset": (2, 3),
     "macaque": (2, 4),
@@ -143,24 +143,27 @@ def main() -> None:
         planes = STH_PLANES[sp]
         sth = obs[(obs["Group"] == "STH PVALB-PITX2 Glut") & (obs["STH"]) & (obs["z_order"].isin(planes))].copy().reset_index(drop=True)
         maj, minor = compute_sth_axes(sth, sp)
-        maj_norm = normalize_sth_major_per_section(sth, maj)
+        maj_norm = (maj - float(maj.min())) / max(float(maj.max() - maj.min()), 1e-6)
         sth["maj"] = maj
         sth["maj_norm"] = maj_norm
         sth["minor"] = minor
 
         ln_path = data_dir / SPECIES_FILES[sp]["ln"]
         expr, clean_genes = extract_h5ad_expression(ln_path, sth["cell_label"], clean_only=True)
+        raw_path = data_dir / SPECIES_FILES[sp]["bnraw"]
+        raw_expr, raw_genes = extract_h5ad_expression(raw_path, sth["cell_label"], clean_only=True)
 
-        # Unscaled non-spatial PCA matching scanpy default sc.tl.pca on clean batch_normalized_log1p
-        pca = PCA(n_components=6, svd_solver="full", random_state=0)
-        pcs = pca.fit_transform(expr.astype(np.float64))
+        # StandardScaler-scaled non-spatial PCA with 0-based PC indices matching Figure 6D
+        scaled = StandardScaler().fit_transform(expr.astype(np.float64))
+        pca = PCA(n_components=10, svd_solver="full", random_state=0)
+        pcs = pca.fit_transform(scaled)
 
-        pc_long_num, pc_trans_num = FIG6D_PCS[sp]
-        pc_long = pcs[:, pc_long_num - 1].copy()
-        pc_trans = pcs[:, pc_trans_num - 1].copy()
+        pc_long_idx, pc_trans_idx = FIG6D_PCS[sp]
+        pc_long = pcs[:, pc_long_idx].copy()
+        pc_trans = pcs[:, pc_trans_idx].copy()
 
         # Orient deterministically to match Figure 6D: longitudinal high-red at VM (low major axis),
-        # transverse high-red at caudal (high z_order)
+        # transverse/R-C high-red at caudal (high z_order)
         r_long_maj = float(pearsonr(pc_long, maj).statistic)
         if r_long_maj > 0:
             pc_long = -pc_long
@@ -176,6 +179,8 @@ def main() -> None:
             "sth": sth,
             "expr": expr,
             "gene_idx": {g: i for i, g in enumerate(clean_genes)},
+            "raw_expr": raw_expr,
+            "raw_idx": {g: i for i, g in enumerate(raw_genes)},
             "pc_long": pc_long,
             "pc_trans": pc_trans,
             "r_long_maj": r_long_maj,
@@ -261,36 +266,40 @@ def main() -> None:
     for idx, sp in enumerate(SPECIES_ORDER):
         ax = fig.add_subplot(gs_e[0, idx + 1])
         d = sp_data[sp]
-        t = d["sth"]["maj_norm"].to_numpy()
-        t_grid = np.linspace(0.0, 1.0, 80)
+        t_anat = d["sth"]["maj_norm"].to_numpy()
+        # Orient plotted human axis in the published Figure 6E direction (1 - t_anat);
+        # correlations in metrics.json remain anchored to anatomical VM->DL t_anat.
+        t_plot = (1.0 - t_anat) if sp == "human" else t_anat
+        t_grid = np.linspace(0.0, 1.0, 100)
 
         sp_corrs = {}
         for gname, gcol in FIG6E_GENES[sp]:
-            vals = d["expr"][:, d["gene_idx"][gname]].astype(np.float64)
-            sp_corrs[gname] = float(pearsonr(vals, t).statistic)
-            sm_xy = lowess(vals, t, frac=0.35, return_sorted=True)
+            vals_ln = d["expr"][:, d["gene_idx"][gname]].astype(np.float64)
+            sp_corrs[gname] = float(pearsonr(vals_ln, t_anat).statistic)
+            vals_raw = d["raw_expr"][:, d["raw_idx"][gname]].astype(np.float64)
+            sm_xy = lowess(vals_raw, t_plot, frac=0.25, it=3, return_sorted=True)
             y_interp = np.interp(t_grid, sm_xy[:, 0], sm_xy[:, 1])
-            ymin, ymax = float(y_interp.min()), float(y_interp.max())
-            y_norm = (y_interp - ymin) / max(ymax - ymin, 1e-6)
+            ymax = float(np.max(y_interp))
+            y_norm = y_interp / max(ymax, 1e-9)
             ax.plot(t_grid, y_norm, color=gcol, linewidth=1.35, label=gname)
 
-        # Also record ADCYAP1 & CALB2 correlations even when not plotted (human)
+        # Also record ADCYAP1 & CALB2 anatomical VM->DL correlations even when not plotted (human)
         for extra_g in ("ADCYAP1", "CALB2"):
             if extra_g in d["gene_idx"] and extra_g not in sp_corrs:
                 vals = d["expr"][:, d["gene_idx"][extra_g]].astype(np.float64)
-                sp_corrs[extra_g] = float(pearsonr(vals, t).statistic)
+                sp_corrs[extra_g] = float(pearsonr(vals, t_anat).statistic)
         gene_corrs[sp] = sp_corrs
 
         ax.set_xlim(0.0, 1.0)
-        ax.set_ylim(-0.08, 1.08)
+        ax.autoscale(axis="y")
+        ax.margins(y=0.05)
         ax.set_xticks([])
-        ax.set_yticks([0.0, 1.0])
-        if idx > 0:
-            ax.set_yticklabels([])
-        else:
+        if idx == 0:
+            ax.set_yticks([0.0, 1.0])
             ax.set_ylabel("Gene expression\n(LOWESS smoothed,\nnormalized)", fontsize=7.5)
-        title_str = SPECIES_TITLE[sp] if sp != "human" else "Human (VM->DL)"
-        ax.set_title(title_str, fontsize=8.5, fontweight="bold", loc="left", pad=3)
+        else:
+            ax.set_yticks([])
+        ax.set_title(SPECIES_TITLE[sp], fontsize=8.5, fontweight="bold", loc="left", pad=3)
 
         # Horizontal grey-to-blue VM->DL gradient arrow bar below each 6E axis
         bar_ax = ax.inset_axes([0.0, -0.175, 1.0, 0.088], clip_on=False)

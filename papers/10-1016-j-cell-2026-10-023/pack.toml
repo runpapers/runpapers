@@ -2059,8 +2059,8 @@ id = "fig6def"
 title = "Subthalamic nucleus expression PCA, longitudinal LOWESS gene gradients, and ADCYAP1 maps"
 panel = "Figure 6D-F"
 script = "recipes/fig6def.py"
-data = ["marmoset-xenium-cell-metadata", "marmoset-xenium-mmc-results", "marmoset-xenium-rotated-coordinates", "marmoset-xenium-specimen-metadata", "macaque-merscope-cell-metadata", "macaque-merscope-mmc-results", "macaque-merscope-slab-plane-coordinates", "macaque-merscope-specimen-metadata", "human-merscope-cell-metadata", "human-merscope-mmc-results", "human-merscope-slab-plane-coordinates", "human-merscope-specimen-metadata", "marmoset-xenium-cell-anatomical-annotations", "macaque-merscope-cell-anatomical-annotations", "human-merscope-cell-anatomical-annotations", "marmoset-xenium-ln-h5ad", "macaque-merscope-ln-h5ad", "human-merscope-ln-h5ad"]
-needs = { memory_gb = 16, gpu = false, minutes = 4 }
+data = ["marmoset-xenium-cell-metadata", "marmoset-xenium-mmc-results", "marmoset-xenium-rotated-coordinates", "marmoset-xenium-specimen-metadata", "macaque-merscope-cell-metadata", "macaque-merscope-mmc-results", "macaque-merscope-slab-plane-coordinates", "macaque-merscope-specimen-metadata", "human-merscope-cell-metadata", "human-merscope-mmc-results", "human-merscope-slab-plane-coordinates", "human-merscope-specimen-metadata", "marmoset-xenium-cell-anatomical-annotations", "macaque-merscope-cell-anatomical-annotations", "human-merscope-cell-anatomical-annotations", "marmoset-xenium-bnraw-h5ad", "macaque-merscope-bnraw-h5ad", "human-merscope-bnraw-h5ad", "marmoset-xenium-ln-h5ad", "macaque-merscope-ln-h5ad", "human-merscope-ln-h5ad"]
+needs = { memory_gb = 16, gpu = false, minutes = 6 }
 
 [[recipes]]
 id = "fig7a"

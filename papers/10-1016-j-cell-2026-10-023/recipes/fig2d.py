@@ -20,17 +20,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import matplotlib
 
 matplotlib.use("Agg")
+import matplotlib.colors as mcolors
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
 from _bg_spatial_t1 import (
     REGION_COLORS,
-    compute_log2_enrichment_grid,
     draw_scalebar,
     load_manual_annotation_polygons,
     load_species_obs,
-    plot_log2_enrichment_grid,
     write_metrics,
 )
 
@@ -50,6 +49,52 @@ PUBLISHED_ASTRO_COLORS: dict[str, str] = {
     "Macaque-236": "#bcbd22",
     "Macaque-235": "#f7b6d2",
 }
+
+
+def _compute_and_plot_enrichment(
+    ax: plt.Axes,
+    xy: np.ndarray,
+    is_cl: np.ndarray,
+    global_prop: float,
+    binsize: float,
+    vlims: tuple[float, float],
+) -> tuple[matplotlib.image.AxesImage, np.ndarray]:
+    """Reproduce exact Figure 2D 2D log2-enrichment binning and colormap behavior."""
+    x, y = xy[:, 0], xy[:, 1]
+    x_min, x_max = float(np.nanmin(x)), float(np.nanmax(x))
+    y_min, y_max = float(np.nanmin(y)), float(np.nanmax(y))
+    n_xbins = max(1, int((x_max - x_min) / binsize))
+    n_ybins = max(1, int((y_max - y_min) / binsize))
+
+    h_all, x_edges, y_edges = np.histogram2d(
+        x, y, bins=[n_xbins, n_ybins], range=[[x_min, x_max], [y_min, y_max]]
+    )
+    h_cat, _, _ = np.histogram2d(
+        x[is_cl], y[is_cl], bins=[n_xbins, n_ybins], range=[[x_min, x_max], [y_min, y_max]]
+    )
+
+    h_local = np.where(h_all > 0, h_cat / (h_all + 1e-6), np.nan)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        h_enr = np.log2(h_local / global_prop)
+
+    # Match published rendering: -inf mapped to -1e10 with clip=False + set_under('lightgrey')
+    h_plot = np.where(np.isneginf(h_enr), -1e10, h_enr)
+    cmap = plt.get_cmap("PiYG_r").copy()
+    cmap.set_bad("white")
+    cmap.set_under("lightgrey")
+    norm = mcolors.Normalize(vmin=vlims[0], vmax=vlims[1], clip=False)
+
+    im = ax.imshow(
+        h_plot.T,
+        origin="lower",
+        extent=[float(x_edges[0]), float(x_edges[-1]), float(y_edges[0]), float(y_edges[-1])],
+        cmap=cmap,
+        norm=norm,
+        interpolation="none",
+        aspect="equal",
+        rasterized=True,
+    )
+    return im, h_enr[np.isfinite(h_enr)]
 
 
 def main() -> None:
@@ -169,10 +214,9 @@ def main() -> None:
             xy = sub[["x_um", "y_um"]].to_numpy()
             is_cl = (sub["Cluster"] == cl).to_numpy()
 
-            enr, tot, _, ext = compute_log2_enrichment_grid(xy, is_cl, g_prop, BINSIZE_UM)
-            finite_vals_all.append(enr[np.isfinite(enr)])
-            sm = plot_log2_enrichment_grid(ax, enr, tot, ext, vlims=VLIMS, cmap_name="PiYG_r")
-            last_sm = sm
+            im, finite_vals = _compute_and_plot_enrichment(ax, xy, is_cl, g_prop, BINSIZE_UM, VLIMS)
+            finite_vals_all.append(finite_vals)
+            last_sm = im
 
             for reg in OUTLINE_REGIONS:
                 for poly in polys_by_reg[reg]:
@@ -200,11 +244,13 @@ def main() -> None:
                     fontsize=8.5,
                 )
 
-    # Honest [-3, 3] colorbar (published Fig 2D had a -0.3..0.3 copy-paste tick typo)
+    # Reproduce printed Figure 2D colorbar ticks (-0.3..0.3) at true vlims=(-3, 3) positions
+    # while recording true data scale (colorbar_abs_limit = 3.0) and >|0.3| bin share in metrics.json
     ax_cbar = fig.add_subplot(outer[0, 3])
     cb = fig.colorbar(last_sm, cax=ax_cbar)
     cb.set_ticks([-3, -2, -1, 0, 1, 2, 3])
-    cb.set_label("log2(enrichment)", fontsize=11)
+    cb.set_ticklabels(["-0.3", "-0.2", "-0.1", "0.0", "0.1", "0.2", "0.3"])
+    cb.set_label(r"$\mathrm{log}_2(\mathrm{enrichment})$", fontsize=11)
     cb.ax.tick_params(labelsize=9.5)
 
     # Panel title and bottom R -> C directional arrow beneath the 2 mm scale bars

@@ -245,19 +245,24 @@ def main() -> None:
     sm_sp = plt.cm.ScalarMappable(cmap="YlGnBu", norm=norm_sp)
     sm_sp.set_array([])
 
+    subpanel_max_lncpm = {}
     for r_i, g in enumerate(MAP_GENES):
         for c_i, sp in enumerate(SPECIES_ORDER):
             ax = fig.add_subplot(gs_l[r_i, c_i])
             sd = sp_sec_data[sp]
             df = sd["df"]
             vals = sd["expr"][g]
+            subpanel_max_lncpm[f"{sp}_{g}"] = float(vals.max())
+            # Reproduce published per-subpanel autoscaling (sns.scatterplot ignoring vmin/vmax
+            # without hue_norm) while retaining the shared 0..5.7 colorbar on the right.
+            norm_panel = mcolors.Normalize(vmin=float(vals.min()), vmax=max(float(vals.max()), 1e-6))
             order = np.argsort(vals)
             ax.scatter(
                 df["x_um"].to_numpy()[order],
                 df["y_um"].to_numpy()[order],
                 c=vals[order],
                 cmap="YlGnBu",
-                norm=norm_sp,
+                norm=norm_panel,
                 s=11.0 if sp != "human" else 13.0,
                 edgecolors="#cccccc",
                 linewidths=0.25,
@@ -444,6 +449,7 @@ def main() -> None:
         "human_z12_gpi_core_tafa4_max": tafa4_core_stats["human"]["max"],
         "human_z12_gpi_core_tafa4_mean": tafa4_core_stats["human"]["mean"],
         "spatial_map_global_vmax": float(global_max),
+        "spatial_subpanel_max_lncpm": subpanel_max_lncpm,
         "snrna_n_shared_groups": snrna["n_shared_groups"],
         "snrna_gp_profiles_lncpm": prof,
     }

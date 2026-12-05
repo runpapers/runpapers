@@ -66,7 +66,7 @@ def main() -> None:
     # Human z=7 striosome polygon masks
     h7 = hum[(hum["slab_z_order"] == 7) & (hum["STR"].astype(bool))].copy()
     strio7 = h7[h7["Group"].isin(t2.STRIOSOME_GROUPS)].copy()
-    polys7 = t2.build_compartment_polygons(strio7[["x_um", "y_um"]].to_numpy(), meta["strio_eps_um"], meta["bin_um"])
+    polys7 = t2.build_section_compartment_polygons(strio7, meta["strio_eps_um"], meta["bin_um"])
 
     # Extract 4 genes (DRD1, CNTN5, GPC4, COL5A3) for all 7-cluster QC cells + z=7 striosome SPNs
     ln_path = data_dir / meta["ln"]
@@ -158,7 +158,7 @@ def main() -> None:
             sub = st_box[st_box["Cluster"] == cl]
             if len(sub):
                 ax_d1.scatter(sub["x_um"], sub["y_um"], c=CLUSTER_COLORS[cl], s=11.0, lw=0, rasterized=True, zorder=3)
-        t2.plot_polygons(ax_d1, polys7, facecolor="none", edgecolor="black", linewidth=1.1, zorder=4)
+        t2.plot_polygons(ax_d1, polys7, facecolor="none", edgecolor="black", linewidth=1.1, zorder=4, smooth=True)
 
         # Col 1: D2 Striosome clusters (220, 471, 189, 541)
         ax_d2 = fig.add_subplot(gs_top[row_i, 1])
@@ -167,7 +167,7 @@ def main() -> None:
             sub = st_box[st_box["Cluster"] == cl]
             if len(sub):
                 ax_d2.scatter(sub["x_um"], sub["y_um"], c=CLUSTER_COLORS[cl], s=11.0, lw=0, rasterized=True, zorder=3)
-        t2.plot_polygons(ax_d2, polys7, facecolor="none", edgecolor="black", linewidth=1.1, zorder=4)
+        t2.plot_polygons(ax_d2, polys7, facecolor="none", edgecolor="black", linewidth=1.1, zorder=4, smooth=True)
 
         # Col 2: Panel I - GPC4 expression across D1 & D2 Striosome SPNs
         ax_gpc = fig.add_subplot(gs_top[row_i, 2])
@@ -188,7 +188,7 @@ def main() -> None:
                 rasterized=True,
                 zorder=3,
             )
-        t2.plot_polygons(ax_gpc, polys7, facecolor="none", edgecolor="black", linewidth=1.1, zorder=4)
+        t2.plot_polygons(ax_gpc, polys7, facecolor="none", edgecolor="black", linewidth=1.1, zorder=4, smooth=True)
 
         for ax in (ax_d1, ax_d2, ax_gpc):
             ax.set_xlim(bx0, bx1)

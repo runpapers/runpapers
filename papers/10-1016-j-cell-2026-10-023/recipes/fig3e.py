@@ -56,7 +56,7 @@ def main() -> None:
 
         for z_val, grp in icj_all.groupby("slab_z_order"):
             xy = grp[["x_um", "y_um"]].to_numpy()
-            polys = t2.build_compartment_polygons(xy, meta["icj_eps_um"], meta["bin_um"])
+            polys = t2.build_section_compartment_polygons(grp, meta["icj_eps_um"], meta["bin_um"])
             if int(z_val) == meta["rostral_z"]:
                 rostral_polys = polys
             if not polys:
@@ -120,7 +120,7 @@ def main() -> None:
         bx0, by0, bx1, by1 = vc["box"]
         ax.scatter(vc["bg_xy"][:, 0], vc["bg_xy"][:, 1], c="#d8d8d8", s=0.45, linewidths=0, rasterized=True, zorder=1)
         ax.scatter(vc["icj_xy"][:, 0], vc["icj_xy"][:, 1], c="#f07800", s=pt_s, linewidths=0, rasterized=True, zorder=3)
-        t2.plot_polygons(ax, vc["polys"], facecolor="none", edgecolor="black", linewidth=1.15, zorder=4)
+        t2.plot_polygons(ax, vc["polys"], facecolor="none", edgecolor="black", linewidth=1.15, zorder=4, smooth=True)
         ax.set_xlim(bx0, bx1)
         if sp != "marmoset":
             ax.set_ylim(by1, by0)

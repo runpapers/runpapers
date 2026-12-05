@@ -53,9 +53,9 @@ FIG3C_LABELS = {
 }
 ROSTRAL_Z_3D = {"marmoset": 12, "macaque": 8, "human": 8}
 ZOOM_BOXES_3D = {
-    "marmoset": (7100.0, 6950.0, 9900.0, 9750.0),
-    "macaque": (44300.0, 26700.0, 49500.0, 31900.0),
-    "human": (25800.0, 72500.0, 32600.0, 79300.0),
+    "marmoset": (7150.0, 7050.0, 9900.0, 9800.0),
+    "macaque": (44300.0, 26300.0, 49500.0, 31500.0),
+    "human": (24400.0, 71400.0, 31500.0, 78500.0),
 }
 SCALE_BARS_3D = {"marmoset": 500.0, "macaque": 1000.0, "human": 1000.0}
 
@@ -85,9 +85,7 @@ def main() -> None:
         # Per-section 10,000-shuffle label permutation enrichment among neuronal cells inside STR
         for z_val, sec in str_df.groupby("slab_z_order"):
             strio_sec = sec[sec["Group"].isin(t2.STRIOSOME_GROUPS)]
-            polys = t2.build_compartment_polygons(
-                strio_sec[["x_um", "y_um"]].to_numpy(), meta["strio_eps_um"], meta["bin_um"]
-            )
+            polys = t2.build_section_compartment_polygons(strio_sec, meta["strio_eps_um"], meta["bin_um"])
             if not polys:
                 continue
             xy_all = sec[["x_um", "y_um"]].to_numpy()
@@ -225,7 +223,7 @@ def main() -> None:
         bx0, by0, bx1, by1 = zd["box"]
         ax_d.scatter(zd["bg_xy"][:, 0], zd["bg_xy"][:, 1], c="#d8d8d8", s=0.9, linewidths=0, rasterized=True, zorder=1)
         ax_d.scatter(zd["tac3_xy"][:, 0], zd["tac3_xy"][:, 1], c=colors["STR TAC3-PLPP4 GABA"], s=9.0, linewidths=0, rasterized=True, zorder=3)
-        t2.plot_polygons(ax_d, zd["polys"], facecolor="none", edgecolor="black", linewidth=1.1, zorder=4)
+        t2.plot_polygons(ax_d, zd["polys"], facecolor="none", edgecolor="black", linewidth=1.2, zorder=4, smooth=True)
         ax_d.set_xlim(bx0, bx1)
         if sp != "marmoset":
             ax_d.set_ylim(by1, by0)

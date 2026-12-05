@@ -54,6 +54,9 @@ def main() -> None:
 
     bundles = {sp: compute_spn_pcg_bundle(data_dir, sp) for sp in SPECIES_ORDER}
     hist_binsize = {"marmoset": 100.0, "macaque": 200.0, "human": 400.0}
+    # Author figure_5.ipynb uses posterior_alt (z23/z15/z16) for top spatial maps (Cells 21-22)
+    # and posterior (z24/z16/z16) for bottom contour-bin summary plots (Cell 24).
+    posterior_bin_z = {"marmoset": 24, "macaque": 16, "human": 16}
     panel_letters = {"marmoset": "J", "macaque": "K", "human": "L"}
     viridis_cols = plt.get_cmap("viridis")(np.linspace(0.0, 1.0, 12))
 
@@ -116,11 +119,10 @@ def main() -> None:
             xp, yp = x, y
             gxp, gyp = gx, gy
 
-        # Top-left: AStr clusters + black dashed PCg contours
-        ax_cl.scatter(xp[~is_fg], yp[~is_fg], c="#d4d4d4", s=0.6, alpha=0.55, linewidths=0, rasterized=True)
-        for cname, col in cluster_colors.items():
-            m = clusters == cname
-            ax_cl.scatter(xp[m], yp[m], c=col, s=1.8, alpha=0.95, linewidths=0, rasterized=True)
+        # Top-left: AStr clusters in single DataFrame-row-order scatter + black dashed PCg contours
+        ax_cl.scatter(xp[~is_fg], yp[~is_fg], c="#d4d4d4", s=0.55, alpha=0.50, linewidths=0, rasterized=True)
+        fg_cols = [cluster_colors[c] for c in clusters[is_fg]]
+        ax_cl.scatter(xp[is_fg], yp[is_fg], c=fg_cols, s=1.4, alpha=0.95, linewidths=0, rasterized=True)
         ax_cl.contour(gxp, gyp, z_grid, levels=b["levels"], colors="black", linestyles="dashed", linewidths=0.55)
 
         if rot_deg == 0.0:
@@ -188,10 +190,12 @@ def main() -> None:
         cax.text(-0.04, 0.5, "More\nD1", transform=cax.transAxes, ha="right", va="center", fontsize=6.5)
         cax.text(1.04, 0.5, "More\nD2", transform=cax.transAxes, ha="left", va="center", fontsize=6.5)
 
-        # Bottom-left: Cluster fraction per contour bin line plots
+        # Bottom-left: Cluster fraction per contour bin line plots (posterior section matching Cell 24)
+        z_bin = posterior_bin_z[sp]
+        sec_bin = spn[spn["z_order"] == z_bin].copy()
         xs = np.arange(12)
         for cname, col in cluster_colors.items():
-            csub = sec[(sec["Cluster"].astype(str) == cname) & (sec["contour_bin"] >= 0)]
+            csub = sec_bin[(sec_bin["Cluster"].astype(str) == cname) & (sec_bin["contour_bin"] >= 0)]
             cnts = np.bincount(csub["contour_bin"].to_numpy(dtype=int), minlength=12).astype(np.float64)
             frac = cnts / cnts.sum() if cnts.sum() > 0 else np.zeros(12)
             ax_ln.plot(xs, frac, color=col, marker="o", markersize=2.6, linewidth=1.3)
@@ -209,7 +213,7 @@ def main() -> None:
         _add_bottom_bin_strip(ax_ln, viridis_cols)
 
         # Bottom-right: STR D1 SPN vs STR D2 SPN Subclass stacked barplot per contour bin
-        valid = sec[sec["contour_bin"] >= 0]
+        valid = sec_bin[sec_bin["contour_bin"] >= 0]
         d1_cnt = np.bincount(
             valid.loc[valid["Subclass"] == "STR D1 SPN", "contour_bin"].to_numpy(dtype=int), minlength=12
         ).astype(np.float64)
@@ -261,6 +265,8 @@ def main() -> None:
         "marmoset_bin1_d2_fraction": bin1_d2_frac["marmoset"],
         "macaque_bin1_d2_fraction": bin1_d2_frac["macaque"],
         "human_bin1_d2_fraction": bin1_d2_frac["human"],
+        "spatial_z_planes": {sp: int(FIG5_SECTIONS["caudal"][sp]["z"]) for sp in SPECIES_ORDER},
+        "binplot_z_planes": posterior_bin_z,
         "cluster_peak_bins_1based": cluster_peak_bins,
     }
     save_metrics(out_dir, metrics)

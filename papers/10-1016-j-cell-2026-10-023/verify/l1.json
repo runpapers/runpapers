@@ -1,8 +1,8 @@
 {
  "level": "L1",
- "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
+ "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
  "version": "0.1.0",
- "at": "2026-12-04T18:28:35-05:00",
+ "at": "2026-12-05T02:18:35-05:00",
  "rp_version": "0.1.0",
  "platform": "Linux x86_64 py3.13.18",
  "lint": [],
@@ -10,8 +10,8 @@
   "fig1d": {
    "panel": "Figure 1D",
    "status": "ok",
-   "seconds": 14.5,
-   "peak_rss_mb": 1056,
+   "seconds": 14.4,
+   "peak_rss_mb": 1057,
    "pass": true,
    "checks": [
     {
@@ -81,8 +81,8 @@
    "recipe_hash": "84ee752e7e5a6e49de23652588e92739ebcd3251e987f0d800e64a79e64ab7ad",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
-   "at": "2026-12-04T18:28:49-05:00"
+   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
+   "at": "2026-12-05T02:18:50-05:00"
   },
   "fig1abc": {
    "panel": "Figure 1A-C",
@@ -214,8 +214,8 @@
    "recipe_hash": "185c3ce14aff078e8b4f362e1932eae21ee53d851d8c6427b213499797311fb6",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
-   "at": "2026-12-04T18:28:18-05:00"
+   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
+   "at": "2026-12-05T02:18:12-05:00"
   },
   "fig1e": {
    "panel": "Figure 1E",
@@ -487,8 +487,8 @@
    "recipe_hash": "d33e30f05e716be686362939bc9bfd203ff8afc5c1decf3629752fba97d56f38",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
-   "at": "2026-12-04T18:28:18-05:00"
+   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
+   "at": "2026-12-05T02:18:12-05:00"
   },
   "fig1f": {
    "panel": "Figure 1F",
@@ -732,8 +732,8 @@
    "recipe_hash": "ea206bafd2b75c7553f8218ddbeddb322a91642cf3968d92ab8dd4b9414ded9f",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
-   "at": "2026-12-04T18:28:18-05:00"
+   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
+   "at": "2026-12-05T02:18:12-05:00"
   },
   "fig2a": {
    "panel": "Figure 2A",
@@ -809,14 +809,14 @@
    "recipe_hash": "eb638a3699b7d7ee9a4689a278e0fb20ce54d28bee339b5fa18db2e526958c47",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
-   "at": "2026-12-04T18:28:18-05:00"
+   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
+   "at": "2026-12-05T02:18:12-05:00"
   },
   "fig2b": {
    "panel": "Figure 2B",
    "status": "ok",
    "seconds": 7.4,
-   "peak_rss_mb": 526,
+   "peak_rss_mb": 516,
    "pass": true,
    "checks": [
     {
@@ -872,14 +872,14 @@
    "recipe_hash": "944175c4595ca1da1bed2d2a55725acef21e9410a4bac4561e19bbb61346a09b",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
-   "at": "2026-12-04T18:28:57-05:00"
+   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
+   "at": "2026-12-05T02:18:57-05:00"
   },
   "fig2c": {
    "panel": "Figure 2C",
    "status": "ok",
-   "seconds": 51.6,
-   "peak_rss_mb": 3820,
+   "seconds": 64.2,
+   "peak_rss_mb": 3760,
    "pass": true,
    "checks": [
     {
@@ -953,18 +953,46 @@
      "note": "Symmetric log2(enrichment) colorbar limit for the macaque panel in Figure 2C."
     },
     {
-     "metric": "human_z12_finite_low_bins_painted_grey_upstream",
+     "metric": "marmoset_z22_finite_low_bins_painted_grey",
      "expected": 0,
-     "observed": 565,
+     "observed": 134,
      "tolerance": {
       "exact": true
      },
      "ok": false,
-     "detail": "565 != 0",
-     "source": "Figure 2C human panel, p. 7334 (intended 0 finite bins masked grey)",
+     "detail": "134 != 0",
+     "source": "Figure 2C marmoset panel, p. 7334 (finite bins < -0.5 painted grey)",
      "kind": "discrepancy",
      "required": false,
-     "note": "Upstream plotting code paired set_under('lightgrey') with Normalize(vmin=-0.5, vmax=0.5, clip=False), painting hundreds of finite PLEKHG1-enriched white-matter bins (log2 < -0.5) on human z=12 lightgrey as if zero-OPALIN; our recipe clips symmetrically to [-0.5, 0.5] and reserves lightgrey strictly for true zero-OPALIN bins."
+     "note": "Published Normalize(vmin=-0.5, vmax=0.5, clip=False) + set_under('lightgrey') routes 134 finite PLEKHG1-enriched bins (log2 < -0.5) on marmoset z=22 to lightgrey alongside 29 true zero-OPALIN bins; recipe reproduces exact published rendering and logs the underflow count."
+    },
+    {
+     "metric": "macaque_z15_finite_low_bins_painted_grey",
+     "expected": 0,
+     "observed": 327,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": false,
+     "detail": "327 != 0",
+     "source": "Figure 2C macaque panel, p. 7334 (finite bins < -0.3 painted grey)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Published Normalize(vmin=-0.3, vmax=0.3, clip=False) + set_under('lightgrey') routes 327 finite PLEKHG1-enriched bins (log2 < -0.3) on macaque z=15 to lightgrey alongside 4 true zero-OPALIN bins; recipe reproduces exact published rendering and logs the underflow count."
+    },
+    {
+     "metric": "human_z12_finite_low_bins_painted_grey_upstream",
+     "expected": 0,
+     "observed": 568,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": false,
+     "detail": "568 != 0",
+     "source": "Figure 2C human panel, p. 7334 (finite bins < -0.5 painted grey)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Published Normalize(vmin=-0.5, vmax=0.5, clip=False) + set_under('lightgrey') routes 568 finite PLEKHG1-enriched white-matter bins (log2 < -0.5, internal capsule and cerebral peduncle) on human z=12 to lightgrey alongside 23 true zero-OPALIN bins; recipe reproduces exact published rendering and logs the underflow count."
     }
    ],
    "figures": [
@@ -972,19 +1000,19 @@
    ],
    "code_hashes": {
     "recipes/_bg_spatial_t1.py": "a58387864aadbd6c735bedfaae67797ab9db34a8cb9fc8c296ccf283cba60f67",
-    "recipes/fig2c.py": "039454948502755a5edc7a2e6e4eca0e21650a4cd40634ba82dfbc9562843917"
+    "recipes/fig2c.py": "f4ec989c21d3a716738678ffccf11f831a8c9a5422467cc182cf2ba2204f1a0f"
    },
-   "recipe_hash": "b5fec4e7d9d77c342d6c0fd5d9feeb0f41e9673690bde727725b5e79b4f3de35",
+   "recipe_hash": "20941eab925f72206e51fa423301d72689099c9686b6e3a621078d8659f9e0b4",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
-   "at": "2026-12-04T18:28:18-05:00"
+   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
+   "at": "2026-12-05T02:18:12-05:00"
   },
   "fig2d": {
    "panel": "Figure 2D",
    "status": "ok",
-   "seconds": 29.2,
-   "peak_rss_mb": 2593,
+   "seconds": 28.9,
+   "peak_rss_mb": 2646,
    "pass": true,
    "checks": [
     {
@@ -1097,7 +1125,7 @@
      "source": "Figure 2D colorbar, p. 7334 (published ticks labeled -0.3 to 0.3)",
      "kind": "discrepancy",
      "required": false,
-     "note": "Published Figure 2D prints colorbar ticks -0.3 to 0.3 copied from Figure 2C macaque while rendering 100 um rasters at vlims (-3, 3) (>87% of finite bins exceed |0.3|); our recipe emits observed 3.0 and renders honest [-3, 3] ticks."
+     "note": "Published Figure 2D prints colorbar ticks -0.3 to 0.3 copied from Figure 2C macaque while rendering 100 um rasters at vlims (-3, 3) (92.05% of finite bins exceed |0.3|); recipe reproduces exact published 1:1 visual (including printed -0.3..0.3 labels on [-3, 3] data) and logs true data limit 3.0."
     }
    ],
    "figures": [
@@ -1105,19 +1133,19 @@
    ],
    "code_hashes": {
     "recipes/_bg_spatial_t1.py": "a58387864aadbd6c735bedfaae67797ab9db34a8cb9fc8c296ccf283cba60f67",
-    "recipes/fig2d.py": "530dbf7b604dc27b75951511ef73896c9e38b73eea04e2c198a1cbd042ab87c5"
+    "recipes/fig2d.py": "866738d83cbb097a250ef58e72fda7ca6f7bd63a60bdca6dd530c52e94cdb593"
    },
-   "recipe_hash": "9b4a3ad41cf28bb23636afeae882bfb2e67fcd6f7a833cfd8482189183126341",
+   "recipe_hash": "8e0f6cc800f7d4fe40ea8643c86bbd484eca027e773183a1d766219e90f50206",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
-   "at": "2026-12-04T18:29:26-05:00"
+   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
+   "at": "2026-12-05T02:19:26-05:00"
   },
   "fig3ab": {
    "panel": "Figure 3A-B",
    "status": "ok",
-   "seconds": 63.5,
-   "peak_rss_mb": 4281,
+   "seconds": 127.6,
+   "peak_rss_mb": 4272,
    "pass": true,
    "checks": [
     {
@@ -1195,20 +1223,20 @@
     "fig3ab.png"
    ],
    "code_hashes": {
-    "recipes/_bg_spatial_t2.py": "49ad65e4e6c5a7f3a5c59cd06fe7bbde5faf85792da49b227fd2d86c5b5a02f6",
-    "recipes/fig3ab.py": "584e50e13d529d407a4ac17a1fb02e54f2316a6e8d3ec8b9f76ab18e60c4d559"
+    "recipes/_bg_spatial_t2.py": "141001e272c31a24900d2d0dc15c0253d66de505790615fbdba7626ffc5d6597",
+    "recipes/fig3ab.py": "214f06ec131170a5f7788b375e5011107db08c5201aca421433ab0e7f7c43664"
    },
-   "recipe_hash": "5d277817560f7971cd080142fa5ce55a4a2592f2751cb27966e2e3cc5460e7e9",
+   "recipe_hash": "e1354f25d95e1f1e5391822639988ae27bde034408fa47c45cd3703d2c07b97d",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
-   "at": "2026-12-04T18:28:18-05:00"
+   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
+   "at": "2026-12-05T02:18:12-05:00"
   },
   "fig3cd": {
    "panel": "Figure 3C-D",
    "status": "ok",
-   "seconds": 61.6,
-   "peak_rss_mb": 4715,
+   "seconds": 131.0,
+   "peak_rss_mb": 4677,
    "pass": true,
    "checks": [
     {
@@ -1298,12 +1326,12 @@
     {
      "metric": "mean_z_marmoset_strio_d1",
      "expected": 30.5,
-     "observed": 38.17,
+     "observed": 38.272,
      "tolerance": {
       "abs": 3.5
      },
      "ok": false,
-     "detail": "|38.17 - 30.5| = 7.67 (allowed 3.5)",
+     "detail": "|38.272 - 30.5| = 7.772 (allowed 3.5)",
      "source": "Figure 3C mean z-score tick, p. 7335",
      "kind": "discrepancy",
      "required": false,
@@ -1312,12 +1340,12 @@
     {
      "metric": "mean_z_marmoset_strio_d2",
      "expected": 33.8,
-     "observed": 36.45,
+     "observed": 36.462,
      "tolerance": {
       "abs": 3.5
      },
      "ok": true,
-     "detail": "|36.45 - 33.8| = 2.65 (allowed 3.5)",
+     "detail": "|36.462 - 33.8| = 2.662 (allowed 3.5)",
      "source": "Figure 3C mean z-score tick, p. 7335",
      "kind": "figure",
      "required": true,
@@ -1326,12 +1354,12 @@
     {
      "metric": "mean_z_marmoset_str_tac3",
      "expected": -4.1,
-     "observed": -4.36,
+     "observed": -4.356,
      "tolerance": {
       "abs": 3.5
      },
      "ok": true,
-     "detail": "|-4.36 - -4.1| = 0.26 (allowed 3.5)",
+     "detail": "|-4.356 - -4.1| = 0.256 (allowed 3.5)",
      "source": "Figure 3C mean z-score tick, p. 7335",
      "kind": "figure",
      "required": true,
@@ -1340,12 +1368,12 @@
     {
      "metric": "mean_z_marmoset_mat_d1",
      "expected": -16.1,
-     "observed": -15.098,
+     "observed": -15.17,
      "tolerance": {
       "abs": 3.5
      },
      "ok": true,
-     "detail": "|-15.098 - -16.1| = 1.002 (allowed 3.5)",
+     "detail": "|-15.17 - -16.1| = 0.93 (allowed 3.5)",
      "source": "Figure 3C mean z-score tick, p. 7335",
      "kind": "figure",
      "required": true,
@@ -1354,12 +1382,12 @@
     {
      "metric": "mean_z_marmoset_mat_d2",
      "expected": -10.7,
-     "observed": -12.306,
+     "observed": -12.041,
      "tolerance": {
       "abs": 3.5
      },
      "ok": true,
-     "detail": "|-12.306 - -10.7| = 1.606 (allowed 3.5)",
+     "detail": "|-12.041 - -10.7| = 1.341 (allowed 3.5)",
      "source": "Figure 3C mean z-score tick, p. 7335",
      "kind": "figure",
      "required": true,
@@ -1368,12 +1396,12 @@
     {
      "metric": "mean_z_macaque_strio_d1",
      "expected": 54.8,
-     "observed": 61.564,
+     "observed": 61.837,
      "tolerance": {
       "abs": 3.5
      },
      "ok": false,
-     "detail": "|61.564 - 54.8| = 6.764 (allowed 3.5)",
+     "detail": "|61.837 - 54.8| = 7.037 (allowed 3.5)",
      "source": "Figure 3C mean z-score tick, p. 7335",
      "kind": "discrepancy",
      "required": false,
@@ -1382,12 +1410,12 @@
     {
      "metric": "mean_z_macaque_strio_d2",
      "expected": 56.5,
-     "observed": 57.724,
+     "observed": 57.591,
      "tolerance": {
       "abs": 3.5
      },
      "ok": true,
-     "detail": "|57.724 - 56.5| = 1.224 (allowed 3.5)",
+     "detail": "|57.591 - 56.5| = 1.091 (allowed 3.5)",
      "source": "Figure 3C mean z-score tick, p. 7335",
      "kind": "figure",
      "required": true,
@@ -1396,12 +1424,12 @@
     {
      "metric": "mean_z_macaque_str_tac3",
      "expected": -8.2,
-     "observed": -8.047,
+     "observed": -8.013,
      "tolerance": {
       "abs": 3.5
      },
      "ok": true,
-     "detail": "|-8.047 - -8.2| = 0.153 (allowed 3.5)",
+     "detail": "|-8.013 - -8.2| = 0.187 (allowed 3.5)",
      "source": "Figure 3C mean z-score tick, p. 7335",
      "kind": "figure",
      "required": true,
@@ -1410,12 +1438,12 @@
     {
      "metric": "mean_z_macaque_mat_d1",
      "expected": -26.4,
-     "observed": -28.161,
+     "observed": -28.233,
      "tolerance": {
       "abs": 3.5
      },
      "ok": true,
-     "detail": "|-28.161 - -26.4| = 1.761 (allowed 3.5)",
+     "detail": "|-28.233 - -26.4| = 1.833 (allowed 3.5)",
      "source": "Figure 3C mean z-score tick, p. 7335",
      "kind": "figure",
      "required": true,
@@ -1424,12 +1452,12 @@
     {
      "metric": "mean_z_macaque_mat_d2",
      "expected": -28.4,
-     "observed": -30.151,
+     "observed": -30.246,
      "tolerance": {
       "abs": 3.5
      },
      "ok": true,
-     "detail": "|-30.151 - -28.4| = 1.751 (allowed 3.5)",
+     "detail": "|-30.246 - -28.4| = 1.846 (allowed 3.5)",
      "source": "Figure 3C mean z-score tick, p. 7335",
      "kind": "figure",
      "required": true,
@@ -1438,12 +1466,12 @@
     {
      "metric": "mean_z_human_strio_d1",
      "expected": 40.4,
-     "observed": 49.789,
+     "observed": 49.178,
      "tolerance": {
       "abs": 3.5
      },
      "ok": false,
-     "detail": "|49.789 - 40.4| = 9.389 (allowed 3.5)",
+     "detail": "|49.178 - 40.4| = 8.778 (allowed 3.5)",
      "source": "Figure 3C mean z-score tick, p. 7335",
      "kind": "discrepancy",
      "required": false,
@@ -1452,12 +1480,12 @@
     {
      "metric": "mean_z_human_strio_d2",
      "expected": 40.0,
-     "observed": 54.448,
+     "observed": 50.84,
      "tolerance": {
       "abs": 3.5
      },
      "ok": false,
-     "detail": "|54.448 - 40.0| = 14.45 (allowed 3.5)",
+     "detail": "|50.84 - 40.0| = 10.84 (allowed 3.5)",
      "source": "Figure 3C mean z-score tick, p. 7335",
      "kind": "discrepancy",
      "required": false,
@@ -1466,12 +1494,12 @@
     {
      "metric": "mean_z_human_str_tac3",
      "expected": -5.8,
-     "observed": -9.624,
+     "observed": -9.545,
      "tolerance": {
       "abs": 3.5
      },
      "ok": false,
-     "detail": "|-9.624 - -5.8| = 3.824 (allowed 3.5)",
+     "detail": "|-9.545 - -5.8| = 3.745 (allowed 3.5)",
      "source": "Figure 3C mean z-score tick, p. 7335",
      "kind": "discrepancy",
      "required": false,
@@ -1480,12 +1508,12 @@
     {
      "metric": "mean_z_human_mat_d1",
      "expected": -16.5,
-     "observed": -18.034,
+     "observed": -17.878,
      "tolerance": {
       "abs": 3.5
      },
      "ok": true,
-     "detail": "|-18.034 - -16.5| = 1.534 (allowed 3.5)",
+     "detail": "|-17.878 - -16.5| = 1.378 (allowed 3.5)",
      "source": "Figure 3C mean z-score tick, p. 7335",
      "kind": "figure",
      "required": true,
@@ -1494,12 +1522,12 @@
     {
      "metric": "mean_z_human_mat_d2",
      "expected": -19.8,
-     "observed": -22.705,
+     "observed": -22.629,
      "tolerance": {
       "abs": 3.5
      },
      "ok": true,
-     "detail": "|-22.705 - -19.8| = 2.905 (allowed 3.5)",
+     "detail": "|-22.629 - -19.8| = 2.829 (allowed 3.5)",
      "source": "Figure 3C mean z-score tick, p. 7335",
      "kind": "figure",
      "required": true,
@@ -1510,19 +1538,19 @@
     "fig3cd.png"
    ],
    "code_hashes": {
-    "recipes/_bg_spatial_t2.py": "49ad65e4e6c5a7f3a5c59cd06fe7bbde5faf85792da49b227fd2d86c5b5a02f6",
-    "recipes/fig3cd.py": "3843959bfad53474d138a48933a21e29b7915a2c0b92e94fea260841900710d7"
+    "recipes/_bg_spatial_t2.py": "141001e272c31a24900d2d0dc15c0253d66de505790615fbdba7626ffc5d6597",
+    "recipes/fig3cd.py": "73ce9ead830694c06c64911197c9e9d6967ea3f22d7dcdf372325103350ab9a9"
    },
-   "recipe_hash": "ef6030b0946896fde2497cbd44a157af3d84090b39534901741a11d313ce60ca",
+   "recipe_hash": "8a7f4883ac7791d748ac47b68c57699c73541190b27827c860bcd12ca1019bbe",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
-   "at": "2026-12-04T18:28:18-05:00"
+   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
+   "at": "2026-12-05T02:18:12-05:00"
   },
   "fig3e": {
    "panel": "Figure 3E",
    "status": "ok",
-   "seconds": 59.3,
+   "seconds": 122.4,
    "peak_rss_mb": 4266,
    "pass": true,
    "checks": [
@@ -1543,12 +1571,12 @@
     {
      "metric": "exo_icj_pct_marmoset",
      "expected": 17.0,
-     "observed": 16.81,
+     "observed": 16.72,
      "tolerance": {
       "abs": 1.0
      },
      "ok": true,
-     "detail": "|16.81 - 17.0| = 0.19 (allowed 1.0)",
+     "detail": "|16.72 - 17.0| = 0.28 (allowed 1.0)",
      "source": "Results p. 7333; Figure S8F",
      "kind": "text",
      "required": true,
@@ -1557,12 +1585,12 @@
     {
      "metric": "exo_icj_pct_macaque",
      "expected": 8.0,
-     "observed": 9.5,
+     "observed": 9.76,
      "tolerance": {
       "abs": 1.0
      },
      "ok": false,
-     "detail": "|9.5 - 8.0| = 1.5 (allowed 1.0)",
+     "detail": "|9.76 - 8.0| = 1.76 (allowed 1.0)",
      "source": "Results p. 7333; Figure S8F",
      "kind": "discrepancy",
      "required": false,
@@ -1571,12 +1599,12 @@
     {
      "metric": "exo_icj_pct_human",
      "expected": 39.0,
-     "observed": 39.08,
+     "observed": 39.4,
      "tolerance": {
       "abs": 1.0
      },
      "ok": true,
-     "detail": "|39.08 - 39.0| = 0.08 (allowed 1.0)",
+     "detail": "|39.4 - 39.0| = 0.4 (allowed 1.0)",
      "source": "Results p. 7333; Figure S8F",
      "kind": "text",
      "required": true,
@@ -1587,20 +1615,20 @@
     "fig3e.png"
    ],
    "code_hashes": {
-    "recipes/_bg_spatial_t2.py": "49ad65e4e6c5a7f3a5c59cd06fe7bbde5faf85792da49b227fd2d86c5b5a02f6",
-    "recipes/fig3e.py": "f29d322a87e2d7ba63a6601bee14ceda496d59f981ee66b58eb57c2b4cd64c08"
+    "recipes/_bg_spatial_t2.py": "141001e272c31a24900d2d0dc15c0253d66de505790615fbdba7626ffc5d6597",
+    "recipes/fig3e.py": "96199ed51b4403c99a8ee9a945df50c1cd38e58fdf0c914e41fca6157cf6618d"
    },
-   "recipe_hash": "3f22374faa0968831ca0b2ce9bc09ddaea09dadbd6622490fd3c3b2682380fca",
+   "recipe_hash": "02e57a00442d9209e5c5c492662856f54c98df66bc367997d6833cb200825204",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
-   "at": "2026-12-04T18:28:18-05:00"
+   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
+   "at": "2026-12-05T02:18:12-05:00"
   },
   "fig3f": {
    "panel": "Figure 3F",
    "status": "ok",
-   "seconds": 216.0,
-   "peak_rss_mb": 5281,
+   "seconds": 483.7,
+   "peak_rss_mb": 5261,
    "pass": true,
    "checks": [
     {
@@ -1676,12 +1704,12 @@
     {
      "metric": "outside_mask_pct_marmoset",
      "expected": 51.0,
-     "observed": 57.26,
+     "observed": 56.82,
      "tolerance": {
       "abs": 1.0
      },
      "ok": false,
-     "detail": "|57.26 - 51.0| = 6.26 (allowed 1.0)",
+     "detail": "|56.82 - 51.0| = 5.82 (allowed 1.0)",
      "source": "STAR Methods p. 7349.e8",
      "kind": "discrepancy",
      "required": false,
@@ -1690,12 +1718,12 @@
     {
      "metric": "outside_mask_pct_macaque",
      "expected": 47.0,
-     "observed": 46.31,
+     "observed": 46.24,
      "tolerance": {
       "abs": 1.0
      },
      "ok": true,
-     "detail": "|46.31 - 47.0| = 0.69 (allowed 1.0)",
+     "detail": "|46.24 - 47.0| = 0.76 (allowed 1.0)",
      "source": "STAR Methods p. 7349.e8",
      "kind": "text",
      "required": true,
@@ -1704,12 +1732,12 @@
     {
      "metric": "outside_mask_pct_human",
      "expected": 54.7,
-     "observed": 54.28,
+     "observed": 54.27,
      "tolerance": {
       "abs": 1.0
      },
      "ok": true,
-     "detail": "|54.28 - 54.7| = 0.42 (allowed 1.0)",
+     "detail": "|54.27 - 54.7| = 0.43 (allowed 1.0)",
      "source": "STAR Methods p. 7349.e8",
      "kind": "text",
      "required": true,
@@ -1718,12 +1746,12 @@
     {
      "metric": "near_of_outside_pct_marmoset",
      "expected": 49.2,
-     "observed": 48.39,
+     "observed": 48.57,
      "tolerance": {
       "abs": 1.0
      },
      "ok": true,
-     "detail": "|48.39 - 49.2| = 0.81 (allowed 1.0)",
+     "detail": "|48.57 - 49.2| = 0.63 (allowed 1.0)",
      "source": "STAR Methods p. 7349.e8",
      "kind": "text",
      "required": true,
@@ -1732,12 +1760,12 @@
     {
      "metric": "near_of_outside_pct_macaque",
      "expected": 52.8,
-     "observed": 47.03,
+     "observed": 46.97,
      "tolerance": {
       "abs": 1.0
      },
      "ok": false,
-     "detail": "|47.03 - 52.8| = 5.77 (allowed 1.0)",
+     "detail": "|46.97 - 52.8| = 5.83 (allowed 1.0)",
      "source": "STAR Methods p. 7349.e8",
      "kind": "discrepancy",
      "required": false,
@@ -1746,12 +1774,12 @@
     {
      "metric": "near_of_outside_pct_human",
      "expected": 50.6,
-     "observed": 50.45,
+     "observed": 50.55,
      "tolerance": {
       "abs": 1.0
      },
      "ok": true,
-     "detail": "|50.45 - 50.6| = 0.15 (allowed 1.0)",
+     "detail": "|50.55 - 50.6| = 0.05 (allowed 1.0)",
      "source": "STAR Methods p. 7349.e8",
      "kind": "text",
      "required": true,
@@ -1844,12 +1872,12 @@
     {
      "metric": "n_exopatch_candidates_marmoset",
      "expected": 1142,
-     "observed": 1663,
+     "observed": 1645,
      "tolerance": {
       "exact": true
      },
      "ok": false,
-     "detail": "1663 != 1142",
+     "detail": "1645 != 1142",
      "source": "STAR Methods p. 7349.e8; Table S10",
      "kind": "discrepancy",
      "required": false,
@@ -1858,12 +1886,12 @@
     {
      "metric": "n_exopatch_candidates_macaque",
      "expected": 1317,
-     "observed": 1559,
+     "observed": 1551,
      "tolerance": {
       "exact": true
      },
      "ok": false,
-     "detail": "1559 != 1317",
+     "detail": "1551 != 1317",
      "source": "STAR Methods p. 7349.e8; Table S10",
      "kind": "discrepancy",
      "required": false,
@@ -1872,12 +1900,12 @@
     {
      "metric": "n_exopatch_candidates_human",
      "expected": 1140,
-     "observed": 1105,
+     "observed": 1108,
      "tolerance": {
       "exact": true
      },
      "ok": false,
-     "detail": "1105 != 1140",
+     "detail": "1108 != 1140",
      "source": "STAR Methods p. 7349.e8; Table S10",
      "kind": "discrepancy",
      "required": false,
@@ -1886,12 +1914,12 @@
     {
      "metric": "exopatch_showcase_marmoset_z12",
      "expected": 85,
-     "observed": 58,
+     "observed": 57,
      "tolerance": {
       "exact": true
      },
      "ok": false,
-     "detail": "58 != 85",
+     "detail": "57 != 85",
      "source": "Table S10 (marmoset z=12); Figure 3F",
      "kind": "discrepancy",
      "required": false,
@@ -1900,12 +1928,12 @@
     {
      "metric": "exopatch_showcase_macaque_z8",
      "expected": 119,
-     "observed": 120,
+     "observed": 121,
      "tolerance": {
       "abs": 2
      },
      "ok": true,
-     "detail": "|120 - 119| = 1 (allowed 2)",
+     "detail": "|121 - 119| = 2 (allowed 2)",
      "source": "Table S10 (macaque z=8); Figure 3F",
      "kind": "tally",
      "required": true,
@@ -1914,36 +1942,36 @@
     {
      "metric": "exopatch_showcase_human_z8",
      "expected": 130,
-     "observed": 84,
+     "observed": 82,
      "tolerance": {
       "exact": true
      },
      "ok": false,
-     "detail": "84 != 130",
+     "detail": "82 != 130",
      "source": "Table S10 (human z=8); Figure 3F",
      "kind": "discrepancy",
      "required": false,
-     "note": "Observed 84 vs 130 on human showcase z=8 (13 vs ~40 in top-left caudate piece). That piece contains 1,492 Striosome SPNs (173 high-score, median 5-NN 102.7 um), which form 9 masks under uniform eps=185 um (matching global 54.3% vs 54.7% outside and 50.5% vs 50.6% near); dropping those left-edge masks uniformly requires min_samples=20 or min_poly_cells=30, breaking global near-mask (26-31% vs 50.6%) and inflating total candidates to 2,683-4,643."
+     "note": "Observed ~84 vs 130 on human showcase z=8 because the top-left caudate piece (bc=1326510969) bottom-left patch holds 561 Striosome SPNs (557 STR=True, 56% Human-85, median 5-NN 113.9 um, median entropy 0.000), denser than the published masked apex (225.9 um) and center (180.7 um). No purely geometric density/entropy/DBSCAN/STR rule on released labels leaves that denser patch unmasked while masking the sparser apex without breaking global near-mask (26-31% vs 50.6%) and inflating total candidates to 2,683-4,643."
     }
    ],
    "figures": [
     "fig3f.png"
    ],
    "code_hashes": {
-    "recipes/_bg_spatial_t2.py": "49ad65e4e6c5a7f3a5c59cd06fe7bbde5faf85792da49b227fd2d86c5b5a02f6",
-    "recipes/fig3f.py": "ade930a205856a0e1e1eb4e98f5a585d1d9f5e6c66762af53a751669c79ed3be"
+    "recipes/_bg_spatial_t2.py": "141001e272c31a24900d2d0dc15c0253d66de505790615fbdba7626ffc5d6597",
+    "recipes/fig3f.py": "7fc7e4cb5b62bdff569662c1106f44ef27c4ea4847baf9e7b694cc1e10183f96"
    },
-   "recipe_hash": "262269a055851bf3781116ac0b86ffda58ce8cdf745b11ee897b4a01c4479c94",
+   "recipe_hash": "8184a2476f43e5bd95f7b42d065276e208eb810cb8895389e4f3c63240ad4336",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
-   "at": "2026-12-04T18:28:18-05:00"
+   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
+   "at": "2026-12-05T02:18:12-05:00"
   },
   "fig3hij": {
    "panel": "Figure 3H-J",
    "status": "ok",
-   "seconds": 71.3,
-   "peak_rss_mb": 4401,
+   "seconds": 146.6,
+   "peak_rss_mb": 4411,
    "pass": true,
    "checks": [
     {
@@ -2035,20 +2063,20 @@
     "fig3hij.png"
    ],
    "code_hashes": {
-    "recipes/_bg_spatial_t2.py": "49ad65e4e6c5a7f3a5c59cd06fe7bbde5faf85792da49b227fd2d86c5b5a02f6",
-    "recipes/fig3hij.py": "f7db5b5abb25fec8220956725ae4c9fa94fa51968da3fb3916970f53bb6606a0"
+    "recipes/_bg_spatial_t2.py": "141001e272c31a24900d2d0dc15c0253d66de505790615fbdba7626ffc5d6597",
+    "recipes/fig3hij.py": "876d44b70f0e5762b405a87bd8d0aa577fc906e7d2d9c9a9ff22107a91c5e96e"
    },
-   "recipe_hash": "d5e5898170226be32fe3b0bcdc780b994a128596176f27ef9a34e304b734cea2",
+   "recipe_hash": "31acd89038fcdf72b8c4c2d454a88ead4abc631b4eb4900a6aba599c56854b69",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
-   "at": "2026-12-04T18:28:18-05:00"
+   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
+   "at": "2026-12-05T02:18:12-05:00"
   },
   "fig4a": {
    "panel": "Figure 4A",
    "status": "ok",
-   "seconds": 25.1,
-   "peak_rss_mb": 2480,
+   "seconds": 49.0,
+   "peak_rss_mb": 2486,
    "pass": true,
    "checks": [
     {
@@ -2140,20 +2168,20 @@
     "fig4a.png"
    ],
    "code_hashes": {
-    "recipes/_bg_spatial_t2.py": "49ad65e4e6c5a7f3a5c59cd06fe7bbde5faf85792da49b227fd2d86c5b5a02f6",
+    "recipes/_bg_spatial_t2.py": "141001e272c31a24900d2d0dc15c0253d66de505790615fbdba7626ffc5d6597",
     "recipes/fig4a.py": "6a51dd881dfd5cbbc9e0f2e490d5c91d06207e553515a37ae34c699d45c028e7"
    },
-   "recipe_hash": "0ccb6f2d2f1802410fa39e4d9f6a61ad46c14932a7d272ac9bcc27dc2015427e",
+   "recipe_hash": "afcd2813b5075765e7352554e28127f5bb0c24b1d43f1bb6f24755ffe7cff48a",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
-   "at": "2026-12-04T18:28:18-05:00"
+   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
+   "at": "2026-12-05T02:18:12-05:00"
   },
   "fig4bc": {
    "panel": "Figure 4B-C",
    "status": "ok",
-   "seconds": 175.8,
-   "peak_rss_mb": 4824,
+   "seconds": 372.0,
+   "peak_rss_mb": 4793,
    "pass": true,
    "checks": [
     {
@@ -2315,20 +2343,20 @@
     "fig4bc.png"
    ],
    "code_hashes": {
-    "recipes/_bg_spatial_t2.py": "49ad65e4e6c5a7f3a5c59cd06fe7bbde5faf85792da49b227fd2d86c5b5a02f6",
+    "recipes/_bg_spatial_t2.py": "141001e272c31a24900d2d0dc15c0253d66de505790615fbdba7626ffc5d6597",
     "recipes/fig4bc.py": "da1e895d50d7c4b27b64efe3d011ceee2b7cfea4cb01bf9d8480a598ae073614"
    },
-   "recipe_hash": "7ffeb0c7dae0ccb62a44aeb9489ad0bdaaec40473633c31a0d46d95c9f264f97",
+   "recipe_hash": "964e3bf2de1cf8b54b28a1f930d94c43908c71c094b6e3d0107adb57fad89c0e",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
-   "at": "2026-12-04T18:28:18-05:00"
+   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
+   "at": "2026-12-05T02:18:12-05:00"
   },
   "fig4de": {
    "panel": "Figure 4D-E",
    "status": "ok",
-   "seconds": 213.3,
-   "peak_rss_mb": 5006,
+   "seconds": 461.1,
+   "peak_rss_mb": 5102,
    "pass": true,
    "checks": [
     {
@@ -2448,31 +2476,31 @@
     "fig4de.png"
    ],
    "code_hashes": {
-    "recipes/_bg_spatial_t2.py": "49ad65e4e6c5a7f3a5c59cd06fe7bbde5faf85792da49b227fd2d86c5b5a02f6",
+    "recipes/_bg_spatial_t2.py": "141001e272c31a24900d2d0dc15c0253d66de505790615fbdba7626ffc5d6597",
     "recipes/fig4de.py": "2e128067fe3cb99e1b8fb702875b3d4d2502a582a4e6e7424f3093702423a36c"
    },
-   "recipe_hash": "477a512cb61ef8cc72453c24b519107cead2f9aa943fd63a69d05f502b34542e",
+   "recipe_hash": "554803ba865dacf053de06a2f7b811ec7543f770b3a838ef6ba7ef067f90ee61",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
-   "at": "2026-12-04T18:28:18-05:00"
+   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
+   "at": "2026-12-05T02:18:12-05:00"
   },
   "fig5abcdef": {
    "panel": "Figure 5A-F",
    "status": "ok",
-   "seconds": 342.8,
-   "peak_rss_mb": 5213,
+   "seconds": 171.2,
+   "peak_rss_mb": 5246,
    "pass": true,
    "checks": [
     {
      "metric": "marmoset_pcg_contour_min",
      "expected": -9.1,
-     "observed": -9.080300183211623,
+     "observed": -9.080300410704258,
      "tolerance": {
       "abs": 0.06
      },
      "ok": true,
-     "detail": "|-9.080300183211623 - -9.1| = 0.0197 (allowed 0.06)",
+     "detail": "|-9.080300410704258 - -9.1| = 0.0197 (allowed 0.06)",
      "source": "Figure 5A colorbar lower bound (-9.1)",
      "kind": "figure",
      "required": true,
@@ -2481,12 +2509,12 @@
     {
      "metric": "marmoset_pcg_contour_max",
      "expected": 4.3,
-     "observed": 4.30743460669256,
+     "observed": 4.307434701982132,
      "tolerance": {
       "abs": 0.06
      },
      "ok": true,
-     "detail": "|4.30743460669256 - 4.3| = 0.007435 (allowed 0.06)",
+     "detail": "|4.307434701982132 - 4.3| = 0.007435 (allowed 0.06)",
      "source": "Figure 5A colorbar upper bound (4.3)",
      "kind": "figure",
      "required": true,
@@ -2495,12 +2523,12 @@
     {
      "metric": "macaque_pcg_contour_min",
      "expected": -11.7,
-     "observed": -11.749913263396992,
+     "observed": -11.749917578694012,
      "tolerance": {
       "abs": 0.06
      },
      "ok": true,
-     "detail": "|-11.749913263396992 - -11.7| = 0.04991 (allowed 0.06)",
+     "detail": "|-11.749917578694012 - -11.7| = 0.04992 (allowed 0.06)",
      "source": "Figure 5B colorbar lower bound (-11.7)",
      "kind": "figure",
      "required": true,
@@ -2509,12 +2537,12 @@
     {
      "metric": "macaque_pcg_contour_max",
      "expected": 4.9,
-     "observed": 4.898495666242386,
+     "observed": 4.898497331702546,
      "tolerance": {
       "abs": 0.06
      },
      "ok": true,
-     "detail": "|4.898495666242386 - 4.9| = 0.001504 (allowed 0.06)",
+     "detail": "|4.898497331702546 - 4.9| = 0.001503 (allowed 0.06)",
      "source": "Figure 5B colorbar upper bound (4.9)",
      "kind": "figure",
      "required": true,
@@ -2523,12 +2551,12 @@
     {
      "metric": "human_pcg_contour_min",
      "expected": -5.6,
-     "observed": -5.571922208472861,
+     "observed": -5.571924565993512,
      "tolerance": {
       "abs": 0.06
      },
      "ok": true,
-     "detail": "|-5.571922208472861 - -5.6| = 0.02808 (allowed 0.06)",
+     "detail": "|-5.571924565993512 - -5.6| = 0.02808 (allowed 0.06)",
      "source": "Figure 5C colorbar lower bound (-5.6)",
      "kind": "figure",
      "required": true,
@@ -2537,12 +2565,12 @@
     {
      "metric": "human_pcg_contour_max",
      "expected": 2.7,
-     "observed": 2.713986999745312,
+     "observed": 2.7139864573062717,
      "tolerance": {
       "abs": 0.06
      },
      "ok": true,
-     "detail": "|2.713986999745312 - 2.7| = 0.01399 (allowed 0.06)",
+     "detail": "|2.7139864573062717 - 2.7| = 0.01399 (allowed 0.06)",
      "source": "Figure 5C colorbar upper bound (2.7)",
      "kind": "figure",
      "required": true,
@@ -2567,20 +2595,20 @@
     "fig5abcdef.png"
    ],
    "code_hashes": {
-    "recipes/_bg_spatial_t3.py": "9bfb923a18878943f1b9b179dc8dd7991ed2fa17c445a04e668d969d896971d1",
-    "recipes/fig5abcdef.py": "f1bb0a441010969a0d0f6930539e02a0f231e81ddf8cf299d7dc55a756b4d766"
+    "recipes/_bg_spatial_t3.py": "d8533f887ab5496179735cabac47775640a37f6f569d41b338fa9c2403fc7070",
+    "recipes/fig5abcdef.py": "e316df66e452251a46c4742305a8320efa107b81e4ca982d82f168414c17d08c"
    },
-   "recipe_hash": "061e9c53c72fa05c312071901dfd3751bd9cf32b07e984bbb5c051392fbd2192",
+   "recipe_hash": "8847f70aabaa16403cc1fc27d0d7f9fb6de36d829558804c47b717e67eda4d98",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
-   "at": "2026-12-04T18:28:18-05:00"
+   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
+   "at": "2026-12-05T02:18:12-05:00"
   },
   "fig5ghi": {
    "panel": "Figure 5G-I",
    "status": "ok",
-   "seconds": 344.7,
-   "peak_rss_mb": 5238,
+   "seconds": 180.5,
+   "peak_rss_mb": 5379,
    "pass": true,
    "checks": [
     {
@@ -2672,20 +2700,20 @@
     "fig5ghi.png"
    ],
    "code_hashes": {
-    "recipes/_bg_spatial_t3.py": "9bfb923a18878943f1b9b179dc8dd7991ed2fa17c445a04e668d969d896971d1",
+    "recipes/_bg_spatial_t3.py": "d8533f887ab5496179735cabac47775640a37f6f569d41b338fa9c2403fc7070",
     "recipes/fig5ghi.py": "1592303ff115f1800be4ac1437cf448f71fb677ac7d5a2abc32f1b76e5630b00"
    },
-   "recipe_hash": "4c9ccb23a332f513a9528c35cf4756a181ab2713907a665e075f7d5ab9d94d0b",
+   "recipe_hash": "71137ce290d46252802e3050a1f34eac8a937e1b0e6101547e794c8e3b82b1b1",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
-   "at": "2026-12-04T18:28:18-05:00"
+   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
+   "at": "2026-12-05T02:18:12-05:00"
   },
   "fig5jkl": {
    "panel": "Figure 5J-L",
    "status": "ok",
-   "seconds": 345.7,
-   "peak_rss_mb": 5277,
+   "seconds": 156.3,
+   "peak_rss_mb": 5229,
    "pass": true,
    "checks": [
     {
@@ -2700,7 +2728,7 @@
      "source": "Figure 5J-L caption p.7340: AStr clusters localize to low PCg bins",
      "kind": "figure",
      "required": true,
-     "note": "All 11 putative AStr STRv D2 SPN clusters across marmoset, macaque, and human peak in the lowest five of 12 PCg contour bins."
+     "note": "All 11 putative AStr STRv D2 SPN clusters across marmoset (z24), macaque (z16), and human (z16) peak in the lowest five of 12 PCg contour bins (matching figure_5.ipynb Cell 24 posterior binplots paired with Cell 21-22 posterior_alt z23/z15/z16 spatial maps)."
     },
     {
      "metric": "astr_lowest_bins_d2_enriched_all_species",
@@ -2728,27 +2756,27 @@
      "source": "Figure 5J-L stacked bars: lowest PCg bin strongly STR D2 SPN dominated",
      "kind": "figure",
      "required": true,
-     "note": "In all three species, STR D2 SPNs exceed 80% of SPNs in the lowest occupied PCg contour bin on caudal sections (marmoset z24, macaque z16, human z16)."
+     "note": "In all three species, STR D2 SPNs exceed 80% of SPNs in the lowest occupied PCg contour bin on caudal posterior binplot sections (marmoset z24, macaque z16, human z16)."
     }
    ],
    "figures": [
     "fig5jkl.png"
    ],
    "code_hashes": {
-    "recipes/_bg_spatial_t3.py": "9bfb923a18878943f1b9b179dc8dd7991ed2fa17c445a04e668d969d896971d1",
-    "recipes/fig5jkl.py": "58ca31817e937ad9166d7b21ebbddef8b7c1b7d5544b8ec7f074d28f62c24238"
+    "recipes/_bg_spatial_t3.py": "d8533f887ab5496179735cabac47775640a37f6f569d41b338fa9c2403fc7070",
+    "recipes/fig5jkl.py": "0a936ea9ce8fc1d5d2fd813a6ec6300def5aa911085509bdf23291264710b0f3"
    },
-   "recipe_hash": "fc16ccb814fcff14ba87cd180646d408530745f26b2808eb8e8a871c0d8a23e5",
+   "recipe_hash": "284eb9cba3f9d4e236e50e56cabb78ae8cce8cbd9cc427dc9133175e4f6e04b0",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
-   "at": "2026-12-04T18:28:18-05:00"
+   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
+   "at": "2026-12-05T02:18:12-05:00"
   },
   "fig6ab": {
    "panel": "Figure 6A-B",
    "status": "ok",
-   "seconds": 138.2,
-   "peak_rss_mb": 4668,
+   "seconds": 64.5,
+   "peak_rss_mb": 4677,
    "pass": true,
    "checks": [
     {
@@ -2826,20 +2854,20 @@
     "fig6ab.png"
    ],
    "code_hashes": {
-    "recipes/_bg_spatial_t3.py": "9bfb923a18878943f1b9b179dc8dd7991ed2fa17c445a04e668d969d896971d1",
-    "recipes/fig6ab.py": "b27b5f925a34c1cccf5547b4b2485b42493839df952a89c08ea0e4d9efb8207c"
+    "recipes/_bg_spatial_t3.py": "d8533f887ab5496179735cabac47775640a37f6f569d41b338fa9c2403fc7070",
+    "recipes/fig6ab.py": "45a753db62909f2e2a72d77809c045eaf47588489a1b85b05770e3c33b14812d"
    },
-   "recipe_hash": "47068423f5ee354df480d3bab2f34954559adce6340fffefec8e881419d9658f",
+   "recipe_hash": "63d90fdde5668ffc4c2277a3e2f057a1a8db806595a043eb7fc71093ed5e2e8b",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
-   "at": "2026-12-04T18:28:18-05:00"
+   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
+   "at": "2026-12-05T02:18:12-05:00"
   },
   "fig6c": {
    "panel": "Figure 6C",
    "status": "ok",
-   "seconds": 15.7,
-   "peak_rss_mb": 810,
+   "seconds": 7.2,
+   "peak_rss_mb": 808,
    "pass": true,
    "checks": [
     {
@@ -2903,20 +2931,20 @@
     "fig6c.png"
    ],
    "code_hashes": {
-    "recipes/_bg_spatial_t3.py": "9bfb923a18878943f1b9b179dc8dd7991ed2fa17c445a04e668d969d896971d1",
+    "recipes/_bg_spatial_t3.py": "d8533f887ab5496179735cabac47775640a37f6f569d41b338fa9c2403fc7070",
     "recipes/fig6c.py": "429461ca376b29650318cd8b0df148fcdad6e2d17d60b17bf45540e9986adccf"
    },
-   "recipe_hash": "e9bc6660e4caca1517d53aaec071fed70a0de84a10a78df1698dd6c10bba4399",
+   "recipe_hash": "a9f4ffd3d5f0222f255aba4a03701e4909fa2353d35bdeb31a476c6d1db5552a",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
-   "at": "2026-12-04T18:28:18-05:00"
+   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
+   "at": "2026-12-05T02:18:12-05:00"
   },
   "fig6def": {
    "panel": "Figure 6D-F",
    "status": "ok",
-   "seconds": 191.6,
-   "peak_rss_mb": 4700,
+   "seconds": 110.4,
+   "peak_rss_mb": 4765,
    "pass": true,
    "checks": [
     {
@@ -2931,7 +2959,7 @@
      "source": "Results p.7340 and Figure 6D: longitudinal PC aligns with VM-DL axis",
      "kind": "figure",
      "required": true,
-     "note": "Non-spatial unscaled PCA longitudinal PC correlates strongly with the STH major axis in marmoset (PC2) and macaque (PC2), and shows VM-DL variation in human (PC3)."
+     "note": "StandardScaler-scaled non-spatial PCA longitudinal 0-based PC aligns with the STH major axis across marmoset (PC2), macaque (PC2), and human (PC3)."
     },
     {
      "metric": "adcyap1_vm_high_dl_low_all_species",
@@ -2973,27 +3001,27 @@
      "source": "Figure 6E right: DCC and SORCS3 curves rise left-to-right",
      "kind": "discrepancy",
      "required": false,
-     "note": "Our orientation is anatomically anchored: both spatial MERSCOPE (r = -0.05 to -0.19 toward DL on sections z=14 and z=15; mean expression higher in ventromedial Human-395 than dorsolateral Human-549) and independent 10x Multiome snRNA-seq (Human-395 DCC = 8.10, SORCS3 = 6.55 vs Human-549 DCC = 7.80, SORCS3 = 6.16 ln(CPM+1)) place DCC and SORCS3 higher ventromedially. Because the published human panel lacks an anchor gene such as ADCYAP1 and no figure_6 notebook was released, the published human axis is most likely reversed. Notably, Results p. 7342 also labels marmoset SCN4B/SLIT2 and macaque GPC5 'high-VM/low-DL' even though both the published curves and ours rise toward DL."
+     "note": "Figure 6E right is rendered in the published left-to-right orientation for visual parity, while metrics remain anatomically anchored along VM-to-DL: both spatial MERSCOPE (r = -0.05 to -0.19 toward DL on sections z=14 and z=15; mean expression higher in ventromedial Human-395 than dorsolateral Human-549) and independent 10x Multiome snRNA-seq (Human-395 DCC = 8.10, SORCS3 = 6.55 vs Human-549 DCC = 7.80, SORCS3 = 6.16 ln(CPM+1)) place DCC and SORCS3 higher ventromedially. Because the published human panel lacks an anchor gene such as ADCYAP1 and no figure_6 notebook was released, the published human axis is most likely reversed. Notably, Results p. 7342 also labels marmoset SCN4B/SLIT2 and macaque GPC5 'high-VM/low-DL' even though both the published curves and ours rise toward DL."
     }
    ],
    "figures": [
     "fig6def.png"
    ],
    "code_hashes": {
-    "recipes/_bg_spatial_t3.py": "9bfb923a18878943f1b9b179dc8dd7991ed2fa17c445a04e668d969d896971d1",
-    "recipes/fig6def.py": "2c502c9d2b462af5a195fe9c7282324a03b8844d8d53f9f22d7f811192693cd4"
+    "recipes/_bg_spatial_t3.py": "d8533f887ab5496179735cabac47775640a37f6f569d41b338fa9c2403fc7070",
+    "recipes/fig6def.py": "79514b8599209e261ca05e5c41fdc1baf9dd27f8df79c8c2137fad6af0ab7b88"
    },
-   "recipe_hash": "948680e02550dc93dcf5daaeb33207394076dacffa84e54a4c47c1d41b4cde60",
+   "recipe_hash": "fe98d7cf2b2d7af8eb614fd6158528bef069f577411ee364905de9c49b1745a7",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
-   "at": "2026-12-04T18:28:18-05:00"
+   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
+   "at": "2026-12-05T02:18:12-05:00"
   },
   "fig7a": {
    "panel": "Figure 7A",
    "status": "ok",
-   "seconds": 139.2,
-   "peak_rss_mb": 4703,
+   "seconds": 57.8,
+   "peak_rss_mb": 4737,
    "pass": true,
    "checks": [
     {
@@ -3071,20 +3099,20 @@
     "fig7a.png"
    ],
    "code_hashes": {
-    "recipes/_bg_spatial_t3.py": "9bfb923a18878943f1b9b179dc8dd7991ed2fa17c445a04e668d969d896971d1",
+    "recipes/_bg_spatial_t3.py": "d8533f887ab5496179735cabac47775640a37f6f569d41b338fa9c2403fc7070",
     "recipes/fig7a.py": "4ee7b25b487fb8e0c1253f91b3b403e29418ed69fc2ea95a62d4f3bedbca6fd7"
    },
-   "recipe_hash": "02a7f56b78785a32b14c39e3b743d3b7b2d146c42792009c64af891470d48d98",
+   "recipe_hash": "d8fda5a8abf6973f3f35d3430cd015785da341bbf1ee0e4a8b80d17809fb7dcb",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
-   "at": "2026-12-04T18:28:18-05:00"
+   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
+   "at": "2026-12-05T02:18:12-05:00"
   },
   "fig7b": {
    "panel": "Figure 7B",
    "status": "ok",
-   "seconds": 132.6,
-   "peak_rss_mb": 4774,
+   "seconds": 60.2,
+   "peak_rss_mb": 4731,
    "pass": true,
    "checks": [
     {
@@ -3120,20 +3148,20 @@
     "fig7b.png"
    ],
    "code_hashes": {
-    "recipes/_bg_spatial_t3.py": "9bfb923a18878943f1b9b179dc8dd7991ed2fa17c445a04e668d969d896971d1",
+    "recipes/_bg_spatial_t3.py": "d8533f887ab5496179735cabac47775640a37f6f569d41b338fa9c2403fc7070",
     "recipes/fig7b.py": "634e5d73eeb6a8e0aa03f39036538886ba56a04333608d836f7565003ef9a77d"
    },
-   "recipe_hash": "f580c89136ca8e06e23c6f0106879b8ae771623a68e617a79f442fa23bbb62fc",
+   "recipe_hash": "475774680e37d827b12fc5c84238770470768c97199c50e9bff7d9ea0e5e851a",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
-   "at": "2026-12-04T18:28:18-05:00"
+   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
+   "at": "2026-12-05T02:18:12-05:00"
   },
   "fig7c": {
    "panel": "Figure 7C",
    "status": "ok",
-   "seconds": 668.1,
-   "peak_rss_mb": 12396,
+   "seconds": 309.5,
+   "peak_rss_mb": 12386,
    "pass": true,
    "checks": [
     {
@@ -3302,7 +3330,7 @@
      "source": "Figure 7C left: marmoset z22 TAFA4 dark-navy GPi Core cells (~4-5)",
      "kind": "discrepancy",
      "required": false,
-     "note": "Confirmed upstream Seaborn colormapping bug: figure_7.ipynb cell 21 computes global_vmin/global_vmax (0 to 5.7) for the shared colorbar and passes vmin/vmax to plot_spatial_gene_expression(..., use_seaborn=True), which calls sns.scatterplot(hue=..., **kwargs) (figure_utils.py:724). Because seaborn requires hue_norm rather than vmin/vmax, seaborn emits a UserWarning ignoring vmin/vmax and auto-scales each subpanel independently to [0, local_max], painting marmoset z22 TAFA4 max 2.45 (mean 1.31) as dark navy (YlGnBu(1.0)); our panel honors the shared 0 to 5.7 scale (YlGnBu(2.45/5.7) teal)."
+     "note": "Confirmed upstream Seaborn colormapping bug: figure_7.ipynb cell 21 computes global_vmin/global_vmax (0 to 5.7) for the shared colorbar and passes vmin/vmax to plot_spatial_gene_expression(..., use_seaborn=True), which calls sns.scatterplot(hue=..., **kwargs) (figure_utils.py:724). Because seaborn requires hue_norm rather than vmin/vmax, seaborn ignores vmin/vmax and auto-scales each subpanel independently to [0, local_max], painting marmoset z22 TAFA4 max 2.45 (mean 1.31) as dark navy (YlGnBu(1.0)). fig7c reproduces the published per-subpanel autoscaling visually alongside the shared 0 to 5.7 colorbar while recording the true 2.45 maximum here."
     },
     {
      "metric": "human_z12_gpi_core_tafa4_max",
@@ -3316,27 +3344,27 @@
      "source": "Figure 7C left: human z12 TAFA4 dark-navy GPi Core cells (~4-5)",
      "kind": "discrepancy",
      "required": false,
-     "note": "Same upstream sns.scatterplot vmin/vmax bug (figure_7.ipynb cell 21 + figure_utils.py:724): seaborn ignored vmin=0, vmax=5.7 and auto-scaled human z12 TAFA4 independently to [0, 2.55] (mean 0.30 in both ABC Atlas 20261101 and Cirro 20260811), painting 2.55 as dark navy while drawing the shared 0 to 5.7 colorbar; our panel honors the shared 0 to 5.7 scale."
+     "note": "Same upstream sns.scatterplot vmin/vmax bug (figure_7.ipynb cell 21 + figure_utils.py:724): seaborn ignored vmin=0, vmax=5.7 and auto-scaled human z12 TAFA4 independently to [0, 2.55] (mean 0.30 in both ABC Atlas 20261101 and Cirro 20260811), painting 2.55 as dark navy while drawing the shared 0 to 5.7 colorbar. fig7c reproduces the published per-subpanel autoscaling visually alongside the shared 0 to 5.7 colorbar while recording the true 2.55 maximum here."
     }
    ],
    "figures": [
     "fig7c.png"
    ],
    "code_hashes": {
-    "recipes/_bg_spatial_t3.py": "9bfb923a18878943f1b9b179dc8dd7991ed2fa17c445a04e668d969d896971d1",
-    "recipes/fig7c.py": "5458ac3ef27554511d9b762f9c15c54aef6b3dd3cf8f86ad1366db3872411883"
+    "recipes/_bg_spatial_t3.py": "d8533f887ab5496179735cabac47775640a37f6f569d41b338fa9c2403fc7070",
+    "recipes/fig7c.py": "6b6d8c9ac0ef93e06b68faa6f380c5b7f8d3a532d01b7e2078b10410d50cc3b6"
    },
-   "recipe_hash": "86bed21a02b3852681224e032877e7694dfc7725671ac552a1d3c93c1a0a7441",
+   "recipe_hash": "1a28be0a8697867cd7c0f83052b803ef00d31d3b78c2561ebdd0b1ac7e4af96d",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
-   "at": "2026-12-04T18:28:18-05:00"
+   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
+   "at": "2026-12-05T02:18:13-05:00"
   },
   "fig7d": {
    "panel": "Figure 7D",
    "status": "ok",
-   "seconds": 228.4,
-   "peak_rss_mb": 5563,
+   "seconds": 100.5,
+   "peak_rss_mb": 5628,
    "pass": true,
    "checks": [
     {
@@ -3400,14 +3428,14 @@
     "fig7d.png"
    ],
    "code_hashes": {
-    "recipes/_bg_spatial_t3.py": "9bfb923a18878943f1b9b179dc8dd7991ed2fa17c445a04e668d969d896971d1",
+    "recipes/_bg_spatial_t3.py": "d8533f887ab5496179735cabac47775640a37f6f569d41b338fa9c2403fc7070",
     "recipes/fig7d.py": "0a9c9ac53577c25bfa617e754b4049dd6628ce15aae8c8a71baf764dc1b84141"
    },
-   "recipe_hash": "46636e265ad28d3666a992c2e41a1559cc6b2f4f22e98cbd5802ba276458b29b",
+   "recipe_hash": "a870be5db0b7c82b4ade468e37997fec8defb2849c3d1bd7968226936bc17c5e",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "2fc448d289dede14ea45c742194d00b4bb87b97d136326d6a04b34629e7156ba",
-   "at": "2026-12-04T18:28:18-05:00"
+   "pack_hash": "9553c7655dd63a0129dd6172ced8c7bdae27146c3762ccbdb901ae426c5247e3",
+   "at": "2026-12-05T02:18:13-05:00"
   }
  },
  "pass": true,

@@ -436,12 +436,13 @@ def build_compartment_polygons(
     min_samples: int = 10,
     closing_iters: int = 1,
     knn_z_max: float = 3.0,
+    approx_px: float = 0.50,
 ) -> list:
     """Construct 2D compartment polygon masks from cell coordinates per STAR Methods p. 7349.e7.
 
     Filters extreme 5-NN spatial outliers, clusters with DBSCAN (min_samples=10), bins to a
     binary raster (20/50/80 um), applies scipy binary_closing + binary_fill_holes, and traces
-    crisp external contours via cv2.findContours converted to Shapely polygons.
+    external contours via cv2.findContours + approxPolyDP converted to Shapely polygons.
     """
     import cv2
     from shapely.geometry import MultiPolygon, Polygon
@@ -478,6 +479,8 @@ def build_compartment_polygons(
     contours, _ = cv2.findContours(filled, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     polys: list[Polygon] = []
     for cnt in contours:
+        if approx_px > 0.0:
+            cnt = cv2.approxPolyDP(cnt, approx_px, True)
         if len(cnt) < 3:
             continue
         pts = cnt.reshape(-1, 2).astype(np.float64)
@@ -491,6 +494,33 @@ def build_compartment_polygons(
                 polys.extend([g for g in p.geoms if g.area > 0])
             else:
                 polys.append(p)
+    if not polys:
+        return []
+    merged = unary_union(polys)
+    if isinstance(merged, Polygon):
+        return [merged]
+    if isinstance(merged, MultiPolygon):
+        return list(merged.geoms)
+    return []
+
+
+def build_section_compartment_polygons(
+    sub_df: pd.DataFrame,
+    eps_um: float,
+    bin_um: float,
+    **kwargs,
+) -> list:
+    """Build compartment polygons per coverslip (brain_section_barcode) within a slab-plane."""
+    from shapely.geometry import MultiPolygon, Polygon
+    from shapely.ops import unary_union
+
+    if len(sub_df) == 0:
+        return []
+    if "brain_section_barcode" not in sub_df.columns or sub_df["brain_section_barcode"].nunique() <= 1:
+        return build_compartment_polygons(sub_df[["x_um", "y_um"]].to_numpy(), eps_um, bin_um, **kwargs)
+    polys: list[Polygon] = []
+    for _, bsub in sub_df.groupby("brain_section_barcode"):
+        polys.extend(build_compartment_polygons(bsub[["x_um", "y_um"]].to_numpy(), eps_um, bin_um, **kwargs))
     if not polys:
         return []
     merged = unary_union(polys)
@@ -546,6 +576,21 @@ def load_geojson_layer_polygons(geojson_path: pathlib.Path, layer_name: str = "S
     return out
 
 
+def _chaikin_smooth(x: np.ndarray, y: np.ndarray, iters: int = 1) -> tuple[np.ndarray, np.ndarray]:
+    """Corner-cutting Chaikin smoothing on a closed ring for clean non-staircase contour display."""
+    pts = np.column_stack([x[:-1], y[:-1]]).astype(np.float64)
+    if len(pts) < 3:
+        return x, y
+    for _ in range(iters):
+        nxt = np.roll(pts, -1, axis=0)
+        out = np.empty((2 * len(pts), 2), dtype=np.float64)
+        out[0::2] = 0.75 * pts + 0.25 * nxt
+        out[1::2] = 0.25 * pts + 0.75 * nxt
+        pts = out
+    ring = np.vstack([pts, pts[0]])
+    return ring[:, 0], ring[:, 1]
+
+
 def plot_polygons(
     ax: plt.Axes,
     polys: Iterable,
@@ -555,12 +600,17 @@ def plot_polygons(
     linewidth: float = 0.8,
     alpha: float = 1.0,
     zorder: int = 4,
+    smooth: bool = False,
 ) -> None:
     """Draw polygon exteriors (and fills if facecolor != 'none') on a matplotlib axis."""
     for p in polys:
         if p.is_empty:
             continue
-        x, y = p.exterior.xy
+        x_raw, y_raw = p.exterior.xy
+        x = np.asarray(x_raw, dtype=np.float64)
+        y = np.asarray(y_raw, dtype=np.float64)
+        if smooth:
+            x, y = _chaikin_smooth(x, y, iters=1)
         if facecolor != "none":
             ax.fill(x, y, facecolor=facecolor, edgecolor="none", alpha=alpha, zorder=zorder)
         if edgecolor != "none" and linewidth > 0:

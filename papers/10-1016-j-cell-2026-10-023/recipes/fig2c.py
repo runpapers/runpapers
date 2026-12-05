@@ -21,16 +21,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import matplotlib
 
 matplotlib.use("Agg")
+import matplotlib.colors as mcolors
 import matplotlib.pyplot as plt
 import numpy as np
 
 from _bg_spatial_t1 import (
     REGION_COLORS,
-    compute_log2_enrichment_grid,
     draw_scalebar,
     load_manual_annotation_polygons,
     load_species_obs,
-    plot_log2_enrichment_grid,
     write_metrics,
 )
 
@@ -43,6 +42,55 @@ OUTLINE_REGIONS = ("STR", "GPe", "GPi")
 OLIGO_GROUPS = ("Oligo OPALIN", "Oligo PLEKHG1")
 
 
+def _compute_and_plot_enrichment(
+    ax: plt.Axes,
+    xy: np.ndarray,
+    is_opalin: np.ndarray,
+    global_opalin: float,
+    binsize: float,
+    vlims: tuple[float, float],
+) -> tuple[matplotlib.image.AxesImage, int, int]:
+    """Reproduce exact Figure 2C 2D log2-enrichment binning and colormap behavior."""
+    x, y = xy[:, 0], xy[:, 1]
+    x_min, x_max = float(np.nanmin(x)), float(np.nanmax(x))
+    y_min, y_max = float(np.nanmin(y)), float(np.nanmax(y))
+    n_xbins = max(1, int((x_max - x_min) / binsize))
+    n_ybins = max(1, int((y_max - y_min) / binsize))
+
+    h_all, x_edges, y_edges = np.histogram2d(
+        x, y, bins=[n_xbins, n_ybins], range=[[x_min, x_max], [y_min, y_max]]
+    )
+    h_cat, _, _ = np.histogram2d(
+        x[is_opalin], y[is_opalin], bins=[n_xbins, n_ybins], range=[[x_min, x_max], [y_min, y_max]]
+    )
+
+    h_local = np.where(h_all > 0, h_cat / (h_all + 1e-6), np.nan)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        h_enr = np.log2(h_local / global_opalin)
+
+    n_finite_under = int(np.sum(np.isfinite(h_enr) & (h_enr < vlims[0])))
+    n_true_zero = int(np.sum((h_all > 0) & (h_cat == 0)))
+
+    # Match published rendering: -inf mapped to -1e10 with clip=False + set_under('lightgrey')
+    h_plot = np.where(np.isneginf(h_enr), -1e10, h_enr)
+    cmap = plt.get_cmap("PiYG_r").copy()
+    cmap.set_bad("white")
+    cmap.set_under("lightgrey")
+    norm = mcolors.Normalize(vmin=vlims[0], vmax=vlims[1], clip=False)
+
+    im = ax.imshow(
+        h_plot.T,
+        origin="lower",
+        extent=[float(x_edges[0]), float(x_edges[-1]), float(y_edges[0]), float(y_edges[-1])],
+        cmap=cmap,
+        norm=norm,
+        interpolation="none",
+        aspect="equal",
+        rasterized=True,
+    )
+    return im, n_finite_under, n_true_zero
+
+
 def main() -> None:
     data_dir = Path(os.environ["RP_DATA_DIR"])
     out_dir = Path(os.environ["RP_OUT_DIR"])
@@ -53,8 +101,8 @@ def main() -> None:
 
     str_enrichments: dict[str, float] = {}
     wm_enrichments: dict[str, float] = {}
-    human_finite_below_neg05 = 0
-    human_true_zero_opalin = 0
+    finite_under_by_sp: dict[str, int] = {}
+    true_zero_by_sp: dict[str, int] = {}
 
     for idx, (label, sp, z_plane, bsize, vlims, rot_mid, scale_f, inv_y) in enumerate(SPECIES_CONFIG):
         ax = axes[idx]
@@ -82,12 +130,9 @@ def main() -> None:
         str_enrichments[sp] = float(np.log2(p_str / global_opalin))
         wm_enrichments[sp] = float(np.log2(p_wm / global_opalin))
 
-        enr, tot, cat_h, ext = compute_log2_enrichment_grid(xy, is_opalin, global_opalin, bsize)
-        if sp == "human":
-            # Quantify upstream set_under(< -0.5) masking artifact vs true zero-OPALIN bins in Human z=12
-            human_finite_below_neg05 = int(np.sum(np.isfinite(enr) & (enr < vlims[0])))
-            human_true_zero_opalin = int(np.sum((tot > 0) & (cat_h == 0)))
-        sm = plot_log2_enrichment_grid(ax, enr, tot, ext, vlims=vlims, cmap_name="PiYG_r")
+        im, n_under, n_zero = _compute_and_plot_enrichment(ax, xy, is_opalin, global_opalin, bsize, vlims)
+        finite_under_by_sp[sp] = n_under
+        true_zero_by_sp[sp] = n_zero
 
         key = str(sec["brain_section_barcode"].iloc[0]) if sp == "marmoset" else str(z_plane)
         for reg in OUTLINE_REGIONS:
@@ -129,7 +174,7 @@ def main() -> None:
             fontsize=9.0,
         )
 
-        cb = fig.colorbar(sm, ax=ax, fraction=0.042, pad=0.055, shrink=0.68)
+        cb = fig.colorbar(im, ax=ax, fraction=0.042, pad=0.055, shrink=0.68)
         cb.ax.tick_params(labelsize=8.0)
         cb.set_label(r"$\mathrm{Log}_2(\mathrm{enrichment})$", fontsize=8.8)
         cb.ax.text(0.5, 1.04, "More\nOligo OPALIN", transform=cb.ax.transAxes, ha="center", va="bottom", fontsize=7.6, color="#8e0152", fontweight="bold", linespacing=1.05)
@@ -158,8 +203,12 @@ def main() -> None:
             ),
             "marmoset_human_colorbar_abs_limit": 0.5,
             "macaque_colorbar_abs_limit": 0.3,
-            "human_z12_finite_low_bins_painted_grey_upstream": human_finite_below_neg05,
-            "human_z12_true_zero_opalin_bins": human_true_zero_opalin,
+            "marmoset_z22_finite_low_bins_painted_grey": finite_under_by_sp["marmoset"],
+            "marmoset_z22_true_zero_opalin_bins": true_zero_by_sp["marmoset"],
+            "macaque_z15_finite_low_bins_painted_grey": finite_under_by_sp["macaque"],
+            "macaque_z15_true_zero_opalin_bins": true_zero_by_sp["macaque"],
+            "human_z12_finite_low_bins_painted_grey_upstream": finite_under_by_sp["human"],
+            "human_z12_true_zero_opalin_bins": true_zero_by_sp["human"],
         },
     )
 

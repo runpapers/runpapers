@@ -121,8 +121,8 @@ def main() -> None:
         for z_val, idx_arr in spn.groupby("slab_z_order").groups.items():
             idx_np = np.asarray(idx_arr, dtype=np.int64)
             is_strio_z = y[idx_np] == 1
-            strio_xy = spn.loc[idx_np[is_strio_z], ["x_um", "y_um"]].to_numpy()
-            polys = t2.build_compartment_polygons(strio_xy, meta["strio_eps_um"], meta["bin_um"])
+            strio_sub = spn.loc[idx_np[is_strio_z]]
+            polys = t2.build_section_compartment_polygons(strio_sub, meta["strio_eps_um"], meta["bin_um"])
             if int(z_val) == ROSTRAL_Z_3F[sp]:
                 rostral_polys = polys
             if not polys:
@@ -230,7 +230,7 @@ def main() -> None:
             rasterized=True,
             zorder=2,
         )
-        t2.plot_polygons(ax_l, pc["polys"], facecolor="none", edgecolor="black", linewidth=0.65, zorder=3)
+        t2.plot_polygons(ax_l, pc["polys"], facecolor="none", edgecolor="black", linewidth=0.65, zorder=3, smooth=True)
         ax_l.set_aspect("equal")
         if invert_y:
             ax_l.invert_yaxis()
@@ -240,7 +240,7 @@ def main() -> None:
         # Right column: High striosome score cells (away from masks vs in or near masks)
         ax_r = fig.add_subplot(gs[row_i, 1])
         ax_r.scatter(pc["bg_xy"][:, 0], pc["bg_xy"][:, 1], c="#dedede", s=pt_s[sp] * 0.7, lw=0, rasterized=True, zorder=1)
-        t2.plot_polygons(ax_r, pc["polys"], facecolor="none", edgecolor="#555555", linewidth=0.55, zorder=2)
+        t2.plot_polygons(ax_r, pc["polys"], facecolor="none", edgecolor="#555555", linewidth=0.55, zorder=2, smooth=True)
         if len(pc["in_near_xy"]):
             ax_r.scatter(pc["in_near_xy"][:, 0], pc["in_near_xy"][:, 1], c="#333333", s=pt_s[sp] * 1.4, lw=0, rasterized=True, zorder=3)
         if len(pc["away_xy"]):

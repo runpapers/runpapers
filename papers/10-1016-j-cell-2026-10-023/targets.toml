@@ -600,13 +600,33 @@ note = "Symmetric log2(enrichment) colorbar limit for the macaque panel in Figur
 
 [[target]]
 recipe = "fig2c"
+metric = "marmoset_z22_finite_low_bins_painted_grey"
+expected = 0
+tolerance = { exact = true }
+source = "Figure 2C marmoset panel, p. 7334 (finite bins < -0.5 painted grey)"
+kind = "discrepancy"
+required = false
+note = "Published Normalize(vmin=-0.5, vmax=0.5, clip=False) + set_under('lightgrey') routes 134 finite PLEKHG1-enriched bins (log2 < -0.5) on marmoset z=22 to lightgrey alongside 29 true zero-OPALIN bins; recipe reproduces exact published rendering and logs the underflow count."
+
+[[target]]
+recipe = "fig2c"
+metric = "macaque_z15_finite_low_bins_painted_grey"
+expected = 0
+tolerance = { exact = true }
+source = "Figure 2C macaque panel, p. 7334 (finite bins < -0.3 painted grey)"
+kind = "discrepancy"
+required = false
+note = "Published Normalize(vmin=-0.3, vmax=0.3, clip=False) + set_under('lightgrey') routes 327 finite PLEKHG1-enriched bins (log2 < -0.3) on macaque z=15 to lightgrey alongside 4 true zero-OPALIN bins; recipe reproduces exact published rendering and logs the underflow count."
+
+[[target]]
+recipe = "fig2c"
 metric = "human_z12_finite_low_bins_painted_grey_upstream"
 expected = 0
 tolerance = { exact = true }
-source = "Figure 2C human panel, p. 7334 (intended 0 finite bins masked grey)"
+source = "Figure 2C human panel, p. 7334 (finite bins < -0.5 painted grey)"
 kind = "discrepancy"
 required = false
-note = "Upstream plotting code paired set_under('lightgrey') with Normalize(vmin=-0.5, vmax=0.5, clip=False), painting hundreds of finite PLEKHG1-enriched white-matter bins (log2 < -0.5) on human z=12 lightgrey as if zero-OPALIN; our recipe clips symmetrically to [-0.5, 0.5] and reserves lightgrey strictly for true zero-OPALIN bins."
+note = "Published Normalize(vmin=-0.5, vmax=0.5, clip=False) + set_under('lightgrey') routes 568 finite PLEKHG1-enriched white-matter bins (log2 < -0.5, internal capsule and cerebral peduncle) on human z=12 to lightgrey alongside 23 true zero-OPALIN bins; recipe reproduces exact published rendering and logs the underflow count."
 
 # --- Figure 2D: Macaque Astrocyte cluster spatial segregation ---
 
@@ -688,7 +708,7 @@ tolerance = { exact = true }
 source = "Figure 2D colorbar, p. 7334 (published ticks labeled -0.3 to 0.3)"
 kind = "discrepancy"
 required = false
-note = "Published Figure 2D prints colorbar ticks -0.3 to 0.3 copied from Figure 2C macaque while rendering 100 um rasters at vlims (-3, 3) (>87% of finite bins exceed |0.3|); our recipe emits observed 3.0 and renders honest [-3, 3] ticks."
+note = "Published Figure 2D prints colorbar ticks -0.3 to 0.3 copied from Figure 2C macaque while rendering 100 um rasters at vlims (-3, 3) (92.05% of finite bins exceed |0.3|); recipe reproduces exact published 1:1 visual (including printed -0.3..0.3 labels on [-3, 3] data) and logs true data limit 3.0."
 
 # Verification targets for Figures 3 and 4 of Hewitt, Turner et al., Cell 2026 (10.1016/j.cell.2026.10.023).
 # Locked strictly from published text, captions, STAR Methods, Table S9, and Table S10 before running recipes.
@@ -1168,7 +1188,7 @@ expected = 130
 tolerance = { exact = true }
 required = false
 source = "Table S10 (human z=8); Figure 3F"
-note = "Observed 84 vs 130 on human showcase z=8 (13 vs ~40 in top-left caudate piece). That piece contains 1,492 Striosome SPNs (173 high-score, median 5-NN 102.7 um), which form 9 masks under uniform eps=185 um (matching global 54.3% vs 54.7% outside and 50.5% vs 50.6% near); dropping those left-edge masks uniformly requires min_samples=20 or min_poly_cells=30, breaking global near-mask (26-31% vs 50.6%) and inflating total candidates to 2,683-4,643."
+note = "Observed ~84 vs 130 on human showcase z=8 because the top-left caudate piece (bc=1326510969) bottom-left patch holds 561 Striosome SPNs (557 STR=True, 56% Human-85, median 5-NN 113.9 um, median entropy 0.000), denser than the published masked apex (225.9 um) and center (180.7 um). No purely geometric density/entropy/DBSCAN/STR rule on released labels leaves that denser patch unmasked while masking the sparser apex without breaking global near-mask (26-31% vs 50.6%) and inflating total candidates to 2,683-4,643."
 
 # ---- fig3hij (Figure 3H-J) ----
 [[target]]
@@ -1572,7 +1592,7 @@ tolerance = { exact = true }
 source = "Figure 5J-L caption p.7340: AStr clusters localize to low PCg bins"
 kind = "figure"
 required = true
-note = "All 11 putative AStr STRv D2 SPN clusters across marmoset, macaque, and human peak in the lowest five of 12 PCg contour bins."
+note = "All 11 putative AStr STRv D2 SPN clusters across marmoset (z24), macaque (z16), and human (z16) peak in the lowest five of 12 PCg contour bins (matching figure_5.ipynb Cell 24 posterior binplots paired with Cell 21-22 posterior_alt z23/z15/z16 spatial maps)."
 
 [[target]]
 recipe = "fig5jkl"
@@ -1592,7 +1612,7 @@ tolerance = { exact = true }
 source = "Figure 5J-L stacked bars: lowest PCg bin strongly STR D2 SPN dominated"
 kind = "figure"
 required = true
-note = "In all three species, STR D2 SPNs exceed 80% of SPNs in the lowest occupied PCg contour bin on caudal sections (marmoset z24, macaque z16, human z16)."
+note = "In all three species, STR D2 SPNs exceed 80% of SPNs in the lowest occupied PCg contour bin on caudal posterior binplot sections (marmoset z24, macaque z16, human z16)."
 
 # --- Figure 6A-B: Subthalamic nucleus montages and dominant clusters ---
 
@@ -1698,7 +1718,7 @@ tolerance = { exact = true }
 source = "Results p.7340 and Figure 6D: longitudinal PC aligns with VM-DL axis"
 kind = "figure"
 required = true
-note = "Non-spatial unscaled PCA longitudinal PC correlates strongly with the STH major axis in marmoset (PC2) and macaque (PC2), and shows VM-DL variation in human (PC3)."
+note = "StandardScaler-scaled non-spatial PCA longitudinal 0-based PC aligns with the STH major axis across marmoset (PC2), macaque (PC2), and human (PC3)."
 
 [[target]]
 recipe = "fig6def"
@@ -1728,7 +1748,7 @@ tolerance = { exact = true }
 source = "Figure 6E right: DCC and SORCS3 curves rise left-to-right"
 kind = "discrepancy"
 required = false
-note = "Our orientation is anatomically anchored: both spatial MERSCOPE (r = -0.05 to -0.19 toward DL on sections z=14 and z=15; mean expression higher in ventromedial Human-395 than dorsolateral Human-549) and independent 10x Multiome snRNA-seq (Human-395 DCC = 8.10, SORCS3 = 6.55 vs Human-549 DCC = 7.80, SORCS3 = 6.16 ln(CPM+1)) place DCC and SORCS3 higher ventromedially. Because the published human panel lacks an anchor gene such as ADCYAP1 and no figure_6 notebook was released, the published human axis is most likely reversed. Notably, Results p. 7342 also labels marmoset SCN4B/SLIT2 and macaque GPC5 'high-VM/low-DL' even though both the published curves and ours rise toward DL."
+note = "Figure 6E right is rendered in the published left-to-right orientation for visual parity, while metrics remain anatomically anchored along VM-to-DL: both spatial MERSCOPE (r = -0.05 to -0.19 toward DL on sections z=14 and z=15; mean expression higher in ventromedial Human-395 than dorsolateral Human-549) and independent 10x Multiome snRNA-seq (Human-395 DCC = 8.10, SORCS3 = 6.55 vs Human-549 DCC = 7.80, SORCS3 = 6.16 ln(CPM+1)) place DCC and SORCS3 higher ventromedially. Because the published human panel lacks an anchor gene such as ADCYAP1 and no figure_6 notebook was released, the published human axis is most likely reversed. Notably, Results p. 7342 also labels marmoset SCN4B/SLIT2 and macaque GPC5 'high-VM/low-DL' even though both the published curves and ours rise toward DL."
 
 # --- Figure 7A: Globus pallidus rostral-to-caudal montages ---
 
@@ -1924,7 +1944,7 @@ tolerance = { abs = 0.5 }
 source = "Figure 7C left: marmoset z22 TAFA4 dark-navy GPi Core cells (~4-5)"
 kind = "discrepancy"
 required = false
-note = "Confirmed upstream Seaborn colormapping bug: figure_7.ipynb cell 21 computes global_vmin/global_vmax (0 to 5.7) for the shared colorbar and passes vmin/vmax to plot_spatial_gene_expression(..., use_seaborn=True), which calls sns.scatterplot(hue=..., **kwargs) (figure_utils.py:724). Because seaborn requires hue_norm rather than vmin/vmax, seaborn emits a UserWarning ignoring vmin/vmax and auto-scales each subpanel independently to [0, local_max], painting marmoset z22 TAFA4 max 2.45 (mean 1.31) as dark navy (YlGnBu(1.0)); our panel honors the shared 0 to 5.7 scale (YlGnBu(2.45/5.7) teal)."
+note = "Confirmed upstream Seaborn colormapping bug: figure_7.ipynb cell 21 computes global_vmin/global_vmax (0 to 5.7) for the shared colorbar and passes vmin/vmax to plot_spatial_gene_expression(..., use_seaborn=True), which calls sns.scatterplot(hue=..., **kwargs) (figure_utils.py:724). Because seaborn requires hue_norm rather than vmin/vmax, seaborn ignores vmin/vmax and auto-scales each subpanel independently to [0, local_max], painting marmoset z22 TAFA4 max 2.45 (mean 1.31) as dark navy (YlGnBu(1.0)). fig7c reproduces the published per-subpanel autoscaling visually alongside the shared 0 to 5.7 colorbar while recording the true 2.45 maximum here."
 
 [[target]]
 recipe = "fig7c"
@@ -1934,7 +1954,7 @@ tolerance = { abs = 0.5 }
 source = "Figure 7C left: human z12 TAFA4 dark-navy GPi Core cells (~4-5)"
 kind = "discrepancy"
 required = false
-note = "Same upstream sns.scatterplot vmin/vmax bug (figure_7.ipynb cell 21 + figure_utils.py:724): seaborn ignored vmin=0, vmax=5.7 and auto-scaled human z12 TAFA4 independently to [0, 2.55] (mean 0.30 in both ABC Atlas 20261101 and Cirro 20260811), painting 2.55 as dark navy while drawing the shared 0 to 5.7 colorbar; our panel honors the shared 0 to 5.7 scale."
+note = "Same upstream sns.scatterplot vmin/vmax bug (figure_7.ipynb cell 21 + figure_utils.py:724): seaborn ignored vmin=0, vmax=5.7 and auto-scaled human z12 TAFA4 independently to [0, 2.55] (mean 0.30 in both ABC Atlas 20261101 and Cirro 20260811), painting 2.55 as dark navy while drawing the shared 0 to 5.7 colorbar. fig7c reproduces the published per-subpanel autoscaling visually alongside the shared 0 to 5.7 colorbar while recording the true 2.55 maximum here."
 
 # --- Figure 7D: GPe prototypic vs arkypallidal proportions and markers ---
 

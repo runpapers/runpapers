@@ -64,35 +64,37 @@ def _draw_6a_montage(
 ) -> None:
     invert_y = species != "marmoset"
     n = len(planes)
-    # Compute shared bounding box across centered hemisphere outlines & neurons
+    # Compute shared species frame across all QC neuronal planes centered by each plane's
+    # hemisphere/slab outline.mean(axis=0) + species zoom_radius (matching plot_section_montage).
+    zoom_radius_um = {"marmoset": 3000.0, "macaque": 10000.0, "human": 20000.0}[species]
+    neurons = obs[obs["Neighborhood"] != "Nonneuron"]
     all_pts = []
+    for _, sub_z in neurons.groupby("z_order", sort=False):
+        sec_key_z = str(sub_z["brain_section_barcode"].iloc[0]) if species == "marmoset" else str(sub_z["brain_slab_label"].iloc[0])
+        out_z = load_hemisphere_outline(data_dir, species, sec_key_z)
+        c_z = out_z.mean(axis=0) if out_z is not None else sub_z[["x_um", "y_um"]].to_numpy().mean(axis=0)
+        all_pts.append(sub_z[["x_um", "y_um"]].to_numpy() - c_z)
+
     sec_cache = []
     for z in planes:
-        sub = obs[(obs["z_order"] == z) & (obs["Neighborhood"] != "Nonneuron")]
-        if species == "marmoset":
-            sec_key = str(sub["brain_section_barcode"].iloc[0])
-        else:
-            sec_key = str(sub["brain_slab_label"].iloc[0])
+        sub = neurons[neurons["z_order"] == z]
+        sec_key = str(sub["brain_section_barcode"].iloc[0]) if species == "marmoset" else str(sub["brain_slab_label"].iloc[0])
         outline = load_hemisphere_outline(data_dir, species, sec_key)
-        if outline is not None:
-            center = outline.mean(axis=0)
-            out_c = outline - center
-            all_pts.append(out_c)
-        else:
-            center = sub[["x_um", "y_um"]].to_numpy().mean(axis=0)
-            out_c = None
+        center = outline.mean(axis=0) if outline is not None else sub[["x_um", "y_um"]].to_numpy().mean(axis=0)
+        out_c = (outline - center) if outline is not None else None
         xy = sub[["x_um", "y_um"]].to_numpy() - center
-        all_pts.append(xy)
         is_sth = (sub["Group"] == "STH PVALB-PITX2 Glut").to_numpy()
         sec_cache.append((z, xy, is_sth, out_c))
 
     stacked = np.vstack(all_pts)
-    x0, x1 = float(stacked[:, 0].min()), float(stacked[:, 0].max())
-    y0, y1 = float(stacked[:, 1].min()), float(stacked[:, 1].max())
+    x0 = float(stacked[:, 0].min()) - zoom_radius_um
+    x1 = float(stacked[:, 0].max()) + zoom_radius_um
+    y0 = float(stacked[:, 1].min()) - zoom_radius_um
+    y1 = float(stacked[:, 1].max()) + zoom_radius_um
     span = max(x1 - x0, y1 - y0)
     cx_box = 0.5 * (x0 + x1)
     cy_box = 0.5 * (y0 + y1)
-    half = 0.5 * span * 1.16
+    half = 0.5 * span
     xlim = (cx_box - half, cx_box + half)
     ylim = (cy_box + half, cy_box - half) if invert_y else (cy_box - half, cy_box + half)
 

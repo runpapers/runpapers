@@ -140,8 +140,7 @@ def main() -> None:
 
         for row_name, row_idx in (("rostral", 0), ("caudal", 2)):
             p = FIG5_SECTIONS[row_name][sp]
-            # Figure 5E displays the complete 4-block macaque caudal section (z=15, posterior_alt)
-            z = 15 if (sp == "macaque" and row_name == "caudal") else p["z"]
+            z = p["z"]
             gx, gy, z_grid = b["grids"][z]
             obs_sec = obs_all[obs_all["z_order"] == z]
             spn_sec = spn[spn["z_order"] == z]

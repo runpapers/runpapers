@@ -34,9 +34,9 @@ ROSTRAL_Z_3AB = {"marmoset": 12, "macaque": 8, "human": 8}
 
 # Zoom boxes in Figure 3B corresponding to Figure 3D (x0, y0, x1, y1 in microns)
 ZOOM_BOXES_3D = {
-    "marmoset": (7100.0, 6950.0, 9900.0, 9750.0),
-    "macaque": (44300.0, 26700.0, 49500.0, 31900.0),
-    "human": (25800.0, 72500.0, 32600.0, 79300.0),
+    "marmoset": (7150.0, 7050.0, 9900.0, 9800.0),
+    "macaque": (44300.0, 26300.0, 49500.0, 31500.0),
+    "human": (24400.0, 71400.0, 31500.0, 78500.0),
 }
 
 
@@ -77,13 +77,15 @@ def main() -> None:
             perm = rng.permutation(len(g10))
             g10 = g10.iloc[perm]
 
-            strio_xy = sub[sub["Group"].isin(t2.STRIOSOME_GROUPS)][["x_um", "y_um"]].to_numpy()
-            icj_xy = sub[sub["Group"].isin(t2.ICJ_GROUPS)][["x_um", "y_um"]].to_numpy()
-            nudap_xy = sub[sub["Group"].isin(t2.NUDAP_GROUPS)][["x_um", "y_um"]].to_numpy()
-
-            strio_polys = t2.build_compartment_polygons(strio_xy, meta["strio_eps_um"], meta["bin_um"])
-            icj_polys = t2.build_compartment_polygons(icj_xy, meta["icj_eps_um"], meta["bin_um"])
-            nudap_polys = t2.build_compartment_polygons(nudap_xy, meta["nudap_eps_um"], meta["bin_um"])
+            strio_polys = t2.build_section_compartment_polygons(
+                sub[sub["Group"].isin(t2.STRIOSOME_GROUPS)], meta["strio_eps_um"], meta["bin_um"]
+            )
+            icj_polys = t2.build_section_compartment_polygons(
+                sub[sub["Group"].isin(t2.ICJ_GROUPS)], meta["icj_eps_um"], meta["bin_um"]
+            )
+            nudap_polys = t2.build_section_compartment_polygons(
+                sub[sub["Group"].isin(t2.NUDAP_GROUPS)], meta["nudap_eps_um"], meta["bin_um"]
+            )
 
             section_cache[(sp, plane_kind)] = {
                 "z": z_val,
@@ -165,9 +167,9 @@ def main() -> None:
                 rasterized=True,
                 zorder=2,
             )
-            t2.plot_polygons(ax_b, entry["nudap_polys"], facecolor="#e377c2", edgecolor="#c51b8a", linewidth=0.5, alpha=0.72, zorder=3)
-            t2.plot_polygons(ax_b, entry["icj_polys"], facecolor="#ff9f1c", edgecolor="#d95f02", linewidth=0.55, alpha=0.85, zorder=4)
-            t2.plot_polygons(ax_b, entry["strio_polys"], facecolor="#ef5350", edgecolor="#c62828", linewidth=0.55, alpha=0.80, zorder=5)
+            t2.plot_polygons(ax_b, entry["nudap_polys"], facecolor="#e377c2", edgecolor="#c51b8a", linewidth=0.5, alpha=0.72, zorder=3, smooth=True)
+            t2.plot_polygons(ax_b, entry["icj_polys"], facecolor="#ff9f1c", edgecolor="#d95f02", linewidth=0.55, alpha=0.85, zorder=4, smooth=True)
+            t2.plot_polygons(ax_b, entry["strio_polys"], facecolor="#ef5350", edgecolor="#c62828", linewidth=0.55, alpha=0.80, zorder=5, smooth=True)
 
             ax_b.set_aspect("equal")
             if invert_y:

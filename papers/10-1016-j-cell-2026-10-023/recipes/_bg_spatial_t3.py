@@ -116,8 +116,8 @@ FIG5_SECTIONS = {
         "human": {"z": 7, "xlim": (13500.0, 29500.0), "ylim": (86000.0, 71000.0)},
     },
     "caudal": {
-        "marmoset": {"z": 24, "xlim": (2000.0, 5100.0), "ylim": (-250.0, 2250.0)},
-        "macaque": {"z": 16, "xlim": (45000.0, 55000.0), "ylim": (40000.0, 30000.0)},
+        "marmoset": {"z": 23, "xlim": (2000.0, 5100.0), "ylim": (-250.0, 2250.0)},
+        "macaque": {"z": 15, "xlim": (46000.0, 55000.0), "ylim": (39000.0, 33000.0)},
         "human": {"z": 16, "xlim": (20500.0, 33500.0), "ylim": (95500.0, 82500.0)},
     },
 }
@@ -763,15 +763,15 @@ def compute_2d_proportion_hist(
 def compute_kde_80_contour(
     x: np.ndarray,
     y: np.ndarray,
-    grid_n: int = 80,
-    pad_frac: float = 0.25,
+    grid_n: int = 200,
+    pad_frac: float = 0.35,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, float] | None:
     """Compute 2D Gaussian KDE and density threshold enclosing 80% of cells."""
     from scipy.stats import gaussian_kde
 
     x = np.asarray(x, dtype=np.float64)
     y = np.asarray(y, dtype=np.float64)
-    if len(x) < 6:
+    if len(x) < 3:
         return None
     pts = np.vstack([x, y])
     try:
