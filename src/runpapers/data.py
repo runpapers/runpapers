@@ -360,7 +360,7 @@ def _bad_checksum(eid, dest):
 
 
 def _fetch_one(e, dest, quiet=False, cancel=None, log_each=True, clean_part=False):
-    part, sz = dest.with_name(dest.name + ".part"), int(e.get("size") or 0)
+    part, sz, done = dest.with_name(dest.name + ".part"), int(e.get("size") or 0), False
     stop = lambda: bool(cancel and cancel.is_set())
     if stop():
         return
@@ -372,7 +372,8 @@ def _fetch_one(e, dest, quiet=False, cancel=None, log_each=True, clean_part=Fals
         if stop():
             break
         try:
-            _download(e["url"], dest, sz, quiet)
+            _download(e["url"], dest, sz, quiet or not log_each)
+            done = True
             break
         except (OSError, http.client.HTTPException) as ex:
             if isinstance(ex, urllib.error.HTTPError):
@@ -384,7 +385,7 @@ def _fetch_one(e, dest, quiet=False, cancel=None, log_each=True, clean_part=Fals
             if attempt == 2:
                 raise SystemExit(f"download failed for {e['id']}: {ex}")
             (cancel.wait if cancel and time.sleep is _SLEEP else time.sleep)(3 * (attempt + 1))
-    if stop():
+    if not done:
         part.unlink(missing_ok=True)
         return
     if not verified(dest, e):
@@ -416,7 +417,7 @@ def fetch(pack, only=None, quiet=False, dest_dir=None, **_ignored):
         workers, log_each = min(MAX_FETCH_WORKERS, len(small)), len(small) <= 25
         if not quiet and not log_each:
             print(f"fetching {len(small)} files ({sum(int(e.get('size') or 0) for e, _ in small) / 1e6:.0f} MB) with {workers} workers...", file=sys.stderr)
-        cancel, errs = threading.Event(), {}
+        cancel, errs, ok = threading.Event(), {}, False
         pool = concurrent.futures.ThreadPoolExecutor(max_workers=workers)
         try:
             futs = {pool.submit(_fetch_one, e, d, quiet, cancel, log_each, True): i for i, (e, d) in enumerate(small)}
@@ -426,9 +427,12 @@ def fetch(pack, only=None, quiet=False, dest_dir=None, **_ignored):
                 except BaseException as exc:
                     errs[futs[fut]] = exc
                     cancel.set()
+            ok = not errs
         finally:
+            if not ok:
+                cancel.set()
             pool.shutdown(wait=True, cancel_futures=True)
-            if errs:
+            if not ok:
                 for _, d in small:
                     d.with_name(d.name + ".part").unlink(missing_ok=True)
         if errs:

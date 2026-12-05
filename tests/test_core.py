@@ -1681,6 +1681,143 @@ class DataFetchConcurrency(Base):
         self.assertFalse((d3 / "corrupt.bin").exists())
         self.assertEqual(list(d3.glob("*.part")), [])
 
+    def test_staggered_cancel_verifies_completed_downloads_and_quiet_batch_logging(self):
+        import contextlib
+        import http.server
+        import io
+        import socketserver
+        import threading
+        import time
+        from unittest import mock
+        from runpapers import data
+
+        good_blob = b"verified-small-payload-" * 8
+        good_sha = hashlib.sha256(good_blob).hexdigest()
+        corrupt_started = threading.Event()
+        sibling_failed = threading.Event()
+
+        class ThreadedHTTPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
+            daemon_threads = True
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *_args):
+                pass
+
+            def do_GET(self):
+                name = self.path.lstrip("/")
+                if name == "first_corrupt.bin":
+                    bad = b"Z" * len(good_blob)
+                    self.send_response(200)
+                    self.send_header("Content-Length", str(len(bad)))
+                    self.end_headers()
+                    corrupt_started.set()
+                    sibling_failed.wait(timeout=2.0)
+                    time.sleep(0.05)  # ensure sibling has already called cancel.set() before _download finishes
+                    self.wfile.write(bad)
+                    return
+                if name == "second_bad.bin":
+                    corrupt_started.wait(timeout=2.0)
+                    bad = b"Y" * len(good_blob)
+                    self.send_response(200)
+                    self.send_header("Content-Length", str(len(bad)))
+                    self.end_headers()
+                    self.wfile.write(bad)
+                    sibling_failed.set()
+                    return
+                if name == "third_good.bin":
+                    corrupt_started.wait(timeout=2.0)
+                    sibling_failed.wait(timeout=2.0)
+                    time.sleep(0.05)
+                    self.send_response(200)
+                    self.send_header("Content-Length", str(len(good_blob)))
+                    self.end_headers()
+                    self.wfile.write(good_blob)
+                    return
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(good_blob)))
+                self.end_headers()
+                self.wfile.write(good_blob)
+
+        srv = ThreadedHTTPServer(("127.0.0.1", 0), Handler)
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        base_url = f"http://127.0.0.1:{srv.server_port}"
+
+        # 1. Staggered failure: idx=1 fails and sets cancel while idx=0 (corrupt) and idx=2 (valid) finish _download.
+        # idx=0 must still run verified() -> moved to .bad and raised first (errs[0]), and idx=2 must get .ok.
+        d_stag = self.tmp / "staggered-cancel"
+        class OrderFailPack:
+            doi = DOI
+            data = [
+                {"id": "first_corrupt", "filename": "first_corrupt.bin", "url": f"{base_url}/first_corrupt.bin", "size": len(good_blob), "sha256": good_sha},
+                {"id": "second_bad", "filename": "second_bad.bin", "url": f"{base_url}/second_bad.bin", "size": len(good_blob), "sha256": good_sha},
+                {"id": "third_good", "filename": "third_good.bin", "url": f"{base_url}/third_good.bin", "size": len(good_blob), "sha256": good_sha},
+            ]
+        with self.assertRaises(SystemExit) as ctx:
+            data.fetch(OrderFailPack, quiet=True, dest_dir=d_stag)
+        self.assertIn("first_corrupt: checksum or size mismatch after download", str(ctx.exception))
+        self.assertFalse((d_stag / "first_corrupt.bin").exists())
+        self.assertTrue((d_stag / "first_corrupt.bin.bad").is_file())
+        self.assertFalse((d_stag / "second_bad.bin").exists())
+        self.assertTrue((d_stag / "second_bad.bin.bad").is_file())
+        if (d_stag / "third_good.bin").exists():
+            self.assertTrue((d_stag / "third_good.bin.ok").is_file())
+        self.assertEqual(list(d_stag.glob("*.part")), [])
+
+        # 2. > 25 small files with quiet=False emits exactly one batch summary line and zero per-chunk _download spam.
+        d_batch = self.tmp / "batch-log"
+        class Batch30Pack:
+            doi = DOI
+            data = [
+                {
+                    "id": f"f_{i:02d}",
+                    "filename": f"f_{i:02d}.bin",
+                    "url": f"{base_url}/f_{i:02d}.bin",
+                    "size": len(good_blob),
+                    "sha256": good_sha,
+                }
+                for i in range(30)
+            ]
+        err_buf = io.StringIO()
+        with contextlib.redirect_stderr(err_buf):
+            paths30, _ = data.fetch(Batch30Pack, quiet=False, dest_dir=d_batch)
+        self.assertEqual(len(paths30), 30)
+        stderr_lines = [ln for ln in err_buf.getvalue().splitlines() if ln.strip()]
+        self.assertEqual(len(stderr_lines), 1, stderr_lines)
+        self.assertIn("fetching 30 files", stderr_lines[0])
+        self.assertIn("with 8 workers", stderr_lines[0])
+
+        # 3. Abnormal exit (KeyboardInterrupt) sets cancel, wakes retry backoff immediately, and unlinks .part files.
+        d_int = self.tmp / "interrupt-clean"
+        worker_in_backoff = threading.Event()
+
+        def flaky_with_part(url, dest, size, quiet=False):
+            dest.with_name(dest.name + ".part").write_bytes(b"partial")
+            worker_in_backoff.set()
+            raise OSError("transient connection reset")
+
+        def interrupt_as_completed(futs):
+            worker_in_backoff.wait(timeout=2.0)
+            time.sleep(0.03)
+            raise KeyboardInterrupt()
+
+        class InterruptPack:
+            doi = DOI
+            data = [
+                {"id": "int_0", "filename": "int_0.bin", "url": f"{base_url}/int_0.bin", "size": len(good_blob), "sha256": good_sha},
+            ]
+
+        t0 = time.monotonic()
+        with (
+            mock.patch.object(data, "_download", side_effect=flaky_with_part),
+            mock.patch.object(data.concurrent.futures, "as_completed", side_effect=interrupt_as_completed),
+        ):
+            with self.assertRaises(KeyboardInterrupt):
+                data.fetch(InterruptPack, quiet=True, dest_dir=d_int)
+        self.assertLess(time.monotonic() - t0, 1.5)
+        self.assertEqual(list(d_int.glob("*.part")), [])
+
 
 if __name__ == "__main__":
     unittest.main()
