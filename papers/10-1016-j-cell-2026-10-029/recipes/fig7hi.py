@@ -22,7 +22,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-from scipy import stats
+from scipy import linalg, stats
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _fig7_utils import (
@@ -37,6 +37,84 @@ from _fig7_utils import (
 
 ZONES_6 = ["1", "2", "3", "4", "5", "6"]
 MIN_PSEUDOBULK_UMI = 500_000.0
+
+
+def _ncs_basis(xv: np.ndarray, knots: np.ndarray) -> np.ndarray:
+    """Natural cubic regression spline truncated-power basis (linear outside [k_0, k_{K-1}])."""
+    xv = np.asarray(xv, dtype=np.float64)
+    k = np.asarray(knots, dtype=np.float64)
+
+    def _d(t: np.ndarray, ki: float) -> np.ndarray:
+        return (np.maximum(t - ki, 0.0) ** 3 - np.maximum(t - k[-1], 0.0) ** 3) / (k[-1] - ki)
+
+    cols = [np.ones_like(xv), xv]
+    d_last = _d(xv, float(k[-2]))
+    for j in range(len(k) - 2):
+        cols.append(_d(xv, float(k[j])) - d_last)
+    return np.column_stack(cols)
+
+
+def _fit_penalized_ncs(
+    x: np.ndarray,
+    y: np.ndarray,
+    knots: np.ndarray,
+    x_grid: np.ndarray,
+    lam: float | None = None,
+) -> tuple[np.ndarray, float, np.ndarray]:
+    """Penalized natural cubic spline (mgcv bs='cs' analogue) with GCV smoothing parameter."""
+    B = _ncs_basis(x, knots)
+    Bg = _ncs_basis(x_grid, knots)
+    t_q = np.linspace(float(knots[0]), float(knots[-1]), 600)
+    dt = float(t_q[1] - t_q[0])
+    B_q = _ncs_basis(t_q, knots)
+    B_dd = (B_q[2:] - 2.0 * B_q[1:-1] + B_q[:-2]) / (dt ** 2)
+    S = (B_dd.T @ B_dd) * dt
+    BtB = B.T @ B
+    Bty = B.T @ y
+    n = len(x)
+    K = B.shape[1]
+    eye_k = np.eye(K, dtype=np.float64)
+
+    if lam is None:
+        best_gcv = np.inf
+        best_lam = 1e-3
+        for lg in np.logspace(-6, 5, 89):
+            A = BtB + lg * S
+            A[np.diag_indices(K)] += 1e-10
+            try:
+                L = linalg.cholesky(A, lower=True, check_finite=False)
+                Ainv = linalg.cho_solve((L, True), eye_k, check_finite=False)
+            except linalg.LinAlgError:
+                continue
+            coef = Ainv @ Bty
+            rss = float(np.sum((y - B @ coef) ** 2))
+            edf = float(np.trace(Ainv @ BtB))
+            if edf >= n - 1:
+                continue
+            gcv = (rss / n) / ((1.0 - edf / n) ** 2)
+            if gcv < best_gcv:
+                best_gcv = gcv
+                best_lam = float(lg)
+        lam = best_lam
+
+    A = BtB + lam * S
+    A[np.diag_indices(K)] += 1e-10
+    L = linalg.cholesky(A, lower=True, check_finite=False)
+    Ainv = linalg.cho_solve((L, True), eye_k, check_finite=False)
+    coef = Ainv @ Bty
+    yhat = Bg @ coef
+    # Linear smoother matrix mapping y -> yhat on x_grid for fast permutation evaluation
+    H_grid = (Bg @ Ainv) @ B.T
+    return yhat, float(lam), H_grid
+
+
+def _fmt_p(p: float) -> str:
+    """Format p-values cleanly for Panel H legend."""
+    if p < 1e-3:
+        exp = int(np.floor(np.log10(p)))
+        mant = p / (10.0 ** exp)
+        return rf"${mant:.1f}\times 10^{{{exp}}}$"
+    return f"{p:.3f}"
 
 
 def main() -> None:
@@ -95,7 +173,10 @@ def main() -> None:
     cube_hi = cube[:, :, g_hi]
     for k in range(1, 6):
         z_lbl = f"Z1–Z{k + 1}"
-        rs = np.array([stats.pearsonr(cube_hi[di, 0], cube_hi[di, k])[0] for di in range(len(donors_keep))], dtype=np.float64)
+        rs = np.array(
+            [stats.pearsonr(cube_hi[di, 0], cube_hi[di, k])[0] for di in range(len(donors_keep))],
+            dtype=np.float64,
+        )
         r_age, p_age = stats.pearsonr(ages, rs)
         sl, ic, _, _, _ = stats.linregress(ages, rs)
         pair_stats[f"Z1_Z{k + 1}"] = {
@@ -120,6 +201,14 @@ def main() -> None:
     y_obs = dv_expr[g_hi].astype(np.float64)
     rho_obs = float(stats.spearmanr(x_obs, y_obs)[0])
 
+    # Penalized natural cubic regression spline (mgcv bs='cs' analogue) over displayed x <= 1.02
+    in_fit = x_obs <= 1.02
+    x_fit = x_obs[in_fit]
+    y_fit = y_obs[in_fit]
+    knots = np.unique(np.quantile(x_fit, np.linspace(0.0, 1.0, 10)))
+    x_grid = np.linspace(0.0, 1.00, 250)
+    obs_smooth, lam_opt, H_grid = _fit_penalized_ncs(x_fit, y_fit, knots, x_grid)
+
     # Exact 10,000 lower-tail young/old donor permutations
     rng = np.random.default_rng(42)
     idx_yo = np.where(young_mask | old_mask)[0]
@@ -129,10 +218,9 @@ def main() -> None:
     n_y = n_young
     n_o = n_yo - n_y
     n_perm = 10000
+    n_null_curves = 500
 
-    bin_edges = np.array([0.0, 0.015, 0.03, 0.05, 0.08, 0.12, 0.16, 0.22, 0.30, 0.42, 0.62, 0.82, 1.15])
-    bin_centers_ref = 0.5 * (bin_edges[:-1] + bin_edges[1:])
-    null_curves = np.full((500, len(bin_centers_ref)), np.nan, dtype=np.float64)
+    dv_perm_curves = np.empty((n_null_curves, len(x_grid)), dtype=np.float64)
     rhos_null = np.empty(n_perm, dtype=np.float64)
     fneg_null = np.empty(n_perm, dtype=np.float64)
 
@@ -150,11 +238,10 @@ def main() -> None:
         ry -= ry.mean()
         rhos_null[pi] = float(np.dot(rx, ry) / (np.linalg.norm(rx) * np.linalg.norm(ry) + 1e-12))
 
-        if pi < 500:
-            for bi in range(len(bin_centers_ref)):
-                bm = (vy_p >= bin_edges[bi]) & (vy_p < bin_edges[bi + 1])
-                if bm.sum() >= 5:
-                    null_curves[pi, bi] = float(dv_p[bm].mean())
+        if pi < n_null_curves:
+            # Project each permutation's delta_var onto the observed baseline x_obs spline basis
+            dv_perm_curves[pi] = H_grid @ dv_p[in_fit]
+
         sy_e = var_yo_ex[sel_y].sum(axis=0)
         dv_e = (tot_sum_ex - sy_e) / float(n_o) - sy_e / float(n_y)
         fneg_null[pi] = float((dv_e < 0).mean())
@@ -163,34 +250,40 @@ def main() -> None:
     med_rho_null = float(np.median(rhos_null))
     emp_p_neg = float((1 + np.sum(fneg_null >= frac_neg_expr)) / (1 + n_perm))
 
-    # Bootstrap 95% CI for observed Panel I curve
-    boot_curves = np.full((300, len(bin_centers_ref)), np.nan, dtype=np.float64)
-    for bi_run in range(300):
-        bs = rng.choice(len(x_obs), size=len(x_obs), replace=True)
-        xb, yb = x_obs[bs], y_obs[bs]
-        for bi in range(len(bin_centers_ref)):
-            bm = (xb >= bin_edges[bi]) & (xb < bin_edges[bi + 1])
-            if bm.sum() >= 5:
-                boot_curves[bi_run, bi] = float(yb[bm].mean())
-    valid_b = np.sum(np.isfinite(boot_curves), axis=0) > 20
-    obs_x_plot, obs_y_plot, obs_lo_plot, obs_hi_plot = [], [], [], []
-    null_med_plot, null_q25_plot, null_q75_plot = [], [], []
-    for bi in range(len(bin_centers_ref)):
-        bm = (x_obs >= bin_edges[bi]) & (x_obs < bin_edges[bi + 1])
-        if valid_b[bi] and bm.sum() >= 5:
-            obs_x_plot.append(float(np.median(x_obs[bm])))
-            obs_y_plot.append(float(np.mean(y_obs[bm])))
-            obs_lo_plot.append(float(np.nanpercentile(boot_curves[:, bi], 2.5)))
-            obs_hi_plot.append(float(np.nanpercentile(boot_curves[:, bi], 97.5)))
-            null_med_plot.append(float(np.nanmedian(null_curves[:, bi])))
-            null_q25_plot.append(float(np.nanpercentile(null_curves[:, bi], 25.0)))
-            null_q75_plot.append(float(np.nanpercentile(null_curves[:, bi], 75.0)))
+    null_med = np.median(dv_perm_curves, axis=0)
+    null_q25 = np.percentile(dv_perm_curves, 25.0, axis=0)
+    null_q75 = np.percentile(dv_perm_curves, 75.0, axis=0)
+
+    # Heteroskedasticity-robust 95% bootstrap CI for observed penalized cubic spline (300 resamples)
+    B_fit = _ncs_basis(x_fit, knots)
+    Bg_fit = _ncs_basis(x_grid, knots)
+    t_q = np.linspace(float(knots[0]), float(knots[-1]), 600)
+    dt = float(t_q[1] - t_q[0])
+    B_q = _ncs_basis(t_q, knots)
+    B_dd = (B_q[2:] - 2.0 * B_q[1:-1] + B_q[:-2]) / (dt ** 2)
+    S_pen = (B_dd.T @ B_dd) * dt
+    K = B_fit.shape[1]
+    n_fit = len(x_fit)
+    boot_curves = np.empty((300, len(x_grid)), dtype=np.float64)
+    for bi in range(300):
+        bs = rng.integers(0, n_fit, size=n_fit)
+        Bb = B_fit[bs]
+        yb = y_fit[bs]
+        Ab = Bb.T @ Bb + lam_opt * S_pen
+        Ab[np.diag_indices(K)] += 1e-10
+        Lb = linalg.cholesky(Ab, lower=True, check_finite=False)
+        cb = linalg.cho_solve((Lb, True), Bb.T @ yb, check_finite=False)
+        boot_curves[bi] = Bg_fit @ cb
+    obs_lo = np.percentile(boot_curves, 2.5, axis=0)
+    obs_hi = np.percentile(boot_curves, 97.5, axis=0)
 
     # -----------------------------------------------------------------------
     # Plot Figure 7H (left) + Figure 7I (right)
     # -----------------------------------------------------------------------
     fig, (ax_h, ax_i) = plt.subplots(
-        1, 2, figsize=(11.2, 5.2),
+        1,
+        2,
+        figsize=(11.2, 5.2),
         gridspec_kw={"wspace": 0.28, "left": 0.09, "right": 0.98, "top": 0.95, "bottom": 0.12},
     )
 
@@ -202,8 +295,7 @@ def main() -> None:
     age_grid = np.linspace(27.0, 90.0, 80)
     for z_lbl, (ag_p, rs, sl, ic, ra, pa, col) in pair_scatter.items():
         ax_h.scatter(ag_p, rs, color=col, s=13, alpha=0.22, linewidths=0, rasterized=True)
-        p_txt = f"{pa:.1e}" if pa < 1e-3 else f"{pa:.3f}"
-        ax_h.plot(age_grid, ic + sl * age_grid, color=col, lw=1.7, label=f"{z_lbl}: r={ra:.3f}, p={p_txt}")
+        ax_h.plot(age_grid, ic + sl * age_grid, color=col, lw=1.7, label=f"{z_lbl}: β={ra:.3f}, p={_fmt_p(pa)}")
     ax_h.set_xlim(25.0, 93.0)
     ax_h.set_ylim(0.872, 1.005)
     ax_h.set_xticks([30, 40, 50, 60, 70, 80, 90])
@@ -214,53 +306,46 @@ def main() -> None:
 
     # Panel I
     ax_i.axhline(0.0, color="#AAAAAA", ls="--", lw=0.7, zorder=1)
-    in_box = (x_obs <= 1.05) & (y_obs >= -0.45) & (y_obs <= 0.15)
+    in_box = (x_obs <= 1.02) & (y_obs >= -0.45) & (y_obs <= 0.15)
     xp, yp = x_obs[in_box], y_obs[in_box]
-    H_d, xe, ye = np.histogram2d(xp, yp, bins=[70, 70], range=[[0.0, 1.05], [-0.45, 0.15]])
-    ix = np.clip(np.searchsorted(xe, xp) - 1, 0, 69)
-    iy = np.clip(np.searchsorted(ye, yp) - 1, 0, 69)
-    dens = np.log1p(H_d[ix, iy])
-    ord_d = np.argsort(dens)
+    # Clean semi-transparent grey scatter (natural smooth density buildup near origin, zero grid smudge)
     ax_i.scatter(
-        xp[ord_d],
-        yp[ord_d],
-        c=dens[ord_d],
-        cmap="Greys",
-        vmin=-0.8,
-        vmax=float(dens.max()) * 1.05,
-        s=7,
-        alpha=0.65,
-        linewidths=0,
+        xp,
+        yp,
+        color="#6E6E6E",
+        s=8.0,
+        alpha=0.22,
+        edgecolors="none",
         zorder=2,
         rasterized=True,
     )
 
-    ax_i.fill_between(obs_x_plot, null_q25_plot, null_q75_plot, color="#E78AC3", alpha=0.22, edgecolor="none", zorder=3)
+    ax_i.fill_between(x_grid, null_q25, null_q75, color="#E78AC3", alpha=0.24, edgecolor="none", zorder=3)
     ax_i.plot(
-        obs_x_plot,
-        null_med_plot,
+        x_grid,
+        null_med,
         color="#C0392B",
-        lw=1.3,
+        lw=1.35,
         zorder=4,
         label=f"Age-shuffled (ρ={med_rho_null:.2f})",
     )
-    ax_i.fill_between(obs_x_plot, obs_lo_plot, obs_hi_plot, color="#1B7F6E", alpha=0.22, edgecolor="none", zorder=5)
+    ax_i.fill_between(x_grid, obs_lo, obs_hi, color="#1B7F6E", alpha=0.22, edgecolor="none", zorder=5)
     ax_i.plot(
-        obs_x_plot,
-        obs_y_plot,
+        x_grid,
+        obs_smooth,
         color="#116B5C",
-        lw=1.5,
+        lw=1.55,
         zorder=6,
         label=f"Observed (ρ={rho_obs:.2f}, p = {emp_p_rho:.4f})",
     )
 
-    ax_i.set_xlim(0.0, 1.02)
+    ax_i.set_xlim(-0.01, 1.02)
     ax_i.set_ylim(-0.45, 0.15)
     ax_i.set_xticks([0.2, 0.4, 0.6, 0.8, 1.0])
     ax_i.set_yticks([-0.4, -0.3, -0.2, -0.1, 0.0, 0.1])
     ax_i.set_xlabel("Between-zone variance (young-quartile donors)", fontsize=10.5)
     ax_i.set_ylabel("Δ between-zone variance (old − young quartile)", fontsize=10.5)
-    ax_i.legend(loc="lower left", frameon=True, facecolor="white", framealpha=0.85, edgecolor="#DDDDDD", fontsize=9.0)
+    ax_i.legend(loc="lower left", frameon=True, facecolor="white", framealpha=0.88, edgecolor="#CCCCCC", fontsize=9.0)
 
     fig.text(0.012, 0.97, "H", fontsize=15, fontweight="bold", va="top")
     fig.text(0.515, 0.97, "I", fontsize=15, fontweight="bold", va="top")

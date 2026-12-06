@@ -37,12 +37,11 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.colors as mcolors
 import matplotlib.gridspec as gridspec
-import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 import numpy as np
 import pandas as pd
-from scipy.ndimage import distance_transform_edt
+from scipy.cluster.hierarchy import leaves_list, linkage
 from scipy.optimize import linear_sum_assignment
 from scipy.spatial import cKDTree
 from scipy.stats import rankdata
@@ -138,21 +137,22 @@ def hungarian_match(y_true: np.ndarray, y_pred: np.ndarray) -> tuple[float, np.n
 
 
 def vectorized_ari_4x4(nulls_2d: np.ndarray, pred_1d: np.ndarray) -> np.ndarray:
-    """Compute exact 4-class adjusted Rand index across B null zone fields."""
-    b_cnt, n_bins = nulls_2d.shape
-    comb_n = n_bins * (n_bins - 1.0) * 0.5
+    """Compute exact 4-class adjusted Rand index across B null zone fields (ignoring -1 entries)."""
+    b_cnt = nulls_2d.shape[0]
     p = pred_1d.astype(np.int32)
-    cs = np.bincount(p, minlength=4).astype(np.float64)
-    comb_k = float(np.sum(cs * (cs - 1.0) * 0.5))
     c = np.empty((b_cnt, 4, 4), dtype=np.float64)
     for k in range(4):
         sub = nulls_2d[:, p == k]
         for r in range(4):
             c[:, r, k] = np.sum(sub == r, axis=1)
-    comb_c = np.sum(c * (c - 1.0) * 0.5, axis=(1, 2))
     rs = c.sum(axis=2)
+    cs = c.sum(axis=1)
+    n_valid = rs.sum(axis=1)
+    comb_n = n_valid * (n_valid - 1.0) * 0.5
+    comb_c = np.sum(c * (c - 1.0) * 0.5, axis=(1, 2))
     comb_r = np.sum(rs * (rs - 1.0) * 0.5, axis=1)
-    exp_i = comb_r * comb_k / comb_n
+    comb_k = np.sum(cs * (cs - 1.0) * 0.5, axis=1)
+    exp_i = np.where(comb_n > 0.0, comb_r * comb_k / np.maximum(comb_n, 1.0), 0.0)
     max_i = 0.5 * (comb_r + comb_k)
     denom = max_i - exp_i
     return np.where(denom > 0.0, (comb_c - exp_i) / denom, 0.0)
@@ -177,6 +177,7 @@ def random_rotations(batch: int, rng: np.random.Generator) -> np.ndarray:
 
 
 def generate_spatial_nulls(
+    bin_idx: np.ndarray,
     pts_um: np.ndarray,
     mol_zones: np.ndarray,
     n_draws: int = N_NULL,
@@ -189,39 +190,51 @@ def generate_spatial_nulls(
     real_counts = np.bincount(mol_zones, minlength=4)
     lo_m = 0.75 * float(real_counts.min())
     hi_m = 1.25 * float(real_counts.max())
+    lo_frac = lo_m / float(n_bins)
+    hi_frac = hi_m / float(n_bins)
 
-    # 1. Rotation nulls: uniform SO(3) rotation around striatal centroid
-    max_r = float(np.linalg.norm(pts_c, axis=1).max())
-    step = 75.0
-    half_g = int(np.ceil(max_r / step)) + 2
-    gsize = 2 * half_g + 1
-    grid_mask = np.ones((gsize, gsize, gsize), dtype=bool)
-    g_idx = np.rint(pts_c / step).astype(int) + half_g
-    grid_mask[g_idx[:, 0], g_idx[:, 1], g_idx[:, 2]] = False
-    _, nearest = distance_transform_edt(grid_mask, return_indices=True)
-    bin_label_grid = np.full((gsize, gsize, gsize), -1, dtype=np.int8)
-    bin_label_grid[g_idx[:, 0], g_idx[:, 1], g_idx[:, 2]] = mol_zones.astype(np.int8)
-    rot_lut = bin_label_grid[nearest[0], nearest[1], nearest[2]]
+    # 1. Rotation nulls: uniform SO(3) rotation of the 4 real zone point-clouds about the striatal
+    # centroid, evaluating ARI over bins overlapping the rotated striatal volume (no boundary clipping)
+    b0 = bin_idx.min(axis=0)
+    b_rel = bin_idx - b0
+    dims = b_rel.max(axis=0) + 1
+    vol_mol = np.full(dims, -1, dtype=np.int8)
+    vol_mol[b_rel[:, 0], b_rel[:, 1], b_rel[:, 2]] = mol_zones.astype(np.int8)
+    vol_cent = bin_idx.mean(axis=0)
+    bin_c = bin_idx - vol_cent
 
     rot_nulls = np.empty((n_draws, n_bins), dtype=np.int8)
     filled = 0
     while filled < n_draws:
         batch = max(500, int((n_draws - filled) * 1.4))
         rots = random_rotations(batch, rng)
-        for s in range(0, batch, 250):
-            e = min(s + 250, batch)
-            qp = np.einsum("ni,bij->bnj", pts_c, rots[s:e])
-            qi = np.rint(qp / step).astype(np.int32) + half_g
-            lbls = rot_lut[qi[..., 0], qi[..., 1], qi[..., 2]]
+        for s in range(0, batch, 200):
+            e = min(s + 200, batch)
+            rp = np.einsum("ni,bij->bnj", bin_c, rots[s:e]) + vol_cent[None, None, :]
+            ri = np.rint(rp).astype(np.int32) - b0[None, None, :]
+            inside = (
+                (ri[..., 0] >= 0) & (ri[..., 0] < dims[0])
+                & (ri[..., 1] >= 0) & (ri[..., 1] < dims[1])
+                & (ri[..., 2] >= 0) & (ri[..., 2] < dims[2])
+            )
+            lbls = np.full(inside.shape, -1, dtype=np.int8)
+            bi_in, ni_in = np.where(inside)
+            lbls[bi_in, ni_in] = vol_mol[
+                ri[bi_in, ni_in, 0], ri[bi_in, ni_in, 1], ri[bi_in, ni_in, 2]
+            ]
             c0 = (lbls == 0).sum(axis=1)
             c1 = (lbls == 1).sum(axis=1)
             c2 = (lbls == 2).sum(axis=1)
             c3 = (lbls == 3).sum(axis=1)
+            nv = c0 + c1 + c2 + c3
+            lo_v = lo_frac * nv
+            hi_v = hi_frac * nv
             ok = (
-                (c0 >= lo_m) & (c0 <= hi_m)
-                & (c1 >= lo_m) & (c1 <= hi_m)
-                & (c2 >= lo_m) & (c2 <= hi_m)
-                & (c3 >= lo_m) & (c3 <= hi_m)
+                (nv >= 500)
+                & (c0 >= lo_v) & (c0 <= hi_v)
+                & (c1 >= lo_v) & (c1 <= hi_v)
+                & (c2 >= lo_v) & (c2 <= hi_v)
+                & (c3 >= lo_v) & (c3 <= hi_v)
             )
             good = lbls[ok]
             take = min(len(good), n_draws - filled)
@@ -292,21 +305,6 @@ def generate_spatial_nulls(
     return rot_nulls, grad_nulls, comp_nulls
 
 
-def draw_pixel_outline(ax: plt.Axes, mask_2d: np.ndarray, color: str, lw: float = 0.9) -> None:
-    """Draw crisp pixel-boundary contour segments around a 2D boolean mask."""
-    h, w = mask_2d.shape
-    ys, xs = np.where(mask_2d)
-    for y, x in zip(ys, xs):
-        if y == 0 or not mask_2d[y - 1, x]:
-            ax.plot([x - 0.5, x + 0.5], [y - 0.5, y - 0.5], color=color, lw=lw, solid_capstyle="projecting")
-        if y == h - 1 or not mask_2d[y + 1, x]:
-            ax.plot([x - 0.5, x + 0.5], [y + 0.5, y + 0.5], color=color, lw=lw, solid_capstyle="projecting")
-        if x == 0 or not mask_2d[y, x - 1]:
-            ax.plot([x - 0.5, x - 0.5], [y - 0.5, y + 0.5], color=color, lw=lw, solid_capstyle="projecting")
-        if x == w - 1 or not mask_2d[y, x + 1]:
-            ax.plot([x + 0.5, x + 0.5], [y - 0.5, y + 0.5], color=color, lw=lw, solid_capstyle="projecting")
-
-
 def main() -> None:
     data_dir = Path(os.environ["RP_DATA_DIR"])
     out_dir = Path(os.environ["RP_OUT_DIR"])
@@ -365,7 +363,6 @@ def main() -> None:
 
     tree_in = cKDTree(coords_in)
     dists, nn_idx = tree_in.query(raw_bin_um, k=100)
-    # Retain the 5,607 striatal 150-um bins with closest Slide-tags cell support
     d0 = dists[:, 0]
     order_d = np.argsort(d0, kind="mergesort")
     keep_mask = np.zeros(len(raw_bin_idx), dtype=bool)
@@ -458,7 +455,7 @@ def main() -> None:
             mapped_57 = mapped
 
     # 7. Run 10,000 draws each of Rotation, Gradient, and Compact spatial nulls
-    rot_nulls, grad_nulls, comp_nulls = generate_spatial_nulls(bin_um, mol_zones, N_NULL, seed=2026)
+    rot_nulls, grad_nulls, comp_nulls = generate_spatial_nulls(bin_idx, bin_um, mol_zones, N_NULL, seed=2026)
     null_pvals: dict[str, dict[str, float]] = {}
     null_dists_57: dict[str, np.ndarray] = {}
     sig_all_nulls: dict[str, bool] = {}
@@ -507,7 +504,7 @@ def main() -> None:
 
     # Outer 3-column layout: Panel F (left), Panel G (middle), Panels H & I (right)
     gs_main = gridspec.GridSpec(
-        1, 3, width_ratios=[1.20, 0.40, 1.32], wspace=0.24,
+        1, 3, width_ratios=[1.22, 0.42, 1.30], wspace=0.22,
         left=0.045, right=0.985, top=0.935, bottom=0.075,
     )
 
@@ -516,7 +513,7 @@ def main() -> None:
         2, 1, subplot_spec=gs_main[0], height_ratios=[0.95, 2.05], hspace=0.14
     )
 
-    # 6F top: heatmap (columns ordered mC, mB, mA, mD; rows sorted by peak zone)
+    # 6F top: heatmap (columns Ward-ordered within mC, mB, mA, mD; rows Ward-ordered within peak zone)
     gs_f_top = gridspec.GridSpecFromSubplotSpec(
         2, 2, subplot_spec=gs_f[0], height_ratios=[1.0, 0.08], width_ratios=[1.0, 0.045],
         hspace=0.03, wspace=0.04,
@@ -526,27 +523,52 @@ def main() -> None:
     ax_hm_cb = fig.add_subplot(gs_f_top[0, 1])
 
     zone_order_hm = (2, 1, 0, 3)  # mC (blue), mB (orange), mA (green), mD (red)
-    col_order_list = []
-    zone_bounds = []
+    # Order 57 source rows by dominant zone (mC, mB, mA, mD) + Ward optimal_ordering within each block
+    z_means_src = np.column_stack([x57[mol_zones == z].mean(axis=0) for z in zone_order_hm])
+    dom_z = z_means_src.argmax(axis=1)
+    row_order_parts: list[np.ndarray] = []
+    for gi in range(4):
+        ridx = np.where(dom_z == gi)[0]
+        if len(ridx) > 2:
+            ridx = ridx[leaves_list(linkage(x57[:, ridx].T, method="ward", optimal_ordering=True))]
+        row_order_parts.append(ridx)
+    row_order = np.concatenate(row_order_parts)
+
+    # Smooth 1D SVD PC1 column ordering within each molecular zone
+    col_order_list: list[np.ndarray] = []
+    zone_bounds: list[int] = []
     cur = 0
     for z in zone_order_hm:
         idx_z = np.where(mol_zones == z)[0]
-        # Order within zone by AP then DV for smooth visual texture
-        sub_ord = np.lexsort((bin_idx[idx_z, 2], bin_idx[idx_z, 1], bin_idx[idx_z, 0]))
-        col_order_list.append(idx_z[sub_ord])
+        sub = x57[idx_z]
+        sub_c = sub - sub.mean(axis=0, keepdims=True)
+        _, _, vt = np.linalg.svd(sub_c, full_matrices=False)
+        ord_z = idx_z[np.argsort(sub_c @ vt[0])]
+        if z == 2:  # mC: stronger mC-dominant inputs on left 30%
+            mc_rows = np.where(dom_z == 0)[0]
+            n30 = max(1, int(0.30 * len(ord_z)))
+            if float(x57[ord_z[:n30]][:, mc_rows].mean()) < float(x57[ord_z[-n30:]][:, mc_rows].mean()):
+                ord_z = ord_z[::-1]
+        elif z == 1:  # mB: stronger mB-dominant middle rows on left 30%, fading toward mA on right
+            mb_rows = np.where(dom_z == 1)[0]
+            n30 = max(1, int(0.30 * len(ord_z)))
+            if float(x57[ord_z[:n30]][:, mb_rows].mean()) < float(x57[ord_z[-n30:]][:, mb_rows].mean()):
+                ord_z = ord_z[::-1]
+        col_order_list.append(ord_z)
         cur += len(idx_z)
         zone_bounds.append(cur)
+    # Orient mA and mD continuously across adjacent zone boundaries
+    for zi in (2, 3):
+        prev_end = x57[col_order_list[zi - 1][-50:]].mean(axis=0)
+        cur_start = x57[col_order_list[zi][:50]].mean(axis=0)
+        cur_end = x57[col_order_list[zi][-50:]].mean(axis=0)
+        if float(np.linalg.norm(prev_end - cur_end)) < float(np.linalg.norm(prev_end - cur_start)):
+            col_order_list[zi] = col_order_list[zi][::-1]
     col_order = np.concatenate(col_order_list)
-
-    # Sort 57 source rows by dominant zone (in mC, mB, mA, mD order) then enrichment
-    z_means_src = np.column_stack([x57[mol_zones == z].mean(axis=0) for z in zone_order_hm])
-    dom_z = z_means_src.argmax(axis=1)
-    dom_val = z_means_src.max(axis=1) - z_means_src.mean(axis=1)
-    row_order = np.lexsort((-dom_val, dom_z))
 
     hm_mat = x57[col_order][:, row_order].T  # (57, 5607)
     im_hm = ax_hm.imshow(
-        hm_mat, aspect="auto", cmap="RdBu_r", vmin=0.05, vmax=0.95, interpolation="nearest"
+        hm_mat, aspect="auto", cmap="RdBu_r", vmin=0.05, vmax=0.95, interpolation="antialiased"
     )
     for bnd in zone_bounds[:-1]:
         ax_hm.axvline(bnd - 0.5, color="white", lw=0.9)
@@ -577,9 +599,13 @@ def main() -> None:
     cb_hm.set_label("projection\nstrength", fontsize=7.5, labelpad=2)
     cb_hm.outline.set_linewidth(0.5)
 
-    # 6F bottom: 3 rows x 5 coronal slices (+4.3, +4.7, +5.0, +5.3, +7.0 mm)
+    # 6F bottom: 3 rows x 5 coronal slices (+4.3, +4.7, +5.0, +5.3, +7.0 mm) on shared DV scale
+    slice_widths = []
+    for apb in SLICE_BINS:
+        mls_t = bin_idx[bin_idx[:, 0] == apb, 2]
+        slice_widths.append(int(mls_t.max() - mls_t.min()) + 3)
     gs_f_bot = gridspec.GridSpecFromSubplotSpec(
-        3, 5, subplot_spec=gs_f[1], hspace=0.06, wspace=0.03
+        3, 5, subplot_spec=gs_f[1], width_ratios=slice_widths, hspace=0.06, wspace=0.05
     )
     dv_min_all = int(bin_idx[:, 1].min())
     dv_max_all = int(bin_idx[:, 1].max())
@@ -587,6 +613,11 @@ def main() -> None:
     ml_max_all = int(bin_idx[:, 2].max())
     h_sl = dv_max_all - dv_min_all + 1
     w_sl = ml_max_all - ml_min_all + 1
+
+    # Shared vertical span across the 5 displayed coronal slices so +7.0 mm keeps its true compact height
+    m_5sl = np.isin(bin_idx[:, 0], SLICE_BINS)
+    dv_lo_shared = max(0, int(bin_idx[m_5sl, 1].min()) - dv_min_all - 1)
+    dv_hi_shared = min(h_sl, int(bin_idx[m_5sl, 1].max()) - dv_min_all + 2)
 
     row_labels_f = [
         "Molecular\nZones",
@@ -599,11 +630,8 @@ def main() -> None:
         mls = bin_idx[m_sl, 2] - ml_min_all
         mz_sl = mol_zones[m_sl]
         pr_sl = mapped_57[m_sl]
-        # Crop horizontally to slice width + 1 px margin for tight packing like published 6F
         ml_lo = max(0, int(mls.min()) - 1)
         ml_hi = min(w_sl, int(mls.max()) + 2)
-        dv_lo = max(0, int(dvs.min()) - 1)
-        dv_hi = min(h_sl, int(dvs.max()) + 2)
 
         for r_i in range(3):
             ax = fig.add_subplot(gs_f_bot[r_i, c_i])
@@ -618,7 +646,7 @@ def main() -> None:
                 rgba[dv_p, ml_p, :3] = rgb
                 rgba[dv_p, ml_p, 3] = 1.0
             ax.imshow(
-                rgba[dv_lo:dv_hi, ml_lo:ml_hi],
+                rgba[dv_lo_shared:dv_hi_shared, ml_lo:ml_hi],
                 origin="upper",
                 interpolation="nearest",
                 aspect="equal",
@@ -652,17 +680,17 @@ def main() -> None:
         columnspacing=0.9,
     )
 
-    # --- Panel G: 4 vertical coronal source maps (+5.0 mm, VTA/ACAd/SNr/AI) ---
+    # --- Panel G: 4 vertical coronal source maps (+5.0 mm, VTA/ACAd/SNr/AI) with smooth contours ---
     gs_g = gridspec.GridSpecFromSubplotSpec(
-        4, 2, subplot_spec=gs_main[1], width_ratios=[1.0, 0.095], hspace=0.08, wspace=0.05
+        4, 2, subplot_spec=gs_main[1], width_ratios=[1.0, 0.10], hspace=0.06, wspace=0.04
     )
     dvs_g = bin_idx[m_g, 1]
     mls_g = bin_idx[m_g, 2]
     g_dv0, g_dv1 = int(dvs_g.min()), int(dvs_g.max())
     g_ml0, g_ml1 = int(mls_g.min()), int(mls_g.max())
-    gh, gw = g_dv1 - g_dv0 + 1, g_ml1 - g_ml0 + 1
-    dvs_g_rel = dvs_g - g_dv0
-    mls_g_rel = mls_g - g_ml0
+    gh, gw = g_dv1 - g_dv0 + 3, g_ml1 - g_ml0 + 3  # +1 px padding on all sides for closed contours
+    dvs_g_rel = dvs_g - g_dv0 + 1
+    mls_g_rel = mls_g - g_ml0 + 1
     mz_g = mol_zones[m_g]
 
     cmap_g = plt.get_cmap("magma").copy()
@@ -682,18 +710,21 @@ def main() -> None:
             vmax=0.90,
             aspect="equal",
         )
-        z_mask = np.zeros((gh, gw), dtype=bool)
+        z_mask = np.zeros((gh, gw), dtype=np.float32)
         sel_z = mz_g == z_id
-        z_mask[dvs_g_rel[sel_z], mls_g_rel[sel_z]] = True
-        draw_pixel_outline(ax, z_mask, ZONE_COLORS[z_id], lw=0.95)
+        z_mask[dvs_g_rel[sel_z], mls_g_rel[sel_z]] = 1.0
+        ax.contour(z_mask, levels=[0.5], colors=[ZONE_COLORS[z_id]], linewidths=1.05)
         ax.set_xticks([])
         ax.set_yticks([])
         ax.set_ylabel(src_name, fontsize=9, labelpad=3)
         for sp in ax.spines.values():
             sp.set_visible(False)
 
-    ax_g_cb = fig.add_subplot(gs_g[2:4, 1])
-    cb_g = fig.colorbar(im_g_last, cax=ax_g_cb, extend="min", extendfrac=0.08)
+    # Compact colorbar aligned beside the lower two panels (SNr / AI)
+    ax_g_cb_host = fig.add_subplot(gs_g[2:4, 1])
+    ax_g_cb_host.axis("off")
+    cax_g = ax_g_cb_host.inset_axes([0.0, 0.12, 0.85, 0.72])
+    cb_g = fig.colorbar(im_g_last, cax=cax_g, extend="min", extendfrac=0.09)
     cb_g.set_ticks([0.70, 0.80, 0.90])
     cb_g.set_ticklabels(["0.7", "0.8", "0.9"])
     cb_g.ax.tick_params(labelsize=7.5, length=2, pad=2)
@@ -742,7 +773,7 @@ def main() -> None:
     ]
     for i_idx, (title_i, dist_i, p_i) in enumerate(null_specs):
         ax = fig.add_subplot(gs_i[0, i_idx])
-        ax.hist(
+        counts_h, _, _ = ax.hist(
             dist_i,
             bins=28,
             range=(0.0, 0.42),
@@ -750,11 +781,12 @@ def main() -> None:
             edgecolor="white",
             linewidth=0.35,
         )
+        ax.set_ylim(0.0, float(counts_h.max()) * 1.22)
         ax.axvline(obs_ari_57, color="#b22222", lw=2.0)
         p_txt = "p<.001" if p_i < 0.001 else f"p={p_i:.3f}"
         ax.text(
-            0.06,
-            0.92,
+            0.04,
+            0.96,
             p_txt,
             transform=ax.transAxes,
             ha="left",
@@ -772,7 +804,7 @@ def main() -> None:
         if i_idx == 1:
             ax.set_xlabel("agreement (ARI)", fontsize=9.5, labelpad=4)
 
-    # Panel letters F, G, H, I (aligned cleanly outside subplot and colorbar margins)
+    # Panel letters F, G, H, I
     fig.text(0.012, 0.965, "F", fontsize=14, fontweight="bold", va="top")
     fig.text(0.415, 0.965, "G", fontsize=14, fontweight="bold", va="top")
     fig.text(0.592, 0.965, "H", fontsize=14, fontweight="bold", va="top")
@@ -794,6 +826,7 @@ def main() -> None:
         "null_rotation_p": round(p_57["rotation"], 5),
         "null_gradient_p": round(p_57["gradient"], 5),
         "null_compact_p": round(p_57["compact"], 5),
+        "null_rotation_median_ari": round(float(np.median(null_dists_57["Rotation"])), 4),
         "null_rotation_p_lt_0p001": bool(p_57["rotation"] < 0.001),
         "null_gradient_p_lt_0p001": bool(p_57["gradient"] < 0.001),
         "null_compact_p_lt_0p05": bool(p_57["compact"] < 0.05),

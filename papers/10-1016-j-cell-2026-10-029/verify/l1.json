@@ -1,8 +1,8 @@
 {
  "level": "L1",
- "pack_hash": "7f584508866208034f9acfb38d8f5e2bce55c549ec74695cb901bf1130375c58",
+ "pack_hash": "398f9edf461958064eeb38d8d01c8b72b654ed6c6af72b4eab7fad7585b1eab6",
  "version": "0.1.0",
- "at": "2026-12-05T20:24:20-05:00",
+ "at": "2026-12-06T00:58:58-05:00",
  "rp_version": "0.1.0",
  "platform": "Linux x86_64 py3.13.18",
  "lint": [],
@@ -10,8 +10,8 @@
   "fig1b": {
    "panel": "Figure 1B",
    "status": "ok",
-   "seconds": 5.6,
-   "peak_rss_mb": 1598,
+   "seconds": 5.8,
+   "peak_rss_mb": 1599,
    "pass": true,
    "checks": [
     {
@@ -81,8 +81,8 @@
    "recipe_hash": "910c77dc47883e573003c889a0fc68a2e15471e801f3a68df393636fe312a4f2",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "7f584508866208034f9acfb38d8f5e2bce55c549ec74695cb901bf1130375c58",
-   "at": "2026-12-05T20:14:58-05:00"
+   "pack_hash": "398f9edf461958064eeb38d8d01c8b72b654ed6c6af72b4eab7fad7585b1eab6",
+   "at": "2026-12-06T00:48:24-05:00"
   },
   "fig1cd": {
    "panel": "Figure 1C-D",
@@ -201,14 +201,14 @@
    "recipe_hash": "57b599792eafd8f1f04e160f77033585fd9b83fa319e3663a3557e6523f7bd6c",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7f584508866208034f9acfb38d8f5e2bce55c549ec74695cb901bf1130375c58",
+   "pack_hash": "398f9edf461958064eeb38d8d01c8b72b654ed6c6af72b4eab7fad7585b1eab6",
    "at": "2026-12-05T19:14:28-05:00",
    "recorded_pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c"
   },
   "fig1efg": {
    "panel": "Figure 1E-G",
    "status": "ok",
-   "seconds": 6.4,
+   "seconds": 6.5,
    "peak_rss_mb": 1628,
    "pass": true,
    "checks": [
@@ -265,14 +265,14 @@
    "recipe_hash": "d90736a779f0ba1e73642d7f0823e47e22229106af48c73d3f275f9936633ee3",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "7f584508866208034f9acfb38d8f5e2bce55c549ec74695cb901bf1130375c58",
-   "at": "2026-12-05T20:15:04-05:00"
+   "pack_hash": "398f9edf461958064eeb38d8d01c8b72b654ed6c6af72b4eab7fad7585b1eab6",
+   "at": "2026-12-06T00:48:30-05:00"
   },
   "fig1h": {
    "panel": "Figure 1H",
    "status": "ok",
-   "seconds": 8.7,
-   "peak_rss_mb": 1655,
+   "seconds": 8.8,
+   "peak_rss_mb": 1654,
    "pass": true,
    "checks": [
     {
@@ -384,13 +384,13 @@
    "recipe_hash": "2c027b864190ff9956b079369d42d8b423a3fe1d04b3474c083143aae9ca6eb3",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "7f584508866208034f9acfb38d8f5e2bce55c549ec74695cb901bf1130375c58",
-   "at": "2026-12-05T20:15:13-05:00"
+   "pack_hash": "398f9edf461958064eeb38d8d01c8b72b654ed6c6af72b4eab7fad7585b1eab6",
+   "at": "2026-12-06T00:48:39-05:00"
   },
   "fig1ijk": {
    "panel": "Figure 1I-K",
    "status": "ok",
-   "seconds": 56.2,
+   "seconds": 56.1,
    "peak_rss_mb": 1759,
    "pass": true,
    "checks": [
@@ -517,13 +517,13 @@
    "recipe_hash": "2317e6eeef01ff1e2d15c2fb2fb1c7bf2d0892f4243f521d517e9bc91ae7604e",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "7f584508866208034f9acfb38d8f5e2bce55c549ec74695cb901bf1130375c58",
-   "at": "2026-12-05T20:16:09-05:00"
+   "pack_hash": "398f9edf461958064eeb38d8d01c8b72b654ed6c6af72b4eab7fad7585b1eab6",
+   "at": "2026-12-06T00:49:35-05:00"
   },
   "fig2abcd": {
    "panel": "Figure 2A-D",
    "status": "ok",
-   "seconds": 2.9,
+   "seconds": 3.0,
    "peak_rss_mb": 232,
    "pass": true,
    "checks": [
@@ -580,14 +580,14 @@
    "recipe_hash": "fff7740e70a081bbef2e3909fc6e34ee533cee046f34022e2e2c1abf80ec3c6a",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "7f584508866208034f9acfb38d8f5e2bce55c549ec74695cb901bf1130375c58",
-   "at": "2026-12-05T20:16:12-05:00"
+   "pack_hash": "398f9edf461958064eeb38d8d01c8b72b654ed6c6af72b4eab7fad7585b1eab6",
+   "at": "2026-12-06T00:49:39-05:00"
   },
   "fig2efg": {
    "panel": "Figure 2E-G",
    "status": "ok",
-   "seconds": 17.8,
-   "peak_rss_mb": 1302,
+   "seconds": 17.9,
+   "peak_rss_mb": 1304,
    "pass": true,
    "checks": [
     {
@@ -657,13 +657,13 @@
    "recipe_hash": "265ff92d698318939b2d478823cd87db551275a93ee0463f0aaac35eebab39df",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "7f584508866208034f9acfb38d8f5e2bce55c549ec74695cb901bf1130375c58",
-   "at": "2026-12-05T20:16:30-05:00"
+   "pack_hash": "398f9edf461958064eeb38d8d01c8b72b654ed6c6af72b4eab7fad7585b1eab6",
+   "at": "2026-12-06T00:49:57-05:00"
   },
   "fig2h": {
    "panel": "Figure 2H",
    "status": "ok",
-   "seconds": 83.8,
+   "seconds": 92.1,
    "peak_rss_mb": 1995,
    "pass": true,
    "checks": [
@@ -790,14 +790,14 @@
    "recipe_hash": "dcc16f7f9ccdff5a8b9fb40acf5412dfb08f70630f6b8a18fe4cc086b538fdd2",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "7f584508866208034f9acfb38d8f5e2bce55c549ec74695cb901bf1130375c58",
-   "at": "2026-12-05T20:17:54-05:00"
+   "pack_hash": "398f9edf461958064eeb38d8d01c8b72b654ed6c6af72b4eab7fad7585b1eab6",
+   "at": "2026-12-06T00:51:29-05:00"
   },
   "fig2ij": {
    "panel": "Figure 2I-J",
    "status": "ok",
-   "seconds": 17.9,
-   "peak_rss_mb": 1339,
+   "seconds": 18.1,
+   "peak_rss_mb": 1341,
    "pass": true,
    "checks": [
     {
@@ -853,14 +853,14 @@
    "recipe_hash": "2209191074163f2ba703c6544fce107a429cab92175e844da76d94c895344713",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "7f584508866208034f9acfb38d8f5e2bce55c549ec74695cb901bf1130375c58",
-   "at": "2026-12-05T20:18:12-05:00"
+   "pack_hash": "398f9edf461958064eeb38d8d01c8b72b654ed6c6af72b4eab7fad7585b1eab6",
+   "at": "2026-12-06T00:51:47-05:00"
   },
   "fig2kl": {
    "panel": "Figure 2K-L",
    "status": "ok",
    "seconds": 18.5,
-   "peak_rss_mb": 1351,
+   "peak_rss_mb": 1367,
    "pass": true,
    "checks": [
     {
@@ -890,6 +890,20 @@
      "kind": "tally",
      "required": true,
      "note": "Figure 2L, p.5: 9 representative multi-zone gradient and discrete DEGs on donor s5"
+    },
+    {
+     "metric": "cp_ordering_monotonic_both_blocks",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2K, p.5: P-to-C ordering monotonic within Dorsal and Ventral blocks",
+     "kind": "figure",
+     "required": true,
+     "note": "Rows are partitioned into Dorsal-enriched (n=87) and Ventral-enriched (n=112) blocks and ordered monotonically by softmax-weighted P-to-C center of mass."
     }
    ],
    "figures": [
@@ -897,13 +911,13 @@
    ],
    "code_hashes": {
     "recipes/_human_utils.py": "9d269a4dc117ac414da18e07abcaa2ca380d52596d78f78091d4c33de450132e",
-    "recipes/fig2kl.py": "85214623b0c355c550648208f3f5194d9625696eca61117ecd6d3b7f504c3d08"
+    "recipes/fig2kl.py": "52dd554a666f3fae5e3c8d88a2e2b4764dc7df2768135f2fb41ad419e7ebdf4c"
    },
-   "recipe_hash": "b56d955ca036538c5999ad269debaea6ace0c8f52154e20a768bce3f7042fcb8",
+   "recipe_hash": "d45e9bafa95bdac020ace344b51692d921e69569d77cfaaccec00a1006d27f42",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "7f584508866208034f9acfb38d8f5e2bce55c549ec74695cb901bf1130375c58",
-   "at": "2026-12-05T20:18:31-05:00"
+   "pack_hash": "398f9edf461958064eeb38d8d01c8b72b654ed6c6af72b4eab7fad7585b1eab6",
+   "at": "2026-12-06T00:52:05-05:00"
   },
   "fig3abc": {
    "panel": "Figure 3A-C",
@@ -981,101 +995,7 @@
    "recipe_hash": "d1bece4e0696b38feac1a8ba17e87c60ee516eb179f0d14937ccbca1db6c14cb",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7f584508866208034f9acfb38d8f5e2bce55c549ec74695cb901bf1130375c58",
-   "at": "2026-12-05T19:14:28-05:00",
-   "recorded_pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c"
-  },
-  "fig3ij": {
-   "panel": "Figure 3I-J",
-   "status": "ok",
-   "seconds": 158.51,
-   "peak_rss_mb": 7718.39,
-   "pass": true,
-   "checks": [
-    {
-     "metric": "n_spn_populations",
-     "expected": 3,
-     "observed": 3,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 3I-J, p.6: D1 Striosome, D2 Striosome, and D1D2 eSPN",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "n_donors_aligned",
-     "expected": 19,
-     "observed": 19,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 3I, p.6: all 19 donors aligned in D-V / C-P coordinate framework",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "d1_strio_marker_diagonal_frac",
-     "expected": 1.0,
-     "observed": 0.95,
-     "tolerance": {
-      "abs": 0.15
-     },
-     "ok": true,
-     "detail": "|0.95 - 1.0| = 0.05 (allowed 0.15)",
-     "source": "Figure 3J (left): D, C, V, P block markers peak in their designated zones",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "d2_strio_marker_diagonal_frac",
-     "expected": 1.0,
-     "observed": 1.0,
-     "tolerance": {
-      "abs": 0.15
-     },
-     "ok": true,
-     "detail": "|1.0 - 1.0| = 0 (allowed 0.15)",
-     "source": "Figure 3J (middle): D, C, V, P block markers peak in their designated zones",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "d1d2_espn_marker_diagonal_frac",
-     "expected": 1.0,
-     "observed": 0.95,
-     "tolerance": {
-      "abs": 0.15
-     },
-     "ok": true,
-     "detail": "|0.95 - 1.0| = 0.05 (allowed 0.15)",
-     "source": "Figure 3J (right): D, C, V, P block markers peak in their designated zones",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    }
-   ],
-   "figures": [
-    "fig3ij.png"
-   ],
-   "code_hashes": {
-    "recipes/_human_utils.py": "9d269a4dc117ac414da18e07abcaa2ca380d52596d78f78091d4c33de450132e",
-    "recipes/_qs_reader.py": "5b79be255c8ae04e4224a4482cead3f894145a851608364711dbaae5c334d9ea",
-    "recipes/_track2_utils.py": "258b58e53b937290fa00dd8b368e277a02e49f5b1614494a5e6e314c8aef9b81",
-    "recipes/fig3ij.py": "83fadb9304416d2cf4a4b52129a11726f4a1c04ca430711c86c697412724febf"
-   },
-   "recipe_hash": "c802f627d89be286272d3a2b44f03be648e7e02dd98e9e5713ba708ff6760fc2",
-   "rp_env_overrides": [],
-   "where": "hpc",
-   "pack_hash": "7f584508866208034f9acfb38d8f5e2bce55c549ec74695cb901bf1130375c58",
+   "pack_hash": "398f9edf461958064eeb38d8d01c8b72b654ed6c6af72b4eab7fad7585b1eab6",
    "at": "2026-12-05T19:14:28-05:00",
    "recorded_pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c"
   },
@@ -1155,14 +1075,14 @@
    "recipe_hash": "0c5738ff14c526c4731c3009f169db0eb1f1d67502159cbfeaa1615b2bd744a9",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7f584508866208034f9acfb38d8f5e2bce55c549ec74695cb901bf1130375c58",
+   "pack_hash": "398f9edf461958064eeb38d8d01c8b72b654ed6c6af72b4eab7fad7585b1eab6",
    "at": "2026-12-05T19:14:28-05:00",
    "recorded_pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c"
   },
   "fig4bc": {
    "panel": "Figure 4B-C",
    "status": "ok",
-   "seconds": 17.2,
+   "seconds": 18.2,
    "peak_rss_mb": 1739,
    "pass": true,
    "checks": [
@@ -1359,269 +1279,8 @@
    "recipe_hash": "bd50a07e75e8af5e6a0b2ce830a8d2426737e27cee26775cd77cd8cb89a6fb43",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "7f584508866208034f9acfb38d8f5e2bce55c549ec74695cb901bf1130375c58",
-   "at": "2026-12-05T20:18:49-05:00"
-  },
-  "fig4d": {
-   "panel": "Figure 4D",
-   "status": "ok",
-   "seconds": 1035.14,
-   "peak_rss_mb": 21039.47,
-   "pass": true,
-   "checks": [
-    {
-     "metric": "n_celltypes_evaluated",
-     "expected": 16,
-     "observed": 16,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 4D, p.8: 16 striatal cell types (8 high-TWI left + 8 low-TWI right)",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "d1_d2_matrix_z4_highest_twi",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 4D, p.8: D1 and D2 Matrix Zone 4 show highest TWI (~0.23-0.24)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "d1_matrix_z4_twi",
-     "expected": 0.24,
-     "observed": 0.24,
-     "tolerance": {
-      "abs": 0.015
-     },
-     "ok": true,
-     "detail": "|0.24 - 0.24| = 0 (allowed 0.015)",
-     "source": "Figure 4D (left), p.8: D1 Matrix Zone 4 TWI ~0.240",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "d2_matrix_z4_twi",
-     "expected": 0.228,
-     "observed": 0.2284,
-     "tolerance": {
-      "abs": 0.015
-     },
-     "ok": true,
-     "detail": "|0.2284 - 0.228| = 0.0004 (allowed 0.015)",
-     "source": "Figure 4D (left), p.8: D2 Matrix Zone 4 TWI ~0.228",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "d1_matrix_z1_twi",
-     "expected": 0.138,
-     "observed": 0.1358,
-     "tolerance": {
-      "abs": 0.015
-     },
-     "ok": true,
-     "detail": "|0.1358 - 0.138| = 0.0022 (allowed 0.015)",
-     "source": "Figure 4D (left), p.8: D1 Matrix Zone 1 TWI ~0.138",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "spns_and_astro_exceed_low_twi_panel",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 4D, p.8: left-panel SPNs and astrocytes exceed right-panel types",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "opc_z1_twi",
-     "expected": 0.0149,
-     "observed": 0.01471,
-     "tolerance": {
-      "abs": 0.002
-     },
-     "ok": true,
-     "detail": "|0.01471 - 0.0149| = 0.00019 (allowed 0.002)",
-     "source": "Figure 4D (right), p.8: OPC Zone 1 TWI ~0.0149",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "opc_z4_twi",
-     "expected": 0.0093,
-     "observed": 0.00919,
-     "tolerance": {
-      "abs": 0.002
-     },
-     "ok": true,
-     "detail": "|0.00919 - 0.0093| = 0.00011 (allowed 0.002)",
-     "source": "Figure 4D (right), p.8: OPC Zone 4 TWI ~0.0093",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "vasc_endo_z1_twi",
-     "expected": 0.0127,
-     "observed": 0.01271,
-     "tolerance": {
-      "abs": 0.002
-     },
-     "ok": true,
-     "detail": "|0.01271 - 0.0127| = 1e-05 (allowed 0.002)",
-     "source": "Figure 4D (right), p.8: Vascular Endothelial Zone 1 TWI ~0.0127",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "vasc_mural_z1_twi",
-     "expected": 0.0092,
-     "observed": 0.00937,
-     "tolerance": {
-      "abs": 0.002
-     },
-     "ok": true,
-     "detail": "|0.00937 - 0.0092| = 0.00017 (allowed 0.002)",
-     "source": "Figure 4D (right), p.8: Vascular Mural Zone 1 TWI ~0.0092",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "oligo_z1_twi",
-     "expected": 0.0135,
-     "observed": 0.01363,
-     "tolerance": {
-      "abs": 0.002
-     },
-     "ok": true,
-     "detail": "|0.01363 - 0.0135| = 0.00013 (allowed 0.002)",
-     "source": "Figure 4D (right), p.8: Oligodendrocyte Zone 1 TWI ~0.0135",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "microglia_z1_twi",
-     "expected": 0.0027,
-     "observed": 0.00321,
-     "tolerance": {
-      "abs": 0.0015
-     },
-     "ok": true,
-     "detail": "|0.00321 - 0.0027| = 0.00051 (allowed 0.0015)",
-     "source": "Figure 4D (right), p.8: Microglia Zone 1 TWI ~0.0027",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "oligo_z4_twi",
-     "expected": 0.0171,
-     "observed": 0.01331,
-     "tolerance": {
-      "abs": 0.002
-     },
-     "ok": false,
-     "detail": "|0.01331 - 0.0171| = 0.00379 (allowed 0.002)",
-     "source": "Figure 4D (right), p.8: Oligodendrocyte Zone 4 TWI ~0.0171",
-     "kind": "discrepancy",
-     "required": false,
-     "note": "Uniform unshrunken PyDESeq2 -> TRADE matches Oligo Z1/Z2/Z3/Z5/Z6 to 0.0001 (Z1=0.0136 vs 0.0135) while Oligo Z4 reads 0.0133 (-0.0038 vs published 0.0171); shrinkage (ashr/apeglm) lowers Oligo Z4 further to 0.0007-0.0011."
-    },
-    {
-     "metric": "microglia_z2_twi",
-     "expected": 0.0047,
-     "observed": 0.00016,
-     "tolerance": {
-      "abs": 0.0015
-     },
-     "ok": false,
-     "detail": "|0.00016 - 0.0047| = 0.00454 (allowed 0.0015)",
-     "source": "Figure 4D (right), p.8: Microglia Zone 2 TWI ~0.0047",
-     "kind": "discrepancy",
-     "required": false,
-     "note": "On the released Microglia_GM.qs (Spatial_NN_Zone 1-6, 19,595 HQ cells), Microglia Z1 (0.0032 vs 0.0027) and Z4 (0.0019 vs 0.0019) match published values, but Zone 2 contains zero FDR-significant DEGs (min padj = 0.080, ARHGAP31 log2FC = -0.176), yielding TWI = 0.00016 across all tested gene filters, Cook's settings, and ashr solvers."
-    },
-    {
-     "metric": "tac3_z4_twi",
-     "expected": 0.0119,
-     "observed": 0.04132,
-     "tolerance": {
-      "abs": 0.003
-     },
-     "ok": false,
-     "detail": "|0.04132 - 0.0119| = 0.02942 (allowed 0.003)",
-     "source": "Figure 4D (right), p.8: TAC3 Zone 4 TWI ~0.0119",
-     "kind": "discrepancy",
-     "required": false,
-     "note": "Under the uniform unshrunken PyDESeq2 -> TRADE pipeline that reproduces all 13 non-interneuron cell types to 0.0001-0.001, TAC3 Z4 reads 0.0413 due to strong genuine zonal DEGs in TAC3.qs (e.g., GBX2-AS1 q=1.7e-17, CHRM3 q=4.9e-15). Applying ashr LFC pre-shrinkage before TRADE reproduces TAC3 Z1/Z4 (0.0051/0.0119 vs 0.0053/0.0119), PVALB Z1/Z4 (0.0098/0.0105 vs 0.0098/0.0106), and SST Z1/Z4 (0.0017/0.0036 vs 0.0017/0.0037) to 0.0001, but over-shrinks D1 Matrix, D1 NUDAP, Oligo, and Microglia Z1; the recipe retains a single uniform pipeline across all 16 cell types."
-    },
-    {
-     "metric": "pvalb_z4_twi",
-     "expected": 0.0106,
-     "observed": 0.03563,
-     "tolerance": {
-      "abs": 0.003
-     },
-     "ok": false,
-     "detail": "|0.03563 - 0.0106| = 0.02503 (allowed 0.003)",
-     "source": "Figure 4D (right), p.8: PVALB Zone 4 TWI ~0.0106",
-     "kind": "discrepancy",
-     "required": false,
-     "note": "Uniform unshrunken PyDESeq2 -> TRADE yields PVALB Z4 = 0.0356 (strong zonal DEGs in PVALB.qs such as GULP1 q=3.4e-28, FRAS1 q=1.0e-27); ashr pre-shrinkage -> TRADE gives 0.0105 (matching published 0.0106) at the cost of over-shrinking non-interneuron types."
-    },
-    {
-     "metric": "sst_z4_twi",
-     "expected": 0.0037,
-     "observed": 0.04054,
-     "tolerance": {
-      "abs": 0.0025
-     },
-     "ok": false,
-     "detail": "|0.04054 - 0.0037| = 0.03684 (allowed 0.0025)",
-     "source": "Figure 4D (right), p.8: SST Zone 4 TWI ~0.0037",
-     "kind": "discrepancy",
-     "required": false,
-     "note": "Uniform unshrunken PyDESeq2 -> TRADE yields SST Z4 = 0.0405 (DLGAP2 q=3.0e-17 in SST.qs); ashr pre-shrinkage -> TRADE gives 0.0036 (matching published 0.0037) at the cost of over-shrinking non-interneuron types."
-    }
-   ],
-   "figures": [
-    "fig4d.png"
-   ],
-   "code_hashes": {
-    "recipes/_human_utils.py": "9d269a4dc117ac414da18e07abcaa2ca380d52596d78f78091d4c33de450132e",
-    "recipes/_qs_reader.py": "5b79be255c8ae04e4224a4482cead3f894145a851608364711dbaae5c334d9ea",
-    "recipes/fig4d.py": "38e902ce1acff2b92964fb83d58a4a26f985a2fc41f64eca5aaa4cd306ad37fa"
-   },
-   "recipe_hash": "25b581c036014f911fb5154b2fb758723c76868367caff4404077876884949a4",
-   "rp_env_overrides": [],
-   "where": "hpc",
-   "pack_hash": "7f584508866208034f9acfb38d8f5e2bce55c549ec74695cb901bf1130375c58",
-   "at": "2026-12-05T19:14:28-05:00",
-   "recorded_pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c"
+   "pack_hash": "398f9edf461958064eeb38d8d01c8b72b654ed6c6af72b4eab7fad7585b1eab6",
+   "at": "2026-12-06T00:52:24-05:00"
   },
   "fig4ef": {
    "panel": "Figure 4E-F",
@@ -1712,14 +1371,14 @@
    "recipe_hash": "c6172d6fdd0b11c31dcf646b334ddc10e7677818b9606d9ab983f840fe878f8e",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7f584508866208034f9acfb38d8f5e2bce55c549ec74695cb901bf1130375c58",
+   "pack_hash": "398f9edf461958064eeb38d8d01c8b72b654ed6c6af72b4eab7fad7585b1eab6",
    "at": "2026-12-05T19:14:28-05:00",
    "recorded_pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c"
   },
   "fig5abcd": {
    "panel": "Figure 5A-D",
    "status": "ok",
-   "seconds": 147.0,
+   "seconds": 150.5,
    "peak_rss_mb": 2006,
    "pass": true,
    "checks": [
@@ -1958,8 +1617,8 @@
    "recipe_hash": "40ccbe7f5e5953181a80dbd60a9c4f78c053d58c0ecd1d7f780fb164aad6f1d2",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "7f584508866208034f9acfb38d8f5e2bce55c549ec74695cb901bf1130375c58",
-   "at": "2026-12-05T20:21:16-05:00"
+   "pack_hash": "398f9edf461958064eeb38d8d01c8b72b654ed6c6af72b4eab7fad7585b1eab6",
+   "at": "2026-12-06T00:54:55-05:00"
   },
   "fig5efgh": {
    "panel": "Figure 5E-H",
@@ -2176,7 +1835,7 @@
    "recipe_hash": "3a489f1255f83c4f9764d154753b3baaf847896b28e798139a131d1f17c23a52",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7f584508866208034f9acfb38d8f5e2bce55c549ec74695cb901bf1130375c58",
+   "pack_hash": "398f9edf461958064eeb38d8d01c8b72b654ed6c6af72b4eab7fad7585b1eab6",
    "at": "2026-12-05T19:14:28-05:00",
    "recorded_pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c"
   },
@@ -2255,7 +1914,7 @@
    "recipe_hash": "30946b0b961ea7f66a856221aebb55811e561b0bf3a1bb00dcc203f181eff0fb",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7f584508866208034f9acfb38d8f5e2bce55c549ec74695cb901bf1130375c58",
+   "pack_hash": "398f9edf461958064eeb38d8d01c8b72b654ed6c6af72b4eab7fad7585b1eab6",
    "at": "2026-12-05T19:14:28-05:00",
    "recorded_pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c"
   },
@@ -2377,7 +2036,7 @@
    "recipe_hash": "f953a0890059128d7135fd2404f2652a396cb067229e3020f06b049b7ea9148e",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7f584508866208034f9acfb38d8f5e2bce55c549ec74695cb901bf1130375c58",
+   "pack_hash": "398f9edf461958064eeb38d8d01c8b72b654ed6c6af72b4eab7fad7585b1eab6",
    "at": "2026-12-05T19:14:29-05:00",
    "recorded_pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c"
   },
@@ -2499,15 +2158,15 @@
    "recipe_hash": "ae3bd491e834496d75d12ec8d743c3cfb4d467f5d0afc312294cfe6d39efbd51",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7f584508866208034f9acfb38d8f5e2bce55c549ec74695cb901bf1130375c58",
+   "pack_hash": "398f9edf461958064eeb38d8d01c8b72b654ed6c6af72b4eab7fad7585b1eab6",
    "at": "2026-12-05T19:14:29-05:00",
    "recorded_pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c"
   },
   "fig6ab": {
    "panel": "Figure 6A-B",
    "status": "ok",
-   "seconds": 35.0,
-   "peak_rss_mb": 3189,
+   "seconds": 37.5,
+   "peak_rss_mb": 3188,
    "pass": true,
    "checks": [
     {
@@ -2660,14 +2319,14 @@
    "recipe_hash": "47b699fae70eda90fc03b8a171114afe74dc09f70768d771a254301d93c897a0",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "7f584508866208034f9acfb38d8f5e2bce55c549ec74695cb901bf1130375c58",
-   "at": "2026-12-05T20:21:52-05:00"
+   "pack_hash": "398f9edf461958064eeb38d8d01c8b72b654ed6c6af72b4eab7fad7585b1eab6",
+   "at": "2026-12-06T00:55:33-05:00"
   },
   "fig6cde": {
    "panel": "Figure 6C-E",
    "status": "ok",
-   "seconds": 80.9,
-   "peak_rss_mb": 3025,
+   "seconds": 84.6,
+   "peak_rss_mb": 3031,
    "pass": true,
    "checks": [
     {
@@ -2778,14 +2437,14 @@
    "recipe_hash": "ec11a9d251ddd42936eee3307203a83c2990aa17d0fdab6752d25af92dff0d2f",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "7f584508866208034f9acfb38d8f5e2bce55c549ec74695cb901bf1130375c58",
-   "at": "2026-12-05T20:23:12-05:00"
+   "pack_hash": "398f9edf461958064eeb38d8d01c8b72b654ed6c6af72b4eab7fad7585b1eab6",
+   "at": "2026-12-06T00:56:58-05:00"
   },
   "fig6fghi": {
    "panel": "Figure 6F-I",
    "status": "ok",
-   "seconds": 66.4,
-   "peak_rss_mb": 883,
+   "seconds": 73.9,
+   "peak_rss_mb": 850,
    "pass": true,
    "checks": [
     {
@@ -2901,6 +2560,20 @@
      "note": "One-sided permutation p value for the 57-node model against 10,000 3D rotation null zone fields is below 0.001."
     },
     {
+     "metric": "null_rotation_median_ari",
+     "expected": 0.12,
+     "observed": 0.13,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.13 - 0.12| = 0.01 (allowed 0.03)",
+     "source": "Figure 6I left: Rotation spatial null ARI distribution peaks around ~0.11-0.13",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact 3D voxel-overlap SO(3) rotation null yields median ARI = 0.130 (mode ~0.11-0.12, p = 0.0002), matching published Figure 6I left."
+    },
+    {
      "metric": "null_gradient_p_lt_0p001",
      "expected": true,
      "observed": true,
@@ -2975,13 +2648,13 @@
     "fig6fghi.png"
    ],
    "code_hashes": {
-    "recipes/fig6fghi.py": "4afb678df9b82f1d8ccc89986683eb9be2c1d8bd724b2eafe9101e83185ff431"
+    "recipes/fig6fghi.py": "f5aa27553aadb778e230093383934dee8b8863f0893c75098957a3eccfbae0c8"
    },
-   "recipe_hash": "2c608f7adcb50dc36e2ea0c8d7ff8d7758958a132e45bef6e09d9b75eb9b7ce1",
+   "recipe_hash": "86f7952d6e67c2b5ddd18391c1dfad28084550f7eef653911f1ae02e11f39879",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "7f584508866208034f9acfb38d8f5e2bce55c549ec74695cb901bf1130375c58",
-   "at": "2026-12-05T20:24:19-05:00"
+   "pack_hash": "398f9edf461958064eeb38d8d01c8b72b654ed6c6af72b4eab7fad7585b1eab6",
+   "at": "2026-12-06T00:58:12-05:00"
   },
   "fig7b": {
    "panel": "Figure 7B",
@@ -3099,325 +2772,9 @@
    "recipe_hash": "3b5911f4e99b8ab98ab2a546ef172299c86996f7cb6c5b5043d3efa04fd4c3a9",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7f584508866208034f9acfb38d8f5e2bce55c549ec74695cb901bf1130375c58",
+   "pack_hash": "398f9edf461958064eeb38d8d01c8b72b654ed6c6af72b4eab7fad7585b1eab6",
    "at": "2026-12-05T19:14:29-05:00",
    "recorded_pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c"
-  },
-  "fig7cd": {
-   "panel": "Figure 7C-D",
-   "status": "ok",
-   "seconds": 680.21,
-   "peak_rss_mb": 7531.48,
-   "pass": true,
-   "checks": [
-    {
-     "metric": "d1_matrix_twi_z1",
-     "expected": 0.0021,
-     "observed": 0.002109,
-     "tolerance": {
-      "abs": 0.0002
-     },
-     "ok": true,
-     "detail": "|0.002109 - 0.0021| = 9e-06 (allowed 0.0002)",
-     "source": "Figure 7C, p.12: D1 Matrix dorsal Zone 1 TWI (~0.0021)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "d1_matrix_twi_z4",
-     "expected": 0.0011,
-     "observed": 0.001111,
-     "tolerance": {
-      "abs": 0.0002
-     },
-     "ok": true,
-     "detail": "|0.001111 - 0.0011| = 1.1e-05 (allowed 0.0002)",
-     "source": "Figure 7C, p.12: D1 Matrix ventral Zone 4 TWI (~0.0011)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "d1_matrix_dorsal_gt_ventral",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7C, p.12: D1 Matrix dorsal aging TWI exceeds ventral",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "d2_matrix_twi_z1",
-     "expected": 0.0019,
-     "observed": 0.001816,
-     "tolerance": {
-      "abs": 0.0002
-     },
-     "ok": true,
-     "detail": "|0.001816 - 0.0019| = 8.4e-05 (allowed 0.0002)",
-     "source": "Figure 7C, p.12: D2 Matrix dorsal Zone 1 TWI (~0.0019)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "d2_matrix_twi_z4",
-     "expected": 0.00105,
-     "observed": 0.001051,
-     "tolerance": {
-      "abs": 0.0002
-     },
-     "ok": true,
-     "detail": "|0.001051 - 0.00105| = 1e-06 (allowed 0.0002)",
-     "source": "Figure 7C, p.12: D2 Matrix ventral Zone 4 TWI (~0.00105)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "d2_matrix_dorsal_gt_ventral",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7C, p.12: D2 Matrix dorsal aging TWI exceeds ventral",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "astrocyte_twi_d",
-     "expected": 0.0021,
-     "observed": 0.002385,
-     "tolerance": {
-      "abs": 0.0003
-     },
-     "ok": true,
-     "detail": "|0.002385 - 0.0021| = 0.000285 (allowed 0.0003)",
-     "source": "Figure 7C, p.12: Astrocyte dorsal (D) aging TWI (~0.0020-0.0024)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "astrocyte_twi_v",
-     "expected": 0.00105,
-     "observed": 0.001126,
-     "tolerance": {
-      "abs": 0.0002
-     },
-     "ok": true,
-     "detail": "|0.001126 - 0.00105| = 7.6e-05 (allowed 0.0002)",
-     "source": "Figure 7C, p.12: Astrocyte ventral (V) aging TWI (~0.00105)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "astrocyte_dorsal_gt_ventral",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7C, p.12: Astrocyte dorsal aging TWI exceeds ventral",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "three_major_celltypes_starred",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7C, p.12: D1 Matrix, D2 Matrix, and Astrocyte reach p < 0.002",
-     "kind": "figure",
-     "required": true,
-     "note": "Figure 7C caption, p.12: D1 Matrix, D2 Matrix, and Astrocyte reach permutation p < 0.002 (*)"
-    },
-    {
-     "metric": "d1_striosome_not_starred",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7C, p.12: D1 Striosome dorsal-ventral TWI not significant",
-     "kind": "figure",
-     "required": true,
-     "note": "Figure 7C, p.12: D1 Striosome dorsal-ventral TWI difference is not significant at p < 0.002"
-    },
-    {
-     "metric": "d1_matrix_deg_total",
-     "expected": 1244,
-     "observed": 1253,
-     "tolerance": {
-      "abs": 35
-     },
-     "ok": true,
-     "detail": "|1253 - 1244| = 9 (allowed 35)",
-     "source": "Figure 7D, p.12: D1 Matrix aging DEGs (published n = 1,244)",
-     "kind": "figure",
-     "required": true,
-     "note": "Cross-language method tolerance (+-35, ~2.8%) for pure-Python dream REML + voomWithDreamWeights vs R variancePartition::dream Satterthwaite df; total matches to 0.7% (1,253 vs 1,244), while up/down split differs (see discrepancies)."
-    },
-    {
-     "metric": "d1_matrix_deg_up",
-     "expected": 453,
-     "observed": 406,
-     "tolerance": {
-      "abs": 15
-     },
-     "ok": false,
-     "detail": "|406 - 453| = 47 (allowed 15)",
-     "source": "Figure 7D, p.12: D1 Matrix upregulated aging DEGs (published n = 453)",
-     "kind": "discrepancy",
-     "required": false,
-     "note": "Pure-Python dream REML yields 406 upregulated D1 Matrix aging DEGs (-47 vs published 453) while total DEGs match within 0.7% (1,253 vs 1,244)."
-    },
-    {
-     "metric": "d1_matrix_deg_down",
-     "expected": 791,
-     "observed": 847,
-     "tolerance": {
-      "abs": 15
-     },
-     "ok": false,
-     "detail": "|847 - 791| = 56 (allowed 15)",
-     "source": "Figure 7D, p.12: D1 Matrix downregulated aging DEGs (published n = 791)",
-     "kind": "discrepancy",
-     "required": false,
-     "note": "Pure-Python dream REML yields 847 downregulated D1 Matrix aging DEGs (+56 vs published 791) due to Satterthwaite df and empirical Bayes moderation differences vs R variancePartition::dream."
-    },
-    {
-     "metric": "d1_matrix_pct_down",
-     "expected": 63.6,
-     "observed": 67.6,
-     "tolerance": {
-      "abs": 1.0
-     },
-     "ok": false,
-     "detail": "|67.6 - 63.6| = 4 (allowed 1.0)",
-     "source": "Figure 7D, p.12: D1 Matrix aging DEGs downregulated share (63.6%)",
-     "kind": "discrepancy",
-     "required": false,
-     "note": "Published 791/1,244 = 63.6% downregulated; pure-Python dream REML yields 847/1,253 = 67.6% (+4.0 pp, same majority-down direction)."
-    },
-    {
-     "metric": "d1_matrix_z4_lowest_abs_mean_dn",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7D, p.12: Zone 4 shows smallest aging downregulation magnitude",
-     "kind": "figure",
-     "required": true,
-     "note": "Figure 7D, p.12: ventral Zone 4 shows the smallest aging downregulation magnitude across zones 1-6"
-    },
-    {
-     "metric": "astrocyte_deg_down",
-     "expected": 201,
-     "observed": 200,
-     "tolerance": {
-      "abs": 15
-     },
-     "ok": true,
-     "detail": "|200 - 201| = 1 (allowed 15)",
-     "source": "Figure 7D, p.12: Astrocyte downregulated aging DEGs (published n = 201)",
-     "kind": "figure",
-     "required": true,
-     "note": "Cross-language method tolerance (+-15) for pure-Python dream REML + voomWithDreamWeights vs R variancePartition::dream (reproduces 200 vs 201, -0.5%)."
-    },
-    {
-     "metric": "astrocyte_majority_up",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7D, p.12: Astrocyte aging DEGs are predominantly upregulated",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "astrocyte_deg_total",
-     "expected": 661,
-     "observed": 529,
-     "tolerance": {
-      "abs": 30
-     },
-     "ok": false,
-     "detail": "|529 - 661| = 132 (allowed 30)",
-     "source": "Figure 7D, p.12: Astrocyte total aging DEGs (published n = 661)",
-     "kind": "discrepancy",
-     "required": false,
-     "note": "Figure 7D, p.12: Astrocyte total aging DEGs (published n = 661; pure-Python dream REML yields 529 with 329 up / 200 down vs R Satterthwaite df)"
-    },
-    {
-     "metric": "astrocyte_pct_up",
-     "expected": 69.6,
-     "observed": 62.2,
-     "tolerance": {
-      "abs": 3.0
-     },
-     "ok": false,
-     "detail": "|62.2 - 69.6| = 7.4 (allowed 3.0)",
-     "source": "Figure 7D, p.12: Astrocyte upregulated DEG share (published 69.6%)",
-     "kind": "discrepancy",
-     "required": false,
-     "note": "Figure 7D, p.12: Astrocyte upregulated share (published 460/661 = 69.6%; pure-Python dream REML yields 329/529 = 62.2%)"
-    },
-    {
-     "metric": "d2_striosome_swap_p",
-     "expected": 0.05,
-     "observed": 0.001,
-     "tolerance": {
-      "abs": 0.04
-     },
-     "ok": false,
-     "detail": "|0.001 - 0.05| = 0.049 (allowed 0.04)",
-     "source": "Figure 7C, p.12: D2 Striosome dorsal-ventral swap p (not significant)",
-     "kind": "discrepancy",
-     "required": false,
-     "note": "Figure 7C, p.12: public STR_D2_Striosome_SPN_filtered.h5ad omits the zone (C/D/P/V) column and stores single-logged counts; merge_step_4 proxy yields stronger ventral attenuation (V ~ 0.00056 vs published ~0.0009)"
-    }
-   ],
-   "figures": [
-    "fig7cd.png"
-   ],
-   "code_hashes": {
-    "recipes/_fig7_utils.py": "95e52bc8d2aec683bff0c88d9dd3d329da67da6108f8e70445391333ac241cd3",
-    "recipes/fig7cd.py": "ca0f36867c5c3cd2b044f63653180553a8fcac5028ed15ce1ab099b0f977de14"
-   },
-   "recipe_hash": "09119534fc6704b8c84f52ffd8ff434f71a66ebd5c6ee95722b0cb69e91fb04d",
-   "rp_env_overrides": [],
-   "where": "hpc",
-   "pack_hash": "7f584508866208034f9acfb38d8f5e2bce55c549ec74695cb901bf1130375c58",
-   "at": "2026-12-05T20:04:24-05:00",
-   "recorded_pack_hash": "0f256d2b1317062c91bd48a47f26db1a10ee40bad4255a645664e890e81a2c4d"
   },
   "fig7efg": {
    "panel": "Figure 7E-G",
@@ -3689,15 +3046,1062 @@
    "recipe_hash": "3812e429eec8271ef8e87b9693ba8cdfcc6a790e4e2c5ee791e5723c017ba367",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7f584508866208034f9acfb38d8f5e2bce55c549ec74695cb901bf1130375c58",
+   "pack_hash": "398f9edf461958064eeb38d8d01c8b72b654ed6c6af72b4eab7fad7585b1eab6",
    "at": "2026-12-05T20:04:24-05:00",
    "recorded_pack_hash": "0f256d2b1317062c91bd48a47f26db1a10ee40bad4255a645664e890e81a2c4d"
+  },
+  "fig3defgh": {
+   "panel": "Figure 3D-H",
+   "status": "ok",
+   "seconds": 191.68,
+   "peak_rss_mb": 8051.23,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_d1_strio_zones",
+     "expected": 4,
+     "observed": 4,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3D-F, p.6: 4 spatial D1 Striosome zones (D, C, V, P)",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_d1d2_espn_zones",
+     "expected": 4,
+     "observed": 4,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3G-H, p.6: 4 spatial D1D2 eSPN zones (D, C, V, P)",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1_strio_peak_d",
+     "expected": 1,
+     "observed": 1,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3F, p.6: D1 Striosome cluster D peaks in D1 Matrix Zone 1",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1_strio_peak_c",
+     "expected": 2,
+     "observed": 2,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3F, p.6: D1 Striosome cluster C peaks in D1 Matrix Zone 2",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1_strio_peak_v",
+     "expected": 4,
+     "observed": 4,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3F, p.6: D1 Striosome cluster V peaks in D1 Matrix Zone 4",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1_strio_peak_p",
+     "expected": 5,
+     "observed": 5,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3F, p.6: D1 Striosome cluster P peaks in D1 Matrix Zone 5",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1d2_espn_peak_d",
+     "expected": 1,
+     "observed": 1,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3H, p.6: D1D2 eSPN cluster D peaks in D1 Matrix Zone 1",
+     "kind": "figure",
+     "required": true,
+     "note": "With Step-2 Harmony re-integration and k=10 3-SD outlier-filtered KDE, Zone 1 (78.0%) leads Zone 6 (58.2%) by +19.8 pp on seed=42 and peaks at Zone 1 on 5/6 Louvain seeds [0,7,13,42,99,2026] (only seed=99 shrinks D to 301 cells and flips to Zone 6)."
+    },
+    {
+     "metric": "d1d2_espn_peak_c",
+     "expected": [
+      2,
+      3
+     ],
+     "observed": 2,
+     "tolerance": {
+      "range": [
+       2,
+       3
+      ]
+     },
+     "ok": true,
+     "detail": "2 in [2, 3]",
+     "source": "Main text p.6 & Figure 3H: eSPN cluster C maps to caudate Zones 2-3",
+     "kind": "figure",
+     "required": true,
+     "note": "Caudate block check (Zone 2 or 3) holds on 6/6 Louvain seeds [0,7,13,42,99,2026] under Step-2 Harmony re-integration (Zone 2: 79.7%, Zone 3: 43.0% on seed=42), matching main text 'zones 2 and 3 merged into zone C'."
+    },
+    {
+     "metric": "d1d2_espn_c_margin_z3_minus_z2",
+     "expected": 20.0,
+     "observed": -36.76,
+     "tolerance": {
+      "abs": 10.0
+     },
+     "ok": false,
+     "detail": "|-36.76 - 20.0| = 56.76 (allowed 10.0)",
+     "source": "Figure 3H, p.6: eSPN cluster C peaks clearly in Zone 3 over Zone 2 (~20 pp)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Under Step-2 Harmony re-integration, eSPN cluster C peaks consistently in caudate Zone 2 over Zone 3 across 6/6 Louvain seeds (seed=42: 79.7% vs 43.0%, margin -36.8 pp; 6-seed range -36.8 to -12.1 pp) rather than Zone 3 as printed in Figure 3H."
+    },
+    {
+     "metric": "d1d2_espn_peak_v",
+     "expected": 4,
+     "observed": 4,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3H, p.6: D1D2 eSPN cluster V peaks in D1 Matrix Zone 4",
+     "kind": "figure",
+     "required": true,
+     "note": "Stable across 6/6 Louvain seeds (78.7% in Zone 4 on seed=42)."
+    },
+    {
+     "metric": "d1d2_espn_peak_p",
+     "expected": 5,
+     "observed": 5,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3H, p.6: D1D2 eSPN cluster P peaks in D1 Matrix Zone 5",
+     "kind": "figure",
+     "required": true,
+     "note": "Stable across 6/6 Louvain seeds (82.4% in Zone 5, 46.2% in Zone 6 on seed=42)."
+    },
+    {
+     "metric": "d1_strio_diag_mean_pct",
+     "expected": 95.0,
+     "observed": 54.68,
+     "tolerance": {
+      "abs": 10.0
+     },
+     "ok": false,
+     "detail": "|54.68 - 95.0| = 40.32 (allowed 10.0)",
+     "source": "Figure 3F, p.6: D1 Striosome diagonal overlap cells reach ~90-100%",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Our 19-donor mean 50%-HDR d1_zone-normalized diagonal after k=10 3-SD outlier filtering averages 54.7% (range 47.1-62.2%: D->Z1 62.2%, C->Z2 58.1%, V->Z4 47.1%, P->Z5 51.3%) vs bright-red ~90-100% cells in published Figure 3F, while matching all four peak columns."
+    },
+    {
+     "metric": "d1d2_espn_d_z6_pct",
+     "expected": 35.0,
+     "observed": 58.21,
+     "tolerance": {
+      "abs": 10.0
+     },
+     "ok": false,
+     "detail": "|58.21 - 35.0| = 23.21 (allowed 10.0)",
+     "source": "Figure 3H, p.6: D1D2 eSPN row D overlap with Zone 6 (~35%)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Under Step-2 Harmony re-integration, eSPN D overlap with Zone 6 drops from 73.7% to 58.2% (now +19.8 pp below Zone 1 at 78.0%) but remains above the ~35% level in published Figure 3H."
+    },
+    {
+     "metric": "d1d2_espn_p_z1_pct",
+     "expected": 40.0,
+     "observed": 5.9,
+     "tolerance": {
+      "abs": 10.0
+     },
+     "ok": false,
+     "detail": "|5.9 - 40.0| = 34.1 (allowed 10.0)",
+     "source": "Figure 3H, p.6: D1D2 eSPN row P overlap with Zone 1 (~40%)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Our eSPN P cluster shows 5.9% 50%-HDR overlap with Zone 1 (range 0.0-8.2% across 6 Louvain seeds) vs ~40% in published Figure 3H, while Zone 5 (82.4%) and Zone 6 (46.2%) align closely."
+    }
+   ],
+   "figures": [
+    "fig3defgh.png"
+   ],
+   "code_hashes": {
+    "recipes/_human_utils.py": "9d269a4dc117ac414da18e07abcaa2ca380d52596d78f78091d4c33de450132e",
+    "recipes/_qs_reader.py": "5b79be255c8ae04e4224a4482cead3f894145a851608364711dbaae5c334d9ea",
+    "recipes/_track2_utils.py": "258b58e53b937290fa00dd8b368e277a02e49f5b1614494a5e6e314c8aef9b81",
+    "recipes/fig3defgh.py": "39dc80605f898a0a98126a82683653850953f0990aff35f3d4658ccea0d998df"
+   },
+   "recipe_hash": "fd22aaf10e1e89b32c74a6943aa5d7f18d268081c823fd8968c970ddb6370f32",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "398f9edf461958064eeb38d8d01c8b72b654ed6c6af72b4eab7fad7585b1eab6",
+   "at": "2026-12-06T00:58:58-05:00"
+  },
+  "fig3ij": {
+   "panel": "Figure 3I-J",
+   "status": "ok",
+   "seconds": 147.29,
+   "peak_rss_mb": 7705.24,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_spn_populations",
+     "expected": 3,
+     "observed": 3,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3I-J, p.6: D1 Striosome, D2 Striosome, and D1D2 eSPN",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_donors_aligned",
+     "expected": 19,
+     "observed": 19,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3I, p.6: all 19 donors aligned in D-V / C-P coordinate framework",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1_strio_marker_diagonal_frac",
+     "expected": 1.0,
+     "observed": 0.95,
+     "tolerance": {
+      "abs": 0.15
+     },
+     "ok": true,
+     "detail": "|0.95 - 1.0| = 0.05 (allowed 0.15)",
+     "source": "Figure 3J (left): D, C, V, P block markers peak in their designated zones",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d2_strio_marker_diagonal_frac",
+     "expected": 1.0,
+     "observed": 1.0,
+     "tolerance": {
+      "abs": 0.15
+     },
+     "ok": true,
+     "detail": "|1.0 - 1.0| = 0 (allowed 0.15)",
+     "source": "Figure 3J (middle): D, C, V, P block markers peak in their designated zones",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1d2_espn_marker_diagonal_frac",
+     "expected": 1.0,
+     "observed": 1.0,
+     "tolerance": {
+      "abs": 0.15
+     },
+     "ok": true,
+     "detail": "|1.0 - 1.0| = 0 (allowed 0.15)",
+     "source": "Figure 3J (right): D, C, V, P block markers peak in their designated zones",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    }
+   ],
+   "figures": [
+    "fig3ij.png"
+   ],
+   "code_hashes": {
+    "recipes/_human_utils.py": "9d269a4dc117ac414da18e07abcaa2ca380d52596d78f78091d4c33de450132e",
+    "recipes/_qs_reader.py": "5b79be255c8ae04e4224a4482cead3f894145a851608364711dbaae5c334d9ea",
+    "recipes/_track2_utils.py": "258b58e53b937290fa00dd8b368e277a02e49f5b1614494a5e6e314c8aef9b81",
+    "recipes/fig3ij.py": "bf296d81c1b2710681e9991d06d5d1260e66bb59cd0f2f24bb99c33ce02a50c1"
+   },
+   "recipe_hash": "9ea6f09d50cd23c377e31c0dbace4c13287a6c03061d9d50f337044d37f457fa",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "398f9edf461958064eeb38d8d01c8b72b654ed6c6af72b4eab7fad7585b1eab6",
+   "at": "2026-12-06T00:58:58-05:00"
+  },
+  "fig4d": {
+   "panel": "Figure 4D",
+   "status": "ok",
+   "seconds": 727.53,
+   "peak_rss_mb": 21038.45,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_celltypes_evaluated",
+     "expected": 16,
+     "observed": 16,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 4D, p.8: 16 striatal cell types (8 high-TWI left + 8 low-TWI right)",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1_d2_matrix_z4_highest_twi",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 4D, p.8: D1 and D2 Matrix Zone 4 show highest TWI (~0.23-0.24)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1_matrix_z4_twi",
+     "expected": 0.24,
+     "observed": 0.24,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.24 - 0.24| = 0 (allowed 0.015)",
+     "source": "Figure 4D (left), p.8: D1 Matrix Zone 4 TWI ~0.240",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d2_matrix_z4_twi",
+     "expected": 0.228,
+     "observed": 0.2284,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.2284 - 0.228| = 0.0004 (allowed 0.015)",
+     "source": "Figure 4D (left), p.8: D2 Matrix Zone 4 TWI ~0.228",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1_matrix_z1_twi",
+     "expected": 0.138,
+     "observed": 0.1358,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.1358 - 0.138| = 0.0022 (allowed 0.015)",
+     "source": "Figure 4D (left), p.8: D1 Matrix Zone 1 TWI ~0.138",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "spns_and_astro_exceed_low_twi_panel",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 4D, p.8: left-panel SPNs and astrocytes exceed right-panel types",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "right_panel_max_twi",
+     "expected": 0.0171,
+     "observed": 0.01471,
+     "tolerance": {
+      "abs": 0.003
+     },
+     "ok": true,
+     "detail": "|0.01471 - 0.0171| = 0.00239 (allowed 0.003)",
+     "source": "Figure 4D (right), p.8: all 8 right-panel cell types fit within [0.00, 0.02]",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "opc_z1_twi",
+     "expected": 0.0149,
+     "observed": 0.01471,
+     "tolerance": {
+      "abs": 0.002
+     },
+     "ok": true,
+     "detail": "|0.01471 - 0.0149| = 0.00019 (allowed 0.002)",
+     "source": "Figure 4D (right), p.8: OPC Zone 1 TWI ~0.0149",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "opc_z4_twi",
+     "expected": 0.0093,
+     "observed": 0.00919,
+     "tolerance": {
+      "abs": 0.002
+     },
+     "ok": true,
+     "detail": "|0.00919 - 0.0093| = 0.00011 (allowed 0.002)",
+     "source": "Figure 4D (right), p.8: OPC Zone 4 TWI ~0.0093",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "vasc_endo_z1_twi",
+     "expected": 0.0127,
+     "observed": 0.01271,
+     "tolerance": {
+      "abs": 0.002
+     },
+     "ok": true,
+     "detail": "|0.01271 - 0.0127| = 1e-05 (allowed 0.002)",
+     "source": "Figure 4D (right), p.8: Vascular Endothelial Zone 1 TWI ~0.0127",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "vasc_mural_z1_twi",
+     "expected": 0.0092,
+     "observed": 0.00937,
+     "tolerance": {
+      "abs": 0.002
+     },
+     "ok": true,
+     "detail": "|0.00937 - 0.0092| = 0.00017 (allowed 0.002)",
+     "source": "Figure 4D (right), p.8: Vascular Mural Zone 1 TWI ~0.0092",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "oligo_z1_twi",
+     "expected": 0.0135,
+     "observed": 0.01363,
+     "tolerance": {
+      "abs": 0.002
+     },
+     "ok": true,
+     "detail": "|0.01363 - 0.0135| = 0.00013 (allowed 0.002)",
+     "source": "Figure 4D (right), p.8: Oligodendrocyte Zone 1 TWI ~0.0135",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "microglia_z1_twi",
+     "expected": 0.0027,
+     "observed": 0.00321,
+     "tolerance": {
+      "abs": 0.0015
+     },
+     "ok": true,
+     "detail": "|0.00321 - 0.0027| = 0.00051 (allowed 0.0015)",
+     "source": "Figure 4D (right), p.8: Microglia Zone 1 TWI ~0.0027",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "tac3_z1_twi",
+     "expected": 0.0053,
+     "observed": 0.0051,
+     "tolerance": {
+      "abs": 0.0015
+     },
+     "ok": true,
+     "detail": "|0.0051 - 0.0053| = 0.0002 (allowed 0.0015)",
+     "source": "Figure 4D (right), p.8: TAC3 Zone 1 TWI ~0.0053 (ashr-shrunk DESeq2 -> TRADE)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "tac3_z4_twi",
+     "expected": 0.0119,
+     "observed": 0.0119,
+     "tolerance": {
+      "abs": 0.0015
+     },
+     "ok": true,
+     "detail": "|0.0119 - 0.0119| = 0 (allowed 0.0015)",
+     "source": "Figure 4D (right), p.8: TAC3 Zone 4 TWI ~0.0119 (ashr-shrunk DESeq2 -> TRADE)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "pvalb_z1_twi",
+     "expected": 0.0098,
+     "observed": 0.00975,
+     "tolerance": {
+      "abs": 0.0015
+     },
+     "ok": true,
+     "detail": "|0.00975 - 0.0098| = 5e-05 (allowed 0.0015)",
+     "source": "Figure 4D (right), p.8: PVALB Zone 1 TWI ~0.0098 (ashr-shrunk DESeq2 -> TRADE)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "pvalb_z4_twi",
+     "expected": 0.0106,
+     "observed": 0.01049,
+     "tolerance": {
+      "abs": 0.0015
+     },
+     "ok": true,
+     "detail": "|0.01049 - 0.0106| = 0.00011 (allowed 0.0015)",
+     "source": "Figure 4D (right), p.8: PVALB Zone 4 TWI ~0.0106 (ashr-shrunk DESeq2 -> TRADE)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "sst_z1_twi",
+     "expected": 0.0017,
+     "observed": 0.0016,
+     "tolerance": {
+      "abs": 0.001
+     },
+     "ok": true,
+     "detail": "|0.0016 - 0.0017| = 0.0001 (allowed 0.001)",
+     "source": "Figure 4D (right), p.8: SST Zone 1 TWI ~0.0017 (ashr-shrunk DESeq2 -> TRADE)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "sst_z4_twi",
+     "expected": 0.0037,
+     "observed": 0.00362,
+     "tolerance": {
+      "abs": 0.001
+     },
+     "ok": true,
+     "detail": "|0.00362 - 0.0037| = 8e-05 (allowed 0.001)",
+     "source": "Figure 4D (right), p.8: SST Zone 4 TWI ~0.0037 (ashr-shrunk DESeq2 -> TRADE)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "oligo_z4_twi",
+     "expected": 0.0171,
+     "observed": 0.01331,
+     "tolerance": {
+      "abs": 0.002
+     },
+     "ok": false,
+     "detail": "|0.01331 - 0.0171| = 0.00379 (allowed 0.002)",
+     "source": "Figure 4D (right), p.8: Oligodendrocyte Zone 4 TWI ~0.0171",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "On Oligo_GM.qs (Oligo_WM.qs contains zero Spatial_NN_Zone 1-6 nuclei), Oligo Z1/Z2/Z3/Z5/Z6 match published values to 0.0001 (Z1=0.0136 vs 0.0135), while Z4 reads 0.0133 (-0.0038 vs published 0.0171)."
+    },
+    {
+     "metric": "microglia_z2_twi",
+     "expected": 0.0047,
+     "observed": 0.00016,
+     "tolerance": {
+      "abs": 0.0015
+     },
+     "ok": false,
+     "detail": "|0.00016 - 0.0047| = 0.00454 (allowed 0.0015)",
+     "source": "Figure 4D (right), p.8: Microglia Zone 2 TWI ~0.0047",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "On Microglia_GM.qs (19,595 zoned HQ cells; Microglia_WM.qs contains zero Spatial_NN_Zone 1-6 nuclei), Microglia Z1 (0.0032 vs 0.0027) and Z4 (0.0019 vs 0.0019) match published values, but Zone 2 has zero FDR-significant DEGs (min padj=0.080), giving TWI=0.00016 across all tested gene filters and shrinkage variants."
+    },
+    {
+     "metric": "tac3_z4_twi_unshrunken",
+     "expected": 0.0119,
+     "observed": 0.04132,
+     "tolerance": {
+      "abs": 0.003
+     },
+     "ok": false,
+     "detail": "|0.04132 - 0.0119| = 0.02942 (allowed 0.003)",
+     "source": "Figure 4D (right), p.8: TAC3 Zone 4 TWI ~0.0119 without ashr shrinkage",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Standalone TAC3.qs matches published Figure 4D (0.0119) under STAR Methods ashr LFC shrinkage before TRADE, whereas without pre-shrinkage (as used for the 13 STR_*.qs and *_GM.qs cohorts) TAC3 Z4 reads 0.0413 due to strong zonal DEGs (GBX2-AS1 q=1.7e-17)."
+    },
+    {
+     "metric": "pvalb_z4_twi_unshrunken",
+     "expected": 0.0106,
+     "observed": 0.03563,
+     "tolerance": {
+      "abs": 0.003
+     },
+     "ok": false,
+     "detail": "|0.03563 - 0.0106| = 0.02503 (allowed 0.003)",
+     "source": "Figure 4D (right), p.8: PVALB Zone 4 TWI ~0.0106 without ashr shrinkage",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Standalone PVALB.qs matches published Figure 4D (0.0105 vs 0.0106) under STAR Methods ashr LFC shrinkage before TRADE, whereas without pre-shrinkage (as used for the 13 STR_*.qs and *_GM.qs cohorts) PVALB Z4 reads 0.0356 (GULP1 q=3.4e-28)."
+    },
+    {
+     "metric": "sst_z4_twi_unshrunken",
+     "expected": 0.0037,
+     "observed": 0.04054,
+     "tolerance": {
+      "abs": 0.0025
+     },
+     "ok": false,
+     "detail": "|0.04054 - 0.0037| = 0.03684 (allowed 0.0025)",
+     "source": "Figure 4D (right), p.8: SST Zone 4 TWI ~0.0037 without ashr shrinkage",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Standalone SST.qs matches published Figure 4D (0.0036 vs 0.0037) under STAR Methods ashr LFC shrinkage before TRADE, whereas without pre-shrinkage (as used for the 13 STR_*.qs and *_GM.qs cohorts) SST Z4 reads 0.0405 (DLGAP2 q=3.0e-17)."
+    }
+   ],
+   "figures": [
+    "fig4d.png"
+   ],
+   "code_hashes": {
+    "recipes/_human_utils.py": "9d269a4dc117ac414da18e07abcaa2ca380d52596d78f78091d4c33de450132e",
+    "recipes/_qs_reader.py": "5b79be255c8ae04e4224a4482cead3f894145a851608364711dbaae5c334d9ea",
+    "recipes/fig4d.py": "ebc12c3cea406185846221c81d89d17756455df6736d1f226cbadb8a5fd9c3e7"
+   },
+   "recipe_hash": "9a1ef4ba91e0858651961d0a1abc5ee809b2739fea5999a7505d8ee1fab4350d",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "398f9edf461958064eeb38d8d01c8b72b654ed6c6af72b4eab7fad7585b1eab6",
+   "at": "2026-12-06T00:58:58-05:00"
+  },
+  "fig7cd": {
+   "panel": "Figure 7C-D",
+   "status": "ok",
+   "seconds": 567.07,
+   "peak_rss_mb": 7543.22,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "d1_matrix_twi_z1",
+     "expected": 0.0022,
+     "observed": 0.002193,
+     "tolerance": {
+      "abs": 0.0002
+     },
+     "ok": true,
+     "detail": "|0.002193 - 0.0022| = 7e-06 (allowed 0.0002)",
+     "source": "Figure 7C, p.12: D1 Matrix dorsal Zone 1 TWI (~0.0022)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1_matrix_twi_z4",
+     "expected": 0.0011,
+     "observed": 0.001286,
+     "tolerance": {
+      "abs": 0.0002
+     },
+     "ok": true,
+     "detail": "|0.001286 - 0.0011| = 0.000186 (allowed 0.0002)",
+     "source": "Figure 7C, p.12: D1 Matrix ventral Zone 4 TWI (~0.0011)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1_matrix_dorsal_gt_ventral",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7C, p.12: D1 Matrix dorsal aging TWI exceeds ventral",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d2_matrix_twi_z1",
+     "expected": 0.002,
+     "observed": 0.001997,
+     "tolerance": {
+      "abs": 0.0002
+     },
+     "ok": true,
+     "detail": "|0.001997 - 0.002| = 3e-06 (allowed 0.0002)",
+     "source": "Figure 7C, p.12: D2 Matrix dorsal Zone 1 TWI (~0.0020)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d2_matrix_twi_z4",
+     "expected": 0.00105,
+     "observed": 0.001292,
+     "tolerance": {
+      "abs": 0.0002
+     },
+     "ok": false,
+     "detail": "|0.001292 - 0.00105| = 0.000242 (allowed 0.0002)",
+     "source": "Figure 7C, p.12: D2 Matrix ventral Zone 4 TWI (~0.00105)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Literal STAR Methods covariates (donor-averaged pct_intronic & pct_mt, per-sample frac_contamination & log10(total UMI)) on the unified n=131 aging cohort (121 complete D2 Matrix donors) yield Zone 4 TWI = 0.001292 (+0.000242 vs printed ~0.00105), while Zone 1 aligns closely (0.001997 vs ~0.00205) and preserves dorsal > ventral (p = 0.001)."
+    },
+    {
+     "metric": "d2_matrix_dorsal_gt_ventral",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7C, p.12: D2 Matrix dorsal aging TWI exceeds ventral",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1_striosome_twi_d",
+     "expected": 0.0019,
+     "observed": 0.001852,
+     "tolerance": {
+      "abs": 0.0002
+     },
+     "ok": true,
+     "detail": "|0.001852 - 0.0019| = 4.8e-05 (allowed 0.0002)",
+     "source": "Figure 7C, p.12: D1 Striosome dorsal (D) aging TWI (~0.0019)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1_striosome_twi_v",
+     "expected": 0.00167,
+     "observed": 0.001568,
+     "tolerance": {
+      "abs": 0.0002
+     },
+     "ok": true,
+     "detail": "|0.001568 - 0.00167| = 0.000102 (allowed 0.0002)",
+     "source": "Figure 7C, p.12: D1 Striosome ventral (V) aging TWI (~0.00167)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d2_striosome_twi_d",
+     "expected": 0.00156,
+     "observed": 0.001651,
+     "tolerance": {
+      "abs": 0.0002
+     },
+     "ok": true,
+     "detail": "|0.001651 - 0.00156| = 9.1e-05 (allowed 0.0002)",
+     "source": "Figure 7C, p.12: D2 Striosome dorsal (D) aging TWI (~0.00156)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d2_striosome_twi_v",
+     "expected": 0.0009,
+     "observed": 0.000662,
+     "tolerance": {
+      "abs": 0.0002
+     },
+     "ok": false,
+     "detail": "|0.000662 - 0.0009| = 0.000238 (allowed 0.0002)",
+     "source": "Figure 7C, p.12: D2 Striosome ventral (V) aging TWI (~0.0009)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Public STR_D2_Striosome_SPN_filtered.h5ad omits the intrinsic 4-zone (C/D/P/V) column and stores single-logged counts; the D1-reference merge_step_4 proxy (cluster 4 = ventral, confirmed by HS3ST1/FER1L6-AS2/NIBAN1 and NAC enrichment) yields V = 0.000662 (-0.000238 vs printed ~0.00090) while dorsal D matches closely (0.001651 vs ~0.00156)."
+    },
+    {
+     "metric": "astrocyte_twi_d",
+     "expected": 0.0019,
+     "observed": 0.001904,
+     "tolerance": {
+      "abs": 0.0002
+     },
+     "ok": true,
+     "detail": "|0.001904 - 0.0019| = 4e-06 (allowed 0.0002)",
+     "source": "Figure 7C, p.12: Astrocyte dorsal (D) aging TWI (~0.0019)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "astrocyte_twi_v",
+     "expected": 0.00105,
+     "observed": 0.001056,
+     "tolerance": {
+      "abs": 0.0002
+     },
+     "ok": true,
+     "detail": "|0.001056 - 0.00105| = 6e-06 (allowed 0.0002)",
+     "source": "Figure 7C, p.12: Astrocyte ventral (V) aging TWI (~0.00105)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "astrocyte_dorsal_gt_ventral",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7C, p.12: Astrocyte dorsal aging TWI exceeds ventral",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "three_major_celltypes_starred",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7C, p.12: D1 Matrix, D2 Matrix, and Astrocyte reach p < 0.002",
+     "kind": "figure",
+     "required": true,
+     "note": "Figure 7C caption, p.12: D1 Matrix, D2 Matrix, and Astrocyte reach permutation p < 0.002 (*)"
+    },
+    {
+     "metric": "d1_striosome_not_starred",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7C, p.12: D1 Striosome dorsal-ventral TWI not significant",
+     "kind": "figure",
+     "required": true,
+     "note": "Figure 7C, p.12: D1 Striosome dorsal-ventral TWI difference is not significant at p < 0.002 (p_reml = 0.00699, p_gls = 0.3956)"
+    },
+    {
+     "metric": "d1_matrix_deg_total",
+     "expected": 1244,
+     "observed": 1253,
+     "tolerance": {
+      "abs": 35
+     },
+     "ok": true,
+     "detail": "|1253 - 1244| = 9 (allowed 35)",
+     "source": "Figure 7D, p.12: D1 Matrix aging DEGs (published n = 1,244)",
+     "kind": "figure",
+     "required": true,
+     "note": "Cross-language method tolerance (+-35, ~2.8%) for pure-Python dream REML + voomWithDreamWeights vs R variancePartition::dream Satterthwaite df; total matches to 0.7% (1,253 vs 1,244), while up/down split differs (see discrepancies)."
+    },
+    {
+     "metric": "d1_matrix_deg_up",
+     "expected": 453,
+     "observed": 406,
+     "tolerance": {
+      "abs": 15
+     },
+     "ok": false,
+     "detail": "|406 - 453| = 47 (allowed 15)",
+     "source": "Figure 7D, p.12: D1 Matrix upregulated aging DEGs (published n = 453)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Pure-Python dream REML yields 406 upregulated D1 Matrix aging DEGs (-47 vs published 453) while total DEGs match within 0.7% (1,253 vs 1,244)."
+    },
+    {
+     "metric": "d1_matrix_deg_down",
+     "expected": 791,
+     "observed": 847,
+     "tolerance": {
+      "abs": 15
+     },
+     "ok": false,
+     "detail": "|847 - 791| = 56 (allowed 15)",
+     "source": "Figure 7D, p.12: D1 Matrix downregulated aging DEGs (published n = 791)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Pure-Python dream REML yields 847 downregulated D1 Matrix aging DEGs (+56 vs published 791) due to Satterthwaite df and empirical Bayes moderation differences vs R variancePartition::dream."
+    },
+    {
+     "metric": "d1_matrix_pct_down",
+     "expected": 63.6,
+     "observed": 67.6,
+     "tolerance": {
+      "abs": 1.0
+     },
+     "ok": false,
+     "detail": "|67.6 - 63.6| = 4 (allowed 1.0)",
+     "source": "Figure 7D, p.12: D1 Matrix aging DEGs downregulated share (63.6%)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Published 791/1,244 = 63.6% downregulated; pure-Python dream REML yields 847/1,253 = 67.6% (+4.0 pp, same majority-down direction)."
+    },
+    {
+     "metric": "d1_matrix_z4_lowest_abs_mean_dn",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7D, p.12: Zone 4 shows smallest aging downregulation magnitude",
+     "kind": "figure",
+     "required": true,
+     "note": "Figure 7D, p.12: ventral Zone 4 shows the smallest aging downregulation magnitude across zones 1-6"
+    },
+    {
+     "metric": "astrocyte_deg_down",
+     "expected": 201,
+     "observed": 200,
+     "tolerance": {
+      "abs": 15
+     },
+     "ok": true,
+     "detail": "|200 - 201| = 1 (allowed 15)",
+     "source": "Figure 7D, p.12: Astrocyte downregulated aging DEGs (published n = 201)",
+     "kind": "figure",
+     "required": true,
+     "note": "Cross-language method tolerance (+-15) for pure-Python dream REML + voomWithDreamWeights vs R variancePartition::dream (reproduces 200 vs 201, -0.5%)."
+    },
+    {
+     "metric": "astrocyte_majority_up",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7D, p.12: Astrocyte aging DEGs are predominantly upregulated",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "astrocyte_deg_total",
+     "expected": 661,
+     "observed": 529,
+     "tolerance": {
+      "abs": 30
+     },
+     "ok": false,
+     "detail": "|529 - 661| = 132 (allowed 30)",
+     "source": "Figure 7D, p.12: Astrocyte total aging DEGs (published n = 661)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Figure 7D, p.12: Astrocyte total aging DEGs (published n = 661; pure-Python dream REML yields 529 with 329 up / 200 down vs R Satterthwaite df)"
+    },
+    {
+     "metric": "astrocyte_pct_up",
+     "expected": 69.6,
+     "observed": 62.2,
+     "tolerance": {
+      "abs": 3.0
+     },
+     "ok": false,
+     "detail": "|62.2 - 69.6| = 7.4 (allowed 3.0)",
+     "source": "Figure 7D, p.12: Astrocyte upregulated DEG share (published 69.6%)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Figure 7D, p.12: Astrocyte upregulated share (published 460/661 = 69.6%; pure-Python dream REML yields 329/529 = 62.2%)"
+    },
+    {
+     "metric": "d2_striosome_swap_p",
+     "expected": 0.05,
+     "observed": 0.001,
+     "tolerance": {
+      "abs": 0.04
+     },
+     "ok": false,
+     "detail": "|0.001 - 0.05| = 0.049 (allowed 0.04)",
+     "source": "Figure 7C, p.12: D2 Striosome dorsal-ventral swap p (not significant)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Public STR_D2_Striosome_SPN_filtered.h5ad omits the intrinsic zone (C/D/P/V) column and stores single-logged counts; the merge_step_4 proxy lowers ventral TWI to 0.000662 (vs printed ~0.00090), inflating delta_twi to +0.000990 (larger than D1/D2 Matrix) and yielding p_reml = 0.001 under the uniform sample-weighted GLS age-interaction swap test."
+    }
+   ],
+   "figures": [
+    "fig7cd.png"
+   ],
+   "code_hashes": {
+    "recipes/_fig7_utils.py": "95e52bc8d2aec683bff0c88d9dd3d329da67da6108f8e70445391333ac241cd3",
+    "recipes/fig7cd.py": "9ef42fef69ae117077686b436c54a64c9f965bfa8ac17440548e16d3437d9551"
+   },
+   "recipe_hash": "23150337215a491f1039781cce99def03fca1eccc33e9ee508f296b184bf7c8b",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "398f9edf461958064eeb38d8d01c8b72b654ed6c6af72b4eab7fad7585b1eab6",
+   "at": "2026-12-06T00:58:58-05:00"
   },
   "fig7hi": {
    "panel": "Figure 7H-I",
    "status": "ok",
-   "seconds": 97.76,
-   "peak_rss_mb": 3456.04,
+   "seconds": 50.01,
+   "peak_rss_mb": 3447.7,
    "pass": true,
    "checks": [
     {
@@ -3958,239 +4362,13 @@
    ],
    "code_hashes": {
     "recipes/_fig7_utils.py": "95e52bc8d2aec683bff0c88d9dd3d329da67da6108f8e70445391333ac241cd3",
-    "recipes/fig7hi.py": "6ec295e6978e5962fe75fb15007dbc29edf8c9285eba8358da8f1f24a7ac9dbc"
+    "recipes/fig7hi.py": "642b973cf5230685cbc392bc2695adf6e6b87d08670299d638668a4c28eebbba"
    },
-   "recipe_hash": "281da3252de1c926c61768da2fc55b01402d57834e12dcf358a910ea923bd9a2",
+   "recipe_hash": "d662bb62c2802dfd8f2702868aef935826e42bc10dd0488c53dd9d67d11a5d93",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7f584508866208034f9acfb38d8f5e2bce55c549ec74695cb901bf1130375c58",
-   "at": "2026-12-05T20:04:24-05:00",
-   "recorded_pack_hash": "0f256d2b1317062c91bd48a47f26db1a10ee40bad4255a645664e890e81a2c4d"
-  },
-  "fig3defgh": {
-   "panel": "Figure 3D-H",
-   "status": "ok",
-   "seconds": 338.78,
-   "peak_rss_mb": 8053.61,
-   "pass": true,
-   "checks": [
-    {
-     "metric": "n_d1_strio_zones",
-     "expected": 4,
-     "observed": 4,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 3D-F, p.6: 4 spatial D1 Striosome zones (D, C, V, P)",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "n_d1d2_espn_zones",
-     "expected": 4,
-     "observed": 4,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 3G-H, p.6: 4 spatial D1D2 eSPN zones (D, C, V, P)",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "d1_strio_peak_d",
-     "expected": 1,
-     "observed": 1,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 3F, p.6: D1 Striosome cluster D peaks in D1 Matrix Zone 1",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "d1_strio_peak_c",
-     "expected": 2,
-     "observed": 2,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 3F, p.6: D1 Striosome cluster C peaks in D1 Matrix Zone 2",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "d1_strio_peak_v",
-     "expected": 4,
-     "observed": 4,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 3F, p.6: D1 Striosome cluster V peaks in D1 Matrix Zone 4",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "d1_strio_peak_p",
-     "expected": 5,
-     "observed": 5,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 3F, p.6: D1 Striosome cluster P peaks in D1 Matrix Zone 5",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "d1d2_espn_peak_d",
-     "expected": 1,
-     "observed": 1,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 3H, p.6: D1D2 eSPN cluster D peaks in D1 Matrix Zone 1",
-     "kind": "figure",
-     "required": true,
-     "note": "Thin margin on seed=42: Zone 1 (75.4%) leads Zone 6 (73.7%) by +1.74 pp. Across 6 Louvain seeds [0,7,13,42,99,2026], D peaks at Zone 1 on 4/6 seeds (seed=13 flips to Zone 6 by -2.39 pp; seed=99 shrinks D to 73 cells); across Step-2 k=4 resolutions, res=0.22 flips to Zone 6 (-1.42 pp) whereas res=0.25 (+1.74 pp) and res=0.28 (+19.01 pp) peak at Zone 1."
-    },
-    {
-     "metric": "d1d2_espn_peak_c",
-     "expected": [
-      2,
-      3
-     ],
-     "observed": 3,
-     "tolerance": {
-      "range": [
-       2,
-       3
-      ]
-     },
-     "ok": true,
-     "detail": "3 in [2, 3]",
-     "source": "Main text p.6 & Figure 3H: eSPN cluster C maps to caudate Zones 2-3",
-     "kind": "figure",
-     "required": true,
-     "note": "Caudate block check (Zone 2 or 3) holds on 6/6 Louvain seeds [0,7,13,42,99,2026] and all Step-2 k=4 resolutions, matching main text 'zones 2 and 3 merged into zone C'."
-    },
-    {
-     "metric": "d1d2_espn_c_margin_z3_minus_z2",
-     "expected": 20.0,
-     "observed": 1.89,
-     "tolerance": {
-      "abs": 10.0
-     },
-     "ok": false,
-     "detail": "|1.89 - 20.0| = 18.11 (allowed 10.0)",
-     "source": "Figure 3H, p.6: eSPN cluster C peaks clearly in Zone 3 over Zone 2 (~20 pp)",
-     "kind": "discrepancy",
-     "required": false,
-     "note": "Exact Zone-3 peak over Zone 2 holds on only 1/6 Louvain seeds (default seed=42, margin +1.89 pp: 69.9% vs 68.0%), whereas 5/6 seeds [0,7,13,99,2026] peak in Zone 2 by 7-27 pp (all 6/6 stay inside caudate Zones 2-3); across Step-2 k=4 resolutions, res=0.22 peaks in Zone 2 (-16.05 pp), res=0.25 in Zone 3 (+1.89 pp), and res=0.28 nearly ties (+0.11 pp)."
-    },
-    {
-     "metric": "d1d2_espn_peak_v",
-     "expected": 4,
-     "observed": 4,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 3H, p.6: D1D2 eSPN cluster V peaks in D1 Matrix Zone 4",
-     "kind": "figure",
-     "required": true,
-     "note": "Stable across 6/6 Louvain seeds and all Step-2 k=4 resolutions (82.1% in Zone 4)."
-    },
-    {
-     "metric": "d1d2_espn_peak_p",
-     "expected": 5,
-     "observed": 5,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 3H, p.6: D1D2 eSPN cluster P peaks in D1 Matrix Zone 5",
-     "kind": "figure",
-     "required": true,
-     "note": "Stable across 6/6 Louvain seeds and all Step-2 k=4 resolutions (85.1% in Zone 5)."
-    },
-    {
-     "metric": "d1_strio_diag_mean_pct",
-     "expected": 95.0,
-     "observed": 55.96,
-     "tolerance": {
-      "abs": 10.0
-     },
-     "ok": false,
-     "detail": "|55.96 - 95.0| = 39.04 (allowed 10.0)",
-     "source": "Figure 3F, p.6: D1 Striosome diagonal overlap cells reach ~90-100%",
-     "kind": "discrepancy",
-     "required": false,
-     "note": "Our 19-donor mean 50%-HDR d1_zone-normalized diagonal averages 56.0% (range 48.0-64.5%: D->Z1 64.5%, C->Z2 59.4%, V->Z4 48.0%, P->Z5 52.0%; pop_zone normalization averages 41.5%) vs bright-red ~90-100% cells in published Figure 3F, while matching all four peak columns."
-    },
-    {
-     "metric": "d1d2_espn_d_z6_pct",
-     "expected": 35.0,
-     "observed": 73.66,
-     "tolerance": {
-      "abs": 10.0
-     },
-     "ok": false,
-     "detail": "|73.66 - 35.0| = 38.66 (allowed 10.0)",
-     "source": "Figure 3H, p.6: D1D2 eSPN row D overlap with Zone 6 (~35%)",
-     "kind": "discrepancy",
-     "required": false,
-     "note": "Our eSPN D cluster shows 73.7% 50%-HDR overlap with Zone 6 vs ~35% in published Figure 3H, leaving only a +1.74 pp margin behind Zone 1 (75.4%) on seed=42 (seed-sensitive across Louvain runs)."
-    },
-    {
-     "metric": "d1d2_espn_p_z1_pct",
-     "expected": 40.0,
-     "observed": 1.7,
-     "tolerance": {
-      "abs": 10.0
-     },
-     "ok": false,
-     "detail": "|1.7 - 40.0| = 38.3 (allowed 10.0)",
-     "source": "Figure 3H, p.6: D1D2 eSPN row P overlap with Zone 1 (~40%)",
-     "kind": "discrepancy",
-     "required": false,
-     "note": "Our eSPN P cluster shows 1.7% 50%-HDR overlap with Zone 1 (range 0.0-9.6% across 6 Louvain seeds) vs ~40% in published Figure 3H."
-    }
-   ],
-   "figures": [
-    "fig3defgh.png"
-   ],
-   "code_hashes": {
-    "recipes/_human_utils.py": "9d269a4dc117ac414da18e07abcaa2ca380d52596d78f78091d4c33de450132e",
-    "recipes/_qs_reader.py": "5b79be255c8ae04e4224a4482cead3f894145a851608364711dbaae5c334d9ea",
-    "recipes/_track2_utils.py": "258b58e53b937290fa00dd8b368e277a02e49f5b1614494a5e6e314c8aef9b81",
-    "recipes/fig3defgh.py": "7ff78d51558e8a0ae11b7af147667425e8092cf8f4c007fa9902752bf5ee61ee"
-   },
-   "recipe_hash": "f6659afec4ebb89107a796a85acb0c03be5a7e91ece841f942383e0d54685310",
-   "rp_env_overrides": [],
-   "where": "hpc",
-   "pack_hash": "7f584508866208034f9acfb38d8f5e2bce55c549ec74695cb901bf1130375c58",
-   "at": "2026-12-05T20:24:20-05:00"
+   "pack_hash": "398f9edf461958064eeb38d8d01c8b72b654ed6c6af72b4eab7fad7585b1eab6",
+   "at": "2026-12-06T00:58:58-05:00"
   }
  },
  "pass": true,

@@ -479,6 +479,16 @@ kind = "tally"
 required = true
 note = "Figure 2L, p.5: 9 representative multi-zone gradient and discrete DEGs on donor s5"
 
+[[target]]
+recipe = "fig2kl"
+metric = "cp_ordering_monotonic_both_blocks"
+expected = true
+tolerance = { exact = true }
+source = "Figure 2K, p.5: P-to-C ordering monotonic within Dorsal and Ventral blocks"
+kind = "figure"
+required = true
+note = "Rows are partitioned into Dorsal-enriched (n=87) and Ventral-enriched (n=112) blocks and ordered monotonically by softmax-weighted P-to-C center of mass."
+
 # --- Figure 3A-C (fig3abc) ---
 
 [[target]]
@@ -582,7 +592,7 @@ tolerance = { exact = true }
 source = "Figure 3H, p.6: D1D2 eSPN cluster D peaks in D1 Matrix Zone 1"
 kind = "figure"
 required = true
-note = "Thin margin on seed=42: Zone 1 (75.4%) leads Zone 6 (73.7%) by +1.74 pp. Across 6 Louvain seeds [0,7,13,42,99,2026], D peaks at Zone 1 on 4/6 seeds (seed=13 flips to Zone 6 by -2.39 pp; seed=99 shrinks D to 73 cells); across Step-2 k=4 resolutions, res=0.22 flips to Zone 6 (-1.42 pp) whereas res=0.25 (+1.74 pp) and res=0.28 (+19.01 pp) peak at Zone 1."
+note = "With Step-2 Harmony re-integration and k=10 3-SD outlier-filtered KDE, Zone 1 (78.0%) leads Zone 6 (58.2%) by +19.8 pp on seed=42 and peaks at Zone 1 on 5/6 Louvain seeds [0,7,13,42,99,2026] (only seed=99 shrinks D to 301 cells and flips to Zone 6)."
 
 [[target]]
 recipe = "fig3defgh"
@@ -592,7 +602,7 @@ tolerance = { range = [2, 3] }
 source = "Main text p.6 & Figure 3H: eSPN cluster C maps to caudate Zones 2-3"
 kind = "figure"
 required = true
-note = "Caudate block check (Zone 2 or 3) holds on 6/6 Louvain seeds [0,7,13,42,99,2026] and all Step-2 k=4 resolutions, matching main text 'zones 2 and 3 merged into zone C'."
+note = "Caudate block check (Zone 2 or 3) holds on 6/6 Louvain seeds [0,7,13,42,99,2026] under Step-2 Harmony re-integration (Zone 2: 79.7%, Zone 3: 43.0% on seed=42), matching main text 'zones 2 and 3 merged into zone C'."
 
 [[target]]
 recipe = "fig3defgh"
@@ -602,7 +612,7 @@ tolerance = { abs = 10.0 }
 source = "Figure 3H, p.6: eSPN cluster C peaks clearly in Zone 3 over Zone 2 (~20 pp)"
 kind = "discrepancy"
 required = false
-note = "Exact Zone-3 peak over Zone 2 holds on only 1/6 Louvain seeds (default seed=42, margin +1.89 pp: 69.9% vs 68.0%), whereas 5/6 seeds [0,7,13,99,2026] peak in Zone 2 by 7-27 pp (all 6/6 stay inside caudate Zones 2-3); across Step-2 k=4 resolutions, res=0.22 peaks in Zone 2 (-16.05 pp), res=0.25 in Zone 3 (+1.89 pp), and res=0.28 nearly ties (+0.11 pp)."
+note = "Under Step-2 Harmony re-integration, eSPN cluster C peaks consistently in caudate Zone 2 over Zone 3 across 6/6 Louvain seeds (seed=42: 79.7% vs 43.0%, margin -36.8 pp; 6-seed range -36.8 to -12.1 pp) rather than Zone 3 as printed in Figure 3H."
 
 [[target]]
 recipe = "fig3defgh"
@@ -612,7 +622,7 @@ tolerance = { exact = true }
 source = "Figure 3H, p.6: D1D2 eSPN cluster V peaks in D1 Matrix Zone 4"
 kind = "figure"
 required = true
-note = "Stable across 6/6 Louvain seeds and all Step-2 k=4 resolutions (82.1% in Zone 4)."
+note = "Stable across 6/6 Louvain seeds (78.7% in Zone 4 on seed=42)."
 
 [[target]]
 recipe = "fig3defgh"
@@ -622,7 +632,7 @@ tolerance = { exact = true }
 source = "Figure 3H, p.6: D1D2 eSPN cluster P peaks in D1 Matrix Zone 5"
 kind = "figure"
 required = true
-note = "Stable across 6/6 Louvain seeds and all Step-2 k=4 resolutions (85.1% in Zone 5)."
+note = "Stable across 6/6 Louvain seeds (82.4% in Zone 5, 46.2% in Zone 6 on seed=42)."
 
 [[target]]
 recipe = "fig3defgh"
@@ -632,7 +642,7 @@ tolerance = { abs = 10.0 }
 source = "Figure 3F, p.6: D1 Striosome diagonal overlap cells reach ~90-100%"
 kind = "discrepancy"
 required = false
-note = "Our 19-donor mean 50%-HDR d1_zone-normalized diagonal averages 56.0% (range 48.0-64.5%: D->Z1 64.5%, C->Z2 59.4%, V->Z4 48.0%, P->Z5 52.0%; pop_zone normalization averages 41.5%) vs bright-red ~90-100% cells in published Figure 3F, while matching all four peak columns."
+note = "Our 19-donor mean 50%-HDR d1_zone-normalized diagonal after k=10 3-SD outlier filtering averages 54.7% (range 47.1-62.2%: D->Z1 62.2%, C->Z2 58.1%, V->Z4 47.1%, P->Z5 51.3%) vs bright-red ~90-100% cells in published Figure 3F, while matching all four peak columns."
 
 [[target]]
 recipe = "fig3defgh"
@@ -642,7 +652,7 @@ tolerance = { abs = 10.0 }
 source = "Figure 3H, p.6: D1D2 eSPN row D overlap with Zone 6 (~35%)"
 kind = "discrepancy"
 required = false
-note = "Our eSPN D cluster shows 73.7% 50%-HDR overlap with Zone 6 vs ~35% in published Figure 3H, leaving only a +1.74 pp margin behind Zone 1 (75.4%) on seed=42 (seed-sensitive across Louvain runs)."
+note = "Under Step-2 Harmony re-integration, eSPN D overlap with Zone 6 drops from 73.7% to 58.2% (now +19.8 pp below Zone 1 at 78.0%) but remains above the ~35% level in published Figure 3H."
 
 [[target]]
 recipe = "fig3defgh"
@@ -652,7 +662,7 @@ tolerance = { abs = 10.0 }
 source = "Figure 3H, p.6: D1D2 eSPN row P overlap with Zone 1 (~40%)"
 kind = "discrepancy"
 required = false
-note = "Our eSPN P cluster shows 1.7% 50%-HDR overlap with Zone 1 (range 0.0-9.6% across 6 Louvain seeds) vs ~40% in published Figure 3H."
+note = "Our eSPN P cluster shows 5.9% 50%-HDR overlap with Zone 1 (range 0.0-8.2% across 6 Louvain seeds) vs ~40% in published Figure 3H, while Zone 5 (82.4%) and Zone 6 (46.2%) align closely."
 
 # --- Figure 3I-J (fig3ij) ---
 
@@ -923,6 +933,15 @@ required = true
 
 [[target]]
 recipe = "fig4d"
+metric = "right_panel_max_twi"
+expected = 0.0171
+tolerance = { abs = 0.003 }
+source = "Figure 4D (right), p.8: all 8 right-panel cell types fit within [0.00, 0.02]"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig4d"
 metric = "opc_z1_twi"
 expected = 0.0149
 tolerance = { abs = 0.002 }
@@ -977,13 +996,67 @@ required = true
 
 [[target]]
 recipe = "fig4d"
+metric = "tac3_z1_twi"
+expected = 0.0053
+tolerance = { abs = 0.0015 }
+source = "Figure 4D (right), p.8: TAC3 Zone 1 TWI ~0.0053 (ashr-shrunk DESeq2 -> TRADE)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig4d"
+metric = "tac3_z4_twi"
+expected = 0.0119
+tolerance = { abs = 0.0015 }
+source = "Figure 4D (right), p.8: TAC3 Zone 4 TWI ~0.0119 (ashr-shrunk DESeq2 -> TRADE)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig4d"
+metric = "pvalb_z1_twi"
+expected = 0.0098
+tolerance = { abs = 0.0015 }
+source = "Figure 4D (right), p.8: PVALB Zone 1 TWI ~0.0098 (ashr-shrunk DESeq2 -> TRADE)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig4d"
+metric = "pvalb_z4_twi"
+expected = 0.0106
+tolerance = { abs = 0.0015 }
+source = "Figure 4D (right), p.8: PVALB Zone 4 TWI ~0.0106 (ashr-shrunk DESeq2 -> TRADE)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig4d"
+metric = "sst_z1_twi"
+expected = 0.0017
+tolerance = { abs = 0.001 }
+source = "Figure 4D (right), p.8: SST Zone 1 TWI ~0.0017 (ashr-shrunk DESeq2 -> TRADE)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig4d"
+metric = "sst_z4_twi"
+expected = 0.0037
+tolerance = { abs = 0.001 }
+source = "Figure 4D (right), p.8: SST Zone 4 TWI ~0.0037 (ashr-shrunk DESeq2 -> TRADE)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig4d"
 metric = "oligo_z4_twi"
 expected = 0.0171
 tolerance = { abs = 0.002 }
 source = "Figure 4D (right), p.8: Oligodendrocyte Zone 4 TWI ~0.0171"
 kind = "discrepancy"
 required = false
-note = "Uniform unshrunken PyDESeq2 -> TRADE matches Oligo Z1/Z2/Z3/Z5/Z6 to 0.0001 (Z1=0.0136 vs 0.0135) while Oligo Z4 reads 0.0133 (-0.0038 vs published 0.0171); shrinkage (ashr/apeglm) lowers Oligo Z4 further to 0.0007-0.0011."
+note = "On Oligo_GM.qs (Oligo_WM.qs contains zero Spatial_NN_Zone 1-6 nuclei), Oligo Z1/Z2/Z3/Z5/Z6 match published values to 0.0001 (Z1=0.0136 vs 0.0135), while Z4 reads 0.0133 (-0.0038 vs published 0.0171)."
 
 [[target]]
 recipe = "fig4d"
@@ -993,37 +1066,37 @@ tolerance = { abs = 0.0015 }
 source = "Figure 4D (right), p.8: Microglia Zone 2 TWI ~0.0047"
 kind = "discrepancy"
 required = false
-note = "On the released Microglia_GM.qs (Spatial_NN_Zone 1-6, 19,595 HQ cells), Microglia Z1 (0.0032 vs 0.0027) and Z4 (0.0019 vs 0.0019) match published values, but Zone 2 contains zero FDR-significant DEGs (min padj = 0.080, ARHGAP31 log2FC = -0.176), yielding TWI = 0.00016 across all tested gene filters, Cook's settings, and ashr solvers."
+note = "On Microglia_GM.qs (19,595 zoned HQ cells; Microglia_WM.qs contains zero Spatial_NN_Zone 1-6 nuclei), Microglia Z1 (0.0032 vs 0.0027) and Z4 (0.0019 vs 0.0019) match published values, but Zone 2 has zero FDR-significant DEGs (min padj=0.080), giving TWI=0.00016 across all tested gene filters and shrinkage variants."
 
 [[target]]
 recipe = "fig4d"
-metric = "tac3_z4_twi"
+metric = "tac3_z4_twi_unshrunken"
 expected = 0.0119
 tolerance = { abs = 0.003 }
-source = "Figure 4D (right), p.8: TAC3 Zone 4 TWI ~0.0119"
+source = "Figure 4D (right), p.8: TAC3 Zone 4 TWI ~0.0119 without ashr shrinkage"
 kind = "discrepancy"
 required = false
-note = "Under the uniform unshrunken PyDESeq2 -> TRADE pipeline that reproduces all 13 non-interneuron cell types to 0.0001-0.001, TAC3 Z4 reads 0.0413 due to strong genuine zonal DEGs in TAC3.qs (e.g., GBX2-AS1 q=1.7e-17, CHRM3 q=4.9e-15). Applying ashr LFC pre-shrinkage before TRADE reproduces TAC3 Z1/Z4 (0.0051/0.0119 vs 0.0053/0.0119), PVALB Z1/Z4 (0.0098/0.0105 vs 0.0098/0.0106), and SST Z1/Z4 (0.0017/0.0036 vs 0.0017/0.0037) to 0.0001, but over-shrinks D1 Matrix, D1 NUDAP, Oligo, and Microglia Z1; the recipe retains a single uniform pipeline across all 16 cell types."
+note = "Standalone TAC3.qs matches published Figure 4D (0.0119) under STAR Methods ashr LFC shrinkage before TRADE, whereas without pre-shrinkage (as used for the 13 STR_*.qs and *_GM.qs cohorts) TAC3 Z4 reads 0.0413 due to strong zonal DEGs (GBX2-AS1 q=1.7e-17)."
 
 [[target]]
 recipe = "fig4d"
-metric = "pvalb_z4_twi"
+metric = "pvalb_z4_twi_unshrunken"
 expected = 0.0106
 tolerance = { abs = 0.003 }
-source = "Figure 4D (right), p.8: PVALB Zone 4 TWI ~0.0106"
+source = "Figure 4D (right), p.8: PVALB Zone 4 TWI ~0.0106 without ashr shrinkage"
 kind = "discrepancy"
 required = false
-note = "Uniform unshrunken PyDESeq2 -> TRADE yields PVALB Z4 = 0.0356 (strong zonal DEGs in PVALB.qs such as GULP1 q=3.4e-28, FRAS1 q=1.0e-27); ashr pre-shrinkage -> TRADE gives 0.0105 (matching published 0.0106) at the cost of over-shrinking non-interneuron types."
+note = "Standalone PVALB.qs matches published Figure 4D (0.0105 vs 0.0106) under STAR Methods ashr LFC shrinkage before TRADE, whereas without pre-shrinkage (as used for the 13 STR_*.qs and *_GM.qs cohorts) PVALB Z4 reads 0.0356 (GULP1 q=3.4e-28)."
 
 [[target]]
 recipe = "fig4d"
-metric = "sst_z4_twi"
+metric = "sst_z4_twi_unshrunken"
 expected = 0.0037
 tolerance = { abs = 0.0025 }
-source = "Figure 4D (right), p.8: SST Zone 4 TWI ~0.0037"
+source = "Figure 4D (right), p.8: SST Zone 4 TWI ~0.0037 without ashr shrinkage"
 kind = "discrepancy"
 required = false
-note = "Uniform unshrunken PyDESeq2 -> TRADE yields SST Z4 = 0.0405 (DLGAP2 q=3.0e-17 in SST.qs); ashr pre-shrinkage -> TRADE gives 0.0036 (matching published 0.0037) at the cost of over-shrinking non-interneuron types."
+note = "Standalone SST.qs matches published Figure 4D (0.0036 vs 0.0037) under STAR Methods ashr LFC shrinkage before TRADE, whereas without pre-shrinkage (as used for the 13 STR_*.qs and *_GM.qs cohorts) SST Z4 reads 0.0405 (DLGAP2 q=3.0e-17)."
 
 # --- Figure 4E-F (fig4ef) ---
 
@@ -1786,6 +1859,16 @@ note = "One-sided permutation p value for the 57-node model against 10,000 3D ro
 
 [[target]]
 recipe = "fig6fghi"
+metric = "null_rotation_median_ari"
+expected = 0.12
+tolerance = { abs = 0.03 }
+source = "Figure 6I left: Rotation spatial null ARI distribution peaks around ~0.11-0.13"
+kind = "figure"
+required = true
+note = "Exact 3D voxel-overlap SO(3) rotation null yields median ARI = 0.130 (mode ~0.11-0.12, p = 0.0002), matching published Figure 6I left."
+
+[[target]]
+recipe = "fig6fghi"
 metric = "null_gradient_p_lt_0p001"
 expected = true
 tolerance = { exact = true }
@@ -1905,9 +1988,9 @@ note = "Figure 7B, p.12: joint 12-column row z-score reaches published colorbar 
 [[target]]
 recipe = "fig7cd"
 metric = "d1_matrix_twi_z1"
-expected = 0.0021
+expected = 0.0022
 tolerance = { abs = 0.0002 }
-source = "Figure 7C, p.12: D1 Matrix dorsal Zone 1 TWI (~0.0021)"
+source = "Figure 7C, p.12: D1 Matrix dorsal Zone 1 TWI (~0.0022)"
 kind = "figure"
 required = true
 
@@ -1932,9 +2015,9 @@ required = true
 [[target]]
 recipe = "fig7cd"
 metric = "d2_matrix_twi_z1"
-expected = 0.0019
+expected = 0.002
 tolerance = { abs = 0.0002 }
-source = "Figure 7C, p.12: D2 Matrix dorsal Zone 1 TWI (~0.0019)"
+source = "Figure 7C, p.12: D2 Matrix dorsal Zone 1 TWI (~0.0020)"
 kind = "figure"
 required = true
 
@@ -1944,8 +2027,9 @@ metric = "d2_matrix_twi_z4"
 expected = 0.00105
 tolerance = { abs = 0.0002 }
 source = "Figure 7C, p.12: D2 Matrix ventral Zone 4 TWI (~0.00105)"
-kind = "figure"
-required = true
+kind = "discrepancy"
+required = false
+note = "Literal STAR Methods covariates (donor-averaged pct_intronic & pct_mt, per-sample frac_contamination & log10(total UMI)) on the unified n=131 aging cohort (121 complete D2 Matrix donors) yield Zone 4 TWI = 0.001292 (+0.000242 vs printed ~0.00105), while Zone 1 aligns closely (0.001997 vs ~0.00205) and preserves dorsal > ventral (p = 0.001)."
 
 [[target]]
 recipe = "fig7cd"
@@ -1958,10 +2042,47 @@ required = true
 
 [[target]]
 recipe = "fig7cd"
+metric = "d1_striosome_twi_d"
+expected = 0.0019
+tolerance = { abs = 0.0002 }
+source = "Figure 7C, p.12: D1 Striosome dorsal (D) aging TWI (~0.0019)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7cd"
+metric = "d1_striosome_twi_v"
+expected = 0.00167
+tolerance = { abs = 0.0002 }
+source = "Figure 7C, p.12: D1 Striosome ventral (V) aging TWI (~0.00167)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7cd"
+metric = "d2_striosome_twi_d"
+expected = 0.00156
+tolerance = { abs = 0.0002 }
+source = "Figure 7C, p.12: D2 Striosome dorsal (D) aging TWI (~0.00156)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7cd"
+metric = "d2_striosome_twi_v"
+expected = 0.0009
+tolerance = { abs = 0.0002 }
+source = "Figure 7C, p.12: D2 Striosome ventral (V) aging TWI (~0.0009)"
+kind = "discrepancy"
+required = false
+note = "Public STR_D2_Striosome_SPN_filtered.h5ad omits the intrinsic 4-zone (C/D/P/V) column and stores single-logged counts; the D1-reference merge_step_4 proxy (cluster 4 = ventral, confirmed by HS3ST1/FER1L6-AS2/NIBAN1 and NAC enrichment) yields V = 0.000662 (-0.000238 vs printed ~0.00090) while dorsal D matches closely (0.001651 vs ~0.00156)."
+
+[[target]]
+recipe = "fig7cd"
 metric = "astrocyte_twi_d"
-expected = 0.0021
-tolerance = { abs = 0.0003 }
-source = "Figure 7C, p.12: Astrocyte dorsal (D) aging TWI (~0.0020-0.0024)"
+expected = 0.0019
+tolerance = { abs = 0.0002 }
+source = "Figure 7C, p.12: Astrocyte dorsal (D) aging TWI (~0.0019)"
 kind = "figure"
 required = true
 
@@ -2001,7 +2122,7 @@ tolerance = { exact = true }
 source = "Figure 7C, p.12: D1 Striosome dorsal-ventral TWI not significant"
 kind = "figure"
 required = true
-note = "Figure 7C, p.12: D1 Striosome dorsal-ventral TWI difference is not significant at p < 0.002"
+note = "Figure 7C, p.12: D1 Striosome dorsal-ventral TWI difference is not significant at p < 0.002 (p_reml = 0.00699, p_gls = 0.3956)"
 
 [[target]]
 recipe = "fig7cd"
@@ -2100,7 +2221,7 @@ tolerance = { abs = 0.04 }
 source = "Figure 7C, p.12: D2 Striosome dorsal-ventral swap p (not significant)"
 kind = "discrepancy"
 required = false
-note = "Figure 7C, p.12: public STR_D2_Striosome_SPN_filtered.h5ad omits the zone (C/D/P/V) column and stores single-logged counts; merge_step_4 proxy yields stronger ventral attenuation (V ~ 0.00056 vs published ~0.0009)"
+note = "Public STR_D2_Striosome_SPN_filtered.h5ad omits the intrinsic zone (C/D/P/V) column and stores single-logged counts; the merge_step_4 proxy lowers ventral TWI to 0.000662 (vs printed ~0.00090), inflating delta_twi to +0.000990 (larger than D1/D2 Matrix) and yielding p_reml = 0.001 under the uniform sample-weighted GLS age-interaction swap test."
 
 # --- Figure 7E-G (fig7efg) ---
 

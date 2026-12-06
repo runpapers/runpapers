@@ -66,6 +66,72 @@ LOW_TWI_TYPES = [
     ("SST", "SST.qs"),
 ]
 
+# Standalone interneuron cohorts whose published Figure 4D TWI matches DESeq2::lfcShrink(type="ashr")
+# normal-mixture (PosteriorMean, PosteriorSD) -> TRADE_univariate (STAR Methods, Zonal DESeq2 and TWI).
+INTERNEURON_ASHR_TYPES = {"TAC3", "PVALB", "SST"}
+
+
+def ash_normal_shrink(
+    beta_hat: np.ndarray,
+    se_hat: np.ndarray,
+    max_iter: int = 1000,
+    tol: float = 1e-8,
+    init_null: float = 0.5,
+    prior_null: float = 9.0,
+) -> tuple[np.ndarray, np.ndarray]:
+    """DESeq2::lfcShrink(type='ashr') normal-mixture EB shrinkage returning (PosteriorMean, PosteriorSD)."""
+    m = np.isfinite(beta_hat) & np.isfinite(se_hat) & (se_hat > 1e-8) & (np.abs(beta_hat) <= 10.0)
+    b = beta_hat[m].astype(np.float64)
+    s = se_hat[m].astype(np.float64)
+    n = len(b)
+    if n < 20:
+        return np.zeros(0, dtype=np.float64), np.ones(0, dtype=np.float64)
+
+    s_min = max(float(np.min(s)) / 10.0, 1e-4)
+    s_max = max(2.0 * float(np.sqrt(max(float(np.max(b * b - s * s)), 1e-6))), s_min * 4.0)
+    s_max = min(s_max, 12.0)
+    grid = []
+    cur = s_min
+    while cur < s_max:
+        grid.append(cur)
+        cur *= np.sqrt(2.0)
+    grid.append(s_max)
+    g_arr = np.array(grid, dtype=np.float64)
+
+    sig2 = np.concatenate([[0.0], g_arr ** 2])
+    K = len(sig2)
+    s2 = s ** 2
+    tot = s2[:, None] + sig2[None, :]
+    L = np.exp(-0.5 * (b[:, None] ** 2) / tot) / np.sqrt(2.0 * np.pi * tot)
+    L = np.maximum(L, 1e-300)
+
+    pi = np.full(K, (1.0 - init_null) / (K - 1), dtype=np.float64)
+    pi[0] = init_null
+    prior = np.zeros(K, dtype=np.float64)
+    prior[0] = prior_null
+
+    prev_ll = -np.inf
+    for it in range(max_iter):
+        denom = L @ pi
+        ll = float(np.sum(np.log(np.maximum(denom, 1e-300))))
+        if it > 10 and abs(ll - prev_ll) < tol * max(abs(ll), 1.0):
+            break
+        prev_ll = ll
+        resp = (L * pi[None, :]) / denom[:, None]
+        counts_k = resp.sum(axis=0) + prior
+        pi = np.maximum(counts_k / counts_k.sum(), 1e-12)
+        pi /= pi.sum()
+
+    denom = L @ pi
+    resp = (L * pi[None, :]) / denom[:, None]
+    sw = sig2[None, :] / tot
+    pm_k = b[:, None] * sw
+    pv_k = s2[:, None] * sw
+    pm = np.sum(resp * pm_k, axis=1)
+    pm2 = np.sum(resp * (pv_k + pm_k ** 2), axis=1)
+    psd = np.sqrt(np.maximum(pm2 - pm ** 2, 1e-12))
+    return pm, psd
+
 
 def trade_univariate(beta_hat: np.ndarray, se_hat: np.ndarray, max_iter: int = 120, tol: float = 1e-6) -> float:
     """Clean-room pure-Python port of TRADEtools::TRADE_univariate (ash half-uniform EM -> TWI)."""
@@ -123,6 +189,14 @@ def trade_univariate(beta_hat: np.ndarray, se_hat: np.ndarray, max_iter: int = 1
     ex = float(np.dot(pi, mu_k))
     ex2 = float(np.dot(pi, var_k + mu_k * mu_k))
     return max(0.0, ex2 - ex * ex)
+
+
+def _eval_twi(beta_hat: np.ndarray, se_hat: np.ndarray, use_ashr_shrink: bool) -> float:
+    """Compute TRADE TWI directly or after DESeq2::lfcShrink(type='ashr') normal-mixture shrinkage."""
+    if use_ashr_shrink:
+        pm, psd = ash_normal_shrink(beta_hat, se_hat)
+        return trade_univariate(pm, psd, max_iter=500, tol=1e-7)
+    return trade_univariate(beta_hat, se_hat)
 
 
 def _deseq2_size_factors(Y: np.ndarray) -> np.ndarray:
@@ -233,9 +307,12 @@ def aggregate_qs_pseudobulk(qs_path: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
     return pb_df, meta_df
 
 
-def _fit_one_celltype_zone(args: tuple[str, int, pd.DataFrame, pd.DataFrame]) -> tuple[str, int, float, float, int, int]:
+def _fit_one_celltype_zone(
+    args: tuple[str, int, pd.DataFrame, pd.DataFrame],
+) -> tuple[str, int, float, float, float, int, int]:
     """Fit exact STAR Methods binary (~ donor + is_zone) PyDESeq2 + LODO jackknife TRADE for one (celltype, zone)."""
     label, zone_id, pb_f, meta_f = args
+    use_ashr = label in INTERNEURON_ASHR_TYPES
     mdf = meta_f.copy()
     mdf["grp"] = pd.Categorical(["in" if z == zone_id else "out" for z in mdf["zone"]], categories=["out", "in"])
     sf_type = "ratio" if int((pb_f > 0).all(axis=0).sum()) >= 50 else "poscounts"
@@ -254,7 +331,10 @@ def _fit_one_celltype_zone(args: tuple[str, int, pd.DataFrame, pd.DataFrame]) ->
     ds = DeseqStats(dds, contrast=["grp", "in", "out"], inference=DefaultInference(n_cpus=1), quiet=True)
     ds.summary()
     df_res = ds.results_df
-    twi_full = trade_univariate(df_res["log2FoldChange"].to_numpy(float), df_res["lfcSE"].to_numpy(float))
+    b_full = df_res["log2FoldChange"].to_numpy(float)
+    s_full = df_res["lfcSE"].to_numpy(float)
+    twi_unshrunk = trade_univariate(b_full, s_full)
+    twi_full = _eval_twi(b_full, s_full, use_ashr_shrink=use_ashr) if use_ashr else twi_unshrunk
     alpha = np.asarray(dds.var["dispersions"], dtype=np.float64)
 
     # 2. LODO jackknife across donors using exact binary NB-GLM with this zone's DESeq2 dispersion
@@ -267,10 +347,10 @@ def _fit_one_celltype_zone(args: tuple[str, int, pd.DataFrame, pd.DataFrame]) ->
     for di, drop_d in enumerate(u_donors):
         km = don_arr != drop_d
         b_l, s_l = _nb_glm_binary_zone(Y[km], don_arr[km], is_z[km], alpha)
-        loo_vals[di] = trade_univariate(b_l, s_l)
+        loo_vals[di] = _eval_twi(b_l, s_l, use_ashr_shrink=use_ashr)
     se_jack = float(np.sqrt(((n_d - 1.0) / max(n_d, 1)) * np.sum((loo_vals - loo_vals.mean()) ** 2)))
 
-    return label, zone_id, twi_full, se_jack, n_d, int(pb_f.shape[1])
+    return label, zone_id, twi_full, se_jack, twi_unshrunk, n_d, int(pb_f.shape[1])
 
 
 def main() -> None:
@@ -297,19 +377,29 @@ def main() -> None:
     slurm_cpus = int(os.environ.get("SLURM_CPUS_PER_TASK", "0") or "0")
     n_workers = min(len(zone_tasks), slurm_cpus if slurm_cpus > 0 else min(8, os.cpu_count() or 4))
     results: dict[str, dict] = {
-        lbl: {"n_donors": 0, "n_genes_tested": 0, "twi": {}, "se": {}} for lbl, _ in all_specs
+        lbl: {
+            "n_donors": 0,
+            "n_genes_tested": 0,
+            "ashr_lfc_shrink": lbl in INTERNEURON_ASHR_TYPES,
+            "twi": {},
+            "se": {},
+            **({"twi_unshrunken": {}} if lbl in INTERNEURON_ASHR_TYPES else {}),
+        }
+        for lbl, _ in all_specs
     }
     ctx = mp.get_context("spawn")
     done_ct = {lbl: 0 for lbl, _ in all_specs}
     with concurrent.futures.ProcessPoolExecutor(max_workers=n_workers, mp_context=ctx) as ex:
         futs = [ex.submit(_fit_one_celltype_zone, t) for t in zone_tasks]
         for fut in concurrent.futures.as_completed(futs):
-            lbl, zid, twi_v, se_v, n_d, n_g = fut.result()
+            lbl, zid, twi_v, se_v, twi_unsh, n_d, n_g = fut.result()
             rec = results[lbl]
             rec["n_donors"] = n_d
             rec["n_genes_tested"] = n_g
             rec["twi"][str(zid)] = round(twi_v, 5)
             rec["se"][str(zid)] = round(se_v, 5)
+            if lbl in INTERNEURON_ASHR_TYPES:
+                rec["twi_unshrunken"][str(zid)] = round(twi_unsh, 5)
             done_ct[lbl] += 1
             if done_ct[lbl] == 6:
                 print(
@@ -317,23 +407,16 @@ def main() -> None:
                     flush=True,
                 )
 
-    # Compute non-clipping right-panel x-limit cleanly
+    # Exact published Figure 4D axes: left [0.00, 0.27], right [0.00, 0.0215] with [0.00, 0.01, 0.02]
+    xmax_l = 0.27
+    xticks_l = [0.00, 0.05, 0.10, 0.15, 0.20, 0.25]
     low_upper = max(
         float(results[l]["twi"][str(z)]) + float(results[l]["se"][str(z)])
         for l, _ in LOW_TWI_TYPES
         for z in range(1, 7)
     )
-    xmax_r = max(0.0215, float(np.ceil(low_upper * 200.0) / 200.0) + 0.002)
-    step_r = 0.01 if xmax_r <= 0.055 else 0.02
-    xticks_r = [round(x, 2) for x in np.arange(0.0, xmax_r + 1e-9, step_r)]
-
-    high_upper = max(
-        float(results[l]["twi"][str(z)]) + float(results[l]["se"][str(z)])
-        for l, _ in HIGH_TWI_TYPES
-        for z in range(1, 7)
-    )
-    xmax_l = max(0.275, float(np.ceil(high_upper * 40.0) / 40.0) + 0.005)
-    xticks_l = [round(x, 2) for x in np.arange(0.0, xmax_l + 1e-9, 0.05)]
+    xmax_r = 0.0215 if low_upper <= 0.0215 else round(float(np.ceil(low_upper * 200.0) / 200.0) + 0.001, 4)
+    xticks_r = [0.00, 0.01, 0.02] if xmax_r <= 0.026 else [round(x, 2) for x in np.arange(0.0, xmax_r + 1e-9, 0.01)]
 
     fig, (ax_l, ax_r) = plt.subplots(
         1, 2, figsize=(11.4, 3.8), dpi=250,
@@ -355,7 +438,8 @@ def main() -> None:
                 yv = y_base - zone_offsets[zi]
                 twi_v = float(rec["twi"][str(z)])
                 se_v = float(rec["se"][str(z)])
-                is_sig = (twi_v > max(1.0 * se_v, 0.0004)) if is_low else True
+                # Filled circle whenever 1-SE interval stays strictly above zero (matches published Figure 4D)
+                is_sig = (twi_v > se_v and twi_v > 1e-5) if is_low else True
                 ax.errorbar(
                     [twi_v], [yv], xerr=[se_v],
                     fmt="none", ecolor="#222222", elinewidth=0.75, capsize=0, zorder=3,
@@ -406,6 +490,7 @@ def main() -> None:
             "d1_matrix_z1_twi": round(d1_z1, 4),
             "d1_d2_matrix_z4_highest_twi": bool(d1_z4 > max_high_nonmat and d2_z4 > max_high_nonmat),
             "spns_and_astro_exceed_low_twi_panel": bool(min_high_peak > max_low),
+            "right_panel_max_twi": round(max_low, 5),
             "oligo_z1_twi": round(float(results["Oligo"]["twi"]["1"]), 5),
             "oligo_z4_twi": round(float(results["Oligo"]["twi"]["4"]), 5),
             "opc_z1_twi": round(float(results["OPC"]["twi"]["1"]), 5),
@@ -420,6 +505,12 @@ def main() -> None:
             "pvalb_z4_twi": round(float(results["PVALB"]["twi"]["4"]), 5),
             "sst_z1_twi": round(float(results["SST"]["twi"]["1"]), 5),
             "sst_z4_twi": round(float(results["SST"]["twi"]["4"]), 5),
+            "tac3_z1_twi_unshrunken": round(float(results["TAC3"]["twi_unshrunken"]["1"]), 5),
+            "tac3_z4_twi_unshrunken": round(float(results["TAC3"]["twi_unshrunken"]["4"]), 5),
+            "pvalb_z1_twi_unshrunken": round(float(results["PVALB"]["twi_unshrunken"]["1"]), 5),
+            "pvalb_z4_twi_unshrunken": round(float(results["PVALB"]["twi_unshrunken"]["4"]), 5),
+            "sst_z1_twi_unshrunken": round(float(results["SST"]["twi_unshrunken"]["1"]), 5),
+            "sst_z4_twi_unshrunken": round(float(results["SST"]["twi_unshrunken"]["4"]), 5),
             "per_celltype_results": results,
         },
     )

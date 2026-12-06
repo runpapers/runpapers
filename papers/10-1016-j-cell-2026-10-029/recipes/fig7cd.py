@@ -43,8 +43,42 @@ from _fig7_utils import (
 )
 
 
+def _build_fig7c_design(
+    pb_counts: np.ndarray,
+    dz_meta,
+    donor_meta,
+    gene_names: np.ndarray,
+    donor_subset: set[str] | None,
+):
+    """Build literal STAR Methods dream design for Figure 7C on the n=131 aging cohort:
+    donor-averaged pct_intronic & pct_mt, per-(donor,zone) frac_contamination & log10(total UMI)."""
+    counts_f, genes_f, meta, zones, X, age_idx, Z_d, Z_v = build_dream_design(
+        pb_counts,
+        dz_meta,
+        donor_meta,
+        gene_names,
+        donor_subset=donor_subset,
+        use_dz_tech=False,
+        min_cpm=1.0,
+        min_prop=0.10,
+    )
+    # Column order in build_dream_design:
+    # 0..K-1: zone, K..K+4: PC1..5, K+5: pct_intronic, K+6: pct_mt,
+    # K+7: frac_contamination, K+8: logumi
+    K = len(zones)
+    vc = meta["frac_contamination"].to_numpy(dtype=np.float64)
+    X[:, K + 7] = (vc - vc.mean()) / (vc.std() + 1e-12)
+
+    keep_d = set(meta["donor_id"].unique())
+    km = dz_meta["donor_id"].isin(keep_d).to_numpy()
+    lib_all = pb_counts[km].sum(axis=1)
+    lu = np.log10(lib_all + 1.0)
+    X[:, K + 8] = (lu - lu.mean()) / (lu.std() + 1e-12)
+    return counts_f, genes_f, meta, zones, X, age_idx, Z_d, Z_v
+
+
 def _gls_swap_worker(args: tuple) -> np.ndarray:
-    """Covariate- and main-effect-preserving mixed-model GLS within-donor swap worker."""
+    """Sample-weighted covariate- and baseline-preserving mixed-model GLS within-donor swap worker."""
     seeds, yw, X, L_inv, df_r, col_ad, col_av, idx_d, idx_v = args
     out = np.empty(len(seeds), dtype=np.float64)
     p = X.shape[1]
@@ -80,6 +114,7 @@ def _gls_swap_worker(args: tuple) -> np.ndarray:
 
 def run_gls_swap_perms(
     y: np.ndarray,
+    w: np.ndarray,
     X: np.ndarray,
     Z_d: np.ndarray,
     Z_v: np.ndarray,
@@ -92,12 +127,14 @@ def run_gls_swap_perms(
     obs_diff: float,
     n_perm: int = 1000,
 ) -> tuple[float, float, float]:
-    """Run n_perm within-donor dorsal/ventral age-interaction swaps using median REML GLS covariance."""
+    """Run n_perm within-donor dorsal/ventral age-interaction swaps using sample-weighted REML GLS covariance."""
     t1_med = float(np.clip(np.median(thetas[:, 0]), 1e-4, 20.0))
     t2_med = float(np.clip(np.median(thetas[:, 1]), 1e-4, 20.0))
     N = X.shape[0]
     p = X.shape[1]
-    V = np.eye(N, dtype=np.float64) + t1_med * (Z_d @ Z_d.T) + t2_med * (Z_v @ Z_v.T)
+    w_bar = np.median(w, axis=1)
+    w_bar = w_bar / float(np.mean(w_bar))
+    V = np.diag(1.0 / np.maximum(w_bar, 1e-4)) + t1_med * (Z_d @ Z_d.T) + t2_med * (Z_v @ Z_v.T)
     L = linalg.cholesky(V, lower=True)
     L_inv = linalg.solve_triangular(L, np.eye(N, dtype=np.float64), lower=True)
     yw = L_inv @ y
@@ -107,7 +144,7 @@ def run_gls_swap_perms(
     XtViX_inv = linalg.inv(XtViX)
     df_r = float(N - np.linalg.matrix_rank(X))
 
-    # Observed GLS delta for completeness
+    # Observed weighted-GLS delta for apples-to-apples comparison
     B0 = XtViX_inv @ (Xw.T @ yw)
     r0 = yw - Xw @ B0
     s20 = np.sum(r0 ** 2, axis=0) / df_r
@@ -122,7 +159,7 @@ def run_gls_swap_perms(
     idx_d = np.array([meta.index[(meta["donor_id"] == d) & (meta["zone_str"] == zd)].values[0] for d in donors_u])
     idx_v = np.array([meta.index[(meta["donor_id"] == d) & (meta["zone_str"] == zv)].values[0] for d in donors_u])
 
-    n_w = _n_workers(16)
+    n_w = _n_workers(12)
     seed_chunks = [sc for sc in np.array_split(np.arange(10000, 10000 + n_perm), max(1, n_w)) if len(sc) > 0]
     tasks = [(sc, yw, X, L_inv, df_r, col_d, col_v, idx_d, idx_v) for sc in seed_chunks]
     if n_w > 1:
@@ -152,13 +189,17 @@ def main() -> None:
     twi_records = []
     d1_deg_data = None
     astro_deg_data = None
+    aging_cohort_donors: set[str] | None = None
 
     for label, fn, zcol, zd, zv in celltype_specs:
         pb, dz_m, d_m, gnames, info = stream_population_pseudobulk(data_dir / fn, zone_col=zcol)
-        # Fit dream REML LMM (donor-level technical covariates, CPM >= 1.0 in >= 10% samples)
-        counts_f, genes_f, meta, zones, X, age_idx, Z_d, Z_v = build_dream_design(
-            pb, dz_m, d_m, gnames, use_dz_tech=False, min_cpm=1.0, min_prop=0.10
+        # Fit dream REML LMM on the unified n=131 aging cohort (donor-averaged pct_intronic & pct_mt,
+        # per-sample frac_contamination & log10(total UMI), CPM >= 1.0 in >= 10% samples).
+        counts_f, genes_f, meta, zones, X, age_idx, Z_d, Z_v = _build_fig7c_design(
+            pb, dz_m, d_m, gnames, donor_subset=aging_cohort_donors
         )
+        if label == "D1 Matrix":
+            aging_cohort_donors = set(meta["donor_id"].unique())
         y, w, _ = voom_logcpm_and_weights(counts_f, X)
         res = fit_dream_reml(y, w, X, Z_d, Z_v, age_idx)
 
@@ -168,7 +209,7 @@ def main() -> None:
         delta_twi = twi_d - twi_v
 
         p_gls, p_reml, null_sd = run_gls_swap_perms(
-            y, X, Z_d, Z_v, res["thetas"], meta, zd, zv, age_idx[jd], age_idx[jv], delta_twi, n_perm=1000
+            y, w, X, Z_d, Z_v, res["thetas"], meta, zd, zv, age_idx[jd], age_idx[jv], delta_twi, n_perm=1000
         )
         twi_records.append(
             {
@@ -189,7 +230,7 @@ def main() -> None:
         )
 
         if label in ("D1 Matrix", "Astrocyte"):
-            # Panel 7D: mixed-residual voomWithDreamWeights + per-(donor,zone) QC + CPM >= 0.5
+            # Panel 7D (unchanged): mixed-residual voomWithDreamWeights + per-(donor,zone) QC + CPM >= 0.5
             c_7d, _, _, zones_7d, X_7d, age_7d, Zd_7d, Zv_7d = build_dream_design(
                 pb, dz_m, d_m, gnames, use_dz_tech=True, min_cpm=0.5, min_prop=0.10
             )
@@ -221,7 +262,9 @@ def main() -> None:
     # Plot Figure 7C (left) + Figure 7D (middle: D1 Matrix, right: Astrocyte)
     # -----------------------------------------------------------------------
     fig = plt.figure(figsize=(12.2, 4.1))
-    gs = gridspec.GridSpec(1, 3, width_ratios=[1.05, 1.15, 1.15], wspace=0.22, left=0.11, right=0.985, top=0.93, bottom=0.15)
+    gs = gridspec.GridSpec(
+        1, 3, width_ratios=[1.05, 1.15, 1.15], wspace=0.22, left=0.11, right=0.985, top=0.93, bottom=0.15
+    )
 
     # Panel C: Paired horizontal dot plot
     ax_c = fig.add_subplot(gs[0])
@@ -230,15 +273,15 @@ def main() -> None:
     blue_c = "#2B7BBA"
 
     for yi, rec in zip(y_pos, twi_records):
-        ax_c.scatter(rec["twi_ventral"], yi, color=blue_c, s=36, zorder=4)
-        ax_c.scatter(rec["twi_dorsal"], yi, color=red_c, s=36, zorder=4)
+        ax_c.scatter(rec["twi_ventral"], yi, color=blue_c, s=38, zorder=4)
+        ax_c.scatter(rec["twi_dorsal"], yi, color=red_c, s=38, zorder=4)
         if rec["sig_star"]:
-            ax_c.text(rec["twi_dorsal"] + 0.00008, yi, "*", fontsize=14, fontweight="bold", va="center", ha="left")
+            ax_c.text(rec["twi_dorsal"] + 0.00007, yi, "*", fontsize=14, fontweight="bold", va="center", ha="left")
 
     ax_c.set_yticks(y_pos)
     ax_c.set_yticklabels([r["cell_type"] for r in twi_records], fontsize=10)
     ax_c.set_ylim(-1.15, len(twi_records) - 0.45)
-    xmax_c = max(0.00275, max(r["twi_dorsal"] for r in twi_records) + 0.00035)
+    xmax_c = max(0.00255, max(r["twi_dorsal"] for r in twi_records) + 0.00032)
     ax_c.set_xlim(0.0, xmax_c)
     ax_c.set_xticks([0.0, 0.0005, 0.001, 0.0015, 0.002, 0.0025])
     ax_c.set_xticklabels(["0", "", "0.001", "", "0.002", ""])
@@ -332,7 +375,11 @@ def main() -> None:
         "d2_matrix_twi_z4": d2_rec["twi_ventral"],
         "d2_matrix_dorsal_gt_ventral": bool(d2_rec["twi_dorsal"] > d2_rec["twi_ventral"]),
         "d2_matrix_swap_p": d2_rec["perm_p_reml"],
+        "d1_striosome_twi_d": d1s_rec["twi_dorsal"],
+        "d1_striosome_twi_v": d1s_rec["twi_ventral"],
         "d1_striosome_swap_p": d1s_rec["perm_p_reml"],
+        "d2_striosome_twi_d": d2s_rec["twi_dorsal"],
+        "d2_striosome_twi_v": d2s_rec["twi_ventral"],
         "d2_striosome_swap_p": d2s_rec["perm_p_reml"],
         "astrocyte_twi_d": ast_rec["twi_dorsal"],
         "astrocyte_twi_v": ast_rec["twi_ventral"],

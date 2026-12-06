@@ -22,8 +22,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-import pandas as pd
-from scipy.ndimage import gaussian_filter1d
+from scipy.interpolate import CubicSpline
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _human_utils import (
@@ -44,6 +43,28 @@ SPATIAL_2L: list[str] = [
     "GLI3", "S100Z", "CPNE8",
     "KIAA2012", "FAM163A", "ENSG00000237626",
 ]
+
+
+def _natural_cubic_spline_basis(x: np.ndarray, df: int) -> np.ndarray:
+    """Evaluate natural cubic regression spline cardinal basis of degree df on [0, 1]."""
+    knots = np.linspace(0.0, 1.0, df)
+    B = np.empty((len(x), df), dtype=np.float64)
+    for j in range(df):
+        y = np.zeros(df, dtype=np.float64)
+        y[j] = 1.0
+        cs = CubicSpline(knots, y, bc_type="natural")
+        B[:, j] = cs(x)
+    return B
+
+
+def _fit_axis_spline(coords: np.ndarray, expr_mat: np.ndarray, n_bins: int = 45, df: int = 6) -> np.ndarray:
+    """Fit cell-level natural cubic regression spline along a 1D spatial axis and evaluate on n_bins grid."""
+    lo, hi = np.quantile(coords, [0.01, 0.99])
+    u = np.clip((coords - lo) / max(float(hi - lo), 1e-8), 0.0, 1.0)
+    B = _natural_cubic_spline_basis(u, df)
+    G = _natural_cubic_spline_basis(np.linspace(0.0, 1.0, n_bins), df)
+    coef, _, _, _ = np.linalg.lstsq(B, expr_mat.astype(np.float64), rcond=None)
+    return (G @ coef).T  # (n_genes, n_bins)
 
 
 def main() -> None:
@@ -74,9 +95,9 @@ def main() -> None:
         xy = grp[["x_position", "y_position"]].to_numpy(float)
         z = grp["z"].to_numpy()
         keep, dv, cp, _, _ = align_donor_d1_axes(xy, z)
-        # Orient axis V -> D (left=ventral=-0.5, right=dorsal=+0.5) and P -> C (left=putamen=-0.5, right=caudate=+0.5)
-        dv_all[idx] = -dv  # now V is negative, D is positive!
-        cp_all[idx] = cp   # P is negative, C is positive!
+        # Orient V -> D (left=ventral, right=dorsal) and P -> C (left=putamen, right=caudate)
+        dv_all[idx] = -dv
+        cp_all[idx] = cp
         keep_all[idx] = keep
 
     valid = sp_mask & keep_all & np.isfinite(dv_all) & np.isfinite(cp_all)
@@ -84,46 +105,38 @@ def main() -> None:
     cp_v = cp_all[valid]
     E_deg = expr[valid][:, deg_idx]
 
+    # Fit natural cubic regression splines (df=6) along V->D and P->C before row z-scoring
     n_bins = 45
-    dv_edges = np.quantile(dv_v, np.linspace(0.01, 0.99, n_bins + 1))
-    cp_edges = np.quantile(cp_v, np.linspace(0.01, 0.99, n_bins + 1))
-    dv_bin = np.clip(np.digitize(dv_v, dv_edges) - 1, 0, n_bins - 1)
-    cp_bin = np.clip(np.digitize(cp_v, cp_edges) - 1, 0, n_bins - 1)
-
-    mat_dv = np.zeros((len(deg_idx), n_bins), dtype=float)
-    mat_cp = np.zeros((len(deg_idx), n_bins), dtype=float)
-    for b in range(n_bins):
-        md = dv_bin == b
-        mc = cp_bin == b
-        if np.any(md):
-            mat_dv[:, b] = E_deg[md].mean(axis=0)
-        if np.any(mc):
-            mat_cp[:, b] = E_deg[mc].mean(axis=0)
-
-    # Lightly smooth along each spatial axis and row-z-score each axis independently (crisp bin structure matching 2K)
-    mat_dv_s = gaussian_filter1d(mat_dv, sigma=0.45, axis=1, mode="nearest")
-    mat_cp_s = gaussian_filter1d(mat_cp, sigma=0.45, axis=1, mode="nearest")
+    spline_df = 6
+    mat_dv_s = _fit_axis_spline(dv_v, E_deg, n_bins=n_bins, df=spline_df)
+    mat_cp_s = _fit_axis_spline(cp_v, E_deg, n_bins=n_bins, df=spline_df)
 
     mat_dv_z = (mat_dv_s - mat_dv_s.mean(axis=1, keepdims=True)) / np.maximum(mat_dv_s.std(axis=1, keepdims=True), 1e-8)
     mat_cp_z = (mat_cp_s - mat_cp_s.mean(axis=1, keepdims=True)) / np.maximum(mat_cp_s.std(axis=1, keepdims=True), 1e-8)
 
-    # Order genes: Dorsal-enriched (right-peaking in V->D) on top, Ventral-enriched (left-peaking) on bottom,
-    # sub-sorted by weighted center-of-mass along V->D!
+    # Order genes: Dorsal-high (top block) and Ventral-high (bottom block), each smoothly swept from P (left) to C (right)
     bin_coords = np.linspace(-1.0, 1.0, n_bins)
     dv_dir = (mat_dv_z @ bin_coords) / n_bins
-    # Dorsal-high (dv_dir > 0) first, ordered by descending peak / CP gradient; Ventral-high below
-    cp_dir = (mat_cp_z @ bin_coords) / n_bins
     is_ventral = dv_dir < 0
-    order = np.lexsort((cp_dir, -dv_dir, is_ventral))
+    cp_weights = np.exp(np.clip(mat_cp_z, -3.0, 3.0) * 1.2)
+    cp_com = (cp_weights @ bin_coords) / cp_weights.sum(axis=1)
+    order = np.lexsort((cp_com, is_ventral))
     mat_dv_z = mat_dv_z[order]
     mat_cp_z = mat_cp_z[order]
+
+    # Track P -> C monotonicity within Dorsal and Ventral blocks for automated verification
+    dorsal_cp_com = cp_com[order][~is_ventral[order]]
+    ventral_cp_com = cp_com[order][is_ventral[order]]
+    cp_monotonic_both_blocks = bool(
+        np.all(np.diff(dorsal_cp_com) >= -1e-12) and np.all(np.diff(ventral_cp_com) >= -1e-12)
+    )
 
     # Plot composite Figure 2K-L
     fig = plt.figure(figsize=(11.2, 6.2), dpi=250)
     gs = fig.add_gridspec(1, 2, width_ratios=[0.95, 1.85], wspace=0.18)
 
-    # Panel K: two side-by-side heatmaps (V<->D and P<->C)
-    gs_k = gs[0, 0].subgridspec(1, 2, wspace=0.04)
+    # Panel K: two side-by-side heatmaps (V<->D and P<->C) separated by crisp white gap
+    gs_k = gs[0, 0].subgridspec(1, 2, wspace=0.035)
     ax_kd = fig.add_subplot(gs_k[0, 0])
     ax_kc = fig.add_subplot(gs_k[0, 1])
 
@@ -135,25 +148,19 @@ def main() -> None:
         for sp_n in ["top", "bottom", "left", "right"]:
             ax.spines[sp_n].set_visible(False)
     ax_kd.set_ylabel("Zonal DE Genes", fontsize=11, labelpad=6)
-    ax_kd.text(0.0, -0.02, "V", transform=ax_kd.transAxes, ha="left", va="top", fontsize=10.5)
-    ax_kd.text(1.0, -0.02, "D", transform=ax_kd.transAxes, ha="right", va="top", fontsize=10.5)
-    ax_kd.annotate("", xy=(0.86, -0.038), xytext=(0.14, -0.038), xycoords="axes fraction",
-                   arrowprops=dict(arrowstyle="<|-|>", color="black", lw=0.9, mutation_scale=7))
+    ax_kd.text(0.0, -0.018, "V", transform=ax_kd.transAxes, ha="left", va="top", fontsize=10.5)
+    ax_kd.text(1.0, -0.018, "D", transform=ax_kd.transAxes, ha="right", va="top", fontsize=10.5)
+    ax_kd.annotate("", xy=(0.86, -0.036), xytext=(0.14, -0.036), xycoords="axes fraction",
+                   arrowprops=dict(arrowstyle="<|-|>", color="black", lw=1.0, mutation_scale=7))
 
-    ax_kc.text(0.0, -0.02, "P", transform=ax_kc.transAxes, ha="left", va="top", fontsize=10.5)
-    ax_kc.text(1.0, -0.02, "C", transform=ax_kc.transAxes, ha="right", va="top", fontsize=10.5)
-    ax_kc.annotate("", xy=(0.86, -0.038), xytext=(0.14, -0.038), xycoords="axes fraction",
-                   arrowprops=dict(arrowstyle="<|-|>", color="black", lw=0.9, mutation_scale=7))
+    ax_kc.text(0.0, -0.018, "P", transform=ax_kc.transAxes, ha="left", va="top", fontsize=10.5)
+    ax_kc.text(1.0, -0.018, "C", transform=ax_kc.transAxes, ha="right", va="top", fontsize=10.5)
+    ax_kc.annotate("", xy=(0.86, -0.036), xytext=(0.14, -0.036), xycoords="axes fraction",
+                   arrowprops=dict(arrowstyle="<|-|>", color="black", lw=1.0, mutation_scale=7))
 
-    cax = fig.add_axes([0.11, 0.055, 0.17, 0.022])
-    cb = fig.colorbar(im1, cax=cax, orientation="horizontal")
-    cb.set_ticks([-2, -1, 0, 1, 2])
-    cb.ax.tick_params(labelsize=8, length=2)
-    cb.set_label("Scaled Expression", fontsize=8.5, labelpad=2)
-    cb.ax.xaxis.set_label_position("top")
     ax_kd.text(-0.22, 1.04, "K", transform=ax_kd.transAxes, fontsize=14, fontweight="bold", va="top")
 
-    # Panel L: 3 x 3 spatial expression maps on donor s5
+    # Panel L: 3 x 3 spatial expression maps on donor s5 (unchanged)
     gs_l = gs[0, 1].subgridspec(3, 3, wspace=0.20, hspace=0.14)
     s5_idx = np.where(sp_mask & (obs["donor"].values == "s5"))[0]
     x5 = obs["x_position"].to_numpy(float)[s5_idx]
@@ -191,6 +198,18 @@ def main() -> None:
             add_scalebar(ax_l, 10000.0, "1 cm", loc=(0.48, -0.05), lw=1.8, fontsize=9)
 
     fig.subplots_adjust(left=0.05, right=0.96, top=0.93, bottom=0.14)
+    # Center horizontal colorbar cleanly beneath the two Panel K heatmaps
+    pos_kd = ax_kd.get_position()
+    pos_kc = ax_kc.get_position()
+    k_mid = 0.5 * (pos_kd.x0 + pos_kc.x1)
+    cb_w = 0.175
+    cax = fig.add_axes([k_mid - 0.5 * cb_w, 0.052, cb_w, 0.022])
+    cb = fig.colorbar(im1, cax=cax, orientation="horizontal")
+    cb.set_ticks([-2, -1, 0, 1, 2])
+    cb.ax.tick_params(labelsize=8, length=2)
+    cb.set_label("Scaled Expression", fontsize=8.5, labelpad=2)
+    cb.ax.xaxis.set_label_position("top")
+
     fig.savefig(out_dir / "fig2kl.png", dpi=250)
     plt.close(fig)
 
@@ -202,6 +221,8 @@ def main() -> None:
             "n_dorsal_enriched_degs": int(np.sum(~is_ventral)),
             "n_ventral_enriched_degs": int(np.sum(is_ventral)),
             "n_spatial_bins_per_axis": n_bins,
+            "spline_df": spline_df,
+            "cp_ordering_monotonic_both_blocks": cp_monotonic_both_blocks,
             "rep_donor_2l": "s5",
         },
     )
