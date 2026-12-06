@@ -1,12 +1,15 @@
 {
- "pack_hash": "7f584508866208034f9acfb38d8f5e2bce55c549ec74695cb901bf1130375c58",
+ "pack_hash": "a52aa1b3c3e99ded36648069bb4dc190a1d6dd465295639b7a74b69d346b82a8",
  "version": "0.1.0",
- "at": "2026-12-05T20:31:12-05:00",
+ "at": "2026-12-06T01:33:19-05:00",
  "by": "claude-opus-5-5",
  "verdict": "pass",
- "note": "Round 4, PASS 29 of 29. Both Round-3 fixes are in and nothing else changed. The Figure 3H eSPN cluster C check now requires the caudate (zones 2-3, true on all six seeds), and the exact zone-3 peak is recorded as a discrepancy. The published 4B OPC stars are corrected to zones 4 and 5, so 96 of 100 star calls match, with the four misses recorded. Provenance passes for 29 of 29, and SKILL.md lists all 44 discrepancies in step with targets.toml. The PI still has two print-as-published decisions: Figure 4D interneuron impact scores (the printed values come from shrunken input) and Figure 6E gene titles; both versions are recorded either way. Report: projects/runpapers/tasks/T-0919/docs/referee-review-r4.md",
+ "note": "Round 6 (d3a5100): all five Round-5 fixes are in, with targets, notes and SKILL.md changed only; the code that ran is the code committed for all 29 recipes. The D1 Matrix ventral shift in 7C, the 6I rotation-null shape and the per-cell-type shrinkage choice in 4D are now recorded and stated plainly; the circular 2K check is gone; the 3E-H outlier filter is disclosed. 217 required checks pass and 48 differences are recorded one for one in SKILL.md; lint and pre-publish are clean. Report: projects/runpapers/tasks/T-0926/docs/referee-review-r6.md",
  "figures": {
-  "fig3defgh": "pass: eSPN C in caudate on 6/6 seeds; exact zone-3 peak recorded",
-  "fig4bc": "pass: OPC reference corrected; 96/100 stars, 4 recorded"
+  "fig7cd": "pass: ventral shift recorded, expected values match pixel readings",
+  "fig4d": "pass: shrinkage choice disclosed, max check is a range",
+  "fig2kl": "pass: circular check removed",
+  "fig6fghi": "pass: rotation-null median recorded as a difference",
+  "fig3defgh": "pass: outlier filter disclosed"
  }
 }
