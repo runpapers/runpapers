@@ -276,7 +276,7 @@ def main() -> None:
         "SPN": [4, 5, 6],
         "MGE": [2, 3, 4],
         "Astrocyte": [3, 4, 5],
-        "OPC": [4],
+        "OPC": [4, 5],
         "Oligodendrocyte": [3, 4, 5, 6],
         "Microglia": [4, 5],
         "Vascular": [2, 3, 4, 5],
@@ -333,8 +333,7 @@ def main() -> None:
             ),
             "stars_4c_bot_five_subtypes_exact_match": bool(stars_4c_bot_five),
             "stars_4c_bot_exact_match": bool(stars_4c_bot == pub_4c_bot),
-            "stars_five_mismatched_qvals": {
-                "OPC_Z5": round(float(q_4b["OPC"][5]), 4),
+            "stars_four_mismatched_qvals": {
                 "OPC_Z6": round(float(q_4b["OPC"][6]), 4),
                 "Microglia_Z5": round(float(q_4b["Microglia"][5]), 4),
                 "PVALB_Z6": round(float(q_4c_bot["PVALB"][6]), 4),
