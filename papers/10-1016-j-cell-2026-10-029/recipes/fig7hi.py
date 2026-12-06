@@ -278,10 +278,21 @@ def main() -> None:
         "n_genes_logcpm_gt3": n_genes_hi,
         "n_genes_expressed": n_genes_expr,
         "panel_7h_pairs": pair_stats,
+        "panel_7h_z1_z2_r": pair_stats["Z1_Z2"]["pearson_r"],
+        "panel_7h_z1_z3_r": pair_stats["Z1_Z3"]["pearson_r"],
+        "panel_7h_z1_z4_r": pair_stats["Z1_Z4"]["pearson_r"],
+        "panel_7h_z1_z5_r": pair_stats["Z1_Z5"]["pearson_r"],
         "panel_7h_z1_z6_r": pair_stats["Z1_Z6"]["pearson_r"],
         "panel_7h_all_positive_r": bool(all(v["pearson_r"] > 0 for v in pair_stats.values())),
         "panel_7h_z1_z5_strongest": bool(
             pair_stats["Z1_Z5"]["pearson_r"] == max(v["pearson_r"] for v in pair_stats.values())
+        ),
+        "panel_7h_sig_pattern_matches": bool(
+            pair_stats["Z1_Z2"]["p_value"] >= 0.05
+            and pair_stats["Z1_Z3"]["p_value"] < 0.05
+            and pair_stats["Z1_Z4"]["p_value"] < 0.05
+            and pair_stats["Z1_Z5"]["p_value"] < 0.05
+            and pair_stats["Z1_Z6"]["p_value"] >= 0.05
         ),
         "panel_7i_spearman_rho": round(rho_obs, 4),
         "panel_7i_emp_p": round(emp_p_rho, 5),

@@ -272,6 +272,33 @@ def main() -> None:
     stars_4c_rat = _sig_zones(q_4c_rat)
     stars_4c_bot = _sig_zones(q_4c_bot)
 
+    pub_4b = {
+        "SPN": [4, 5, 6],
+        "MGE": [2, 3, 4],
+        "Astrocyte": [3, 4, 5],
+        "OPC": [4],
+        "Oligodendrocyte": [3, 4, 5, 6],
+        "Microglia": [4, 5],
+        "Vascular": [2, 3, 4, 5],
+    }
+    pub_4c_bot = {
+        "D1D2 eSPN": [],
+        "D2 SMYD2-HTR7": [2, 4, 5, 6],
+        "D1 NUDAP": [],
+        "PVALB": [2, 3, 6],
+        "SST": [],
+        "TAC3": [2, 3, 6],
+        "Chol": [6],
+    }
+    stars_4b_five = all(
+        stars_4b[k] == pub_4b[k]
+        for k in ("SPN", "MGE", "Astrocyte", "Oligodendrocyte", "Vascular")
+    )
+    stars_4c_bot_five = all(
+        stars_4c_bot[k] == pub_4c_bot[k]
+        for k in ("D1D2 eSPN", "D2 SMYD2-HTR7", "D1 NUDAP", "SST", "Chol")
+    )
+
     save_metrics(
         out_dir,
         {
@@ -293,6 +320,8 @@ def main() -> None:
             "stars_4c_ratio": stars_4c_rat,
             "stars_4c_bot": stars_4c_bot,
             "stars_4b_spn_exact_z4_z5_z6": bool(stars_4b["SPN"] == [4, 5, 6]),
+            "stars_4b_five_classes_exact_match": bool(stars_4b_five),
+            "stars_4b_exact_match": bool(stars_4b == pub_4b),
             "stars_4c_top_exact_match": bool(
                 stars_4c_top == {"D1 Matrix": [3], "D1 Striosome": [], "D2 Matrix": [], "D2 Striosome": [3, 4]}
             ),
@@ -302,6 +331,15 @@ def main() -> None:
             "stars_4c_bot_no_spurious_espn_nudap_sst": bool(
                 stars_4c_bot["D1D2 eSPN"] == [] and stars_4c_bot["D1 NUDAP"] == [] and stars_4c_bot["SST"] == []
             ),
+            "stars_4c_bot_five_subtypes_exact_match": bool(stars_4c_bot_five),
+            "stars_4c_bot_exact_match": bool(stars_4c_bot == pub_4c_bot),
+            "stars_five_mismatched_qvals": {
+                "OPC_Z5": round(float(q_4b["OPC"][5]), 4),
+                "OPC_Z6": round(float(q_4b["OPC"][6]), 4),
+                "Microglia_Z5": round(float(q_4b["Microglia"][5]), 4),
+                "PVALB_Z6": round(float(q_4c_bot["PVALB"][6]), 4),
+                "TAC3_Z6": round(float(q_4c_bot["TAC3"][6]), 4),
+            },
             "stars_4b_total_count": int(sum(len(v) for v in stars_4b.values())),
             "stars_4c_total_count": int(
                 sum(len(v) for v in stars_4c_top.values())

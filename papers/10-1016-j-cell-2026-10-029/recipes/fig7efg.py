@@ -517,6 +517,9 @@ def main() -> None:
         "pub10_oxphos_first": bool(
             len(pub10_go) > 0 and pub10_go.iloc[0]["term"] == "GOBP_OXIDATIVE_PHOSPHORYLATION"
         ),
+        "pub10_order_matches_published": bool(
+            pub10_go["term"].tolist() == [t for t, _ in PUBLISHED_7E_PATHWAYS]
+        ),
         "pub10_matches_denovo_top10": bool(
             set(pub10_go["term"].tolist()) == set(top_terms_list)
         ),
