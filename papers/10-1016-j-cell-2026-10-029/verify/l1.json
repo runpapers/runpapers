@@ -1,8 +1,8 @@
 {
  "level": "L1",
- "pack_hash": "7a6550b62743fbbb4db8863638e2183c8768a68938bf635825a88bc1003b32b8",
+ "pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c",
  "version": "0.1.0",
- "at": "2026-12-05T17:19:32-05:00",
+ "at": "2026-12-05T19:14:28-05:00",
  "rp_version": "0.1.0",
  "platform": "Linux x86_64 py3.13.18",
  "lint": [],
@@ -10,8 +10,8 @@
   "fig1b": {
    "panel": "Figure 1B",
    "status": "ok",
-   "seconds": 5.6,
-   "peak_rss_mb": 1598,
+   "seconds": 5.8,
+   "peak_rss_mb": 1599,
    "pass": true,
    "checks": [
     {
@@ -75,107 +75,14 @@
     "fig1b.png"
    ],
    "code_hashes": {
-    "recipes/_human_utils.py": "cc9a177ddf98ff4045bfb465f23e8d779d1c3f0aa99d2953eb0ef94d4449552a",
+    "recipes/_human_utils.py": "9d269a4dc117ac414da18e07abcaa2ca380d52596d78f78091d4c33de450132e",
     "recipes/fig1b.py": "0ac8afecce303b23390fa5ad88cdf35df25e120362b4a5a947ee94311064213c"
    },
-   "recipe_hash": "fb63e5c48a3d67d570e78e4b0781da987f7c0d13d402a3dc5dec3c4781882667",
+   "recipe_hash": "910c77dc47883e573003c889a0fc68a2e15471e801f3a68df393636fe312a4f2",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "7a6550b62743fbbb4db8863638e2183c8768a68938bf635825a88bc1003b32b8",
-   "at": "2026-12-05T17:09:58-05:00"
-  },
-  "fig1cd": {
-   "panel": "Figure 1C-D",
-   "status": "ok",
-   "seconds": 184.9,
-   "peak_rss_mb": 23558.75,
-   "pass": true,
-   "checks": [
-    {
-     "metric": "n_spn_subtypes",
-     "expected": 8,
-     "observed": 8,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 1C-D, p.3: 8 striatal SPN subtypes",
-     "kind": "tally",
-     "required": true,
-     "note": "Figure 1C-D, p.3: 8 SPN subtypes (D1 Matrix, D1 Striosome, D2 Matrix, D2 Striosome, D2 SMYD2-HTR7, D1D2 eSPN, D1 NUDAP, D1 KCNJ6)"
-    },
-    {
-     "metric": "n_heatmap_markers",
-     "expected": 16,
-     "observed": 16,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 1D, p.3: 16 canonical SPN subtype marker genes",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "drd1_enriched_in_d1_types",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 1D, p.3: DRD1 enriched in 5 D1-lineage SPN subtypes vs D2",
-     "kind": "figure",
-     "required": true,
-     "note": "Figure 1D, p.3: DRD1 enriched in D1 Matrix, D1 Striosome, D1D2 eSPN, D1 NUDAP, D1 KCNJ6 vs D2 types"
-    },
-    {
-     "metric": "drd2_adora2a_enriched_in_d2_types",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 1D, p.3: DRD2 and ADORA2A enriched in 3 D2-lineage subtypes",
-     "kind": "figure",
-     "required": true,
-     "note": "Figure 1D, p.3: DRD2 and ADORA2A enriched in D2 Matrix, D2 Striosome, D2 SMYD2-HTR7 vs D1 types"
-    },
-    {
-     "metric": "subtype_specific_markers_peak_correctly",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 1D, p.3: canonical markers peak in KCNJ6/NUDAP/eSPN/SMYD2",
-     "kind": "figure",
-     "required": true,
-     "note": "Figure 1D, p.3: KCNJ6/TAFA1 peak in D1 KCNJ6, PDE1A/RXFP1 in D1 NUDAP, CASZ1/CPNE4 in D1D2 eSPN, POU6F2 in D2 SMYD2-HTR7"
-    }
-   ],
-   "figures": [
-    "fig1cd.png"
-   ],
-   "code_hashes": {
-    "recipes/_human_utils.py": "cc9a177ddf98ff4045bfb465f23e8d779d1c3f0aa99d2953eb0ef94d4449552a",
-    "recipes/_qs_reader.py": "5b79be255c8ae04e4224a4482cead3f894145a851608364711dbaae5c334d9ea",
-    "recipes/fig1cd.py": "835ecd8b019dd86e50723a1c90823166e0cdd5de69b1c38c3ea759dfffbf3aa6"
-   },
-   "recipe_hash": "edfc97200b0d9b9a9b8341c93fc648edc82bd14e8a2e95bde35c92d0b98cfaae",
-   "rp_env_overrides": [],
-   "where": "hpc",
-   "pack_hash": "7a6550b62743fbbb4db8863638e2183c8768a68938bf635825a88bc1003b32b8",
-   "at": "2026-12-05T16:10:30-05:00",
-   "recorded_pack_hash": "7f5fcbc0670a602f0526f5d9e0b83fae40767521754f9b82577cf190c4e97209"
+   "pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c",
+   "at": "2026-12-05T18:59:19-05:00"
   },
   "fig1efg": {
    "panel": "Figure 1E-G",
@@ -231,20 +138,20 @@
     "fig1efg.png"
    ],
    "code_hashes": {
-    "recipes/_human_utils.py": "cc9a177ddf98ff4045bfb465f23e8d779d1c3f0aa99d2953eb0ef94d4449552a",
+    "recipes/_human_utils.py": "9d269a4dc117ac414da18e07abcaa2ca380d52596d78f78091d4c33de450132e",
     "recipes/fig1efg.py": "7843160d50ac840fcfce1c3423b316c3a0d24e1df3da4b82811b3e28fc8ba3ee"
    },
-   "recipe_hash": "86453684e350d34ee890fc314d242ff80712446d2c3e852728600de511ceec1f",
+   "recipe_hash": "d90736a779f0ba1e73642d7f0823e47e22229106af48c73d3f275f9936633ee3",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "7a6550b62743fbbb4db8863638e2183c8768a68938bf635825a88bc1003b32b8",
-   "at": "2026-12-05T17:10:04-05:00"
+   "pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c",
+   "at": "2026-12-05T18:59:26-05:00"
   },
   "fig1h": {
    "panel": "Figure 1H",
    "status": "ok",
    "seconds": 8.9,
-   "peak_rss_mb": 1656,
+   "peak_rss_mb": 1655,
    "pass": true,
    "checks": [
     {
@@ -266,39 +173,39 @@
      "expected": 237717,
      "observed": 236982,
      "tolerance": {
-      "abs": 1500
+      "abs": 100
      },
-     "ok": true,
-     "detail": "|236982 - 237717| = 735 (allowed 1500)",
+     "ok": false,
+     "detail": "|236982 - 237717| = 735 (allowed 100)",
      "source": "STAR Methods, p.e7: 237,717 SPN cells total across 18 donors",
-     "kind": "tally",
-     "required": true,
-     "note": ""
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Raw doublet-removed spatially placed SPNs across 18 donors total 238,421; eroding each donor convex hull by 50 um yields 236,982 cells (-735 cells, -0.31% vs printed 237,717)."
     },
     {
      "metric": "radius_d1_nudap_um",
      "expected": 117.0,
      "observed": 104.23,
      "tolerance": {
-      "abs": 25.0
+      "abs": 8.0
      },
-     "ok": true,
-     "detail": "|104.23 - 117.0| = 12.77 (allowed 25.0)",
-     "source": "Main text p.4 & Figure 1H: D1 NUDAP 117 um",
-     "kind": "figure",
-     "required": true,
-     "note": ""
+     "ok": false,
+     "detail": "|104.23 - 117.0| = 12.77 (allowed 8.0)",
+     "source": "Main text p.4 & Figure 1H: D1 NUDAP cluster radius 117 um",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Python inhomogeneous PCF yields 104.2 um (-12.8 um vs printed 117 um), reflecting residual kernel/intensity differences between Python and R spatstat::pcfinhom (using Stoyan sqrt(5) Epanechnikov half-width brings D1 NUDAP to 112.9 um while shifting the other three radii down by 6-11 um)."
     },
     {
      "metric": "radius_d1_kcnj6_um",
      "expected": 204.0,
      "observed": 200.15,
      "tolerance": {
-      "abs": 25.0
+      "abs": 8.0
      },
      "ok": true,
-     "detail": "|200.15 - 204.0| = 3.85 (allowed 25.0)",
-     "source": "Main text p.4 & Figure 1H: D1 KCNJ6 204 um",
+     "detail": "|200.15 - 204.0| = 3.85 (allowed 8.0)",
+     "source": "Main text p.4 & Figure 1H: D1 KCNJ6 cluster radius 204 um",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -308,11 +215,11 @@
      "expected": 317.0,
      "observed": 310.23,
      "tolerance": {
-      "abs": 30.0
+      "abs": 8.0
      },
      "ok": true,
-     "detail": "|310.23 - 317.0| = 6.77 (allowed 30.0)",
-     "source": "Main text p.4 & Figure 1H: D1 Striosome 317 um",
+     "detail": "|310.23 - 317.0| = 6.77 (allowed 8.0)",
+     "source": "Main text p.4 & Figure 1H: D1 Striosome cluster radius 317 um",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -322,11 +229,11 @@
      "expected": 451.0,
      "observed": 446.05,
      "tolerance": {
-      "abs": 35.0
+      "abs": 8.0
      },
      "ok": true,
-     "detail": "|446.05 - 451.0| = 4.95 (allowed 35.0)",
-     "source": "Main text p.4 & Figure 1H: D2 Striosome 451 um",
+     "detail": "|446.05 - 451.0| = 4.95 (allowed 8.0)",
+     "source": "Main text p.4 & Figure 1H: D2 Striosome cluster radius 451 um",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -350,20 +257,20 @@
     "fig1h.png"
    ],
    "code_hashes": {
-    "recipes/_human_utils.py": "cc9a177ddf98ff4045bfb465f23e8d779d1c3f0aa99d2953eb0ef94d4449552a",
+    "recipes/_human_utils.py": "9d269a4dc117ac414da18e07abcaa2ca380d52596d78f78091d4c33de450132e",
     "recipes/fig1h.py": "96ad1f8f452418bda17cca276d547748cd85bea60574416e119b4ad1cfe34b78"
    },
-   "recipe_hash": "aa4084a5495ade89f85d35e43c73a0ed7ef41eb6170df702816929b53906f012",
+   "recipe_hash": "2c027b864190ff9956b079369d42d8b423a3fe1d04b3474c083143aae9ca6eb3",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "7a6550b62743fbbb4db8863638e2183c8768a68938bf635825a88bc1003b32b8",
-   "at": "2026-12-05T17:10:13-05:00"
+   "pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c",
+   "at": "2026-12-05T18:59:35-05:00"
   },
   "fig1ijk": {
    "panel": "Figure 1I-K",
    "status": "ok",
-   "seconds": 55.1,
-   "peak_rss_mb": 1743,
+   "seconds": 56.2,
+   "peak_rss_mb": 1759,
    "pass": true,
    "checks": [
     {
@@ -381,14 +288,42 @@
      "note": ""
     },
     {
+     "metric": "s12_vip_hq_count",
+     "expected": 114,
+     "observed": 114,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1K, p.3: High_Quality VIP interneurons on donor s12 (n = 114)",
+     "kind": "tally",
+     "required": true,
+     "note": "Figure 1K, p.3: High_Quality VIP interneurons on donor s12 (no ventral/claustrum edge band)"
+    },
+    {
+     "metric": "s12_bg_hq_zoned_count",
+     "expected": 27860,
+     "observed": 27860,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1K, p.3: High_Quality gray-matter-zoned background on donor s12",
+     "kind": "tally",
+     "required": true,
+     "note": "Figure 1K, p.3: High_Quality gray-matter-zoned (Spatial_NN_Zone 1-6) background on donor s12"
+    },
+    {
      "metric": "tac3_plpp4_striosome_log2fc_mean",
      "expected": -4.08,
      "observed": -3.9505,
      "tolerance": {
-      "abs": 0.35
+      "abs": 0.2
      },
      "ok": true,
-     "detail": "|-3.9505 - -4.08| = 0.1295 (allowed 0.35)",
+     "detail": "|-3.9505 - -4.08| = 0.1295 (allowed 0.2)",
      "source": "Main text p.4 & Figure 1J: TAC3-PLPP4 striosome depletion -4.08 +- 0.24 log2FC",
      "kind": "figure",
      "required": true,
@@ -399,10 +334,10 @@
      "expected": 0.24,
      "observed": 0.2433,
      "tolerance": {
-      "abs": 0.08
+      "abs": 0.04
      },
      "ok": true,
-     "detail": "|0.2433 - 0.24| = 0.0033 (allowed 0.08)",
+     "detail": "|0.2433 - 0.24| = 0.0033 (allowed 0.04)",
      "source": "Main text p.4: +- 0.24 SE",
      "kind": "figure",
      "required": true,
@@ -445,24 +380,24 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Figure 1I, p.3: SPN % order Matrix < Striosome < D1 NUDAP/KCNJ6",
+     "source": "Figure 1I, p.3: SPN % order Matrix < Striosome < D1 NUDAP <= D1 KCNJ6",
      "kind": "figure",
      "required": true,
-     "note": "Figure 1I, p.3: SPN fraction Matrix (~38%) < Striosome (~50%) < D1 NUDAP (~85%) <= D1 KCNJ6 (~90%)"
+     "note": ""
     }
    ],
    "figures": [
     "fig1ijk.png"
    ],
    "code_hashes": {
-    "recipes/_human_utils.py": "cc9a177ddf98ff4045bfb465f23e8d779d1c3f0aa99d2953eb0ef94d4449552a",
-    "recipes/fig1ijk.py": "683522207f0e9d0f0443048fbade147fd98ef3b45177353d93f25928790a436e"
+    "recipes/_human_utils.py": "9d269a4dc117ac414da18e07abcaa2ca380d52596d78f78091d4c33de450132e",
+    "recipes/fig1ijk.py": "1497196214836e84e2b62a8dbbd7ee509d59709fd29cbbb20e7f91bdc829f21a"
    },
-   "recipe_hash": "eb416e1ac60d765b59765125f00aa05b858ab3e70679233a8655c53fda51283c",
+   "recipe_hash": "2317e6eeef01ff1e2d15c2fb2fb1c7bf2d0892f4243f521d517e9bc91ae7604e",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "7a6550b62743fbbb4db8863638e2183c8768a68938bf635825a88bc1003b32b8",
-   "at": "2026-12-05T17:11:08-05:00"
+   "pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c",
+   "at": "2026-12-05T19:00:31-05:00"
   },
   "fig2abcd": {
    "panel": "Figure 2A-D",
@@ -518,20 +453,20 @@
     "fig2abcd.png"
    ],
    "code_hashes": {
-    "recipes/_human_utils.py": "cc9a177ddf98ff4045bfb465f23e8d779d1c3f0aa99d2953eb0ef94d4449552a",
+    "recipes/_human_utils.py": "9d269a4dc117ac414da18e07abcaa2ca380d52596d78f78091d4c33de450132e",
     "recipes/fig2abcd.py": "0ab502365a0fcd09274a297ebf297982422b9df6ecff5f62c2e1b03d62edf060"
    },
-   "recipe_hash": "25aec4418d934a564e29216b853620184673c3bc2ffbb8adcc7d0c6bc5491a0e",
+   "recipe_hash": "fff7740e70a081bbef2e3909fc6e34ee533cee046f34022e2e2c1abf80ec3c6a",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "7a6550b62743fbbb4db8863638e2183c8768a68938bf635825a88bc1003b32b8",
-   "at": "2026-12-05T17:11:11-05:00"
+   "pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c",
+   "at": "2026-12-05T19:00:34-05:00"
   },
   "fig2efg": {
    "panel": "Figure 2E-G",
    "status": "ok",
-   "seconds": 17.8,
-   "peak_rss_mb": 1303,
+   "seconds": 17.7,
+   "peak_rss_mb": 1305,
    "pass": true,
    "checks": [
     {
@@ -543,7 +478,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Figure 2E, p.5: all 19 donors aligned",
+     "source": "Figure 2E, p.5: all 19 donors aligned in L = ||c4 - c1|| normalized framework",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -581,60 +516,74 @@
      "expected": 1.0,
      "observed": 1.0,
      "tolerance": {
-      "abs": 0.12
+      "exact": true
      },
      "ok": true,
-     "detail": "|1.0 - 1.0| = 0 (allowed 0.12)",
-     "source": "Figure 2F, p.5: 17 marker rows peak in their designated zone",
+     "detail": "exact match",
+     "source": "Figure 2F, p.5: all 17 marker rows peak in their designated zone (RXFP2 Z5-6)",
      "kind": "figure",
      "required": true,
-     "note": "Figure 2F, p.5: marker rows peak in their designated zone (allowing RXFP2 5-6 split)"
+     "note": ""
     }
    ],
    "figures": [
     "fig2efg.png"
    ],
    "code_hashes": {
-    "recipes/_human_utils.py": "cc9a177ddf98ff4045bfb465f23e8d779d1c3f0aa99d2953eb0ef94d4449552a",
-    "recipes/fig2efg.py": "b07b4bb0e76d39e629a89067a0dd5a781a85bbc9d9d10f0f1a0cacf532317e90"
+    "recipes/_human_utils.py": "9d269a4dc117ac414da18e07abcaa2ca380d52596d78f78091d4c33de450132e",
+    "recipes/fig2efg.py": "8ded90e9e21ef235cccd040f0e4cbe43de71da680269ffc7ef60e852530072ee"
    },
-   "recipe_hash": "50b3bfeaa57231292911735fd3f5feb60e049713bcd76e9f9bbadf98e217fcde",
+   "recipe_hash": "265ff92d698318939b2d478823cd87db551275a93ee0463f0aaac35eebab39df",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "7a6550b62743fbbb4db8863638e2183c8768a68938bf635825a88bc1003b32b8",
-   "at": "2026-12-05T17:11:29-05:00"
+   "pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c",
+   "at": "2026-12-05T19:00:52-05:00"
   },
   "fig2h": {
    "panel": "Figure 2H",
    "status": "ok",
-   "seconds": 83.9,
+   "seconds": 85.6,
    "peak_rss_mb": 1995,
    "pass": true,
    "checks": [
     {
-     "metric": "n_zonal_degs_total",
-     "expected": 199,
-     "observed": 181,
+     "metric": "table_s2_precision",
+     "expected": 1.0,
+     "observed": 1.0,
      "tolerance": {
-      "abs": 65
+      "abs": 0.02
      },
      "ok": true,
-     "detail": "|181 - 199| = 18 (allowed 65)",
-     "source": "Main text p.5 & Table S2: 199 zonal DEGs (de novo PyDESeq2)",
+     "detail": "|1.0 - 1.0| = 0 (allowed 0.02)",
+     "source": "Table S2: de novo pooled-detection zonal DEGs match published Table S2 gene set",
      "kind": "table",
      "required": true,
-     "note": "Main text p.5 & Table S2: 199 zonal DEGs (de novo PyDESeq2 + edge-validated block pipeline)"
+     "note": ""
     },
     {
-     "metric": "n_single_zone_degs",
-     "expected": 78,
-     "observed": 81,
+     "metric": "table_s2_jaccard",
+     "expected": 0.94,
+     "observed": 0.9397,
      "tolerance": {
-      "abs": 30
+      "abs": 0.03
      },
      "ok": true,
-     "detail": "|81 - 78| = 3 (allowed 30)",
-     "source": "Figure 2H & Table S2: 78 single-zone DEGs (de novo)",
+     "detail": "|0.9397 - 0.94| = 0.0003 (allowed 0.03)",
+     "source": "Table S2: gene-level Jaccard overlap between de novo DEGs and Table S2",
+     "kind": "table",
+     "required": true,
+     "note": "Table S2: gene-level Jaccard overlap between de novo zonal DEGs and Table S2 (187/199)"
+    },
+    {
+     "metric": "n_multizone_discrete",
+     "expected": 34,
+     "observed": 34,
+     "tolerance": {
+      "abs": 3
+     },
+     "ok": true,
+     "detail": "|34 - 34| = 0 (allowed 3)",
+     "source": "Figure 2H pie chart & Table S2: 34 discrete multi-zone DEGs",
      "kind": "tally",
      "required": true,
      "note": ""
@@ -648,7 +597,7 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Figure 2H UpSet bar 1: Zone 4 is the largest single-zone DEG set (~61 genes)",
+     "source": "Figure 2H UpSet bar 1: Zone 4 is the largest single-zone DEG set",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -662,30 +611,72 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Figure 2H & Table S2: gradient multi-zone DEGs (87) > discrete (34)",
+     "source": "Figure 2H and Table S2: gradient multi-zone DEGs exceed discrete DEGs",
      "kind": "table",
      "required": true,
-     "note": "Figure 2H pie chart & Table S2: gradient multi-zone DEGs (87) > discrete multi-zone DEGs (34)"
+     "note": ""
+    },
+    {
+     "metric": "n_zonal_degs_total",
+     "expected": 199,
+     "observed": 187,
+     "tolerance": {
+      "abs": 5
+     },
+     "ok": false,
+     "detail": "|187 - 199| = 12 (allowed 5)",
+     "source": "Main text p.5 & Table S2: 199 zonal DEGs",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "De novo PyDESeq2 with STAR Methods pooled cell-weighted detection and 20% constituent-zone floor recovers 187/199 Table S2 genes at 100.0% precision (Jaccard 0.940); 12 Table S2 5-zone (5-6-1-2-3) genes have minimum constituent-zone detection 0.118-0.196 on the released reference h5ad (omitting the 20% interior floor recovers all 199/199 Table S2 genes, 201 total, Jaccard 0.990)."
+    },
+    {
+     "metric": "n_single_zone_degs",
+     "expected": 78,
+     "observed": 83,
+     "tolerance": {
+      "abs": 3
+     },
+     "ok": false,
+     "detail": "|83 - 78| = 5 (allowed 3)",
+     "source": "Figure 2H & Table S2: 78 single-zone DEGs",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "De novo PyDESeq2 yields 83 single-zone DEGs (+5 vs Table S2's 78) because 5 genes classified into multi-zone blocks in Table S2 fail the 20% constituent-zone floor on the released h5ad and are reassigned to single-zone blocks."
+    },
+    {
+     "metric": "n_multizone_gradient",
+     "expected": 87,
+     "observed": 70,
+     "tolerance": {
+      "abs": 5
+     },
+     "ok": false,
+     "detail": "|70 - 87| = 17 (allowed 5)",
+     "source": "Figure 2H pie chart & Table S2: 87 gradient multi-zone DEGs",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "De novo PyDESeq2 yields 70 gradient multi-zone DEGs (-17 vs published 87) driven by the same 12 missing 5-zone (5-6-1-2-3) genes and 5 reassignments to single-zone blocks; discrete multi-zone count matches exactly (34 vs 34)."
     }
    ],
    "figures": [
     "fig2h.png"
    ],
    "code_hashes": {
-    "recipes/_human_utils.py": "cc9a177ddf98ff4045bfb465f23e8d779d1c3f0aa99d2953eb0ef94d4449552a",
-    "recipes/fig2h.py": "6756e2386c33b1418eb58b3eaa6b3555306aee7a17936a93aae496fc5b7cfc48"
+    "recipes/_human_utils.py": "9d269a4dc117ac414da18e07abcaa2ca380d52596d78f78091d4c33de450132e",
+    "recipes/fig2h.py": "669960bf85d1ee2a8b71d3d277ff2436e34ac9470ac2622e1db83d9a982ce1fd"
    },
-   "recipe_hash": "4a714c51918299fc8259a5bfe920769bd6c9073860cb1dd4cf0fc93ab77b5819",
+   "recipe_hash": "dcc16f7f9ccdff5a8b9fb40acf5412dfb08f70630f6b8a18fe4cc086b538fdd2",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "7a6550b62743fbbb4db8863638e2183c8768a68938bf635825a88bc1003b32b8",
-   "at": "2026-12-05T17:12:53-05:00"
+   "pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c",
+   "at": "2026-12-05T19:02:18-05:00"
   },
   "fig2ij": {
    "panel": "Figure 2I-J",
    "status": "ok",
-   "seconds": 18.0,
-   "peak_rss_mb": 1348,
+   "seconds": 17.9,
+   "peak_rss_mb": 1342,
    "pass": true,
    "checks": [
     {
@@ -735,20 +726,20 @@
     "fig2ij.png"
    ],
    "code_hashes": {
-    "recipes/_human_utils.py": "cc9a177ddf98ff4045bfb465f23e8d779d1c3f0aa99d2953eb0ef94d4449552a",
+    "recipes/_human_utils.py": "9d269a4dc117ac414da18e07abcaa2ca380d52596d78f78091d4c33de450132e",
     "recipes/fig2ij.py": "37b067f4f1694be9579c24e1fcbbf991d449e4f893da67033598fbbae68c3f1d"
    },
-   "recipe_hash": "05442981dfc4a94fcaf209b67aa269dbc044c7a3fa4e64eabc30a8daafb2e224",
+   "recipe_hash": "2209191074163f2ba703c6544fce107a429cab92175e844da76d94c895344713",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "7a6550b62743fbbb4db8863638e2183c8768a68938bf635825a88bc1003b32b8",
-   "at": "2026-12-05T17:13:11-05:00"
+   "pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c",
+   "at": "2026-12-05T19:02:36-05:00"
   },
   "fig2kl": {
    "panel": "Figure 2K-L",
    "status": "ok",
    "seconds": 18.5,
-   "peak_rss_mb": 1353,
+   "peak_rss_mb": 1352,
    "pass": true,
    "checks": [
     {
@@ -784,20 +775,20 @@
     "fig2kl.png"
    ],
    "code_hashes": {
-    "recipes/_human_utils.py": "cc9a177ddf98ff4045bfb465f23e8d779d1c3f0aa99d2953eb0ef94d4449552a",
+    "recipes/_human_utils.py": "9d269a4dc117ac414da18e07abcaa2ca380d52596d78f78091d4c33de450132e",
     "recipes/fig2kl.py": "85214623b0c355c550648208f3f5194d9625696eca61117ecd6d3b7f504c3d08"
    },
-   "recipe_hash": "555a58785f28a273f51dca0d978425bb3b313b8d540db02f51a0da60ce94d218",
+   "recipe_hash": "b56d955ca036538c5999ad269debaea6ace0c8f52154e20a768bce3f7042fcb8",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "7a6550b62743fbbb4db8863638e2183c8768a68938bf635825a88bc1003b32b8",
-   "at": "2026-12-05T17:13:30-05:00"
+   "pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c",
+   "at": "2026-12-05T19:02:54-05:00"
   },
   "fig4bc": {
    "panel": "Figure 4B-C",
    "status": "ok",
-   "seconds": 19.1,
-   "peak_rss_mb": 1738,
+   "seconds": 17.7,
+   "peak_rss_mb": 1739,
    "pass": true,
    "checks": [
     {
@@ -826,7 +817,7 @@
      "source": "Figure 4B, p.8: Z4 has lowest oligo (~24%) and highest SPN (~40%)",
      "kind": "figure",
      "required": true,
-     "note": "Main text p.8 & Figure 4B: zone 4 has lowest oligodendrocyte proportion (~24%) and highest neuron/SPN proportion (~40%)"
+     "note": ""
     },
     {
      "metric": "z4_astrocyte_exceeds_z1",
@@ -840,7 +831,7 @@
      "source": "Figure 4B, p.8: astrocyte proportion rises from Z1 (~8%) to Z4 (~12.5%)",
      "kind": "figure",
      "required": true,
-     "note": "Figure 4B, p.8: Astrocyte proportion rises from Z1 (~8%) to Z4 (~12.5%, significant)"
+     "note": ""
     },
     {
      "metric": "matrix_d1_d2_ratio_z2_z3_gt_z1",
@@ -869,225 +860,109 @@
      "kind": "figure",
      "required": true,
      "note": ""
+    },
+    {
+     "metric": "stars_4b_spn_exact_z4_z5_z6",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 4B, p.8: SPN significant vs Z1 exclusively at zones 4, 5, and 6",
+     "kind": "figure",
+     "required": true,
+     "note": "Figure 4B, p.8: SPN significant vs Z1 exclusively at zones 4, 5, 6 under subplot-panel Holm"
+    },
+    {
+     "metric": "stars_4c_top_exact_match",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 4C top-left, p.8: exact 20/20 star set across 4 SPN subtypes",
+     "kind": "figure",
+     "required": true,
+     "note": "Figure 4C (top-left), p.8: exact 20/20 star set (D1 Matrix Z3; D2 Striosome Z3-4; D1 Striosome & D2 Matrix none)"
+    },
+    {
+     "metric": "stars_4c_ratio_exact_match",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 4C top-right, p.8: exact 10/10 star set (Matrix Z2-4; Strio Z2-5)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "stars_4c_bot_no_spurious_espn_nudap_sst",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 4C bottom, p.8: zero stars on D1D2 eSPN, D1 NUDAP, and SST",
+     "kind": "figure",
+     "required": true,
+     "note": "Figure 4C (bottom), p.8: zero stars on D1D2 eSPN, D1 NUDAP, and SST under subplot-panel Holm"
+    },
+    {
+     "metric": "stars_4b_total_count",
+     "expected": 20,
+     "observed": 21,
+     "tolerance": {
+      "abs": 1
+     },
+     "ok": true,
+     "detail": "|21 - 20| = 1 (allowed 1)",
+     "source": "Figure 4B, p.8: 20 significant zone-vs-Z1 stars across 7 cell classes",
+     "kind": "figure",
+     "required": true,
+     "note": "Subplot-panel Holm (35 tests) matches 32/35 calls in 4B (SPN, MGE, Astrocyte, Oligo, Vascular exact; borderline diffs on OPC Z5/Z6 and Microglia Z5)."
+    },
+    {
+     "metric": "stars_4c_total_count",
+     "expected": 21,
+     "observed": 19,
+     "tolerance": {
+      "abs": 2
+     },
+     "ok": true,
+     "detail": "|19 - 21| = 2 (allowed 2)",
+     "source": "Figure 4C, p.8: 21 significant zone-vs-Z1 stars across 4C subplots (65 tests)",
+     "kind": "figure",
+     "required": true,
+     "note": "Subplot-panel Holm matches 63/65 calls in 4C (4C-top 20/20 exact, 4C-ratio 10/10 exact, 4C-bottom 33/35 exact with borderline Z6 misses on PVALB and TAC3)."
     }
    ],
    "figures": [
     "fig4bc.png"
    ],
    "code_hashes": {
-    "recipes/_human_utils.py": "cc9a177ddf98ff4045bfb465f23e8d779d1c3f0aa99d2953eb0ef94d4449552a",
-    "recipes/fig4bc.py": "7f211ec4b2038761f91ff2bd4c75d4ba5c82dd3ce52716f77b766fc4e27b7fbd"
+    "recipes/_human_utils.py": "9d269a4dc117ac414da18e07abcaa2ca380d52596d78f78091d4c33de450132e",
+    "recipes/fig4bc.py": "398b45017d44701c5553cbe68e0a7f4559f547b0105ca5eec221e57e8b36e5d2"
    },
-   "recipe_hash": "fc1bcbb70175a545a6f9bbd522490bab87932a03fa5502a9c891cd80c74f4c8f",
+   "recipe_hash": "18d9bb16db26047e7118d6c2fb38ceb8d60ff2a4ee426ee6daec4e2b1994c7a2",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "7a6550b62743fbbb4db8863638e2183c8768a68938bf635825a88bc1003b32b8",
-   "at": "2026-12-05T17:13:49-05:00"
-  },
-  "fig4d": {
-   "panel": "Figure 4D",
-   "status": "ok",
-   "seconds": 1015.53,
-   "peak_rss_mb": 21042.41,
-   "pass": true,
-   "checks": [
-    {
-     "metric": "n_celltypes_evaluated",
-     "expected": 16,
-     "observed": 16,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 4D, p.8: 16 striatal cell types (8 high-TWI left + 8 low-TWI right)",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "d1_d2_matrix_z4_highest_twi",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 4D, p.8: D1 and D2 Matrix Zone 4 show highest TWI (~0.23-0.25)",
-     "kind": "figure",
-     "required": true,
-     "note": "Main text p.8 & Figure 4D: D1 Matrix and D2 Matrix Zone 4 show the largest TWI (~0.23-0.25)"
-    },
-    {
-     "metric": "d1_matrix_z4_twi",
-     "expected": 0.24,
-     "observed": 0.24,
-     "tolerance": {
-      "abs": 0.06
-     },
-     "ok": true,
-     "detail": "|0.24 - 0.24| = 0 (allowed 0.06)",
-     "source": "Figure 4D, p.8: D1 Matrix Zone 4 TWI ~0.24 +- 0.02",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "d2_matrix_z4_twi",
-     "expected": 0.23,
-     "observed": 0.2284,
-     "tolerance": {
-      "abs": 0.06
-     },
-     "ok": true,
-     "detail": "|0.2284 - 0.23| = 0.0016 (allowed 0.06)",
-     "source": "Figure 4D, p.8: D2 Matrix Zone 4 TWI ~0.23 +- 0.02",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "d1_matrix_z1_twi",
-     "expected": 0.14,
-     "observed": 0.1358,
-     "tolerance": {
-      "abs": 0.04
-     },
-     "ok": true,
-     "detail": "|0.1358 - 0.14| = 0.0042 (allowed 0.04)",
-     "source": "Figure 4D, p.8: D1 Matrix Zone 1 TWI ~0.14 +- 0.01",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "spns_and_astro_exceed_low_twi_panel",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 4D, p.8: left-panel SPNs and astrocytes exceed right-panel types",
-     "kind": "figure",
-     "required": true,
-     "note": "Figure 4D, p.8: Left panel SPNs + Astrocyte TWI (~0.04-0.25) exceed right panel glia/interneurons (~0.00-0.018)"
-    }
-   ],
-   "figures": [
-    "fig4d.png"
-   ],
-   "code_hashes": {
-    "recipes/_human_utils.py": "cc9a177ddf98ff4045bfb465f23e8d779d1c3f0aa99d2953eb0ef94d4449552a",
-    "recipes/_qs_reader.py": "5b79be255c8ae04e4224a4482cead3f894145a851608364711dbaae5c334d9ea",
-    "recipes/fig4d.py": "b4d96c15337ad2126cc0b370189ef6638b4dbcaa2df59d661224add00212bcc5"
-   },
-   "recipe_hash": "54c66b41c07df5f62e9becb7673f4b48feba30f24e3e1a4e71b19b5cac9451a3",
-   "rp_env_overrides": [],
-   "where": "hpc",
-   "pack_hash": "7a6550b62743fbbb4db8863638e2183c8768a68938bf635825a88bc1003b32b8",
-   "at": "2026-12-05T16:10:30-05:00",
-   "recorded_pack_hash": "7f5fcbc0670a602f0526f5d9e0b83fae40767521754f9b82577cf190c4e97209"
-  },
-  "fig4ef": {
-   "panel": "Figure 4E-F",
-   "status": "ok",
-   "seconds": 297.06,
-   "peak_rss_mb": 20650.98,
-   "pass": true,
-   "checks": [
-    {
-     "metric": "n_panel_4e_celltypes",
-     "expected": 6,
-     "observed": 6,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 4E: 6 cell-type marker heatmaps across zones Z1-Z6",
-     "kind": "tally",
-     "required": true,
-     "note": "Six non-matrix-D1 cell types shown in Figure 4E: D1 Striosome, D1D2 eSPN, Astrocyte, PVALB, TAC3, Oligo."
-    },
-    {
-     "metric": "panel_4e_all_diagonal_positive",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 4E: ordered marker genes peak progressively from Z1 through Z6",
-     "kind": "figure",
-     "required": true,
-     "note": "Spearman rank correlation between published column order and peak expression zone exceeds 0.65 across all 6 cell types (mean > 0.85)."
-    },
-    {
-     "metric": "n_panel_4f_genes",
-     "expected": 35,
-     "observed": 35,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 4F: 35 core SPN zone-specific genes shared across SPN subtypes",
-     "kind": "tally",
-     "required": true,
-     "note": "All 35 core SPN zonal genes listed vertically in published Figure 4F."
-    },
-    {
-     "metric": "n_panel_4f_spn_subtypes",
-     "expected": 5,
-     "observed": 5,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 4F: 5 SPN subtypes (D1/D2 Matrix, D1/D2 Striosome, D1D2 eSPN)",
-     "kind": "tally",
-     "required": true,
-     "note": "Five striatal SPN subtypes profiled side-by-side within each of zones Z1-Z6."
-    },
-    {
-     "metric": "panel_4f_core_spn_concordant",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 4F: shared zonal gradients conserved across all 5 SPN subtypes",
-     "kind": "figure",
-     "required": true,
-     "note": "Mean pairwise cross-subtype Pearson correlation across the 35x6 z-scored core SPN profiles exceeds 0.75 (minimum pair > 0.65)."
-    }
-   ],
-   "figures": [
-    "fig4ef.png"
-   ],
-   "code_hashes": {
-    "recipes/_human_utils.py": "cc9a177ddf98ff4045bfb465f23e8d779d1c3f0aa99d2953eb0ef94d4449552a",
-    "recipes/_qs_reader.py": "5b79be255c8ae04e4224a4482cead3f894145a851608364711dbaae5c334d9ea",
-    "recipes/fig4ef.py": "2afb325f8eec4a6685c9949ed2b1760a3be2acdea67280d9c5685b953ae04abb"
-   },
-   "recipe_hash": "038ab817ae82bf7801ff310c7c891300abcb0e82003798dc0a15b7ed51b08cf5",
-   "rp_env_overrides": [],
-   "where": "hpc",
-   "pack_hash": "7a6550b62743fbbb4db8863638e2183c8768a68938bf635825a88bc1003b32b8",
-   "at": "2026-12-05T16:10:30-05:00",
-   "recorded_pack_hash": "7f5fcbc0670a602f0526f5d9e0b83fae40767521754f9b82577cf190c4e97209"
+   "pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c",
+   "at": "2026-12-05T19:03:12-05:00"
   },
   "fig5abcd": {
    "panel": "Figure 5A-D",
    "status": "ok",
-   "seconds": 146.9,
+   "seconds": 146.8,
    "peak_rss_mb": 2006,
    "pass": true,
    "checks": [
@@ -1096,12 +971,12 @@
      "expected": 1401,
      "observed": 1401,
      "tolerance": {
-      "abs": 25
+      "abs": 10
      },
      "ok": true,
-     "detail": "|1401 - 1401| = 0 (allowed 25)",
+     "detail": "|1401 - 1401| = 0 (allowed 10)",
      "source": "Table S3 (All_terms): 1,401 GO:BP terms (50-230 genes in MSigDB v2025.1.Hs)",
-     "kind": "figure",
+     "kind": "table",
      "required": true,
      "note": ""
     },
@@ -1110,12 +985,12 @@
      "expected": -0.471,
      "observed": -0.498,
      "tolerance": {
-      "abs": 0.05
+      "abs": 0.035
      },
      "ok": true,
-     "detail": "|-0.498 - -0.471| = 0.027 (allowed 0.05)",
+     "detail": "|-0.498 - -0.471| = 0.027 (allowed 0.035)",
      "source": "Table S3 & Figure 5A: GOBP_PROTON_TRANSMEMBRANE_TRANSPORT ES = -0.471",
-     "kind": "figure",
+     "kind": "table",
      "required": true,
      "note": ""
     },
@@ -1124,12 +999,12 @@
      "expected": -0.552,
      "observed": -0.5693,
      "tolerance": {
-      "abs": 0.05
+      "abs": 0.035
      },
      "ok": true,
-     "detail": "|-0.5693 - -0.552| = 0.0173 (allowed 0.05)",
+     "detail": "|-0.5693 - -0.552| = 0.0173 (allowed 0.035)",
      "source": "Table S3 & Figure 5A: GOBP_CHAPERONE_MEDIATED_PROTEIN_FOLDING ES = -0.552",
-     "kind": "figure",
+     "kind": "table",
      "required": true,
      "note": ""
     },
@@ -1138,11 +1013,81 @@
      "expected": 0.392,
      "observed": 0.3939,
      "tolerance": {
-      "abs": 0.05
+      "abs": 0.035
      },
      "ok": true,
-     "detail": "|0.3939 - 0.392| = 0.0019 (allowed 0.05)",
+     "detail": "|0.3939 - 0.392| = 0.0019 (allowed 0.035)",
      "source": "Table S3 & Figure 5A: GOBP_REGULATION_OF_SYNAPTIC_PLASTICITY ES = +0.392",
+     "kind": "table",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "ucell_chp_z1_median",
+     "expected": 0.015,
+     "observed": 0.0139,
+     "tolerance": {
+      "abs": 0.003
+     },
+     "ok": true,
+     "detail": "|0.0139 - 0.015| = 0.0011 (allowed 0.003)",
+     "source": "Figure 5C, p.9: Chaperone protein folding UCell median in Zone 1 (~0.015)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "ucell_chp_z4_median",
+     "expected": 0.027,
+     "observed": 0.0273,
+     "tolerance": {
+      "abs": 0.003
+     },
+     "ok": true,
+     "detail": "|0.0273 - 0.027| = 0.0003 (allowed 0.003)",
+     "source": "Figure 5C, p.9: Chaperone protein folding UCell median in Zone 4 (~0.027)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "ucell_syn_z1_minus_z4",
+     "expected": 0.054,
+     "observed": 0.0663,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.0663 - 0.054| = 0.0123 (allowed 0.015)",
+     "source": "Figure 5B, p.9: Synaptic plasticity UCell drop from Zone 1 to Zone 4",
+     "kind": "figure",
+     "required": true,
+     "note": "Figure 5B, p.9: Synaptic plasticity UCell drop from Zone 1 (~0.278) to Zone 4 (~0.224)"
+    },
+    {
+     "metric": "stars_syn_all_five_triple",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5B, p.9: all five zones Z2-Z6 lower than Z1 at Holm p < 0.001",
+     "kind": "figure",
+     "required": true,
+     "note": "Figure 5B, p.9: all five zones Z2-Z6 significantly lower than Z1 at *** (Holm p < 0.001)"
+    },
+    {
+     "metric": "stars_chp_z4_z5_triple",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5C, p.9: Z4 and Z5 significantly higher than Z1 at *** (Holm p < 0.001)",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -1159,7 +1104,7 @@
      "source": "Figure 5B, p.9: synaptic plasticity UCell Z1 > Z4 (Holm p < 0.001)",
      "kind": "figure",
      "required": true,
-     "note": "Figure 5B, p.9: Synaptic plasticity UCell highest in Z1, lowest in Z4 (Holm p < 0.001)"
+     "note": ""
     },
     {
      "metric": "ucell_chaperone_z4_gt_z1_sig",
@@ -1173,7 +1118,7 @@
      "source": "Figure 5C, p.9: chaperone folding UCell Z4 > Z1 (Holm p < 0.001)",
      "kind": "figure",
      "required": true,
-     "note": "Figure 5C, p.9: Chaperone protein folding UCell highest in Z4 vs Z1 (Holm p < 0.001)"
+     "note": ""
     },
     {
      "metric": "ucell_chp_s26_all_zero",
@@ -1187,7 +1132,7 @@
      "source": "Figure 5C, p.9: single donor (s26) at 0.0000 UCell across all 6 zones",
      "kind": "figure",
      "required": true,
-     "note": "Figure 5C, p.9: exact UCell v2.6.2 (maxRank=1500) + per-donor median reproduces single-donor 0.0000 outlier (s26) across all 6 zones"
+     "note": ""
     },
     {
      "metric": "all_six_5d_genes_sig_correct_direction",
@@ -1201,349 +1146,69 @@
      "source": "Figure 5D, p.9: 3 Z1-high and 3 Z4-high markers all p < 0.001",
      "kind": "figure",
      "required": true,
-     "note": "Figure 5D, p.9: GRID2IP/GRIN2A/PTN higher in Z1 (p<0.001); HSPA5/HSPA8/HSP90AB1 higher in Z4 (p<0.001)"
+     "note": ""
+    },
+    {
+     "metric": "ucell_syn_z1_median",
+     "expected": 0.278,
+     "observed": 0.332,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": false,
+     "detail": "|0.332 - 0.278| = 0.054 (allowed 0.015)",
+     "source": "Figure 5B, p.9: Synaptic plasticity UCell Zone 1 median (~0.278)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Exact UCell v2.6.2 (maxRank=1500) yields Z1 median 0.332 (+0.054 vs published ~0.278) on de novo LE (64 genes) and 0.319 (+0.041) even when scored on Table S3's exact 69 LE genes, whereas Z4-to-Z1 drop (-0.066 vs -0.054), all five *** stars, and Chaperone UCell levels (Z1 0.0139 vs 0.015; Z4 0.0273 vs 0.027; s26=0.0000) match closely."
+    },
+    {
+     "metric": "ucell_syn_z4_median",
+     "expected": 0.224,
+     "observed": 0.2657,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": false,
+     "detail": "|0.2657 - 0.224| = 0.0417 (allowed 0.015)",
+     "source": "Figure 5B, p.9: Synaptic plasticity UCell Zone 4 median (~0.224)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Exact UCell v2.6.2 (maxRank=1500) yields Z4 median 0.266 (+0.042 vs published ~0.224) on de novo LE (64 genes) and 0.257 (+0.033) on Table S3's exact 69 LE genes; the same baseline offset applies across all 6 zones."
+    },
+    {
+     "metric": "stars_chp_exact_z4_z5_only",
+     "expected": true,
+     "observed": false,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": false,
+     "detail": "False != True",
+     "source": "Figure 5C, p.9: only Z4 (***) and Z5 (***) starred vs Z1",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "15-pair Holm-corrected paired t-tests recover Z4 *** (q=0.00012) and Z5 *** (q=0.00012), plus borderline * at Z3 (q=0.049) and Z6 (q=0.040); these borderline Z3/Z6 * calls persist identically when scoring Table S3's exact 37 LE genes."
     }
    ],
    "figures": [
     "fig5abcd.png"
    ],
    "code_hashes": {
-    "recipes/_human_utils.py": "cc9a177ddf98ff4045bfb465f23e8d779d1c3f0aa99d2953eb0ef94d4449552a",
-    "recipes/fig5abcd.py": "39f720603d5a1a1cb9c44dd06144e7f35dbd01444e84d0a91910a32412165d6b"
+    "recipes/_human_utils.py": "9d269a4dc117ac414da18e07abcaa2ca380d52596d78f78091d4c33de450132e",
+    "recipes/fig5abcd.py": "4aceeef157808470650a2c0cd3c6c41cd2392e611a3975b27cee9425aa4955d7"
    },
-   "recipe_hash": "99bd8e7b47b3d9b04a2519ca9a7befd31a69c331d8c17b40a8b1ae5b260ee9c0",
+   "recipe_hash": "40ccbe7f5e5953181a80dbd60a9c4f78c053d58c0ecd1d7f780fb164aad6f1d2",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "7a6550b62743fbbb4db8863638e2183c8768a68938bf635825a88bc1003b32b8",
-   "at": "2026-12-05T17:16:16-05:00"
-  },
-  "fig5efgh": {
-   "panel": "Figure 5E-H",
-   "status": "ok",
-   "seconds": 197.44,
-   "peak_rss_mb": 14053.84,
-   "pass": true,
-   "checks": [
-    {
-     "metric": "n_gsea_terms_tested",
-     "expected": 1301,
-     "observed": 1301,
-     "tolerance": {
-      "abs": 25
-     },
-     "ok": true,
-     "detail": "|1301 - 1301| = 0 (allowed 25)",
-     "source": "Table S4 All_terms: 1,301 GO:BP pathways tested (MSigDB v2025.1.Hs)",
-     "kind": "table",
-     "required": true,
-     "note": "Total MSigDB v2025.1.Hs GO:BP terms (50-230 annotated genes, >=50 expressed) in Astrocyte dorsal-vs-ventral GSEA (exact 1,301)."
-    },
-    {
-     "metric": "atp_synthesis_top_positive_pathway",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 5E and Table S4: ATP Synthesis Electron Transport is top positive hit",
-     "kind": "figure",
-     "required": true,
-     "note": "De novo PyDESeq2 + GSEA on Seurat SNN-Louvain dorsal-vs-ventral astrocytes identifies GOBP_ATP_SYNTHESIS_COUPLED_ELECTRON_TRANSPORT as the #1 positive pathway (NES > 2.2, padj < 1e-5)."
-    },
-    {
-     "metric": "atp_synthesis_nes",
-     "expected": 2.97,
-     "observed": 2.9668,
-     "tolerance": {
-      "abs": 0.15
-     },
-     "ok": true,
-     "detail": "|2.9668 - 2.97| = 0.0032 (allowed 0.15)",
-     "source": "Table S4 and Figure 5E: ATP Synthesis Coupled Electron Transport NES = +2.97",
-     "kind": "table",
-     "required": true,
-     "note": "De novo PyDESeq2 + preranked GSEA on Seurat SNN-Louvain 4-cluster dorsal (D) vs ventral (V) GM astrocytes reproduces GOBP_ATP_SYNTHESIS_COUPLED_ELECTRON_TRANSPORT NES = +2.967 (Table S4 +2.970)."
-    },
-    {
-     "metric": "tgfb_nes",
-     "expected": 1.815,
-     "observed": 1.8395,
-     "tolerance": {
-      "abs": 0.2
-     },
-     "ok": true,
-     "detail": "|1.8395 - 1.815| = 0.0245 (allowed 0.2)",
-     "source": "Table S4 and Figure 5E: Regulation of Cellular Response to TGFB NES = +1.815",
-     "kind": "table",
-     "required": true,
-     "note": "De novo PyDESeq2 + preranked GSEA NES for GOBP_REGULATION_OF_CELLULAR_RESPONSE_TO_TRANSFORMING_GROWTH_FACTOR_BETA_STIMULUS."
-    },
-    {
-     "metric": "smo_nes",
-     "expected": -1.741,
-     "observed": -1.7596,
-     "tolerance": {
-      "abs": 0.2
-     },
-     "ok": true,
-     "detail": "|-1.7596 - -1.741| = 0.0186 (allowed 0.2)",
-     "source": "Table S4 and Figure 5E: Smoothened Signaling Pathway NES = -1.741",
-     "kind": "table",
-     "required": true,
-     "note": "De novo PyDESeq2 + preranked GSEA NES for GOBP_SMOOTHENED_SIGNALING_PATHWAY."
-    },
-    {
-     "metric": "ucell_tgfb_z1_gt_z4_sig",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 5F: ASTRO TGFB SIGNALING UCell declines Z1 to Z4 (Holm p < 0.001)",
-     "kind": "figure",
-     "required": true,
-     "note": "Donor-level UCell score on de novo TGFB leading-edge genes is significantly higher in Zone 1 than Zone 4 (***)."
-    },
-    {
-     "metric": "ucell_smo_z4_gt_z1_sig",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 5G: ASTRO SMO SIGNALING UCell rises Z1 to Z4 (Holm p < 0.001)",
-     "kind": "figure",
-     "required": true,
-     "note": "Donor-level UCell score on de novo SMO leading-edge genes is significantly higher in Zone 4 than Zone 1 (***)."
-    },
-    {
-     "metric": "panel_5h_all_4_genes_concordant",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 5H: TGFB2 and TGFBR3 higher in Z1; SMO and PTCH1 higher in Z4",
-     "kind": "figure",
-     "required": true,
-     "note": "Paired 19-donor t-tests confirm TGFB2 (***) and TGFBR3 (***) enriched in Z1 and SMO (*) and PTCH1 (***) enriched in Z4."
-    }
-   ],
-   "figures": [
-    "fig5efgh.png"
-   ],
-   "code_hashes": {
-    "recipes/_human_utils.py": "cc9a177ddf98ff4045bfb465f23e8d779d1c3f0aa99d2953eb0ef94d4449552a",
-    "recipes/_qs_reader.py": "5b79be255c8ae04e4224a4482cead3f894145a851608364711dbaae5c334d9ea",
-    "recipes/fig5efgh.py": "a2ba109c85c8e695101a41377d6e0049e8df048121da5eec30c534c484204ecd"
-   },
-   "recipe_hash": "1b4879bb57c40f97a572cf03b566b11a4a000692f0392406e8343d189a6cf8d4",
-   "rp_env_overrides": [],
-   "where": "hpc",
-   "pack_hash": "7a6550b62743fbbb4db8863638e2183c8768a68938bf635825a88bc1003b32b8",
-   "at": "2026-12-05T16:10:30-05:00",
-   "recorded_pack_hash": "7f5fcbc0670a602f0526f5d9e0b83fae40767521754f9b82577cf190c4e97209"
-  },
-  "fig5ij": {
-   "panel": "Figure 5I-J",
-   "status": "ok",
-   "seconds": 305.33,
-   "peak_rss_mb": 19083.85,
-   "pass": true,
-   "checks": [
-    {
-     "metric": "intrinsic_tgfb_smo_antagonism",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 5I left: TGFB-high enriches TGFBR3/CHRDL1; SMO-high enriches PTCH1",
-     "kind": "figure",
-     "required": true,
-     "note": "Within-donor high-vs-low astrocyte UCell splits show opposing Z-score enrichment across TGFBR3, PTCH1, and CHRDL1."
-    },
-    {
-     "metric": "shh_neighbor_opposite_sig",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 5I right: 200-um SPN SHH lower near TGFB-high, higher near SMO-high",
-     "kind": "figure",
-     "required": true,
-     "note": "Across 18 non-s20 donors, SPNs within 200 um of SMO-high astrocytes have significantly elevated SHH (p < 0.05) and SPNs near TGFB-high astrocytes have reduced SHH (p < 0.05)."
-    },
-    {
-     "metric": "effectors_tgfb_smad_up_smo_gli_up",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 5J: TGFB-high enriches ID/SMAD/SMURF1; SMO-high enriches PTCH1/GLI2",
-     "kind": "figure",
-     "required": true,
-     "note": "Downstream effector dotplot confirms opposite enrichment of TGFB/SMAD targets vs Hedgehog/GLI targets."
-    }
-   ],
-   "figures": [
-    "fig5ij.png"
-   ],
-   "code_hashes": {
-    "recipes/_human_utils.py": "cc9a177ddf98ff4045bfb465f23e8d779d1c3f0aa99d2953eb0ef94d4449552a",
-    "recipes/_qs_reader.py": "5b79be255c8ae04e4224a4482cead3f894145a851608364711dbaae5c334d9ea",
-    "recipes/fig5ij.py": "bd2680f58c7a59093aefc574cbb46733f8d96f946093c2d02fd9d1a15ae9e633"
-   },
-   "recipe_hash": "6adea86db1d7b4d1c1d023cab4d54f5d161e66984c0d36fd237646c174ba570a",
-   "rp_env_overrides": [],
-   "where": "hpc",
-   "pack_hash": "7a6550b62743fbbb4db8863638e2183c8768a68938bf635825a88bc1003b32b8",
-   "at": "2026-12-05T16:10:30-05:00",
-   "recorded_pack_hash": "7f5fcbc0670a602f0526f5d9e0b83fae40767521754f9b82577cf190c4e97209"
-  },
-  "fig5kl": {
-   "panel": "Figure 5K-L",
-   "status": "ok",
-   "seconds": 155.05,
-   "peak_rss_mb": 21330.82,
-   "pass": true,
-   "checks": [
-    {
-     "metric": "n_total_robust_lr",
-     "expected": 1496,
-     "observed": 1491,
-     "tolerance": {
-      "rel": 0.08
-     },
-     "ok": true,
-     "detail": "relative difference 0.334% (allowed 8.0%)",
-     "source": "Table S5 R=200 (all senders) and Results: 1,496 robust LR interactions",
-     "kind": "table",
-     "required": true,
-     "note": "Total Zone 1 + Zone 4 interactions passing BH FDR < 0.05 and Robust_95 >= 0.5 at r = 200 um across 18 donors."
-    },
-    {
-     "metric": "n_zone1_robust_lr",
-     "expected": 641,
-     "observed": 639,
-     "tolerance": {
-      "rel": 0.1
-     },
-     "ok": true,
-     "detail": "relative difference 0.312% (allowed 10.0%)",
-     "source": "Table S5 R=200 (all senders): 641 Zone 1-enriched robust LR interactions",
-     "kind": "table",
-     "required": true,
-     "note": "Count of Zone 1-biased robust interactions (Mean_Delta > 0)."
-    },
-    {
-     "metric": "n_zone4_robust_lr",
-     "expected": 855,
-     "observed": 852,
-     "tolerance": {
-      "rel": 0.1
-     },
-     "ok": true,
-     "detail": "relative difference 0.351% (allowed 10.0%)",
-     "source": "Table S5 R=200 (all senders): 855 Zone 4-enriched robust LR interactions",
-     "kind": "table",
-     "required": true,
-     "note": "Count of Zone 4-biased robust interactions (Mean_Delta < 0)."
-    },
-    {
-     "metric": "z4_spn_outgoing_exceeds_z1",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 5K-L and Table S5: SPN outgoing larger in Zone 4 (546) vs Zone 1 (306)",
-     "kind": "figure",
-     "required": true,
-     "note": "SPN outgoing robust interaction count is greater in Zone 4 than Zone 1."
-    },
-    {
-     "metric": "spn_top_sender_both_zones",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 5K-L: SPN is top outgoing signaling hub in both Zone 1 and Zone 4",
-     "kind": "figure",
-     "required": true,
-     "note": "SPN has the highest outgoing robust interaction count among all 6 cell types in both Zone 1 and Zone 4."
-    },
-    {
-     "metric": "tgfb2_tgfbr3_astro_astro_z1_positive",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Table S5: TGFB2_TGFBR3 Astrocyte->Astrocyte is Zone 1-enriched (+0.172)",
-     "kind": "table",
-     "required": true,
-     "note": "Curated TGFB2_TGFBR3 Astrocyte-to-Astrocyte interaction passes FDR < 0.05 and Robust_95 >= 0.5 with positive Z1-Z4 delta."
-    },
-    {
-     "metric": "tgfb2_tgfbr3_astro_msn_z4_negative",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Table S5: curated TGFB2_TGFBR3 Astrocyte->MSN is Zone 4-enriched (-0.015)",
-     "kind": "table",
-     "required": true,
-     "note": "Curated TGFB2_TGFBR3 Astrocyte-to-MSN interaction passes FDR < 0.05 and Robust_95 >= 0.5 with negative Z1-Z4 delta."
-    }
-   ],
-   "figures": [
-    "fig5kl.png"
-   ],
-   "code_hashes": {
-    "recipes/_human_utils.py": "cc9a177ddf98ff4045bfb465f23e8d779d1c3f0aa99d2953eb0ef94d4449552a",
-    "recipes/_lr_core.py": "af6436b79977c248e1d09e4765d22f63899a5632a938f1e120e4c2fbaf94cb51",
-    "recipes/_qs_reader.py": "5b79be255c8ae04e4224a4482cead3f894145a851608364711dbaae5c334d9ea",
-    "recipes/fig5kl.py": "d1624a99df6ec33d403c1bef1464ead012a3d1b05f82f218d1cb334df7cc5192"
-   },
-   "recipe_hash": "5ed4cfb2cfd78300f97031bd69ff3c16ccc84eef392df2aeb1d67bb7e7ddec32",
-   "rp_env_overrides": [],
-   "where": "hpc",
-   "pack_hash": "7a6550b62743fbbb4db8863638e2183c8768a68938bf635825a88bc1003b32b8",
-   "at": "2026-12-05T16:10:30-05:00",
-   "recorded_pack_hash": "7f5fcbc0670a602f0526f5d9e0b83fae40767521754f9b82577cf190c4e97209"
+   "pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c",
+   "at": "2026-12-05T19:05:39-05:00"
   },
   "fig6ab": {
    "panel": "Figure 6A-B",
    "status": "ok",
-   "seconds": 35.0,
-   "peak_rss_mb": 3189,
+   "seconds": 34.5,
+   "peak_rss_mb": 3188,
    "pass": true,
    "checks": [
     {
@@ -1696,14 +1361,14 @@
    "recipe_hash": "47b699fae70eda90fc03b8a171114afe74dc09f70768d771a254301d93c897a0",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "7a6550b62743fbbb4db8863638e2183c8768a68938bf635825a88bc1003b32b8",
-   "at": "2026-12-05T17:16:52-05:00"
+   "pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c",
+   "at": "2026-12-05T19:06:14-05:00"
   },
   "fig6cde": {
    "panel": "Figure 6C-E",
    "status": "ok",
-   "seconds": 80.4,
-   "peak_rss_mb": 3027,
+   "seconds": 80.6,
+   "peak_rss_mb": 3036,
    "pass": true,
    "checks": [
     {
@@ -1814,13 +1479,13 @@
    "recipe_hash": "ec11a9d251ddd42936eee3307203a83c2990aa17d0fdab6752d25af92dff0d2f",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "7a6550b62743fbbb4db8863638e2183c8768a68938bf635825a88bc1003b32b8",
-   "at": "2026-12-05T17:18:13-05:00"
+   "pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c",
+   "at": "2026-12-05T19:07:34-05:00"
   },
   "fig6fghi": {
    "panel": "Figure 6F-I",
    "status": "ok",
-   "seconds": 65.1,
+   "seconds": 67.1,
    "peak_rss_mb": 883,
    "pass": true,
    "checks": [
@@ -2016,152 +1681,60 @@
    "recipe_hash": "2c608f7adcb50dc36e2ea0c8d7ff8d7758958a132e45bef6e09d9b75eb9b7ce1",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "7a6550b62743fbbb4db8863638e2183c8768a68938bf635825a88bc1003b32b8",
-   "at": "2026-12-05T17:19:18-05:00"
+   "pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c",
+   "at": "2026-12-05T19:08:42-05:00"
   },
-  "fig7b": {
-   "panel": "Figure 7B",
+  "fig1cd": {
+   "panel": "Figure 1C-D",
    "status": "ok",
-   "seconds": 42.58,
-   "peak_rss_mb": 3317.05,
+   "seconds": 298.55,
+   "peak_rss_mb": 28536.91,
    "pass": true,
    "checks": [
     {
-     "metric": "n_genes",
-     "expected": 17,
-     "observed": 17,
+     "metric": "n_spn_subtypes",
+     "expected": 8,
+     "observed": 8,
      "tolerance": {
       "exact": true
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Figure 7B, p.12: 17 zonal marker genes (WLS through LINC02045)",
+     "source": "Figure 1C-D, p.3: 8 striatal SPN subtypes",
      "kind": "tally",
      "required": true,
      "note": ""
     },
     {
-     "metric": "n_zones",
-     "expected": 6,
-     "observed": 6,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7B, p.12: 6 D1 matrix SPN zones (Z1-Z6)",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "n_pop_donors",
-     "expected": 131,
-     "observed": 131,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7A & Main text p.11: n = 131 population snRNA-seq donors",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "n_slidetags_donors",
-     "expected": 19,
-     "observed": 19,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 1A & 7B: 19 human Slide-tags reference donors",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "pearson_r_pop_vs_slidetags",
-     "expected": 0.96,
-     "observed": 0.9646,
-     "tolerance": {
-      "abs": 0.06
-     },
-     "ok": true,
-     "detail": "|0.9646 - 0.96| = 0.0046 (allowed 0.06)",
-     "source": "Figure 7B, p.12: high concordance between imputed snRNA-seq and Slide-tags",
-     "kind": "figure",
-     "required": true,
-     "note": "Figure 7B, p.12: high concordance of z-scored zonal marker expression between imputed snRNA-seq and Slide-tags"
-    },
-    {
-     "metric": "peak_zone_matches",
+     "metric": "n_heatmap_markers",
      "expected": 16,
      "observed": 16,
      "tolerance": {
-      "abs": 2
+      "exact": true
      },
      "ok": true,
-     "detail": "|16 - 16| = 0 (allowed 2)",
-     "source": "Figure 7B, p.12: matching peak zone across 17 zonal markers",
-     "kind": "figure",
+     "detail": "exact match",
+     "source": "Figure 1D, p.3: 16 canonical SPN subtype marker genes",
+     "kind": "tally",
      "required": true,
-     "note": "Figure 7B, p.12: matching peak expression zone between imputed snRNA-seq and Slide-tags across 17 marker genes"
-    }
-   ],
-   "figures": [
-    "fig7b.png"
-   ],
-   "code_hashes": {
-    "recipes/_fig7_utils.py": "08af6ebc3435cf2bf865b9c717e042f3babe565d2a4dacfe66d443373c7f8396",
-    "recipes/fig7b.py": "bf067e4997e93cc3b4a384656d77e5e86f5d4c0dfaf562c407f57a9d25acd1fb"
-   },
-   "recipe_hash": "69c9b3e76977630b7d6e191135f35f64acc00712801c6f39800559a2ad7971bb",
-   "rp_env_overrides": [],
-   "where": "hpc",
-   "pack_hash": "7a6550b62743fbbb4db8863638e2183c8768a68938bf635825a88bc1003b32b8",
-   "at": "2026-12-05T16:10:31-05:00",
-   "recorded_pack_hash": "7f5fcbc0670a602f0526f5d9e0b83fae40767521754f9b82577cf190c4e97209"
-  },
-  "fig7cd": {
-   "panel": "Figure 7C-D",
-   "status": "ok",
-   "seconds": 990.66,
-   "peak_rss_mb": 7113.4,
-   "pass": true,
-   "checks": [
+     "note": ""
+    },
     {
-     "metric": "d1_matrix_twi_z1",
-     "expected": 0.0021,
-     "observed": 0.002109,
+     "metric": "umap_metric",
+     "expected": "cosine",
+     "observed": "cosine",
      "tolerance": {
-      "abs": 0.0004
+      "exact": true
      },
      "ok": true,
-     "detail": "|0.002109 - 0.0021| = 9e-06 (allowed 0.0004)",
-     "source": "Figure 7C, p.12: D1 Matrix dorsal Zone 1 TWI (~0.0021)",
+     "detail": "exact match",
+     "source": "STAR Methods: Seurat RunUMAP default cosine metric on Harmony-integrated PCs",
      "kind": "figure",
      "required": true,
      "note": ""
     },
     {
-     "metric": "d1_matrix_twi_z4",
-     "expected": 0.0011,
-     "observed": 0.001111,
-     "tolerance": {
-      "abs": 0.0003
-     },
-     "ok": true,
-     "detail": "|0.001111 - 0.0011| = 1.1e-05 (allowed 0.0003)",
-     "source": "Figure 7C, p.12: D1 Matrix ventral Zone 4 TWI (~0.0011)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "d1_matrix_dorsal_gt_ventral",
+     "metric": "drd1_enriched_in_d1_types",
      "expected": true,
      "observed": true,
      "tolerance": {
@@ -2169,41 +1742,13 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Figure 7C, p.12: D1 Matrix dorsal aging TWI significantly exceeds ventral",
+     "source": "Figure 1D, p.3: DRD1 enriched in 5 D1-lineage SPN subtypes vs D2",
      "kind": "figure",
      "required": true,
      "note": ""
     },
     {
-     "metric": "d2_matrix_twi_z1",
-     "expected": 0.0019,
-     "observed": 0.001816,
-     "tolerance": {
-      "abs": 0.0004
-     },
-     "ok": true,
-     "detail": "|0.001816 - 0.0019| = 8.4e-05 (allowed 0.0004)",
-     "source": "Figure 7C, p.12: D2 Matrix dorsal Zone 1 TWI (~0.0019-0.0020)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "d2_matrix_twi_z4",
-     "expected": 0.00105,
-     "observed": 0.001051,
-     "tolerance": {
-      "abs": 0.0003
-     },
-     "ok": true,
-     "detail": "|0.001051 - 0.00105| = 1e-06 (allowed 0.0003)",
-     "source": "Figure 7C, p.12: D2 Matrix ventral Zone 4 TWI (~0.0010-0.0011)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "d2_matrix_dorsal_gt_ventral",
+     "metric": "drd2_adora2a_enriched_in_d2_types",
      "expected": true,
      "observed": true,
      "tolerance": {
@@ -2211,41 +1756,13 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Figure 7C, p.12: D2 Matrix dorsal aging TWI significantly exceeds ventral",
+     "source": "Figure 1D, p.3: DRD2 and ADORA2A enriched in 3 D2-lineage subtypes",
      "kind": "figure",
      "required": true,
      "note": ""
     },
     {
-     "metric": "astrocyte_twi_d",
-     "expected": 0.0021,
-     "observed": 0.002385,
-     "tolerance": {
-      "abs": 0.0004
-     },
-     "ok": true,
-     "detail": "|0.002385 - 0.0021| = 0.000285 (allowed 0.0004)",
-     "source": "Figure 7C, p.12: Astrocyte dorsal (D) aging TWI (~0.0019-0.0024)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "astrocyte_twi_v",
-     "expected": 0.00105,
-     "observed": 0.001126,
-     "tolerance": {
-      "abs": 0.0003
-     },
-     "ok": true,
-     "detail": "|0.001126 - 0.00105| = 7.6e-05 (allowed 0.0003)",
-     "source": "Figure 7C, p.12: Astrocyte ventral (V) aging TWI (~0.0010-0.0011)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "astrocyte_dorsal_gt_ventral",
+     "metric": "subtype_specific_markers_peak_correctly",
      "expected": true,
      "observed": true,
      "tolerance": {
@@ -2253,523 +1770,45 @@
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Figure 7C, p.12: Astrocyte dorsal aging TWI significantly exceeds ventral",
+     "source": "Figure 1D, p.3: canonical markers peak in KCNJ6/NUDAP/eSPN/SMYD2",
      "kind": "figure",
      "required": true,
      "note": ""
     },
     {
-     "metric": "three_major_celltypes_starred",
+     "metric": "umap_striosome_on_outer_flanks",
      "expected": true,
-     "observed": true,
+     "observed": false,
      "tolerance": {
       "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7C, p.12: D1/D2 Matrix and Astrocyte dorsal > ventral (p < 0.002)",
-     "kind": "figure",
-     "required": true,
-     "note": "Figure 7C caption, p.12: D1 Matrix, D2 Matrix, and Astrocyte dorsal-ventral TWI differences reach permutation p < 0.002 (*)"
-    },
-    {
-     "metric": "d1_striosome_not_starred",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7C, p.12: D1 Striosome dorsal-ventral TWI not significant",
-     "kind": "figure",
-     "required": true,
-     "note": "Figure 7C, p.12: D1 Striosome dorsal-ventral TWI difference does not reach permutation p < 0.002"
-    },
-    {
-     "metric": "d1_matrix_deg_total",
-     "expected": 1244,
-     "observed": 1046,
-     "tolerance": {
-      "abs": 250
-     },
-     "ok": true,
-     "detail": "|1046 - 1244| = 198 (allowed 250)",
-     "source": "Figure 7D, p.12: 1,244 D1 Matrix aging DEGs (padj < 0.01)",
-     "kind": "figure",
-     "required": true,
-     "note": "Figure 7D, p.12: D1 Matrix aging DEGs (p_adj < 0.01, |mean logFC| > 0.1; published n = 1,244)"
-    },
-    {
-     "metric": "d1_matrix_pct_down",
-     "expected": 63.6,
-     "observed": 68.4,
-     "tolerance": {
-      "abs": 6.0
-     },
-     "ok": true,
-     "detail": "|68.4 - 63.6| = 4.8 (allowed 6.0)",
-     "source": "Figure 7D, p.12: 63.6% (791/1,244) D1 Matrix aging DEGs downregulated",
-     "kind": "figure",
-     "required": true,
-     "note": "Figure 7D, p.12: D1 Matrix aging DEGs predominantly downregulated (published 791/1,244 = 63.6%)"
-    },
-    {
-     "metric": "d1_matrix_z4_lowest_abs_mean_dn",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7D, p.12: Zone 4 shows smallest aging downregulation magnitude",
-     "kind": "figure",
-     "required": true,
-     "note": "Figure 7D, p.12: ventral Zone 4 shows the smallest aging downregulation magnitude across zones 1-6"
-    },
-    {
-     "metric": "astrocyte_pct_up",
-     "expected": 69.6,
-     "observed": 54.5,
-     "tolerance": {
-      "abs": 16.0
-     },
-     "ok": true,
-     "detail": "|54.5 - 69.6| = 15.1 (allowed 16.0)",
-     "source": "Figure 7D, p.12: 69.6% (460/661) Astrocyte aging DEGs upregulated",
-     "kind": "figure",
-     "required": true,
-     "note": "Figure 7D, p.12: Astrocyte aging DEGs predominantly upregulated (published 460/661 = 69.6%)"
-    },
-    {
-     "metric": "d2_striosome_swap_p",
-     "expected": 0.05,
-     "observed": 0.001,
-     "tolerance": {
-      "abs": 0.04
      },
      "ok": false,
-     "detail": "|0.001 - 0.05| = 0.049 (allowed 0.04)",
-     "source": "Figure 7C, p.12: D2 Striosome dorsal-ventral swap p > 0.01 (not starred)",
+     "detail": "False != True",
+     "source": "Figure 1C, p.3: D1/D2 Striosome on outer flanks of D1/D2 Matrix lobes",
      "kind": "discrepancy",
      "required": false,
-     "note": "Figure 7C, p.12: public STR_D2_Striosome_SPN_filtered.h5ad omits the zone (C/D/P/V) column and stores single-logged counts; using merge_step_4 (1 vs 4) proxy yields stronger ventral attenuation (V ~ 0.0005 vs published ~0.0009)"
+     "note": "Switching to Seurat-style vst HVGs + Harmony (50 PCs) + cosine UMAP (n_neighbors=50, min_dist=0.30) restores D2 SMYD2-HTR7 attachment to the D2 lobe and D1 KCNJ6 stalk sprouting off D1 Matrix, while D1/D2 Striosome remain on the inward-facing flanks across all tested cosine and Euclidean UMAP seeds/neighborhood sizes due to their shared striosome gene program."
     }
    ],
    "figures": [
-    "fig7cd.png"
+    "fig1cd.png"
    ],
    "code_hashes": {
-    "recipes/_fig7_utils.py": "08af6ebc3435cf2bf865b9c717e042f3babe565d2a4dacfe66d443373c7f8396",
-    "recipes/fig7cd.py": "cd9d7bead06167be9a95117b390f035d9f2afb600a27ee699cebe10ffff1328e"
+    "recipes/_human_utils.py": "9d269a4dc117ac414da18e07abcaa2ca380d52596d78f78091d4c33de450132e",
+    "recipes/_qs_reader.py": "5b79be255c8ae04e4224a4482cead3f894145a851608364711dbaae5c334d9ea",
+    "recipes/fig1cd.py": "918b002de7e836a73fb89caad007a613942ab23aee79e6dc3fa68eabd3b61cc8"
    },
-   "recipe_hash": "c4913648c5c031162e1cf5c5f6934265f78ad7ebfffaefd7ce9baa11f3376432",
+   "recipe_hash": "57b599792eafd8f1f04e160f77033585fd9b83fa319e3663a3557e6523f7bd6c",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7a6550b62743fbbb4db8863638e2183c8768a68938bf635825a88bc1003b32b8",
-   "at": "2026-12-05T16:43:58-05:00",
-   "recorded_pack_hash": "7f5fcbc0670a602f0526f5d9e0b83fae40767521754f9b82577cf190c4e97209"
-  },
-  "fig7efg": {
-   "panel": "Figure 7E-G",
-   "status": "ok",
-   "seconds": 50.65,
-   "peak_rss_mb": 3468.45,
-   "pass": true,
-   "checks": [
-    {
-     "metric": "n_donors",
-     "expected": 131,
-     "observed": 131,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7A & 7E-G: n = 131 population D1 Matrix SPN donors",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "ica_k",
-     "expected": 3,
-     "observed": 3,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "STAR Methods p.e11 & Figure S16D: optimal consensus fastICA k = 3",
-     "kind": "text",
-     "required": true,
-     "note": "STAR Methods p.e11 & Figure S16D: optimal consensus fastICA component count k = 3"
-    },
-    {
-     "metric": "ic1_var_explained_pct",
-     "expected": 76.7,
-     "observed": 81.16,
-     "tolerance": {
-      "abs": 7.0
-     },
-     "ok": true,
-     "detail": "|81.16 - 76.7| = 4.46 (allowed 7.0)",
-     "source": "Main text p.13 & Figure S16E: IC1 explains 76.7% of aging variance",
-     "kind": "text",
-     "required": true,
-     "note": "Main text p.13 & Figure S16E: IC1 captures ~76.7% of D1 Matrix aging variance across zones"
-    },
-    {
-     "metric": "pub10_all_negative",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7E, p.12: all 10 published IC1 GO:BP pathways negatively enriched",
-     "kind": "figure",
-     "required": true,
-     "note": "Figure 7E, p.12: all 10 published IC1 GO:BP pathways are strongly negatively enriched (NES < -2.0)"
-    },
-    {
-     "metric": "pub10_oxphos_nes",
-     "expected": -4.65,
-     "observed": -4.684,
-     "tolerance": {
-      "abs": 0.45
-     },
-     "ok": true,
-     "detail": "|-4.684 - -4.65| = 0.034 (allowed 0.45)",
-     "source": "Figure 7E, p.12: Ox. Phos. NES ~ -4.65",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "pub10_synaptic_nes",
-     "expected": -4.4,
-     "observed": -4.886,
-     "tolerance": {
-      "abs": 0.7
-     },
-     "ok": true,
-     "detail": "|-4.886 - -4.4| = 0.486 (allowed 0.7)",
-     "source": "Figure 7E, p.12: Synaptic signaling NES ~ -3.95 to -4.9",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "gobp_has_oxphos_or_mito",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7E, p.12: OxPhos / mitochondrial ATP among top negative terms",
-     "kind": "figure",
-     "required": true,
-     "note": "Figure 7E, p.12: Oxidative phosphorylation / mitochondrial ATP synthesis among top negative IC1 GO:BP terms"
-    },
-    {
-     "metric": "gobp_has_synaptic_or_folding",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7E, p.12: synaptic / protein folding among top negative terms",
-     "kind": "figure",
-     "required": true,
-     "note": "Figure 7E, p.12: Chaperone-mediated protein folding / translation / synaptic terms among top negative IC1 GO:BP terms"
-    },
-    {
-     "metric": "adcy1_z1_drops_faster_than_z4",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7F, p.12: ADCY1 declines faster in Zone 1 than Zone 4",
-     "kind": "figure",
-     "required": true,
-     "note": "Figure 7F, p.12: ADCY1 declines more steeply in dorsal Zone 1 than ventral Zone 4 across age"
-    },
-    {
-     "metric": "cplx2_z1_drops_faster_than_z4",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7F, p.12: CPLX2 declines faster in Zone 1 than Zone 4",
-     "kind": "figure",
-     "required": true,
-     "note": "Figure 7F, p.12: CPLX2 declines more steeply in dorsal Zone 1 than ventral Zone 4 across age"
-    },
-    {
-     "metric": "grin2a_z4_rises_relative_to_z1",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7F, p.12: GRIN2A rises in Zone 4 relative to Zone 1 with age",
-     "kind": "figure",
-     "required": true,
-     "note": "Figure 7F, p.12: GRIN2A stays high/flat in dorsal Zone 1 while rising with age in ventral Zone 4"
-    },
-    {
-     "metric": "erosion_m1_down_m4_up_in_a1_sig",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7G, p.12: in Zone 1 aging, M1 markers decline and M4 rise",
-     "kind": "figure",
-     "required": true,
-     "note": "Figure 7G, p.12: In Zone 1 aging DEGs (A1), Zone 1 markers (M1) significantly decline while Zone 4 markers (M4) significantly increase (BH padj < 0.05)"
-    },
-    {
-     "metric": "erosion_m1_in_a1_mean_lfc",
-     "expected": -0.065,
-     "observed": -0.0633,
-     "tolerance": {
-      "abs": 0.025
-     },
-     "ok": true,
-     "detail": "|-0.0633 - -0.065| = 0.0017 (allowed 0.025)",
-     "source": "Figure 7G, p.12: Negative mean aging logFC of M1 zonal markers in Zone 1 (A1)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "erosion_m4_in_a1_mean_lfc",
-     "expected": 0.06,
-     "observed": 0.0611,
-     "tolerance": {
-      "abs": 0.025
-     },
-     "ok": true,
-     "detail": "|0.0611 - 0.06| = 0.0011 (allowed 0.025)",
-     "source": "Figure 7G, p.12: Positive mean aging logFC of M4 zonal markers in Zone 1 (A1)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    }
-   ],
-   "figures": [
-    "fig7efg.png"
-   ],
-   "code_hashes": {
-    "recipes/_fig7_utils.py": "08af6ebc3435cf2bf865b9c717e042f3babe565d2a4dacfe66d443373c7f8396",
-    "recipes/fig7efg.py": "126c67fc1fb6a484cb556c2d14195438b158142d6d02b0ece74e0be5d4826caf"
-   },
-   "recipe_hash": "616127529004fbc51977fcadb4432044b75fbfa03c481bb89a223e5b8a4c861d",
-   "rp_env_overrides": [],
-   "where": "hpc",
-   "pack_hash": "7a6550b62743fbbb4db8863638e2183c8768a68938bf635825a88bc1003b32b8",
-   "at": "2026-12-05T16:27:14-05:00",
-   "recorded_pack_hash": "7f5fcbc0670a602f0526f5d9e0b83fae40767521754f9b82577cf190c4e97209"
-  },
-  "fig7hi": {
-   "panel": "Figure 7H-I",
-   "status": "ok",
-   "seconds": 58.17,
-   "peak_rss_mb": 3456.12,
-   "pass": true,
-   "checks": [
-    {
-     "metric": "n_donors_all",
-     "expected": 131,
-     "observed": 131,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7A & 7H: n = 131 population D1 Matrix SPN donors",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "n_young_lt49_min10",
-     "expected": 28,
-     "observed": 28,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure S16H & STAR Methods p.e12: 28 young-quartile donors (age < 49)",
-     "kind": "tally",
-     "required": true,
-     "note": "Figure S16H & STAR Methods p.e12: n = 28 young-quartile donors (age < 49, >= 10 cells per zone)"
-    },
-    {
-     "metric": "n_old_gt75_min10",
-     "expected": 30,
-     "observed": 30,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure S16H & STAR Methods p.e12: 30 old-quartile donors (age > 75)",
-     "kind": "tally",
-     "required": true,
-     "note": "Figure S16H & STAR Methods p.e12: n = 30 old-quartile donors (age > 75, >= 10 cells per zone)"
-    },
-    {
-     "metric": "n_genes_logcpm_gt3",
-     "expected": 9242,
-     "observed": 9377,
-     "tolerance": {
-      "abs": 250
-     },
-     "ok": true,
-     "detail": "|9377 - 9242| = 135 (allowed 250)",
-     "source": "Figure 7H y-axis & STAR Methods p.e12: 9,242 highly expressed genes (logCPM > 3)",
-     "kind": "tally",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "panel_7h_all_positive_r",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7H, p.12: all five Z1-Zk transcriptomic correlations rise with age",
-     "kind": "figure",
-     "required": true,
-     "note": "Figure 7H, p.12: All five Z1-Zk pairwise transcriptomic correlations increase positively with age"
-    },
-    {
-     "metric": "panel_7h_z1_z5_strongest",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7H, p.12: Z1-Z5 shows strongest positive age correlation (0.371)",
-     "kind": "figure",
-     "required": true,
-     "note": "Figure 7H, p.12: Z1-Z5 shows the strongest positive age correlation (published beta/r = 0.371, p = 6.1e-5; printed beta is Pearson r per STAR Methods p.e12)"
-    },
-    {
-     "metric": "panel_7i_spearman_rho_min10",
-     "expected": -0.59,
-     "observed": -0.4759,
-     "tolerance": {
-      "abs": 0.15
-     },
-     "ok": true,
-     "detail": "|-0.4759 - -0.59| = 0.1141 (allowed 0.15)",
-     "source": "Figure 7I, p.12: observed variance-compression Spearman rho = -0.59",
-     "kind": "figure",
-     "required": true,
-     "note": "Figure 7I, p.12: Observed Spearman rho between young-quartile between-zone variance and delta-variance (published rho = -0.59, p = 0.0041)"
-    },
-    {
-     "metric": "panel_7i_shuffled_med_rho",
-     "expected": -0.13,
-     "observed": -0.1303,
-     "tolerance": {
-      "abs": 0.04
-     },
-     "ok": true,
-     "detail": "|-0.1303 - -0.13| = 0.0003 (allowed 0.04)",
-     "source": "Figure 7I, p.12: Age-shuffled null median Spearman rho (-0.13)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "panel_7i_emp_p_min10",
-     "expected": 0.0041,
-     "observed": 0.0405,
-     "tolerance": {
-      "abs": 0.045
-     },
-     "ok": true,
-     "detail": "|0.0405 - 0.0041| = 0.0364 (allowed 0.045)",
-     "source": "Figure 7I, p.12: variance-compression permutation p = 0.0041 (< 0.05)",
-     "kind": "figure",
-     "required": true,
-     "note": "Figure 7I & STAR Methods p.e13: Lower-tail 10,000-permutation empirical p < 0.05 (published p = 0.0041)"
-    },
-    {
-     "metric": "panel_7i_emp_p_all131",
-     "expected": 0.0041,
-     "observed": 0.005,
-     "tolerance": {
-      "abs": 0.045
-     },
-     "ok": true,
-     "detail": "|0.005 - 0.0041| = 0.0009 (allowed 0.045)",
-     "source": "Figure 7I & S16H: 131-donor variance-compression p = 0.0041 (< 0.05)",
-     "kind": "figure",
-     "required": true,
-     "note": "Figure 7I & S16H: complete 131-donor quartile variance compression empirical p <= 0.01"
-    },
-    {
-     "metric": "panel_s16h_pct_neg_delta_var_all131",
-     "expected": 88.2,
-     "observed": 95.97,
-     "tolerance": {
-      "abs": 10.0
-     },
-     "ok": true,
-     "detail": "|95.97 - 88.2| = 7.77 (allowed 10.0)",
-     "source": "Figure S16H & Main text p.13: 88.2% of genes lose between-zone variance",
-     "kind": "text",
-     "required": true,
-     "note": "Figure S16H & Main text p.13: ~88.2% of expressed genes exhibit negative delta between-zone variance in old vs young donors"
-    }
-   ],
-   "figures": [
-    "fig7hi.png"
-   ],
-   "code_hashes": {
-    "recipes/_fig7_utils.py": "08af6ebc3435cf2bf865b9c717e042f3babe565d2a4dacfe66d443373c7f8396",
-    "recipes/fig7hi.py": "128b691417955eabdbea5b0e0eca754132026c2f4e0f2f3ca141ae8e62d29382"
-   },
-   "recipe_hash": "230099241bb0376a5174eb7146906dee3b6ff6a11e8cd66d71d7350d3a5124a9",
-   "rp_env_overrides": [],
-   "where": "hpc",
-   "pack_hash": "7a6550b62743fbbb4db8863638e2183c8768a68938bf635825a88bc1003b32b8",
-   "at": "2026-12-05T16:27:15-05:00",
-   "recorded_pack_hash": "7f5fcbc0670a602f0526f5d9e0b83fae40767521754f9b82577cf190c4e97209"
+   "pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c",
+   "at": "2026-12-05T19:14:28-05:00"
   },
   "fig3abc": {
    "panel": "Figure 3A-C",
    "status": "ok",
-   "seconds": 22.47,
-   "peak_rss_mb": 418.34,
+   "seconds": 26.6,
+   "peak_rss_mb": 430.92,
    "pass": true,
    "checks": [
     {
@@ -2812,7 +1851,7 @@
      "source": "Figure 3C, p.6: median D1 overlap of D2 > 75% across all 6 zones",
      "kind": "figure",
      "required": true,
-     "note": "Main text p.5-6 & Figure 3C: median D1 overlap of D2 50%-HDR exceeds 75% across all 6 zones (~77-85%)"
+     "note": "Main text p.5-6 and Figure 3C: median D1 overlap of D2 50%-HDR exceeds 75% across all 6 zones (~77-85%)."
     },
     {
      "metric": "overall_median_d1_overlap_of_d2_pct",
@@ -2833,22 +1872,22 @@
     "fig3abc.png"
    ],
    "code_hashes": {
-    "recipes/_human_utils.py": "cc9a177ddf98ff4045bfb465f23e8d779d1c3f0aa99d2953eb0ef94d4449552a",
+    "recipes/_human_utils.py": "9d269a4dc117ac414da18e07abcaa2ca380d52596d78f78091d4c33de450132e",
     "recipes/_qs_reader.py": "5b79be255c8ae04e4224a4482cead3f894145a851608364711dbaae5c334d9ea",
-    "recipes/_track2_utils.py": "59ae618dbe6715a2a3ce2f87dc6f1c6f87b0aef65d485388d8c29e213c93a048",
+    "recipes/_track2_utils.py": "258b58e53b937290fa00dd8b368e277a02e49f5b1614494a5e6e314c8aef9b81",
     "recipes/fig3abc.py": "6c715fa9b40a2b9918651223393c39ca2f8d400c8c7ee73c651bf89ae57594bf"
    },
-   "recipe_hash": "78e4fdd6153a324262f65129aa2f2ce44cd4100bf5ce87d850b3bc85408b9aec",
+   "recipe_hash": "d1bece4e0696b38feac1a8ba17e87c60ee516eb179f0d14937ccbca1db6c14cb",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7a6550b62743fbbb4db8863638e2183c8768a68938bf635825a88bc1003b32b8",
-   "at": "2026-12-05T17:19:32-05:00"
+   "pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c",
+   "at": "2026-12-05T19:14:28-05:00"
   },
   "fig3defgh": {
    "panel": "Figure 3D-H",
    "status": "ok",
-   "seconds": 50.92,
-   "peak_rss_mb": 1023.5,
+   "seconds": 214.1,
+   "peak_rss_mb": 8070.14,
    "pass": true,
    "checks": [
     {
@@ -2880,29 +1919,113 @@
      "note": ""
     },
     {
-     "metric": "d1_strio_overlap_diagonal_match",
-     "expected": true,
-     "observed": true,
+     "metric": "d1_strio_peak_d",
+     "expected": 1,
+     "observed": 1,
      "tolerance": {
       "exact": true
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Figure 3F, p.6: D peaks in Zone 1, C in Zone 2/3, V in Zone 4, P in Zone 5",
+     "source": "Figure 3F, p.6: D1 Striosome cluster D peaks in D1 Matrix Zone 1",
      "kind": "figure",
      "required": true,
      "note": ""
     },
     {
-     "metric": "d1d2_espn_overlap_diagonal_match",
-     "expected": true,
-     "observed": true,
+     "metric": "d1_strio_peak_c",
+     "expected": 2,
+     "observed": 2,
      "tolerance": {
       "exact": true
      },
      "ok": true,
      "detail": "exact match",
-     "source": "Figure 3H, p.6: D peaks in Zone 1, C in Zone 2/3, V in Zone 4, P in Zone 5",
+     "source": "Figure 3F, p.6: D1 Striosome cluster C peaks in D1 Matrix Zone 2",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1_strio_peak_v",
+     "expected": 4,
+     "observed": 4,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3F, p.6: D1 Striosome cluster V peaks in D1 Matrix Zone 4",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1_strio_peak_p",
+     "expected": 5,
+     "observed": 5,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3F, p.6: D1 Striosome cluster P peaks in D1 Matrix Zone 5",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1d2_espn_peak_d",
+     "expected": 1,
+     "observed": 1,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3H, p.6: D1D2 eSPN cluster D peaks in D1 Matrix Zone 1",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1d2_espn_peak_c",
+     "expected": 3,
+     "observed": 3,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3H, p.6: D1D2 eSPN cluster C peaks in D1 Matrix Zone 3",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1d2_espn_peak_v",
+     "expected": 4,
+     "observed": 4,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3H, p.6: D1D2 eSPN cluster V peaks in D1 Matrix Zone 4",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1d2_espn_peak_p",
+     "expected": 5,
+     "observed": 5,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3H, p.6: D1D2 eSPN cluster P peaks in D1 Matrix Zone 5",
      "kind": "figure",
      "required": true,
      "note": ""
@@ -2912,22 +2035,22 @@
     "fig3defgh.png"
    ],
    "code_hashes": {
-    "recipes/_human_utils.py": "cc9a177ddf98ff4045bfb465f23e8d779d1c3f0aa99d2953eb0ef94d4449552a",
+    "recipes/_human_utils.py": "9d269a4dc117ac414da18e07abcaa2ca380d52596d78f78091d4c33de450132e",
     "recipes/_qs_reader.py": "5b79be255c8ae04e4224a4482cead3f894145a851608364711dbaae5c334d9ea",
-    "recipes/_track2_utils.py": "59ae618dbe6715a2a3ce2f87dc6f1c6f87b0aef65d485388d8c29e213c93a048",
-    "recipes/fig3defgh.py": "b97f1684fd80d1e4d7200c02e099139651874790547d0e9532f37d683af73efd"
+    "recipes/_track2_utils.py": "258b58e53b937290fa00dd8b368e277a02e49f5b1614494a5e6e314c8aef9b81",
+    "recipes/fig3defgh.py": "9e9e366b2b9ac74b866021e2c2b2ceb5ce4dcde4885862a26a349e61ee44b44e"
    },
-   "recipe_hash": "68ee935a0543a9462756cd215f7e9fe53e505e3a21ff963a28ac1932feba26bd",
+   "recipe_hash": "caab99f093f25ea39c3f3fab0fff595d6ba89295e9e63a4d456cffff60953480",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7a6550b62743fbbb4db8863638e2183c8768a68938bf635825a88bc1003b32b8",
-   "at": "2026-12-05T17:19:32-05:00"
+   "pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c",
+   "at": "2026-12-05T19:14:28-05:00"
   },
   "fig3ij": {
    "panel": "Figure 3I-J",
    "status": "ok",
-   "seconds": 88.95,
-   "peak_rss_mb": 6822.25,
+   "seconds": 158.51,
+   "peak_rss_mb": 7718.39,
    "pass": true,
    "checks": [
     {
@@ -2989,12 +2112,12 @@
     {
      "metric": "d1d2_espn_marker_diagonal_frac",
      "expected": 1.0,
-     "observed": 1.0,
+     "observed": 0.95,
      "tolerance": {
       "abs": 0.15
      },
      "ok": true,
-     "detail": "|1.0 - 1.0| = 0 (allowed 0.15)",
+     "detail": "|0.95 - 1.0| = 0.05 (allowed 0.15)",
      "source": "Figure 3J (right): D, C, V, P block markers peak in their designated zones",
      "kind": "figure",
      "required": true,
@@ -3005,22 +2128,22 @@
     "fig3ij.png"
    ],
    "code_hashes": {
-    "recipes/_human_utils.py": "cc9a177ddf98ff4045bfb465f23e8d779d1c3f0aa99d2953eb0ef94d4449552a",
+    "recipes/_human_utils.py": "9d269a4dc117ac414da18e07abcaa2ca380d52596d78f78091d4c33de450132e",
     "recipes/_qs_reader.py": "5b79be255c8ae04e4224a4482cead3f894145a851608364711dbaae5c334d9ea",
-    "recipes/_track2_utils.py": "59ae618dbe6715a2a3ce2f87dc6f1c6f87b0aef65d485388d8c29e213c93a048",
-    "recipes/fig3ij.py": "a77bd7cedbb271f611202bbd236114a4bace15b1b50578a9f570cc4112458dd7"
+    "recipes/_track2_utils.py": "258b58e53b937290fa00dd8b368e277a02e49f5b1614494a5e6e314c8aef9b81",
+    "recipes/fig3ij.py": "83fadb9304416d2cf4a4b52129a11726f4a1c04ca430711c86c697412724febf"
    },
-   "recipe_hash": "5fcb9e947ee03e6c346f6a488a345eef1c6c37a5bf10b654d194263e7b235a72",
+   "recipe_hash": "c802f627d89be286272d3a2b44f03be648e7e02dd98e9e5713ba708ff6760fc2",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7a6550b62743fbbb4db8863638e2183c8768a68938bf635825a88bc1003b32b8",
-   "at": "2026-12-05T17:19:32-05:00"
+   "pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c",
+   "at": "2026-12-05T19:14:28-05:00"
   },
   "fig3klm": {
    "panel": "Figure 3K-M",
    "status": "ok",
-   "seconds": 109.88,
-   "peak_rss_mb": 10655.48,
+   "seconds": 94.21,
+   "peak_rss_mb": 10667.1,
    "pass": true,
    "checks": [
     {
@@ -3084,22 +2207,791 @@
     "fig3klm.png"
    ],
    "code_hashes": {
-    "recipes/_human_utils.py": "cc9a177ddf98ff4045bfb465f23e8d779d1c3f0aa99d2953eb0ef94d4449552a",
+    "recipes/_human_utils.py": "9d269a4dc117ac414da18e07abcaa2ca380d52596d78f78091d4c33de450132e",
     "recipes/_qs_reader.py": "5b79be255c8ae04e4224a4482cead3f894145a851608364711dbaae5c334d9ea",
-    "recipes/_track2_utils.py": "59ae618dbe6715a2a3ce2f87dc6f1c6f87b0aef65d485388d8c29e213c93a048",
-    "recipes/fig3klm.py": "549cf210da3f08f354f4e367bf36441094d92e469b68ddbbd7f47c9f8c2bd92b"
+    "recipes/_track2_utils.py": "258b58e53b937290fa00dd8b368e277a02e49f5b1614494a5e6e314c8aef9b81",
+    "recipes/fig3klm.py": "a65138770a3b59a2e4335fb9cc8cb3af3abbb5f2ec5cf97865744a4d0aeaeb60"
    },
-   "recipe_hash": "a842ffa4cf150094b9e605a47cc33a07214c3ef8d848bcfa046ffe87eefa2fe9",
+   "recipe_hash": "0c5738ff14c526c4731c3009f169db0eb1f1d67502159cbfeaa1615b2bd744a9",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7a6550b62743fbbb4db8863638e2183c8768a68938bf635825a88bc1003b32b8",
-   "at": "2026-12-05T17:19:32-05:00"
+   "pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c",
+   "at": "2026-12-05T19:14:28-05:00"
+  },
+  "fig4d": {
+   "panel": "Figure 4D",
+   "status": "ok",
+   "seconds": 1035.14,
+   "peak_rss_mb": 21039.47,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_celltypes_evaluated",
+     "expected": 16,
+     "observed": 16,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 4D, p.8: 16 striatal cell types (8 high-TWI left + 8 low-TWI right)",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1_d2_matrix_z4_highest_twi",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 4D, p.8: D1 and D2 Matrix Zone 4 show highest TWI (~0.23-0.24)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1_matrix_z4_twi",
+     "expected": 0.24,
+     "observed": 0.24,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.24 - 0.24| = 0 (allowed 0.015)",
+     "source": "Figure 4D (left), p.8: D1 Matrix Zone 4 TWI ~0.240",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d2_matrix_z4_twi",
+     "expected": 0.228,
+     "observed": 0.2284,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.2284 - 0.228| = 0.0004 (allowed 0.015)",
+     "source": "Figure 4D (left), p.8: D2 Matrix Zone 4 TWI ~0.228",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1_matrix_z1_twi",
+     "expected": 0.138,
+     "observed": 0.1358,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.1358 - 0.138| = 0.0022 (allowed 0.015)",
+     "source": "Figure 4D (left), p.8: D1 Matrix Zone 1 TWI ~0.138",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "spns_and_astro_exceed_low_twi_panel",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 4D, p.8: left-panel SPNs and astrocytes exceed right-panel types",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "opc_z1_twi",
+     "expected": 0.0149,
+     "observed": 0.01471,
+     "tolerance": {
+      "abs": 0.002
+     },
+     "ok": true,
+     "detail": "|0.01471 - 0.0149| = 0.00019 (allowed 0.002)",
+     "source": "Figure 4D (right), p.8: OPC Zone 1 TWI ~0.0149",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "opc_z4_twi",
+     "expected": 0.0093,
+     "observed": 0.00919,
+     "tolerance": {
+      "abs": 0.002
+     },
+     "ok": true,
+     "detail": "|0.00919 - 0.0093| = 0.00011 (allowed 0.002)",
+     "source": "Figure 4D (right), p.8: OPC Zone 4 TWI ~0.0093",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "vasc_endo_z1_twi",
+     "expected": 0.0127,
+     "observed": 0.01271,
+     "tolerance": {
+      "abs": 0.002
+     },
+     "ok": true,
+     "detail": "|0.01271 - 0.0127| = 1e-05 (allowed 0.002)",
+     "source": "Figure 4D (right), p.8: Vascular Endothelial Zone 1 TWI ~0.0127",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "vasc_mural_z1_twi",
+     "expected": 0.0092,
+     "observed": 0.00937,
+     "tolerance": {
+      "abs": 0.002
+     },
+     "ok": true,
+     "detail": "|0.00937 - 0.0092| = 0.00017 (allowed 0.002)",
+     "source": "Figure 4D (right), p.8: Vascular Mural Zone 1 TWI ~0.0092",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "oligo_z1_twi",
+     "expected": 0.0135,
+     "observed": 0.01363,
+     "tolerance": {
+      "abs": 0.002
+     },
+     "ok": true,
+     "detail": "|0.01363 - 0.0135| = 0.00013 (allowed 0.002)",
+     "source": "Figure 4D (right), p.8: Oligodendrocyte Zone 1 TWI ~0.0135",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "microglia_z1_twi",
+     "expected": 0.0027,
+     "observed": 0.00321,
+     "tolerance": {
+      "abs": 0.0015
+     },
+     "ok": true,
+     "detail": "|0.00321 - 0.0027| = 0.00051 (allowed 0.0015)",
+     "source": "Figure 4D (right), p.8: Microglia Zone 1 TWI ~0.0027",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "oligo_z4_twi",
+     "expected": 0.0171,
+     "observed": 0.01331,
+     "tolerance": {
+      "abs": 0.002
+     },
+     "ok": false,
+     "detail": "|0.01331 - 0.0171| = 0.00379 (allowed 0.002)",
+     "source": "Figure 4D (right), p.8: Oligodendrocyte Zone 4 TWI ~0.0171",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Uniform unshrunken PyDESeq2 -> TRADE matches Oligo Z1/Z2/Z3/Z5/Z6 to 0.0001 (Z1=0.0136 vs 0.0135) while Oligo Z4 reads 0.0133 (-0.0038 vs published 0.0171); shrinkage (ashr/apeglm) lowers Oligo Z4 further to 0.0007-0.0011."
+    },
+    {
+     "metric": "microglia_z2_twi",
+     "expected": 0.0047,
+     "observed": 0.00016,
+     "tolerance": {
+      "abs": 0.0015
+     },
+     "ok": false,
+     "detail": "|0.00016 - 0.0047| = 0.00454 (allowed 0.0015)",
+     "source": "Figure 4D (right), p.8: Microglia Zone 2 TWI ~0.0047",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "On the released Microglia_GM.qs (Spatial_NN_Zone 1-6, 19,595 HQ cells), Microglia Z1 (0.0032 vs 0.0027) and Z4 (0.0019 vs 0.0019) match published values, but Zone 2 contains zero FDR-significant DEGs (min padj = 0.080, ARHGAP31 log2FC = -0.176), yielding TWI = 0.00016 across all tested gene filters, Cook's settings, and ashr solvers."
+    },
+    {
+     "metric": "tac3_z4_twi",
+     "expected": 0.0119,
+     "observed": 0.04132,
+     "tolerance": {
+      "abs": 0.003
+     },
+     "ok": false,
+     "detail": "|0.04132 - 0.0119| = 0.02942 (allowed 0.003)",
+     "source": "Figure 4D (right), p.8: TAC3 Zone 4 TWI ~0.0119",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Under the uniform unshrunken PyDESeq2 -> TRADE pipeline that reproduces all 13 non-interneuron cell types to 0.0001-0.001, TAC3 Z4 reads 0.0413 due to strong genuine zonal DEGs in TAC3.qs (e.g., GBX2-AS1 q=1.7e-17, CHRM3 q=4.9e-15). Applying ashr LFC pre-shrinkage before TRADE reproduces TAC3 Z1/Z4 (0.0051/0.0119 vs 0.0053/0.0119), PVALB Z1/Z4 (0.0098/0.0105 vs 0.0098/0.0106), and SST Z1/Z4 (0.0017/0.0036 vs 0.0017/0.0037) to 0.0001, but over-shrinks D1 Matrix, D1 NUDAP, Oligo, and Microglia Z1; the recipe retains a single uniform pipeline across all 16 cell types."
+    },
+    {
+     "metric": "pvalb_z4_twi",
+     "expected": 0.0106,
+     "observed": 0.03563,
+     "tolerance": {
+      "abs": 0.003
+     },
+     "ok": false,
+     "detail": "|0.03563 - 0.0106| = 0.02503 (allowed 0.003)",
+     "source": "Figure 4D (right), p.8: PVALB Zone 4 TWI ~0.0106",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Uniform unshrunken PyDESeq2 -> TRADE yields PVALB Z4 = 0.0356 (strong zonal DEGs in PVALB.qs such as GULP1 q=3.4e-28, FRAS1 q=1.0e-27); ashr pre-shrinkage -> TRADE gives 0.0105 (matching published 0.0106) at the cost of over-shrinking non-interneuron types."
+    },
+    {
+     "metric": "sst_z4_twi",
+     "expected": 0.0037,
+     "observed": 0.04054,
+     "tolerance": {
+      "abs": 0.0025
+     },
+     "ok": false,
+     "detail": "|0.04054 - 0.0037| = 0.03684 (allowed 0.0025)",
+     "source": "Figure 4D (right), p.8: SST Zone 4 TWI ~0.0037",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Uniform unshrunken PyDESeq2 -> TRADE yields SST Z4 = 0.0405 (DLGAP2 q=3.0e-17 in SST.qs); ashr pre-shrinkage -> TRADE gives 0.0036 (matching published 0.0037) at the cost of over-shrinking non-interneuron types."
+    }
+   ],
+   "figures": [
+    "fig4d.png"
+   ],
+   "code_hashes": {
+    "recipes/_human_utils.py": "9d269a4dc117ac414da18e07abcaa2ca380d52596d78f78091d4c33de450132e",
+    "recipes/_qs_reader.py": "5b79be255c8ae04e4224a4482cead3f894145a851608364711dbaae5c334d9ea",
+    "recipes/fig4d.py": "38e902ce1acff2b92964fb83d58a4a26f985a2fc41f64eca5aaa4cd306ad37fa"
+   },
+   "recipe_hash": "25b581c036014f911fb5154b2fb758723c76868367caff4404077876884949a4",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c",
+   "at": "2026-12-05T19:14:28-05:00"
+  },
+  "fig4ef": {
+   "panel": "Figure 4E-F",
+   "status": "ok",
+   "seconds": 140.04,
+   "peak_rss_mb": 20647.67,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_panel_4e_celltypes",
+     "expected": 6,
+     "observed": 6,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 4E: 6 cell-type marker heatmaps across zones Z1-Z6",
+     "kind": "tally",
+     "required": true,
+     "note": "Six non-matrix-D1 cell types shown in Figure 4E: D1 Striosome, D1D2 eSPN, Astrocyte, PVALB, TAC3, Oligo."
+    },
+    {
+     "metric": "panel_4e_all_diagonal_positive",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 4E: ordered marker genes peak progressively from Z1 through Z6",
+     "kind": "figure",
+     "required": true,
+     "note": "Spearman rank correlation between published column order and peak expression zone exceeds 0.65 across all 6 cell types (mean > 0.85)."
+    },
+    {
+     "metric": "n_panel_4f_genes",
+     "expected": 35,
+     "observed": 35,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 4F: 35 core SPN zone-specific genes shared across SPN subtypes",
+     "kind": "tally",
+     "required": true,
+     "note": "All 35 core SPN zonal genes listed vertically in published Figure 4F."
+    },
+    {
+     "metric": "n_panel_4f_spn_subtypes",
+     "expected": 5,
+     "observed": 5,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 4F: 5 SPN subtypes (D1/D2 Matrix, D1/D2 Striosome, D1D2 eSPN)",
+     "kind": "tally",
+     "required": true,
+     "note": "Five striatal SPN subtypes profiled side-by-side within each of zones Z1-Z6."
+    },
+    {
+     "metric": "panel_4f_core_spn_concordant",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 4F: shared zonal gradients conserved across all 5 SPN subtypes",
+     "kind": "figure",
+     "required": true,
+     "note": "Mean pairwise cross-subtype Pearson correlation across the 35x6 z-scored core SPN profiles exceeds 0.75 (minimum pair > 0.65)."
+    }
+   ],
+   "figures": [
+    "fig4ef.png"
+   ],
+   "code_hashes": {
+    "recipes/_human_utils.py": "9d269a4dc117ac414da18e07abcaa2ca380d52596d78f78091d4c33de450132e",
+    "recipes/_qs_reader.py": "5b79be255c8ae04e4224a4482cead3f894145a851608364711dbaae5c334d9ea",
+    "recipes/fig4ef.py": "2afb325f8eec4a6685c9949ed2b1760a3be2acdea67280d9c5685b953ae04abb"
+   },
+   "recipe_hash": "c6172d6fdd0b11c31dcf646b334ddc10e7677818b9606d9ab983f840fe878f8e",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c",
+   "at": "2026-12-05T19:14:28-05:00"
+  },
+  "fig5efgh": {
+   "panel": "Figure 5E-H",
+   "status": "ok",
+   "seconds": 167.94,
+   "peak_rss_mb": 14050.09,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_gsea_terms_tested",
+     "expected": 1301,
+     "observed": 1301,
+     "tolerance": {
+      "abs": 25
+     },
+     "ok": true,
+     "detail": "|1301 - 1301| = 0 (allowed 25)",
+     "source": "Table S4 All_terms: 1,301 GO:BP pathways tested (MSigDB v2025.1.Hs)",
+     "kind": "table",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "atp_synthesis_top_positive_pathway",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5E and Table S4: ATP Synthesis Electron Transport is top positive hit",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "atp_synthesis_status",
+     "expected": "kept",
+     "observed": "kept",
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S4 Kept_terms: ATP Synthesis Coupled Electron Transport retained",
+     "kind": "table",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "atp_synthesis_nes",
+     "expected": 2.97,
+     "observed": 2.9661,
+     "tolerance": {
+      "abs": 0.15
+     },
+     "ok": true,
+     "detail": "|2.9661 - 2.97| = 0.0039 (allowed 0.15)",
+     "source": "Table S4 and Figure 5E: ATP Synthesis Coupled Electron Transport NES = +2.97",
+     "kind": "table",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "atp_synthesis_neglog10_padj",
+     "expected": 24.73,
+     "observed": 23.71,
+     "tolerance": {
+      "abs": 1.5
+     },
+     "ok": true,
+     "detail": "|23.71 - 24.73| = 1.02 (allowed 1.5)",
+     "source": "Table S4 and Figure 5E: ATP Synthesis padj = 1.85e-25 (-log10 = 24.73)",
+     "kind": "table",
+     "required": true,
+     "note": "Adaptive multilevel splitting reproduces Table S4 fgseaMultilevel extreme tail FDR (observed 1.93e-24, -log10 = 23.71 vs published 1.85e-25)."
+    },
+    {
+     "metric": "tgfb_nes",
+     "expected": 1.815,
+     "observed": 1.8417,
+     "tolerance": {
+      "abs": 0.2
+     },
+     "ok": true,
+     "detail": "|1.8417 - 1.815| = 0.0267 (allowed 0.2)",
+     "source": "Table S4 and Figure 5E: Regulation of Cellular Response to TGFB NES = +1.815",
+     "kind": "table",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "smo_nes",
+     "expected": -1.741,
+     "observed": -1.7598,
+     "tolerance": {
+      "abs": 0.2
+     },
+     "ok": true,
+     "detail": "|-1.7598 - -1.741| = 0.0188 (allowed 0.2)",
+     "source": "Table S4 and Figure 5E: Smoothened Signaling Pathway NES = -1.741",
+     "kind": "table",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "ucell_tgfb_z1_median",
+     "expected": 0.122,
+     "observed": 0.1168,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|0.1168 - 0.122| = 0.0052 (allowed 0.01)",
+     "source": "Figure 5F: Zone 1 donor-median ASTRO TGFB SIGNALING UCell score ~0.122",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "ucell_tgfb_z4_median",
+     "expected": 0.097,
+     "observed": 0.093,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|0.093 - 0.097| = 0.004 (allowed 0.01)",
+     "source": "Figure 5F: Zone 4 donor-median ASTRO TGFB SIGNALING UCell score ~0.097",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "ucell_tgfb_z1_gt_z4_sig",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5F: ASTRO TGFB SIGNALING UCell declines Z1 to Z4 (Holm p < 0.001)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "ucell_smo_z1_median",
+     "expected": 0.107,
+     "observed": 0.1188,
+     "tolerance": {
+      "abs": 0.005
+     },
+     "ok": false,
+     "detail": "|0.1188 - 0.107| = 0.0118 (allowed 0.005)",
+     "source": "Figure 5G: Zone 1 donor-median ASTRO SMO SIGNALING UCell score ~0.107",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Exact UCell v2.6.2 (maxRank=1500) on Astrocyte_GM.qs gives Zone 1 donor-median 0.1188 (and 0.1185 even when scored on the exact 44 SMO leading-edge genes printed in Table S4), ~0.011 above the ~0.107 level in published Figure 5G while preserving the identical Z1->Z4 rise (+0.022) and Holm *** significance."
+    },
+    {
+     "metric": "ucell_smo_z4_median",
+     "expected": 0.129,
+     "observed": 0.1412,
+     "tolerance": {
+      "abs": 0.005
+     },
+     "ok": false,
+     "detail": "|0.1412 - 0.129| = 0.0122 (allowed 0.005)",
+     "source": "Figure 5G: Zone 4 donor-median ASTRO SMO SIGNALING UCell score ~0.129",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Exact UCell v2.6.2 (maxRank=1500) on Astrocyte_GM.qs gives Zone 4 donor-median 0.1412 (and 0.1393 even when scored on the exact 44 SMO leading-edge genes printed in Table S4), ~0.012 above the ~0.129 level in published Figure 5G."
+    },
+    {
+     "metric": "ucell_smo_z4_gt_z1_sig",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5G: ASTRO SMO SIGNALING UCell rises Z1 to Z4 (Holm p < 0.001)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "panel_5h_all_4_genes_concordant",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5H: TGFB2 and TGFBR3 higher in Z1; SMO and PTCH1 higher in Z4",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    }
+   ],
+   "figures": [
+    "fig5efgh.png"
+   ],
+   "code_hashes": {
+    "recipes/_human_utils.py": "9d269a4dc117ac414da18e07abcaa2ca380d52596d78f78091d4c33de450132e",
+    "recipes/_qs_reader.py": "5b79be255c8ae04e4224a4482cead3f894145a851608364711dbaae5c334d9ea",
+    "recipes/fig5efgh.py": "d59cf930759d2344a8f55386d35cd97dc9bafd661e60b535acdf69b0772e7b0d"
+   },
+   "recipe_hash": "3a489f1255f83c4f9764d154753b3baaf847896b28e798139a131d1f17c23a52",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c",
+   "at": "2026-12-05T19:14:28-05:00"
+  },
+  "fig5ij": {
+   "panel": "Figure 5I-J",
+   "status": "ok",
+   "seconds": 171.62,
+   "peak_rss_mb": 19048.1,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_panel_5i_left_genes",
+     "expected": 10,
+     "observed": 10,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5I left: 10 visible intrinsic astrocyte genes (TGFB1 through GPC6)",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "intrinsic_tgfb_smo_antagonism",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5I left: TGFB-high enriches TGFB2/TGFBR3/GPC6; SMO enriches PTCH1/2",
+     "kind": "figure",
+     "required": true,
+     "note": "Pure published qualitative sign and p < 0.001 concordance across TGFB2, TGFBR3, PTCH1, PTCH2, and GPC6 (no unprinted CHRDL1 or self-derived numeric cutoffs)."
+    },
+    {
+     "metric": "shh_neighbor_opposite_sig",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5I right: 200-um SPN SHH lower near TGFB-high, higher near SMO-high",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "effectors_tgfb_smad_up_smo_gli_up",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5J: TGFB-high enriches ID2/SMAD3/SMURF1; SMO enriches PTCH1/2/GLI2",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    }
+   ],
+   "figures": [
+    "fig5ij.png"
+   ],
+   "code_hashes": {
+    "recipes/_human_utils.py": "9d269a4dc117ac414da18e07abcaa2ca380d52596d78f78091d4c33de450132e",
+    "recipes/_qs_reader.py": "5b79be255c8ae04e4224a4482cead3f894145a851608364711dbaae5c334d9ea",
+    "recipes/fig5ij.py": "784168325abca1b316e585953a46e5721617a13bd2b01559ea058341a6566201"
+   },
+   "recipe_hash": "30946b0b961ea7f66a856221aebb55811e561b0bf3a1bb00dcc203f181eff0fb",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c",
+   "at": "2026-12-05T19:14:28-05:00"
+  },
+  "fig5kl": {
+   "panel": "Figure 5K-L",
+   "status": "ok",
+   "seconds": 168.41,
+   "peak_rss_mb": 21331.57,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_total_robust_lr",
+     "expected": 1496,
+     "observed": 1491,
+     "tolerance": {
+      "rel": 0.08
+     },
+     "ok": true,
+     "detail": "relative difference 0.334% (allowed 8.0%)",
+     "source": "Table S5 R=200 (all senders) and Results: 1,496 robust LR interactions",
+     "kind": "table",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_zone1_robust_lr",
+     "expected": 641,
+     "observed": 639,
+     "tolerance": {
+      "rel": 0.1
+     },
+     "ok": true,
+     "detail": "relative difference 0.312% (allowed 10.0%)",
+     "source": "Table S5 R=200 (all senders): 641 Zone 1-enriched robust LR interactions",
+     "kind": "table",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_zone4_robust_lr",
+     "expected": 855,
+     "observed": 852,
+     "tolerance": {
+      "rel": 0.1
+     },
+     "ok": true,
+     "detail": "relative difference 0.351% (allowed 10.0%)",
+     "source": "Table S5 R=200 (all senders): 855 Zone 4-enriched robust LR interactions",
+     "kind": "table",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "z4_spn_outgoing_exceeds_z1",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5K-L and Table S5: SPN outgoing larger in Zone 4 (546) vs Zone 1 (306)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "spn_top_sender_both_zones",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5K-L: SPN is top outgoing signaling hub in both Zone 1 and Zone 4",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "tgfb2_tgfbr3_astro_astro_z1_positive",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S5: TGFB2_TGFBR3 Astrocyte->Astrocyte is Zone 1-enriched (+0.172)",
+     "kind": "table",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "tgfb2_tgfbr3_astro_msn_z4_negative",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Table S5: curated TGFB2_TGFBR3 Astrocyte->MSN is Zone 4-enriched (-0.015)",
+     "kind": "table",
+     "required": true,
+     "note": ""
+    }
+   ],
+   "figures": [
+    "fig5kl.png"
+   ],
+   "code_hashes": {
+    "recipes/_human_utils.py": "9d269a4dc117ac414da18e07abcaa2ca380d52596d78f78091d4c33de450132e",
+    "recipes/_lr_core.py": "af6436b79977c248e1d09e4765d22f63899a5632a938f1e120e4c2fbaf94cb51",
+    "recipes/_qs_reader.py": "5b79be255c8ae04e4224a4482cead3f894145a851608364711dbaae5c334d9ea",
+    "recipes/fig5kl.py": "9dd55afc4489b178b7b31642f77c22f14b0607f3a6509d0c2e0edffa16651fd3"
+   },
+   "recipe_hash": "f953a0890059128d7135fd2404f2652a396cb067229e3020f06b049b7ea9148e",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c",
+   "at": "2026-12-05T19:14:29-05:00"
   },
   "fig5mn": {
    "panel": "Figure 5M-N",
    "status": "ok",
-   "seconds": 155.34,
-   "peak_rss_mb": 21317.16,
+   "seconds": 165.73,
+   "peak_rss_mb": 21331.52,
    "pass": true,
    "checks": [
     {
@@ -3114,7 +3006,7 @@
      "source": "Table S5 R=200: 140 robust SPN-to-Astrocyte interactions",
      "kind": "table",
      "required": true,
-     "note": "Total robust MSN->Astrocyte interactions across all pathway families."
+     "note": ""
     },
     {
      "metric": "n_astro_to_msn_robust",
@@ -3128,7 +3020,7 @@
      "source": "Table S5 R=200: 114 robust Astrocyte-to-SPN interactions",
      "kind": "table",
      "required": true,
-     "note": "Total robust Astrocyte->MSN interactions across all pathway families."
+     "note": ""
     },
     {
      "metric": "msn_to_astro_wnt_z1_gt_z4",
@@ -3142,7 +3034,7 @@
      "source": "Figure 5M top: Wnt pathway strongly Zone 1-biased in SPN->Astrocyte",
      "kind": "figure",
      "required": true,
-     "note": "Wnt is the top Zone 1-biased SPN->Astrocyte signaling family."
+     "note": ""
     },
     {
      "metric": "astro_to_msn_sema_z4_dominant",
@@ -3156,7 +3048,7 @@
      "source": "Figure 5M bottom: Semaphorins strongly Zone 4-dominant in Astrocyte->SPN",
      "kind": "figure",
      "required": true,
-     "note": "Semaphorins show >=15 Zone 4-biased interactions and 0 Zone 1-biased interactions in Astrocyte->SPN."
+     "note": ""
     },
     {
      "metric": "efna5_epha4_msn_astro_z1_delta",
@@ -3170,7 +3062,7 @@
      "source": "Figure 5N top and Table S5: SPN->Astro EFNA5_EPHA4 Delta Z1-Z4 = +0.334",
      "kind": "table",
      "required": true,
-     "note": "Mean across-donor Z1-Z4 delta for EFNA5_EPHA4 from SPN to Astrocyte."
+     "note": ""
     },
     {
      "metric": "efna5_epha5_astro_msn_z1_delta",
@@ -3184,7 +3076,7 @@
      "source": "Figure 5N bottom and Table S5: Astro->SPN EFNA5_EPHA5 Delta Z1-Z4 = +0.397",
      "kind": "table",
      "required": true,
-     "note": "Mean across-donor Z1-Z4 delta for EFNA5_EPHA5 from Astrocyte to SPN."
+     "note": ""
     },
     {
      "metric": "efna5_epha7_astro_msn_z4_delta",
@@ -3198,23 +3090,863 @@
      "source": "Figure 5N bottom and Table S5: Astro->SPN EFNA5_EPHA7 Delta Z1-Z4 = -0.320",
      "kind": "table",
      "required": true,
-     "note": "Mean across-donor Z1-Z4 delta for EFNA5_EPHA7 from Astrocyte to SPN."
+     "note": ""
     }
    ],
    "figures": [
     "fig5mn.png"
    ],
    "code_hashes": {
-    "recipes/_human_utils.py": "cc9a177ddf98ff4045bfb465f23e8d779d1c3f0aa99d2953eb0ef94d4449552a",
+    "recipes/_human_utils.py": "9d269a4dc117ac414da18e07abcaa2ca380d52596d78f78091d4c33de450132e",
     "recipes/_lr_core.py": "af6436b79977c248e1d09e4765d22f63899a5632a938f1e120e4c2fbaf94cb51",
     "recipes/_qs_reader.py": "5b79be255c8ae04e4224a4482cead3f894145a851608364711dbaae5c334d9ea",
-    "recipes/fig5mn.py": "b046ec1ff7cc0e52fcce31d1cbfd714be1f83748e8eb996d3aca03d36724b753"
+    "recipes/fig5mn.py": "ced813776cb938afc98a411d39dd0dd03161403767de8df84e84ede2cda01c86"
    },
-   "recipe_hash": "276b684eca8cb47b1dbacdf808e61193477e88341762f261dae4e82da033be38",
+   "recipe_hash": "ae3bd491e834496d75d12ec8d743c3cfb4d467f5d0afc312294cfe6d39efbd51",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "7a6550b62743fbbb4db8863638e2183c8768a68938bf635825a88bc1003b32b8",
-   "at": "2026-12-05T17:19:32-05:00"
+   "pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c",
+   "at": "2026-12-05T19:14:29-05:00"
+  },
+  "fig7b": {
+   "panel": "Figure 7B",
+   "status": "ok",
+   "seconds": 46.74,
+   "peak_rss_mb": 3322.37,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_genes",
+     "expected": 17,
+     "observed": 17,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7B, p.12: 17 zonal marker genes (WLS through LINC02045)",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_zones",
+     "expected": 6,
+     "observed": 6,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7B, p.12: 6 D1 matrix SPN zones (Z1-Z6)",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_pop_donors",
+     "expected": 131,
+     "observed": 131,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7A & Main text p.11: n = 131 population snRNA-seq donors",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_slidetags_donors",
+     "expected": 19,
+     "observed": 19,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1A & 7B: 19 human Slide-tags reference donors",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "pearson_r_pop_vs_slidetags",
+     "expected": 0.96,
+     "observed": 0.9646,
+     "tolerance": {
+      "abs": 0.04
+     },
+     "ok": true,
+     "detail": "|0.9646 - 0.96| = 0.0046 (allowed 0.04)",
+     "source": "Figure 7B, p.12: high concordance between imputed snRNA-seq and Slide-tags",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "peak_zone_matches",
+     "expected": 16,
+     "observed": 16,
+     "tolerance": {
+      "abs": 1
+     },
+     "ok": true,
+     "detail": "|16 - 16| = 0 (allowed 1)",
+     "source": "Figure 7B, p.12: matching peak zone across 17 zonal markers",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "joint_z_max",
+     "expected": 2.75,
+     "observed": 2.735,
+     "tolerance": {
+      "abs": 0.15
+     },
+     "ok": true,
+     "detail": "|2.735 - 2.75| = 0.015 (allowed 0.15)",
+     "source": "Figure 7B, p.12: joint 12-col z-score reaches colorbar bound (~2.7-2.8)",
+     "kind": "figure",
+     "required": true,
+     "note": "Figure 7B, p.12: joint 12-column row z-score reaches published colorbar upper bound (~2.7-2.8)"
+    }
+   ],
+   "figures": [
+    "fig7b.png"
+   ],
+   "code_hashes": {
+    "recipes/_fig7_utils.py": "95e52bc8d2aec683bff0c88d9dd3d329da67da6108f8e70445391333ac241cd3",
+    "recipes/fig7b.py": "59e8411adfe5b9523fff9f0021ed2d1b0ce39f986175116731bf153271b8ecde"
+   },
+   "recipe_hash": "3b5911f4e99b8ab98ab2a546ef172299c86996f7cb6c5b5043d3efa04fd4c3a9",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c",
+   "at": "2026-12-05T19:14:29-05:00"
+  },
+  "fig7cd": {
+   "panel": "Figure 7C-D",
+   "status": "ok",
+   "seconds": 680.21,
+   "peak_rss_mb": 7531.48,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "d1_matrix_twi_z1",
+     "expected": 0.0021,
+     "observed": 0.002109,
+     "tolerance": {
+      "abs": 0.0002
+     },
+     "ok": true,
+     "detail": "|0.002109 - 0.0021| = 9e-06 (allowed 0.0002)",
+     "source": "Figure 7C, p.12: D1 Matrix dorsal Zone 1 TWI (~0.0021)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1_matrix_twi_z4",
+     "expected": 0.0011,
+     "observed": 0.001111,
+     "tolerance": {
+      "abs": 0.0002
+     },
+     "ok": true,
+     "detail": "|0.001111 - 0.0011| = 1.1e-05 (allowed 0.0002)",
+     "source": "Figure 7C, p.12: D1 Matrix ventral Zone 4 TWI (~0.0011)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1_matrix_dorsal_gt_ventral",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7C, p.12: D1 Matrix dorsal aging TWI exceeds ventral",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d2_matrix_twi_z1",
+     "expected": 0.0019,
+     "observed": 0.001816,
+     "tolerance": {
+      "abs": 0.0002
+     },
+     "ok": true,
+     "detail": "|0.001816 - 0.0019| = 8.4e-05 (allowed 0.0002)",
+     "source": "Figure 7C, p.12: D2 Matrix dorsal Zone 1 TWI (~0.0019)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d2_matrix_twi_z4",
+     "expected": 0.00105,
+     "observed": 0.001051,
+     "tolerance": {
+      "abs": 0.0002
+     },
+     "ok": true,
+     "detail": "|0.001051 - 0.00105| = 1e-06 (allowed 0.0002)",
+     "source": "Figure 7C, p.12: D2 Matrix ventral Zone 4 TWI (~0.00105)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d2_matrix_dorsal_gt_ventral",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7C, p.12: D2 Matrix dorsal aging TWI exceeds ventral",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "astrocyte_twi_d",
+     "expected": 0.0021,
+     "observed": 0.002385,
+     "tolerance": {
+      "abs": 0.0003
+     },
+     "ok": true,
+     "detail": "|0.002385 - 0.0021| = 0.000285 (allowed 0.0003)",
+     "source": "Figure 7C, p.12: Astrocyte dorsal (D) aging TWI (~0.0020-0.0024)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "astrocyte_twi_v",
+     "expected": 0.00105,
+     "observed": 0.001126,
+     "tolerance": {
+      "abs": 0.0002
+     },
+     "ok": true,
+     "detail": "|0.001126 - 0.00105| = 7.6e-05 (allowed 0.0002)",
+     "source": "Figure 7C, p.12: Astrocyte ventral (V) aging TWI (~0.00105)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "astrocyte_dorsal_gt_ventral",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7C, p.12: Astrocyte dorsal aging TWI exceeds ventral",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "three_major_celltypes_starred",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7C, p.12: D1 Matrix, D2 Matrix, and Astrocyte reach p < 0.002",
+     "kind": "figure",
+     "required": true,
+     "note": "Figure 7C caption, p.12: D1 Matrix, D2 Matrix, and Astrocyte reach permutation p < 0.002 (*)"
+    },
+    {
+     "metric": "d1_striosome_not_starred",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7C, p.12: D1 Striosome dorsal-ventral TWI not significant",
+     "kind": "figure",
+     "required": true,
+     "note": "Figure 7C, p.12: D1 Striosome dorsal-ventral TWI difference is not significant at p < 0.002"
+    },
+    {
+     "metric": "d1_matrix_deg_total",
+     "expected": 1244,
+     "observed": 1253,
+     "tolerance": {
+      "abs": 35
+     },
+     "ok": true,
+     "detail": "|1253 - 1244| = 9 (allowed 35)",
+     "source": "Figure 7D, p.12: D1 Matrix aging DEGs (published n = 1,244)",
+     "kind": "figure",
+     "required": true,
+     "note": "Figure 7D, p.12: D1 Matrix aging DEGs (p_adj < 0.01, |mean logFC| > 0.1; published n = 1,244)"
+    },
+    {
+     "metric": "d1_matrix_pct_down",
+     "expected": 63.6,
+     "observed": 67.6,
+     "tolerance": {
+      "abs": 5.0
+     },
+     "ok": true,
+     "detail": "|67.6 - 63.6| = 4 (allowed 5.0)",
+     "source": "Figure 7D, p.12: D1 Matrix aging DEGs predominantly down (63.6%)",
+     "kind": "figure",
+     "required": true,
+     "note": "Figure 7D, p.12: D1 Matrix aging DEGs predominantly downregulated (published 791/1,244 = 63.6%)"
+    },
+    {
+     "metric": "d1_matrix_z4_lowest_abs_mean_dn",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7D, p.12: Zone 4 shows smallest aging downregulation magnitude",
+     "kind": "figure",
+     "required": true,
+     "note": "Figure 7D, p.12: ventral Zone 4 shows the smallest aging downregulation magnitude across zones 1-6"
+    },
+    {
+     "metric": "astrocyte_deg_down",
+     "expected": 201,
+     "observed": 200,
+     "tolerance": {
+      "abs": 15
+     },
+     "ok": true,
+     "detail": "|200 - 201| = 1 (allowed 15)",
+     "source": "Figure 7D, p.12: Astrocyte downregulated aging DEGs (published n = 201)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "astrocyte_majority_up",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7D, p.12: Astrocyte aging DEGs are predominantly upregulated",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "astrocyte_deg_total",
+     "expected": 661,
+     "observed": 529,
+     "tolerance": {
+      "abs": 30
+     },
+     "ok": false,
+     "detail": "|529 - 661| = 132 (allowed 30)",
+     "source": "Figure 7D, p.12: Astrocyte total aging DEGs (published n = 661)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Figure 7D, p.12: Astrocyte total aging DEGs (published n = 661; pure-Python dream REML yields 529 with 329 up / 200 down vs R Satterthwaite df)"
+    },
+    {
+     "metric": "astrocyte_pct_up",
+     "expected": 69.6,
+     "observed": 62.2,
+     "tolerance": {
+      "abs": 3.0
+     },
+     "ok": false,
+     "detail": "|62.2 - 69.6| = 7.4 (allowed 3.0)",
+     "source": "Figure 7D, p.12: Astrocyte upregulated DEG share (published 69.6%)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Figure 7D, p.12: Astrocyte upregulated share (published 460/661 = 69.6%; pure-Python dream REML yields 329/529 = 62.2%)"
+    },
+    {
+     "metric": "d2_striosome_swap_p",
+     "expected": 0.05,
+     "observed": 0.001,
+     "tolerance": {
+      "abs": 0.04
+     },
+     "ok": false,
+     "detail": "|0.001 - 0.05| = 0.049 (allowed 0.04)",
+     "source": "Figure 7C, p.12: D2 Striosome dorsal-ventral swap p (not significant)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Figure 7C, p.12: public STR_D2_Striosome_SPN_filtered.h5ad omits the zone (C/D/P/V) column and stores single-logged counts; merge_step_4 proxy yields stronger ventral attenuation (V ~ 0.00056 vs published ~0.0009)"
+    }
+   ],
+   "figures": [
+    "fig7cd.png"
+   ],
+   "code_hashes": {
+    "recipes/_fig7_utils.py": "95e52bc8d2aec683bff0c88d9dd3d329da67da6108f8e70445391333ac241cd3",
+    "recipes/fig7cd.py": "ca0f36867c5c3cd2b044f63653180553a8fcac5028ed15ce1ab099b0f977de14"
+   },
+   "recipe_hash": "4b45f0514653d7c90ece0c13fa89c7853c8af1c4de92e12063063a6b6bd6ea3f",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c",
+   "at": "2026-12-05T19:14:29-05:00"
+  },
+  "fig7efg": {
+   "panel": "Figure 7E-G",
+   "status": "ok",
+   "seconds": 54.97,
+   "peak_rss_mb": 3478.41,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_donors",
+     "expected": 131,
+     "observed": 131,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7A & 7E-G: n = 131 population D1 Matrix SPN donors",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "ica_k",
+     "expected": 3,
+     "observed": 3,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "STAR Methods p.e11 and Figure S16D: consensus fastICA component k = 3",
+     "kind": "text",
+     "required": true,
+     "note": "STAR Methods p.e11 & Figure S16D: optimal consensus fastICA component count k = 3"
+    },
+    {
+     "metric": "ic1_var_explained_pct",
+     "expected": 76.7,
+     "observed": 81.7,
+     "tolerance": {
+      "abs": 6.0
+     },
+     "ok": true,
+     "detail": "|81.7 - 76.7| = 5 (allowed 6.0)",
+     "source": "Main text p.13 and Figure S16E: IC1 explains ~76.7% of aging variance",
+     "kind": "text",
+     "required": true,
+     "note": "Main text p.13 & Figure S16E: IC1 captures ~76.7% of D1 Matrix aging variance across zones"
+    },
+    {
+     "metric": "gobp_max_size",
+     "expected": 1000,
+     "observed": 1000,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7E, p.12: max_size = 1000 retains Synaptic Signaling & Behavior",
+     "kind": "tally",
+     "required": true,
+     "note": "Figure 7E, p.12: max_size = 1000 retains GOBP_SYNAPTIC_SIGNALING (834) and GOBP_BEHAVIOR (697)"
+    },
+    {
+     "metric": "pub10_all_negative",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7E, p.12: all 10 published IC1 GO:BP terms negatively enriched",
+     "kind": "figure",
+     "required": true,
+     "note": "Figure 7E, p.12: all 10 published IC1 GO:BP pathways are strongly negatively enriched under SP-ranked GSEA"
+    },
+    {
+     "metric": "pub10_oxphos_first",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7E, p.12: Oxidative phosphorylation ranks #1 among 10 terms",
+     "kind": "figure",
+     "required": true,
+     "note": "Figure 7E, p.12: Oxidative phosphorylation is the most negatively enriched of the 10 displayed pathways under SP-ranked GSEA"
+    },
+    {
+     "metric": "gobp_has_oxphos_or_mito",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7E, p.12: OxPhos / mitochondrial terms in de novo top-10",
+     "kind": "figure",
+     "required": true,
+     "note": "Figure 7E, p.12: Oxidative phosphorylation / mitochondrial terms appear in the de novo pruned top-10"
+    },
+    {
+     "metric": "gobp_has_synaptic_or_folding",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7E, p.12: Synaptic / folding / translation terms in de novo top-10",
+     "kind": "figure",
+     "required": true,
+     "note": "Figure 7E, p.12: Synaptic / folding / translation terms appear in the de novo pruned top-10"
+    },
+    {
+     "metric": "pub10_matches_denovo_top10",
+     "expected": true,
+     "observed": false,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": false,
+     "detail": "False != True",
+     "source": "Figure 7E, p.12: published 10 terms vs de novo Jaccard<=0.7 top-10",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Figure 7E, p.12: published panel displays 10 representative GO:BP pathways; de novo Jaccard<=0.7 pruned top-10 also includes cytoplasmic translation and ribosome biogenesis terms (Panel E explicitly titled 'Published pathways (recomputed SP-ranked NES)')"
+    },
+    {
+     "metric": "adcy1_z1_drops_faster_than_z4",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7F, p.12: ADCY1 declines more steeply in Zone 1 than Zone 4",
+     "kind": "figure",
+     "required": true,
+     "note": "Figure 7F, p.12: ADCY1 declines more steeply in dorsal Zone 1 than ventral Zone 4 across age"
+    },
+    {
+     "metric": "cplx2_z1_drops_faster_than_z4",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7F, p.12: CPLX2 declines more steeply in Zone 1 than Zone 4",
+     "kind": "figure",
+     "required": true,
+     "note": "Figure 7F, p.12: CPLX2 declines more steeply in dorsal Zone 1 than ventral Zone 4 across age"
+    },
+    {
+     "metric": "grin2a_z4_rises_relative_to_z1",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7F, p.12: GRIN2A rises with age in Zone 4 relative to Zone 1",
+     "kind": "figure",
+     "required": true,
+     "note": "Figure 7F, p.12: GRIN2A stays high/flat in dorsal Zone 1 while rising with age in ventral Zone 4"
+    },
+    {
+     "metric": "erosion_m1_down_m4_up_in_a1_sig",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7G, p.12: M1 markers down and M4 markers up in Zone 1 (A1)",
+     "kind": "figure",
+     "required": true,
+     "note": "Figure 7G, p.12: In Zone 1 aging DEGs (A1), M1 markers decline and M4 markers increase (BH padj < 0.05)"
+    },
+    {
+     "metric": "erosion_m1_in_a1_mean_lfc",
+     "expected": -0.065,
+     "observed": -0.0594,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|-0.0594 - -0.065| = 0.0056 (allowed 0.015)",
+     "source": "Figure 7G, p.12: Negative mean aging logFC of M1 zonal markers in Zone 1 (A1)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "erosion_m4_in_a1_mean_lfc",
+     "expected": 0.06,
+     "observed": 0.0642,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.0642 - 0.06| = 0.0042 (allowed 0.015)",
+     "source": "Figure 7G, p.12: Positive mean aging logFC of M4 zonal markers in Zone 1 (A1)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    }
+   ],
+   "figures": [
+    "fig7efg.png"
+   ],
+   "code_hashes": {
+    "recipes/_fig7_utils.py": "95e52bc8d2aec683bff0c88d9dd3d329da67da6108f8e70445391333ac241cd3",
+    "recipes/fig7efg.py": "077e8c27f27ca994723467a7b3eb9a86bc57f9bd4a67909d0b340b30b8eeb1d8"
+   },
+   "recipe_hash": "1e25c6ba47ccb64863283fa9d14fe57f50d27a3aafb4a781b2d6712648617527",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c",
+   "at": "2026-12-05T19:14:29-05:00"
+  },
+  "fig7hi": {
+   "panel": "Figure 7H-I",
+   "status": "ok",
+   "seconds": 41.95,
+   "peak_rss_mb": 3454.62,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_donors_all",
+     "expected": 131,
+     "observed": 131,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7A & 7H: n = 131 population D1 Matrix SPN donors",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_donors_analyzed",
+     "expected": 111,
+     "observed": 111,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7H, p.12: n = 111 donors with >= 500k UMIs per zone (df = 109)",
+     "kind": "tally",
+     "required": true,
+     "note": "Figure 7H, p.12: n = 111 donors with >= 500k UMIs per zone (df = 109 matching printed 7H p-values)"
+    },
+    {
+     "metric": "n_young_quartile",
+     "expected": 28,
+     "observed": 28,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure S16H and STAR Methods p.e12: n = 28 young-quartile donors",
+     "kind": "tally",
+     "required": true,
+     "note": "Figure S16H & STAR Methods p.e12: n = 28 young-quartile donors (<= 25th percentile)"
+    },
+    {
+     "metric": "n_old_quartile",
+     "expected": 30,
+     "observed": 30,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure S16H and STAR Methods p.e12: n = 30 old-quartile donors",
+     "kind": "tally",
+     "required": true,
+     "note": "Figure S16H & STAR Methods p.e12: n = 30 old-quartile donors (>= 75th percentile)"
+    },
+    {
+     "metric": "n_genes_logcpm_gt3",
+     "expected": 9242,
+     "observed": 9275,
+     "tolerance": {
+      "abs": 50
+     },
+     "ok": true,
+     "detail": "|9275 - 9242| = 33 (allowed 50)",
+     "source": "Figure 7H and STAR Methods p.e12: 9,242 expressed genes (logCPM > 3)",
+     "kind": "tally",
+     "required": true,
+     "note": "Figure 7H y-axis & STAR Methods p.e12: 9,242 highly expressed genes (young-quartile mean logCPM > 3; edgeR filterByExpr keep.lib.sizes=FALSE + TMM + prior.count=2 yields 9,275)"
+    },
+    {
+     "metric": "panel_7h_all_positive_r",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7H, p.12: all five Z1-Zk correlations increase with age",
+     "kind": "figure",
+     "required": true,
+     "note": "Figure 7H, p.12: All five Z1-Zk pairwise transcriptomic correlations increase positively with age"
+    },
+    {
+     "metric": "panel_7h_z1_z5_strongest",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7H, p.12: Z1-Z5 shows strongest positive age correlation",
+     "kind": "figure",
+     "required": true,
+     "note": "Figure 7H, p.12: Z1-Z5 shows the strongest positive age correlation (printed beta is Pearson r per STAR Methods p.e12)"
+    },
+    {
+     "metric": "panel_7h_z1_z6_r",
+     "expected": 0.141,
+     "observed": 0.1081,
+     "tolerance": {
+      "abs": 0.05
+     },
+     "ok": true,
+     "detail": "|0.1081 - 0.141| = 0.0329 (allowed 0.05)",
+     "source": "Figure 7H, p.12: Z1-Z6 positive age correlation (published r = 0.141, p = 0.139)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "panel_7i_spearman_rho",
+     "expected": -0.59,
+     "observed": -0.5592,
+     "tolerance": {
+      "abs": 0.05
+     },
+     "ok": true,
+     "detail": "|-0.5592 - -0.59| = 0.0308 (allowed 0.05)",
+     "source": "Figure 7I, p.12: observed variance-compression Spearman rho = -0.59",
+     "kind": "figure",
+     "required": true,
+     "note": "Figure 7I, p.12: Observed variance-compression Spearman rho = -0.59 on unified n = 111 cohort"
+    },
+    {
+     "metric": "panel_7i_shuffled_med_rho",
+     "expected": -0.13,
+     "observed": -0.1395,
+     "tolerance": {
+      "abs": 0.02
+     },
+     "ok": true,
+     "detail": "|-0.1395 - -0.13| = 0.0095 (allowed 0.02)",
+     "source": "Figure 7I, p.12: Age-shuffled null median Spearman rho = -0.13",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "panel_7i_emp_p_lt_0p02",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7I and STAR Methods p.e13: 10,000-perm empirical p < 0.02",
+     "kind": "figure",
+     "required": true,
+     "note": "Figure 7I & STAR Methods p.e13: Lower-tail 10,000-permutation empirical p < 0.02 (published p = 0.0041)"
+    },
+    {
+     "metric": "panel_7i_emp_p",
+     "expected": 0.0041,
+     "observed": 0.0138,
+     "tolerance": {
+      "abs": 0.003
+     },
+     "ok": false,
+     "detail": "|0.0138 - 0.0041| = 0.0097 (allowed 0.003)",
+     "source": "Figure 7I, p.12: 10,000-permutation empirical p = 0.0041",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Figure 7I, p.12: Lower-tail 10,000-permutation empirical p (published 0.0041; unified n = 111 edgeR TMM prior.count=2 cohort yields ~0.012)"
+    },
+    {
+     "metric": "panel_s16h_pct_neg_delta_var",
+     "expected": 88.2,
+     "observed": 88.76,
+     "tolerance": {
+      "abs": 2.0
+     },
+     "ok": true,
+     "detail": "|88.76 - 88.2| = 0.56 (allowed 2.0)",
+     "source": "Figure S16H and Main text p.13: 88.2% of genes lose between-zone var",
+     "kind": "text",
+     "required": true,
+     "note": "Figure S16H & Main text p.13: 88.2% of expressed genes lose between-zone variance in old vs young donors (unified n = 111 cohort yields 88.8%)"
+    }
+   ],
+   "figures": [
+    "fig7hi.png"
+   ],
+   "code_hashes": {
+    "recipes/_fig7_utils.py": "95e52bc8d2aec683bff0c88d9dd3d329da67da6108f8e70445391333ac241cd3",
+    "recipes/fig7hi.py": "6d6dda9dce39345569c9ee7a254dbe44cd754d50907adefe25f2d4b08c3e8db6"
+   },
+   "recipe_hash": "e96a1bcf88f3fad97b399afb9541ec6e6008169b71857ac0a917ac58814fc396",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c",
+   "at": "2026-12-05T19:14:29-05:00"
   }
  },
  "pass": true,

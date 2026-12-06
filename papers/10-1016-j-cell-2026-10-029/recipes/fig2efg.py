@@ -127,18 +127,18 @@ def main() -> None:
                   arrowprops=dict(arrowstyle="<|-|>", color="#666666", ls="--", lw=1.3, mutation_scale=10))
     ax_e.annotate("", xy=(-arm * sin_t, arm * cos_t), xytext=(arm * sin_t, -arm * cos_t),
                   arrowprops=dict(arrowstyle="<|-|>", color="#666666", ls="--", lw=1.3, mutation_scale=10))
-    # Subtle reference contour from donor s5's aligned convex hull in the exact same RMS-scaled frame
+    # Subtle reference contour from donor s5's aligned convex hull in the exact same L-normalized frame
     from scipy.spatial import ConvexHull
     s5_k = s5_xy[s5_keep]
     s5_org = s5_k.mean(axis=0)
-    s5_scale = max(float(np.sqrt(np.mean(np.sum((s5_k - s5_org) ** 2, axis=1)))) * 2.0, 1e-6)
-    s5_pts_n = (s5_k - s5_org) / s5_scale
+    s5_L = max(float(np.linalg.norm(s5_c4 - s5_c1)), 1e-6)
+    s5_pts_n = (s5_k - s5_org) / s5_L
     hull = ConvexHull(s5_pts_n)
     hv = np.append(hull.vertices, hull.vertices[0])
     ax_e.plot(s5_pts_n[hv, 0], s5_pts_n[hv, 1], color="#CCCCCC", lw=1.2, zorder=1)
     for zv in range(1, 7):
         sub_c = cdf[cdf["zone"] == zv]
-        ax_e.scatter(sub_c["xp"], sub_c["yp"], s=14, c=ZONE_COLORS[zv], alpha=0.9, edgecolors="white", linewidths=0.25, zorder=4)
+        ax_e.scatter(sub_c["xp"], sub_c["yp"], s=15, c=ZONE_COLORS[zv], alpha=0.9, edgecolors="white", linewidths=0.25, zorder=4)
     ax_e.set_xlim(-0.88, 0.88)
     ax_e.set_ylim(-0.92, 0.98)
     ax_e.set_aspect("equal")

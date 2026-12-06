@@ -433,6 +433,49 @@ def voom_logcpm_and_weights(
     return y, weights, eff_lib
 
 
+def voom_dream_weights(
+    counts: np.ndarray,
+    X_design: np.ndarray,
+    Z_d: np.ndarray,
+    Z_v: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Mixed-model residual precision weights (voomWithDreamWeights) accounting for donor & village."""
+    lib = counts.sum(axis=1)
+    nf = calc_norm_factors_tmm(counts)
+    eff_lib = lib * nf
+    y = np.log2((counts + 0.5) / (eff_lib[:, None] + 1.0) * 1e6)
+    X_full = np.hstack([X_design, Z_d[:, 1:], Z_v[:, 1:]])
+    N, _ = y.shape
+    p_full = int(np.linalg.matrix_rank(X_full))
+    df_res = max(1, N - p_full)
+    beta, _, _, _ = np.linalg.lstsq(X_full, y, rcond=None)
+    fitted = X_full @ beta
+    resid = y - fitted
+    s_g = np.sqrt(np.sum(resid ** 2, axis=0) / df_res)
+    sx = y.mean(axis=0) + np.mean(np.log2(eff_lib + 1.0)) - np.log2(1e6)
+    sy = np.sqrt(np.maximum(s_g, 1e-8))
+    ord_x = np.argsort(sx)
+    sm = lowess(sy[ord_x], sx[ord_x], frac=0.5, return_sorted=True)
+    ux, u_idx = np.unique(sm[:, 0], return_index=True)
+    uy = sm[u_idx, 1]
+    fitted_count = fitted + np.log2(eff_lib[:, None] + 1.0) - np.log2(1e6)
+    pred_sy = np.interp(fitted_count, ux, uy)
+    weights = 1.0 / np.maximum(pred_sy, 1e-4) ** 4
+    return y, weights, eff_lib
+
+
+def edger_logcpm(
+    counts: np.ndarray,
+    prior_count: float = 2.0,
+) -> np.ndarray:
+    """Exact edgeR::cpm(log=TRUE, prior.count=prior_count) with TMM effective library sizes."""
+    lib = counts.sum(axis=1)
+    nf = calc_norm_factors_tmm(counts)
+    eff_lib = lib * nf
+    scaled_prior = prior_count * eff_lib / float(eff_lib.mean())
+    return np.log2((counts + scaled_prior[:, None]) / (eff_lib[:, None] + 2.0 * scaled_prior[:, None]) * 1e6)
+
+
 def squeeze_var(s2: np.ndarray, df: float | np.ndarray) -> tuple[np.ndarray, float, float]:
     s2 = np.maximum(np.asarray(s2, dtype=np.float64), 1e-12)
     df_arr = np.full_like(s2, float(df)) if np.ndim(df) == 0 else np.asarray(df, dtype=np.float64)

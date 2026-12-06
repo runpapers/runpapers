@@ -51,7 +51,6 @@ tolerance = { exact = true }
 source = "Figure 1C-D, p.3: 8 striatal SPN subtypes"
 kind = "tally"
 required = true
-note = "Figure 1C-D, p.3: 8 SPN subtypes (D1 Matrix, D1 Striosome, D2 Matrix, D2 Striosome, D2 SMYD2-HTR7, D1D2 eSPN, D1 NUDAP, D1 KCNJ6)"
 
 [[target]]
 recipe = "fig1cd"
@@ -64,13 +63,21 @@ required = true
 
 [[target]]
 recipe = "fig1cd"
+metric = "umap_metric"
+expected = "cosine"
+tolerance = { exact = true }
+source = "STAR Methods: Seurat RunUMAP default cosine metric on Harmony-integrated PCs"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig1cd"
 metric = "drd1_enriched_in_d1_types"
 expected = true
 tolerance = { exact = true }
 source = "Figure 1D, p.3: DRD1 enriched in 5 D1-lineage SPN subtypes vs D2"
 kind = "figure"
 required = true
-note = "Figure 1D, p.3: DRD1 enriched in D1 Matrix, D1 Striosome, D1D2 eSPN, D1 NUDAP, D1 KCNJ6 vs D2 types"
 
 [[target]]
 recipe = "fig1cd"
@@ -80,7 +87,6 @@ tolerance = { exact = true }
 source = "Figure 1D, p.3: DRD2 and ADORA2A enriched in 3 D2-lineage subtypes"
 kind = "figure"
 required = true
-note = "Figure 1D, p.3: DRD2 and ADORA2A enriched in D2 Matrix, D2 Striosome, D2 SMYD2-HTR7 vs D1 types"
 
 [[target]]
 recipe = "fig1cd"
@@ -90,7 +96,16 @@ tolerance = { exact = true }
 source = "Figure 1D, p.3: canonical markers peak in KCNJ6/NUDAP/eSPN/SMYD2"
 kind = "figure"
 required = true
-note = "Figure 1D, p.3: KCNJ6/TAFA1 peak in D1 KCNJ6, PDE1A/RXFP1 in D1 NUDAP, CASZ1/CPNE4 in D1D2 eSPN, POU6F2 in D2 SMYD2-HTR7"
+
+[[target]]
+recipe = "fig1cd"
+metric = "umap_striosome_on_outer_flanks"
+expected = true
+tolerance = { exact = true }
+source = "Figure 1C, p.3: D1/D2 Striosome on outer flanks of D1/D2 Matrix lobes"
+kind = "discrepancy"
+required = false
+note = "Switching to Seurat-style vst HVGs + Harmony (50 PCs) + cosine UMAP (n_neighbors=50, min_dist=0.30) restores D2 SMYD2-HTR7 attachment to the D2 lobe and D1 KCNJ6 stalk sprouting off D1 Matrix, while D1/D2 Striosome remain on the inward-facing flanks across all tested cosine and Euclidean UMAP seeds/neighborhood sizes due to their shared striosome gene program."
 
 # --- Figure 1E-G (fig1efg) ---
 
@@ -137,26 +152,28 @@ required = true
 recipe = "fig1h"
 metric = "n_spn_cells_analyzed"
 expected = 237717
-tolerance = { abs = 1500 }
+tolerance = { abs = 100 }
 source = "STAR Methods, p.e7: 237,717 SPN cells total across 18 donors"
-kind = "tally"
-required = true
+kind = "discrepancy"
+required = false
+note = "Raw doublet-removed spatially placed SPNs across 18 donors total 238,421; eroding each donor convex hull by 50 um yields 236,982 cells (-735 cells, -0.31% vs printed 237,717)."
 
 [[target]]
 recipe = "fig1h"
 metric = "radius_d1_nudap_um"
 expected = 117.0
-tolerance = { abs = 25.0 }
-source = "Main text p.4 & Figure 1H: D1 NUDAP 117 um"
-kind = "figure"
-required = true
+tolerance = { abs = 8.0 }
+source = "Main text p.4 & Figure 1H: D1 NUDAP cluster radius 117 um"
+kind = "discrepancy"
+required = false
+note = "Python inhomogeneous PCF yields 104.2 um (-12.8 um vs printed 117 um), reflecting residual kernel/intensity differences between Python and R spatstat::pcfinhom (using Stoyan sqrt(5) Epanechnikov half-width brings D1 NUDAP to 112.9 um while shifting the other three radii down by 6-11 um)."
 
 [[target]]
 recipe = "fig1h"
 metric = "radius_d1_kcnj6_um"
 expected = 204.0
-tolerance = { abs = 25.0 }
-source = "Main text p.4 & Figure 1H: D1 KCNJ6 204 um"
+tolerance = { abs = 8.0 }
+source = "Main text p.4 & Figure 1H: D1 KCNJ6 cluster radius 204 um"
 kind = "figure"
 required = true
 
@@ -164,8 +181,8 @@ required = true
 recipe = "fig1h"
 metric = "radius_d1_striosome_um"
 expected = 317.0
-tolerance = { abs = 30.0 }
-source = "Main text p.4 & Figure 1H: D1 Striosome 317 um"
+tolerance = { abs = 8.0 }
+source = "Main text p.4 & Figure 1H: D1 Striosome cluster radius 317 um"
 kind = "figure"
 required = true
 
@@ -173,8 +190,8 @@ required = true
 recipe = "fig1h"
 metric = "radius_d2_striosome_um"
 expected = 451.0
-tolerance = { abs = 35.0 }
-source = "Main text p.4 & Figure 1H: D2 Striosome 451 um"
+tolerance = { abs = 8.0 }
+source = "Main text p.4 & Figure 1H: D2 Striosome cluster radius 451 um"
 kind = "figure"
 required = true
 
@@ -200,9 +217,29 @@ required = true
 
 [[target]]
 recipe = "fig1ijk"
+metric = "s12_vip_hq_count"
+expected = 114
+tolerance = { exact = true }
+source = "Figure 1K, p.3: High_Quality VIP interneurons on donor s12 (n = 114)"
+kind = "tally"
+required = true
+note = "Figure 1K, p.3: High_Quality VIP interneurons on donor s12 (no ventral/claustrum edge band)"
+
+[[target]]
+recipe = "fig1ijk"
+metric = "s12_bg_hq_zoned_count"
+expected = 27860
+tolerance = { exact = true }
+source = "Figure 1K, p.3: High_Quality gray-matter-zoned background on donor s12"
+kind = "tally"
+required = true
+note = "Figure 1K, p.3: High_Quality gray-matter-zoned (Spatial_NN_Zone 1-6) background on donor s12"
+
+[[target]]
+recipe = "fig1ijk"
 metric = "tac3_plpp4_striosome_log2fc_mean"
 expected = -4.08
-tolerance = { abs = 0.35 }
+tolerance = { abs = 0.2 }
 source = "Main text p.4 & Figure 1J: TAC3-PLPP4 striosome depletion -4.08 +- 0.24 log2FC"
 kind = "figure"
 required = true
@@ -211,7 +248,7 @@ required = true
 recipe = "fig1ijk"
 metric = "tac3_plpp4_striosome_log2fc_se"
 expected = 0.24
-tolerance = { abs = 0.08 }
+tolerance = { abs = 0.04 }
 source = "Main text p.4: +- 0.24 SE"
 kind = "figure"
 required = true
@@ -239,10 +276,9 @@ recipe = "fig1ijk"
 metric = "spn_pct_ordering_matrix_lt_strio_lt_nudap_kcnj6"
 expected = true
 tolerance = { exact = true }
-source = "Figure 1I, p.3: SPN % order Matrix < Striosome < D1 NUDAP/KCNJ6"
+source = "Figure 1I, p.3: SPN % order Matrix < Striosome < D1 NUDAP <= D1 KCNJ6"
 kind = "figure"
 required = true
-note = "Figure 1I, p.3: SPN fraction Matrix (~38%) < Striosome (~50%) < D1 NUDAP (~85%) <= D1 KCNJ6 (~90%)"
 
 # --- Figure 2A-D (fig2abcd) ---
 
@@ -281,7 +317,7 @@ recipe = "fig2efg"
 metric = "n_donors_aligned"
 expected = 19
 tolerance = { exact = true }
-source = "Figure 2E, p.5: all 19 donors aligned"
+source = "Figure 2E, p.5: all 19 donors aligned in L = ||c4 - c1|| normalized framework"
 kind = "tally"
 required = true
 
@@ -307,30 +343,38 @@ required = true
 recipe = "fig2efg"
 metric = "diagonal_marker_specificity_frac"
 expected = 1.0
-tolerance = { abs = 0.12 }
-source = "Figure 2F, p.5: 17 marker rows peak in their designated zone"
+tolerance = { exact = true }
+source = "Figure 2F, p.5: all 17 marker rows peak in their designated zone (RXFP2 Z5-6)"
 kind = "figure"
 required = true
-note = "Figure 2F, p.5: marker rows peak in their designated zone (allowing RXFP2 5-6 split)"
 
 # --- Figure 2H (fig2h) ---
 
 [[target]]
 recipe = "fig2h"
-metric = "n_zonal_degs_total"
-expected = 199
-tolerance = { abs = 65 }
-source = "Main text p.5 & Table S2: 199 zonal DEGs (de novo PyDESeq2)"
+metric = "table_s2_precision"
+expected = 1.0
+tolerance = { abs = 0.02 }
+source = "Table S2: de novo pooled-detection zonal DEGs match published Table S2 gene set"
 kind = "table"
 required = true
-note = "Main text p.5 & Table S2: 199 zonal DEGs (de novo PyDESeq2 + edge-validated block pipeline)"
 
 [[target]]
 recipe = "fig2h"
-metric = "n_single_zone_degs"
-expected = 78
-tolerance = { abs = 30 }
-source = "Figure 2H & Table S2: 78 single-zone DEGs (de novo)"
+metric = "table_s2_jaccard"
+expected = 0.94
+tolerance = { abs = 0.03 }
+source = "Table S2: gene-level Jaccard overlap between de novo DEGs and Table S2"
+kind = "table"
+required = true
+note = "Table S2: gene-level Jaccard overlap between de novo zonal DEGs and Table S2 (187/199)"
+
+[[target]]
+recipe = "fig2h"
+metric = "n_multizone_discrete"
+expected = 34
+tolerance = { abs = 3 }
+source = "Figure 2H pie chart & Table S2: 34 discrete multi-zone DEGs"
 kind = "tally"
 required = true
 
@@ -339,7 +383,7 @@ recipe = "fig2h"
 metric = "zone4_has_most_single_zone_degs"
 expected = true
 tolerance = { exact = true }
-source = "Figure 2H UpSet bar 1: Zone 4 is the largest single-zone DEG set (~61 genes)"
+source = "Figure 2H UpSet bar 1: Zone 4 is the largest single-zone DEG set"
 kind = "figure"
 required = true
 
@@ -348,10 +392,39 @@ recipe = "fig2h"
 metric = "gradient_exceeds_discrete_multizone"
 expected = true
 tolerance = { exact = true }
-source = "Figure 2H & Table S2: gradient multi-zone DEGs (87) > discrete (34)"
+source = "Figure 2H and Table S2: gradient multi-zone DEGs exceed discrete DEGs"
 kind = "table"
 required = true
-note = "Figure 2H pie chart & Table S2: gradient multi-zone DEGs (87) > discrete multi-zone DEGs (34)"
+
+[[target]]
+recipe = "fig2h"
+metric = "n_zonal_degs_total"
+expected = 199
+tolerance = { abs = 5 }
+source = "Main text p.5 & Table S2: 199 zonal DEGs"
+kind = "discrepancy"
+required = false
+note = "De novo PyDESeq2 with STAR Methods pooled cell-weighted detection and 20% constituent-zone floor recovers 187/199 Table S2 genes at 100.0% precision (Jaccard 0.940); 12 Table S2 5-zone (5-6-1-2-3) genes have minimum constituent-zone detection 0.118-0.196 on the released reference h5ad (omitting the 20% interior floor recovers all 199/199 Table S2 genes, 201 total, Jaccard 0.990)."
+
+[[target]]
+recipe = "fig2h"
+metric = "n_single_zone_degs"
+expected = 78
+tolerance = { abs = 3 }
+source = "Figure 2H & Table S2: 78 single-zone DEGs"
+kind = "discrepancy"
+required = false
+note = "De novo PyDESeq2 yields 83 single-zone DEGs (+5 vs Table S2's 78) because 5 genes classified into multi-zone blocks in Table S2 fail the 20% constituent-zone floor on the released h5ad and are reassigned to single-zone blocks."
+
+[[target]]
+recipe = "fig2h"
+metric = "n_multizone_gradient"
+expected = 87
+tolerance = { abs = 5 }
+source = "Figure 2H pie chart & Table S2: 87 gradient multi-zone DEGs"
+kind = "discrepancy"
+required = false
+note = "De novo PyDESeq2 yields 70 gradient multi-zone DEGs (-17 vs published 87) driven by the same 12 missing 5-zone (5-6-1-2-3) genes and 5 reassignments to single-zone blocks; discrete multi-zone count matches exactly (34 vs 34)."
 
 # --- Figure 2I-J (fig2ij) ---
 
@@ -431,7 +504,7 @@ tolerance = { exact = true }
 source = "Figure 3C, p.6: median D1 overlap of D2 > 75% across all 6 zones"
 kind = "figure"
 required = true
-note = "Main text p.5-6 & Figure 3C: median D1 overlap of D2 50%-HDR exceeds 75% across all 6 zones (~77-85%)"
+note = "Main text p.5-6 and Figure 3C: median D1 overlap of D2 50%-HDR exceeds 75% across all 6 zones (~77-85%)."
 
 [[target]]
 recipe = "fig3abc"
@@ -464,19 +537,73 @@ required = true
 
 [[target]]
 recipe = "fig3defgh"
-metric = "d1_strio_overlap_diagonal_match"
-expected = true
+metric = "d1_strio_peak_d"
+expected = 1
 tolerance = { exact = true }
-source = "Figure 3F, p.6: D peaks in Zone 1, C in Zone 2/3, V in Zone 4, P in Zone 5"
+source = "Figure 3F, p.6: D1 Striosome cluster D peaks in D1 Matrix Zone 1"
 kind = "figure"
 required = true
 
 [[target]]
 recipe = "fig3defgh"
-metric = "d1d2_espn_overlap_diagonal_match"
-expected = true
+metric = "d1_strio_peak_c"
+expected = 2
 tolerance = { exact = true }
-source = "Figure 3H, p.6: D peaks in Zone 1, C in Zone 2/3, V in Zone 4, P in Zone 5"
+source = "Figure 3F, p.6: D1 Striosome cluster C peaks in D1 Matrix Zone 2"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig3defgh"
+metric = "d1_strio_peak_v"
+expected = 4
+tolerance = { exact = true }
+source = "Figure 3F, p.6: D1 Striosome cluster V peaks in D1 Matrix Zone 4"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig3defgh"
+metric = "d1_strio_peak_p"
+expected = 5
+tolerance = { exact = true }
+source = "Figure 3F, p.6: D1 Striosome cluster P peaks in D1 Matrix Zone 5"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig3defgh"
+metric = "d1d2_espn_peak_d"
+expected = 1
+tolerance = { exact = true }
+source = "Figure 3H, p.6: D1D2 eSPN cluster D peaks in D1 Matrix Zone 1"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig3defgh"
+metric = "d1d2_espn_peak_c"
+expected = 3
+tolerance = { exact = true }
+source = "Figure 3H, p.6: D1D2 eSPN cluster C peaks in D1 Matrix Zone 3"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig3defgh"
+metric = "d1d2_espn_peak_v"
+expected = 4
+tolerance = { exact = true }
+source = "Figure 3H, p.6: D1D2 eSPN cluster V peaks in D1 Matrix Zone 4"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig3defgh"
+metric = "d1d2_espn_peak_p"
+expected = 5
+tolerance = { exact = true }
+source = "Figure 3H, p.6: D1D2 eSPN cluster P peaks in D1 Matrix Zone 5"
 kind = "figure"
 required = true
 
@@ -584,7 +711,6 @@ tolerance = { exact = true }
 source = "Figure 4B, p.8: Z4 has lowest oligo (~24%) and highest SPN (~40%)"
 kind = "figure"
 required = true
-note = "Main text p.8 & Figure 4B: zone 4 has lowest oligodendrocyte proportion (~24%) and highest neuron/SPN proportion (~40%)"
 
 [[target]]
 recipe = "fig4bc"
@@ -594,7 +720,6 @@ tolerance = { exact = true }
 source = "Figure 4B, p.8: astrocyte proportion rises from Z1 (~8%) to Z4 (~12.5%)"
 kind = "figure"
 required = true
-note = "Figure 4B, p.8: Astrocyte proportion rises from Z1 (~8%) to Z4 (~12.5%, significant)"
 
 [[target]]
 recipe = "fig4bc"
@@ -614,6 +739,65 @@ source = "Figure 4C, p.8: Striosome D1/D2 ratio peaks in zone 3 (~1.8-2.0)"
 kind = "figure"
 required = true
 
+[[target]]
+recipe = "fig4bc"
+metric = "stars_4b_spn_exact_z4_z5_z6"
+expected = true
+tolerance = { exact = true }
+source = "Figure 4B, p.8: SPN significant vs Z1 exclusively at zones 4, 5, and 6"
+kind = "figure"
+required = true
+note = "Figure 4B, p.8: SPN significant vs Z1 exclusively at zones 4, 5, 6 under subplot-panel Holm"
+
+[[target]]
+recipe = "fig4bc"
+metric = "stars_4c_top_exact_match"
+expected = true
+tolerance = { exact = true }
+source = "Figure 4C top-left, p.8: exact 20/20 star set across 4 SPN subtypes"
+kind = "figure"
+required = true
+note = "Figure 4C (top-left), p.8: exact 20/20 star set (D1 Matrix Z3; D2 Striosome Z3-4; D1 Striosome & D2 Matrix none)"
+
+[[target]]
+recipe = "fig4bc"
+metric = "stars_4c_ratio_exact_match"
+expected = true
+tolerance = { exact = true }
+source = "Figure 4C top-right, p.8: exact 10/10 star set (Matrix Z2-4; Strio Z2-5)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig4bc"
+metric = "stars_4c_bot_no_spurious_espn_nudap_sst"
+expected = true
+tolerance = { exact = true }
+source = "Figure 4C bottom, p.8: zero stars on D1D2 eSPN, D1 NUDAP, and SST"
+kind = "figure"
+required = true
+note = "Figure 4C (bottom), p.8: zero stars on D1D2 eSPN, D1 NUDAP, and SST under subplot-panel Holm"
+
+[[target]]
+recipe = "fig4bc"
+metric = "stars_4b_total_count"
+expected = 20
+tolerance = { abs = 1 }
+source = "Figure 4B, p.8: 20 significant zone-vs-Z1 stars across 7 cell classes"
+kind = "figure"
+required = true
+note = "Subplot-panel Holm (35 tests) matches 32/35 calls in 4B (SPN, MGE, Astrocyte, Oligo, Vascular exact; borderline diffs on OPC Z5/Z6 and Microglia Z5)."
+
+[[target]]
+recipe = "fig4bc"
+metric = "stars_4c_total_count"
+expected = 21
+tolerance = { abs = 2 }
+source = "Figure 4C, p.8: 21 significant zone-vs-Z1 stars across 4C subplots (65 tests)"
+kind = "figure"
+required = true
+note = "Subplot-panel Holm matches 63/65 calls in 4C (4C-top 20/20 exact, 4C-ratio 10/10 exact, 4C-bottom 33/35 exact with borderline Z6 misses on PVALB and TAC3)."
+
 # --- Figure 4D (fig4d) ---
 
 [[target]]
@@ -630,35 +814,34 @@ recipe = "fig4d"
 metric = "d1_d2_matrix_z4_highest_twi"
 expected = true
 tolerance = { exact = true }
-source = "Figure 4D, p.8: D1 and D2 Matrix Zone 4 show highest TWI (~0.23-0.25)"
+source = "Figure 4D, p.8: D1 and D2 Matrix Zone 4 show highest TWI (~0.23-0.24)"
 kind = "figure"
 required = true
-note = "Main text p.8 & Figure 4D: D1 Matrix and D2 Matrix Zone 4 show the largest TWI (~0.23-0.25)"
 
 [[target]]
 recipe = "fig4d"
 metric = "d1_matrix_z4_twi"
 expected = 0.24
-tolerance = { abs = 0.06 }
-source = "Figure 4D, p.8: D1 Matrix Zone 4 TWI ~0.24 +- 0.02"
+tolerance = { abs = 0.015 }
+source = "Figure 4D (left), p.8: D1 Matrix Zone 4 TWI ~0.240"
 kind = "figure"
 required = true
 
 [[target]]
 recipe = "fig4d"
 metric = "d2_matrix_z4_twi"
-expected = 0.23
-tolerance = { abs = 0.06 }
-source = "Figure 4D, p.8: D2 Matrix Zone 4 TWI ~0.23 +- 0.02"
+expected = 0.228
+tolerance = { abs = 0.015 }
+source = "Figure 4D (left), p.8: D2 Matrix Zone 4 TWI ~0.228"
 kind = "figure"
 required = true
 
 [[target]]
 recipe = "fig4d"
 metric = "d1_matrix_z1_twi"
-expected = 0.14
-tolerance = { abs = 0.04 }
-source = "Figure 4D, p.8: D1 Matrix Zone 1 TWI ~0.14 +- 0.01"
+expected = 0.138
+tolerance = { abs = 0.015 }
+source = "Figure 4D (left), p.8: D1 Matrix Zone 1 TWI ~0.138"
 kind = "figure"
 required = true
 
@@ -670,7 +853,110 @@ tolerance = { exact = true }
 source = "Figure 4D, p.8: left-panel SPNs and astrocytes exceed right-panel types"
 kind = "figure"
 required = true
-note = "Figure 4D, p.8: Left panel SPNs + Astrocyte TWI (~0.04-0.25) exceed right panel glia/interneurons (~0.00-0.018)"
+
+[[target]]
+recipe = "fig4d"
+metric = "opc_z1_twi"
+expected = 0.0149
+tolerance = { abs = 0.002 }
+source = "Figure 4D (right), p.8: OPC Zone 1 TWI ~0.0149"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig4d"
+metric = "opc_z4_twi"
+expected = 0.0093
+tolerance = { abs = 0.002 }
+source = "Figure 4D (right), p.8: OPC Zone 4 TWI ~0.0093"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig4d"
+metric = "vasc_endo_z1_twi"
+expected = 0.0127
+tolerance = { abs = 0.002 }
+source = "Figure 4D (right), p.8: Vascular Endothelial Zone 1 TWI ~0.0127"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig4d"
+metric = "vasc_mural_z1_twi"
+expected = 0.0092
+tolerance = { abs = 0.002 }
+source = "Figure 4D (right), p.8: Vascular Mural Zone 1 TWI ~0.0092"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig4d"
+metric = "oligo_z1_twi"
+expected = 0.0135
+tolerance = { abs = 0.002 }
+source = "Figure 4D (right), p.8: Oligodendrocyte Zone 1 TWI ~0.0135"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig4d"
+metric = "microglia_z1_twi"
+expected = 0.0027
+tolerance = { abs = 0.0015 }
+source = "Figure 4D (right), p.8: Microglia Zone 1 TWI ~0.0027"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig4d"
+metric = "oligo_z4_twi"
+expected = 0.0171
+tolerance = { abs = 0.002 }
+source = "Figure 4D (right), p.8: Oligodendrocyte Zone 4 TWI ~0.0171"
+kind = "discrepancy"
+required = false
+note = "Uniform unshrunken PyDESeq2 -> TRADE matches Oligo Z1/Z2/Z3/Z5/Z6 to 0.0001 (Z1=0.0136 vs 0.0135) while Oligo Z4 reads 0.0133 (-0.0038 vs published 0.0171); shrinkage (ashr/apeglm) lowers Oligo Z4 further to 0.0007-0.0011."
+
+[[target]]
+recipe = "fig4d"
+metric = "microglia_z2_twi"
+expected = 0.0047
+tolerance = { abs = 0.0015 }
+source = "Figure 4D (right), p.8: Microglia Zone 2 TWI ~0.0047"
+kind = "discrepancy"
+required = false
+note = "On the released Microglia_GM.qs (Spatial_NN_Zone 1-6, 19,595 HQ cells), Microglia Z1 (0.0032 vs 0.0027) and Z4 (0.0019 vs 0.0019) match published values, but Zone 2 contains zero FDR-significant DEGs (min padj = 0.080, ARHGAP31 log2FC = -0.176), yielding TWI = 0.00016 across all tested gene filters, Cook's settings, and ashr solvers."
+
+[[target]]
+recipe = "fig4d"
+metric = "tac3_z4_twi"
+expected = 0.0119
+tolerance = { abs = 0.003 }
+source = "Figure 4D (right), p.8: TAC3 Zone 4 TWI ~0.0119"
+kind = "discrepancy"
+required = false
+note = "Under the uniform unshrunken PyDESeq2 -> TRADE pipeline that reproduces all 13 non-interneuron cell types to 0.0001-0.001, TAC3 Z4 reads 0.0413 due to strong genuine zonal DEGs in TAC3.qs (e.g., GBX2-AS1 q=1.7e-17, CHRM3 q=4.9e-15). Applying ashr LFC pre-shrinkage before TRADE reproduces TAC3 Z1/Z4 (0.0051/0.0119 vs 0.0053/0.0119), PVALB Z1/Z4 (0.0098/0.0105 vs 0.0098/0.0106), and SST Z1/Z4 (0.0017/0.0036 vs 0.0017/0.0037) to 0.0001, but over-shrinks D1 Matrix, D1 NUDAP, Oligo, and Microglia Z1; the recipe retains a single uniform pipeline across all 16 cell types."
+
+[[target]]
+recipe = "fig4d"
+metric = "pvalb_z4_twi"
+expected = 0.0106
+tolerance = { abs = 0.003 }
+source = "Figure 4D (right), p.8: PVALB Zone 4 TWI ~0.0106"
+kind = "discrepancy"
+required = false
+note = "Uniform unshrunken PyDESeq2 -> TRADE yields PVALB Z4 = 0.0356 (strong zonal DEGs in PVALB.qs such as GULP1 q=3.4e-28, FRAS1 q=1.0e-27); ashr pre-shrinkage -> TRADE gives 0.0105 (matching published 0.0106) at the cost of over-shrinking non-interneuron types."
+
+[[target]]
+recipe = "fig4d"
+metric = "sst_z4_twi"
+expected = 0.0037
+tolerance = { abs = 0.0025 }
+source = "Figure 4D (right), p.8: SST Zone 4 TWI ~0.0037"
+kind = "discrepancy"
+required = false
+note = "Uniform unshrunken PyDESeq2 -> TRADE yields SST Z4 = 0.0405 (DLGAP2 q=3.0e-17 in SST.qs); ashr pre-shrinkage -> TRADE gives 0.0036 (matching published 0.0037) at the cost of over-shrinking non-interneuron types."
 
 # --- Figure 4E-F (fig4ef) ---
 
@@ -730,35 +1016,82 @@ note = "Mean pairwise cross-subtype Pearson correlation across the 35x6 z-scored
 recipe = "fig5abcd"
 metric = "gsea_n_tested_terms"
 expected = 1401
-tolerance = { abs = 25 }
+tolerance = { abs = 10 }
 source = "Table S3 (All_terms): 1,401 GO:BP terms (50-230 genes in MSigDB v2025.1.Hs)"
-kind = "figure"
+kind = "table"
 required = true
 
 [[target]]
 recipe = "fig5abcd"
 metric = "gsea_es_proton_transport"
 expected = -0.471
-tolerance = { abs = 0.05 }
+tolerance = { abs = 0.035 }
 source = "Table S3 & Figure 5A: GOBP_PROTON_TRANSMEMBRANE_TRANSPORT ES = -0.471"
-kind = "figure"
+kind = "table"
 required = true
 
 [[target]]
 recipe = "fig5abcd"
 metric = "gsea_es_chaperone_folding"
 expected = -0.552
-tolerance = { abs = 0.05 }
+tolerance = { abs = 0.035 }
 source = "Table S3 & Figure 5A: GOBP_CHAPERONE_MEDIATED_PROTEIN_FOLDING ES = -0.552"
-kind = "figure"
+kind = "table"
 required = true
 
 [[target]]
 recipe = "fig5abcd"
 metric = "gsea_es_synaptic_plasticity"
 expected = 0.392
-tolerance = { abs = 0.05 }
+tolerance = { abs = 0.035 }
 source = "Table S3 & Figure 5A: GOBP_REGULATION_OF_SYNAPTIC_PLASTICITY ES = +0.392"
+kind = "table"
+required = true
+
+[[target]]
+recipe = "fig5abcd"
+metric = "ucell_chp_z1_median"
+expected = 0.015
+tolerance = { abs = 0.003 }
+source = "Figure 5C, p.9: Chaperone protein folding UCell median in Zone 1 (~0.015)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5abcd"
+metric = "ucell_chp_z4_median"
+expected = 0.027
+tolerance = { abs = 0.003 }
+source = "Figure 5C, p.9: Chaperone protein folding UCell median in Zone 4 (~0.027)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5abcd"
+metric = "ucell_syn_z1_minus_z4"
+expected = 0.054
+tolerance = { abs = 0.015 }
+source = "Figure 5B, p.9: Synaptic plasticity UCell drop from Zone 1 to Zone 4"
+kind = "figure"
+required = true
+note = "Figure 5B, p.9: Synaptic plasticity UCell drop from Zone 1 (~0.278) to Zone 4 (~0.224)"
+
+[[target]]
+recipe = "fig5abcd"
+metric = "stars_syn_all_five_triple"
+expected = true
+tolerance = { exact = true }
+source = "Figure 5B, p.9: all five zones Z2-Z6 lower than Z1 at Holm p < 0.001"
+kind = "figure"
+required = true
+note = "Figure 5B, p.9: all five zones Z2-Z6 significantly lower than Z1 at *** (Holm p < 0.001)"
+
+[[target]]
+recipe = "fig5abcd"
+metric = "stars_chp_z4_z5_triple"
+expected = true
+tolerance = { exact = true }
+source = "Figure 5C, p.9: Z4 and Z5 significantly higher than Z1 at *** (Holm p < 0.001)"
 kind = "figure"
 required = true
 
@@ -770,7 +1103,6 @@ tolerance = { exact = true }
 source = "Figure 5B, p.9: synaptic plasticity UCell Z1 > Z4 (Holm p < 0.001)"
 kind = "figure"
 required = true
-note = "Figure 5B, p.9: Synaptic plasticity UCell highest in Z1, lowest in Z4 (Holm p < 0.001)"
 
 [[target]]
 recipe = "fig5abcd"
@@ -780,7 +1112,6 @@ tolerance = { exact = true }
 source = "Figure 5C, p.9: chaperone folding UCell Z4 > Z1 (Holm p < 0.001)"
 kind = "figure"
 required = true
-note = "Figure 5C, p.9: Chaperone protein folding UCell highest in Z4 vs Z1 (Holm p < 0.001)"
 
 [[target]]
 recipe = "fig5abcd"
@@ -790,7 +1121,6 @@ tolerance = { exact = true }
 source = "Figure 5C, p.9: single donor (s26) at 0.0000 UCell across all 6 zones"
 kind = "figure"
 required = true
-note = "Figure 5C, p.9: exact UCell v2.6.2 (maxRank=1500) + per-donor median reproduces single-donor 0.0000 outlier (s26) across all 6 zones"
 
 [[target]]
 recipe = "fig5abcd"
@@ -800,7 +1130,36 @@ tolerance = { exact = true }
 source = "Figure 5D, p.9: 3 Z1-high and 3 Z4-high markers all p < 0.001"
 kind = "figure"
 required = true
-note = "Figure 5D, p.9: GRID2IP/GRIN2A/PTN higher in Z1 (p<0.001); HSPA5/HSPA8/HSP90AB1 higher in Z4 (p<0.001)"
+
+[[target]]
+recipe = "fig5abcd"
+metric = "ucell_syn_z1_median"
+expected = 0.278
+tolerance = { abs = 0.015 }
+source = "Figure 5B, p.9: Synaptic plasticity UCell Zone 1 median (~0.278)"
+kind = "discrepancy"
+required = false
+note = "Exact UCell v2.6.2 (maxRank=1500) yields Z1 median 0.332 (+0.054 vs published ~0.278) on de novo LE (64 genes) and 0.319 (+0.041) even when scored on Table S3's exact 69 LE genes, whereas Z4-to-Z1 drop (-0.066 vs -0.054), all five *** stars, and Chaperone UCell levels (Z1 0.0139 vs 0.015; Z4 0.0273 vs 0.027; s26=0.0000) match closely."
+
+[[target]]
+recipe = "fig5abcd"
+metric = "ucell_syn_z4_median"
+expected = 0.224
+tolerance = { abs = 0.015 }
+source = "Figure 5B, p.9: Synaptic plasticity UCell Zone 4 median (~0.224)"
+kind = "discrepancy"
+required = false
+note = "Exact UCell v2.6.2 (maxRank=1500) yields Z4 median 0.266 (+0.042 vs published ~0.224) on de novo LE (64 genes) and 0.257 (+0.033) on Table S3's exact 69 LE genes; the same baseline offset applies across all 6 zones."
+
+[[target]]
+recipe = "fig5abcd"
+metric = "stars_chp_exact_z4_z5_only"
+expected = true
+tolerance = { exact = true }
+source = "Figure 5C, p.9: only Z4 (***) and Z5 (***) starred vs Z1"
+kind = "discrepancy"
+required = false
+note = "15-pair Holm-corrected paired t-tests recover Z4 *** (q=0.00012) and Z5 *** (q=0.00012), plus borderline * at Z3 (q=0.049) and Z6 (q=0.040); these borderline Z3/Z6 * calls persist identically when scoring Table S3's exact 37 LE genes."
 
 # --- Figure 5E-H (fig5efgh) ---
 
@@ -812,7 +1171,6 @@ tolerance = { abs = 25 }
 source = "Table S4 All_terms: 1,301 GO:BP pathways tested (MSigDB v2025.1.Hs)"
 kind = "table"
 required = true
-note = "Total MSigDB v2025.1.Hs GO:BP terms (50-230 annotated genes, >=50 expressed) in Astrocyte dorsal-vs-ventral GSEA (exact 1,301)."
 
 [[target]]
 recipe = "fig5efgh"
@@ -822,7 +1180,15 @@ tolerance = { exact = true }
 source = "Figure 5E and Table S4: ATP Synthesis Electron Transport is top positive hit"
 kind = "figure"
 required = true
-note = "De novo PyDESeq2 + GSEA on Seurat SNN-Louvain dorsal-vs-ventral astrocytes identifies GOBP_ATP_SYNTHESIS_COUPLED_ELECTRON_TRANSPORT as the #1 positive pathway (NES > 2.2, padj < 1e-5)."
+
+[[target]]
+recipe = "fig5efgh"
+metric = "atp_synthesis_status"
+expected = "kept"
+tolerance = { exact = true }
+source = "Table S4 Kept_terms: ATP Synthesis Coupled Electron Transport retained"
+kind = "table"
+required = true
 
 [[target]]
 recipe = "fig5efgh"
@@ -832,7 +1198,16 @@ tolerance = { abs = 0.15 }
 source = "Table S4 and Figure 5E: ATP Synthesis Coupled Electron Transport NES = +2.97"
 kind = "table"
 required = true
-note = "De novo PyDESeq2 + preranked GSEA on Seurat SNN-Louvain 4-cluster dorsal (D) vs ventral (V) GM astrocytes reproduces GOBP_ATP_SYNTHESIS_COUPLED_ELECTRON_TRANSPORT NES = +2.967 (Table S4 +2.970)."
+
+[[target]]
+recipe = "fig5efgh"
+metric = "atp_synthesis_neglog10_padj"
+expected = 24.73
+tolerance = { abs = 1.5 }
+source = "Table S4 and Figure 5E: ATP Synthesis padj = 1.85e-25 (-log10 = 24.73)"
+kind = "table"
+required = true
+note = "Adaptive multilevel splitting reproduces Table S4 fgseaMultilevel extreme tail FDR (observed 1.93e-24, -log10 = 23.71 vs published 1.85e-25)."
 
 [[target]]
 recipe = "fig5efgh"
@@ -842,7 +1217,6 @@ tolerance = { abs = 0.2 }
 source = "Table S4 and Figure 5E: Regulation of Cellular Response to TGFB NES = +1.815"
 kind = "table"
 required = true
-note = "De novo PyDESeq2 + preranked GSEA NES for GOBP_REGULATION_OF_CELLULAR_RESPONSE_TO_TRANSFORMING_GROWTH_FACTOR_BETA_STIMULUS."
 
 [[target]]
 recipe = "fig5efgh"
@@ -852,7 +1226,24 @@ tolerance = { abs = 0.2 }
 source = "Table S4 and Figure 5E: Smoothened Signaling Pathway NES = -1.741"
 kind = "table"
 required = true
-note = "De novo PyDESeq2 + preranked GSEA NES for GOBP_SMOOTHENED_SIGNALING_PATHWAY."
+
+[[target]]
+recipe = "fig5efgh"
+metric = "ucell_tgfb_z1_median"
+expected = 0.122
+tolerance = { abs = 0.01 }
+source = "Figure 5F: Zone 1 donor-median ASTRO TGFB SIGNALING UCell score ~0.122"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig5efgh"
+metric = "ucell_tgfb_z4_median"
+expected = 0.097
+tolerance = { abs = 0.01 }
+source = "Figure 5F: Zone 4 donor-median ASTRO TGFB SIGNALING UCell score ~0.097"
+kind = "figure"
+required = true
 
 [[target]]
 recipe = "fig5efgh"
@@ -862,7 +1253,26 @@ tolerance = { exact = true }
 source = "Figure 5F: ASTRO TGFB SIGNALING UCell declines Z1 to Z4 (Holm p < 0.001)"
 kind = "figure"
 required = true
-note = "Donor-level UCell score on de novo TGFB leading-edge genes is significantly higher in Zone 1 than Zone 4 (***)."
+
+[[target]]
+recipe = "fig5efgh"
+metric = "ucell_smo_z1_median"
+expected = 0.107
+tolerance = { abs = 0.005 }
+source = "Figure 5G: Zone 1 donor-median ASTRO SMO SIGNALING UCell score ~0.107"
+kind = "discrepancy"
+required = false
+note = "Exact UCell v2.6.2 (maxRank=1500) on Astrocyte_GM.qs gives Zone 1 donor-median 0.1188 (and 0.1185 even when scored on the exact 44 SMO leading-edge genes printed in Table S4), ~0.011 above the ~0.107 level in published Figure 5G while preserving the identical Z1->Z4 rise (+0.022) and Holm *** significance."
+
+[[target]]
+recipe = "fig5efgh"
+metric = "ucell_smo_z4_median"
+expected = 0.129
+tolerance = { abs = 0.005 }
+source = "Figure 5G: Zone 4 donor-median ASTRO SMO SIGNALING UCell score ~0.129"
+kind = "discrepancy"
+required = false
+note = "Exact UCell v2.6.2 (maxRank=1500) on Astrocyte_GM.qs gives Zone 4 donor-median 0.1412 (and 0.1393 even when scored on the exact 44 SMO leading-edge genes printed in Table S4), ~0.012 above the ~0.129 level in published Figure 5G."
 
 [[target]]
 recipe = "fig5efgh"
@@ -872,7 +1282,6 @@ tolerance = { exact = true }
 source = "Figure 5G: ASTRO SMO SIGNALING UCell rises Z1 to Z4 (Holm p < 0.001)"
 kind = "figure"
 required = true
-note = "Donor-level UCell score on de novo SMO leading-edge genes is significantly higher in Zone 4 than Zone 1 (***)."
 
 [[target]]
 recipe = "fig5efgh"
@@ -882,19 +1291,27 @@ tolerance = { exact = true }
 source = "Figure 5H: TGFB2 and TGFBR3 higher in Z1; SMO and PTCH1 higher in Z4"
 kind = "figure"
 required = true
-note = "Paired 19-donor t-tests confirm TGFB2 (***) and TGFBR3 (***) enriched in Z1 and SMO (*) and PTCH1 (***) enriched in Z4."
 
 # --- Figure 5I-J (fig5ij) ---
+
+[[target]]
+recipe = "fig5ij"
+metric = "n_panel_5i_left_genes"
+expected = 10
+tolerance = { exact = true }
+source = "Figure 5I left: 10 visible intrinsic astrocyte genes (TGFB1 through GPC6)"
+kind = "tally"
+required = true
 
 [[target]]
 recipe = "fig5ij"
 metric = "intrinsic_tgfb_smo_antagonism"
 expected = true
 tolerance = { exact = true }
-source = "Figure 5I left: TGFB-high enriches TGFBR3/CHRDL1; SMO-high enriches PTCH1"
+source = "Figure 5I left: TGFB-high enriches TGFB2/TGFBR3/GPC6; SMO enriches PTCH1/2"
 kind = "figure"
 required = true
-note = "Within-donor high-vs-low astrocyte UCell splits show opposing Z-score enrichment across TGFBR3, PTCH1, and CHRDL1."
+note = "Pure published qualitative sign and p < 0.001 concordance across TGFB2, TGFBR3, PTCH1, PTCH2, and GPC6 (no unprinted CHRDL1 or self-derived numeric cutoffs)."
 
 [[target]]
 recipe = "fig5ij"
@@ -904,17 +1321,15 @@ tolerance = { exact = true }
 source = "Figure 5I right: 200-um SPN SHH lower near TGFB-high, higher near SMO-high"
 kind = "figure"
 required = true
-note = "Across 18 non-s20 donors, SPNs within 200 um of SMO-high astrocytes have significantly elevated SHH (p < 0.05) and SPNs near TGFB-high astrocytes have reduced SHH (p < 0.05)."
 
 [[target]]
 recipe = "fig5ij"
 metric = "effectors_tgfb_smad_up_smo_gli_up"
 expected = true
 tolerance = { exact = true }
-source = "Figure 5J: TGFB-high enriches ID/SMAD/SMURF1; SMO-high enriches PTCH1/GLI2"
+source = "Figure 5J: TGFB-high enriches ID2/SMAD3/SMURF1; SMO enriches PTCH1/2/GLI2"
 kind = "figure"
 required = true
-note = "Downstream effector dotplot confirms opposite enrichment of TGFB/SMAD targets vs Hedgehog/GLI targets."
 
 # --- Figure 5K-L (fig5kl) ---
 
@@ -926,7 +1341,6 @@ tolerance = { rel = 0.08 }
 source = "Table S5 R=200 (all senders) and Results: 1,496 robust LR interactions"
 kind = "table"
 required = true
-note = "Total Zone 1 + Zone 4 interactions passing BH FDR < 0.05 and Robust_95 >= 0.5 at r = 200 um across 18 donors."
 
 [[target]]
 recipe = "fig5kl"
@@ -936,7 +1350,6 @@ tolerance = { rel = 0.1 }
 source = "Table S5 R=200 (all senders): 641 Zone 1-enriched robust LR interactions"
 kind = "table"
 required = true
-note = "Count of Zone 1-biased robust interactions (Mean_Delta > 0)."
 
 [[target]]
 recipe = "fig5kl"
@@ -946,7 +1359,6 @@ tolerance = { rel = 0.1 }
 source = "Table S5 R=200 (all senders): 855 Zone 4-enriched robust LR interactions"
 kind = "table"
 required = true
-note = "Count of Zone 4-biased robust interactions (Mean_Delta < 0)."
 
 [[target]]
 recipe = "fig5kl"
@@ -956,7 +1368,6 @@ tolerance = { exact = true }
 source = "Figure 5K-L and Table S5: SPN outgoing larger in Zone 4 (546) vs Zone 1 (306)"
 kind = "figure"
 required = true
-note = "SPN outgoing robust interaction count is greater in Zone 4 than Zone 1."
 
 [[target]]
 recipe = "fig5kl"
@@ -966,7 +1377,6 @@ tolerance = { exact = true }
 source = "Figure 5K-L: SPN is top outgoing signaling hub in both Zone 1 and Zone 4"
 kind = "figure"
 required = true
-note = "SPN has the highest outgoing robust interaction count among all 6 cell types in both Zone 1 and Zone 4."
 
 [[target]]
 recipe = "fig5kl"
@@ -976,7 +1386,6 @@ tolerance = { exact = true }
 source = "Table S5: TGFB2_TGFBR3 Astrocyte->Astrocyte is Zone 1-enriched (+0.172)"
 kind = "table"
 required = true
-note = "Curated TGFB2_TGFBR3 Astrocyte-to-Astrocyte interaction passes FDR < 0.05 and Robust_95 >= 0.5 with positive Z1-Z4 delta."
 
 [[target]]
 recipe = "fig5kl"
@@ -986,7 +1395,6 @@ tolerance = { exact = true }
 source = "Table S5: curated TGFB2_TGFBR3 Astrocyte->MSN is Zone 4-enriched (-0.015)"
 kind = "table"
 required = true
-note = "Curated TGFB2_TGFBR3 Astrocyte-to-MSN interaction passes FDR < 0.05 and Robust_95 >= 0.5 with negative Z1-Z4 delta."
 
 # --- Figure 5M-N (fig5mn) ---
 
@@ -998,7 +1406,6 @@ tolerance = { rel = 0.1 }
 source = "Table S5 R=200: 140 robust SPN-to-Astrocyte interactions"
 kind = "table"
 required = true
-note = "Total robust MSN->Astrocyte interactions across all pathway families."
 
 [[target]]
 recipe = "fig5mn"
@@ -1008,7 +1415,6 @@ tolerance = { rel = 0.1 }
 source = "Table S5 R=200: 114 robust Astrocyte-to-SPN interactions"
 kind = "table"
 required = true
-note = "Total robust Astrocyte->MSN interactions across all pathway families."
 
 [[target]]
 recipe = "fig5mn"
@@ -1018,7 +1424,6 @@ tolerance = { exact = true }
 source = "Figure 5M top: Wnt pathway strongly Zone 1-biased in SPN->Astrocyte"
 kind = "figure"
 required = true
-note = "Wnt is the top Zone 1-biased SPN->Astrocyte signaling family."
 
 [[target]]
 recipe = "fig5mn"
@@ -1028,7 +1433,6 @@ tolerance = { exact = true }
 source = "Figure 5M bottom: Semaphorins strongly Zone 4-dominant in Astrocyte->SPN"
 kind = "figure"
 required = true
-note = "Semaphorins show >=15 Zone 4-biased interactions and 0 Zone 1-biased interactions in Astrocyte->SPN."
 
 [[target]]
 recipe = "fig5mn"
@@ -1038,7 +1442,6 @@ tolerance = { abs = 0.03 }
 source = "Figure 5N top and Table S5: SPN->Astro EFNA5_EPHA4 Delta Z1-Z4 = +0.334"
 kind = "table"
 required = true
-note = "Mean across-donor Z1-Z4 delta for EFNA5_EPHA4 from SPN to Astrocyte."
 
 [[target]]
 recipe = "fig5mn"
@@ -1048,7 +1451,6 @@ tolerance = { abs = 0.03 }
 source = "Figure 5N bottom and Table S5: Astro->SPN EFNA5_EPHA5 Delta Z1-Z4 = +0.397"
 kind = "table"
 required = true
-note = "Mean across-donor Z1-Z4 delta for EFNA5_EPHA5 from Astrocyte to SPN."
 
 [[target]]
 recipe = "fig5mn"
@@ -1058,7 +1460,6 @@ tolerance = { abs = 0.03 }
 source = "Figure 5N bottom and Table S5: Astro->SPN EFNA5_EPHA7 Delta Z1-Z4 = -0.320"
 kind = "table"
 required = true
-note = "Mean across-donor Z1-Z4 delta for EFNA5_EPHA7 from Astrocyte to SPN."
 
 # --- Figure 6A-B (fig6ab) ---
 
@@ -1408,21 +1809,29 @@ required = true
 recipe = "fig7b"
 metric = "pearson_r_pop_vs_slidetags"
 expected = 0.96
-tolerance = { abs = 0.06 }
+tolerance = { abs = 0.04 }
 source = "Figure 7B, p.12: high concordance between imputed snRNA-seq and Slide-tags"
 kind = "figure"
 required = true
-note = "Figure 7B, p.12: high concordance of z-scored zonal marker expression between imputed snRNA-seq and Slide-tags"
 
 [[target]]
 recipe = "fig7b"
 metric = "peak_zone_matches"
 expected = 16
-tolerance = { abs = 2 }
+tolerance = { abs = 1 }
 source = "Figure 7B, p.12: matching peak zone across 17 zonal markers"
 kind = "figure"
 required = true
-note = "Figure 7B, p.12: matching peak expression zone between imputed snRNA-seq and Slide-tags across 17 marker genes"
+
+[[target]]
+recipe = "fig7b"
+metric = "joint_z_max"
+expected = 2.75
+tolerance = { abs = 0.15 }
+source = "Figure 7B, p.12: joint 12-col z-score reaches colorbar bound (~2.7-2.8)"
+kind = "figure"
+required = true
+note = "Figure 7B, p.12: joint 12-column row z-score reaches published colorbar upper bound (~2.7-2.8)"
 
 # --- Figure 7C-D (fig7cd) ---
 
@@ -1430,7 +1839,7 @@ note = "Figure 7B, p.12: matching peak expression zone between imputed snRNA-seq
 recipe = "fig7cd"
 metric = "d1_matrix_twi_z1"
 expected = 0.0021
-tolerance = { abs = 0.0004 }
+tolerance = { abs = 0.0002 }
 source = "Figure 7C, p.12: D1 Matrix dorsal Zone 1 TWI (~0.0021)"
 kind = "figure"
 required = true
@@ -1439,7 +1848,7 @@ required = true
 recipe = "fig7cd"
 metric = "d1_matrix_twi_z4"
 expected = 0.0011
-tolerance = { abs = 0.0003 }
+tolerance = { abs = 0.0002 }
 source = "Figure 7C, p.12: D1 Matrix ventral Zone 4 TWI (~0.0011)"
 kind = "figure"
 required = true
@@ -1449,7 +1858,7 @@ recipe = "fig7cd"
 metric = "d1_matrix_dorsal_gt_ventral"
 expected = true
 tolerance = { exact = true }
-source = "Figure 7C, p.12: D1 Matrix dorsal aging TWI significantly exceeds ventral"
+source = "Figure 7C, p.12: D1 Matrix dorsal aging TWI exceeds ventral"
 kind = "figure"
 required = true
 
@@ -1457,8 +1866,8 @@ required = true
 recipe = "fig7cd"
 metric = "d2_matrix_twi_z1"
 expected = 0.0019
-tolerance = { abs = 0.0004 }
-source = "Figure 7C, p.12: D2 Matrix dorsal Zone 1 TWI (~0.0019-0.0020)"
+tolerance = { abs = 0.0002 }
+source = "Figure 7C, p.12: D2 Matrix dorsal Zone 1 TWI (~0.0019)"
 kind = "figure"
 required = true
 
@@ -1466,8 +1875,8 @@ required = true
 recipe = "fig7cd"
 metric = "d2_matrix_twi_z4"
 expected = 0.00105
-tolerance = { abs = 0.0003 }
-source = "Figure 7C, p.12: D2 Matrix ventral Zone 4 TWI (~0.0010-0.0011)"
+tolerance = { abs = 0.0002 }
+source = "Figure 7C, p.12: D2 Matrix ventral Zone 4 TWI (~0.00105)"
 kind = "figure"
 required = true
 
@@ -1476,7 +1885,7 @@ recipe = "fig7cd"
 metric = "d2_matrix_dorsal_gt_ventral"
 expected = true
 tolerance = { exact = true }
-source = "Figure 7C, p.12: D2 Matrix dorsal aging TWI significantly exceeds ventral"
+source = "Figure 7C, p.12: D2 Matrix dorsal aging TWI exceeds ventral"
 kind = "figure"
 required = true
 
@@ -1484,8 +1893,8 @@ required = true
 recipe = "fig7cd"
 metric = "astrocyte_twi_d"
 expected = 0.0021
-tolerance = { abs = 0.0004 }
-source = "Figure 7C, p.12: Astrocyte dorsal (D) aging TWI (~0.0019-0.0024)"
+tolerance = { abs = 0.0003 }
+source = "Figure 7C, p.12: Astrocyte dorsal (D) aging TWI (~0.0020-0.0024)"
 kind = "figure"
 required = true
 
@@ -1493,8 +1902,8 @@ required = true
 recipe = "fig7cd"
 metric = "astrocyte_twi_v"
 expected = 0.00105
-tolerance = { abs = 0.0003 }
-source = "Figure 7C, p.12: Astrocyte ventral (V) aging TWI (~0.0010-0.0011)"
+tolerance = { abs = 0.0002 }
+source = "Figure 7C, p.12: Astrocyte ventral (V) aging TWI (~0.00105)"
 kind = "figure"
 required = true
 
@@ -1503,7 +1912,7 @@ recipe = "fig7cd"
 metric = "astrocyte_dorsal_gt_ventral"
 expected = true
 tolerance = { exact = true }
-source = "Figure 7C, p.12: Astrocyte dorsal aging TWI significantly exceeds ventral"
+source = "Figure 7C, p.12: Astrocyte dorsal aging TWI exceeds ventral"
 kind = "figure"
 required = true
 
@@ -1512,10 +1921,10 @@ recipe = "fig7cd"
 metric = "three_major_celltypes_starred"
 expected = true
 tolerance = { exact = true }
-source = "Figure 7C, p.12: D1/D2 Matrix and Astrocyte dorsal > ventral (p < 0.002)"
+source = "Figure 7C, p.12: D1 Matrix, D2 Matrix, and Astrocyte reach p < 0.002"
 kind = "figure"
 required = true
-note = "Figure 7C caption, p.12: D1 Matrix, D2 Matrix, and Astrocyte dorsal-ventral TWI differences reach permutation p < 0.002 (*)"
+note = "Figure 7C caption, p.12: D1 Matrix, D2 Matrix, and Astrocyte reach permutation p < 0.002 (*)"
 
 [[target]]
 recipe = "fig7cd"
@@ -1525,14 +1934,14 @@ tolerance = { exact = true }
 source = "Figure 7C, p.12: D1 Striosome dorsal-ventral TWI not significant"
 kind = "figure"
 required = true
-note = "Figure 7C, p.12: D1 Striosome dorsal-ventral TWI difference does not reach permutation p < 0.002"
+note = "Figure 7C, p.12: D1 Striosome dorsal-ventral TWI difference is not significant at p < 0.002"
 
 [[target]]
 recipe = "fig7cd"
 metric = "d1_matrix_deg_total"
 expected = 1244
-tolerance = { abs = 250 }
-source = "Figure 7D, p.12: 1,244 D1 Matrix aging DEGs (padj < 0.01)"
+tolerance = { abs = 35 }
+source = "Figure 7D, p.12: D1 Matrix aging DEGs (published n = 1,244)"
 kind = "figure"
 required = true
 note = "Figure 7D, p.12: D1 Matrix aging DEGs (p_adj < 0.01, |mean logFC| > 0.1; published n = 1,244)"
@@ -1541,8 +1950,8 @@ note = "Figure 7D, p.12: D1 Matrix aging DEGs (p_adj < 0.01, |mean logFC| > 0.1;
 recipe = "fig7cd"
 metric = "d1_matrix_pct_down"
 expected = 63.6
-tolerance = { abs = 6.0 }
-source = "Figure 7D, p.12: 63.6% (791/1,244) D1 Matrix aging DEGs downregulated"
+tolerance = { abs = 5.0 }
+source = "Figure 7D, p.12: D1 Matrix aging DEGs predominantly down (63.6%)"
 kind = "figure"
 required = true
 note = "Figure 7D, p.12: D1 Matrix aging DEGs predominantly downregulated (published 791/1,244 = 63.6%)"
@@ -1559,23 +1968,51 @@ note = "Figure 7D, p.12: ventral Zone 4 shows the smallest aging downregulation 
 
 [[target]]
 recipe = "fig7cd"
-metric = "astrocyte_pct_up"
-expected = 69.6
-tolerance = { abs = 16.0 }
-source = "Figure 7D, p.12: 69.6% (460/661) Astrocyte aging DEGs upregulated"
+metric = "astrocyte_deg_down"
+expected = 201
+tolerance = { abs = 15 }
+source = "Figure 7D, p.12: Astrocyte downregulated aging DEGs (published n = 201)"
 kind = "figure"
 required = true
-note = "Figure 7D, p.12: Astrocyte aging DEGs predominantly upregulated (published 460/661 = 69.6%)"
+
+[[target]]
+recipe = "fig7cd"
+metric = "astrocyte_majority_up"
+expected = true
+tolerance = { exact = true }
+source = "Figure 7D, p.12: Astrocyte aging DEGs are predominantly upregulated"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7cd"
+metric = "astrocyte_deg_total"
+expected = 661
+tolerance = { abs = 30 }
+source = "Figure 7D, p.12: Astrocyte total aging DEGs (published n = 661)"
+kind = "discrepancy"
+required = false
+note = "Figure 7D, p.12: Astrocyte total aging DEGs (published n = 661; pure-Python dream REML yields 529 with 329 up / 200 down vs R Satterthwaite df)"
+
+[[target]]
+recipe = "fig7cd"
+metric = "astrocyte_pct_up"
+expected = 69.6
+tolerance = { abs = 3.0 }
+source = "Figure 7D, p.12: Astrocyte upregulated DEG share (published 69.6%)"
+kind = "discrepancy"
+required = false
+note = "Figure 7D, p.12: Astrocyte upregulated share (published 460/661 = 69.6%; pure-Python dream REML yields 329/529 = 62.2%)"
 
 [[target]]
 recipe = "fig7cd"
 metric = "d2_striosome_swap_p"
 expected = 0.05
 tolerance = { abs = 0.04 }
-source = "Figure 7C, p.12: D2 Striosome dorsal-ventral swap p > 0.01 (not starred)"
+source = "Figure 7C, p.12: D2 Striosome dorsal-ventral swap p (not significant)"
 kind = "discrepancy"
 required = false
-note = "Figure 7C, p.12: public STR_D2_Striosome_SPN_filtered.h5ad omits the zone (C/D/P/V) column and stores single-logged counts; using merge_step_4 (1 vs 4) proxy yields stronger ventral attenuation (V ~ 0.0005 vs published ~0.0009)"
+note = "Figure 7C, p.12: public STR_D2_Striosome_SPN_filtered.h5ad omits the zone (C/D/P/V) column and stores single-logged counts; merge_step_4 proxy yields stronger ventral attenuation (V ~ 0.00056 vs published ~0.0009)"
 
 # --- Figure 7E-G (fig7efg) ---
 
@@ -1593,7 +2030,7 @@ recipe = "fig7efg"
 metric = "ica_k"
 expected = 3
 tolerance = { exact = true }
-source = "STAR Methods p.e11 & Figure S16D: optimal consensus fastICA k = 3"
+source = "STAR Methods p.e11 and Figure S16D: consensus fastICA component k = 3"
 kind = "text"
 required = true
 note = "STAR Methods p.e11 & Figure S16D: optimal consensus fastICA component count k = 3"
@@ -1602,66 +2039,78 @@ note = "STAR Methods p.e11 & Figure S16D: optimal consensus fastICA component co
 recipe = "fig7efg"
 metric = "ic1_var_explained_pct"
 expected = 76.7
-tolerance = { abs = 7.0 }
-source = "Main text p.13 & Figure S16E: IC1 explains 76.7% of aging variance"
+tolerance = { abs = 6.0 }
+source = "Main text p.13 and Figure S16E: IC1 explains ~76.7% of aging variance"
 kind = "text"
 required = true
 note = "Main text p.13 & Figure S16E: IC1 captures ~76.7% of D1 Matrix aging variance across zones"
 
 [[target]]
 recipe = "fig7efg"
+metric = "gobp_max_size"
+expected = 1000
+tolerance = { exact = true }
+source = "Figure 7E, p.12: max_size = 1000 retains Synaptic Signaling & Behavior"
+kind = "tally"
+required = true
+note = "Figure 7E, p.12: max_size = 1000 retains GOBP_SYNAPTIC_SIGNALING (834) and GOBP_BEHAVIOR (697)"
+
+[[target]]
+recipe = "fig7efg"
 metric = "pub10_all_negative"
 expected = true
 tolerance = { exact = true }
-source = "Figure 7E, p.12: all 10 published IC1 GO:BP pathways negatively enriched"
+source = "Figure 7E, p.12: all 10 published IC1 GO:BP terms negatively enriched"
 kind = "figure"
 required = true
-note = "Figure 7E, p.12: all 10 published IC1 GO:BP pathways are strongly negatively enriched (NES < -2.0)"
+note = "Figure 7E, p.12: all 10 published IC1 GO:BP pathways are strongly negatively enriched under SP-ranked GSEA"
 
 [[target]]
 recipe = "fig7efg"
-metric = "pub10_oxphos_nes"
-expected = -4.65
-tolerance = { abs = 0.45 }
-source = "Figure 7E, p.12: Ox. Phos. NES ~ -4.65"
+metric = "pub10_oxphos_first"
+expected = true
+tolerance = { exact = true }
+source = "Figure 7E, p.12: Oxidative phosphorylation ranks #1 among 10 terms"
 kind = "figure"
 required = true
-
-[[target]]
-recipe = "fig7efg"
-metric = "pub10_synaptic_nes"
-expected = -4.4
-tolerance = { abs = 0.7 }
-source = "Figure 7E, p.12: Synaptic signaling NES ~ -3.95 to -4.9"
-kind = "figure"
-required = true
+note = "Figure 7E, p.12: Oxidative phosphorylation is the most negatively enriched of the 10 displayed pathways under SP-ranked GSEA"
 
 [[target]]
 recipe = "fig7efg"
 metric = "gobp_has_oxphos_or_mito"
 expected = true
 tolerance = { exact = true }
-source = "Figure 7E, p.12: OxPhos / mitochondrial ATP among top negative terms"
+source = "Figure 7E, p.12: OxPhos / mitochondrial terms in de novo top-10"
 kind = "figure"
 required = true
-note = "Figure 7E, p.12: Oxidative phosphorylation / mitochondrial ATP synthesis among top negative IC1 GO:BP terms"
+note = "Figure 7E, p.12: Oxidative phosphorylation / mitochondrial terms appear in the de novo pruned top-10"
 
 [[target]]
 recipe = "fig7efg"
 metric = "gobp_has_synaptic_or_folding"
 expected = true
 tolerance = { exact = true }
-source = "Figure 7E, p.12: synaptic / protein folding among top negative terms"
+source = "Figure 7E, p.12: Synaptic / folding / translation terms in de novo top-10"
 kind = "figure"
 required = true
-note = "Figure 7E, p.12: Chaperone-mediated protein folding / translation / synaptic terms among top negative IC1 GO:BP terms"
+note = "Figure 7E, p.12: Synaptic / folding / translation terms appear in the de novo pruned top-10"
+
+[[target]]
+recipe = "fig7efg"
+metric = "pub10_matches_denovo_top10"
+expected = true
+tolerance = { exact = true }
+source = "Figure 7E, p.12: published 10 terms vs de novo Jaccard<=0.7 top-10"
+kind = "discrepancy"
+required = false
+note = "Figure 7E, p.12: published panel displays 10 representative GO:BP pathways; de novo Jaccard<=0.7 pruned top-10 also includes cytoplasmic translation and ribosome biogenesis terms (Panel E explicitly titled 'Published pathways (recomputed SP-ranked NES)')"
 
 [[target]]
 recipe = "fig7efg"
 metric = "adcy1_z1_drops_faster_than_z4"
 expected = true
 tolerance = { exact = true }
-source = "Figure 7F, p.12: ADCY1 declines faster in Zone 1 than Zone 4"
+source = "Figure 7F, p.12: ADCY1 declines more steeply in Zone 1 than Zone 4"
 kind = "figure"
 required = true
 note = "Figure 7F, p.12: ADCY1 declines more steeply in dorsal Zone 1 than ventral Zone 4 across age"
@@ -1671,7 +2120,7 @@ recipe = "fig7efg"
 metric = "cplx2_z1_drops_faster_than_z4"
 expected = true
 tolerance = { exact = true }
-source = "Figure 7F, p.12: CPLX2 declines faster in Zone 1 than Zone 4"
+source = "Figure 7F, p.12: CPLX2 declines more steeply in Zone 1 than Zone 4"
 kind = "figure"
 required = true
 note = "Figure 7F, p.12: CPLX2 declines more steeply in dorsal Zone 1 than ventral Zone 4 across age"
@@ -1681,7 +2130,7 @@ recipe = "fig7efg"
 metric = "grin2a_z4_rises_relative_to_z1"
 expected = true
 tolerance = { exact = true }
-source = "Figure 7F, p.12: GRIN2A rises in Zone 4 relative to Zone 1 with age"
+source = "Figure 7F, p.12: GRIN2A rises with age in Zone 4 relative to Zone 1"
 kind = "figure"
 required = true
 note = "Figure 7F, p.12: GRIN2A stays high/flat in dorsal Zone 1 while rising with age in ventral Zone 4"
@@ -1691,16 +2140,16 @@ recipe = "fig7efg"
 metric = "erosion_m1_down_m4_up_in_a1_sig"
 expected = true
 tolerance = { exact = true }
-source = "Figure 7G, p.12: in Zone 1 aging, M1 markers decline and M4 rise"
+source = "Figure 7G, p.12: M1 markers down and M4 markers up in Zone 1 (A1)"
 kind = "figure"
 required = true
-note = "Figure 7G, p.12: In Zone 1 aging DEGs (A1), Zone 1 markers (M1) significantly decline while Zone 4 markers (M4) significantly increase (BH padj < 0.05)"
+note = "Figure 7G, p.12: In Zone 1 aging DEGs (A1), M1 markers decline and M4 markers increase (BH padj < 0.05)"
 
 [[target]]
 recipe = "fig7efg"
 metric = "erosion_m1_in_a1_mean_lfc"
 expected = -0.065
-tolerance = { abs = 0.025 }
+tolerance = { abs = 0.015 }
 source = "Figure 7G, p.12: Negative mean aging logFC of M1 zonal markers in Zone 1 (A1)"
 kind = "figure"
 required = true
@@ -1709,7 +2158,7 @@ required = true
 recipe = "fig7efg"
 metric = "erosion_m4_in_a1_mean_lfc"
 expected = 0.06
-tolerance = { abs = 0.025 }
+tolerance = { abs = 0.015 }
 source = "Figure 7G, p.12: Positive mean aging logFC of M4 zonal markers in Zone 1 (A1)"
 kind = "figure"
 required = true
@@ -1727,39 +2176,50 @@ required = true
 
 [[target]]
 recipe = "fig7hi"
-metric = "n_young_lt49_min10"
-expected = 28
+metric = "n_donors_analyzed"
+expected = 111
 tolerance = { exact = true }
-source = "Figure S16H & STAR Methods p.e12: 28 young-quartile donors (age < 49)"
+source = "Figure 7H, p.12: n = 111 donors with >= 500k UMIs per zone (df = 109)"
 kind = "tally"
 required = true
-note = "Figure S16H & STAR Methods p.e12: n = 28 young-quartile donors (age < 49, >= 10 cells per zone)"
+note = "Figure 7H, p.12: n = 111 donors with >= 500k UMIs per zone (df = 109 matching printed 7H p-values)"
 
 [[target]]
 recipe = "fig7hi"
-metric = "n_old_gt75_min10"
-expected = 30
+metric = "n_young_quartile"
+expected = 28
 tolerance = { exact = true }
-source = "Figure S16H & STAR Methods p.e12: 30 old-quartile donors (age > 75)"
+source = "Figure S16H and STAR Methods p.e12: n = 28 young-quartile donors"
 kind = "tally"
 required = true
-note = "Figure S16H & STAR Methods p.e12: n = 30 old-quartile donors (age > 75, >= 10 cells per zone)"
+note = "Figure S16H & STAR Methods p.e12: n = 28 young-quartile donors (<= 25th percentile)"
+
+[[target]]
+recipe = "fig7hi"
+metric = "n_old_quartile"
+expected = 30
+tolerance = { exact = true }
+source = "Figure S16H and STAR Methods p.e12: n = 30 old-quartile donors"
+kind = "tally"
+required = true
+note = "Figure S16H & STAR Methods p.e12: n = 30 old-quartile donors (>= 75th percentile)"
 
 [[target]]
 recipe = "fig7hi"
 metric = "n_genes_logcpm_gt3"
 expected = 9242
-tolerance = { abs = 250 }
-source = "Figure 7H y-axis & STAR Methods p.e12: 9,242 highly expressed genes (logCPM > 3)"
+tolerance = { abs = 50 }
+source = "Figure 7H and STAR Methods p.e12: 9,242 expressed genes (logCPM > 3)"
 kind = "tally"
 required = true
+note = "Figure 7H y-axis & STAR Methods p.e12: 9,242 highly expressed genes (young-quartile mean logCPM > 3; edgeR filterByExpr keep.lib.sizes=FALSE + TMM + prior.count=2 yields 9,275)"
 
 [[target]]
 recipe = "fig7hi"
 metric = "panel_7h_all_positive_r"
 expected = true
 tolerance = { exact = true }
-source = "Figure 7H, p.12: all five Z1-Zk transcriptomic correlations rise with age"
+source = "Figure 7H, p.12: all five Z1-Zk correlations increase with age"
 kind = "figure"
 required = true
 note = "Figure 7H, p.12: All five Z1-Zk pairwise transcriptomic correlations increase positively with age"
@@ -1769,56 +2229,65 @@ recipe = "fig7hi"
 metric = "panel_7h_z1_z5_strongest"
 expected = true
 tolerance = { exact = true }
-source = "Figure 7H, p.12: Z1-Z5 shows strongest positive age correlation (0.371)"
+source = "Figure 7H, p.12: Z1-Z5 shows strongest positive age correlation"
 kind = "figure"
 required = true
-note = "Figure 7H, p.12: Z1-Z5 shows the strongest positive age correlation (published beta/r = 0.371, p = 6.1e-5; printed beta is Pearson r per STAR Methods p.e12)"
+note = "Figure 7H, p.12: Z1-Z5 shows the strongest positive age correlation (printed beta is Pearson r per STAR Methods p.e12)"
 
 [[target]]
 recipe = "fig7hi"
-metric = "panel_7i_spearman_rho_min10"
+metric = "panel_7h_z1_z6_r"
+expected = 0.141
+tolerance = { abs = 0.05 }
+source = "Figure 7H, p.12: Z1-Z6 positive age correlation (published r = 0.141, p = 0.139)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig7hi"
+metric = "panel_7i_spearman_rho"
 expected = -0.59
-tolerance = { abs = 0.15 }
+tolerance = { abs = 0.05 }
 source = "Figure 7I, p.12: observed variance-compression Spearman rho = -0.59"
 kind = "figure"
 required = true
-note = "Figure 7I, p.12: Observed Spearman rho between young-quartile between-zone variance and delta-variance (published rho = -0.59, p = 0.0041)"
+note = "Figure 7I, p.12: Observed variance-compression Spearman rho = -0.59 on unified n = 111 cohort"
 
 [[target]]
 recipe = "fig7hi"
 metric = "panel_7i_shuffled_med_rho"
 expected = -0.13
-tolerance = { abs = 0.04 }
-source = "Figure 7I, p.12: Age-shuffled null median Spearman rho (-0.13)"
+tolerance = { abs = 0.02 }
+source = "Figure 7I, p.12: Age-shuffled null median Spearman rho = -0.13"
 kind = "figure"
 required = true
 
 [[target]]
 recipe = "fig7hi"
-metric = "panel_7i_emp_p_min10"
+metric = "panel_7i_emp_p_lt_0p02"
+expected = true
+tolerance = { exact = true }
+source = "Figure 7I and STAR Methods p.e13: 10,000-perm empirical p < 0.02"
+kind = "figure"
+required = true
+note = "Figure 7I & STAR Methods p.e13: Lower-tail 10,000-permutation empirical p < 0.02 (published p = 0.0041)"
+
+[[target]]
+recipe = "fig7hi"
+metric = "panel_7i_emp_p"
 expected = 0.0041
-tolerance = { abs = 0.045 }
-source = "Figure 7I, p.12: variance-compression permutation p = 0.0041 (< 0.05)"
-kind = "figure"
-required = true
-note = "Figure 7I & STAR Methods p.e13: Lower-tail 10,000-permutation empirical p < 0.05 (published p = 0.0041)"
+tolerance = { abs = 0.003 }
+source = "Figure 7I, p.12: 10,000-permutation empirical p = 0.0041"
+kind = "discrepancy"
+required = false
+note = "Figure 7I, p.12: Lower-tail 10,000-permutation empirical p (published 0.0041; unified n = 111 edgeR TMM prior.count=2 cohort yields ~0.012)"
 
 [[target]]
 recipe = "fig7hi"
-metric = "panel_7i_emp_p_all131"
-expected = 0.0041
-tolerance = { abs = 0.045 }
-source = "Figure 7I & S16H: 131-donor variance-compression p = 0.0041 (< 0.05)"
-kind = "figure"
-required = true
-note = "Figure 7I & S16H: complete 131-donor quartile variance compression empirical p <= 0.01"
-
-[[target]]
-recipe = "fig7hi"
-metric = "panel_s16h_pct_neg_delta_var_all131"
+metric = "panel_s16h_pct_neg_delta_var"
 expected = 88.2
-tolerance = { abs = 10.0 }
-source = "Figure S16H & Main text p.13: 88.2% of genes lose between-zone variance"
+tolerance = { abs = 2.0 }
+source = "Figure S16H and Main text p.13: 88.2% of genes lose between-zone var"
 kind = "text"
 required = true
-note = "Figure S16H & Main text p.13: ~88.2% of expressed genes exhibit negative delta between-zone variance in old vs young donors"
+note = "Figure S16H & Main text p.13: 88.2% of expressed genes lose between-zone variance in old vs young donors (unified n = 111 cohort yields 88.8%)"

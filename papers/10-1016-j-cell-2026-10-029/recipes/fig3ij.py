@@ -14,7 +14,7 @@
 # ]
 # ///
 # SPDX-License-Identifier: MIT
-"""Figure 3I-J: 19-donor aligned centroids and 4x20 zonal marker heatmaps for D1/D2 Striosome & D1D2 eSPN."""
+"""Figure 3I-J: 19-donor L-normalized aligned centroids and 4x20 zonal marker heatmaps for D1/D2 Striosome & D1D2 eSPN."""
 
 from __future__ import annotations
 
@@ -42,10 +42,14 @@ from _track2_utils import (
     project_centroids_to_s5_frame,
 )
 
+# (display_name, qs_filename, min_enr, min_kl, reintegrate_harmony, marker_specs)
 POP_SPECS = [
     (
         "D1 Striosome",
         "STRd_D1_Striosome_SPN.qs",
+        2.50,
+        0.60,
+        True,
         [
             ("ENSG00000287976", "D"), ("SAMD5", "D"), ("LINC01967", "D"), ("ENSG00000227681", "D"), ("CHRM3", "D"),
             ("ENSG00000251199", "C"), ("LINC02462", "C"), ("FBXL7", "C"), ("CPNE8", "C"), ("HS3ST4", "C"),
@@ -56,6 +60,9 @@ POP_SPECS = [
     (
         "D2 Striosome",
         "STRd_D2_Striosome_SPN.qs",
+        2.20,
+        0.35,
+        False,
         [
             ("SAMD5", "D"), ("ENSG00000287976", "D"), ("ENSG00000227681", "D"), ("TESPA1", "D"), ("SASH1", "D"),
             ("ENSG00000251199", "C"), ("SPRY4-AS1", "C"), ("CALCRL", "C"), ("SPRY4", "C"), ("LINC01844", "C"),
@@ -66,6 +73,9 @@ POP_SPECS = [
     (
         "D1D2 eSPN",
         "STR_D1D2_eSPN.qs",
+        1.65,
+        0.20,
+        False,
         [
             ("GLI3", "D"), ("ENSG00000227098", "D"), ("TBL1XR1-AS1", "D"), ("ENSG00000230552", "D"), ("LINC02882", "D"),
             ("CA10", "C"), ("LMNTD1", "C"), ("SAMD5", "C"), ("ENSG00000285971", "C"), ("LAMA3", "C"),
@@ -92,12 +102,19 @@ def main() -> None:
     diag_fracs = {}
     donors_aligned_counts = {}
 
-    for pop_name, qs_fn, gene_specs in POP_SPECS:
+    for pop_name, qs_fn, min_enr, min_kl, do_reint, gene_specs in POP_SPECS:
         sd = read_seurat_qs(data_dir / qs_fn, load_layers={"data"}, load_reductions=True, skip_misc=True)
         md_full = sd.meta_data.copy()
         zl_full, keep = cluster_4zones_unsupervised(
-            sd.reductions["harmony"][0], sd.reductions["umap"][0], md_full["Spatial_NN_Zone"],
-            use_n_pcs=6, filter_nonspatial=True,
+            sd.reductions["harmony"][0],
+            sd.reductions["umap"][0],
+            md_full["Spatial_NN_Zone"],
+            filter_nonspatial=True,
+            min_enr=min_enr,
+            min_kl=min_kl,
+            reintegrate_data_gxc=sd.data if do_reint else None,
+            donors=md_full["donor"].astype(str).to_numpy() if do_reint else None,
+            seed=42,
         )
         md = md_full[keep].copy()
         zl = zl_full[keep]
@@ -108,8 +125,6 @@ def main() -> None:
         genes = [g for g, _ in gene_specs]
         E_all, found = extract_gene_lognorm_from_qs(sd, genes)
         E = E_all[keep]
-        g2c = {g: i for i, g in enumerate(found)}
-        # 4 x len(genes) mean log-norm expression, column-z-scored across 4 zones
         mat = np.zeros((4, len(found)), dtype=np.float64)
         for zi, zname in enumerate(DCVP_ORDER):
             zm = zl == zname
@@ -131,14 +146,14 @@ def main() -> None:
     fig = plt.figure(figsize=(13.2, 6.2), dpi=250)
     gs = fig.add_gridspec(2, 3, height_ratios=[1.15, 0.72], wspace=0.08, hspace=0.22)
 
-    # Row 0: Panel I (3 aligned centroid plots)
-    for idx, (pop_name, _, _) in enumerate(POP_SPECS):
+    # Row 0: Panel I (3 L-normalized aligned centroid plots)
+    for idx, (pop_name, *_rest) in enumerate(POP_SPECS):
         ax_i = fig.add_subplot(gs[0, idx])
-        draw_s5_contour_and_axes(ax_i, s5_hull, tilt_rad, arm=0.78)
+        draw_s5_contour_and_axes(ax_i, s5_hull, tilt_rad)
         cdf = cent_dfs[pop_name]
         for zname in DCVP_ORDER:
             sub = cdf[cdf["zone"] == zname]
-            ax_i.scatter(sub["xp"], sub["yp"], s=14, c=DCVP_COLORS[zname], alpha=0.92, edgecolors="white", linewidths=0.25, zorder=4)
+            ax_i.scatter(sub["xp"], sub["yp"], s=16, c=DCVP_COLORS[zname], alpha=0.92, edgecolors="white", linewidths=0.25, zorder=4)
         ax_i.set_title(pop_name, fontsize=11, pad=4)
         if idx == 0:
             ax_i.text(-0.08, 1.08, "I", transform=ax_i.transAxes, fontsize=14, fontweight="bold", va="top")
@@ -152,7 +167,7 @@ def main() -> None:
 
     # Row 1: Panel J (3 side-by-side 4 x 20 heatmaps)
     im_last = None
-    for idx, (pop_name, _, _) in enumerate(POP_SPECS):
+    for idx, (pop_name, *_rest) in enumerate(POP_SPECS):
         ax_j = fig.add_subplot(gs[1, idx])
         im_last = ax_j.imshow(hm_mats[pop_name], cmap=bwr_cmap, vmin=-2.0, vmax=2.0, aspect="auto", interpolation="nearest")
         ax_j.set_title(pop_name, fontsize=10.5, pad=4)

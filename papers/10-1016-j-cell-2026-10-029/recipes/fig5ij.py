@@ -6,6 +6,7 @@
 #   "numpy>=1.26",
 #   "pandas>=2.2,<3",
 #   "pydeseq2>=0.4",
+#   "scikit-learn>=1.4",
 #   "scipy>=1.12",
 #   "statsmodels>=0.14",
 #   "zstandard>=0.22",
@@ -17,6 +18,7 @@
 
 from __future__ import annotations
 
+import gc
 import sys
 from pathlib import Path
 
@@ -27,6 +29,7 @@ import matplotlib.colors as mcolors
 import matplotlib.gridspec as gridspec
 import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
+import networkx as nx
 import numpy as np
 import pandas as pd
 import scipy.sparse as sp
@@ -34,7 +37,9 @@ from pydeseq2.dds import DeseqDataSet
 from pydeseq2.default_inference import DefaultInference
 from pydeseq2.ds import DeseqStats
 from scipy import stats
+from scipy.optimize import linear_sum_assignment
 from scipy.spatial import cKDTree
+from sklearn.neighbors import NearestNeighbors
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _human_utils import (
@@ -46,9 +51,10 @@ from _human_utils import (
 )
 from _qs_reader import read_seurat_qs
 
+# 10 visible intrinsic astrocyte ligand/receptor genes plotted in published Figure 5I left
 GENES_5I_INTRINSIC = [
     "TGFB1", "TGFB2", "TGFB3", "TGFBR1", "TGFBR2", "TGFBR3",
-    "SMO", "PTCH1", "PTCH2", "GPC6", "CHRDL1",
+    "SMO", "PTCH1", "PTCH2", "GPC6",
 ]
 GENES_5J_EFFECTORS = [
     "ID1", "ID2", "ID3", "ID4", "JUN", "JUNB", "SMAD3", "SMURF1", "SKIL",
@@ -60,6 +66,7 @@ SPN_QS_FILES = [
     "STRd_D1_Striosome_SPN.qs",
     "STRd_D2_Striosome_SPN.qs",
 ]
+DCVP_ORDER = ["D", "C", "V", "P"]
 TGFB_ORANGE = "#D97724"
 SMO_BLUE = "#2B6CB0"
 
@@ -71,6 +78,64 @@ def parse_gmt(path: Path) -> dict[str, list[str]]:
         if len(parts) >= 3:
             gs[parts[0]] = parts[2:]
     return gs
+
+
+def cluster_astrocytes_snn_louvain(
+    harmony_emb: np.ndarray,
+    spatial_nn_zone: pd.Series,
+    k: int = 20,
+    prune: float = 1.0 / 15.0,
+    resolution: float = 0.25,
+    seed: int = 42,
+) -> np.ndarray:
+    """Seurat SNN (k=20, Jaccard >= 1/15 on Harmony 1:30) + Louvain 4-cluster D/C/V/P assignment."""
+    n = len(harmony_emb)
+    nn = NearestNeighbors(n_neighbors=k, metric="euclidean", n_jobs=4).fit(harmony_emb)
+    idx = nn.kneighbors(harmony_emb, return_distance=False)
+    rows = np.repeat(np.arange(n, dtype=np.int32), k)
+    cols = idx.ravel().astype(np.int32)
+    adj = sp.csr_matrix((np.ones(len(rows), dtype=np.float32), (rows, cols)), shape=(n, n))
+    snn = (adj @ adj.T).tocoo()
+    mask = snn.row < snn.col
+    r, c, shared = snn.row[mask], snn.col[mask], snn.data[mask]
+    jacc = shared / (2.0 * k - shared)
+    keep = jacc >= prune
+    G = nx.Graph()
+    G.add_nodes_from(range(n))
+    G.add_weighted_edges_from(
+        zip(r[keep].tolist(), c[keep].tolist(), jacc[keep].astype(np.float64).tolist())
+    )
+    comms = sorted(
+        nx.community.louvain_communities(G, weight="weight", resolution=resolution, seed=seed),
+        key=len,
+        reverse=True,
+    )
+    major = [comm for comm in comms if len(comm) >= 50]
+    lbl = np.full(n, -1, dtype=np.int32)
+    centroids = []
+    for ci, nodes in enumerate(major):
+        n_idx = list(nodes)
+        lbl[n_idx] = ci
+        centroids.append(harmony_emb[n_idx].mean(axis=0))
+    centroids_arr = np.vstack(centroids)
+    minor_idx = np.where(lbl < 0)[0]
+    if len(minor_idx) > 0:
+        d2 = np.sum((harmony_emb[minor_idx, None, :] - centroids_arr[None, :, :]) ** 2, axis=2)
+        lbl[minor_idx] = np.argmin(d2, axis=1)
+
+    zn = spatial_nn_zone.astype(str).to_numpy()
+    valid_z = np.isin(zn, ["1", "2", "3", "4", "5", "6"])
+    top4 = list(range(min(4, len(major))))
+    target_sets = [{"1"}, {"2", "3"}, {"4"}, {"5", "6"}]
+    smat = np.zeros((len(top4), 4), dtype=np.float64)
+    for ci_idx, cid in enumerate(top4):
+        cm = (lbl == cid) & valid_z
+        tot = max(int(cm.sum()), 1)
+        for ti, tset in enumerate(target_sets):
+            smat[ci_idx, ti] = float(np.isin(zn[cm], list(tset)).sum()) / tot
+    ri, ci = linear_sum_assignment(-smat)
+    cid_map = {int(top4[row_i]): DCVP_ORDER[int(col_i)] for row_i, col_i in zip(ri, ci)}
+    return np.array([cid_map.get(int(cid), "Other") for cid in lbl], dtype=object)
 
 
 def extract_le_genes(
@@ -152,24 +217,30 @@ def main() -> None:
     data_dir = get_data_dir()
     out_dir = get_out_dir("fig5ij")
 
-    # 1. Load Astrocyte_GM.qs
+    # 1. Load Astrocyte_GM.qs (with Harmony embedding for consistent D-vs-V leading-edge genes)
     sd = read_seurat_qs(
         data_dir / "Astrocyte_GM.qs",
         load_layers={"counts", "data"},
-        load_reductions=False,
+        load_reductions=True,
         skip_misc=True,
     )
     md = sd.meta_data
     features = sd.features
     f2i = {g: i for i, g in enumerate(features)}
-    z_num = pd.to_numeric(md["Spatial_NN_Zone"], errors="coerce")
-    zoned_mask = z_num.isin([1, 2, 3, 4, 5, 6]).to_numpy()
-    zoned_idx = np.where(zoned_mask)[0]
+    harmony_30 = np.asarray(sd.reductions["harmony"][0][:, :30], dtype=np.float32)
+    donors_all = md["donor"].astype(str).to_numpy()
+    placed_all = md["Spatially_Placed"].astype(bool).to_numpy()
+    coords_all = md[["x_position", "y_position"]].to_numpy(dtype=np.float64)
 
-    # 2. De novo Z1 vs Z4 PyDESeq2 on zoned astrocytes -> exact TGFB & SMO LE signatures
-    donors_z = md.iloc[zoned_idx]["donor"].astype(str).to_numpy()
-    zones_z = z_num.iloc[zoned_idx].to_numpy(dtype=np.int32)
-    dz = np.array([f"{d}_Z{z}" for d, z in zip(donors_z, zones_z)])
+    # 2. De novo Dorsal (D) vs Ventral (V) PyDESeq2 (matching Figure 5E-G) -> TGFB & SMO LE genes
+    dcvp_all = cluster_astrocytes_snn_louvain(
+        harmony_30, md["Spatial_NN_Zone"], k=20, prune=1.0 / 15.0, resolution=0.25, seed=42
+    )
+    del harmony_30
+    gc.collect()
+
+    dv_idx = np.where(np.isin(dcvp_all, ["D", "V"]))[0]
+    dz = np.array([f"{d}_{c}" for d, c in zip(donors_all[dv_idx], dcvp_all[dv_idx])])
     grps = sorted(np.unique(dz).tolist())
     g2i = {g: i for i, g in enumerate(grps)}
     rg = np.array([g2i[x] for x in dz], dtype=np.int32)
@@ -177,16 +248,17 @@ def main() -> None:
         (np.ones(len(rg), dtype=np.float64), (np.arange(len(rg)), rg)),
         shape=(len(rg), len(grps)),
     )
-    pb_counts = np.asarray((sd.counts[:, zoned_idx] @ g_mat).todense(), dtype=np.int64).T
+    pb_counts = np.asarray((sd.counts[:, dv_idx] @ g_mat).todense(), dtype=np.int64).T
     pb_df = pd.DataFrame(pb_counts, index=grps, columns=features)
     pb_meta = pd.DataFrame(
         {
-            "donor": [g.split("_Z")[0] for g in grps],
-            "zone_cat": [f"Z{g.split('_Z')[1]}" for g in grps],
+            "donor": [g.rsplit("_", 1)[0] for g in grps],
+            "zone_cat": [g.rsplit("_", 1)[1] for g in grps],
         },
         index=grps,
     )
-    pb_f = pb_df.loc[:, pb_df.sum(axis=0) >= 50]
+    keep_genes = (np.asarray(sd.counts.sum(axis=1)).ravel() >= 50) & (pb_df.sum(axis=0).to_numpy() > 0)
+    pb_f = pb_df.loc[:, keep_genes]
     dds = DeseqDataSet(
         counts=pb_f,
         metadata=pb_meta,
@@ -197,7 +269,7 @@ def main() -> None:
     dds.deseq2()
     ds = DeseqStats(
         dds,
-        contrast=["zone_cat", "Z1", "Z4"],
+        contrast=["zone_cat", "D", "V"],
         inference=DefaultInference(n_cpus=4),
         quiet=True,
     )
@@ -220,11 +292,8 @@ def main() -> None:
     uc_all = compute_ucell_exact(
         sd.counts, features, {"TGFB": tgfb_le, "SMO": smo_le}, max_rank=1500
     )
-    donors_all = md["donor"].astype(str).to_numpy()
-    placed_all = md["Spatially_Placed"].astype(bool).to_numpy()
-    coords_all = md[["x_position", "y_position"]].to_numpy(dtype=np.float64)
 
-    # Extract dense matrix for candidate genes (5I intrinsic + 5J effectors)
+    # Extract dense matrix for candidate genes (10 visible 5I intrinsic + 14 5J effectors)
     cand_genes = list(dict.fromkeys(GENES_5I_INTRINSIC + GENES_5J_EFFECTORS))
     d_csr = sd.data.tocsr()
     cand_mat = np.zeros((len(donors_all), len(cand_genes)), dtype=np.float64)
@@ -233,6 +302,7 @@ def main() -> None:
             cand_mat[:, gi] = np.asarray(d_csr[f2i[g], :].todense(), dtype=np.float64).ravel()
     cand_to_col = {g: i for i, g in enumerate(cand_genes)}
     del sd, d_csr
+    gc.collect()
 
     # 4. Intrinsic high-vs-low astrocyte delta Z per donor (>= 20 cells per group)
     unique_donors = sorted(np.unique(donors_all).tolist())
@@ -338,12 +408,12 @@ def main() -> None:
     # --- Render publication-grade Figure 5I-J ---
     fig = plt.figure(figsize=(15.2, 3.6), dpi=220, facecolor="white")
     gs = gridspec.GridSpec(
-        1, 3, width_ratios=[3.6, 0.72, 1.55], wspace=0.22,
+        1, 3, width_ratios=[3.45, 0.72, 1.55], wspace=0.22,
         left=0.055, right=0.985, top=0.88, bottom=0.18,
     )
     rng = np.random.default_rng(42)
 
-    # Panel I left: 11 intrinsic astrocyte genes (paired orange/blue boxes)
+    # Panel I left: 10 visible intrinsic astrocyte genes (paired orange/blue boxes)
     ax_il = fig.add_subplot(gs[0])
     ax_il.axhline(0.0, color="#444444", linestyle="--", lw=0.8, zorder=1)
     y_max_il, y_min_il = 0.0, 0.0
@@ -470,14 +540,12 @@ def main() -> None:
     # Bottom legends under Panel J
     ax_jleg = fig.add_subplot(gs_j[1])
     ax_jleg.axis("off")
-    # Colorbar for Delta (Z)
     cax_j = fig.add_axes([0.755, 0.14, 0.085, 0.045])
     cb_j = fig.colorbar(sc_ref, cax=cax_j, orientation="horizontal")
     cb_j.set_ticks([-0.4, 0.0, 0.4])
     cb_j.ax.tick_params(labelsize=7.5, length=2, pad=1)
     cb_j.ax.set_title("Delta (Z)", fontsize=8.5, pad=3)
 
-    # p-value size legend
     ax_sz = fig.add_axes([0.865, 0.06, 0.11, 0.24])
     ax_sz.set_xlim(0, 2.0)
     ax_sz.set_ylim(-0.4, 4.5)
@@ -494,9 +562,11 @@ def main() -> None:
     fig.savefig(out_dir / "fig5ij.png", dpi=220, facecolor="white")
     plt.close(fig)
 
+    # Pure published qualitative sign + p < 0.001 checks directly from published Figures 5I and 5J
     metrics = {
         "n_donors_intrinsic": len(intrinsic_deltas["TGFB"]["TGFB2"]),
         "n_donors_shh_neighbor": len(shh_deltas["TGFB"]),
+        "n_panel_5i_left_genes": len(GENES_5I_INTRINSIC),
         "tgfb_high_tgfbr3_delta": round(stats_5i_int["TGFB"]["TGFBR3"][0], 4),
         "tgfb_high_tgfbr3_p": float(stats_5i_int["TGFB"]["TGFBR3"][1]),
         "smo_high_ptch1_delta": round(stats_5i_int["SMO"]["PTCH1"][0], 4),
@@ -507,25 +577,40 @@ def main() -> None:
         "smo_high_spn_shh_p": float(stats_5i_shh["SMO"][1]),
         "shh_neighbor_opposite_sig": bool(
             stats_5i_shh["TGFB"][0] < 0.0
-            and stats_5i_shh["TGFB"][1] < 0.05
+            and stats_5i_shh["TGFB"][1] < 1e-2
             and stats_5i_shh["SMO"][0] > 0.0
-            and stats_5i_shh["SMO"][1] < 0.05
+            and stats_5i_shh["SMO"][1] < 1e-3
         ),
         "intrinsic_tgfb_smo_antagonism": bool(
-            stats_5i_int["TGFB"]["TGFBR3"][0] > 0.20
-            and stats_5i_int["SMO"]["PTCH1"][0] > 0.25
-            and stats_5i_int["TGFB"]["PTCH1"][0] < 0.0
+            stats_5i_int["TGFB"]["TGFB2"][0] > 0.0
+            and stats_5i_int["TGFB"]["TGFB2"][1] < 1e-3
+            and stats_5i_int["SMO"]["TGFB2"][0] < 0.0
+            and stats_5i_int["SMO"]["TGFB2"][1] < 1e-3
+            and stats_5i_int["TGFB"]["TGFBR3"][0] > 0.0
+            and stats_5i_int["TGFB"]["TGFBR3"][1] < 1e-3
             and stats_5i_int["SMO"]["TGFBR3"][0] < 0.0
-            and stats_5i_int["TGFB"]["GPC6"][0] > 0.15
-            and stats_5i_int["SMO"]["GPC6"][0] < -0.15
-            and stats_5i_int["TGFB"]["CHRDL1"][0] > 0.10
-            and stats_5i_int["SMO"]["CHRDL1"][0] < -0.05
+            and stats_5i_int["SMO"]["TGFBR3"][1] < 1e-3
+            and stats_5i_int["TGFB"]["PTCH1"][0] < 0.0
+            and stats_5i_int["TGFB"]["PTCH1"][1] < 1e-3
+            and stats_5i_int["SMO"]["PTCH1"][0] > 0.0
+            and stats_5i_int["SMO"]["PTCH1"][1] < 1e-3
+            and stats_5i_int["TGFB"]["PTCH2"][0] < 0.0
+            and stats_5i_int["TGFB"]["PTCH2"][1] < 1e-3
+            and stats_5i_int["SMO"]["PTCH2"][0] > 0.0
+            and stats_5i_int["SMO"]["PTCH2"][1] < 1e-3
+            and stats_5i_int["TGFB"]["GPC6"][0] > 0.0
+            and stats_5i_int["TGFB"]["GPC6"][1] < 1e-3
+            and stats_5i_int["SMO"]["GPC6"][0] < 0.0
+            and stats_5i_int["SMO"]["GPC6"][1] < 1e-3
         ),
         "effectors_tgfb_smad_up_smo_gli_up": bool(
-            stats_5j["TGFB"]["SMURF1"][0] > 0.0
-            and stats_5j["TGFB"]["ID2"][0] > 0.0
-            and stats_5j["SMO"]["PTCH1"][0] > 0.25
-            and stats_5j["SMO"]["GLI2"][0] > 0.10
+            stats_5j["TGFB"]["ID2"][0] > 0.0
+            and stats_5j["TGFB"]["SMAD3"][0] > 0.0
+            and stats_5j["TGFB"]["SMURF1"][0] > 0.0
+            and stats_5j["SMO"]["PTCH1"][0] > 0.0
+            and stats_5j["SMO"]["PTCH2"][0] > 0.0
+            and stats_5j["SMO"]["GLI2"][0] > 0.0
+            and stats_5j["SMO"]["ID2"][0] < 0.0
         ),
         "panel_5i_intrinsic": {
             sig: {g: {"delta": round(v[0], 4), "p": float(v[1])} for g, v in d.items()}

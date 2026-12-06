@@ -41,7 +41,7 @@ from _fig7_utils import (
     save_metrics,
     setup_pub_style,
     stream_population_pseudobulk,
-    voom_logcpm_and_weights,
+    voom_dream_weights,
 )
 
 EXEMPLAR_GENES = ["ADCY1", "CPLX2", "CALM1", "GRIN2A"]
@@ -280,23 +280,23 @@ def main() -> None:
     data_dir = get_data_dir()
     out_dir = get_out_dir("fig7efg")
 
-    # 1. Stream D1 Matrix pseudobulk and fit dream REML LMM
+    # 1. Stream D1 Matrix pseudobulk and fit dream REML LMM with mixed-residual voomWithDreamWeights
     pb, dz_m, d_m, gnames, _ = stream_population_pseudobulk(
         data_dir / "STR_D1_Matrix_SPN_filtered.h5ad", zone_col="merge_step_6"
     )
     counts_f, genes_f, meta, zones, X, age_idx, Z_d, Z_v = build_dream_design(
         pb, dz_m, d_m, gnames, use_dz_tech=True, min_cpm=0.5, min_prop=0.10
     )
-    y, w, _ = voom_logcpm_and_weights(counts_f, X)
+    y, w, _ = voom_dream_weights(counts_f, X, Z_d, Z_v)
     res = fit_dream_reml(y, w, X, Z_d, Z_v, age_idx)
     z_ord = [zones.index(z) for z in ZONES_6]
     betas = res["betas"][:, z_ord]
 
-    # 2. Panel E: 100-run consensus fastICA + GO:BP preranked GSEA (max_size=1000, IC1 loading NES scale)
+    # 2. Panel E: 100-run consensus fastICA + GO:BP preranked GSEA on Signed Proportion (SP)
     ica_out = _run_consensus_fastica(betas, k=3, n_runs=100)
     gsea_all_df, gsea_pruned_df = _preranked_gsea_gobp(
         genes_f,
-        ica_out["raw_ic1"],
+        ica_out["sp_ic1"],
         data_dir / "c5.go.bp.v2025.1.Hs.symbols.gmt",
         min_size=15,
         max_size=1000,
@@ -376,12 +376,13 @@ def main() -> None:
     ax_e.barh(pos_e, pub10_go["NES"].to_numpy(), height=0.68, color="#5B84B1", edgecolor="none")
     ax_e.set_yticks(pos_e)
     ax_e.set_yticklabels(pub10_go["label"].tolist(), fontsize=8.4, linespacing=0.92)
-    xmin_e = min(-6.0, float(np.floor(pub10_go["NES"].min() - 0.5)))
+    xmin_e = min(-6.4, float(np.floor((pub10_go["NES"].min() - 0.25) * 2.0) / 2.0))
     ax_e.set_xlim(xmin_e, 0.35)
     ax_e.set_xticks([-6.0, -4.5, -3.0, -1.5, 0.0])
     ax_e.set_xticklabels(["−6.0", "−4.5", "−3.0", "−1.5", "0.0"], fontsize=9.0)
     ax_e.axvline(0.0, color="#333333", lw=0.85)
     ax_e.set_xlabel("Normalized enrichment score", fontsize=10)
+    ax_e.set_title("Published pathways (recomputed SP-ranked NES)", fontsize=8.8, pad=6, color="#333333")
     ax_e.tick_params(axis="y", length=3.0, width=0.8, pad=3)
     ax_e.tick_params(axis="x", length=3.0, width=0.8)
     ax_e.spines["left"].set_visible(True)
@@ -513,6 +514,12 @@ def main() -> None:
         "pub10_all_negative": bool(len(pub10_go) == 10 and (pub10_go["NES"] < -2.0).all()),
         "pub10_oxphos_nes": pub10_nes_map.get("GOBP_OXIDATIVE_PHOSPHORYLATION"),
         "pub10_synaptic_nes": pub10_nes_map.get("GOBP_SYNAPTIC_SIGNALING"),
+        "pub10_oxphos_first": bool(
+            len(pub10_go) > 0 and pub10_go.iloc[0]["term"] == "GOBP_OXIDATIVE_PHOSPHORYLATION"
+        ),
+        "pub10_matches_denovo_top10": bool(
+            set(pub10_go["term"].tolist()) == set(top_terms_list)
+        ),
         "pub10_median_nes": round(float(pub10_go["NES"].median()), 3),
         "top10_gobp_terms": [
             {"term": r["term"], "size": int(r["size"]), "NES": round(float(r["NES"]), 3)}

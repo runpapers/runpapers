@@ -349,13 +349,11 @@ def align_donor_d1_axes(
     if np.dot(cents[2] - cents[1], u_cp) < 0:
         u_cp = -u_cp
     origin = xy_k.mean(axis=0)
-    rms_r = float(np.sqrt(np.mean(np.sum((xy_k - origin) ** 2, axis=1))))
-    scale = max(rms_r * 2.0, 1e-6)
     dv = ((xy - origin) @ u_dv) / L
     cp = ((xy - origin) @ u_cp) / L
     cent_aligned = {
-        zv: np.array([float(np.dot(cents[zv] - origin, u_dv) / scale),
-                      float(np.dot(cents[zv] - origin, u_cp) / scale)])
+        zv: np.array([float(np.dot(cents[zv] - origin, u_dv) / L),
+                      float(np.dot(cents[zv] - origin, u_cp) / L)])
         for zv in range(1, 7)
     }
     return keep, dv, cp, cent_aligned, L

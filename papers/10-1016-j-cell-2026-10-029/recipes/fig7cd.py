@@ -38,6 +38,7 @@ from _fig7_utils import (
     squeeze_var,
     stream_population_pseudobulk,
     trade_twi,
+    voom_dream_weights,
     voom_logcpm_and_weights,
 )
 
@@ -188,11 +189,17 @@ def main() -> None:
         )
 
         if label in ("D1 Matrix", "Astrocyte"):
+            # Panel 7D: mixed-residual voomWithDreamWeights + per-(donor,zone) QC + CPM >= 0.5
+            c_7d, _, _, zones_7d, X_7d, age_7d, Zd_7d, Zv_7d = build_dream_design(
+                pb, dz_m, d_m, gnames, use_dz_tech=True, min_cpm=0.5, min_prop=0.10
+            )
+            y_7d, w_7d, _ = voom_dream_weights(c_7d, X_7d, Zd_7d, Zv_7d)
+            res_7d = fit_dream_reml(y_7d, w_7d, X_7d, Zd_7d, Zv_7d, age_7d)
             zone_order = ["1", "2", "3", "4", "5", "6"] if label == "D1 Matrix" else ["D", "C", "V", "P"]
-            z_ord_idx = [zones.index(z) for z in zone_order]
-            betas_ord = res["betas"][:, z_ord_idx]
+            z_ord_idx = [zones_7d.index(z) for z in zone_order]
+            betas_ord = res_7d["betas"][:, z_ord_idx]
             mean_lfc = betas_ord.mean(axis=1)
-            min_padj = res["padj"].min(axis=1)
+            min_padj = res_7d["padj"].min(axis=1)
             deg_mask = (min_padj < 0.01) & (np.abs(mean_lfc) > 0.1)
             up_mask = deg_mask & (mean_lfc > 0)
             dn_mask = deg_mask & (mean_lfc < 0)
@@ -341,6 +348,7 @@ def main() -> None:
         "astrocyte_deg_up": astro_deg_data["n_up"],
         "astrocyte_deg_down": astro_deg_data["n_down"],
         "astrocyte_pct_up": round(100.0 * astro_deg_data["n_up"] / max(1, astro_deg_data["n_total"]), 1),
+        "astrocyte_majority_up": bool(astro_deg_data["n_up"] > astro_deg_data["n_down"]),
         "d1_matrix_z4_lowest_abs_mean_dn": bool(
             abs(float(d1_deg_data["betas_dn"].mean(axis=0)[3]))
             == min(abs(float(v)) for v in d1_deg_data["betas_dn"].mean(axis=0))

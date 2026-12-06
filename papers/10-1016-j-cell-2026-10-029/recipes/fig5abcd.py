@@ -492,8 +492,22 @@ def main() -> None:
             "gsea_nes_synaptic_plasticity": round(float(gsea_idx.loc["GOBP_REGULATION_OF_SYNAPTIC_PLASTICITY", "NES"]), 4),
             "le_syn_size": len(le_syn),
             "le_chp_size": len(le_chp),
+            "ucell_syn_z1_median": round(float(piv_syn[1].median()), 4),
+            "ucell_syn_z4_median": round(float(piv_syn[4].median()), 4),
+            "ucell_syn_z1_minus_z4": round(float(piv_syn[1].median() - piv_syn[4].median()), 4),
+            "ucell_chp_z1_median": round(float(piv_chp[1].median()), 4),
+            "ucell_chp_z4_median": round(float(piv_chp[4].median()), 4),
+            "ucell_chp_z4_minus_z1": round(float(piv_chp[4].median() - piv_chp[1].median()), 4),
             "ucell_syn_zone_medians": {str(z): round(float(piv_syn[z].median()), 4) for z in range(1, 7)},
             "ucell_chp_zone_medians": {str(z): round(float(piv_chp[z].median()), 4) for z in range(1, 7)},
+            "stars_syn_vs_z1": {str(z): stars_syn[z] for z in range(2, 7)},
+            "stars_chp_vs_z1": {str(z): stars_chp[z] for z in range(2, 7)},
+            "stars_syn_all_five_triple": bool(all(stars_syn[z] == "***" for z in range(2, 7))),
+            "stars_chp_z4_z5_triple": bool(stars_chp[4] == "***" and stars_chp[5] == "***"),
+            "stars_chp_exact_z4_z5_only": bool(
+                stars_chp[4] == "***" and stars_chp[5] == "***"
+                and stars_chp[2] == "" and stars_chp[3] == "" and stars_chp[6] == ""
+            ),
             "ucell_chp_s26_all_zero": bool(np.all(piv_chp.loc["s26"].to_numpy(float) == 0.0)),
             "ucell_synaptic_z1_gt_z4_sig": bool(piv_syn[1].median() > piv_syn[4].median() and stars_syn[4] == "***"),
             "ucell_chaperone_z4_gt_z1_sig": bool(piv_chp[4].median() > piv_chp[1].median() and stars_chp[4] == "***"),

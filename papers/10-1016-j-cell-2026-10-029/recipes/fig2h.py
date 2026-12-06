@@ -5,6 +5,7 @@
 #   "h5py>=3.10",
 #   "matplotlib>=3.8",
 #   "numpy>=1.26",
+#   "openpyxl>=3.1",
 #   "pandas>=2.2,<3",
 #   "pydeseq2>=0.4",
 #   "scipy>=1.12",
@@ -32,6 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _human_utils import (
     get_data_dir,
     get_out_dir,
+    read_table_s2,
     save_metrics,
     setup_pub_style,
     stream_h5ad_pseudobulk,
@@ -54,7 +56,7 @@ def main() -> None:
     data_dir = get_data_dir()
     out_dir = get_out_dir("fig2h")
 
-    pb_counts, pb_meta, zone_det, _ = stream_h5ad_pseudobulk(
+    pb_counts, pb_meta, zone_det, obs_df = stream_h5ad_pseudobulk(
         data_dir / "Human_Slidetags_D1_Matrix_SPN_zone_reference.h5ad",
         zone_col="D1_Matrix_Zone",
     )
@@ -63,6 +65,10 @@ def main() -> None:
     det_df = zone_det.loc[:, keep_genes]
     genes = pb_df.columns.to_numpy()
     det_arr = det_df.to_numpy(dtype=np.float64)  # shape (6, n_genes)
+    # Exact per-zone cell counts so block inside/outside detection is cell-weighted (pooled), matching STAR Methods
+    z_all = obs_df["D1_Matrix_Zone"].astype(int).to_numpy()
+    zone_tot = np.array([int(np.sum(z_all == z)) for z in range(1, 7)], dtype=np.float64)
+    zone_pos_arr = det_arr * zone_tot[:, None]
 
     # Fit ONE joint PyDESeq2 model (~ donor + zone_cat) across all 114 donor x zone pseudobulks
     meta = pb_meta.copy()
@@ -100,8 +106,8 @@ def main() -> None:
     for blk in blocks:
         in_idx = [z - 1 for z in blk]
         out_idx = [z - 1 for z in range(1, 7) if z not in blk]
-        in_det = det_arr[in_idx].mean(axis=0)
-        out_det = det_arr[out_idx].mean(axis=0)
+        in_det = zone_pos_arr[in_idx].sum(axis=0) / zone_tot[in_idx].sum()
+        out_det = zone_pos_arr[out_idx].sum(axis=0) / zone_tot[out_idx].sum()
         m = (in_det >= 0.20) & (out_det <= 0.15) & (out_det <= 0.5 * in_det)
         if len(blk) >= 2:
             min_in = det_arr[in_idx].min(axis=0)
@@ -277,6 +283,12 @@ def main() -> None:
     fig.savefig(out_dir / "fig2h.png", dpi=250)
     plt.close(fig)
 
+    # Cross-check exact gene-level overlap against Table S2 (199 published zonal DEGs)
+    s2_genes = set(read_table_s2(data_dir)["gene"].astype(str))
+    called_genes = set(res_df["gene"].astype(str))
+    ov_n = len(called_genes & s2_genes)
+    union_n = len(called_genes | s2_genes)
+
     save_metrics(
         out_dir,
         {
@@ -286,6 +298,11 @@ def main() -> None:
             "n_single_zone_degs": n_single,
             "n_multizone_gradient": n_grad,
             "n_multizone_discrete": n_disc,
+            "table_s2_n_genes": len(s2_genes),
+            "table_s2_overlap_count": ov_n,
+            "table_s2_recall": round(ov_n / max(len(s2_genes), 1), 4),
+            "table_s2_precision": round(ov_n / max(len(called_genes), 1), 4),
+            "table_s2_jaccard": round(ov_n / max(union_n, 1), 4),
             "single_zone_counts": {str(k): v for k, v in single_zone_counts.items()},
             "zone4_has_most_single_zone_degs": bool(z4_most),
             "gradient_exceeds_discrete_multizone": bool(n_grad > n_disc),

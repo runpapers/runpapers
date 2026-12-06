@@ -23,8 +23,7 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.patches as mpatches
-from matplotlib.patches import Circle, FancyArrowPatch, PathPatch
+from matplotlib.patches import Circle, FancyArrowPatch
 from matplotlib.path import Path as MplPath
 import matplotlib.pyplot as plt
 import numpy as np
@@ -74,6 +73,16 @@ def draw_network(ax: plt.Axes, mat: np.ndarray, title: str) -> None:
         radii[ct] = node_radius(float(outgoing_totals[i]))
 
     # 1. Draw directed edges (sender -> receiver)
+    # Match igraph::plot.igraph loop.angle convention (clockwise from +X, Oligo left):
+    # Astrocyte self-loop angles down-right toward SPN (-52 deg) as in the published igraph rendering.
+    loop_angles_deg = {
+        "MSN": 22.0,
+        "Astrocyte": -52.0,
+        "Microglia": -120.0,
+        "OPC": 220.0,
+        "Oligo": 182.0,
+        "Vascular": 55.0,
+    }
     for i, s_ct in enumerate(CELL_TYPES):
         for j, r_ct in enumerate(CELL_TYPES):
             cnt = int(mat[i, j])
@@ -82,27 +91,17 @@ def draw_network(ax: plt.Axes, mat: np.ndarray, title: str) -> None:
             lw = edge_lw(cnt)
             col = CELL_COLORS[s_ct]
             if i == j:
-                # Outward teardrop self-loop
-                ang = math.radians(NODE_ANGLES_DEG[s_ct])
                 cx, cy = pos[s_ct]
                 rad_n = radii[s_ct]
-                # Point self-loop outward away from node text label (matching published Figure 5K-L)
-                loop_angles_deg = {
-                    "MSN": 22.0,
-                    "Astrocyte": 28.0,
-                    "Microglia": 150.0,
-                    "OPC": 222.0,
-                    "Oligo": 182.0,
-                    "Vascular": 325.0,
-                }
                 a_dir = math.radians(loop_angles_deg.get(s_ct, NODE_ANGLES_DEG[s_ct]))
-                a1 = a_dir + math.radians(20)
-                a2 = a_dir - math.radians(20)
+                a1 = a_dir + math.radians(18)
+                a2 = a_dir - math.radians(18)
                 p0 = (cx + rad_n * math.cos(a1), cy + rad_n * math.sin(a1))
-                p3 = (cx + (rad_n + 0.015) * math.cos(a2), cy + (rad_n + 0.015) * math.sin(a2))
-                ext = rad_n + 0.44
-                p1 = (cx + ext * math.cos(a_dir + math.radians(32)), cy + ext * math.sin(a_dir + math.radians(32)))
-                p2 = (cx + ext * math.cos(a_dir - math.radians(32)), cy + ext * math.sin(a_dir - math.radians(32)))
+                p3 = (cx + (rad_n + 0.012) * math.cos(a2), cy + (rad_n + 0.012) * math.sin(a2))
+                ext_pad = 0.24 if s_ct == "Astrocyte" else 0.44
+                ext = rad_n + ext_pad
+                p1 = (cx + ext * math.cos(a_dir + math.radians(30)), cy + ext * math.sin(a_dir + math.radians(30)))
+                p2 = (cx + ext * math.cos(a_dir - math.radians(30)), cy + ext * math.sin(a_dir - math.radians(30)))
                 bezier = MplPath([p0, p1, p2, p3], [MplPath.MOVETO, MplPath.CURVE4, MplPath.CURVE4, MplPath.CURVE4])
                 patch = FancyArrowPatch(
                     path=bezier,
@@ -121,10 +120,8 @@ def draw_network(ax: plt.Axes, mat: np.ndarray, title: str) -> None:
                 if dist <= 1e-6:
                     continue
                 ux, uy = dx / dist, dy / dist
-                # Start/end on node perimeters with slight lateral offset for reciprocal pairs
                 has_rev = int(mat[j, i]) > 0
                 curv = 0.22 if has_rev else 0.14
-                # Shift start/end slightly outward along normal so reciprocal arrowheads don't overlap
                 nx_v, ny_v = -uy, ux
                 off = 0.04 if has_rev else 0.0
                 sx = x1 + ux * radii[s_ct] + nx_v * off
@@ -157,10 +154,10 @@ def draw_network(ax: plt.Axes, mat: np.ndarray, title: str) -> None:
         )
         ax.add_patch(circ)
 
-    # 3. Clean non-overlapping node labels (kept clear of self-loops)
+    # 3. Clean non-overlapping node labels
     label_offsets = {
         "MSN": (0.06, radii["MSN"] + 0.14, "center", "bottom"),
-        "Astrocyte": (-0.06, radii["Astrocyte"] + 0.10, "center", "bottom"),
+        "Astrocyte": (-0.04, radii["Astrocyte"] + 0.10, "center", "bottom"),
         "Microglia": (-0.16, radii["Microglia"] + 0.09, "center", "bottom"),
         "OPC": (-0.10, radii["OPC"] + 0.10, "center", "bottom"),
         "Oligo": (0.04, -radii["Oligo"] - 0.10, "center", "top"),
@@ -247,7 +244,6 @@ def main() -> None:
 
     z1_out = {DISPLAY_NAMES[ct]: int(m1[i].sum()) for i, ct in enumerate(CELL_TYPES)}
     z4_out = {DISPLAY_NAMES[ct]: int(m4[i].sum()) for i, ct in enumerate(CELL_TYPES)}
-    # Check custom TGFB2_TGFBR3 sign split
     tgf_aa = validated[(validated["Interaction"] == "TGFB2_TGFBR3") & (validated["Sender"] == "Astrocyte") & (validated["Receiver"] == "Astrocyte")]
     tgf_am = validated[(validated["Interaction"] == "TGFB2_TGFBR3") & (validated["Sender"] == "Astrocyte") & (validated["Receiver"] == "MSN")]
     metrics = {

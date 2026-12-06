@@ -14,7 +14,7 @@
 # ]
 # ///
 # SPDX-License-Identifier: MIT
-"""Figure 3K-M: GM Astrocyte 4-zone UMAP, 19-donor aligned centroids, and 4x16 marker heatmap."""
+"""Figure 3K-M: GM Astrocyte 4-zone UMAP, 19-donor L-normalized aligned centroids, and 4x16 marker heatmap."""
 
 from __future__ import annotations
 
@@ -39,7 +39,6 @@ from _track2_utils import (
     draw_s5_contour_and_axes,
     extract_gene_lognorm_from_qs,
     get_d1_ref_axes_by_donor,
-    orient_umap_2d,
     project_centroids_to_s5_frame,
 )
 
@@ -65,7 +64,7 @@ def main() -> None:
     md = sd.meta_data.copy()
     zl, _ = cluster_4zones_unsupervised(
         sd.reductions["harmony"][0], sd.reductions["umap"][0], md["Spatial_NN_Zone"],
-        use_n_pcs=10, filter_nonspatial=False,
+        use_n_pcs=30, filter_nonspatial=False,
     )
     # Rotate stored Astrocyte UMAP so P (purple) points right (+x) and D (coral) points up (+y), matching Fig 3K
     u_raw = np.asarray(sd.reductions["umap"][0][:, :2], dtype=np.float64)
@@ -118,12 +117,12 @@ def main() -> None:
     ax_k.legend(handles=leg_h, loc="center left", bbox_to_anchor=(0.96, 0.50), frameon=False, fontsize=9.8, handletextpad=0.3)
     ax_k.text(-0.08, 1.08, "K", transform=ax_k.transAxes, fontsize=14, fontweight="bold", va="top")
 
-    # Panel L: Astrocyte 19-donor aligned centroids
+    # Panel L: Astrocyte 19-donor L-normalized aligned centroids
     ax_l = fig.add_subplot(gs[0, 1])
-    draw_s5_contour_and_axes(ax_l, s5_hull, tilt_rad, arm=0.78)
+    draw_s5_contour_and_axes(ax_l, s5_hull, tilt_rad)
     for zname in DCVP_ORDER:
         sub = cdf[cdf["zone"] == zname]
-        ax_l.scatter(sub["xp"], sub["yp"], s=14, c=DCVP_COLORS[zname], alpha=0.92, edgecolors="white", linewidths=0.25, zorder=4)
+        ax_l.scatter(sub["xp"], sub["yp"], s=16, c=DCVP_COLORS[zname], alpha=0.92, edgecolors="white", linewidths=0.25, zorder=4)
     ax_l.set_title("Astrocyte", fontsize=11, pad=4)
     ax_l.text(-0.08, 1.08, "L", transform=ax_l.transAxes, fontsize=14, fontweight="bold", va="top")
 

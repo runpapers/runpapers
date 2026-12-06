@@ -114,7 +114,8 @@ def plot_family_panel(
     )
     sel = cnt[cnt["Family"].isin(set(z1_fams) | set(z4_fams))].copy()
     sel["SM"] = np.where(sel["Zone 1"] >= sel["Zone 4"], sel["Zone 1"], -sel["Zone 4"])
-    sel = sel.sort_values(["SM", "Family"], ascending=[True, False]).reset_index(drop=True)
+    # Ascending SM and ascending alphabetical tie-break places Semaphorins above BMP and JAM above Ephrins
+    sel = sel.sort_values(["SM", "Family"], ascending=[True, True]).reset_index(drop=True)
 
     y = np.arange(len(sel))
     ax.barh(y, sel["Zone 1"], height=0.66, color=Z1_COLOR, edgecolor="white", linewidth=0.3)
@@ -124,7 +125,6 @@ def plot_family_panel(
     ax.set_yticklabels(sel["Family"].tolist(), fontsize=9.5)
     ax.set_title(title, fontsize=10.5, pad=6)
     ax.set_xlabel("Interaction Count", fontsize=9.5)
-    # Absolute x-tick labels
     lo_x = -max(5, int(np.ceil(sel["Zone 4"].max() / 5.0) * 5))
     hi_x = max(5, int(np.ceil(sel["Zone 1"].max() / 5.0) * 5))
     ticks = np.arange(lo_x, hi_x + 1, 5)
@@ -245,7 +245,6 @@ def main() -> None:
     fig.savefig(out_dir / "fig5mn.png", dpi=220, facecolor="white")
     plt.close(fig)
 
-    # Extract key metrics matching published Figure 5M-N and Table S5
     ma_names = [x["interaction"] for x in eph_ma]
     am_names = [x["interaction"] for x in eph_am]
     ma_map = {x["interaction"]: x["mean_delta"] for x in eph_ma}

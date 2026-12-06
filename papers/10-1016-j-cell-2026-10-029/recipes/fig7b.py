@@ -81,16 +81,20 @@ def main() -> None:
         data_dir / "Human_Slidetags_D1_Matrix_SPN_zone_reference.h5ad", GENES_7B, zone_col="D1_Matrix_Zone"
     )
 
-    pop_z = _zscore_rows(pop_df[ZONES].to_numpy(dtype=np.float64))
-    st_z = _zscore_rows(st_df[ZONES].to_numpy(dtype=np.float64))
+    pop_raw = pop_df[ZONES].to_numpy(dtype=np.float64)
+    st_raw = st_df[ZONES].to_numpy(dtype=np.float64)
 
-    # Interleave 12 columns: (Z1_pop, Z1_st, Z2_pop, Z2_st, ..., Z6_pop, Z6_st)
-    mat_12 = np.empty((len(GENES_7B), 12), dtype=np.float64)
-    mat_12[:, 0::2] = pop_z
-    mat_12[:, 1::2] = st_z
+    # Interleave 12 columns and z-score jointly per gene across all 12 modality-zone columns
+    # (matching the published [-1.4, +2.8] scale and snRNA-seq vs Slide-tags amplitude contrast)
+    mat_12_raw = np.empty((len(GENES_7B), 12), dtype=np.float64)
+    mat_12_raw[:, 0::2] = pop_raw
+    mat_12_raw[:, 1::2] = st_raw
+    mat_12 = _zscore_rows(mat_12_raw)
 
+    pop_z = _zscore_rows(pop_raw)
+    st_z = _zscore_rows(st_raw)
     r_all = float(stats.pearsonr(pop_z.ravel(), st_z.ravel())[0])
-    peak_matches = int(np.sum(np.argmax(pop_z, axis=1) == np.argmax(st_z, axis=1)))
+    peak_matches = int(np.sum(np.argmax(pop_raw, axis=1) == np.argmax(st_raw, axis=1)))
     per_gene_r = [float(stats.pearsonr(pop_z[i], st_z[i])[0]) for i in range(len(GENES_7B))]
 
     fig = plt.figure(figsize=(6.8, 4.4))
@@ -173,6 +177,8 @@ def main() -> None:
         "pearson_r_pop_vs_slidetags": round(r_all, 4),
         "median_per_gene_r": round(float(np.median(per_gene_r)), 4),
         "peak_zone_matches": peak_matches,
+        "joint_z_min": round(float(mat_12.min()), 3),
+        "joint_z_max": round(float(mat_12.max()), 3),
         "per_gene_r": {g: round(v, 4) for g, v in zip(GENES_7B, per_gene_r)},
     }
     save_metrics(out_dir, metrics)

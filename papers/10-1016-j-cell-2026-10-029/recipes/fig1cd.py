@@ -16,6 +16,7 @@
 
 from __future__ import annotations
 
+import gc
 import sys
 from pathlib import Path
 
@@ -112,6 +113,26 @@ def harmony_integrate(
     return Z.astype(np.float32)
 
 
+def seurat_vst_hvgs(X_counts: sp.csr_matrix, n_top: int = 2000) -> np.ndarray:
+    """Seurat v5 FindVariableFeatures(selection.method='vst') polynomial log-variance residual."""
+    n = X_counts.shape[0]
+    mu = np.asarray(X_counts.mean(axis=0)).ravel().astype(np.float64)
+    X_sq = X_counts.power(2)
+    var = np.asarray(X_sq.mean(axis=0)).ravel().astype(np.float64) - mu ** 2
+    del X_sq
+    var *= n / max(n - 1, 1)
+    valid = (mu > 0) & (var > 0)
+    lm = np.log10(mu[valid])
+    lv = np.log10(var[valid])
+    coef = np.polyfit(lm, lv, deg=4)
+    exp_var = np.zeros_like(mu)
+    exp_var[valid] = 10.0 ** np.polyval(coef, lm)
+    vst_var = np.zeros_like(mu)
+    vst_var[valid] = var[valid] / np.maximum(exp_var[valid], 1e-12)
+    vst_var[mu < 0.005] = -1.0
+    return np.sort(np.argsort(-vst_var)[:n_top])
+
+
 def main() -> None:
     setup_pub_style()
     data_dir = get_data_dir()
@@ -134,7 +155,7 @@ def main() -> None:
     ])
 
     for short, _, fn, _ in SPN_FILES:
-        sd = read_seurat_qs(data_dir / fn, load_layers={"data"}, load_reductions=False, skip_misc=True)
+        sd = read_seurat_qs(data_dir / fn, load_layers={"counts", "data"}, load_reductions=False, skip_misc=True)
         n_c = len(sd.cells)
         subtype_counts[short] = n_c
         genes = list(sd.features)
@@ -158,14 +179,15 @@ def main() -> None:
             blk[di] = M_16[dm].mean(axis=0) if np.any(dm) else subtype_means[short]
         donor_marker_blocks[short] = blk
 
-        # Exact 30% proportional subsample preserves true SPN subtype density ratios for kNN/UMAP geometry
-        k_take = max(int(round(0.30 * n_c)), min(n_c, 250))
+        # Exact 25% proportional subsample preserves true SPN subtype density ratios for kNN/UMAP geometry
+        k_take = max(int(round(0.25 * n_c)), min(n_c, 250))
         take = np.sort(rng.choice(n_c, size=k_take, replace=False)) if k_take < n_c else np.arange(n_c)
-        X_sub = sd.data.tocsc()[:, take].T.tocsr()
+        X_sub = sd.counts.tocsc()[:, take].T.tocsr().astype(np.float32)
         sub_mats.append(X_sub)
         sub_labels.extend([short] * len(take))
         sub_donors.extend(d_arr[take].tolist())
         del sd
+        gc.collect()
 
     assert shared_genes is not None
     aligned = []
@@ -173,35 +195,41 @@ def main() -> None:
         g2i = {g: i for i, g in enumerate(genes)}
         idx = np.array([g2i[g] for g in shared_genes], dtype=np.int64)
         aligned.append(mat[:, idx])
-    X_all = sp.vstack(aligned, format="csr").astype(np.float32)
+    del sub_mats
+    gc.collect()
+    X_cnt = sp.vstack(aligned, format="csr")
+    del aligned
+    gc.collect()
     lbl_arr = np.array(sub_labels, dtype=object)
     don_arr = np.array(sub_donors, dtype=object)
 
-    mean_g = np.asarray(X_all.mean(axis=0)).ravel()
-    X_sq = X_all.copy()
-    X_sq.data **= 2
-    var_g = np.asarray(X_sq.mean(axis=0)).ravel() - mean_g ** 2
-    disp_g = var_g / np.maximum(mean_g, 1e-4)
-    disp_g[mean_g < 0.02] = -1.0
-    hvg_idx = set(np.argsort(-disp_g)[:2000].tolist())
+    # Seurat v5 vst HVGs + LogNormalize(1e4) + Harmony (50 PCs) + cosine UMAP (Seurat RunUMAP default metric)
+    hvg_idx = set(seurat_vst_hvgs(X_cnt, n_top=2000).tolist())
     sg2i = {g: i for i, g in enumerate(shared_genes)}
     for g in MARKERS_1D:
         if g in sg2i:
             hvg_idx.add(sg2i[g])
     hvg_cols = np.array(sorted(hvg_idx), dtype=np.int64)
 
-    X_hvg = X_all[:, hvg_cols].toarray().astype(np.float32)
+    row_sums = np.asarray(X_cnt.sum(axis=1)).ravel().astype(np.float32)
+    X_hvg = X_cnt[:, hvg_cols].toarray().astype(np.float32)
+    del X_cnt
+    gc.collect()
+    X_hvg *= 10000.0 / np.maximum(row_sums[:, None], 1.0)
+    np.log1p(X_hvg, out=X_hvg)
     X_hvg -= X_hvg.mean(axis=0, keepdims=True)
     X_hvg /= np.maximum(X_hvg.std(axis=0, keepdims=True), 1e-4)
     np.clip(X_hvg, -10.0, 10.0, out=X_hvg)
 
-    pcs = TruncatedSVD(n_components=30, random_state=42).fit_transform(X_hvg)
-    pcs_harm = harmony_integrate(pcs, don_arr, n_clusters=40, n_iter=6, theta=2.0, seed=42)
+    pcs = TruncatedSVD(n_components=50, random_state=42).fit_transform(X_hvg)
+    del X_hvg
+    gc.collect()
+    pcs_harm = harmony_integrate(pcs, don_arr, n_clusters=50, n_iter=6, theta=2.0, seed=42)
 
     reducer = umap.UMAP(
-        n_neighbors=30,
+        n_neighbors=50,
         min_dist=0.30,
-        metric="euclidean",
+        metric="cosine",
         random_state=42,
     )
     emb = reducer.fit_transform(pcs_harm)
@@ -300,6 +328,8 @@ def main() -> None:
         "POU6F2": s_names[int(np.argmax(z_sub[:, g2c["POU6F2"]]))] == "D2 SMYD2-HTR7",
     }
 
+    d1s_minus_d1m = float(emb_r[lbl_arr == "D1 Striosome", 0].mean() - emb_r[lbl_arr == "D1 Matrix", 0].mean())
+    d2s_minus_d2m = float(emb_r[lbl_arr == "D2 Striosome", 0].mean() - emb_r[lbl_arr == "D2 Matrix", 0].mean())
     save_metrics(
         out_dir,
         {
@@ -308,6 +338,12 @@ def main() -> None:
             "n_spn_umap_plotted": int(len(emb_r)),
             "subtype_counts": subtype_counts,
             "n_heatmap_markers": len(MARKERS_1D),
+            "umap_metric": "cosine",
+            "umap_n_pcs": 50,
+            "umap_n_neighbors": 50,
+            "umap_d1_strio_minus_d1_matrix_x": round(d1s_minus_d1m, 3),
+            "umap_d2_strio_minus_d2_matrix_x": round(d2s_minus_d2m, 3),
+            "umap_striosome_on_outer_flanks": bool(d1s_minus_d1m < 0 and d2s_minus_d2m > 0),
             "drd1_enriched_in_d1_types": drd1_ok,
             "drd2_adora2a_enriched_in_d2_types": drd2_ok,
             "subtype_specific_peak_checks": peak_checks,

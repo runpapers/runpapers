@@ -128,6 +128,68 @@ def cluster_astrocytes_snn_louvain(
     return np.array([cid_map.get(int(cid), "Other") for cid in lbl], dtype=object)
 
 
+def _multilevel_es_pval(
+    abs_w: np.ndarray,
+    k: int,
+    es_obs: float,
+    positive: bool,
+    n_samples: int = 400,
+    n_steps: int = 35,
+    max_levels: int = 150,
+    seed: int = 42,
+) -> float:
+    """Adaptive multilevel splitting (fgseaMultilevel-equivalent) for extreme GSEA tail p-values."""
+    rng = np.random.default_rng(seed)
+    n_tot = len(abs_w)
+    inv_miss = 1.0 / (n_tot - k)
+    target = es_obs if positive else -es_obs
+
+    def calc_es_batch(H: np.ndarray) -> np.ndarray:
+        Hs = np.sort(H, axis=1)
+        hw = abs_w[Hs]
+        nr = np.maximum(hw.sum(axis=1, keepdims=True), 1e-12)
+        cum_hit = np.cumsum(hw, axis=1) / nr
+        miss_before = (Hs - np.arange(k)[None, :]) * inv_miss
+        if positive:
+            return np.max(cum_hit - miss_before, axis=1)
+        prev_hit = np.concatenate([np.zeros((len(H), 1)), cum_hit[:, :-1]], axis=1)
+        return np.max(miss_before - prev_hit, axis=1)
+
+    H = np.empty((n_samples, k), dtype=np.int32)
+    for i in range(n_samples):
+        H[i] = rng.choice(n_tot, size=k, replace=False)
+    es = calc_es_batch(H)
+
+    log_p = 0.0
+    half = n_samples // 2
+    row_arange = np.arange(n_samples)
+    for _ in range(max_levels):
+        n_ge = int(np.sum(es >= target))
+        if n_ge >= half:
+            # Conditional-on-sign fgsea convention: multiply unconditional tail by 2 (capped at 1)
+            return float(min(1.0, 2.0 * np.exp(log_p) * (n_ge / n_samples)))
+        thr = float(np.median(es))
+        keep = np.where(es >= thr)[0]
+        if len(keep) < 10:
+            break
+        log_p += np.log(len(keep) / n_samples)
+        pick = keep[rng.integers(0, len(keep), size=n_samples)]
+        H = H[pick].copy()
+        es = es[pick].copy()
+        for _step in range(n_steps):
+            slot = rng.integers(0, k, size=n_samples)
+            new_g = rng.integers(0, n_tot, size=n_samples, dtype=np.int32)
+            dup = np.any(H == new_g[:, None], axis=1)
+            H_prop = H.copy()
+            H_prop[row_arange, slot] = new_g
+            es_prop = calc_es_batch(H_prop)
+            acc = (~dup) & (es_prop >= thr)
+            H[acc] = H_prop[acc]
+            es[acc] = es_prop[acc]
+    n_ge = int(np.sum(es >= target))
+    return float(min(1.0, max(1e-50, 2.0 * np.exp(log_p) * max(n_ge, 0.5) / n_samples)))
+
+
 def run_preranked_gsea(
     ranked_genes: np.ndarray,
     ranked_stats: np.ndarray,
@@ -135,7 +197,7 @@ def run_preranked_gsea(
     n_perm: int = 25000,
     seed: int = 42,
 ) -> pd.DataFrame:
-    """Weighted preranked GSEA (p=1, fgsea-equivalent) with STAR Methods 50-230 GMT filter."""
+    """Weighted preranked GSEA (p=1, fgseaMultilevel-equivalent) with STAR Methods 50-230 GMT filter."""
     n_tot = len(ranked_genes)
     abs_w = np.abs(ranked_stats)
     g2r = {g: i for i, g in enumerate(ranked_genes)}
@@ -192,7 +254,7 @@ def run_preranked_gsea(
         return null_cache[bin_sz]
 
     records = []
-    for gs, (es, nh, le_genes) in obs_rows.items():
+    for idx_gs, (gs, (es, nh, le_genes)) in enumerate(obs_rows.items()):
         es_null, pos_mean, neg_mean = get_null(nh)
         if es >= 0.0:
             nes = es / max(pos_mean, 1e-8)
@@ -201,10 +263,7 @@ def run_preranked_gsea(
             if k_ext >= 10:
                 pval = (k_ext + 1.0) / (len(pos_null) + 1.0)
             else:
-                mu = float(np.mean(pos_null))
-                var = max(float(np.var(pos_null)), 1e-10)
-                gp = float(stats.gamma.sf(es, a=(mu * mu) / var, scale=var / mu))
-                pval = max(1e-35, min((k_ext + 1.0) / (len(pos_null) + 1.0), gp))
+                pval = _multilevel_es_pval(abs_w, nh, es, positive=True, seed=seed + idx_gs)
             direction = "positive"
         else:
             nes = es / max(neg_mean, 1e-8)
@@ -214,10 +273,7 @@ def run_preranked_gsea(
             if k_ext >= 10:
                 pval = (k_ext + 1.0) / (len(neg_null) + 1.0)
             else:
-                mu = float(np.mean(neg_null))
-                var = max(float(np.var(neg_null)), 1e-10)
-                gp = float(stats.gamma.sf(aes, a=(mu * mu) / var, scale=var / mu))
-                pval = max(1e-35, min((k_ext + 1.0) / (len(neg_null) + 1.0), gp))
+                pval = _multilevel_es_pval(abs_w, nh, es, positive=False, seed=seed + idx_gs)
             direction = "negative"
         records.append(
             {
@@ -348,26 +404,26 @@ def map_double_broken_x_5e(nes: np.ndarray) -> np.ndarray:
     out = np.empty_like(nes, dtype=np.float64)
     for i, v in enumerate(nes):
         if v <= -1.5:
-            out[i] = v + 1.38  # -2.0 -> -0.62, -1.5 -> -0.12
+            out[i] = v + 1.38
         elif v <= 1.5:
-            out[i] = v * 0.08  # -1.5 -> -0.12, 0 -> 0.0, +1.5 -> +0.12
+            out[i] = v * 0.08
         elif v <= 2.15:
-            out[i] = v - 1.38  # 1.5 -> 0.12, 2.0 -> 0.62, 2.15 -> 0.77
+            out[i] = v - 1.38
         elif v <= 2.80:
-            out[i] = 0.77 + (v - 2.15) * (0.14 / 0.65)  # compressed gap -> [0.77, 0.91]
+            out[i] = 0.77 + (v - 2.15) * (0.14 / 0.65)
         else:
-            out[i] = 0.91 + (v - 2.80)  # 2.80 -> 0.91, 2.97 -> 1.08, 3.0 -> 1.11
+            out[i] = 0.91 + (v - 2.80)
     return out
 
 
-def map_broken_y_5e(neglog10: np.ndarray, top_min: float = 10.5, top_max: float = 14.5) -> np.ndarray:
+def map_broken_y_5e(neglog10: np.ndarray, top_min: float = 22.5, top_max: float = 26.5) -> np.ndarray:
     """Broken y mapping: [0..6.2] linear | gap | [top_min..top_max] -> [6.7..7.95]."""
     out = np.empty_like(neglog10, dtype=np.float64)
     for i, v in enumerate(neglog10):
         if v <= 6.2:
             out[i] = v
         else:
-            frac = np.clip((v - top_min) / max(top_max - top_min, 1.0), 0.18, 0.92)
+            frac = np.clip((v - top_min) / max(top_max - top_min, 1.0), 0.14, 0.94)
             out[i] = 6.7 + frac * 1.25
     return out
 
@@ -441,7 +497,7 @@ def main() -> None:
     ds.summary()
     res_df = ds.results_df.dropna(subset=["stat"]).sort_values("stat", ascending=False)
 
-    # 4. De novo GSEA on MSigDB v2025.1.Hs (50-230 GMT filter) + iterative batch-hub LE pruning
+    # 4. De novo GSEA on MSigDB v2025.1.Hs (50-230 GMT filter) + multilevel tail + LE pruning
     gmt = parse_gmt(data_dir / "c5.go.bp.v2025.1.Hs.symbols.gmt")
     gsea_raw = run_preranked_gsea(
         res_df.index.to_numpy(),
@@ -516,10 +572,10 @@ def main() -> None:
     # Panel E: Double-broken X, broken Y volcano plot
     ax_e = fig.add_subplot(gs[0])
     plot_df = gsea_df[gsea_df["pruning_status"].isin(["not_significant", "kept"])].copy()
-    plot_df["neglog10"] = -np.log10(np.maximum(plot_df["padj"].to_numpy(dtype=np.float64), 1e-35))
-    atp_nl = float(-np.log10(max(float(atp_row["padj"]), 1e-35)))
+    plot_df["neglog10"] = -np.log10(np.maximum(plot_df["padj"].to_numpy(dtype=np.float64), 1e-50))
+    atp_nl = float(-np.log10(max(float(atp_row["padj"]), 1e-50)))
     top_min_y = max(7.0, atp_nl - 2.0)
-    top_max_y = atp_nl + 1.0
+    top_max_y = atp_nl + 1.2
 
     xs_e = map_double_broken_x_5e(plot_df["NES"].to_numpy(dtype=np.float64))
     ys_e = map_broken_y_5e(plot_df["neglog10"].to_numpy(dtype=np.float64), top_min_y, top_max_y)
@@ -541,7 +597,7 @@ def main() -> None:
             continue
         r0 = sub_r.iloc[0]
         xv = float(map_double_broken_x_5e(np.array([float(r0["NES"])]))[0])
-        nlv = float(-np.log10(max(float(r0["padj"]), 1e-35)))
+        nlv = float(-np.log10(max(float(r0["padj"]), 1e-50)))
         yv = float(map_broken_y_5e(np.array([nlv]), top_min_y, top_max_y)[0])
         col = "#F8766D" if float(r0["NES"]) > 0 else "#00BFC4"
         ax_e.scatter([xv], [yv], s=68, color=col, edgecolors="none", zorder=5)
@@ -565,10 +621,14 @@ def main() -> None:
     ax_e.set_xlim(-0.68, 1.24)
 
     if atp_nl > 7.2:
-        yt_pos = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.05, 7.75]
+        top_hi = int(round(atp_nl))
+        top_lo = max(top_hi - 1, 8)
+        y_top_lo = float(map_broken_y_5e(np.array([float(top_lo)]), top_min_y, top_max_y)[0])
+        y_top_hi = float(map_broken_y_5e(np.array([float(top_hi)]), top_min_y, top_max_y)[0])
+        yt_pos = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, y_top_lo, y_top_hi]
         yt_lbls = [
             "1e-1", "1e-2", "1e-3", "1e-4", "1e-5", "1e-6",
-            f"1e-{max(int(round(atp_nl)) - 1, 8)}", f"1e-{int(round(atp_nl))}",
+            f"1e-{top_lo}", f"1e-{top_hi}",
         ]
         ax_e.set_ylim(0.0, 8.2)
         ax_e.text(-0.015, 6.45, "//", transform=ax_e.get_yaxis_transform(), ha="center", va="center", fontsize=9, rotation=90, color="#333333", clip_on=False)
@@ -681,11 +741,12 @@ def main() -> None:
         "atp_synthesis_top_positive_pathway": bool(
             float(atp_row["NES"]) >= max_kept_pos_nes
             and float(atp_row["NES"]) > 2.2
-            and float(atp_row["padj"]) < 1e-5
+            and float(atp_row["padj"]) < 1e-15
         ),
         "atp_synthesis_nes": round(float(atp_row["NES"]), 4),
         "atp_synthesis_es": round(float(atp_row["ES"]), 4),
         "atp_synthesis_padj": float(atp_row["padj"]),
+        "atp_synthesis_neglog10_padj": round(atp_nl, 2),
         "atp_synthesis_status": str(atp_row["pruning_status"]),
         "tgfb_nes": round(float(tgfb_row["NES"]), 4),
         "tgfb_es": round(float(tgfb_row["ES"]), 4),

@@ -50,23 +50,31 @@ BOT_NEUR_4C = [
 ]
 
 
-def paired_holm_vs_z1(piv: pd.DataFrame) -> dict[int, float]:
-    """Paired two-sided t-test for Zones 2..6 vs Zone 1 across donors, Holm-corrected."""
-    pvals = []
-    for z in range(2, 7):
-        pair = piv[[1, z]].dropna()
-        if len(pair) >= 3:
-            _, p = stats.ttest_rel(pair[z], pair[1])
-        else:
-            p = np.nan
-        pvals.append(p)
+def paired_panel_holm_vs_z1(
+    piv_dict: dict[str, pd.DataFrame],
+    group_labels: list[str],
+) -> dict[str, dict[int, float]]:
+    """Paired two-sided t-test for Zones 2..6 vs Zone 1 across donors, Holm-corrected within subplot panel."""
+    keys: list[tuple[str, int]] = []
+    pvals: list[float] = []
+    for grp_name in group_labels:
+        piv = piv_dict[grp_name]
+        for z in range(2, 7):
+            pair = piv[[1, z]].dropna() if (1 in piv.columns and z in piv.columns) else pd.DataFrame()
+            if len(pair) >= 3:
+                _, p = stats.ttest_rel(pair[z], pair[1])
+            else:
+                p = np.nan
+            keys.append((grp_name, z))
+            pvals.append(float(p))
     valid = [i for i, p in enumerate(pvals) if np.isfinite(p)]
-    qmap: dict[int, float] = {}
+    q_all: dict[str, dict[int, float]] = {g: {} for g in group_labels}
     if valid:
         _, qv, _, _ = multipletests([pvals[i] for i in valid], method="holm")
         for idx, q in zip(valid, qv):
-            qmap[idx + 2] = float(q)
-    return qmap
+            g, z = keys[idx]
+            q_all[g][z] = float(q)
+    return q_all
 
 
 def draw_grouped_zone_boxplots(
@@ -78,13 +86,12 @@ def draw_grouped_zone_boxplots(
     box_w: float = 0.115,
     span: float = 0.72,
 ) -> dict[str, dict[int, float]]:
-    """Draw 6 zone-colored boxplots per category with jittered donor dots & red Holm stars."""
+    """Draw 6 zone-colored boxplots per category with jittered donor dots & red panel-Holm stars."""
     offs = np.linspace(-span / 2, span / 2, 6)
-    q_all: dict[str, dict[int, float]] = {}
+    q_all = paired_panel_holm_vs_z1(piv_dict, group_labels)
     for gi, grp_name in enumerate(group_labels):
         piv = piv_dict[grp_name]
-        qmap = paired_holm_vs_z1(piv)
-        q_all[grp_name] = qmap
+        qmap = q_all[grp_name]
         for zi, z in enumerate(range(1, 7)):
             vals = piv[z].dropna().to_numpy(float) if z in piv.columns else np.array([])
             if len(vals) == 0:
@@ -215,7 +222,7 @@ def main() -> None:
         for sp_n in ("top", "right", "bottom", "left"):
             ax.spines[sp_n].set_linewidth(0.7)
 
-    draw_grouped_zone_boxplots(ax_b, piv_4b, CLASSES_4B, rng, star_pad=1.2)
+    q_4b = draw_grouped_zone_boxplots(ax_b, piv_4b, CLASSES_4B, rng, star_pad=1.2)
     ax_b.set_ylim(-1, 67)
     ax_b.set_yticks([0, 20, 40, 60])
     ax_b.set_ylabel("% of All\nCells in Zone", fontsize=10)
@@ -231,18 +238,18 @@ def main() -> None:
     )
     ax_b.text(-0.08, 1.06, "B", transform=ax_b.transAxes, fontsize=14, fontweight="bold", va="top")
 
-    draw_grouped_zone_boxplots(ax_c1, piv_4c_top, [lbl for _, lbl in TOP_SPN_4C], rng, star_pad=0.9)
+    q_4c_top = draw_grouped_zone_boxplots(ax_c1, piv_4c_top, [lbl for _, lbl in TOP_SPN_4C], rng, star_pad=0.9)
     ax_c1.set_ylim(0, 46)
     ax_c1.set_yticks([10, 20, 30, 40])
     ax_c1.set_ylabel("% of All\nNeurons in Zone", fontsize=10)
     ax_c1.text(-0.14, 1.06, "C", transform=ax_c1.transAxes, fontsize=14, fontweight="bold", va="top")
 
-    draw_grouped_zone_boxplots(ax_c2, piv_4c_rat, ["Matrix", "Striosome"], rng, star_pad=0.08, box_w=0.11, span=0.68)
+    q_4c_rat = draw_grouped_zone_boxplots(ax_c2, piv_4c_rat, ["Matrix", "Striosome"], rng, star_pad=0.08, box_w=0.11, span=0.68)
     ax_c2.set_ylim(0.55, 4.6)
     ax_c2.set_yticks([1, 2, 3, 4])
     ax_c2.set_ylabel("D1/D2 Ratio", fontsize=10)
 
-    draw_grouped_zone_boxplots(ax_c3, piv_4c_bot, [lbl for _, lbl in BOT_NEUR_4C], rng, star_pad=0.22)
+    q_4c_bot = draw_grouped_zone_boxplots(ax_c3, piv_4c_bot, [lbl for _, lbl in BOT_NEUR_4C], rng, star_pad=0.22)
     ax_c3.set_ylim(-0.3, 10.8)
     ax_c3.set_yticks([0.0, 2.5, 5.0, 7.5, 10.0])
     ax_c3.set_ylabel("% of All\nNeurons in Zone", fontsize=10)
@@ -256,6 +263,14 @@ def main() -> None:
     ast_meds = {z: round(float(piv_4b["Astrocyte"][z].median()), 2) for z in range(1, 7)}
     mat_r_meds = {z: round(float(piv_4c_rat["Matrix"][z].median()), 3) for z in range(1, 7)}
     str_r_meds = {z: round(float(piv_4c_rat["Striosome"][z].median()), 3) for z in range(1, 7)}
+
+    def _sig_zones(q_dict: dict[str, dict[int, float]]) -> dict[str, list[int]]:
+        return {k: sorted(z for z, q in qm.items() if q < 0.05) for k, qm in q_dict.items()}
+
+    stars_4b = _sig_zones(q_4b)
+    stars_4c_top = _sig_zones(q_4c_top)
+    stars_4c_rat = _sig_zones(q_4c_rat)
+    stars_4c_bot = _sig_zones(q_4c_bot)
 
     save_metrics(
         out_dir,
@@ -273,6 +288,26 @@ def main() -> None:
             "z4_astrocyte_exceeds_z1": bool(ast_meds[4] > ast_meds[1] + 2.0),
             "matrix_d1_d2_ratio_z2_z3_gt_z1": bool(mat_r_meds[2] > mat_r_meds[1] and mat_r_meds[3] > mat_r_meds[1]),
             "striosome_d1_d2_ratio_z3_gt_1_5": bool(str_r_meds[3] > 1.5),
+            "stars_4b": stars_4b,
+            "stars_4c_top": stars_4c_top,
+            "stars_4c_ratio": stars_4c_rat,
+            "stars_4c_bot": stars_4c_bot,
+            "stars_4b_spn_exact_z4_z5_z6": bool(stars_4b["SPN"] == [4, 5, 6]),
+            "stars_4c_top_exact_match": bool(
+                stars_4c_top == {"D1 Matrix": [3], "D1 Striosome": [], "D2 Matrix": [], "D2 Striosome": [3, 4]}
+            ),
+            "stars_4c_ratio_exact_match": bool(
+                stars_4c_rat == {"Matrix": [2, 3, 4], "Striosome": [2, 3, 4, 5]}
+            ),
+            "stars_4c_bot_no_spurious_espn_nudap_sst": bool(
+                stars_4c_bot["D1D2 eSPN"] == [] and stars_4c_bot["D1 NUDAP"] == [] and stars_4c_bot["SST"] == []
+            ),
+            "stars_4b_total_count": int(sum(len(v) for v in stars_4b.values())),
+            "stars_4c_total_count": int(
+                sum(len(v) for v in stars_4c_top.values())
+                + sum(len(v) for v in stars_4c_rat.values())
+                + sum(len(v) for v in stars_4c_bot.values())
+            ),
         },
     )
 

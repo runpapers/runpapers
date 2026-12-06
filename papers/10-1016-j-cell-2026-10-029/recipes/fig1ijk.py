@@ -128,8 +128,8 @@ def main() -> None:
     df = pd.read_csv(
         data_dir / "Human_Slidetags_cell_metadata_all_cells.csv.gz",
         usecols=[
-            "donor", "Passed_Doublet_Removal", "Spatially_Placed",
-            "Class_name", "Group_name", "celltype", "x_position", "y_position",
+            "donor", "Passed_Doublet_Removal", "High_Quality", "Spatially_Placed",
+            "Spatial_NN_Zone", "Class_name", "Group_name", "celltype", "x_position", "y_position",
         ],
         low_memory=False,
     )
@@ -189,7 +189,10 @@ def main() -> None:
             is_spn, "SPN",
             np.where(
                 grp["Class_name"].isin(["CN MGE GABA", "CN CGE GABA"]), "Interneuron",
-                np.where(grp["Class_name"] == "Astro-Epen", "Astrocyte", "Other Glia"),
+                np.where(
+                    grp["Class_name"] == "Astro-Epen", "Astrocyte",
+                    np.where(grp["Class_name"].isin(["OPC-Oligo", "Immune"]), "Other Glia", "Vascular"),
+                ),
             ),
         )
         grp["broad"] = broad
@@ -359,26 +362,32 @@ def main() -> None:
     ax_j.text(-0.13, 1.05, "J", transform=ax_j.transAxes, fontsize=14, fontweight="bold", va="top")
 
     # Panel K: Donor s12 TAC3-PLPP4 (top) and VIP (bottom) with Striosome & NUDAP hulls
+    # Published Panel K plots High_Quality GM-zoned background (Spatial_NN_Zone 1..6) and
+    # High_Quality interneurons (excluding the non-HQ ventral/claustrum VIP edge band).
     s12_df = s12_cache["df"]
+    s12_hq = s12_df[s12_df["High_Quality"].astype(bool)].copy()
+    s12_bg = s12_hq[s12_hq["Spatial_NN_Zone"].astype(str).isin(["1", "2", "3", "4", "5", "6"])]
     s12_hulls = s12_cache["hulls"]
     for ax_k, gname, label, dot_col, show_bar in [
         (ax_k1, "STR TAC3-PLPP4 GABA", "TAC3-PLPP4", "#984EA3", False),
         (ax_k2, "VIP GABA", "VIP", "#8C510A", True),
     ]:
         ax_k.scatter(
-            s12_df["x_position"], s12_df["y_position"],
-            s=0.35, c="#C6DBEF", alpha=0.55, linewidths=0, rasterized=True,
+            s12_bg["x_position"], s12_bg["y_position"],
+            s=0.45, c="#C6DBEF", alpha=0.60, linewidths=0, rasterized=True,
         )
         for poly in s12_hulls.get("Striosome", []):
             x_e, y_e = poly.exterior.xy
-            ax_k.fill(x_e, y_e, facecolor="#F4A582", alpha=0.16, edgecolor="#B2182B", lw=0.85, zorder=3)
+            ax_k.fill(x_e, y_e, facecolor="#F4A582", alpha=0.18, edgecolor="none", zorder=3)
+            ax_k.plot(x_e, y_e, color="#B2182B", lw=0.95, alpha=0.95, zorder=4)
         for poly in s12_hulls.get("D1 NUDAP", []):
             x_e, y_e = poly.exterior.xy
-            ax_k.fill(x_e, y_e, facecolor="#A1D99B", alpha=0.22, edgecolor="#238B45", lw=0.85, zorder=3)
-        sub_in = s12_df[s12_df["Group_name"] == gname]
+            ax_k.fill(x_e, y_e, facecolor="#A1D99B", alpha=0.22, edgecolor="none", zorder=3)
+            ax_k.plot(x_e, y_e, color="#238B45", lw=0.95, alpha=0.95, zorder=4)
+        sub_in = s12_hq[s12_hq["Group_name"] == gname]
         ax_k.scatter(
             sub_in["x_position"], sub_in["y_position"],
-            s=11.0, c=dot_col, alpha=0.85, edgecolors="#222222", linewidths=0.2, zorder=5, rasterized=True,
+            s=12.0, c=dot_col, alpha=0.88, edgecolors="#222222", linewidths=0.25, zorder=5, rasterized=True,
         )
         ax_k.set_aspect("equal")
         ax_k.axis("off")
@@ -404,6 +413,9 @@ def main() -> None:
     vip_s = edf.loc[(edf["interneuron"] == "VIP") & (edf["comp"] == "Striosome"), "log2fc"].to_numpy(float)
     lamp5_s = edf.loc[(edf["interneuron"] == "LAMP5-CXCL14") & (edf["comp"] == "Striosome"), "log2fc"].to_numpy(float)
     spn_meds = fdf.groupby("comp")["SPN"].median().to_dict()
+    og_meds = fdf.groupby("comp")["Other Glia"].median().to_dict()
+    s12_vip_hq_n = int((s12_hq["Group_name"] == "VIP GABA").sum())
+    s12_tac3_hq_n = int((s12_hq["Group_name"] == "STR TAC3-PLPP4 GABA").sum())
 
     save_metrics(
         out_dir,
@@ -411,6 +423,9 @@ def main() -> None:
             "n_donors": len(donors18),
             "s12_striosome_hulls": len(s12_hulls.get("Striosome", [])),
             "s12_nudap_hulls": len(s12_hulls.get("D1 NUDAP", [])),
+            "s12_vip_hq_count": s12_vip_hq_n,
+            "s12_tac3_plpp4_hq_count": s12_tac3_hq_n,
+            "s12_bg_hq_zoned_count": int(len(s12_bg)),
             "tac3_plpp4_striosome_log2fc_mean": round(float(np.mean(tac3_s)), 4),
             "tac3_plpp4_striosome_log2fc_se": round(float(np.std(tac3_s, ddof=1) / np.sqrt(len(tac3_s))), 4),
             "vip_striosome_log2fc_mean": round(float(np.mean(vip_s)), 4),
@@ -418,6 +433,7 @@ def main() -> None:
             "vip_striosome_enriched": bool(np.mean(vip_s) > 0.5),
             "lamp5_striosome_enriched": bool(np.mean(lamp5_s) > 0.5),
             "spn_pct_medians": {k: round(float(v), 2) for k, v in spn_meds.items()},
+            "other_glia_pct_medians": {k: round(float(v), 2) for k, v in og_meds.items()},
             "spn_pct_ordering_matrix_lt_strio_lt_nudap_kcnj6": bool(
                 spn_meds["Matrix"] < spn_meds["Striosome"] < spn_meds["D1 NUDAP"] <= spn_meds["D1 KCNJ6"]
             ),
