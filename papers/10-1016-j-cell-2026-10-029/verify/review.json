@@ -1,0 +1,12 @@
+{
+ "pack_hash": "7f584508866208034f9acfb38d8f5e2bce55c549ec74695cb901bf1130375c58",
+ "version": "0.1.0",
+ "at": "2026-12-05T20:31:12-05:00",
+ "by": "claude-opus-5-5",
+ "verdict": "pass",
+ "note": "Round 4, PASS 29 of 29. Both Round-3 fixes are in and nothing else changed. The Figure 3H eSPN cluster C check now requires the caudate (zones 2-3, true on all six seeds), and the exact zone-3 peak is recorded as a discrepancy. The published 4B OPC stars are corrected to zones 4 and 5, so 96 of 100 star calls match, with the four misses recorded. Provenance passes for 29 of 29, and SKILL.md lists all 44 discrepancies in step with targets.toml. The PI still has two print-as-published decisions: Figure 4D interneuron impact scores (the printed values come from shrunken input) and Figure 6E gene titles; both versions are recorded either way. Report: projects/runpapers/tasks/T-0919/docs/referee-review-r4.md",
+ "figures": {
+  "fig3defgh": "pass: eSPN C in caudate on 6/6 seeds; exact zone-3 peak recorded",
+  "fig4bc": "pass: OPC reference corrected; 96/100 stars, 4 recorded"
+ }
+}
