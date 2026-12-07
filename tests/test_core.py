@@ -1357,6 +1357,76 @@ class Release(Base):
                     release.build(self.reg, pk_edited)
                 self.assertEqual(str(ctx.exception), "version 0.1.0 was already released with other content; bump [pack] version")
 
+    def test_hf_card_empty_normal_and_colliding_csv_configs(self):
+        import re
+        from runpapers import release
+
+        def split_card(card):
+            self.assertTrue(card.startswith("---\n"), card[:80])
+            _, fm, body = card.split("---\n", 2)
+            self.assertNotIn("\n\n", fm)
+            pairs = re.findall(r'^- config_name: (\S+)\n  data_files: "([^"]+)"$', fm, re.M)
+            return fm, body, pairs
+
+        # (a) Zero .csv files: live pack 10.1016/j.cell.2026.10.029 and populated non-CSV L1 directory omit configs:
+        live_reg = Registry(ROOT)
+        pk_029 = live_reg.pack("10.1016/j.cell.2026.10.029")
+        fm_029, body_029, pairs_029 = split_card(
+            release.hf_card(live_reg, pk_029, pk_029.version, f"runpapers/{pk_029.slug}", private=True)
+        )
+        self.assertNotIn("configs:", fm_029)
+        self.assertEqual(pairs_029, [])
+        self.assertIn("Tables (`pack/SKILL.md` explains each one):\n- none\n", body_029)
+
+        pk = self.verified_pack()
+        l1 = self.root / "build" / "l1" / pk.slug
+        (l1 / "fig1" / ".hidden.csv").write_text("a,b\n1,2\n")
+        fm0, body0, pairs0 = split_card(release.hf_card(self.reg, pk, "0.1.0", "Org/x"))
+        self.assertNotIn("configs:", fm0)
+        self.assertEqual(pairs0, [])
+        self.assertIn("Tables (`pack/SKILL.md` explains each one):\n- none\n", body0)
+
+        # (b) Normal non-colliding .csv files keep clean stem config_name values
+        (l1 / "fig1" / "counts.csv").write_text("a,b\n1,2\n")
+        (l1 / "fig2").mkdir(parents=True, exist_ok=True)
+        (l1 / "fig2" / "rates.csv").write_text("a,b\n3,4\n")
+        fm1, body1, pairs1 = split_card(release.hf_card(self.reg, pk, "0.1.0", "Org/x"))
+        self.assertIn("\nconfigs:\n", fm1)
+        self.assertEqual(pairs1, [
+            ("counts", "reproduced/fig1/counts.csv"),
+            ("rates", "reproduced/fig2/rates.csv"),
+        ])
+        self.assertIn("- `reproduced/fig1/counts.csv`\n- `reproduced/fig2/rates.csv`", body1)
+
+        # (c) Colliding .csv stems across recipes disambiguate uniquely without renaming unique stems
+        shutil.rmtree(l1)
+        for rid, fname in (("fig1", "summary.csv"), ("fig2", "summary.csv"), ("fig3", "unique_metrics.csv")):
+            (l1 / rid).mkdir(parents=True, exist_ok=True)
+            (l1 / rid / fname).write_text("k,v\nx,1\n")
+        fm2, _, pairs2 = split_card(release.hf_card(self.reg, pk, "0.1.0", "Org/x"))
+        self.assertIn("\nconfigs:\n", fm2)
+        self.assertEqual(pairs2, [
+            ("fig1_summary", "reproduced/fig1/summary.csv"),
+            ("fig2_summary", "reproduced/fig2/summary.csv"),
+            ("unique_metrics", "reproduced/fig3/unique_metrics.csv"),
+        ])
+
+        # Secondary collisions with pre-prefixed stems also keep every config_name strictly unique
+        (l1 / "fig1" / "fig1_summary.csv").write_text("k,v\nx,2\n")
+        (l1 / "fig3" / "fig2_summary.csv").write_text("k,v\nx,3\n")
+        _, _, pairs3 = split_card(release.hf_card(self.reg, pk, "0.1.0", "Org/x"))
+        names3 = [n for n, _ in pairs3]
+        files3 = [p for _, p in pairs3]
+        self.assertEqual(len(names3), 5)
+        self.assertEqual(len(set(names3)), 5, names3)
+        self.assertEqual(sorted(files3), [
+            "reproduced/fig1/fig1_summary.csv",
+            "reproduced/fig1/summary.csv",
+            "reproduced/fig2/summary.csv",
+            "reproduced/fig3/fig2_summary.csv",
+            "reproduced/fig3/unique_metrics.csv",
+        ])
+
     def test_prepublish_user_name_only_off_ci(self):
         from runpapers import release
         subprocess.run(["git", "init", "-q", "-b", "main", str(self.root)], check=True)

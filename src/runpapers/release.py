@@ -1540,8 +1540,18 @@ def hf_card(reg, pack, version, repo_id, entry=None, private=False):
     pdf_url = f"https://huggingface.co/datasets/{repo_id}/resolve/{pdf_rev}/{urllib.parse.quote(pdf_name)}"
     pdf_label = _entry_pdf_label(entry)
     l1 = reg.root / "build" / "l1" / pack.slug
-    tables = sorted({(f.parent.name, f.name) for f in l1.glob("*/*.csv")})
-    configs = "\n".join(f"- config_name: {Path(t).stem}\n  data_files: \"reproduced/{r}/{t}\"" for r, t in tables)
+    tables = sorted({(f.parent.name, f.name) for f in l1.glob("*/*.csv") if f.is_file() and not f.name.startswith(".")})
+    stems = [Path(t).stem for _, t in tables]
+    cands = [f"{r}_{s}" if stems.count(s) > 1 else s for (r, _), s in zip(tables, stems)]
+    cands = [f"{r}_{s}" if cands.count(c) > 1 else c for (r, _), s, c in zip(tables, stems, cands)]
+    used, cfg = set(), []
+    for (r, t), c in zip(tables, cands):
+        b, n = c, 2
+        while c in used:
+            c, n = f"{b}_{n}", n + 1
+        used.add(c)
+        cfg.append(f'- config_name: {c}\n  data_files: "reproduced/{r}/{t}"')
+    cfg_block = "\nconfigs:\n" + "\n".join(cfg) if cfg else ""
     terms = sorted({d.get("license", "").strip() for d in pack.data if d.get("license", "").strip()})
     link = _terms_link(pack)
     lic = (f"license: other\nlicense_name: source-data-terms\nlicense_link: {link}" if link else "license: other")
@@ -1551,10 +1561,8 @@ def hf_card(reg, pack, version, repo_id, entry=None, private=False):
     table_lines = "\n".join(f"- `reproduced/{r}/{t}`" for r, t in tables)
     return f"""---
 {lic}
-pretty_name: "RunPapers: {pack.title}"
-tags: [{", ".join(dict.fromkeys(tags))}]
-configs:
-{configs}
+pretty_name: {json.dumps(f"RunPapers: {pack.title}")}
+tags: [{", ".join(dict.fromkeys(tags))}]{cfg_block}
 ---
 
 # RunPapers pack: {pack.title}
