@@ -1,15 +1,11 @@
 {
- "pack_hash": "a52aa1b3c3e99ded36648069bb4dc190a1d6dd465295639b7a74b69d346b82a8",
+ "pack_hash": "ed8a6405d1ed3b4211bf0a5e6ec70ea89bc86e10f811fc40824850d03d8a4912",
  "version": "0.1.0",
- "at": "2026-12-06T01:33:19-05:00",
+ "at": "2026-12-07T08:38:40-05:00",
  "by": "claude-opus-5-5",
  "verdict": "pass",
- "note": "Round 6 (d3a5100): all five Round-5 fixes are in, with targets, notes and SKILL.md changed only; the code that ran is the code committed for all 29 recipes. The D1 Matrix ventral shift in 7C, the 6I rotation-null shape and the per-cell-type shrinkage choice in 4D are now recorded and stated plainly; the circular 2K check is gone; the 3E-H outlier filter is disclosed. 217 required checks pass and 48 differences are recorded one for one in SKILL.md; lint and pre-publish are clean. Report: projects/runpapers/tasks/T-0926/docs/referee-review-r6.md",
+ "note": "Round 6b re-stamp at af03a36: the only change since the Round-6 pass is that pack.toml now declares table-s2-zonal-degs for fig2h, plus a refreshed L1 record. All 265 checks are identical to Round 6, all 29 code hashes match the committed bytes, all 15 HPC records match, lint and the pre-publish scan are clean. fig2h run alone with only its two declared files exits 0 with byte-identical metrics. A static audit of every recipe and the helpers it calls finds no other file read that is not declared (it flags fig2h on the old manifest and nothing else).",
  "figures": {
-  "fig7cd": "pass: ventral shift recorded, expected values match pixel readings",
-  "fig4d": "pass: shrinkage choice disclosed, max check is a range",
-  "fig2kl": "pass: circular check removed",
-  "fig6fghi": "pass: rotation-null median recorded as a difference",
-  "fig3defgh": "pass: outlier filter disclosed"
+  "fig2h": "pass: Table S2 now declared; isolated run reproduces metrics byte for byte"
  }
 }
