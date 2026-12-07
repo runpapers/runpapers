@@ -24974,7 +24974,7 @@ id = "fig2h"
 title = "De novo pseudobulk zonal DEG UpSet plot and gradient versus discrete split"
 panel = "Figure 2H"
 script = "recipes/fig2h.py"
-data = ["human-d1-zone-ref-h5ad"]
+data = ["human-d1-zone-ref-h5ad", "table-s2-zonal-degs"]
 needs = { memory_gb = 6, gpu = false, minutes = 8 }
 
 [[recipes]]

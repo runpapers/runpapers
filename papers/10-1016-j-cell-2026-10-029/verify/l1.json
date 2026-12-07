@@ -1,8 +1,8 @@
 {
  "level": "L1",
- "pack_hash": "a52aa1b3c3e99ded36648069bb4dc190a1d6dd465295639b7a74b69d346b82a8",
+ "pack_hash": "ed8a6405d1ed3b4211bf0a5e6ec70ea89bc86e10f811fc40824850d03d8a4912",
  "version": "0.1.0",
- "at": "2026-12-06T01:17:15-05:00",
+ "at": "2026-12-07T08:22:11-05:00",
  "rp_version": "0.1.0",
  "platform": "Linux x86_64 py3.13.18",
  "lint": [],
@@ -11,7 +11,7 @@
    "panel": "Figure 1B",
    "status": "ok",
    "seconds": 5.7,
-   "peak_rss_mb": 1599,
+   "peak_rss_mb": 1597,
    "pass": true,
    "checks": [
     {
@@ -81,8 +81,8 @@
    "recipe_hash": "910c77dc47883e573003c889a0fc68a2e15471e801f3a68df393636fe312a4f2",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "a52aa1b3c3e99ded36648069bb4dc190a1d6dd465295639b7a74b69d346b82a8",
-   "at": "2026-12-06T01:17:21-05:00"
+   "pack_hash": "ed8a6405d1ed3b4211bf0a5e6ec70ea89bc86e10f811fc40824850d03d8a4912",
+   "at": "2026-12-07T08:22:17-05:00"
   },
   "fig1cd": {
    "panel": "Figure 1C-D",
@@ -201,14 +201,14 @@
    "recipe_hash": "57b599792eafd8f1f04e160f77033585fd9b83fa319e3663a3557e6523f7bd6c",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "a52aa1b3c3e99ded36648069bb4dc190a1d6dd465295639b7a74b69d346b82a8",
+   "pack_hash": "ed8a6405d1ed3b4211bf0a5e6ec70ea89bc86e10f811fc40824850d03d8a4912",
    "at": "2026-12-05T19:14:28-05:00",
    "recorded_pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c"
   },
   "fig1efg": {
    "panel": "Figure 1E-G",
    "status": "ok",
-   "seconds": 6.4,
+   "seconds": 6.3,
    "peak_rss_mb": 1628,
    "pass": true,
    "checks": [
@@ -265,13 +265,13 @@
    "recipe_hash": "d90736a779f0ba1e73642d7f0823e47e22229106af48c73d3f275f9936633ee3",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "a52aa1b3c3e99ded36648069bb4dc190a1d6dd465295639b7a74b69d346b82a8",
-   "at": "2026-12-06T01:17:28-05:00"
+   "pack_hash": "ed8a6405d1ed3b4211bf0a5e6ec70ea89bc86e10f811fc40824850d03d8a4912",
+   "at": "2026-12-07T08:22:24-05:00"
   },
   "fig1h": {
    "panel": "Figure 1H",
    "status": "ok",
-   "seconds": 8.9,
+   "seconds": 8.7,
    "peak_rss_mb": 1654,
    "pass": true,
    "checks": [
@@ -384,14 +384,14 @@
    "recipe_hash": "2c027b864190ff9956b079369d42d8b423a3fe1d04b3474c083143aae9ca6eb3",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "a52aa1b3c3e99ded36648069bb4dc190a1d6dd465295639b7a74b69d346b82a8",
-   "at": "2026-12-06T01:17:37-05:00"
+   "pack_hash": "ed8a6405d1ed3b4211bf0a5e6ec70ea89bc86e10f811fc40824850d03d8a4912",
+   "at": "2026-12-07T08:22:32-05:00"
   },
   "fig1ijk": {
    "panel": "Figure 1I-K",
    "status": "ok",
-   "seconds": 55.9,
-   "peak_rss_mb": 1759,
+   "seconds": 55.3,
+   "peak_rss_mb": 1758,
    "pass": true,
    "checks": [
     {
@@ -517,8 +517,8 @@
    "recipe_hash": "2317e6eeef01ff1e2d15c2fb2fb1c7bf2d0892f4243f521d517e9bc91ae7604e",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "a52aa1b3c3e99ded36648069bb4dc190a1d6dd465295639b7a74b69d346b82a8",
-   "at": "2026-12-06T01:18:33-05:00"
+   "pack_hash": "ed8a6405d1ed3b4211bf0a5e6ec70ea89bc86e10f811fc40824850d03d8a4912",
+   "at": "2026-12-07T08:23:28-05:00"
   },
   "fig2abcd": {
    "panel": "Figure 2A-D",
@@ -580,14 +580,14 @@
    "recipe_hash": "fff7740e70a081bbef2e3909fc6e34ee533cee046f34022e2e2c1abf80ec3c6a",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "a52aa1b3c3e99ded36648069bb4dc190a1d6dd465295639b7a74b69d346b82a8",
-   "at": "2026-12-06T01:18:35-05:00"
+   "pack_hash": "ed8a6405d1ed3b4211bf0a5e6ec70ea89bc86e10f811fc40824850d03d8a4912",
+   "at": "2026-12-07T08:23:31-05:00"
   },
   "fig2efg": {
    "panel": "Figure 2E-G",
    "status": "ok",
    "seconds": 17.8,
-   "peak_rss_mb": 1305,
+   "peak_rss_mb": 1302,
    "pass": true,
    "checks": [
     {
@@ -657,14 +657,14 @@
    "recipe_hash": "265ff92d698318939b2d478823cd87db551275a93ee0463f0aaac35eebab39df",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "a52aa1b3c3e99ded36648069bb4dc190a1d6dd465295639b7a74b69d346b82a8",
-   "at": "2026-12-06T01:18:53-05:00"
+   "pack_hash": "ed8a6405d1ed3b4211bf0a5e6ec70ea89bc86e10f811fc40824850d03d8a4912",
+   "at": "2026-12-07T08:23:48-05:00"
   },
   "fig2h": {
    "panel": "Figure 2H",
    "status": "ok",
-   "seconds": 85.1,
-   "peak_rss_mb": 1995,
+   "seconds": 83.1,
+   "peak_rss_mb": 1994,
    "pass": true,
    "checks": [
     {
@@ -787,17 +787,17 @@
     "recipes/_human_utils.py": "9d269a4dc117ac414da18e07abcaa2ca380d52596d78f78091d4c33de450132e",
     "recipes/fig2h.py": "669960bf85d1ee2a8b71d3d277ff2436e34ac9470ac2622e1db83d9a982ce1fd"
    },
-   "recipe_hash": "dcc16f7f9ccdff5a8b9fb40acf5412dfb08f70630f6b8a18fe4cc086b538fdd2",
+   "recipe_hash": "7052172f9b01a1459f1909671d16f0e09b810500da8150e373b51a084f9c9a1a",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "a52aa1b3c3e99ded36648069bb4dc190a1d6dd465295639b7a74b69d346b82a8",
-   "at": "2026-12-06T01:20:19-05:00"
+   "pack_hash": "ed8a6405d1ed3b4211bf0a5e6ec70ea89bc86e10f811fc40824850d03d8a4912",
+   "at": "2026-12-07T08:25:12-05:00"
   },
   "fig2ij": {
    "panel": "Figure 2I-J",
    "status": "ok",
-   "seconds": 18.0,
-   "peak_rss_mb": 1341,
+   "seconds": 17.9,
+   "peak_rss_mb": 1333,
    "pass": true,
    "checks": [
     {
@@ -853,13 +853,13 @@
    "recipe_hash": "2209191074163f2ba703c6544fce107a429cab92175e844da76d94c895344713",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "a52aa1b3c3e99ded36648069bb4dc190a1d6dd465295639b7a74b69d346b82a8",
-   "at": "2026-12-06T01:20:37-05:00"
+   "pack_hash": "ed8a6405d1ed3b4211bf0a5e6ec70ea89bc86e10f811fc40824850d03d8a4912",
+   "at": "2026-12-07T08:25:30-05:00"
   },
   "fig2kl": {
    "panel": "Figure 2K-L",
    "status": "ok",
-   "seconds": 18.8,
+   "seconds": 18.5,
    "peak_rss_mb": 1367,
    "pass": true,
    "checks": [
@@ -902,8 +902,8 @@
    "recipe_hash": "cd52173f961701ad45f4172420b4f828d3841815470307e942f2919cf8869583",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "a52aa1b3c3e99ded36648069bb4dc190a1d6dd465295639b7a74b69d346b82a8",
-   "at": "2026-12-06T01:20:55-05:00"
+   "pack_hash": "ed8a6405d1ed3b4211bf0a5e6ec70ea89bc86e10f811fc40824850d03d8a4912",
+   "at": "2026-12-07T08:25:48-05:00"
   },
   "fig3abc": {
    "panel": "Figure 3A-C",
@@ -981,7 +981,7 @@
    "recipe_hash": "d1bece4e0696b38feac1a8ba17e87c60ee516eb179f0d14937ccbca1db6c14cb",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "a52aa1b3c3e99ded36648069bb4dc190a1d6dd465295639b7a74b69d346b82a8",
+   "pack_hash": "ed8a6405d1ed3b4211bf0a5e6ec70ea89bc86e10f811fc40824850d03d8a4912",
    "at": "2026-12-05T19:14:28-05:00",
    "recorded_pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c"
   },
@@ -1207,8 +1207,9 @@
    "recipe_hash": "fd22aaf10e1e89b32c74a6943aa5d7f18d268081c823fd8968c970ddb6370f32",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "a52aa1b3c3e99ded36648069bb4dc190a1d6dd465295639b7a74b69d346b82a8",
-   "at": "2026-12-06T01:17:04-05:00"
+   "pack_hash": "ed8a6405d1ed3b4211bf0a5e6ec70ea89bc86e10f811fc40824850d03d8a4912",
+   "at": "2026-12-06T01:17:04-05:00",
+   "recorded_pack_hash": "a52aa1b3c3e99ded36648069bb4dc190a1d6dd465295639b7a74b69d346b82a8"
   },
   "fig3ij": {
    "panel": "Figure 3I-J",
@@ -1300,8 +1301,9 @@
    "recipe_hash": "9ea6f09d50cd23c377e31c0dbace4c13287a6c03061d9d50f337044d37f457fa",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "a52aa1b3c3e99ded36648069bb4dc190a1d6dd465295639b7a74b69d346b82a8",
-   "at": "2026-12-06T01:17:04-05:00"
+   "pack_hash": "ed8a6405d1ed3b4211bf0a5e6ec70ea89bc86e10f811fc40824850d03d8a4912",
+   "at": "2026-12-06T01:17:04-05:00",
+   "recorded_pack_hash": "a52aa1b3c3e99ded36648069bb4dc190a1d6dd465295639b7a74b69d346b82a8"
   },
   "fig3klm": {
    "panel": "Figure 3K-M",
@@ -1379,15 +1381,15 @@
    "recipe_hash": "0c5738ff14c526c4731c3009f169db0eb1f1d67502159cbfeaa1615b2bd744a9",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "a52aa1b3c3e99ded36648069bb4dc190a1d6dd465295639b7a74b69d346b82a8",
+   "pack_hash": "ed8a6405d1ed3b4211bf0a5e6ec70ea89bc86e10f811fc40824850d03d8a4912",
    "at": "2026-12-05T19:14:28-05:00",
    "recorded_pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c"
   },
   "fig4bc": {
    "panel": "Figure 4B-C",
    "status": "ok",
-   "seconds": 17.4,
-   "peak_rss_mb": 1739,
+   "seconds": 17.2,
+   "peak_rss_mb": 1738,
    "pass": true,
    "checks": [
     {
@@ -1583,8 +1585,8 @@
    "recipe_hash": "bd50a07e75e8af5e6a0b2ce830a8d2426737e27cee26775cd77cd8cb89a6fb43",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "a52aa1b3c3e99ded36648069bb4dc190a1d6dd465295639b7a74b69d346b82a8",
-   "at": "2026-12-06T01:21:13-05:00"
+   "pack_hash": "ed8a6405d1ed3b4211bf0a5e6ec70ea89bc86e10f811fc40824850d03d8a4912",
+   "at": "2026-12-07T08:26:06-05:00"
   },
   "fig4d": {
    "panel": "Figure 4D",
@@ -1947,8 +1949,9 @@
    "recipe_hash": "53d2b9c7d4f195b0521396b2d918ae440934b689cb2fd20ab026c0601d7f6312",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "a52aa1b3c3e99ded36648069bb4dc190a1d6dd465295639b7a74b69d346b82a8",
-   "at": "2026-12-06T01:17:04-05:00"
+   "pack_hash": "ed8a6405d1ed3b4211bf0a5e6ec70ea89bc86e10f811fc40824850d03d8a4912",
+   "at": "2026-12-06T01:17:04-05:00",
+   "recorded_pack_hash": "a52aa1b3c3e99ded36648069bb4dc190a1d6dd465295639b7a74b69d346b82a8"
   },
   "fig4ef": {
    "panel": "Figure 4E-F",
@@ -2039,14 +2042,14 @@
    "recipe_hash": "c6172d6fdd0b11c31dcf646b334ddc10e7677818b9606d9ab983f840fe878f8e",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "a52aa1b3c3e99ded36648069bb4dc190a1d6dd465295639b7a74b69d346b82a8",
+   "pack_hash": "ed8a6405d1ed3b4211bf0a5e6ec70ea89bc86e10f811fc40824850d03d8a4912",
    "at": "2026-12-05T19:14:28-05:00",
    "recorded_pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c"
   },
   "fig5abcd": {
    "panel": "Figure 5A-D",
    "status": "ok",
-   "seconds": 147.3,
+   "seconds": 147.0,
    "peak_rss_mb": 2006,
    "pass": true,
    "checks": [
@@ -2285,8 +2288,8 @@
    "recipe_hash": "40ccbe7f5e5953181a80dbd60a9c4f78c053d58c0ecd1d7f780fb164aad6f1d2",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "a52aa1b3c3e99ded36648069bb4dc190a1d6dd465295639b7a74b69d346b82a8",
-   "at": "2026-12-06T01:23:41-05:00"
+   "pack_hash": "ed8a6405d1ed3b4211bf0a5e6ec70ea89bc86e10f811fc40824850d03d8a4912",
+   "at": "2026-12-07T08:28:33-05:00"
   },
   "fig5efgh": {
    "panel": "Figure 5E-H",
@@ -2503,7 +2506,7 @@
    "recipe_hash": "3a489f1255f83c4f9764d154753b3baaf847896b28e798139a131d1f17c23a52",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "a52aa1b3c3e99ded36648069bb4dc190a1d6dd465295639b7a74b69d346b82a8",
+   "pack_hash": "ed8a6405d1ed3b4211bf0a5e6ec70ea89bc86e10f811fc40824850d03d8a4912",
    "at": "2026-12-05T19:14:28-05:00",
    "recorded_pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c"
   },
@@ -2582,7 +2585,7 @@
    "recipe_hash": "30946b0b961ea7f66a856221aebb55811e561b0bf3a1bb00dcc203f181eff0fb",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "a52aa1b3c3e99ded36648069bb4dc190a1d6dd465295639b7a74b69d346b82a8",
+   "pack_hash": "ed8a6405d1ed3b4211bf0a5e6ec70ea89bc86e10f811fc40824850d03d8a4912",
    "at": "2026-12-05T19:14:28-05:00",
    "recorded_pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c"
   },
@@ -2704,7 +2707,7 @@
    "recipe_hash": "f953a0890059128d7135fd2404f2652a396cb067229e3020f06b049b7ea9148e",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "a52aa1b3c3e99ded36648069bb4dc190a1d6dd465295639b7a74b69d346b82a8",
+   "pack_hash": "ed8a6405d1ed3b4211bf0a5e6ec70ea89bc86e10f811fc40824850d03d8a4912",
    "at": "2026-12-05T19:14:29-05:00",
    "recorded_pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c"
   },
@@ -2826,15 +2829,15 @@
    "recipe_hash": "ae3bd491e834496d75d12ec8d743c3cfb4d467f5d0afc312294cfe6d39efbd51",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "a52aa1b3c3e99ded36648069bb4dc190a1d6dd465295639b7a74b69d346b82a8",
+   "pack_hash": "ed8a6405d1ed3b4211bf0a5e6ec70ea89bc86e10f811fc40824850d03d8a4912",
    "at": "2026-12-05T19:14:29-05:00",
    "recorded_pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c"
   },
   "fig6ab": {
    "panel": "Figure 6A-B",
    "status": "ok",
-   "seconds": 35.5,
-   "peak_rss_mb": 3189,
+   "seconds": 35.6,
+   "peak_rss_mb": 3185,
    "pass": true,
    "checks": [
     {
@@ -2987,14 +2990,14 @@
    "recipe_hash": "47b699fae70eda90fc03b8a171114afe74dc09f70768d771a254301d93c897a0",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "a52aa1b3c3e99ded36648069bb4dc190a1d6dd465295639b7a74b69d346b82a8",
-   "at": "2026-12-06T01:24:16-05:00"
+   "pack_hash": "ed8a6405d1ed3b4211bf0a5e6ec70ea89bc86e10f811fc40824850d03d8a4912",
+   "at": "2026-12-07T08:29:10-05:00"
   },
   "fig6cde": {
    "panel": "Figure 6C-E",
    "status": "ok",
-   "seconds": 83.8,
-   "peak_rss_mb": 3027,
+   "seconds": 80.7,
+   "peak_rss_mb": 3044,
    "pass": true,
    "checks": [
     {
@@ -3105,13 +3108,13 @@
    "recipe_hash": "ec11a9d251ddd42936eee3307203a83c2990aa17d0fdab6752d25af92dff0d2f",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "a52aa1b3c3e99ded36648069bb4dc190a1d6dd465295639b7a74b69d346b82a8",
-   "at": "2026-12-06T01:25:40-05:00"
+   "pack_hash": "ed8a6405d1ed3b4211bf0a5e6ec70ea89bc86e10f811fc40824850d03d8a4912",
+   "at": "2026-12-07T08:30:30-05:00"
   },
   "fig6fghi": {
    "panel": "Figure 6F-I",
    "status": "ok",
-   "seconds": 73.8,
+   "seconds": 73.5,
    "peak_rss_mb": 850,
    "pass": true,
    "checks": [
@@ -3321,8 +3324,8 @@
    "recipe_hash": "23a1edf72780c287c6ec7a957c2ccb6816d8b36e68bb0b386d4ec8e1f1ab313e",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "a52aa1b3c3e99ded36648069bb4dc190a1d6dd465295639b7a74b69d346b82a8",
-   "at": "2026-12-06T01:26:54-05:00"
+   "pack_hash": "ed8a6405d1ed3b4211bf0a5e6ec70ea89bc86e10f811fc40824850d03d8a4912",
+   "at": "2026-12-07T08:31:44-05:00"
   },
   "fig7b": {
    "panel": "Figure 7B",
@@ -3440,7 +3443,7 @@
    "recipe_hash": "3b5911f4e99b8ab98ab2a546ef172299c86996f7cb6c5b5043d3efa04fd4c3a9",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "a52aa1b3c3e99ded36648069bb4dc190a1d6dd465295639b7a74b69d346b82a8",
+   "pack_hash": "ed8a6405d1ed3b4211bf0a5e6ec70ea89bc86e10f811fc40824850d03d8a4912",
    "at": "2026-12-05T19:14:29-05:00",
    "recorded_pack_hash": "e65c75b1277d29885c80fc9052276b2221c180ea16c13d2595d2e38010a4751c"
   },
@@ -3812,8 +3815,9 @@
    "recipe_hash": "c81445bc56f891e5db382db308e3eb886f89c7fdb33f72fef715b2617ddf827a",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "a52aa1b3c3e99ded36648069bb4dc190a1d6dd465295639b7a74b69d346b82a8",
-   "at": "2026-12-06T01:17:04-05:00"
+   "pack_hash": "ed8a6405d1ed3b4211bf0a5e6ec70ea89bc86e10f811fc40824850d03d8a4912",
+   "at": "2026-12-06T01:17:04-05:00",
+   "recorded_pack_hash": "a52aa1b3c3e99ded36648069bb4dc190a1d6dd465295639b7a74b69d346b82a8"
   },
   "fig7efg": {
    "panel": "Figure 7E-G",
@@ -4085,7 +4089,7 @@
    "recipe_hash": "3812e429eec8271ef8e87b9693ba8cdfcc6a790e4e2c5ee791e5723c017ba367",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "a52aa1b3c3e99ded36648069bb4dc190a1d6dd465295639b7a74b69d346b82a8",
+   "pack_hash": "ed8a6405d1ed3b4211bf0a5e6ec70ea89bc86e10f811fc40824850d03d8a4912",
    "at": "2026-12-05T20:04:24-05:00",
    "recorded_pack_hash": "0f256d2b1317062c91bd48a47f26db1a10ee40bad4255a645664e890e81a2c4d"
   },
@@ -4359,8 +4363,9 @@
    "recipe_hash": "d662bb62c2802dfd8f2702868aef935826e42bc10dd0488c53dd9d67d11a5d93",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "a52aa1b3c3e99ded36648069bb4dc190a1d6dd465295639b7a74b69d346b82a8",
-   "at": "2026-12-06T01:17:04-05:00"
+   "pack_hash": "ed8a6405d1ed3b4211bf0a5e6ec70ea89bc86e10f811fc40824850d03d8a4912",
+   "at": "2026-12-06T01:17:04-05:00",
+   "recorded_pack_hash": "a52aa1b3c3e99ded36648069bb4dc190a1d6dd465295639b7a74b69d346b82a8"
   }
  },
  "pass": true,
