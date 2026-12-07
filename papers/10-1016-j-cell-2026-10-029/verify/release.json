@@ -31,6 +31,15 @@
      ],
      "draft": true,
      "community": "runpapers"
+    },
+    "zenodo": {
+     "at": "2026-12-07T11:50:35-05:00",
+     "deposition_id": 24943777,
+     "doi": "10.5281/zenodo.24943777",
+     "concept_doi": "10.5281/zenodo.24943776",
+     "url": "https://zenodo.org/record/24943777",
+     "preview_file": "runpapers-10-1016-j-cell-2026-10-029-v0.1.0-figures.pdf",
+     "draft": false
     }
    }
   }
@@ -38,8 +47,8 @@
  "pack_hash": "ed8a6405d1ed3b4211bf0a5e6ec70ea89bc86e10f811fc40824850d03d8a4912",
  "zenodo": {
   "zenodo": {
-   "draft_id": 24943777,
-   "reserved_doi": "10.5281/zenodo.24943777"
+   "deposition_id": 24943777,
+   "concept_doi": "10.5281/zenodo.24943776"
   }
  }
 }
