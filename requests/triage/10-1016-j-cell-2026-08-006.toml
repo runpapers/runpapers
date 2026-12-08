@@ -1,0 +1,482 @@
+# Pre-build factual audit for Linville, James, Galani et al., Cell 189(20), 6490-6521.e1-e19 (2026-10-01).
+
+doi = "10.1016/j.cell.2026.08.006"
+pmid = "42679819"
+pmcid = "PMC13653636"
+title = "Cross-species single-cell atlas of the striatum defines cell-type and subregion disease vulnerabilities"
+checked_at = "2026-12-08"
+feasible = true
+estimated_open_bytes = 14723730986
+needs_cluster = true
+needs_gpu = false
+
+[[sources]]
+name = "Cell published Supplemental Spreadsheets Data S1-S15 (mmc2.xlsx through mmc16.xlsx, with mmc3.zip containing Data S2 cell_14648_mmc3.xlsb) on Elsevier Open CDN"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0092867426009335-mmc2.xlsx"
+access = "open"
+terms = "Elsevier Inc. All rights reserved (Cell subscription article PII S0092867426009335; NIHMS2207842 / PMC13653636 author manuscript in PubMed Central); 15 supplemental spreadsheets totaling 300,438,952 bytes are publicly hosted on ars.els-cdn.com for scholarly reference and reproduction with citation to Linville et al., Cell 2026."
+terms_url = "https://www.elsevier.com/legal/elsevier-website-terms-and-conditions"
+retrieved_at = "2026-12-08"
+
+[[sources]]
+name = "NCBI GEO GSE294239 mouse striatal snRNA-seq atlas and chronic clozapine dataset"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE294nnn/GSE294239/suppl/"
+access = "open"
+terms = "NCBI GEO open public repository; unrestricted download of GSE294239_annotation.h5ad (119,759,729 bytes, metadata-only AnnData across 689,862 nuclei without expression matrix or UMAP coordinates) and GSE294239_RAW.tar (2,643,793,920 bytes, raw per-sample count matrices) with citation to Linville et al., Cell 2026."
+terms_url = "https://www.ncbi.nlm.nih.gov/home/about/policies/"
+retrieved_at = "2026-12-08"
+
+[[sources]]
+name = "NCBI GEO GSE337131 human caudate Visium HD 8-um spatial transcriptomics (GSM9848653 PN and GSM9848654 early-grade HD)"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM9848nnn/GSM9848653/suppl/"
+access = "open"
+terms = "NCBI GEO open public repository; per-sample downloads of GSM9848653_BG_14_008um.{h5ad,seurat.rds}, GSM9848654_BG_13_008um.{h5ad,seurat.rds}, scalefactors JSONs, and H&E tissue images totaling 5,915,747,457 bytes (avoiding the 30.47 GB GSE337131_RAW.tar containing .ome.tif and .cloupe archives) with citation to Linville et al., Cell 2026."
+terms_url = "https://www.ncbi.nlm.nih.gov/home/about/policies/"
+retrieved_at = "2026-12-08"
+
+[[sources]]
+name = "NCBI GEO GSE327450 human early-grade Huntington's disease (n=3) and pathologically normal (n=3) caudate and nucleus accumbens snRNA-seq"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE327nnn/GSE327450/suppl/"
+access = "open"
+terms = "NCBI GEO open public repository; unrestricted download of processed Seurat objects GSE327450_Allcells.rds (4,078,069,552 bytes, 305,179 nuclei) and GSE327450_MSN.rds (1,636,912,505 bytes, 60,438 MSNs), plus optional raw matrices GSE327450_RAW.tar (2,329,907,200 bytes), with citation to Linville et al., Cell 2026."
+terms_url = "https://www.ncbi.nlm.nih.gov/home/about/policies/"
+retrieved_at = "2026-12-08"
+
+[[sources]]
+name = "NCBI GEO GSE327439 human scMOSAIC single-nucleus PacBio HTT CAG repeat sizing"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE327nnn/GSE327439/suppl/"
+access = "open"
+terms = "NCBI GEO open public repository; unrestricted download of GSE327439_percell_repeat_sizing.csv.gz (1,716,136 bytes, 26,468 single-nucleus repeat calls) and GSE327439_RAW.tar (27,156,480 bytes, 46 per-library PacBio read tables) with citation to Linville et al., Cell 2026."
+terms_url = "https://www.ncbi.nlm.nih.gov/home/about/policies/"
+retrieved_at = "2026-12-08"
+
+[[sources]]
+name = "NCBI GEO GSE344678 additional Mayo Clinic human putamen snRNA-seq raw matrices"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE344nnn/GSE344678/suppl/"
+access = "open"
+terms = "NCBI GEO open public repository; unrestricted download of GSE344678_RAW.tar (960,972,800 bytes, 17 Mayo human putamen raw .h5 matrices); supplemental subset of the 69-donor human atlas, not required for individual main-figure panels without the protected SCORCH cohort."
+terms_url = "https://www.ncbi.nlm.nih.gov/home/about/policies/"
+retrieved_at = "2026-12-08"
+
+[[sources]]
+name = "Author analysis repository (MITHeimanLab/Cross-species-single-cell-atlas-of-the-striatum, commit dff31a2862df4e4cbb48f239cec58b9d31871324)"
+url = "https://github.com/MITHeimanLab/Cross-species-single-cell-atlas-of-the-striatum"
+access = "open"
+terms = "MIT License (Copyright 2026 RaleighMLinville); hosts Spatial and HD/inputs/ reference spreadsheets (score_gene_sets.xlsx, PacBio and snRNA experimental metadata logs, mouse_TRAP_Lee2020.xlsx, mouse_bulk_Langfelder2016.xlsx; 136,255 bytes) and analysis workflows."
+terms_url = "https://github.com/MITHeimanLab/Cross-species-single-cell-atlas-of-the-striatum/blob/dff31a2862df4e4cbb48f239cec58b9d31871324/LICENSE"
+retrieved_at = "2026-12-08"
+
+[[sources]]
+name = "Author scMOSAIC PacBio repeat-sizing R package (KellisLab/scMOSAIC, commit c31c6fe88d6c1a9338012502df5defa4a3e89b02)"
+url = "https://github.com/KellisLab/scMOSAIC"
+access = "open"
+terms = "MIT License (Copyright 2026 scMOSAIC authors, verified via DESCRIPTION and LICENSE); methodological reference for linking 10x Multiome ATAC barcodes to targeted PacBio HTT CAG long reads."
+terms_url = "https://github.com/KellisLab/scMOSAIC/blob/c31c6fe88d6c1a9338012502df5defa4a3e89b02/LICENSE"
+retrieved_at = "2026-12-08"
+
+[[sources]]
+name = "SCORCH NeMO Archive collection nemo:col-aa012a9 and NCBI dbGaP study phs004675.v1.p1"
+url = "https://assets.nemoarchive.org/col-aa012a9"
+access = "controlled"
+terms = "NIH dbGaP controlled access (phs004675.v1.p1) and SCORCH NeMO protected public use (nemo:col-aa012a9); requires Data Access Committee authorization and Data Use Certification for cell-level human 69-donor / 109-sample snRNA-seq matrices (~219,000 MSNs and ~23,500 other neurons)."
+terms_url = "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004675"
+retrieved_at = "2026-12-08"
+
+# --- Figure 1 (6 panels; 1D split between open Data S3 summary and protected single-cell counts) ---
+
+[[panels]]
+figure = "Figure 1A"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Experimental workflow diagram and human donor cohort illustration across 69 donors and 109 sample preparations (donor metadata table is open in Data S2)."
+
+[[panels]]
+figure = "Figure 1B"
+reproducible = false
+access = "controlled"
+needs = "not_reproducible"
+note = "UMAP projection of approximately 219,000 human striatal MSNs requires protected cell-level snRNA-seq matrices in nemo:col-aa012a9 (dbGaP phs004675)."
+
+[[panels]]
+figure = "Figure 1C"
+reproducible = false
+access = "controlled"
+needs = "not_reproducible"
+note = "UMAP projection of approximately 23,500 other human striatal neuronal subtypes requires protected cell-level matrices in nemo:col-aa012a9 (dbGaP phs004675)."
+
+[[panels]]
+figure = "Figure 1D(i,v,vi)"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Neurotransmitter system classification, marker gene counts (p < 0.05, log2FC > 4), and notable KEGG/GO pathways across human striatal neurons from Data S3 (mmc4.xlsx)."
+
+[[panels]]
+figure = "Figure 1D(ii-iv)"
+reproducible = false
+access = "controlled"
+needs = "not_reproducible"
+note = "Percent-expressing marker dot plot, total cell counts across 22 subtypes, and per-sample dorsal versus ventral abundance tests require protected single-cell matrices in nemo:col-aa012a9."
+
+[[panels]]
+figure = "Figure 1E"
+reproducible = false
+access = "controlled"
+needs = "not_reproducible"
+note = "Donor-metadata marker expression heatmaps across seven rare striatal neuron subtypes require protected per-donor pseudobulk matrices in nemo:col-aa012a9 for the five non-MSN rare subtypes."
+
+[[panels]]
+figure = "Figure 1F"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Heatmap of 1,406 age-associated genes and oxidative phosphorylation Complex I-V genes across six conserved MSN subtypes from Data S4 (mmc5.xlsx), plus 69-donor JPH1 and ANKRD33B age scatterplots from Data S2 (mmc3.zip)."
+
+# --- Figure 2 (6 panels: 2A(ii) and 2E spatial/pathway open; wet-lab mFISH/histology and protected snRNA-seq excluded) ---
+
+[[panels]]
+figure = "Figure 2A(i)"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Wet-lab mFISH microscopy images of D1 (RXFP1+) and D2 (SMYD2+) outlier MSNs with PTPRQ striosome colocalization and manual puncta density barplots."
+
+[[panels]]
+figure = "Figure 2A(ii)"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Visium HD spatial validation of D1 and D2 outlier MSNs in PN human caudate (pie chart and representative gene-score ROIs) from GSE337131 GSM9848653 and score_gene_sets.xlsx."
+
+[[panels]]
+figure = "Figure 2B"
+reproducible = false
+access = "controlled"
+needs = "not_reproducible"
+note = "CellChat v2 incoming/outgoing communication strength, ligand-receptor dot plot, and CRH-CRHR2 co-expression UMAP require protected cell-level human matrices in nemo:col-aa012a9."
+
+[[panels]]
+figure = "Figure 2C"
+reproducible = false
+access = "controlled"
+needs = "not_reproducible"
+note = "Wet-lab mFISH images of human striatal islands on left, and D1 interface (HTR4/CHST9) and D1/3 granular interneuron (VIP/HGF) UMAPs and dot plots on right requiring protected nemo:col-aa012a9."
+
+[[panels]]
+figure = "Figure 2D"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Modified Brodmann Allen Brain Reference Atlas coronal schematics, H&E histology sections, and mFISH-annotated tissue block maps."
+
+[[panels]]
+figure = "Figure 2E"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "CHAT-PTH2R versus CHAT-DRD2 differential pathway enrichment from Data S5 (mmc6.xlsx) and Visium HD spatial transcriptomics maps of CHAT, ADCYAP1, and GNRH1 in PN human caudate from GSE337131 GSM9848653 (top snRNA-seq UMAP insets require protected nemo:col-aa012a9)."
+
+[[panels]]
+figure = "Figure 2F"
+reproducible = false
+access = "controlled"
+needs = "not_reproducible"
+note = "Wet-lab mFISH validation and MEPE/NGFR puncta quantification of CHAT-NGFR neurons on left, and percent-expressing top-DEG dot plot on right requiring protected nemo:col-aa012a9."
+
+# --- Figure 3 (7 panels: 3C, 3D, 3E, 3F open; 3A, 3B, 3G protected/wet-lab) ---
+
+[[panels]]
+figure = "Figure 3A"
+reproducible = false
+access = "controlled"
+needs = "not_reproducible"
+note = "CNR1-CRYM ratio UMAP across human MSNs requires protected nemo:col-aa012a9, and coronal mFISH validation images and quantification in 3A(ii) are wet-lab microscopy."
+
+[[panels]]
+figure = "Figure 3B"
+reproducible = false
+access = "controlled"
+needs = "not_reproducible"
+note = "Smoothed single-cell Z-score heatmap of 1,250 DL-VM gradient genes along the CNR1-CRYM axis requires protected cell-level matrix MSN expression in nemo:col-aa012a9 (summary regression statistics are open in Data S6)."
+
+[[panels]]
+figure = "Figure 3C"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Pathway enrichment comparison of dorsolateral-ventromedial spatial gradients in D1 and D2 matrix MSNs from Data S6 (mmc7.xlsx)."
+
+[[panels]]
+figure = "Figure 3D"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Paired dorsal putamen versus ventral nucleus accumbens DEG counts and harmonic mean p values across human striatal neuron subtypes from Data S7 (mmc8.xlsx)."
+
+[[panels]]
+figure = "Figure 3E"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "UpSet plot of cell-type-specific dorsoventral DEGs (p < 0.05, log2FC > 1) across ten neuronal subtypes from Data S7 (mmc8.xlsx); Allen Human Brain ISH GABRQ microscopy insets excluded."
+
+[[panels]]
+figure = "Figure 3F"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Dot plot of dorsoventral log2FC and statistical significance for endogenous opioid ligands, receptors, and degrading enzymes across ten neuronal subtypes from Data S7 (mmc8.xlsx)."
+
+[[panels]]
+figure = "Figure 3G"
+reproducible = false
+access = "controlled"
+needs = "not_reproducible"
+note = "Dot plot of eight ventral-enriched feeding and reward-related peptide receptors requires per-cell percent-expressing values from protected nemo:col-aa012a9."
+
+# --- Figure 4 (10 panels: 8 open reproducible; 4D(ii-iii), 4E, 4J wet-lab microscopy/electrophysiology excluded) ---
+
+[[panels]]
+figure = "Figure 4A"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "UMAP of approximately 167,000 mouse striatal neurons across whole, dorsal, and ventral striatum computed from GSE294239_RAW.tar count matrices joined with GSE294239_annotation.h5ad cell labels."
+
+[[panels]]
+figure = "Figure 4B"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Mouse neuronal nuclei counts and dorsoventral biopsy-punch bias from GSE294239_annotation.h5ad, paired with human versus mouse species DEGs from Data S9 (mmc10.xlsx) and conserved versus species-specific marker counts from Data S3 and Data S8."
+
+[[panels]]
+figure = "Figure 4C"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "UpSet plot of cell-type-specific human versus mouse species DEGs (p < 0.05, log2FC > 4) across twelve homologous striatal neuron subtypes from Data S9 (mmc10.xlsx)."
+
+[[panels]]
+figure = "Figure 4D(i)"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Cross-species scatterplot comparing D1 outlier versus D1 matrix MSN log2FC enrichment between mouse and human from Data S10 (mmc11.xlsx)."
+
+[[panels]]
+figure = "Figure 4D(ii-iii)"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Wet-lab fluorescence microscopy and soma area morphometry in Otof::EGFP and Gpr88::EGFP mice plus whole-cell patch-clamp electrophysiology recordings in NAc shell."
+
+[[panels]]
+figure = "Figure 4E"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Wet-lab mFISH fluorescence microscopy map of Npffr2+ D1 interface MSNs and Drd3+ Islands of Calleja in mouse ventral striatum."
+
+[[panels]]
+figure = "Figure 4F"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Species-divergent neurotransmitter receptor expression dot plot across twelve homologous neuronal subtypes from Data S9 (mmc10.xlsx); Allen Mouse Brain Atlas ISH and human NAc mFISH images excluded."
+
+[[panels]]
+figure = "Figure 4G"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Cross-species scatterplot of D1 and D2 matrix MSN CNR1-CRYM zonation regression coefficients from Data S10 (mmc11.xlsx); Allen Mouse Brain Atlas Chrm3 and Stard5 ISH insets excluded."
+
+[[panels]]
+figure = "Figure 4H"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Cross-species scatterplot of ventral-enriched neuropeptide receptors in matrix MSNs from Data S10 (mmc11.xlsx); Allen Mouse Brain Atlas Trhr and Npsr1 ISH insets excluded."
+
+[[panels]]
+figure = "Figure 4I"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Cross-species scatterplot of D1 striosome versus D1 matrix MSN enrichment in mouse and human from Data S10 (mmc11.xlsx)."
+
+[[panels]]
+figure = "Figure 4J"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Wet-lab mFISH microscopy images and puncta quantification validating tyrosine hydroxylase (TH) enrichment in human D1 striosome MSNs."
+
+# --- Figure 5 (4 panels: 5A, 5B(i), 5C, 5D open; 5B(ii-iii) wet-lab mFISH excluded) ---
+
+[[panels]]
+figure = "Figure 5A"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Heatmap of MAGMA genetic risk enrichments across 124 GWAS traits, striatal cell classes, MSN subtypes, subcompartments, and aging from Data S11 (mmc12.xlsx)."
+
+[[panels]]
+figure = "Figure 5B(i)"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Cross-species dot plot comparing OPRM1, OPRD1, OPRK1, and OPRL1 expression across striatal neuron subtypes from Data S9 (mmc10.xlsx)."
+
+[[panels]]
+figure = "Figure 5B(ii-iii)"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Wet-lab mFISH microscopy images and manual puncta quantifications validating human-enriched OPRM1 in D1 outlier MSNs and CHAT-NGFR neurons."
+
+[[panels]]
+figure = "Figure 5C"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Heatmap of chronic clozapine DEG counts across mouse dorsal and ventral striatal cell types from Data S12 (mmc13.xlsx); experimental dosing diagram on left excluded."
+
+[[panels]]
+figure = "Figure 5D"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "UpSet plot and enriched pathway summary of cell-type-specific chronic clozapine transcriptional responses across ventral MSN subtypes from Data S12 (mmc13.xlsx)."
+
+# --- Figure 6 (8 panels: 6A, 6D, 6E, 6F, 6G open; 6B histology PCR, 6C and 6H schematics excluded) ---
+
+[[panels]]
+figure = "Figure 6A"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Dot plot of Huntington's disease genetic modifier differential expression across cell classes, MSN subtypes, subcompartments, species, and aging from Data S13 (mmc14.xlsx)."
+
+[[panels]]
+figure = "Figure 6B"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Bulk GeneMapper PCR fragment-sizing spatial map and dorsoventral expansion-index curve from histological tissue punches; per-punch bulk GeneMapper source tables are not deposited."
+
+[[panels]]
+figure = "Figure 6C"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Experimental workflow schematic illustrating scMOSAIC 10x Multiome plus PacBio targeted HTT CAG repeat capture in early-grade HD and PN caudate and NAc."
+
+[[panels]]
+figure = "Figure 6D"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "UMAPs of 305,179 striatal nuclei and 60,438 MSNs from early-grade HD and PN caudate and NAc overlaid with subregion, disease status, and allele-specific HTT CAG repeat calls from GSE327450_Allcells.rds, GSE327450_MSN.rds, and GSE327439_percell_repeat_sizing.csv.gz."
+
+[[panels]]
+figure = "Figure 6E"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "HD cell-proportion log2FC (Propeller), DESeq2 DEG counts, single-cell HTT CAG repeat length distributions, and per-donor expansion indices across caudate and NAc from GSE327450, GSE327439, and Data S14 (mmc15.xlsx)."
+
+[[panels]]
+figure = "Figure 6F"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "De-repressed MSN UMAPs with HOX score and delta-CAG overlays, expected versus observed MSN composition barplot, and conserved marker Venn and pathway enrichment from GSE327450_MSN.rds, GSE327439, and Data S15 (mmc16.xlsx)."
+
+[[panels]]
+figure = "Figure 6G"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Dorsolateral-ventromedial continuum of HTT CAG repeat expansion across 751 D1 matrix MSNs below 140 repeats, donor-level linear fit, PN versus HD density distributions, and binomial GAM probability curve from GSE327450_MSN.rds, GSE327439, and Data S14 (mmc15.xlsx)."
+
+[[panels]]
+figure = "Figure 6H"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Conceptual model illustration summarizing subregional and cell-type vulnerability in early-grade Huntington's disease."
+
+# --- Figure 7 (7 panels: 7A, 7B, 7C(iii), 7D(i-ii), 7E, 7F(i) open; wet-lab microscopy/IF and 7G schematic excluded) ---
+
+[[panels]]
+figure = "Figure 7A"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Visium HD RCTD cell-type annotations in PN and HD caudate, MSN and HOX gene-score ROIs, 16-um pair correlation function g(r), and D1-D2 identity bias of de-repressed MSNs from GSE337131 GSM9848653/GSM9848654, GSE327450_Allcells.rds, and score_gene_sets.xlsx."
+
+[[panels]]
+figure = "Figure 7B"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Single-cell HTT CAG repeat length versus HOX score across 1,763 MSNs, binned de-repression frequency distribution across repeat lengths, and four-subgroup Z-score gene heatmap from GSE327450_MSN.rds and GSE327439_percell_repeat_sizing.csv.gz."
+
+[[panels]]
+figure = "Figure 7C(i-ii)"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Wet-lab co-FISH and EM48 immunofluorescence microscopy images and intranuclear mutant HTT inclusion frequency and area quantifications."
+
+[[panels]]
+figure = "Figure 7C(iii)"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Venn diagrams of spatial de-repressed MSN enrichment for protective mHTT toxicity modifiers, protein folding machinery, and polyQ-dependent HTT interactors plus HSPA8 and HSPH1 spatial ROIs from GSE337131 GSM9848654, Data S15 (mmc16.xlsx), and score_gene_sets.xlsx."
+
+[[panels]]
+figure = "Figure 7D(i-ii)"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "HOXA-D locus logCPM expression heatmaps in de-repressed MSNs by snRNA-seq (n=3) and Visium HD spatial transcriptomics (n=1) from GSE327450_MSN.rds and GSE337131 GSM9848654."
+
+[[panels]]
+figure = "Figure 7D(iii)"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Wet-lab mFISH microscopy images and manual puncta quantification of miR-10b-5p in de-repressed versus other MSNs."
+
+[[panels]]
+figure = "Figure 7E"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "HOX-score Spearman correlation volcano plots by snRNA-seq and Visium HD spatial transcriptomics, cross-technology UpSet plot, SREBF2 and TNRC6A scatterplots, and FAIM2 and MOAP1 spatial ROIs from GSE327450_MSN.rds, GSE337131 GSM9848654, and Data S15 (mmc16.xlsx)."
+
+[[panels]]
+figure = "Figure 7F(i)"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Visium HD spatial maps of HOX gene score and de-repressed MSN-enriched biomarker genes NEFL, UCHL1, and PRNP in early-grade HD caudate from GSE337131 GSM9848654."
+
+[[panels]]
+figure = "Figure 7F(ii-iii)"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Wet-lab 3D mFISH reconstructions of NEFL and PRNP and immunofluorescence imaging of prion protein (PrP) and EM48 aggregates in early-grade HD and control caudate."
+
+[[panels]]
+figure = "Figure 7G"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Conceptual mechanistic model schematic of MSN de-repression in early-grade Huntington's disease."
