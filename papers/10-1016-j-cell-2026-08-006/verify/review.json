@@ -1,13 +1,13 @@
 {
- "pack_hash": "8f917207db2f1683bc1a49f629cd9690dd59d923d367e7d9c9479bf588a7be78",
+ "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
  "version": "0.1.0",
- "at": "2026-12-09T07:35:08-05:00",
+ "at": "2026-12-09T14:51:29-05:00",
  "by": "RunPapers",
  "verdict": "pass",
- "note": "Round 4: all Round 3 items fixed and checked against the cluster logs. Figure 7A(iii) now draws both pair-correlation curves and the permutation null with one estimator; the authors literal call under spatstat 3.2-7 does not reproduce both printed curves either, so the grey-curve miss is recorded as a discrepancy. Figure 7A(i): full-slice R spacexr agrees with our Python solver on 96-97% of bins and also gives 36.6% HD astrocytes, so the remaining misses are not a port error. The 2E(ii) pie and the 2A legend-versus-code gene list are handled. 68 of 68 code hashes match. Remaining differences from print are recorded with tested causes. Report: projects/runpapers/tasks/T-1024/docs/review.md",
+ "note": "Round 7: both remaining items are fixed. The Figure 3G colour mismatch is now recorded as observed (print about 0.9 log-units higher on average, r = 0.79 across 49 shared dots) with the printed quantity unspecified and the cause not identified, and controlled-access attributions are limited to percent-expressing sizes, the 40 cells below CPM 1, and the TAFA1 rows. The TAC3 interneuron level in Figure 1D (about 112 printed vs 131) is recorded as a discrepancy alongside CHAT-NGFR and D2-TAFA1, with printed row orderings preserved. All 74 code hashes match, L1 and lint pass, and the revised recipes rerun identically from their declared files. Every panel is defensible against the published figure, with all remaining differences recorded.",
  "figures": {
-  "fig7a": "pass: single estimator for both curves and null; R-port agreement measured; residual gaps recorded as discrepancies with tested causes",
-  "fig2eii": "pass: all four slices recorded as discrepancies",
-  "fig2aii": "pass: legend versus code gene list stated in SKILL.md"
+  "fig1d": "pass: printed row orderings reproduced; CHAT-NGFR, D2-TAFA1 and TAC3 levels recorded as discrepancies",
+  "fig3d": "pass: counts match printed colours in all 12 deposited rows",
+  "fig3g": "pass: 15 stars and 6 outlines match; colour offset recorded with cause not identified"
  }
 }
