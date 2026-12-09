@@ -34,8 +34,8 @@ import numpy as np
 import pandas as pd
 from scipy import io as spio
 from scipy import sparse
+from scipy.sparse.linalg import LinearOperator, svds
 from sklearn.cluster import MiniBatchKMeans
-from sklearn.decomposition import TruncatedSVD
 from sklearn.neighbors import NearestNeighbors
 import umap
 
@@ -98,94 +98,72 @@ WS_SAMPLE_TO_BATCH = {
 def _harmony_cleanroom(
     Z: np.ndarray,
     batch_codes: np.ndarray,
-    extra_codes: np.ndarray | None = None,
-    n_clusters: int = 80,
+    n_clusters: int = 100,
     theta: float = 2.0,
-    theta_extra: float = 2.5,
     sigma: float = 0.1,
     ridge: float = 1.0,
     max_iter: int = 10,
+    n_blocks: int = 20,
     seed: int = 42,
 ) -> np.ndarray:
-    """Clean-room MIT NumPy/SciPy multi-covariate Harmony (Korsunsky et al. 2019) soft k-means + MoE correction."""
-    n, d = Z.shape
-    B = int(batch_codes.max()) + 1
-    # One-hot batch indicator (n x B) and prior batch proportions
-    Phi = np.zeros((n, B), dtype=np.float64)
-    Phi[np.arange(n), batch_codes] = 1.0
-    Pr_b = Phi.mean(axis=0)  # (B,)
-    Phi_design = np.hstack([np.ones((n, 1), dtype=np.float64), Phi])  # (n, B+1)
-    ridge_diag = np.diag([0.0] + [ridge] * B)
-
-    if extra_codes is not None:
-        Be = int(extra_codes.max()) + 1
-        Phi_e = np.zeros((n, Be), dtype=np.float64)
-        Phi_e[np.arange(n), extra_codes] = 1.0
-        Pr_e = Phi_e.mean(axis=0)
-
-    # Cosine-normalize Z for spherical clustering
-    Z_corr = Z.astype(np.float64, copy=True)
-    Z_cos = Z_corr / (np.linalg.norm(Z_corr, axis=1, keepdims=True) + 1e-12)
-
-    km = MiniBatchKMeans(n_clusters=n_clusters, batch_size=4096, random_state=seed, n_init=3)
-    km.fit(Z_cos)
-    Y = km.cluster_centers_.astype(np.float64)
-    Y /= np.linalg.norm(Y, axis=1, keepdims=True) + 1e-12  # (K, d)
-
-    # Initialize soft cluster assignments R (n, K)
-    sim = Z_cos @ Y.T
-    logits = (2.0 * sim - 2.0) / sigma
-    logits -= logits.max(axis=1, keepdims=True)
-    R = np.exp(logits)
-    R /= R.sum(axis=1, keepdims=True)
-
+    """Clean-room MIT NumPy/SciPy single-covariate Harmony (Korsunsky et al. 2019) with 20-block async updates."""
     rng_h = np.random.default_rng(seed)
-    R_colsum = R.sum(axis=0)
-    O = Phi.T @ R  # (B, K) observed batch x cluster counts
-    if extra_codes is not None:
-        Oe = Phi_e.T @ R
+    n, _d = Z.shape
+    B = int(batch_codes.max()) + 1
+    Phi = np.zeros((B, n), dtype=np.float32)
+    Phi[batch_codes, np.arange(n)] = 1.0
+    Pr_b = Phi.sum(axis=1, keepdims=True) / float(n)
+    Phi_moe = np.vstack([np.ones((1, n), dtype=np.float32), Phi])
 
-    n_blocks = 20
+    Z_orig = Z.astype(np.float32, copy=True)
+    Z_corr = Z_orig.copy()
+    Z_cos = Z_corr / np.maximum(np.linalg.norm(Z_corr, axis=1, keepdims=True), 1e-8)
+
+    km = MiniBatchKMeans(n_clusters=n_clusters, batch_size=8192, random_state=seed, n_init=3)
+    km.fit(Z_cos)
+    Y = km.cluster_centers_.astype(np.float32)
+    Y /= np.maximum(np.linalg.norm(Y, axis=1, keepdims=True), 1e-8)
+
+    dist = 2.0 * (1.0 - Z_cos @ Y.T)
+    logits = -dist / sigma
+    logits -= logits.max(axis=1, keepdims=True)
+    R = np.exp(logits).astype(np.float32)
+    R /= R.sum(axis=1, keepdims=True)
+    O = (Phi @ R.astype(np.float64)).astype(np.float64)
+    E = Pr_b.astype(np.float64) @ R.sum(axis=0, keepdims=True, dtype=np.float64)
+
     for _it in range(max_iter):
-        # Inner cluster refinement (Korsunsky et al. 2019): update centroids + 20 asynchronous 5%-block R updates
-        for _inner in range(2):
-            Y = R.T @ Z_cos
-            Y /= np.linalg.norm(Y, axis=1, keepdims=True) + 1e-12
-            perm = rng_h.permutation(n)
-            blocks = np.array_split(perm, n_blocks)
-            for blk in blocks:
-                R_old = R[blk]
-                O = np.maximum(O - Phi[blk].T @ R_old, 0.0)
-                R_colsum = np.maximum(R_colsum - R_old.sum(axis=0), 0.0)
-                E = np.outer(Pr_b, R_colsum)
-                log_pen = (theta * np.log((E + 1.0) / (O + 1.0)))[batch_codes[blk], :]
-                if extra_codes is not None:
-                    Oe = np.maximum(Oe - Phi_e[blk].T @ R_old, 0.0)
-                    Ee = np.outer(Pr_e, R_colsum)
-                    log_pen = log_pen + (theta_extra * np.log((Ee + 1.0) / (Oe + 1.0)))[extra_codes[blk], :]
-                logits = (2.0 * (Z_cos[blk] @ Y.T) - 2.0) / sigma + log_pen
-                logits -= logits.max(axis=1, keepdims=True)
-                R_new = np.exp(logits)
-                R_new /= R_new.sum(axis=1, keepdims=True)
-                R[blk] = R_new
-                O += Phi[blk].T @ R_new
-                R_colsum += R_new.sum(axis=0)
-                if extra_codes is not None:
-                    Oe += Phi_e[blk].T @ R_new
+        Y_raw = (R.T @ Z_cos).astype(np.float32)
+        Y = Y_raw / np.maximum(np.linalg.norm(Y_raw, axis=1, keepdims=True), 1e-8)
+        perm = rng_h.permutation(n)
+        for blk in np.array_split(perm, n_blocks):
+            O = np.maximum(O - Phi[:, blk] @ R[blk].astype(np.float64), 0.0)
+            E = np.maximum(E - Pr_b.astype(np.float64) @ R[blk].sum(axis=0, keepdims=True, dtype=np.float64), 0.0)
 
-        # Mixture-of-experts ridge regression correction per cluster
-        Z_new = Z.astype(np.float64, copy=True)
+            dist_b = 2.0 * (1.0 - Z_cos[blk] @ Y.T)
+            pen_b = np.power((E + 1.0) / (O + 1.0), theta).astype(np.float32)
+            tot = -dist_b / sigma + np.log(np.maximum(pen_b[batch_codes[blk]], 1e-12))
+            tot -= tot.max(axis=1, keepdims=True)
+            R_b = np.exp(tot).astype(np.float32)
+            R_b /= R_b.sum(axis=1, keepdims=True)
+            R[blk] = R_b
+
+            O += Phi[:, blk] @ R_b.astype(np.float64)
+            E += Pr_b.astype(np.float64) @ R_b.sum(axis=0, keepdims=True, dtype=np.float64)
+
+        Z_corr = Z_orig.copy()
         for k in range(n_clusters):
-            rk = R[:, k]
+            rk = R[:, k].astype(np.float64)
             if rk.sum() < 1e-6:
                 continue
-            P_w = Phi_design * rk[:, None]
-            lhs = P_w.T @ Phi_design + ridge_diag
-            rhs = P_w.T @ Z
-            W = np.linalg.solve(lhs, rhs)
-            Z_new -= rk[:, None] * W[1 + batch_codes, :]
-        Z_corr = Z_new
-        Z_cos = Z_corr / (np.linalg.norm(Z_corr, axis=1, keepdims=True) + 1e-12)
+            Phi_rk = Phi_moe.astype(np.float64) * rk[None, :]
+            A = Phi_rk @ Phi_moe.T.astype(np.float64)
+            for b_i in range(1, B + 1):
+                A[b_i, b_i] += ridge
+            W = np.linalg.solve(A, Phi_rk @ Z_orig.astype(np.float64))
+            W[0, :] = 0.0
+            Z_corr -= (Phi_moe.T @ W.astype(np.float32)) * R[:, k : k + 1]
+        Z_cos = Z_corr / np.maximum(np.linalg.norm(Z_corr, axis=1, keepdims=True), 1e-8)
 
     return Z_corr.astype(np.float32)
 
@@ -297,70 +275,52 @@ def main() -> None:
     meta_umap = pd.concat([ws_matched_obs.drop(columns=["ws_key"])] + dsvs_obs_parts, axis=0)
     del X_ws, dsvs_blocks
 
-    # 3. STAR Methods preprocessing: log1p(CP10K) -> top 2,500 HVGs -> PCA(50) -> Harmony -> UMAP
+    # 3. Exact STAR Methods preprocessing: log1p(CP10K) -> 50-PC zero-centered PCA on ALL common genes -> Sample-only Harmony -> Scanpy UMAP
     row_sums = np.asarray(X_all.sum(axis=1)).ravel()
     scale = np.where(row_sums > 0, 10000.0 / row_sums, 0.0).astype(np.float32)
     X_all = sparse.diags(scale) @ X_all
     X_all = X_all.tocsr()
     X_all.data = np.log1p(X_all.data)
 
-    # Select top 3,000 HVGs via exact Seurat mean-binned standardized dispersion (20 bins per batch)
-    # Matching Seurat::FindVariableFeatures(selection.method='vst'/'disp') & scanpy flavor='seurat'
-    n_cells = X_all.shape[0]
-    batches = meta_umap["batch"].astype(str).to_numpy()
-    z_disp_sum = np.zeros(X_all.shape[1], dtype=np.float64)
-    n_batches = 0
-    for b_val in np.unique(batches):
-        bm = batches == b_val
-        Xb = X_all[bm, :]
-        # Linear CP10K mean & variance for Seurat dispersion (expm1 of log1p data)
-        Xb_lin = Xb.copy()
-        Xb_lin.data = np.expm1(Xb_lin.data)
-        gm = np.asarray(Xb_lin.mean(axis=0)).ravel()
-        Xb_sq = Xb_lin.copy()
-        Xb_sq.data **= 2
-        gv = np.maximum(np.asarray(Xb_sq.mean(axis=0)).ravel() - gm ** 2, 0.0)
-        del Xb_lin, Xb_sq
-        disp = np.where(gm > 1e-4, gv / np.maximum(gm, 1e-8), 0.0)
-        log_m = np.log1p(gm)
-        log_d = np.log(np.maximum(disp, 1e-8))
-        # Bin into 20 equal-width bins of log_m (Seurat default) and z-score log_d within each bin
-        valid = (gm > 0.01) & (disp > 0)
-        z_d = np.full(X_all.shape[1], -10.0, dtype=np.float64)
-        if valid.any():
-            bins = np.linspace(log_m[valid].min() - 1e-9, log_m[valid].max() + 1e-9, 21)
-            b_idx = np.digitize(log_m, bins)
-            for bi in range(1, 22):
-                m_bi = valid & (b_idx == bi)
-                if m_bi.sum() >= 2:
-                    vals = log_d[m_bi]
-                    z_d[m_bi] = (vals - vals.mean()) / (vals.std() + 1e-8)
-                elif m_bi.sum() == 1:
-                    z_d[m_bi] = 0.0
-        z_disp_sum += z_d
-        n_batches += 1
-    hvg_idx = np.argsort(z_disp_sum / max(n_batches, 1))[::-1][:3000]
+    n_cells, n_genes_all = X_all.shape
+    col_mean = np.asarray(X_all.mean(axis=0)).ravel().astype(np.float32)
+    X_csc = X_all.tocsc()
 
-    X_hvg = X_all[:, hvg_idx].toarray().astype(np.float32)
-    del X_all
-    hm = X_hvg.mean(axis=0, keepdims=True)
-    hs = X_hvg.std(axis=0, keepdims=True)
-    X_hvg = np.clip((X_hvg - hm) / np.where(hs > 1e-6, hs, 1.0), -10.0, 10.0)
+    def _matvec(v: np.ndarray) -> np.ndarray:
+        v1 = np.asarray(v, dtype=np.float32).ravel()
+        return (X_all @ v1) - float(col_mean @ v1)
 
-    svd = TruncatedSVD(n_components=50, random_state=seed)
-    Z_pca = svd.fit_transform(X_hvg).astype(np.float32)
-    del X_hvg
+    def _rmatvec(u: np.ndarray) -> np.ndarray:
+        u1 = np.asarray(u, dtype=np.float32).ravel()
+        return (X_csc.T @ u1) - col_mean * float(u1.sum())
 
-    # Clean-room multi-covariate Harmony across Sample (22 libraries) + region (striatum/DS/VS)
+    def _matmat(V: np.ndarray) -> np.ndarray:
+        V32 = np.asarray(V, dtype=np.float32)
+        return (X_all @ V32) - (col_mean @ V32)[None, :]
+
+    def _rmatmat(U: np.ndarray) -> np.ndarray:
+        U32 = np.asarray(U, dtype=np.float32)
+        return (X_csc.T @ U32) - np.outer(col_mean, U32.sum(axis=0))
+
+    linop = LinearOperator(
+        (n_cells, n_genes_all),
+        matvec=_matvec, rmatvec=_rmatvec, matmat=_matmat, rmatmat=_rmatmat,
+        dtype=np.float32,
+    )
+    u_s, s_s, _ = svds(linop, k=50, random_state=seed)
+    ord_pc = np.argsort(s_s)[::-1]
+    Z_pca = (u_s[:, ord_pc] * s_s[ord_pc]).astype(np.float32)
+    del X_all, X_csc
+
+    # Clean-room 20-block asynchronous Harmony across Sample ALONE (22 libraries; NO region covariate)
     sample_codes = pd.Categorical(meta_umap["Sample"].astype(str)).codes
-    region_codes = pd.Categorical(meta_umap["region"].astype(str)).codes
     Z_harm = _harmony_cleanroom(
-        Z_pca, sample_codes, extra_codes=region_codes,
-        n_clusters=60, theta=2.0, theta_extra=2.0, sigma=0.1, ridge=1.0, max_iter=10, seed=seed,
+        Z_pca, sample_codes,
+        n_clusters=100, theta=2.0, sigma=0.1, ridge=1.0, max_iter=10, n_blocks=20, seed=seed,
     )
 
-    # UMAP on Harmony embedding
-    reducer = umap.UMAP(n_neighbors=30, min_dist=0.30, metric="cosine", random_state=seed, low_memory=True)
+    # Scanpy-default UMAP on Sample-harmonized 50-PC embedding
+    reducer = umap.UMAP(n_neighbors=15, min_dist=0.5, metric="euclidean", random_state=seed, low_memory=True)
     emb = reducer.fit_transform(Z_harm).astype(np.float32)
 
     # 15-NN subtype purity check on UMAP coordinates
@@ -369,11 +329,17 @@ def main() -> None:
     ct_arr = meta_umap["CellType"].astype(str).to_numpy()
     purity_15nn = float(np.mean(ct_arr[nbrs[:, 1:]] == ct_arr[:, None]))
 
-    # Dorsoventral within-island mixing entropy on DS/VS D1_matrix_MSN and D2_matrix_MSN
+    # Dorsoventral within-island mixing entropy (50D Harmony and 2D UMAP) on DS/VS D1_matrix_MSN & D2_matrix_MSN
     reg_arr = meta_umap["region"].astype(str).to_numpy()
     m_dv_mat = np.isin(reg_arr, ["DS", "VS"]) & np.isin(ct_arr, ["D1_matrix_MSN", "D2_matrix_MSN"])
-    emb_dv = emb[m_dv_mat]
     is_ds_dv = (reg_arr[m_dv_mat] == "DS").astype(np.float64)
+    _, nbrs_50d = NearestNeighbors(n_neighbors=16, n_jobs=4).fit(Z_harm[m_dv_mat]).kneighbors(Z_harm[m_dv_mat])
+    p_50d = is_ds_dv[nbrs_50d[:, 1:]].mean(axis=1)
+    dv_entropy_50d_bits = float(np.mean(-(
+        np.where(p_50d > 0.0, p_50d * np.log2(np.where(p_50d > 0.0, p_50d, 1.0)), 0.0)
+        + np.where(p_50d < 1.0, (1.0 - p_50d) * np.log2(np.where(p_50d < 1.0, 1.0 - p_50d, 1.0)), 0.0)
+    )))
+    emb_dv = emb[m_dv_mat]
     nn_dv = NearestNeighbors(n_neighbors=16, n_jobs=4).fit(emb_dv)
     _, nbrs_dv = nn_dv.kneighbors(emb_dv)
     p_ds = is_ds_dv[nbrs_dv[:, 1:]].mean(axis=1)
@@ -506,6 +472,7 @@ def main() -> None:
         "n_common_genes": int(len(common_genes)),
         "umap_15nn_subtype_purity": round(purity_15nn, 4),
         "umap_15nn_subtype_purity_gt_085": bool(purity_15nn > 0.85),
+        "dv_within_msn_island_entropy_50d_bits": round(dv_entropy_50d_bits, 4),
         "dv_within_msn_island_entropy_bits": round(dv_entropy_bits, 4),
         "dv_within_msn_island_well_mixed": bool(dv_entropy_bits > 0.70),
     }

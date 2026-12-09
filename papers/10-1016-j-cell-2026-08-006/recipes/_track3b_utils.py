@@ -160,19 +160,13 @@ def compute_spatial_score(
     X_csc: sparse.csc_matrix,
     var_names: np.ndarray,
     gene_list: list[str],
-    denom_override: int | None = None,
 ) -> tuple[np.ndarray, int]:
-    """Compute mean(log1p(counts[genes])) per Visium HD bin.
-
-    When denom_override is provided (e.g. len(gene_list)), unmapped genes from an
-    earlier GENCODE build are treated as zero count rather than inflating the mean.
-    """
+    """Compute mean(log1p(counts[found_genes])) per Visium HD bin (found-only denominator)."""
     gmap = {g: i for i, g in enumerate(var_names)}
     found = [gmap[g] for g in gene_list if g in gmap]
     sub = X_csc[:, found].copy()
     sub.data = np.log1p(sub.data)
-    denom = float(denom_override if denom_override is not None else len(found))
-    return np.asarray(sub.sum(axis=1)).ravel().astype(np.float32) / max(denom, 1.0), len(found)
+    return np.asarray(sub.sum(axis=1)).ravel().astype(np.float32) / max(float(len(found)), 1.0), len(found)
 
 
 def get_spatial_gene_log1p(X_csc: sparse.csc_matrix, var_names: np.ndarray, gene: str) -> np.ndarray:
@@ -290,17 +284,20 @@ RCTD_7_CLASSES = ["MSN", "Astrocyte", "Microglia", "Int", "Oligo", "OPC", "Epend
 RCTD_6_PLOT_CLASSES = ["MSN", "Astrocyte", "Microglia", "Int", "Oligo", "OPC"]
 
 
-def compute_uncollapsed_caudate_ref_means(
+def compute_uncollapsed_gse327450_ref_means(
     allcells_rds_path: Path,
     msn_rds_path: Path,
     min_cells: int = 25,
+    min_umi: float = 100.0,
 ) -> tuple[pd.DataFrame, list[str], list[str]]:
-    """Build uncollapsed PN_Cd caudate reference profiles for pure-Python RCTD.
+    """Build 6-donor 19-class uncollapsed GSE327450 reference profiles for pure-Python RCTD.
 
-    Re-attaches fine-grained MSN subtype annotations from GSE327450_MSN.rds onto
-    GSE327450_Allcells.rds, restricts to healthy caudate (Comparison_group == 'PN_Cd'),
-    drops unannotated 'nan' nuclei and classes with <= min_cells, and computes
-    per-class normalized gene proportions without copying the sparse matrix.
+    Re-attaches fine-grained MSN subtype annotations (including De-repressed MSN) from
+    GSE327450_MSN.rds onto GSE327450_Allcells.rds across all 6 donors (PN and HD), keeps
+    nuclei with nUMI >= min_umi and valid annotations, retains all classes with > min_cells
+    nuclei (9 MSN subtypes, 5 interneuron subtypes including D1/3 granular Int, and 5
+    non-neuronal classes), and computes per-class normalized gene proportions without copying
+    the sparse count matrix.
     """
     msn_obj = load_seurat_v5(msn_rds_path, layers=(), load_umap=False, load_meta=True)
     msn_meta = msn_obj["meta"]
@@ -315,29 +312,26 @@ def compute_uncollapsed_caudate_ref_means(
     genes = np.asarray(rds["features"], dtype=str)
     counts = rds["layers"]["counts"]  # (genes x cells) CSC
 
-    comp = meta["Comparison_group"].astype(str).to_numpy()
     raw_ct = meta["Celltype"].astype(str).to_numpy()
     mapped_ct = np.array(
         [msn_sub_map.get(bc, "MSN") if ct == "MSN" else ct for bc, ct in zip(cells, raw_ct)],
         dtype=object,
     )
 
-    pn_cd_mask = (comp == "PN_Cd") & (~np.isin(mapped_ct, ["nan", "NA", "None", ""]))
-    pn_cd_idx = np.where(pn_cd_mask)[0]
-    pn_cd_ct = mapped_ct[pn_cd_idx]
+    cell_umi = np.asarray(counts.sum(axis=0)).ravel().astype(np.float64)
+    inv_umi = np.where(cell_umi >= min_umi, 1.0 / np.maximum(cell_umi, 1.0), 0.0)
 
-    # Memory-safe column-normalized class means via matrix-vector product (no counts copy)
-    cell_umi = np.asarray(counts[:, pn_cd_idx].sum(axis=0)).ravel().astype(np.float64)
-    inv_umi_sub = np.where(cell_umi > 0.0, 1.0 / np.maximum(cell_umi, 1.0), 0.0)
+    valid_mask = (cell_umi >= min_umi) & (~np.isin(mapped_ct, ["nan", "NA", "None", "", "MSN"]))
+    valid_idx = np.where(valid_mask)[0]
+    valid_ct = mapped_ct[valid_idx]
 
-    unique_cts, ct_counts = np.unique(pn_cd_ct, return_counts=True)
+    unique_cts, ct_counts = np.unique(valid_ct, return_counts=True)
     kept_classes = [str(c) for c, n in zip(unique_cts, ct_counts) if int(n) > min_cells]
 
     prof: dict[str, np.ndarray] = {}
     for ct in kept_classes:
-        loc_idx = np.where(pn_cd_ct == ct)[0]
-        col_idx = pn_cd_idx[loc_idx]
-        w_vec = inv_umi_sub[loc_idx] / float(len(loc_idx))
+        col_idx = valid_idx[valid_ct == ct]
+        w_vec = inv_umi[col_idx] / float(len(col_idx))
         prof[ct] = np.asarray(counts[:, col_idx] @ w_vec).ravel()
 
     del counts, meta, rds
@@ -472,7 +466,8 @@ def _solve_pixels_rctd(
     W_out = np.empty((N, K), dtype=np.float32)
     S32 = S_reg.astype(np.float32)
     ST32 = np.ascontiguousarray(S32.T)
-    S_outer = np.ascontiguousarray((S32[:, :, None] * S32[:, None, :]).reshape(G, K * K))
+    triu_i, triu_j = np.triu_indices(K)
+    S_triu = np.ascontiguousarray(S32[:, triu_i] * S32[:, triu_j])
 
     lx_min = float(log_x_grid[0])
     n_grid = len(log_x_grid)
@@ -491,6 +486,7 @@ def _solve_pixels_rctd(
         nz_y = np.minimum(Y_sub.data.astype(np.int32), 100)
         nU_b = nUMI_arr[start:end].astype(np.float64)
         W = np.full((B, K), 1.0 / K, dtype=np.float64)
+        H = np.empty((B, K, K), dtype=np.float64)
 
         for _ in range(n_iter):
             U32 = (W * nU_b[:, None]).astype(np.float32)
@@ -509,7 +505,9 @@ def _solve_pixels_rctd(
                 d2[nz_r, nz_c] = D2[nz_y, idx_nz] + fr_nz * dD2[nz_y, idx_nz]
 
             grad = (-(d1 @ S32)).astype(np.float64) * nU_b[:, None]
-            H = ((-d2) @ S_outer).astype(np.float64).reshape(B, K, K) * (nU_b ** 2)[:, None, None]
+            H_triu = ((-d2) @ S_triu).astype(np.float64) * (nU_b ** 2)[:, None]
+            H[:, triu_i, triu_j] = H_triu
+            H[:, triu_j, triu_i] = H_triu
 
             eigvals, eigvecs = np.linalg.eigh(H)
             eigvals_psd = np.maximum(eigvals, 0.001)
@@ -857,6 +855,7 @@ def compute_pcf_16um(
     r_pair_max_oth = math.sqrt((math.pi * (r_max_um ** 2) + max(H_a_oth, H_a_hox)) / math.pi)
     pairs_oth, A_o, w_o = _pair_areas_and_weights(oth_xy, r_pair_max_oth)
     g_oth = _eval_area_from_pairs(n_oth, A_o, w_o, H_a_oth, use_jones_foster=False)
+    g_oth_jf = _eval_area_from_pairs(n_oth, A_o, w_o, H_a_oth, use_jones_foster=True)
 
     # 499-permutation random-labeling null: draw n_hox tiles from non-HOX MSN pool (oth_xy)
     # using the exact same area-domain Jones-Foster estimator across all r_seq
@@ -900,6 +899,7 @@ def compute_pcf_16um(
         "r_um": r_seq,
         "g_hox": g_hox,
         "g_other": g_oth,
+        "g_other_jones_foster": g_oth_jf,
         "null_median": null_med,
         "null_p05": null_p05,
         "null_p95": null_p95,

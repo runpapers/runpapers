@@ -1,8 +1,8 @@
 {
  "level": "L1",
- "pack_hash": "579ec04beb8311548e142e35af84b72c28a15b2c791936850796ff9d90ea6a94",
+ "pack_hash": "640418ab6a8897b547030714326bc401501054c338910463ae2e019636694842",
  "version": "0.1.0",
- "at": "2026-12-09T00:37:54-05:00",
+ "at": "2026-12-09T03:10:28-05:00",
  "rp_version": "0.1.0",
  "platform": "Linux x86_64 py3.13.18",
  "lint": [],
@@ -10,7 +10,7 @@
   "fig1f": {
    "panel": "Figure 1F",
    "status": "ok",
-   "seconds": 6.2,
+   "seconds": 6.4,
    "peak_rss_mb": 595,
    "pass": true,
    "checks": [
@@ -152,14 +152,14 @@
    "recipe_hash": "4e644387d3ac059a037cd2b3f3c4457345f7e83240a84ac68ecc43136bc99e21",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "579ec04beb8311548e142e35af84b72c28a15b2c791936850796ff9d90ea6a94",
-   "at": "2026-12-09T00:38:00-05:00"
+   "pack_hash": "640418ab6a8897b547030714326bc401501054c338910463ae2e019636694842",
+   "at": "2026-12-09T03:10:34-05:00"
   },
   "fig2aii": {
    "panel": "Figure 2A(ii)",
    "status": "ok",
-   "seconds": 12.02,
-   "peak_rss_mb": 3425.42,
+   "seconds": 12.84,
+   "peak_rss_mb": 3434.38,
    "pass": true,
    "checks": [
     {
@@ -193,30 +193,30 @@
     {
      "metric": "pie_d1o_pct",
      "expected": 5.0,
-     "observed": 6.73,
+     "observed": 7.91,
      "tolerance": {
       "abs": 1.0
      },
      "ok": false,
-     "detail": "|6.73 - 5.0| = 1.73 (allowed 1.0)",
+     "detail": "|7.91 - 5.0| = 2.91 (allowed 1.0)",
      "source": "Figure 2A(ii), p. 6494 (400-DPI pie angle reading: D1 outlier 5.0%)",
      "kind": "discrepancy",
      "required": false,
-     "note": "Under literal visualization_spatialpiechart.R 0.02 cutoff and complete 130-gene Data S3 log2FC > 2 denominator (unmapped GRCh38-2024-A genes = 0), D1 outlier is 6.73% (found-only >0.03 is 3.88%), reflecting a ~10% marker-list revision between the plotted list and Data S3 (analogous to CHAT 479 printed vs 431 in Data S3)."
+     "note": "Using run_spatialgenescore.R's exact found-only denominator (109 of 130 Data S3 log2FC > 2 markers detected in GRCh38-2024-A) at the literal visualization_spatialpiechart.R:313 cutoff (MSN > 0.05, D1o > 0.02, show_both = False) yields 7.91% (3.88% at > 0.03), whereas score_gene_sets.xlsx (log2FC > 1, 345/409 genes; 214/409 in create.RCTD gene_list_bulk) yields 32.16% (31.42% on gene_list_bulk); the exact marker-list and threshold pair used for the printed 5.0% wedge is not deposited."
     },
     {
      "metric": "pie_d2o_pct",
      "expected": 0.8,
-     "observed": 1.01,
+     "observed": 2.79,
      "tolerance": {
       "abs": 0.4
      },
-     "ok": true,
-     "detail": "|1.01 - 0.8| = 0.21 (allowed 0.4)",
+     "ok": false,
+     "detail": "|2.79 - 0.8| = 1.99 (allowed 0.4)",
      "source": "Figure 2A(ii), p. 6494 (400-DPI pie angle reading: D2 outlier 0.8%)",
-     "kind": "figure",
-     "required": true,
-     "note": "Complete 113-gene Data S3 log2FC > 2 denominator (unmapped GRCh38-2024-A genes set to 0) at literal 0.02 cutoff yields 1.01% D2 outlier."
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Using run_spatialgenescore.R's exact found-only denominator (94 of 113 Data S3 log2FC > 2 markers detected in GRCh38-2024-A) at the literal visualization_spatialpiechart.R:314 cutoff (> 0.02) yields 2.79% D2 outlier (0.57% at > 0.03); the exact marker-list and threshold pair used for the printed 0.8% wedge is not deposited."
     },
     {
      "metric": "d1o_peak_inside_expected_coord",
@@ -258,7 +258,7 @@
      "source": "Figure 2A(ii) vs score_gene_sets.xlsx log2FC > 1 list at example 0.02 cutoff",
      "kind": "discrepancy",
      "required": false,
-     "note": "score_gene_sets.xlsx stores looser log2FC > 1 lists (409 D1o / 333 D2o) inflating D1 outlier to 32.16% at the example 0.02 cutoff vs 6.73% using Data S3 log2FC > 2."
+     "note": "score_gene_sets.xlsx stores looser log2FC > 1 lists (409 D1o / 333 D2o) inflating D1 outlier to 32.16% at the example 0.02 cutoff vs 7.91% using found-only Data S3 log2FC > 2."
     }
    ],
    "figures": [
@@ -267,20 +267,20 @@
    ],
    "code_hashes": {
     "recipes/_rds_reader.py": "a2cad41e7ea097b33f694a5f6f9c0c05108c068979a660b34da6cbc0377678c1",
-    "recipes/_track3b_utils.py": "cf0b221ddbeffffe345415cb684040bc980e048844984e35b59c4e6d8af66026",
-    "recipes/fig2aii.py": "66f4706f129b85f5ede096f97e6fd23bbcd006277dbc97d5714c9cfa5914c4e3"
+    "recipes/_track3b_utils.py": "24e57b21904bfef3729999f34bb65422ee0dd8cfd49228f7eaff5140d5fd6834",
+    "recipes/fig2aii.py": "8376a2ea8d2199229bf1a41e6f6971ac175fe46285f1ae88175ebdc532bc55bc"
    },
-   "recipe_hash": "cf6223c562832e9024a8b6d11587b4b8ee1e3e65b5da1a19f1f2820830154528",
+   "recipe_hash": "4c4a1e86bdefe3810891b6e03ada4198da6bd4fee451faa3d32055d482e4eb07",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "579ec04beb8311548e142e35af84b72c28a15b2c791936850796ff9d90ea6a94",
-   "at": "2026-12-09T00:37:39-05:00"
+   "pack_hash": "640418ab6a8897b547030714326bc401501054c338910463ae2e019636694842",
+   "at": "2026-12-09T03:10:11-05:00"
   },
   "fig2eii": {
    "panel": "Figure 2E(ii)",
    "status": "ok",
-   "seconds": 5.54,
-   "peak_rss_mb": 3435.77,
+   "seconds": 12.07,
+   "peak_rss_mb": 3435.65,
    "pass": true,
    "checks": [
     {
@@ -300,44 +300,44 @@
     {
      "metric": "pie_adcyap1_only_pct",
      "expected": 12.2,
-     "observed": 12.76,
+     "observed": 10.48,
      "tolerance": {
       "abs": 1.5
      },
-     "ok": true,
-     "detail": "|12.76 - 12.2| = 0.56 (allowed 1.5)",
+     "ok": false,
+     "detail": "|10.48 - 12.2| = 1.72 (allowed 1.5)",
      "source": "Figure 2E(ii), p. 6494 (400-DPI pie angle reading: ADCYAP1+ 12.2%)",
-     "kind": "figure",
-     "required": true,
-     "note": "Complete 431-gene Data S3 log2FC > 2 denominator at literal 0.05/0.6 cutoffs (n=721 CHAT+ bins) yields 12.76% ADCYAP1+ only."
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Using run_spatialgenescore.R's exact found-only denominator on Data S3 log2FC > 2 (351 of 431 CHAT markers detected in GRCh38-2024-A; 316 with rowSums >= 1) at literal 0.05/0.6 cutoffs (n = 1,069 CHAT+ bins) yields 10.48% ADCYAP1+ only vs 12.2% printed; score_gene_sets.xlsx (955 markers; 808 in GRCh38-2024-A, 735 with rowSums >= 1) has only 361 genes in create.RCTD gene_list_bulk (3,541 genes, which omits ADCYAP1 and GNRH1), so the un-deposited 479-gene CHAT list printed in the header reflects an earlier pre-revision Data S3 build."
     },
     {
      "metric": "pie_gnrh1_only_pct",
      "expected": 22.2,
-     "observed": 23.3,
+     "observed": 17.96,
      "tolerance": {
       "abs": 1.5
      },
-     "ok": true,
-     "detail": "|23.3 - 22.2| = 1.1 (allowed 1.5)",
+     "ok": false,
+     "detail": "|17.96 - 22.2| = 4.24 (allowed 1.5)",
      "source": "Figure 2E(ii), p. 6494 (400-DPI pie angle reading: GNRH1+ 22.2%)",
-     "kind": "figure",
-     "required": true,
-     "note": "Complete 431-gene Data S3 log2FC > 2 denominator at literal 0.05/0.6 cutoffs (n=721 CHAT+ bins) yields 23.30% GNRH1+ only."
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Using run_spatialgenescore.R's exact found-only denominator on Data S3 log2FC > 2 (351 of 431 CHAT markers in GRCh38-2024-A, n = 1,069 CHAT+ bins) at literal 0.05/0.6 cutoffs yields 17.96% GNRH1+ only vs 22.2% printed; the un-deposited 479-gene CHAT marker list printed in the Figure 2E(ii) header reflects an earlier pre-revision Data S3 build."
     },
     {
      "metric": "pie_both_pct",
      "expected": 6.7,
-     "observed": 7.63,
+     "observed": 5.43,
      "tolerance": {
       "abs": 1.5
      },
      "ok": true,
-     "detail": "|7.63 - 6.7| = 0.93 (allowed 1.5)",
+     "detail": "|5.43 - 6.7| = 1.27 (allowed 1.5)",
      "source": "Figure 2E(ii), p. 6494 (400-DPI pie angle reading: dual+ 6.7%)",
      "kind": "figure",
      "required": true,
-     "note": "Complete 431-gene Data S3 log2FC > 2 denominator at literal 0.05/0.6 cutoffs (n=721 CHAT+ bins) yields 7.63% dual ADCYAP1+/GNRH1+."
+     "note": "Using run_spatialgenescore.R's exact found-only denominator on Data S3 log2FC > 2 (351 of 431 CHAT markers in GRCh38-2024-A, n = 1,069 CHAT+ bins) at literal 0.05/0.6 cutoffs yields 5.43% dual ADCYAP1+/GNRH1+."
     },
     {
      "metric": "n_roi1_chat_circles",
@@ -435,21 +435,21 @@
      "source": "Figure 2E(ii) header 'CHAT gene score (479 genes)' vs Data S3 log2FC > 2",
      "kind": "discrepancy",
      "required": false,
-     "note": "Published Data S3 log2FC > 2 yields 431 CHAT markers (score_gene_sets.xlsx log2FC > 1 has 955) rather than 479 printed in the Figure 2E(ii) overview header."
+     "note": "Published Data S3 log2FC > 2 yields 431 CHAT markers (351 detected in GRCh38-2024-A, 316 with rowSums >= 1), whereas score_gene_sets.xlsx log2FC > 1 has 955 (808 in GRCh38-2024-A, 735 with rowSums >= 1, and 361 in create.RCTD gene_list_bulk which omits ADCYAP1 and GNRH1); the un-deposited 479-gene CHAT list printed in the Figure 2E(ii) header reflects an earlier pre-revision Data S3 build (analogous to Data S7 in Figure 3F)."
     },
     {
      "metric": "pie_neither_pct",
      "expected": 58.9,
-     "observed": 56.31,
+     "observed": 66.14,
      "tolerance": {
       "abs": 1.5
      },
      "ok": false,
-     "detail": "|56.31 - 58.9| = 2.59 (allowed 1.5)",
+     "detail": "|66.14 - 58.9| = 7.24 (allowed 1.5)",
      "source": "Figure 2E(ii), p. 6494 (400-DPI pie angle reading: neither 58.9%)",
      "kind": "discrepancy",
      "required": false,
-     "note": "Dividing by all 431 Data S3 log2FC > 2 markers at literal 0.05/0.6 cutoffs matches all three neuropeptide+ slices within 0.6-1.1 pts, while their combined +2.6-pt sum shifts neither from 58.9% to 56.31% due to the 431-gene Data S3 list vs the 479-gene printed header."
+     "note": "Using run_spatialgenescore.R's exact found-only denominator on Data S3 log2FC > 2 (351 of 431 CHAT markers in GRCh38-2024-A, n = 1,069 CHAT+ bins) at literal 0.05/0.6 cutoffs yields 66.14% neither vs 58.9% printed (while pie_both_pct = 5.43% matches 6.7 +/- 1.5%); the un-deposited 479-gene CHAT list printed in the Figure 2E(ii) header reflects an earlier pre-revision Data S3 build."
     }
    ],
    "figures": [
@@ -458,19 +458,19 @@
    ],
    "code_hashes": {
     "recipes/_rds_reader.py": "a2cad41e7ea097b33f694a5f6f9c0c05108c068979a660b34da6cbc0377678c1",
-    "recipes/_track3b_utils.py": "cf0b221ddbeffffe345415cb684040bc980e048844984e35b59c4e6d8af66026",
-    "recipes/fig2eii.py": "d6ad14ef9ee2e2964295cb7bd724462e7820154b6a9fd9d2af3964012a4e2562"
+    "recipes/_track3b_utils.py": "24e57b21904bfef3729999f34bb65422ee0dd8cfd49228f7eaff5140d5fd6834",
+    "recipes/fig2eii.py": "d57f5e3ec49ac6a1673943e6c397575417d34a9a04d9c12e1423774f2fdb58f0"
    },
-   "recipe_hash": "582d5a70617204bd011e846f78fc6757627e2c88e91608d9077944ae8b42b399",
+   "recipe_hash": "991303c8b412272fba31391f5a2f8f576dc2212f554a547c3aca1583c356c056",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "579ec04beb8311548e142e35af84b72c28a15b2c791936850796ff9d90ea6a94",
-   "at": "2026-12-09T00:37:39-05:00"
+   "pack_hash": "640418ab6a8897b547030714326bc401501054c338910463ae2e019636694842",
+   "at": "2026-12-09T03:10:11-05:00"
   },
   "fig3c": {
    "panel": "Figure 3C",
    "status": "ok",
-   "seconds": 1.5,
+   "seconds": 1.6,
    "peak_rss_mb": 128,
    "pass": true,
    "checks": [
@@ -542,13 +542,13 @@
    "recipe_hash": "d2759b2a34e5992087d85f2b66e4f8283b4c91b1683349222f84e0dcd1c36025",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "579ec04beb8311548e142e35af84b72c28a15b2c791936850796ff9d90ea6a94",
-   "at": "2026-12-09T00:38:02-05:00"
+   "pack_hash": "640418ab6a8897b547030714326bc401501054c338910463ae2e019636694842",
+   "at": "2026-12-09T03:10:36-05:00"
   },
   "fig3e": {
    "panel": "Figure 3E",
    "status": "ok",
-   "seconds": 3.2,
+   "seconds": 3.1,
    "peak_rss_mb": 153,
    "pass": true,
    "checks": [
@@ -648,13 +648,13 @@
    "recipe_hash": "c3af5502165db380b68a241956fdf7e4e3d9938ae216a7c1172a743f802c0d3f",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "579ec04beb8311548e142e35af84b72c28a15b2c791936850796ff9d90ea6a94",
-   "at": "2026-12-09T00:38:05-05:00"
+   "pack_hash": "640418ab6a8897b547030714326bc401501054c338910463ae2e019636694842",
+   "at": "2026-12-09T03:10:39-05:00"
   },
   "fig3f": {
    "panel": "Figure 3F",
    "status": "ok",
-   "seconds": 3.0,
+   "seconds": 3.1,
    "peak_rss_mb": 179,
    "pass": true,
    "checks": [
@@ -763,19 +763,19 @@
    ],
    "code_hashes": {
     "recipes/_atlas_helpers.py": "dab7f7d64bdc7a457758c94a6807d618a44551f397b34a84ba7ed8d38ae93c64",
-    "recipes/fig3f.py": "6f2b7ae6d2ebc66b72cdc157f26b33a00ede504fdcb43496241e0421fcc34248"
+    "recipes/fig3f.py": "121d48d9dc0fc3a4584f3b6003d1c4d6b20d0ae93268e06482e4f95002ec8615"
    },
-   "recipe_hash": "da53c11a8aa96a2c348cfe65a726b3a6764c7d3a07993caa1ef83c39a54f786b",
+   "recipe_hash": "3a77b2281b62bc3cf330d7aaf071861c21a00b361b6792d6a7adf50dd162bada",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "579ec04beb8311548e142e35af84b72c28a15b2c791936850796ff9d90ea6a94",
-   "at": "2026-12-09T00:38:08-05:00"
+   "pack_hash": "640418ab6a8897b547030714326bc401501054c338910463ae2e019636694842",
+   "at": "2026-12-09T03:10:42-05:00"
   },
   "fig4a": {
    "panel": "Figure 4A",
    "status": "ok",
-   "seconds": 212.39,
-   "peak_rss_mb": 13285.32,
+   "seconds": 362.03,
+   "peak_rss_mb": 7483.82,
    "pass": true,
    "checks": [
     {
@@ -888,7 +888,7 @@
      "source": "Figure 4A inset, p. 6499 (DS and VS nuclei intermixed in MSN islands)",
      "kind": "figure",
      "required": true,
-     "note": "50-PC 20-block asynchronous Harmony integration intermixes dorsal and ventral nuclei within D1 and D2 matrix MSN islands (15-NN binary DS/VS Shannon entropy = 0.7723 > 0.70 bits)."
+     "note": "Exact STAR Methods 50-PC zero-centered PCA across all 27,805 common genes (no HVG filter, no unit-variance scaling) integrated with 20-block asynchronous Harmony across Sample alone (22 libraries, no region covariate) intermixes DS and VS nuclei within D1 and D2 matrix MSN islands (2D 15-NN DS/VS Shannon entropy = 0.8240 > 0.70 bits) while maintaining 91.22% (>85%) 15-NN subtype purity."
     }
    ],
    "figures": [
@@ -897,19 +897,19 @@
    ],
    "code_hashes": {
     "recipes/_track2_utils.py": "4dfdbafbbbe0ce679318c638087f50496dffd4739e864ba930a7db9d0237ee8c",
-    "recipes/fig4a.py": "5e34bca9796f9e183e3ea40771b428f1f9c2c9828b29403c6265e2a7f80eb26f"
+    "recipes/fig4a.py": "2e08470bbe0427db7f1e574575161f5ddcfb9bb7201cb0d339b5993100ac8bcf"
    },
-   "recipe_hash": "6aec8123320c1bf9728301a20ae8d3c607527a819cda9224b7e9a4b513ddada3",
+   "recipe_hash": "a35bf2de3692a2ff4d3a6ce9d9cb8329edec0e4ac232e0c63cf049888ab0e9be",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "579ec04beb8311548e142e35af84b72c28a15b2c791936850796ff9d90ea6a94",
-   "at": "2026-12-09T00:37:39-05:00"
+   "pack_hash": "640418ab6a8897b547030714326bc401501054c338910463ae2e019636694842",
+   "at": "2026-12-09T03:10:09-05:00"
   },
   "fig4b": {
    "panel": "Figure 4B",
    "status": "ok",
-   "seconds": 8.4,
-   "peak_rss_mb": 752,
+   "seconds": 8.2,
+   "peak_rss_mb": 753,
    "pass": true,
    "checks": [
     {
@@ -1008,14 +1008,14 @@
    "recipe_hash": "110a89b1a861126a5182fed184ff04deabf7c966cd474ccc0228e7a6b344fff3",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "579ec04beb8311548e142e35af84b72c28a15b2c791936850796ff9d90ea6a94",
-   "at": "2026-12-09T00:38:17-05:00"
+   "pack_hash": "640418ab6a8897b547030714326bc401501054c338910463ae2e019636694842",
+   "at": "2026-12-09T03:10:50-05:00"
   },
   "fig4c": {
    "panel": "Figure 4C",
    "status": "ok",
    "seconds": 3.6,
-   "peak_rss_mb": 160,
+   "peak_rss_mb": 161,
    "pass": true,
    "checks": [
     {
@@ -1072,8 +1072,8 @@
    "recipe_hash": "58bb7633117026fb8e4d01f613e811cb5419c5c2d446f0ef97b60d003aa27ab5",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "579ec04beb8311548e142e35af84b72c28a15b2c791936850796ff9d90ea6a94",
-   "at": "2026-12-09T00:38:20-05:00"
+   "pack_hash": "640418ab6a8897b547030714326bc401501054c338910463ae2e019636694842",
+   "at": "2026-12-09T03:10:54-05:00"
   },
   "fig4di": {
    "panel": "Figure 4D(i)",
@@ -1122,13 +1122,13 @@
    "recipe_hash": "4f36894f0d636b0411a793819eab26a77d417c8978b1a5541bd4d90ca5b95602",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "579ec04beb8311548e142e35af84b72c28a15b2c791936850796ff9d90ea6a94",
-   "at": "2026-12-09T00:38:23-05:00"
+   "pack_hash": "640418ab6a8897b547030714326bc401501054c338910463ae2e019636694842",
+   "at": "2026-12-09T03:10:56-05:00"
   },
   "fig4f": {
    "panel": "Figure 4F",
    "status": "ok",
-   "seconds": 3.0,
+   "seconds": 3.1,
    "peak_rss_mb": 173,
    "pass": true,
    "checks": [
@@ -1172,14 +1172,14 @@
    "recipe_hash": "64417dbefc0255e1edadaca4b6e5b54a39d4096e2d31d162a336b77c4f36e3e2",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "579ec04beb8311548e142e35af84b72c28a15b2c791936850796ff9d90ea6a94",
-   "at": "2026-12-09T00:38:26-05:00"
+   "pack_hash": "640418ab6a8897b547030714326bc401501054c338910463ae2e019636694842",
+   "at": "2026-12-09T03:11:00-05:00"
   },
   "fig4g": {
    "panel": "Figure 4G",
    "status": "ok",
    "seconds": 3.5,
-   "peak_rss_mb": 229,
+   "peak_rss_mb": 228,
    "pass": true,
    "checks": [
     {
@@ -1236,8 +1236,8 @@
    "recipe_hash": "8ffbf58f941150da2a37d8351adcf9b6d6530d259a55409387cfcde7a63db01b",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "579ec04beb8311548e142e35af84b72c28a15b2c791936850796ff9d90ea6a94",
-   "at": "2026-12-09T00:38:30-05:00"
+   "pack_hash": "640418ab6a8897b547030714326bc401501054c338910463ae2e019636694842",
+   "at": "2026-12-09T03:11:03-05:00"
   },
   "fig4h": {
    "panel": "Figure 4H",
@@ -1314,13 +1314,13 @@
    "recipe_hash": "23c8b441051821a2a14826f443f3c4ab8e2a288b55f6e23df78f96e1dad189da",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "579ec04beb8311548e142e35af84b72c28a15b2c791936850796ff9d90ea6a94",
-   "at": "2026-12-09T00:38:32-05:00"
+   "pack_hash": "640418ab6a8897b547030714326bc401501054c338910463ae2e019636694842",
+   "at": "2026-12-09T03:11:05-05:00"
   },
   "fig4i": {
    "panel": "Figure 4I",
    "status": "ok",
-   "seconds": 3.2,
+   "seconds": 3.3,
    "peak_rss_mb": 151,
    "pass": true,
    "checks": [
@@ -1378,13 +1378,13 @@
    "recipe_hash": "f68194a021acb813cc3d1d8adcb40670a1533bbc4cf975743fd2bc86bc44a49c",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "579ec04beb8311548e142e35af84b72c28a15b2c791936850796ff9d90ea6a94",
-   "at": "2026-12-09T00:38:35-05:00"
+   "pack_hash": "640418ab6a8897b547030714326bc401501054c338910463ae2e019636694842",
+   "at": "2026-12-09T03:11:09-05:00"
   },
   "fig5a": {
    "panel": "Figure 5A",
    "status": "ok",
-   "seconds": 9.7,
+   "seconds": 9.5,
    "peak_rss_mb": 336,
    "pass": true,
    "checks": [
@@ -1470,14 +1470,14 @@
    "recipe_hash": "71a572282a086807835b822e27985af18272eb35c153e955e8c17b9ea799db51",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "579ec04beb8311548e142e35af84b72c28a15b2c791936850796ff9d90ea6a94",
-   "at": "2026-12-09T00:38:45-05:00"
+   "pack_hash": "640418ab6a8897b547030714326bc401501054c338910463ae2e019636694842",
+   "at": "2026-12-09T03:11:18-05:00"
   },
   "fig5bi": {
    "panel": "Figure 5B(i)",
    "status": "ok",
-   "seconds": 2.6,
-   "peak_rss_mb": 171,
+   "seconds": 2.8,
+   "peak_rss_mb": 170,
    "pass": true,
    "checks": [
     {
@@ -1543,18 +1543,18 @@
    ],
    "code_hashes": {
     "recipes/_atlas_helpers.py": "dab7f7d64bdc7a457758c94a6807d618a44551f397b34a84ba7ed8d38ae93c64",
-    "recipes/fig5bi.py": "484eb0c1b94cb9ec92f9fbe69410936a61039fb7188e459013d0c0f6deb3b867"
+    "recipes/fig5bi.py": "f73b264d5f95155f6c1174c22142c49c3ead2f4816524a221057482fb8817431"
    },
-   "recipe_hash": "3f677fd4ed92d93b57579b3aefed22d208c24d1f2a0e4f78aeb2c936eafaca57",
+   "recipe_hash": "a5d89229e436bf37c7ec2d0df7b61bab513c7d48a7927a1deef4be6724e7dd9d",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "579ec04beb8311548e142e35af84b72c28a15b2c791936850796ff9d90ea6a94",
-   "at": "2026-12-09T00:38:47-05:00"
+   "pack_hash": "640418ab6a8897b547030714326bc401501054c338910463ae2e019636694842",
+   "at": "2026-12-09T03:11:21-05:00"
   },
   "fig5c": {
    "panel": "Figure 5C",
    "status": "ok",
-   "seconds": 2.6,
+   "seconds": 2.7,
    "peak_rss_mb": 158,
    "pass": true,
    "checks": [
@@ -1598,13 +1598,13 @@
    "recipe_hash": "c865b64b5ab218cd7c80c16dbce1f502d8caa84406d275de0ad880dd4f18260c",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "579ec04beb8311548e142e35af84b72c28a15b2c791936850796ff9d90ea6a94",
-   "at": "2026-12-09T00:38:50-05:00"
+   "pack_hash": "640418ab6a8897b547030714326bc401501054c338910463ae2e019636694842",
+   "at": "2026-12-09T03:11:24-05:00"
   },
   "fig5d": {
    "panel": "Figure 5D",
    "status": "ok",
-   "seconds": 2.2,
+   "seconds": 2.3,
    "peak_rss_mb": 146,
    "pass": true,
    "checks": [
@@ -1676,13 +1676,13 @@
    "recipe_hash": "e725047dca61e033fabfa9f4b95c0df7e1fd90b154d3fc9e9d44e8e758dfc06c",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "579ec04beb8311548e142e35af84b72c28a15b2c791936850796ff9d90ea6a94",
-   "at": "2026-12-09T00:38:52-05:00"
+   "pack_hash": "640418ab6a8897b547030714326bc401501054c338910463ae2e019636694842",
+   "at": "2026-12-09T03:11:26-05:00"
   },
   "fig6a": {
    "panel": "Figure 6A",
    "status": "ok",
-   "seconds": 4.7,
+   "seconds": 4.9,
    "peak_rss_mb": 254,
    "pass": true,
    "checks": [
@@ -1740,8 +1740,8 @@
    "recipe_hash": "aeeda15099f043d6bc57b245f6aefce1edd5ef3aa04eb39552ddd91cfc345358",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "579ec04beb8311548e142e35af84b72c28a15b2c791936850796ff9d90ea6a94",
-   "at": "2026-12-09T00:38:57-05:00"
+   "pack_hash": "640418ab6a8897b547030714326bc401501054c338910463ae2e019636694842",
+   "at": "2026-12-09T03:11:31-05:00"
   },
   "fig6d": {
    "panel": "Figure 6D",
@@ -1875,8 +1875,8 @@
    "recipe_hash": "8b85ebf1d4658ccae0cb94c5948a4b3ba62fa273af0f9a78e2f04c039a072244",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "579ec04beb8311548e142e35af84b72c28a15b2c791936850796ff9d90ea6a94",
-   "at": "2026-12-09T00:37:39-05:00"
+   "pack_hash": "640418ab6a8897b547030714326bc401501054c338910463ae2e019636694842",
+   "at": "2026-12-09T03:10:03-05:00"
   },
   "fig6e": {
    "panel": "Figure 6E",
@@ -2108,14 +2108,14 @@
    "recipe_hash": "ce7ec509b6ee85ab44d0008841d0e4665561b72325a4218e3154ea415055ae4e",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "579ec04beb8311548e142e35af84b72c28a15b2c791936850796ff9d90ea6a94",
-   "at": "2026-12-09T00:37:39-05:00"
+   "pack_hash": "640418ab6a8897b547030714326bc401501054c338910463ae2e019636694842",
+   "at": "2026-12-09T03:10:04-05:00"
   },
   "fig6f": {
    "panel": "Figure 6F",
    "status": "ok",
-   "seconds": 87.76,
-   "peak_rss_mb": 8719.77,
+   "seconds": 104.77,
+   "peak_rss_mb": 8728.3,
    "pass": true,
    "checks": [
     {
@@ -2200,7 +2200,7 @@
      "source": "Figure 6F(ii), p. 6503 (400-DPI bar reading: Cd remaining MSN 36.1%)",
      "kind": "figure",
      "required": true,
-     "note": "Pooled classified-nuclei HD caudate remaining MSN share (HOX <= 0.03) is 36.22%."
+     "note": "Pooled classified-nuclei HD caudate remaining MSN share (HOX <= 0.03) is 36.22% (equal-weight per-donor mean across n = 3 donors: 36.03%)."
     },
     {
      "metric": "cd_derepressed_msn_pct",
@@ -2214,7 +2214,7 @@
      "source": "Figure 6F(ii), p. 6503 (400-DPI bar reading: Cd de-repressed 2.7%)",
      "kind": "figure",
      "required": true,
-     "note": "Pooled classified-nuclei HD caudate de-repressed MSN share (HOX > 0.03) is 3.22%."
+     "note": "Pooled classified-nuclei HD caudate de-repressed MSN share (HOX > 0.03) is 3.22% (equal-weight per-donor mean across n = 3 donors: 3.25%)."
     },
     {
      "metric": "cd_inferred_lost_msn_pct",
@@ -2228,7 +2228,7 @@
      "source": "Figure 6F(ii), p. 6503 (400-DPI bar reading: Cd lost MSN 61.2%)",
      "kind": "figure",
      "required": true,
-     "note": "Pooled classified-nuclei HD caudate inferred lost MSN share relative to PN caudate is 60.56%."
+     "note": "Pooled classified-nuclei HD caudate inferred lost MSN share relative to PN caudate is 60.56% (equal-weight per-donor mean across n = 3 donors: 60.72%)."
     },
     {
      "metric": "nac_remaining_msn_pct",
@@ -2242,7 +2242,7 @@
      "source": "Figure 6F(ii), p. 6503 (400-DPI bar reading: NAc remaining MSN 76.7%)",
      "kind": "figure",
      "required": true,
-     "note": "Pooled classified-nuclei HD NAc remaining MSN share (HOX <= 0.03) is 77.98%."
+     "note": "Pooled classified-nuclei HD NAc remaining MSN share (HOX <= 0.03) is 77.98% (equal-weight per-donor mean across n = 3 donors: 74.78%)."
     },
     {
      "metric": "nac_derepressed_msn_pct",
@@ -2256,7 +2256,7 @@
      "source": "Figure 6F(ii), p. 6503 (400-DPI bar reading: NAc de-repressed 4.4%)",
      "kind": "figure",
      "required": true,
-     "note": "Pooled classified-nuclei HD NAc de-repressed MSN share (HOX > 0.03) is 3.79%."
+     "note": "Pooled classified-nuclei HD NAc de-repressed MSN share (HOX > 0.03) is 3.79% (equal-weight per-donor mean across n = 3 donors: 3.37%)."
     },
     {
      "metric": "nac_inferred_lost_msn_pct",
@@ -2270,7 +2270,7 @@
      "source": "Figure 6F(ii), p. 6503 (400-DPI bar reading: NAc lost MSN 18.9%)",
      "kind": "figure",
      "required": true,
-     "note": "Pooled classified-nuclei HD NAc inferred lost MSN share relative to PN NAc is 18.22%."
+     "note": "Pooled classified-nuclei HD NAc inferred lost MSN share relative to PN NAc is 18.22% (equal-weight per-donor mean across n = 3 donors: 21.85%)."
     }
    ],
    "figures": [
@@ -2280,13 +2280,13 @@
    "code_hashes": {
     "recipes/_rds_reader.py": "a2cad41e7ea097b33f694a5f6f9c0c05108c068979a660b34da6cbc0377678c1",
     "recipes/_track2_utils.py": "4dfdbafbbbe0ce679318c638087f50496dffd4739e864ba930a7db9d0237ee8c",
-    "recipes/fig6f.py": "b31659d5aaa828fd955e2707c3f94b311399a1845ebd5fa895b6f4b84b684821"
+    "recipes/fig6f.py": "4cf2ef749715b640d39002a56e87ee9ee6a33bb870e4380b97a211a1a4e0718a"
    },
-   "recipe_hash": "9f33db1acf9c5eb1a9a0a4af308ba2b740f6bcbd72636b9159c042eda2b559e3",
+   "recipe_hash": "f5940cdc1d0d933effe5757f5d835ec70bdb0dfbf6fa9441d8ebcd2cf321e23d",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "579ec04beb8311548e142e35af84b72c28a15b2c791936850796ff9d90ea6a94",
-   "at": "2026-12-09T00:37:39-05:00"
+   "pack_hash": "640418ab6a8897b547030714326bc401501054c338910463ae2e019636694842",
+   "at": "2026-12-09T03:10:10-05:00"
   },
   "fig6g": {
    "panel": "Figure 6G",
@@ -2406,127 +2406,127 @@
    "recipe_hash": "312b426e993a1dcc2ebf64fb3b4869c32697696f7fe23ad4c65c9ecda320664f",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "579ec04beb8311548e142e35af84b72c28a15b2c791936850796ff9d90ea6a94",
-   "at": "2026-12-09T00:37:39-05:00"
+   "pack_hash": "640418ab6a8897b547030714326bc401501054c338910463ae2e019636694842",
+   "at": "2026-12-09T03:10:05-05:00"
   },
   "fig7a": {
    "panel": "Figure 7A(i-iv)",
    "status": "ok",
-   "seconds": 2399.94,
-   "peak_rss_mb": 18170.12,
+   "seconds": 1655.71,
+   "peak_rss_mb": 18175.06,
    "pass": true,
    "checks": [
     {
      "metric": "hd_rctd_msn_pct",
      "expected": 12.5,
-     "observed": 12.47,
+     "observed": 13.24,
      "tolerance": {
       "abs": 2.0
      },
      "ok": true,
-     "detail": "|12.47 - 12.5| = 0.03 (allowed 2.0)",
+     "detail": "|13.24 - 12.5| = 0.74 (allowed 2.0)",
      "source": "Figure 7A(i) & Figure S19E (400-DPI pie: HD Cd MSN 12.5%)",
      "kind": "figure",
      "required": true,
-     "note": "Uncollapsed 17-class PN caudate RCTD recovers 12.47% MSN pixels across 684,830 HD caudate bins."
+     "note": "6-donor 19-class uncollapsed GSE327450 reference RCTD (including HD nuclei, De-repressed MSN, and D1/3 granular Int) recovers 13.24% MSN pixels across 684,830 HD caudate bins."
     },
     {
      "metric": "hd_rctd_astro_pct",
      "expected": 40.0,
-     "observed": 38.0,
+     "observed": 36.21,
      "tolerance": {
       "abs": 2.5
      },
-     "ok": true,
-     "detail": "|38.0 - 40.0| = 2 (allowed 2.5)",
+     "ok": false,
+     "detail": "|36.21 - 40.0| = 3.79 (allowed 2.5)",
      "source": "Figure 7A(i) & Figure S19E (400-DPI pie: HD Cd Astrocyte 40.0%)",
-     "kind": "figure",
-     "required": true,
-     "note": "Uncollapsed 17-class PN caudate RCTD recovers 38.00% Astrocyte pixels across 684,830 HD caudate bins."
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Using the 6-donor 19-class uncollapsed GSE327450 reference required by STAR Methods and run_spatialsetup_HDproject.R:125-152 (9 MSN subtypes including De-repressed MSN, 5 interneuron subtypes including D1/3 granular Int, and 5 non-neuronal classes, verified identical to R spacexr doublet_mode='doublet' + .add_pan_type), HD Caudate recovers 13.24% MSN, 40.03% Oligo, 36.21% Astrocyte (-3.79 pp vs 40.0% printed at full-slice sigma = 0.45), and 6.02% Int while PN Caudate yields 68.45% MSN, 17.98% Oligo, 4.93% Astrocyte, and 6.96% Int (also tested with Caudate-only PN_Cd+HD_Cd and with the 18,613 NA cells added as a 20th Endothelial class); the cause of the remaining offset relative to Figure S19E is not identified from the deposited files and code."
     },
     {
      "metric": "hd_rctd_oligo_pct",
      "expected": 38.5,
-     "observed": 38.6,
+     "observed": 40.03,
      "tolerance": {
       "abs": 2.0
      },
      "ok": true,
-     "detail": "|38.6 - 38.5| = 0.1 (allowed 2.0)",
+     "detail": "|40.03 - 38.5| = 1.53 (allowed 2.0)",
      "source": "Figure 7A(i) & Figure S19E (400-DPI pie: HD Cd Oligo 38.5%)",
      "kind": "figure",
      "required": true,
-     "note": "Uncollapsed 17-class PN caudate RCTD recovers 38.60% Oligodendrocyte pixels across 684,830 HD caudate bins."
+     "note": "6-donor 19-class uncollapsed GSE327450 reference RCTD recovers 40.03% Oligodendrocyte pixels across 684,830 HD caudate bins."
     },
     {
      "metric": "hd_rctd_int_pct",
      "expected": 7.0,
-     "observed": 6.79,
+     "observed": 6.02,
      "tolerance": {
       "abs": 1.5
      },
      "ok": true,
-     "detail": "|6.79 - 7.0| = 0.21 (allowed 1.5)",
+     "detail": "|6.02 - 7.0| = 0.98 (allowed 1.5)",
      "source": "Figure 7A(i) & Figure S19E (400-DPI pie: HD Cd Interneuron 7.0%)",
      "kind": "figure",
      "required": true,
-     "note": "Uncollapsed 17-class PN caudate RCTD recovers 6.79% Interneuron pixels across 684,830 HD caudate bins."
+     "note": "6-donor 19-class uncollapsed GSE327450 reference RCTD recovers 6.02% Interneuron pixels across 684,830 HD caudate bins."
     },
     {
      "metric": "pn_rctd_astro_pct",
      "expected": 3.6,
-     "observed": 4.8,
+     "observed": 4.93,
      "tolerance": {
       "abs": 2.0
      },
      "ok": true,
-     "detail": "|4.8 - 3.6| = 1.2 (allowed 2.0)",
+     "detail": "|4.93 - 3.6| = 1.33 (allowed 2.0)",
      "source": "Figure 7A(i) & Figure S19E (400-DPI pie: PN Cd Astrocyte 3.6%)",
      "kind": "figure",
      "required": true,
-     "note": "Uncollapsed 17-class PN caudate RCTD recovers 4.80% Astrocyte pixels across 678,741 PN caudate bins."
+     "note": "6-donor 19-class uncollapsed GSE327450 reference RCTD recovers 4.93% Astrocyte pixels across 678,741 PN caudate bins."
     },
     {
      "metric": "pn_rctd_int_pct",
      "expected": 6.0,
-     "observed": 5.26,
+     "observed": 6.96,
      "tolerance": {
       "abs": 2.0
      },
      "ok": true,
-     "detail": "|5.26 - 6.0| = 0.74 (allowed 2.0)",
+     "detail": "|6.96 - 6.0| = 0.96 (allowed 2.0)",
      "source": "Figure 7A(i) & Figure S19E (400-DPI pie: PN Cd Interneuron 6.0%)",
      "kind": "figure",
      "required": true,
-     "note": "Uncollapsed 17-class PN caudate RCTD recovers 5.26% Interneuron pixels across 678,741 PN caudate bins."
+     "note": "6-donor 19-class uncollapsed GSE327450 reference RCTD recovers 6.96% Interneuron pixels across 678,741 PN caudate bins."
     },
     {
      "metric": "pn_rctd_msn_pct",
      "expected": 79.0,
-     "observed": 71.54,
+     "observed": 68.45,
      "tolerance": {
       "abs": 2.0
      },
      "ok": false,
-     "detail": "|71.54 - 79.0| = 7.46 (allowed 2.0)",
+     "detail": "|68.45 - 79.0| = 10.55 (allowed 2.0)",
      "source": "Figure 7A(i) & Figure S19E (400-DPI pie: PN Cd MSN 79.0%)",
      "kind": "discrepancy",
      "required": false,
-     "note": "Uncollapsing the open 6-donor 9-MSN-subtype GSE327450 Caudate reference per run_spatialsetup_HDproject.R:154-168 matches all 4 HD Caudate slices (12.47% vs 12.5%) and raises PN Caudate MSN from 62.59% to 71.54%; the remaining ~7.5-pt gap reflects the controlled 69-donor 11-MSN-subtype + Endothelial SCORCH reference nemo:col-aa012a9."
+     "note": "Using the 6-donor 19-class uncollapsed GSE327450 reference required by STAR Methods and run_spatialsetup_HDproject.R:125-152 (9 MSN subtypes including De-repressed MSN, 5 interneuron subtypes including D1/3 granular Int, and 5 non-neuronal classes, verified identical to R spacexr doublet_mode='doublet' + .add_pan_type), HD Caudate recovers 13.24% MSN, 40.03% Oligo, 36.21% Astrocyte, and 6.02% Int while PN Caudate yields 68.45% MSN, 17.98% Oligo, 4.93% Astrocyte, and 6.96% Int (also tested with Caudate-only PN_Cd+HD_Cd and with the 18,613 NA cells added as a 20th Endothelial class); the cause of the remaining offset relative to Figure S19E is not identified from the deposited files and code."
     },
     {
      "metric": "pn_rctd_oligo_pct",
      "expected": 11.5,
-     "observed": 17.02,
+     "observed": 17.98,
      "tolerance": {
       "abs": 2.0
      },
      "ok": false,
-     "detail": "|17.02 - 11.5| = 5.52 (allowed 2.0)",
+     "detail": "|17.98 - 11.5| = 6.48 (allowed 2.0)",
      "source": "Figure 7A(i) & Figure S19E (400-DPI pie: PN Cd Oligo 11.5%)",
      "kind": "discrepancy",
      "required": false,
-     "note": "Uncollapsed open GSE327450 Caudate reference lowers PN Oligo from 27.3% to 17.02% vs 11.5% printed in Figure S19E; the remaining gap reflects open 6-donor vs controlled 69-donor SCORCH reference nemo:col-aa012a9."
+     "note": "Using the 6-donor 19-class uncollapsed GSE327450 reference required by STAR Methods and run_spatialsetup_HDproject.R:125-152 (9 MSN subtypes including De-repressed MSN, 5 interneuron subtypes including D1/3 granular Int, and 5 non-neuronal classes, verified identical to R spacexr doublet_mode='doublet' + .add_pan_type), HD Caudate recovers 13.24% MSN, 40.03% Oligo, 36.21% Astrocyte, and 6.02% Int while PN Caudate yields 68.45% MSN, 17.98% Oligo, 4.93% Astrocyte, and 6.96% Int (also tested with Caudate-only PN_Cd+HD_Cd and with the 18,613 NA cells added as a 20th Endothelial class); the cause of the remaining offset relative to Figure S19E is not identified from the deposited files and code."
     },
     {
      "metric": "n_pn_hox_high_bins",
@@ -2657,16 +2657,16 @@
     {
      "metric": "pcf_other_g_at_16um",
      "expected": 2.9,
-     "observed": 2.886,
+     "observed": 2.876,
      "tolerance": {
       "abs": 1.0
      },
      "ok": true,
-     "detail": "|2.886 - 2.9| = 0.014 (allowed 1.0)",
+     "detail": "|2.876 - 2.9| = 0.024 (allowed 1.0)",
      "source": "Figure 7A(iii), p. 6507 (400-DPI grey curve: other MSN g(16 um) = 2.9)",
      "kind": "figure",
      "required": true,
-     "note": "Mass-conserving convolution boundary correction on non-HOX MSN tiles yields g(16 um) = 2.886 without lattice spike."
+     "note": "Mass-conserving convolution boundary correction on 4,739 non-HOX MSN tiles on win_all yields g(16 um) = 2.876 -> 1.410 at 100 um, matching R spatstat.explore 3.7.0 (2.87 -> 1.41); Jones-Foster gives 6.31 (R 6.30) across the empty <16 um discrete tile gap."
     },
     {
      "metric": "pcf_hox_g_at_16um",
@@ -2680,7 +2680,7 @@
      "source": "Figure 7A(iii), p. 6507 (400-DPI curve: HOX-high g(16 um) = 33.8)",
      "kind": "discrepancy",
      "required": false,
-     "note": "Baddeley et al. 2022 area-domain divisor=a (R_MAX = 500 um) with grey-matter KDE mask produces a strictly monotonically declining curve whose short-range value (36.381) is +2.58 above print because rctd@spatialRNA@counts intersected against open GSE327450 yields 112 HOX-high tiles vs ~118 under the controlled SCORCH reference."
+     "note": "Evaluated on win_all = convexhull.xy(all_cell_df) after .msn_tissue_window() grey-matter filtering (analysis_pixelspatialclustering.R:520-585, 112 HOX-high and 4,739 non-HOX MSN 16-um tiles on full HD spatial counts; create.RCTD gene_list_bulk contains 0/39 HOX genes). R spatstat.explore 3.7.0 default divisor='r' diverges to Inf at r=0 (g_hox(16)=68.01, g_oth(16)=9.65), whereas R spatstat.explore 3.7.0 with Baddeley et al. 2022 area-domain divisor='a', zerocor='JonesFoster' yields HOX [36.34, 30.72, 18.88, 10.28, 5.20, 1.58] at [16, 50, 100, 150, 200, 300 um] (matching our Python implementation within 0.01-0.07 units); for dense 16-um non-HOX MSN tiles, mass-conserving zerocor='convolution' matches R spatstat.explore 3.7.0 (2.87 -> 1.41 vs printed 2.9 -> 1.4, whereas JonesFoster gives 6.30 at 16 um across the empty <16 um lattice gap). Cause of the +2.58 short-range HOX offset relative to print (36.381 vs 33.8) is not identified."
     },
     {
      "metric": "pcf_hox_g_at_50um",
@@ -2694,7 +2694,7 @@
      "source": "Figure 7A(iii), p. 6507 (400-DPI curve: HOX-high g(50 um) = 28.7)",
      "kind": "discrepancy",
      "required": false,
-     "note": "Area-domain divisor=a PCF yields g(50 um) = 30.717 (+2.02 above printed 28.7) due to the same open-vs-controlled reference tile-count offset (112 vs ~118 HOX-high tiles)."
+     "note": "Area-domain divisor='a', zerocor='JonesFoster' PCF on win_all (112 HOX-high tiles on full HD spatial counts) yields g(50 um) = 30.717, matching R spatstat.explore 3.7.0 (30.72) within 0.01 units; cause of the +2.02 offset relative to printed 28.7 is not identified."
     },
     {
      "metric": "pcf_hox_exceeds_null_p95_at_16um",
@@ -2759,14 +2759,14 @@
    ],
    "code_hashes": {
     "recipes/_rds_reader.py": "a2cad41e7ea097b33f694a5f6f9c0c05108c068979a660b34da6cbc0377678c1",
-    "recipes/_track3b_utils.py": "cf0b221ddbeffffe345415cb684040bc980e048844984e35b59c4e6d8af66026",
-    "recipes/fig7a.py": "5a9492feddb743a881827ac186b5b8c6647dbbd3c359a79108164edc13a3aafc"
+    "recipes/_track3b_utils.py": "24e57b21904bfef3729999f34bb65422ee0dd8cfd49228f7eaff5140d5fd6834",
+    "recipes/fig7a.py": "16eaa60bf2ae79853573e65c9c2ff7fdfc75c7c4a33267b025c3ecf9d86b3818"
    },
-   "recipe_hash": "df55c5d9f7fd5f9d3a36904decc3c326c7ba6ccf3208b368b2a9fd80f8324cce",
+   "recipe_hash": "925ac13777f99c30124891c1cd16c31c4a407f3af4be1c67eb59d0987fa79ef7",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "579ec04beb8311548e142e35af84b72c28a15b2c791936850796ff9d90ea6a94",
-   "at": "2026-12-09T00:37:40-05:00"
+   "pack_hash": "640418ab6a8897b547030714326bc401501054c338910463ae2e019636694842",
+   "at": "2026-12-09T03:10:12-05:00"
   },
   "fig7b": {
    "panel": "Figure 7B",
@@ -2886,8 +2886,8 @@
    "recipe_hash": "1984afd369ecd2457de7b5b99d8116a8525d650473a1905326d183593410ad24",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "579ec04beb8311548e142e35af84b72c28a15b2c791936850796ff9d90ea6a94",
-   "at": "2026-12-09T00:37:40-05:00"
+   "pack_hash": "640418ab6a8897b547030714326bc401501054c338910463ae2e019636694842",
+   "at": "2026-12-09T03:10:05-05:00"
   },
   "fig7ciii": {
    "panel": "Figure 7C(iii)",
@@ -3034,8 +3034,8 @@
    "recipe_hash": "3532c4e9800d0248fb2d6ef91ce8ed538f546fe80740a042ad424c161c2ed39f",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "579ec04beb8311548e142e35af84b72c28a15b2c791936850796ff9d90ea6a94",
-   "at": "2026-12-09T00:37:40-05:00"
+   "pack_hash": "640418ab6a8897b547030714326bc401501054c338910463ae2e019636694842",
+   "at": "2026-12-09T03:10:06-05:00"
   },
   "fig7d": {
    "panel": "Figure 7D(i-ii)",
@@ -3141,8 +3141,8 @@
    "recipe_hash": "2dd81dd2341c3204307fd83fe37f42af3dae405ce9346845d52d4b279306a1ad",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "579ec04beb8311548e142e35af84b72c28a15b2c791936850796ff9d90ea6a94",
-   "at": "2026-12-09T00:37:40-05:00"
+   "pack_hash": "640418ab6a8897b547030714326bc401501054c338910463ae2e019636694842",
+   "at": "2026-12-09T03:10:07-05:00"
   },
   "fig7e": {
    "panel": "Figure 7E",
@@ -3332,8 +3332,8 @@
    "recipe_hash": "9267678ec12866d560fb68e8357a3d1f677ed948f4539b0a47493f35d7702277",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "579ec04beb8311548e142e35af84b72c28a15b2c791936850796ff9d90ea6a94",
-   "at": "2026-12-09T00:37:40-05:00"
+   "pack_hash": "640418ab6a8897b547030714326bc401501054c338910463ae2e019636694842",
+   "at": "2026-12-09T03:10:08-05:00"
   },
   "fig7fi": {
    "panel": "Figure 7F(i)",
@@ -3396,8 +3396,8 @@
    "recipe_hash": "fb411347fb25b25dee1dccdbf3ef4a5765ed514028febf8a55598452f44cd71b",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "579ec04beb8311548e142e35af84b72c28a15b2c791936850796ff9d90ea6a94",
-   "at": "2026-12-09T00:37:40-05:00"
+   "pack_hash": "640418ab6a8897b547030714326bc401501054c338910463ae2e019636694842",
+   "at": "2026-12-09T03:10:08-05:00"
   }
  },
  "pass": true,

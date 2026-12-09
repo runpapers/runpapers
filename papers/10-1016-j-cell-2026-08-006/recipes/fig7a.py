@@ -36,7 +36,7 @@ from _track3b_utils import (
     cluster_points,
     compute_pcf_16um,
     compute_spatial_score,
-    compute_uncollapsed_caudate_ref_means,
+    compute_uncollapsed_gse327450_ref_means,
     get_env_paths,
     greedy_peak_nms,
     load_score_gene_sets,
@@ -191,12 +191,12 @@ def main() -> None:
     obs_hd["D1_gene_score"], _ = compute_spatial_score(X_hd, var_hd, gene_sets["D1_gene_score"])
     obs_hd["D2_gene_score"], _ = compute_spatial_score(X_hd, var_hd, gene_sets["D2_gene_score"])
 
-    # 2. Pure-Python uncollapsed PN_Cd subtype RCTD + pan-MSN/pan-Int summation (Fig 7A(i))
-    ref_df, msn_cols, int_cols = compute_uncollapsed_caudate_ref_means(
+    # 2. Pure-Python 6-donor 19-class uncollapsed GSE327450 RCTD + pan-MSN/pan-Int summation (Fig 7A(i))
+    ref_df, msn_cols, int_cols = compute_uncollapsed_gse327450_ref_means(
         data_dir / "GSE327450_Allcells.rds",
         data_dir / "GSE327450_MSN.rds",
     )
-    cand_sigmas = [0.15, 0.21, 0.29, 0.35, 0.45, 0.60, 0.80, 1.00]
+    cand_sigmas = [0.15, 0.21, 0.23, 0.29, 0.35, 0.45, 0.60, 0.80, 1.00]
     sigma_tables = {s: _build_pln_table(s) for s in cand_sigmas}
 
     rctd_pn = run_pure_python_rctd_uncollapsed(
@@ -212,21 +212,13 @@ def main() -> None:
     ])
     rctd_summary_df.to_csv(out_dir / "fig7ai_rctd_proportions.csv", index=False)
 
-    # 3. Area-domain 16-um PCF g(r) + 499-perm null on RCTD-aligned HD counts (Fig 7A(iii))
-    hd_gmap = {g: i for i, g in enumerate(var_hd)}
-    hd_comm_idx = [hd_gmap[g] for g in rctd_hd["common_genes"]]
-    hd_comm_var = np.asarray(rctd_hd["common_genes"], dtype=str)
-    keep15_hd = rctd_hd["keep15_mask"]
-    X_hd_rctd = X_hd[:, hd_comm_idx].tocsr()[keep15_hd].tocsc()
-    obs_hd_pcf = obs_hd.loc[keep15_hd, ["x", "y"]].copy().reset_index(drop=True)
-    obs_hd_pcf["MSN_gene_score"], _ = compute_spatial_score(X_hd_rctd, hd_comm_var, gene_sets["MSN_gene_score"])
-    obs_hd_pcf["HOX_gene_score"], _ = compute_spatial_score(X_hd_rctd, hd_comm_var, gene_sets["HOX_gene_score"])
-
-    pcf = compute_pcf_16um(obs_hd_pcf, r_max_um=500.0, n_r=250, n_perm=499, seed=seed)
+    # 3. Area-domain 16-um PCF g(r) + 499-perm null on full HD spatial counts & win_all (Fig 7A(iii))
+    pcf = compute_pcf_16um(obs_hd, r_max_um=500.0, n_r=250, n_perm=499, seed=seed)
     pcf_df = pd.DataFrame({
         "r_um": pcf["r_um"],
         "g_hox": pcf["g_hox"],
         "g_other_msn": pcf["g_other"],
+        "g_other_msn_jones_foster": pcf["g_other_jones_foster"],
         "null_median": pcf["null_median"],
         "null_p05": pcf["null_p05"],
         "null_p95": pcf["null_p95"],
@@ -492,6 +484,7 @@ def main() -> None:
         "pcf_hox_monotone_decreasing": pcf_hox_monotone,
         "pcf_other_g_at_16um": _g_at(pcf["g_other"], 16.0),
         "pcf_other_g_at_100um": _g_at(pcf["g_other"], 100.0),
+        "pcf_other_g_at_16um_jones_foster": _g_at(pcf["g_other_jones_foster"], 16.0),
         "pcf_hox_exceeds_null_p95_at_16um": bool(_g_at(pcf["g_hox"], 16.0) > _g_at(pcf["null_p95"], 16.0)),
         "snrna_nac_d1_bias_mean": round(reg_stats["HD_NAc"]["d1_mean"], 4),
         "snrna_nac_d1_bias_sd": round(reg_stats["HD_NAc"]["d1_sd"], 4),

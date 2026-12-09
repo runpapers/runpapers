@@ -73,12 +73,14 @@ def main() -> None:
     panel_max_ml = float(np.nanmax(mlogp_mat))
     n_visible_dots = int(np.sum(~np.isnan(mlogp_mat) & (mlogp_mat >= 1.301)))
 
+    min_dot_s = 10.0
+
     def _dot_size(ml_val: float) -> float:
         frac = np.clip((ml_val - 1.3) / (panel_max_ml - 1.3), 0.0, 1.0)
-        return float(4.5 + 215.0 * frac)
+        return float(min_dot_s + 210.0 * frac)
 
     cmap_bwr = LinearSegmentedColormap.from_list(
-        "species_bwr", ["#2B5B9E", "#8EA9DB", "#FFFFFF", "#F2A196", "#D13B34"]
+        "species_bwr", ["#7281C1", "#B6BFE4", "#FFFFFF", "#F3CCC8", "#E78E86"]
     )
     norm = TwoSlopeNorm(vmin=-6.0, vcenter=0.0, vmax=6.0)
 
@@ -90,11 +92,11 @@ def main() -> None:
             ml = mlogp_mat[i, j]
             lv = lfc_mat[i, j]
             if np.isnan(ml) or ml < 1.301:
-                ax.scatter([j], [y], s=4.5, color="#333333", edgecolor="none", zorder=2)
+                ax.scatter([j], [y], s=min_dot_s, facecolor="white", edgecolor="#4D4D4D", linewidth=0.50, zorder=2)
             else:
                 sz = _dot_size(ml)
                 col = cmap_bwr(norm(np.clip(lv, -6.0, 6.0)))
-                ax.scatter([j], [y], s=sz, color=col, edgecolor="#333333", linewidth=0.55, zorder=3)
+                ax.scatter([j], [y], s=sz, color=col, edgecolor="#4D4D4D", linewidth=0.50, zorder=3)
 
     ax.set_xlim(-0.6, n_c - 0.4)
     ax.set_ylim(-0.6, n_r - 0.4)
@@ -123,8 +125,10 @@ def main() -> None:
     ax_sz.axis("off")
     ax_sz.text(0.5, 0.92, "-log₁₀(adj. p)", ha="center", va="center", fontsize=7.4)
     for xk, val, lbl_s in [(0.14, 1.3, "1.3\n(n.s.)"), (0.48, 14.0, "14"), (0.84, panel_max_ml, f"{panel_max_ml:.1f}*")]:
-        sz = 4.5 if val <= 1.3 else _dot_size(val)
-        ax_sz.scatter([xk], [0.47], s=sz, color="black", clip_on=False)
+        if val <= 1.3:
+            ax_sz.scatter([xk], [0.47], s=min_dot_s, facecolor="white", edgecolor="black", linewidth=0.65, clip_on=False)
+        else:
+            ax_sz.scatter([xk], [0.47], s=_dot_size(val), color="black", clip_on=False)
         ax_sz.text(xk, 0.02, lbl_s, ha="center", va="top", fontsize=6.6)
     ax_sz.set_xlim(0, 1)
     ax_sz.set_ylim(-0.2, 1.0)

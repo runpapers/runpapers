@@ -173,10 +173,10 @@ def main() -> None:
     fig.text(
         0.50,
         0.006,
-        "Data S7 Tabs 1-10 (--ruv 0, 46 FDR<0.05 dots; printed --ruv 3 build had 34)",
+        "Values from the revised supplement; the printed panel used an earlier run.",
         ha="center",
         va="bottom",
-        fontsize=6.2,
+        fontsize=6.4,
         color="#444444",
     )
 

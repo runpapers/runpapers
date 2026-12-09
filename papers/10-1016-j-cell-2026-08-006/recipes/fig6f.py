@@ -135,12 +135,22 @@ def main() -> None:
     for reg_lbl, grp_pn, grp_hd in [("Cd", "PN_Cd", "HD_Cd"), ("NAc", "PN_NAc", "HD_NAc")]:
         pn_sub = all_classified[all_classified["Comparison_group"].astype(str) == grp_pn]
         hd_sub = all_classified[all_classified["Comparison_group"].astype(str) == grp_hd]
+        # Primary: pooled classified nuclei per Comparison_group
         pn_msn_prop = float(pn_sub["is_msn"].mean())
         hd_msn_prop = float(hd_sub["is_msn"].mean())
         hd_derep_prop = float(hd_sub["is_derep"].mean())
         pct_derep = 100.0 * hd_derep_prop / pn_msn_prop
         pct_intact = 100.0 * (hd_msn_prop - hd_derep_prop) / pn_msn_prop
         pct_lost = 100.0 * (pn_msn_prop - hd_msn_prop) / pn_msn_prop
+
+        # Companion sensitivity check: equal-weight donor-mean across the n=3 donors per Comparison_group
+        pn_msn_dm = float(pn_sub.groupby("donor", observed=True)["is_msn"].mean().mean())
+        hd_msn_dm = float(hd_sub.groupby("donor", observed=True)["is_msn"].mean().mean())
+        hd_derep_dm = float(hd_sub.groupby("donor", observed=True)["is_derep"].mean().mean())
+        pct_derep_dm = 100.0 * hd_derep_dm / pn_msn_dm
+        pct_intact_dm = 100.0 * (hd_msn_dm - hd_derep_dm) / pn_msn_dm
+        pct_lost_dm = 100.0 * (pn_msn_dm - hd_msn_dm) / pn_msn_dm
+
         comp_rows.append({
             "region": reg_lbl,
             "pn_msn_prop": pn_msn_prop,
@@ -149,6 +159,9 @@ def main() -> None:
             "pct_intact": pct_intact,
             "pct_derep": pct_derep,
             "pct_lost": pct_lost,
+            "pct_intact_donor_mean": pct_intact_dm,
+            "pct_derep_donor_mean": pct_derep_dm,
+            "pct_lost_donor_mean": pct_lost_dm,
         })
     comp_df = pd.DataFrame(comp_rows)
     comp_df.to_csv(out_dir / "fig6f_lost_msn.csv", index=False)
@@ -342,10 +355,16 @@ def main() -> None:
         "cd_derepressed_msn_pct": round(float(comp_df.loc[comp_df["region"] == "Cd", "pct_derep"].iloc[0]), 2),
         "cd_inferred_lost_msn_pct": round(float(comp_df.loc[comp_df["region"] == "Cd", "pct_lost"].iloc[0]), 2),
         "cd_derep_msn_pct": round(float(comp_df.loc[comp_df["region"] == "Cd", "pct_derep"].iloc[0]), 2),
+        "cd_remaining_msn_donor_mean_pct": round(float(comp_df.loc[comp_df["region"] == "Cd", "pct_intact_donor_mean"].iloc[0]), 2),
+        "cd_derepressed_msn_donor_mean_pct": round(float(comp_df.loc[comp_df["region"] == "Cd", "pct_derep_donor_mean"].iloc[0]), 2),
+        "cd_inferred_lost_msn_donor_mean_pct": round(float(comp_df.loc[comp_df["region"] == "Cd", "pct_lost_donor_mean"].iloc[0]), 2),
         "nac_remaining_msn_pct": round(float(comp_df.loc[comp_df["region"] == "NAc", "pct_intact"].iloc[0]), 2),
         "nac_derepressed_msn_pct": round(float(comp_df.loc[comp_df["region"] == "NAc", "pct_derep"].iloc[0]), 2),
         "nac_inferred_lost_msn_pct": round(float(comp_df.loc[comp_df["region"] == "NAc", "pct_lost"].iloc[0]), 2),
         "nac_derep_msn_pct": round(float(comp_df.loc[comp_df["region"] == "NAc", "pct_derep"].iloc[0]), 2),
+        "nac_remaining_msn_donor_mean_pct": round(float(comp_df.loc[comp_df["region"] == "NAc", "pct_intact_donor_mean"].iloc[0]), 2),
+        "nac_derepressed_msn_donor_mean_pct": round(float(comp_df.loc[comp_df["region"] == "NAc", "pct_derep_donor_mean"].iloc[0]), 2),
+        "nac_inferred_lost_msn_donor_mean_pct": round(float(comp_df.loc[comp_df["region"] == "NAc", "pct_lost_donor_mean"].iloc[0]), 2),
         "pydeseq2_derep_vs_other_cd": pydeseq_cd,
         "pydeseq2_derep_vs_other_nac": pydeseq_nac,
     }

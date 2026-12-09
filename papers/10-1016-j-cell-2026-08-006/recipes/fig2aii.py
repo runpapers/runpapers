@@ -136,23 +136,17 @@ def main() -> None:
 
     X_pn, obs_pn, var_pn = load_visium_hd_h5ad(data_dir / "GSM9848653_BG_14_008um.h5ad")
     obs_pn["MSN_gene_score"], n_msn_var = compute_spatial_score(X_pn, var_pn, gene_sets["MSN_gene_score"])
-    # Full Data S3 marker-set denominator (unmapped GRCh38-2020->2024-A symbols treated as 0)
-    obs_pn["D1o_s3_full_score"], n_d1o_s3_var = compute_spatial_score(
-        X_pn, var_pn, s3_d1o, denom_override=len(s3_d1o)
-    )
-    obs_pn["D2o_s3_full_score"], n_d2o_s3_var = compute_spatial_score(
-        X_pn, var_pn, s3_d2o, denom_override=len(s3_d2o)
-    )
-    # Sensitivity scores: found-only denominator and score_gene_sets.xlsx (log2FC > 1)
-    d1o_found, _ = compute_spatial_score(X_pn, var_pn, s3_d1o)
-    d2o_found, _ = compute_spatial_score(X_pn, var_pn, s3_d2o)
+    # Found-only denominator matching run_spatialgenescore.R (colMeans over detected markers)
+    obs_pn["D1o_s3_score"], n_d1o_s3_var = compute_spatial_score(X_pn, var_pn, s3_d1o)
+    obs_pn["D2o_s3_score"], n_d2o_s3_var = compute_spatial_score(X_pn, var_pn, s3_d2o)
+    # Sensitivity scores from score_gene_sets.xlsx (log2FC > 1)
     d1o_gs, _ = compute_spatial_score(X_pn, var_pn, gene_sets["D1o_gene_score"])
     d2o_gs, _ = compute_spatial_score(X_pn, var_pn, gene_sets["D2o_gene_score"])
 
-    # Primary pie chart: exact unmodified cutoffs (MSN > 0.05, D1o > 0.02, D2o > 0.02, show_both=FALSE)
+    # Primary pie chart: exact found-only scores at unmodified cutoffs (MSN > 0.05, D1o > 0.02, D2o > 0.02, show_both=FALSE)
     m_msn = obs_pn["MSN_gene_score"].to_numpy() > 0.05
-    a_s3 = obs_pn["D1o_s3_full_score"].to_numpy()[m_msn] > 0.02
-    b_s3 = obs_pn["D2o_s3_full_score"].to_numpy()[m_msn] > 0.02
+    a_s3 = obs_pn["D1o_s3_score"].to_numpy()[m_msn] > 0.02
+    b_s3 = obs_pn["D2o_s3_score"].to_numpy()[m_msn] > 0.02
     n_d1o_only = int((a_s3 & ~b_s3).sum())
     n_d2o_only = int((b_s3 & ~a_s3).sum())
     n_both_s3 = int((a_s3 & b_s3).sum())
@@ -162,9 +156,9 @@ def main() -> None:
     pct_d2o = 100.0 * n_d2o_only / denom_nb
     pct_neither = 100.0 * n_neither / denom_nb
 
-    # Sensitivity 1: Data S3 found-only denominator at cutoff > 0.03
-    a_f = d1o_found[m_msn] > 0.03
-    b_f = d2o_found[m_msn] > 0.03
+    # Sensitivity 1: Data S3 found-only denominator at stricter cutoff > 0.03
+    a_f = obs_pn["D1o_s3_score"].to_numpy()[m_msn] > 0.03
+    b_f = obs_pn["D2o_s3_score"].to_numpy()[m_msn] > 0.03
     denom_f = int((a_f & ~b_f).sum() + (b_f & ~a_f).sum() + (~a_f & ~b_f).sum())
     pct_d1o_found003 = 100.0 * int((a_f & ~b_f).sum()) / denom_f
     pct_d2o_found003 = 100.0 * int((b_f & ~a_f).sum()) / denom_f
@@ -184,10 +178,10 @@ def main() -> None:
     pie_df.to_csv(out_dir / "fig2aii_pie_proportions.csv", index=False)
 
     d1o_circles, d1o_reg = detect_outlier_and_msn_circles(
-        obs_pn, D1O_ROI, "D1o_s3_full_score", outlier_thresh=0.045, msn_thresh=0.05
+        obs_pn, D1O_ROI, "D1o_s3_score", outlier_thresh=0.060, msn_thresh=0.05
     )
     d2o_circles, d2o_reg = detect_outlier_and_msn_circles(
-        obs_pn, D2O_ROI, "D2o_s3_full_score", outlier_thresh=0.040, msn_thresh=0.05
+        obs_pn, D2O_ROI, "D2o_s3_score", outlier_thresh=0.050, msn_thresh=0.05
     )
 
     # Render Figure 2A(ii) matching fig2aii-published.png
@@ -243,14 +237,14 @@ def main() -> None:
     # Middle: D1 outlier gene score ROI
     ax_d1 = fig.add_axes([0.13, 0.378, 0.74, 0.252])
     im1 = render_outlier_roi(
-        ax_d1, obs_pn, np.log1p(obs_pn["D1o_s3_full_score"].to_numpy()),
+        ax_d1, obs_pn, np.log1p(obs_pn["D1o_s3_score"].to_numpy()),
         D1O_ROI, d1o_circles, d1o_reg, title="D1 outlier gene score", show_scale_label=False,
     )
 
     # Lower: D2 outlier gene score ROI
     ax_d2 = fig.add_axes([0.13, 0.095, 0.74, 0.252])
     render_outlier_roi(
-        ax_d2, obs_pn, np.log1p(obs_pn["D2o_s3_full_score"].to_numpy()),
+        ax_d2, obs_pn, np.log1p(obs_pn["D2o_s3_score"].to_numpy()),
         D2O_ROI, d2o_circles, d2o_reg, title="D2 outlier gene score", show_scale_label=True,
     )
 

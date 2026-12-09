@@ -57,10 +57,10 @@ def detect_chat_circles(
         & (obs["x"].to_numpy() <= x1)
         & (obs["y"].to_numpy() >= y0)
         & (obs["y"].to_numpy() <= y1)
-        & (obs["CHAT_s3_full431_score"].to_numpy() > 0.04)
+        & (obs["CHAT_s3_score"].to_numpy() > 0.05)
     )
     xy = obs.loc[m, ["x", "y"]].to_numpy(dtype=np.float64)
-    wt = obs.loc[m, "CHAT_s3_full431_score"].to_numpy(dtype=np.float64)
+    wt = obs.loc[m, "CHAT_s3_score"].to_numpy(dtype=np.float64)
     raw = cluster_points(xy, radius=5.0, weights=wt)
     out = []
     for cx, cy, n_px in raw:
@@ -101,19 +101,15 @@ def main() -> None:
     s3_chat = load_data_s3_markers(data_dir / "1-s2.0-S0092867426009335-mmc4.xlsx", "CHAT int. DEGs", 2.0, 0.05)
 
     X_pn, obs_pn, var_pn = load_visium_hd_h5ad(data_dir / "GSM9848653_BG_14_008um.h5ad")
-    # Full 431-gene Data S3 denominator (unmapped GRCh38-2020->2024-A symbols treated as 0)
-    obs_pn["CHAT_s3_full431_score"], n_chat_s3_var = compute_spatial_score(
-        X_pn, var_pn, s3_chat, denom_override=len(s3_chat)
-    )
-    chat_s3_found, _ = compute_spatial_score(X_pn, var_pn, s3_chat)
+    # Found-only denominator matching run_spatialgenescore.R (colMeans over detected markers)
+    obs_pn["CHAT_s3_score"], n_chat_s3_var = compute_spatial_score(X_pn, var_pn, s3_chat)
     chat_gs, n_chat_gs_var = compute_spatial_score(X_pn, var_pn, gene_sets["CHAT_gene_score"])
     adcy = get_spatial_gene_log1p(X_pn, var_pn, "ADCYAP1")
     gnrh = get_spatial_gene_log1p(X_pn, var_pn, "GNRH1")
 
-    # Primary pie chart: exact unmodified cutoffs (CHAT_s3_full431 > 0.05, ADCYAP1 > 0.6, GNRH1 > 0.6)
-    pie_s3 = _pie_stats(obs_pn["CHAT_s3_full431_score"].to_numpy() > 0.05, adcy, gnrh)
-    # Sensitivity checks: found-only 351-gene denominator (> 0.05) and score_gene_sets.xlsx (955 genes)
-    pie_found351 = _pie_stats(chat_s3_found > 0.05, adcy, gnrh)
+    # Primary pie chart: exact found-only CHAT score at unmodified cutoffs (CHAT > 0.05, ADCYAP1 > 0.6, GNRH1 > 0.6)
+    pie_s3 = _pie_stats(obs_pn["CHAT_s3_score"].to_numpy() > 0.05, adcy, gnrh)
+    # Sensitivity checks using score_gene_sets.xlsx (log2FC > 1, 955 genes)
     pie_gs08 = _pie_stats(chat_gs > 0.08, adcy, gnrh)
     pie_gs05 = _pie_stats(chat_gs > 0.05, adcy, gnrh)
 
@@ -161,9 +157,9 @@ def main() -> None:
     ov_grid = np.zeros((838 // 2 + 1, 838 // 2 + 1), dtype=np.float32)
     gx = obs_pn["x"].to_numpy() // 2
     gy = obs_pn["y"].to_numpy() // 2
-    chat_log = np.log1p(obs_pn["CHAT_s3_full431_score"].to_numpy())
+    chat_log = np.log1p(obs_pn["CHAT_s3_score"].to_numpy())
     np.maximum.at(ov_grid, (gy, gx), chat_log)
-    ax_ov.imshow(ov_grid, origin="lower", extent=[0, 838, 0, 838], cmap="magma_r", vmin=0.0, vmax=0.16, interpolation="nearest")
+    ax_ov.imshow(ov_grid, origin="lower", extent=[0, 838, 0, 838], cmap="magma_r", vmin=0.0, vmax=0.18, interpolation="nearest")
     ax_ov.add_patch(patches.Rectangle((CHAT_ROI1[0], CHAT_ROI1[2]), 100, 100, fill=False, edgecolor="black", lw=1.1, ls="--"))
     ax_ov.add_patch(patches.Rectangle((CHAT_ROI2[0], CHAT_ROI2[2]), 100, 100, fill=False, edgecolor="black", lw=1.1, ls="--"))
     ax_ov.add_patch(patches.Rectangle((555, 35), 250, 26, facecolor="black", edgecolor="none", zorder=5))
@@ -207,7 +203,7 @@ def main() -> None:
     # 2 x 3 zoomed ROI grid (ROI1 top, ROI2 bottom; CHAT gene score, ADCYAP1, GNRH1)
     gs_roi = fig.add_gridspec(2, 3, left=0.305, right=0.945, bottom=0.128, top=0.495, wspace=0.06, hspace=0.09)
     col_specs = [
-        ("CHAT gene score", chat_log, 0.0, 0.18, False),
+        ("CHAT gene score", chat_log, 0.0, 0.20, False),
         ("ADCYAP1", adcy, 0.0, 2.5, True),
         ("GNRH1", gnrh, 0.0, 2.5, True),
     ]
@@ -272,11 +268,6 @@ def main() -> None:
         "pie_gnrh1_only_pct": pie_s3["pct_gnrh"],
         "pie_both_pct": pie_s3["pct_both"],
         "pie_neither_pct": pie_s3["pct_neither"],
-        "pie_found351_gt005_n": pie_found351["n"],
-        "pie_found351_gt005_adcy_pct": pie_found351["pct_adcy"],
-        "pie_found351_gt005_gnrh_pct": pie_found351["pct_gnrh"],
-        "pie_found351_gt005_both_pct": pie_found351["pct_both"],
-        "pie_found351_gt005_neither_pct": pie_found351["pct_neither"],
         "pie_score_xlsx_gt008_n": pie_gs08["n"],
         "pie_score_xlsx_gt008_adcy_pct": pie_gs08["pct_adcy"],
         "pie_score_xlsx_gt008_gnrh_pct": pie_gs08["pct_gnrh"],
