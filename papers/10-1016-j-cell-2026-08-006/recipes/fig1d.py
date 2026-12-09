@@ -8,7 +8,7 @@
 #   "python-calamine>=0.2",
 # ]
 # ///
-"""Reproduce Figure 1D(v-vi): Human striatal neuron marker counts (log2FC > 4) and notable pathways from Data S3 (Linville et al., Cell 2026)."""
+"""Reproduce Figure 1D(v-vi): Human striatal neuron marker counts (Data S3 logCPM_Yes - logCPM_No > 4) and notable pathways from Data S3 (Linville et al., Cell 2026)."""
 
 from __future__ import annotations
 
@@ -128,23 +128,41 @@ def main() -> None:
     pw_tabs = [f"{pfx} Pathways" for _, pfx, _, _ in PATHWAY_BOXES]
     sheets = ah.read_xlsx_sheets(ah.data_path(data_dir, "data_s3"), deg_tabs + pw_tabs)
 
-    def _count_lfc4(tab_name: str) -> int:
+    def _count_rules(tab_name: str) -> tuple[int, int]:
         df = sheets[tab_name]
         fdr = pd.to_numeric(df["DESeq2_FDR"], errors="coerce")
         lfc = pd.to_numeric(df["DESeq2_log2FC"], errors="coerce")
-        return int(((fdr < 0.05) & (lfc > 4.0)).sum())
+        dlog = pd.to_numeric(df["logCPM_Yes"], errors="coerce") - pd.to_numeric(df["logCPM_No"], errors="coerce")
+        n_dlog = int(((fdr < 0.05) & (dlog > 4.0)).sum())
+        n_deseq = int(((fdr < 0.05) & (lfc > 4.0)).sum())
+        return n_dlog, n_deseq
 
-    pan_msn_lfc4 = _count_lfc4("pan-MSN DEGs")
+    pan_msn_dlog, pan_msn_deseq = _count_rules("pan-MSN DEGs")
     counts: list[int | None] = []
+    deseq_counts: list[int | None] = []
     count_rows = []
     for lbl, pfx, grp, _, _ in SUBTYPES_1D:
         if pfx is None:
             counts.append(None)
-            count_rows.append({"subtype": lbl.replace("$", ""), "superclass": grp, "data_s3_tab": "", "n_markers_lfc4": np.nan})
+            deseq_counts.append(None)
+            count_rows.append({
+                "subtype": lbl.replace("$", ""),
+                "superclass": grp,
+                "data_s3_tab": "",
+                "n_markers_dlogcpm_gt4": np.nan,
+                "n_markers_deseq2_lfc_gt4": np.nan,
+            })
         else:
-            n_val = _count_lfc4(f"{pfx} DEGs")
-            counts.append(n_val)
-            count_rows.append({"subtype": lbl.replace("$", ""), "superclass": grp, "data_s3_tab": f"{pfx} DEGs", "n_markers_lfc4": n_val})
+            n_dlog, n_deseq = _count_rules(f"{pfx} DEGs")
+            counts.append(n_dlog)
+            deseq_counts.append(n_deseq)
+            count_rows.append({
+                "subtype": lbl.replace("$", ""),
+                "superclass": grp,
+                "data_s3_tab": f"{pfx} DEGs",
+                "n_markers_dlogcpm_gt4": n_dlog,
+                "n_markers_deseq2_lfc_gt4": n_deseq,
+            })
     pd.DataFrame(count_rows).to_csv(out_dir / "fig1d_marker_counts.csv", index=False)
 
     pw_rows = []
@@ -207,7 +225,7 @@ def main() -> None:
     for tl in cb.ax.get_xticklabels():
         tl.set_rotation(40)
         tl.set_ha("right")
-    ax.text(0.5 * (x_hm_l + x_hm_r), 23.35, "(v) Marker genes\n(# log₂FC > 4)", ha="center", va="bottom", fontsize=8.2, fontweight="bold")
+    ax.text(0.5 * (x_hm_l + x_hm_r), 23.35, "(v) Marker genes\n(ΔlogCPM > 4, Data S3)", ha="center", va="bottom", fontsize=7.8, fontweight="bold")
     ax.text(7.15, 23.35, "(vi) Notable pathways\n(log₂FC > 1)", ha="center", va="bottom", fontsize=8.2, fontweight="bold")
     ax.text(0.5 * (x_strip_l + x_strip_r), 23.35, "(i) Cell types", ha="center", va="bottom", fontsize=8.2, fontweight="bold")
 
@@ -327,11 +345,12 @@ def main() -> None:
     )
     fig.text(
         0.50,
-        0.012,
-        "Note: Sub-panels (i–iv) (percent expressing, subtype cell totals, and per-sample regional tests) and row 22 (Exc-SLC17A7/FAT2) require controlled human matrices (NeMO col-aa012a9).",
+        0.010,
+        "Note: Sub-panels (i–iv) and row 22 (Exc-SLC17A7/FAT2) require controlled human matrices (NeMO col-aa012a9).\n"
+        "Data S3 ΔlogCPM > 4 (FDR < 0.05) recovers printed row orderings; CHAT-NGFR (74 vs ~87) and D2-TAFA1 (0 vs ~9) remain lighter than print.",
         ha="center",
         va="bottom",
-        fontsize=6.6,
+        fontsize=6.3,
         color="#444444",
     )
 
@@ -339,18 +358,25 @@ def main() -> None:
     plt.close(fig)
 
     by_pfx = {pfx: val for (_, pfx, _, _, _), val in zip(SUBTYPES_1D, counts) if pfx is not None}
+    by_pfx_deseq = {pfx: val for (_, pfx, _, _, _), val in zip(SUBTYPES_1D, deseq_counts) if pfx is not None}
     metrics = {
-        "n_subtypes_in_data_s3": len(by_pfx),
-        "n_printed_subtypes": len(by_pfx),
-        "pan_msn_markers_lfc4": pan_msn_lfc4,
+        "n_open_subtypes_in_data_s3": len(by_pfx),
+        "pan_msn_dlogcpm_gt4": pan_msn_dlog,
+        "pan_msn_deseq2_lfc_gt4": pan_msn_deseq,
         "canonical_msn_markers_lfc4_sum": int(
             by_pfx["D1 matrix MSN"] + by_pfx["D2 matrix MSN"] + by_pfx["D1 striosome MSN"] + by_pfx["D2 striosome MSN"]
         ),
-        "d1_outlier_markers_lfc4": int(by_pfx["D1 outlier MSN"]),
-        "d2_outlier_markers_lfc4": int(by_pfx["D2 outlier MSN"]),
-        "chat_int_markers_lfc4": int(by_pfx["CHAT int."]),
-        "pthlh_int_markers_lfc4": int(by_pfx["PTHLH int"]),
-        "tac3_int_markers_lfc4": int(by_pfx["TAC3 int."]),
+        "chat_ngfr_exceeds_sst_npy": int(by_pfx["CHAT-NGFR"] > by_pfx["SST.NPY int."]),
+        "inh_trdn_exceeds_inh_cyp26b1": int(by_pfx["Inh-TRDN"] > by_pfx["Inh-CYP26B1"]),
+        "chat_int_dlogcpm_gt4": int(by_pfx["CHAT int."]),
+        "pthlh_int_dlogcpm_gt4": int(by_pfx["PTHLH int"]),
+        "tac3_int_dlogcpm_gt4": int(by_pfx["TAC3 int."]),
+        "inh_trdn_dlogcpm_gt4": int(by_pfx["Inh-TRDN"]),
+        "chat_ngfr_dlogcpm_gt4": int(by_pfx["CHAT-NGFR"]),
+        "d2_tafa1_dlogcpm_gt4": int(by_pfx["D2-TAFA1 MSN"]),
+        "chat_int_deseq2_lfc_gt4": int(by_pfx_deseq["CHAT int."]),
+        "chat_ngfr_deseq2_lfc_gt4": int(by_pfx_deseq["CHAT-NGFR"]),
+        "inh_trdn_deseq2_lfc_gt4": int(by_pfx_deseq["Inh-TRDN"]),
         "n_verified_notable_pathways": int(n_verified_pw),
     }
     ah.write_metrics(out_dir, metrics)

@@ -409,7 +409,7 @@ access_note = "Apply for Authorized Access to NCBI dbGaP study phs004675.v1.p1 (
 
 [[recipes]]
 id = "fig1d"
-title = "Subtype-specific marker gene counts (log2FC > 4) and notable enriched pathways across 21 human striatal neuron subtypes from Data S3"
+title = "Subtype-specific marker gene counts (Data S3 delta-logCPM > 4) and notable enriched pathways across 21 human striatal neuron subtypes"
 panel = "Figure 1D"
 script = "recipes/fig1d.py"
 data = ["data_s3"]

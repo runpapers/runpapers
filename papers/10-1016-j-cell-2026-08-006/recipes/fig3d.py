@@ -194,7 +194,7 @@ def main() -> None:
 
     metrics = {
         "n_open_neuronal_subtypes": len(counts),
-        "n_printed_neuronal_subtypes": len(counts),
+        "n_open_neuronal_subtypes_in_data_s7": len(counts),
         "d2_matrix_pt_lfc1": counts["D2 matrix MSN"][0],
         "d2_matrix_nac_lfc1": counts["D2 matrix MSN"][1],
         "d1_matrix_pt_lfc1": counts["D1 matrix MSN"][0],

@@ -20,7 +20,7 @@ reason = "Human striatal MSN (~219,000 nuclei) and non-MSN neuron (~23,500 nucle
 
 [[not_reproduced]]
 panels = "1D(i-iv) and Exc-SLC17A7/FAT2 row"
-reason = "Single-nucleus percent-expressing marker dot plot, 22-subtype total cell counts, per-sample dorsal-versus-ventral abundance tests, and Exc-SLC17A7/FAT2 markers require controlled-access human matrices in nemo:col-aa012a9 (dbGaP phs004675.v1.p1); open Data S3 sub-panels 1D(v-vi) across 21 subtypes are reproduced by recipe fig1d"
+reason = "Single-nucleus percent-expressing marker dot plot, 22-subtype total cell counts, per-sample dorsal-versus-ventral abundance tests, and Exc-SLC17A7/FAT2 markers require controlled-access human matrices in nemo:col-aa012a9 (dbGaP phs004675.v1.p1); recipe fig1d plots Data S3 1D(v-vi) across 21 subtypes using logCPM_Yes - logCPM_No > 4 (recovering printed row orderings while CHAT-NGFR 74 vs ~87 and D2-TAFA1 0 vs ~9 remain lighter than print)"
 
 [[not_reproduced]]
 panels = "1E"
@@ -60,7 +60,7 @@ reason = "Raw nominal p-values for the harmonic-mean p column and 9 rare neurona
 
 [[not_reproduced]]
 panels = "3G (single-nucleus Percent Expressing dot sizes and D1/D2-TAFA1 rows)"
-reason = "Single-nucleus percent-expressing dot areas and the D1-TAFA1 and D2-TAFA1 rows require controlled-access nemo:col-aa012a9; pseudobulk LogCPM expression, 15/16 matrix significance stars, and 6/6 ventromedial outlines across the 6 open MSN subtypes are reproduced by recipe fig3g"
+reason = "Single-nucleus percent-expressing dot areas, single-nucleus expression color scale (higher dorsally than Data S7 pseudobulk logCPM), 40 non-matrix receptor cells omitted below CPM 1 in Data S7 Tabs 3-6, and D1-TAFA1/D2-TAFA1 rows require controlled-access nemo:col-aa012a9; recipe fig3g reproduces all 15 matrix Pt-vs-NAc stars and 6 ventromedial outlines with Data S7 pseudobulk logCPM across 6 MSN subtypes"
 
 [[not_reproduced]]
 panels = "3E (right-side Allen Human Brain ISH GABRQ insets)"

@@ -123,12 +123,16 @@ def main() -> None:
     pd.DataFrame(csv_rows).to_csv(out_dir / "fig3g_peptide_receptors.csv", index=False)
 
     # --- Plot Figure 3G ---
-    cmap_lc = LinearSegmentedColormap.from_list("logcpm_crimson", ["#fff5f0", "#fcae91", "#ef442d", "#cb181d", "#a50f15"])
-    norm_lc = Normalize(vmin=0.0, vmax=4.5)
+    # Pale peach at 0 on [-0.5, 4.4] matching print's non-white zero bar
+    cmap_lc = LinearSegmentedColormap.from_list(
+        "logcpm_crimson",
+        [(0.0, "#fff5f0"), (0.102, "#fde2d6"), (0.35, "#fcae91"), (0.62, "#ef442d"), (0.84, "#cb181d"), (1.0, "#a50f15")],
+    )
+    norm_lc = Normalize(vmin=-0.5, vmax=4.4)
 
-    fig = plt.figure(figsize=(6.2, 6.6), facecolor="white")
-    ax_d = fig.add_axes([0.27, 0.51, 0.45, 0.28])
-    ax_v = fig.add_axes([0.27, 0.11, 0.45, 0.36])
+    fig = plt.figure(figsize=(6.4, 6.8), facecolor="white")
+    ax_d = fig.add_axes([0.26, 0.52, 0.43, 0.27])
+    ax_v = fig.add_axes([0.26, 0.13, 0.43, 0.35])
 
     n_g = len(GENES_3G)
     dot_s = 165.0
@@ -142,7 +146,7 @@ def main() -> None:
             if np.isnan(val):
                 ax_d.scatter([j], [y], s=26.0, facecolor="white", edgecolor="#cccccc", linewidth=0.65, zorder=2)
             else:
-                col = cmap_lc(norm_lc(np.clip(val, 0.0, 4.5)))
+                col = cmap_lc(norm_lc(np.clip(val, -0.5, 4.4)))
                 ax_d.scatter([j], [y], s=dot_s, facecolor=col, edgecolor="#666666", linewidth=0.35, zorder=3)
 
     ax_d.set_xlim(-0.6, n_g - 0.4)
@@ -169,7 +173,7 @@ def main() -> None:
                 if np.isnan(val):
                     ax_v.scatter([j], [y], s=26.0, facecolor="white", edgecolor="#cccccc", linewidth=0.65, zorder=2)
                 else:
-                    col = cmap_lc(norm_lc(np.clip(val, 0.0, 4.5)))
+                    col = cmap_lc(norm_lc(np.clip(val, -0.5, 4.4)))
                     vm = vm_mat[i][j]
                     ec = "#111111" if vm else "#666666"
                     lw = 1.85 if vm else 0.35
@@ -232,21 +236,21 @@ def main() -> None:
     ax_vm_leg.set_ylim(0, 1)
 
     # Right colorbar + compact open-data marker key
-    cax = fig.add_axes([0.78, 0.49, 0.045, 0.25])
+    cax = fig.add_axes([0.77, 0.49, 0.042, 0.24])
     sm = plt.cm.ScalarMappable(cmap=cmap_lc, norm=norm_lc)
     sm.set_array([])
     cb = fig.colorbar(sm, cax=cax, orientation="vertical")
     cb.set_ticks([0, 1, 2, 3, 4])
-    cb.ax.tick_params(labelsize=7.6, length=2.5, pad=2)
-    cax.set_title("LogCPM", fontsize=8.4, fontweight="bold", pad=6)
+    cb.ax.tick_params(labelsize=7.5, length=2.5, pad=2)
+    cax.set_title("Data S7 pseudobulk\nlogCPM\n(not print scale)", fontsize=7.2, fontweight="bold", pad=6)
 
-    ax_mk = fig.add_axes([0.745, 0.16, 0.24, 0.22])
+    ax_mk = fig.add_axes([0.725, 0.17, 0.26, 0.22])
     ax_mk.axis("off")
     ax_mk.text(0.02, 0.90, "Marker key", fontsize=7.8, fontweight="bold", color="#222222")
     ax_mk.scatter([0.12], [0.64], s=110, facecolor="#ef442d", edgecolor="#666666", linewidth=0.4)
     ax_mk.text(0.26, 0.64, "Present in Data S7\n(uniform size)", ha="left", va="center", fontsize=6.8, color="#222222")
     ax_mk.scatter([0.12], [0.28], s=26, facecolor="white", edgecolor="#cccccc", linewidth=0.7)
-    ax_mk.text(0.26, 0.28, "Omitted (CPM < 1\nin non-matrix tabs)", ha="left", va="center", fontsize=6.8, color="#555555")
+    ax_mk.text(0.26, 0.28, "Omitted (40 non-matrix\ncells < CPM 1 in S7)", ha="left", va="center", fontsize=6.6, color="#555555")
     ax_mk.set_xlim(0, 1)
     ax_mk.set_ylim(0, 1)
 
@@ -262,26 +266,39 @@ def main() -> None:
     )
     fig.text(
         0.50,
-        0.015,
-        "Note: Uniform marker size is shown; single-nucleus Percent Exp. and D1/D2-TAFA1 rows\nrequire controlled human matrices (NeMO col-aa012a9).",
+        0.012,
+        "Note: Colors show Data S7 group-average pseudobulk logCPM (lower dorsally than print's single-nucleus scale; for CALCR, paired\n"
+        "covariate-adjusted DESeq2 is ventral [***] despite higher raw dorsal average). Percent Exp., 40 <CPM 1 cells, and TAFA1 require NeMO col-aa012a9.",
         ha="center",
         va="bottom",
-        fontsize=6.5,
+        fontsize=5.8,
         color="#444444",
     )
 
     ah.save_figure(fig, out_dir, "fig3g")
     plt.close(fig)
 
+    d1m = s7_idx["D1 matrix MSN CPM0.1"]
     d2o_calcr_v = float(s7_idx["D2 outlier MSN"].loc["CALCR", "logCPM_Ventral_D2_outlier_MSN"])
-    d1m_npffr1_v = float(s7_idx["D1 matrix MSN CPM0.1"].loc["NPFFR1", "logCPM_Ventral_D1_matrix_MSN"])
+    d1m_npffr1_v = float(d1m.loc["NPFFR1", "logCPM_Ventral_D1_matrix_MSN"])
+    d1m_gipr_d = float(d1m.loc["GIPR", "logCPM_Dorsal_D1_matrix_MSN"])
+    d1m_glp2r_d = float(d1m.loc["GLP2R", "logCPM_Dorsal_D1_matrix_MSN"])
+    d1m_calcr_d = float(d1m.loc["CALCR", "logCPM_Dorsal_D1_matrix_MSN"])
+    d1m_calcr_v = float(d1m.loc["CALCR", "logCPM_Ventral_D1_matrix_MSN"])
+    d1m_calcr_lfc = float(d1m.loc["CALCR", "DESeq2_log2FC"])
+    n_present_6msn = int(np.isfinite(dorsal_mat).sum() + np.isfinite(ventral_mat[: len(DORSAL_ROWS)]).sum())
     metrics = {
         "n_matrix_ventral_sig_receptors": int(n_matrix_sig),
         "n_ventromedial_outlined_cells": int(n_vm_outlined),
         "d2_outlier_calcr_ventral_logcpm": round(d2o_calcr_v, 4),
         "d1_matrix_npffr1_ventral_logcpm": round(d1m_npffr1_v, 4),
+        "d1_matrix_gipr_dorsal_logcpm": round(d1m_gipr_d, 4),
+        "d1_matrix_glp2r_dorsal_logcpm": round(d1m_glp2r_d, 4),
+        "d1_matrix_calcr_dorsal_minus_ventral_logcpm": round(d1m_calcr_d - d1m_calcr_v, 4),
+        "d1_matrix_calcr_deseq2_lfc": round(d1m_calcr_lfc, 4),
+        "n_present_6msn_dots": n_present_6msn,
         "n_open_msn_subtypes_in_3g": len(DORSAL_ROWS),
-        "n_printed_ventral_msn_subtypes": len(DORSAL_ROWS),
+        "n_open_ventral_msn_subtypes_in_data_s7": len(DORSAL_ROWS),
     }
     ah.write_metrics(out_dir, metrics)
 
