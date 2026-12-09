@@ -6,7 +6,7 @@ pmcid = "PMC13653636"
 title = "Cross-species single-cell atlas of the striatum defines cell-type and subregion disease vulnerabilities"
 checked_at = "2026-12-08"
 feasible = true
-estimated_open_bytes = 14723730986
+estimated_open_bytes = 14238179892
 needs_cluster = true
 needs_gpu = false
 
@@ -82,7 +82,7 @@ terms = "NIH dbGaP controlled access (phs004675.v1.p1) and SCORCH NeMO protected
 terms_url = "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004675"
 retrieved_at = "2026-12-08"
 
-# --- Figure 1 (6 panels; 1D split between open Data S3 summary and protected single-cell counts) ---
+# --- Figure 1 (6 panels; 1B-1E require protected SCORCH matrices; 1F open from Data S2 and Data S4) ---
 
 [[panels]]
 figure = "Figure 1A"
@@ -106,18 +106,11 @@ needs = "not_reproducible"
 note = "UMAP projection of approximately 23,500 other human striatal neuronal subtypes requires protected cell-level matrices in nemo:col-aa012a9 (dbGaP phs004675)."
 
 [[panels]]
-figure = "Figure 1D(i,v,vi)"
-reproducible = true
-access = "open"
-needs = "laptop"
-note = "Neurotransmitter system classification, marker gene counts (p < 0.05, log2FC > 4), and notable KEGG/GO pathways across human striatal neurons from Data S3 (mmc4.xlsx)."
-
-[[panels]]
-figure = "Figure 1D(ii-iv)"
+figure = "Figure 1D"
 reproducible = false
 access = "controlled"
 needs = "not_reproducible"
-note = "Percent-expressing marker dot plot, total cell counts across 22 subtypes, and per-sample dorsal versus ventral abundance tests require protected single-cell matrices in nemo:col-aa012a9."
+note = "Percent-expressing marker dot plot, 22-subtype total cell counts, per-sample dorsal versus ventral abundance tests, and Exc-SLC17A7/FAT2 subtype markers are absent from open Data S3 and require protected single-cell matrices in nemo:col-aa012a9 (dbGaP phs004675)."
 
 [[panels]]
 figure = "Figure 1E"
@@ -171,11 +164,18 @@ needs = "not_reproducible"
 note = "Modified Brodmann Allen Brain Reference Atlas coronal schematics, H&E histology sections, and mFISH-annotated tissue block maps."
 
 [[panels]]
-figure = "Figure 2E"
+figure = "Figure 2E(i)"
+reproducible = false
+access = "controlled"
+needs = "not_reproducible"
+note = "CHAT-PTH2R versus CHAT-DRD2 snRNA UMAPs require protected nemo:col-aa012a9, and deposited Data S5 tab P33 omits three of the nine printed pathways and reverses GO:0001653 relative to the published figure."
+
+[[panels]]
+figure = "Figure 2E(ii)"
 reproducible = true
 access = "open"
 needs = "cluster"
-note = "CHAT-PTH2R versus CHAT-DRD2 differential pathway enrichment from Data S5 (mmc6.xlsx) and Visium HD spatial transcriptomics maps of CHAT, ADCYAP1, and GNRH1 in PN human caudate from GSE337131 GSM9848653 (top snRNA-seq UMAP insets require protected nemo:col-aa012a9)."
+note = "Visium HD spatial transcriptomics maps of CHAT, ADCYAP1, and GNRH1 with zoomed ROIs and neuropeptide pie chart in PN human caudate from GSE337131 GSM9848653, score_gene_sets.xlsx, and Data S3 (top-left snRNA-seq UMAP insets require protected nemo:col-aa012a9)."
 
 [[panels]]
 figure = "Figure 2F"
@@ -184,7 +184,7 @@ access = "controlled"
 needs = "not_reproducible"
 note = "Wet-lab mFISH validation and MEPE/NGFR puncta quantification of CHAT-NGFR neurons on left, and percent-expressing top-DEG dot plot on right requiring protected nemo:col-aa012a9."
 
-# --- Figure 3 (7 panels: 3C, 3D, 3E, 3F open; 3A, 3B, 3G protected/wet-lab) ---
+# --- Figure 3 (7 panels: 3C, 3E, 3F open; 3A, 3B, 3D, 3G protected/wet-lab) ---
 
 [[panels]]
 figure = "Figure 3A"
@@ -209,10 +209,10 @@ note = "Pathway enrichment comparison of dorsolateral-ventromedial spatial gradi
 
 [[panels]]
 figure = "Figure 3D"
-reproducible = true
-access = "open"
-needs = "laptop"
-note = "Paired dorsal putamen versus ventral nucleus accumbens DEG counts and harmonic mean p values across human striatal neuron subtypes from Data S7 (mmc8.xlsx)."
+reproducible = false
+access = "controlled"
+needs = "not_reproducible"
+note = "Paired dorsal putamen versus ventral nucleus accumbens harmonic-mean p-value bar plot across 20 neuronal subtypes requires protected nemo:col-aa012a9; open Data S7 (mmc8.xlsx) provides only 12 of 20 subtypes and omits nominal p-values."
 
 [[panels]]
 figure = "Figure 3E"

@@ -1,0 +1,127 @@
+# Main-figure titles and non-reproduced panel inventory for Linville, James et al., Cell 2026
+# DOI: 10.1016/j.cell.2026.08.006
+
+[titles]
+"1" = "Transcriptional atlas of neuronal diversity in the adult human striatum"
+"2" = "Characterization of non-canonical neuronal cell types in adult human striatum"
+"3" = "Subregional differences in human striatum underlie preferential function and disease vulnerabilities"
+"4" = "Molecular principles of striatal neuron identity and compartmentalization between human and mouse"
+"5" = "Genetic risk and pharmacological targets across striatal cells, species, and subcompartments"
+"6" = "Subregion and cell-type vulnerabilities to cell loss, transcriptional dysregulation, and HTT repeat instability in early-grade HD"
+"7" = "Characterization of MSN de-repression in early-grade HD by snRNA-seq and spatial transcriptomics"
+
+[[not_reproduced]]
+panels = "1A"
+reason = "Experimental workflow and human striatal dissection diagram across 69 donors and 109 sample preparations (underlying donor and sample counts are verified in recipe fig1f from Data S2)"
+
+[[not_reproduced]]
+panels = "1B, 1C"
+reason = "Human striatal MSN (~219,000 nuclei) and non-MSN neuron (~23,500 nuclei) UMAPs require controlled-access single-nucleus matrices in SCORCH NeMO collection nemo:col-aa012a9 (dbGaP phs004675.v1.p1)"
+
+[[not_reproduced]]
+panels = "1D, 1E"
+reason = "Percent-expressing marker dot plot, 22-subtype cell counts, per-sample dorsal-versus-ventral abundance tests, Exc-SLC17A7/FAT2 markers, and donor-level rare non-MSN expression heatmaps require controlled-access human single-nucleus matrices in nemo:col-aa012a9 (dbGaP phs004675.v1.p1)"
+
+[[not_reproduced]]
+panels = "2A(i)"
+reason = "Wet-lab mFISH fluorescence microscopy images of RXFP1+ D1 and SMYD2+ D2 outlier MSNs with PTPRQ striosome colocalization and manual puncta density counts"
+
+[[not_reproduced]]
+panels = "2B, 2C"
+reason = "CellChat v2 communication plots, CRH-CRHR2 co-expression UMAP, and D1 interface and D1/3 granular interneuron UMAPs and dot plots require controlled-access nemo:col-aa012a9; left-hand striatal island images in 2C are wet-lab mFISH microscopy"
+
+[[not_reproduced]]
+panels = "2D"
+reason = "Modified Allen Brain Reference Atlas coronal schematics, H&E histology sections, and mFISH-annotated tissue block maps"
+
+[[not_reproduced]]
+panels = "2E(i)"
+reason = "CHAT-PTH2R versus CHAT-DRD2 snRNA UMAPs require controlled-access nemo:col-aa012a9, and deposited Data S5 tab P33 omits three of the nine printed pathways and reverses GO:0001653 relative to the published panel"
+
+[[not_reproduced]]
+panels = "2E(ii) (top-left snRNA-seq UMAP insets)"
+reason = "The two top-left human snRNA-seq ADCYAP1 and GNRH1 UMAP insets inside Figure 2E(ii) require controlled-access nemo:col-aa012a9; the Visium HD spatial maps, zoomed ROIs, and neuropeptide pie chart are reproduced by recipe fig2eii"
+
+[[not_reproduced]]
+panels = "2F"
+reason = "Wet-lab mFISH microscopy and MEPE/NGFR puncta quantification of CHAT-NGFR neurons on the left, and percent-expressing top-DEG dot plot on the right requiring controlled-access nemo:col-aa012a9"
+
+[[not_reproduced]]
+panels = "3A, 3B, 3D, 3G"
+reason = "Human MSN CNR1-CRYM UMAP (3A(i)), smoothed single-cell 1,250-gene gradient heatmap (3B), 20-subtype paired dorsoventral harmonic-mean p-value bar plot (3D; Data S7 covers 12 of 20 subtypes and omits nominal p-values), and percent-expressing ventral receptor dot plot (3G) require controlled-access nemo:col-aa012a9; 3A(ii) is wet-lab coronal mFISH microscopy"
+
+[[not_reproduced]]
+panels = "3E (right-side Allen Human Brain ISH GABRQ insets)"
+reason = "Reference Allen Human Brain Atlas in situ hybridization microscopy insets of GABRQ; the 10-neuron dorsoventral DEG UpSet plot and callout genes are reproduced by recipe fig3e"
+
+[[not_reproduced]]
+panels = "4B (stylized species icons)"
+reason = "Stylized human and mouse silhouette illustrations above the Figure 4B summary columns; all four quantitative panels (mouse nuclei counts, paired DS/VS bias, human-versus-mouse DEGs, and conserved/species-specific markers) are reproduced by recipe fig4b"
+
+[[not_reproduced]]
+panels = "4D(ii-iii)"
+reason = "Wet-lab fluorescence microscopy and soma area morphometry in Otof::EGFP and Gpr88::EGFP mice and whole-cell patch-clamp electrophysiology recordings in NAc shell"
+
+[[not_reproduced]]
+panels = "4E"
+reason = "Wet-lab mFISH fluorescence microscopy map of Npffr2+ D1 interface MSNs and Drd3+ Islands of Calleja in mouse ventral striatum"
+
+[[not_reproduced]]
+panels = "4F (right-side Allen Mouse ISH and human NAc mFISH images)"
+reason = "Reference Allen Mouse Brain Atlas ISH and human NAc mFISH microscopy images; the 10-receptor cross-species differential expression dot plot is reproduced by recipe fig4f"
+
+[[not_reproduced]]
+panels = "4G (right-side Allen Mouse ISH Chrm3 and Stard5 insets)"
+reason = "Reference Allen Mouse Brain Atlas ISH insets of Chrm3 and Stard5; the D1 and D2 matrix MSN CNR1-CRYM cross-species zonation scatterplot is reproduced by recipe fig4g"
+
+[[not_reproduced]]
+panels = "4H (right-side Allen Mouse ISH Trhr and Npsr1 insets)"
+reason = "Reference Allen Mouse Brain Atlas ISH insets of Trhr and Npsr1; the 12-receptor cross-species ventral neuropeptide receptor scatterplot is reproduced by recipe fig4h"
+
+[[not_reproduced]]
+panels = "4J"
+reason = "Wet-lab mFISH microscopy images and puncta quantification validating tyrosine hydroxylase (TH) enrichment in human D1 striosome MSNs"
+
+[[not_reproduced]]
+panels = "5A (header icons)"
+reason = "Decorative brain, species, and aging icons above the column blocks of the Figure 5A MAGMA heatmap; all 30 GWAS traits and 24 cell-type, subcompartment, and aging columns are reproduced by recipe fig5a"
+
+[[not_reproduced]]
+panels = "5B(ii-iii)"
+reason = "Wet-lab mFISH microscopy images and manual puncta quantifications validating human-enriched OPRM1 in D1 outlier MSNs and CHAT-NGFR neurons"
+
+[[not_reproduced]]
+panels = "5C (left-side chronic clozapine dosing schematic)"
+reason = "Experimental mouse dosing and dissection illustration to the left of the Figure 5C heatmap; the 11-cell-type dorsal versus ventral clozapine DEG heatmap is reproduced by recipe fig5c"
+
+[[not_reproduced]]
+panels = "6A (top schematic icons)"
+reason = "Decorative cell-type and species header icons above the Figure 6A dot plot; all 17 Huntington's disease genetic modifiers across 28 comparison columns are reproduced by recipe fig6a"
+
+[[not_reproduced]]
+panels = "6B"
+reason = "Bulk tissue-punch GeneMapper PCR fragment-sizing spatial map and dorsoventral expansion-index curve; per-punch bulk GeneMapper source tables are not deposited"
+
+[[not_reproduced]]
+panels = "6C"
+reason = "Experimental workflow schematic illustrating scMOSAIC 10x Multiome plus PacBio targeted HTT CAG repeat capture"
+
+[[not_reproduced]]
+panels = "6H"
+reason = "Conceptual mechanistic illustration summarizing subregion and cell-type vulnerability in early-grade Huntington's disease"
+
+[[not_reproduced]]
+panels = "7C(i-ii)"
+reason = "Wet-lab co-FISH and EM48 immunofluorescence microscopy images and intranuclear mutant HTT inclusion frequency and area quantifications"
+
+[[not_reproduced]]
+panels = "7D(iii)"
+reason = "Wet-lab mFISH microscopy images and manual puncta quantification of miR-10b-5p in de-repressed versus regular MSNs"
+
+[[not_reproduced]]
+panels = "7F(ii-iii)"
+reason = "Wet-lab 3D mFISH reconstructions of NEFL and PRNP and immunofluorescence imaging of prion protein (PrP) and EM48 aggregates in early-grade HD and control caudate"
+
+[[not_reproduced]]
+panels = "7G"
+reason = "Conceptual mechanistic model schematic of MSN de-repression in early-grade Huntington's disease"

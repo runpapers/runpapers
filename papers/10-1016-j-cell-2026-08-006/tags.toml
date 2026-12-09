@@ -1,0 +1,11 @@
+species = ["Human", "Mouse"]
+tissue_cell = ["Striatum", "Caudate nucleus", "Putamen", "Nucleus accumbens"]
+data_type = [
+  "Single-nucleus RNA-seq",
+  "Single-nucleus multiome",
+  "Spatial transcriptomics",
+  "GWAS and genetic association",
+  "Neuropathology and histology",
+]
+disease = ["Huntington's disease", "Substance use disorder", "Schizophrenia"]
+collection = []

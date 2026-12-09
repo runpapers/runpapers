@@ -1,0 +1,640 @@
+spec = "runpapers/0.2"
+
+[paper]
+doi = "10.1016/j.cell.2026.08.006"
+pmid = "42679819"
+pmcid = "PMC13653636"
+title = "Cross-species single-cell atlas of the striatum defines cell-type and subregion disease vulnerabilities"
+first_author = "Raleigh M. Linville"
+senior_author = "Myriam Heiman"
+journal = "Cell"
+year = 2026
+license = "Elsevier All Rights Reserved"
+
+[pack]
+version = "0.1.0"
+summary = "Cross-species human and mouse single-nucleus RNA-seq, single-cell PacBio HTT CAG repeat sizing (scMOSAIC), and Visium HD 8-um spatial transcriptomics atlas of the striatum covering aging, dorsoventral specialization, GWAS genetic risk, chronic clozapine pharmacology, and early-grade Huntington's disease MSN de-repression."
+license = "CC-BY-4.0"
+code_license = "MIT"
+maintainers = [{ name = "RunPapers maintainers", orcid = "" }]
+
+[profile]
+species = ["Homo sapiens", "Mus musculus"]
+tissues = ["striatum", "caudate nucleus", "putamen", "nucleus accumbens"]
+assays = ["10x Genomics snRNA-seq", "10x Genomics Multiome", "scMOSAIC PacBio long-read repeat sizing", "Visium HD 8-um spatial transcriptomics"]
+cell_types = ["D1 matrix MSN", "D2 matrix MSN", "D1 striosome MSN", "D2 striosome MSN", "D1 outlier MSN", "D2 outlier MSN", "D1 interface MSN", "de-repressed MSN", "CHAT interneuron", "TAC3 interneuron", "PTHLH interneuron", "SST/NPY interneuron", "D1/3 granular interneuron", "astrocyte", "oligodendrocyte", "microglia", "OPC"]
+key_genes = ["HTT", "CNR1", "CRYM", "OPRM1", "OPRD1", "CHRM5", "TH", "RXFP1", "OTOF", "CHAT", "ADCYAP1", "GNRH1", "HOXD10", "HOXD3", "CDKN2A", "MSH2", "MSH3", "HSPA8", "HSPH1", "SREBF2", "TNRC6A", "NEFL", "UCHL1", "PRNP"]
+
+# --- Open Elsevier Supplemental Spreadsheets (Data S2-S4, S6-S15) ---
+
+[[data]]
+id = "data_s2"
+title = "Data S2 (mmc3.zip / cell_14648_mmc3.xlsb): 69-donor and 109-sample human metadata plus pseudobulk logCPM matrices"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0092867426009335-mmc3.zip"
+filename = "1-s2.0-S0092867426009335-mmc3.zip"
+size = 90685474
+md5 = "686890646378eb057e4cbb5e7718eaa1"
+sha256 = "2ad9a017f7c3d3439a9a8a980cbeb30638019b8c5f67b5419ad47b9c189d66b6"
+source = "Cell 189(20), 6490-6521.e1-e19 (2026-10-01), PII S0092867426009335, Elsevier Open CDN"
+license = "Elsevier Inc. All rights reserved (published supplemental spreadsheet hosted on Elsevier CDN; cite Linville et al., Cell 2026)"
+access = "open"
+
+[[data]]
+id = "data_s3"
+title = "Data S3 (mmc4.xlsx): Human striatal neuron marker genes and enriched pathways across 22 subtypes"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0092867426009335-mmc4.xlsx"
+filename = "1-s2.0-S0092867426009335-mmc4.xlsx"
+size = 18478158
+md5 = "7ffb59431f57e4e3ede95d2628ff706c"
+sha256 = "b9b57f4132d7f43bde66fa9dd7018e83f70d04ea537a91ee8cd53eabcdebf3a8"
+source = "Cell 189(20), 6490-6521.e1-e19 (2026-10-01), PII S0092867426009335, Elsevier Open CDN"
+license = "Elsevier Inc. All rights reserved (published supplemental spreadsheet hosted on Elsevier CDN; cite Linville et al., Cell 2026)"
+access = "open"
+
+[[data]]
+id = "data_s4"
+title = "Data S4 (mmc5.xlsx): Age and postmortem interval associations across conserved human MSN and glial subtypes"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0092867426009335-mmc5.xlsx"
+filename = "1-s2.0-S0092867426009335-mmc5.xlsx"
+size = 28063911
+md5 = "91643ce44e12b8471619696249889a8c"
+sha256 = "b328b62355a3a280462f773ce7310541a2feba380a549c611f32535cb7e4de39"
+source = "Cell 189(20), 6490-6521.e1-e19 (2026-10-01), PII S0092867426009335, Elsevier Open CDN"
+license = "Elsevier Inc. All rights reserved (published supplemental spreadsheet hosted on Elsevier CDN; cite Linville et al., Cell 2026)"
+access = "open"
+
+[[data]]
+id = "data_s6"
+title = "Data S6 (mmc7.xlsx): Pseudobulk gene correlation analyses including matrix MSN CNR1-CRYM dorsolateral-ventromedial gradients"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0092867426009335-mmc7.xlsx"
+filename = "1-s2.0-S0092867426009335-mmc7.xlsx"
+size = 330677
+md5 = "39fa44fdb1d65af090fc22076e1b098b"
+sha256 = "9a300a63df2ebf2d0f69b62b343f22326dba650d6e30652d57dd003a44debd2f"
+source = "Cell 189(20), 6490-6521.e1-e19 (2026-10-01), PII S0092867426009335, Elsevier Open CDN"
+license = "Elsevier Inc. All rights reserved (published supplemental spreadsheet hosted on Elsevier CDN; cite Linville et al., Cell 2026)"
+access = "open"
+
+[[data]]
+id = "data_s7"
+title = "Data S7 (mmc8.xlsx): Paired dorsal putamen versus ventral nucleus accumbens differential expression across human striatal cell types"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0092867426009335-mmc8.xlsx"
+filename = "1-s2.0-S0092867426009335-mmc8.xlsx"
+size = 17268690
+md5 = "aef4714f9db9ad761d581490c74b9dc2"
+sha256 = "6b3f194a1b17e9f07134dfe31283205642c85205f951efc162b5e468ae8b06f4"
+source = "Cell 189(20), 6490-6521.e1-e19 (2026-10-01), PII S0092867426009335, Elsevier Open CDN"
+license = "Elsevier Inc. All rights reserved (published supplemental spreadsheet hosted on Elsevier CDN; cite Linville et al., Cell 2026)"
+access = "open"
+
+[[data]]
+id = "data_s8"
+title = "Data S8 (mmc9.xlsx): Mouse striatal neuron marker genes and pathways across 12 subtypes"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0092867426009335-mmc9.xlsx"
+filename = "1-s2.0-S0092867426009335-mmc9.xlsx"
+size = 8556033
+md5 = "f858ead14add4b2e396eab5b17869773"
+sha256 = "48b4f6d6882d81cd52565a488b763655ff2e7d2149b304d4b41fb95338d7c3aa"
+source = "Cell 189(20), 6490-6521.e1-e19 (2026-10-01), PII S0092867426009335, Elsevier Open CDN"
+license = "Elsevier Inc. All rights reserved (published supplemental spreadsheet hosted on Elsevier CDN; cite Linville et al., Cell 2026)"
+access = "open"
+
+[[data]]
+id = "data_s9"
+title = "Data S9 (mmc10.xlsx): Pairwise human versus mouse differential expression and pathways across 21 homologous striatal cell types"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0092867426009335-mmc10.xlsx"
+filename = "1-s2.0-S0092867426009335-mmc10.xlsx"
+size = 30523213
+md5 = "f766186ffcd3d5dd912274e376b0fea6"
+sha256 = "b315d24a847224de90761b786deb6c6e52ad061452d30d9a02d74dc1236a36aa"
+source = "Cell 189(20), 6490-6521.e1-e19 (2026-10-01), PII S0092867426009335, Elsevier Open CDN"
+license = "Elsevier Inc. All rights reserved (published supplemental spreadsheet hosted on Elsevier CDN; cite Linville et al., Cell 2026)"
+access = "open"
+
+[[data]]
+id = "data_s10"
+title = "Data S10 (mmc11.xlsx): Cross-species ortholog list and comparisons of CNR1-CRYM zonation, dorsoventral, striosome, and outlier identity"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0092867426009335-mmc11.xlsx"
+filename = "1-s2.0-S0092867426009335-mmc11.xlsx"
+size = 16484965
+md5 = "7ff894754523648b08187fb2af407f9a"
+sha256 = "3e48ee4ba0e35bd88a2dc84f3c148786e3174db8e259bb2cc23dc676a1853769"
+source = "Cell 189(20), 6490-6521.e1-e19 (2026-10-01), PII S0092867426009335, Elsevier Open CDN"
+license = "Elsevier Inc. All rights reserved (published supplemental spreadsheet hosted on Elsevier CDN; cite Linville et al., Cell 2026)"
+access = "open"
+
+[[data]]
+id = "data_s11"
+title = "Data S11 (mmc12.xlsx): MAGMA integration of 124 GWAS traits across striatal cell classes, MSN subtypes, subcompartments, and aging"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0092867426009335-mmc12.xlsx"
+filename = "1-s2.0-S0092867426009335-mmc12.xlsx"
+size = 99030
+md5 = "9679d4736223cf3c0047fbd8127c4566"
+sha256 = "7900f0852a5d1452e442c31ed1da1098bc22973eabf3a87b14a3f53cf688fda1"
+source = "Cell 189(20), 6490-6521.e1-e19 (2026-10-01), PII S0092867426009335, Elsevier Open CDN"
+license = "Elsevier Inc. All rights reserved (published supplemental spreadsheet hosted on Elsevier CDN; cite Linville et al., Cell 2026)"
+access = "open"
+
+[[data]]
+id = "data_s12"
+title = "Data S12 (mmc13.xlsx): Chronic clozapine transcriptional effects and pathways across mouse dorsal and ventral striatal cell types"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0092867426009335-mmc13.xlsx"
+filename = "1-s2.0-S0092867426009335-mmc13.xlsx"
+size = 18414923
+md5 = "fe09f9239ea80bb08818b81b2dbeea2d"
+sha256 = "ec8da13febe7de7ed515b91ccbf6e2e0a9cfae1263d82dfa225f747818901b5c"
+source = "Cell 189(20), 6490-6521.e1-e19 (2026-10-01), PII S0092867426009335, Elsevier Open CDN"
+license = "Elsevier Inc. All rights reserved (published supplemental spreadsheet hosted on Elsevier CDN; cite Linville et al., Cell 2026)"
+access = "open"
+
+[[data]]
+id = "data_s13"
+title = "Data S13 (mmc14.xlsx): Huntington's disease genetic modifier log2FC and adjusted p-value matrices across cell types, subcompartments, species, and aging"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0092867426009335-mmc14.xlsx"
+filename = "1-s2.0-S0092867426009335-mmc14.xlsx"
+size = 25174
+md5 = "a85e0d1c9ef6767ece2c06e62a4941b2"
+sha256 = "03804a7870d940a9e5199b657766861a9157275001c65632ddcbb57c3b014660"
+source = "Cell 189(20), 6490-6521.e1-e19 (2026-10-01), PII S0092867426009335, Elsevier Open CDN"
+license = "Elsevier Inc. All rights reserved (published supplemental spreadsheet hosted on Elsevier CDN; cite Linville et al., Cell 2026)"
+access = "open"
+
+[[data]]
+id = "data_s14"
+title = "Data S14 (mmc15.xlsx): Early-grade Huntington's disease differential expression, CAG repeat length correlations, expansion indices, and Visium HD summaries"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0092867426009335-mmc15.xlsx"
+filename = "1-s2.0-S0092867426009335-mmc15.xlsx"
+size = 41783393
+md5 = "a15cb50d829f68cc52c5503e87ba9020"
+sha256 = "0e3f4cb4318b9e536a70cbe96206b0823fa9380467fc7da27c28b8ac5502e1de"
+source = "Cell 189(20), 6490-6521.e1-e19 (2026-10-01), PII S0092867426009335, Elsevier Open CDN"
+license = "Elsevier Inc. All rights reserved (published supplemental spreadsheet hosted on Elsevier CDN; cite Linville et al., Cell 2026)"
+access = "open"
+
+[[data]]
+id = "data_s15"
+title = "Data S15 (mmc16.xlsx): Characterization of de-repressed MSNs and HOX-score correlations across snRNA-seq and Visium HD spatial transcriptomics"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0092867426009335-mmc16.xlsx"
+filename = "1-s2.0-S0092867426009335-mmc16.xlsx"
+size = 2375690
+md5 = "ca3e111d96e2cf7c02d448c22a9fc630"
+sha256 = "369343ede2dce8eaf5bbc62a51b48aabb3ca8deb5ec0f6df9426b19448c2b1cf"
+source = "Cell 189(20), 6490-6521.e1-e19 (2026-10-01), PII S0092867426009335, Elsevier Open CDN"
+license = "Elsevier Inc. All rights reserved (published supplemental spreadsheet hosted on Elsevier CDN; cite Linville et al., Cell 2026)"
+access = "open"
+
+# --- Open GEO Metadata, Repeat Sizing, and Author Reference Gene Sets ---
+
+[[data]]
+id = "gse294239_annotation"
+title = "NCBI GEO GSE294239 metadata-only AnnData across 689,862 mouse nuclei (no expression matrix or UMAP coordinates)"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE294nnn/GSE294239/suppl/GSE294239_annotation.h5ad"
+filename = "GSE294239_annotation.h5ad"
+size = 119759729
+md5 = "986b39a03e5888660dfc24bdf41cb3f1"
+sha256 = "d8132b9eeb88228be8ba06a583a753629d0e0b08264b700c88f53b69cf0e9761"
+source = "NCBI GEO GSE294239 (public release 2026)"
+license = "NCBI GEO public repository (unrestricted research use; cite Linville et al., Cell 2026)"
+access = "open"
+
+[[data]]
+id = "gse327439_repeat_sizing"
+title = "NCBI GEO GSE327439 scMOSAIC per-cell PacBio HTT CAG repeat sizing calls across 26,468 nuclei"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE327nnn/GSE327439/suppl/GSE327439_percell_repeat_sizing.csv.gz"
+filename = "GSE327439_percell_repeat_sizing.csv.gz"
+size = 1716136
+md5 = "06eb08b6abb998f22ad69e3ed4a5f225"
+sha256 = "3dd2831583f1cc91193ff1eb00c1ce59243d9795ad63c16d63734a46f6dd5a03"
+source = "NCBI GEO GSE327439 (public release 2026)"
+license = "NCBI GEO public repository (unrestricted research use; cite Linville et al., Cell 2026)"
+access = "open"
+
+[[data]]
+id = "score_gene_sets"
+title = "Author reference gene sets for Visium HD MSN, outlier MSN, HOX, and toxicity-modifier module scoring"
+url = "https://raw.githubusercontent.com/MITHeimanLab/Cross-species-single-cell-atlas-of-the-striatum/dff31a2862df4e4cbb48f239cec58b9d31871324/Spatial%20and%20HD/inputs/score_gene_sets.xlsx"
+filename = "score_gene_sets.xlsx"
+size = 97630
+md5 = "4ccdeed27c9be1fab3080e338aa614c1"
+sha256 = "9a9a0192e73afdc4fffae680257adc4726ae223a472874b5a3e387647bd17de3"
+source = "GitHub MITHeimanLab/Cross-species-single-cell-atlas-of-the-striatum (commit dff31a2862df4e4cbb48f239cec58b9d31871324)"
+license = "MIT License"
+access = "open"
+
+# --- Open External Gene-Set Libraries (Figure 6F, Figure 7C(iii), Figure 7E) ---
+
+[[data]]
+id = "wertz2020_mhtt_modifiers"
+title = "Wertz et al., Neuron 2020 Table S3 (mmc4.xlsx): zQ175 and R6/2 in vivo CNS shRNA screen DrugZ results (41 shared mHTT toxicity suppressors)"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0896627320300040-mmc4.xlsx"
+filename = "1-s2.0-S0896627320300040-mmc4.xlsx"
+size = 256366
+md5 = "75fbc05c5992fc0a36af2f2f9d56ee74"
+sha256 = "9f613953084db1cca221eb1ff157e0f8c38291c8fcca600befda6fbfd034d523"
+source = "Wertz et al., Neuron 106, 76-89.e8 (2020), DOI 10.1016/j.neuron.2020.01.004, PMID 32004439, PMCID PMC7181458, Elsevier Open CDN"
+license = "Elsevier Open Access User License (version of record open since 2021-04-08; noncommercial reuse with attribution)"
+access = "open"
+
+[[data]]
+id = "justice2025_striatal_hips"
+title = "Justice et al., Mol. Syst. Biol. 2025 Dataset EV4 (MOESM6_ESM.xlsx): 165 striatal-enriched polyQ-dependent HTT-interacting proteins (HIPs)"
+url = "https://static-content.springer.com/esm/art%3A10.1038%2Fs44320-025-00096-3/MediaObjects/44320_2025_96_MOESM6_ESM.xlsx"
+filename = "44320_2025_96_MOESM6_ESM.xlsx"
+size = 13976
+md5 = "84206bcbbc8f7d2c160996fc53a252b5"
+sha256 = "8c8118f5757f0f359fc4532252918c4f0d14887a7124da56f716b752b5d19ddd"
+source = "Justice et al., Mol. Syst. Biol. 21, 492-522 (2025), DOI 10.1038/s44320-025-00096-3, PMID 40169779, PMCID PMC12048488, Springer Nature ESM"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "msigdb_gobp_2025_1_hs"
+title = "MSigDB v2025.1.Hs C5 Gene Ontology Biological Process gene symbols GMT (contains GOBP_PROTEIN_FOLDING / GO:0006457 with 233 human genes)"
+url = "https://data.broadinstitute.org/gsea-msigdb/msigdb/release/2025.1.Hs/c5.go.bp.v2025.1.Hs.symbols.gmt"
+filename = "c5.go.bp.v2025.1.Hs.symbols.gmt"
+size = 4848374
+md5 = "362dbea3e0e4d3c58cabc236d95437a5"
+sha256 = "7fb5d2513caf56cc35b810f4ae39b6e075e5140e6cc14bf89de3bceae79b34e2"
+source = "Broad Institute MSigDB release 2025.1.Hs (c5.go.bp.v2025.1.Hs.symbols.gmt)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "enrichr_hdsigdb_human_2021"
+title = "Enrichr HDSigDB_Human_2021 gene-set library GMT for offline Huntington's disease pathway enrichment"
+url = "https://maayanlab.cloud/Enrichr/geneSetLibrary?mode=text&libraryName=HDSigDB_Human_2021"
+filename = "HDSigDB_Human_2021.gmt"
+size = 13435505
+md5 = "b60cd8a4739f77ff9c6d4c12f60688c4"
+sha256 = "fc1134563bc334e326e10518af0698c10fd14d85f0aeda19e8a671678ef86e6b"
+source = "Ma'ayan Lab Enrichr static gene-set library (HDSigDB_Human_2021)"
+license = "CC-BY-4.0 (Ma'ayan Lab Enrichr public gene-set library; cite Kuleshov et al., Nucleic Acids Res. 2016)"
+access = "open"
+
+[[data]]
+id = "enrichr_encode_chea_tfs"
+title = "Enrichr ENCODE_and_ChEA_Consensus_TFs_from_ChIP-X gene-set library GMT for offline transcription-factor enrichment"
+url = "https://maayanlab.cloud/Enrichr/geneSetLibrary?mode=text&libraryName=ENCODE_and_ChEA_Consensus_TFs_from_ChIP-X"
+filename = "ENCODE_and_ChEA_Consensus_TFs_from_ChIP-X.gmt"
+size = 599856
+md5 = "f31d8b9acd7741af867d0631adb28aca"
+sha256 = "e86daffc1c146849625a70d04fdf7beaef0593c71bc91866cd3a9644b2bf3340"
+source = "Ma'ayan Lab Enrichr static gene-set library (ENCODE_and_ChEA_Consensus_TFs_from_ChIP-X)"
+license = "CC-BY-4.0 (Ma'ayan Lab Enrichr public gene-set library; cite Kuleshov et al., Nucleic Acids Res. 2016)"
+access = "open"
+
+[[data]]
+id = "enrichr_go_mf_2023"
+title = "Enrichr GO_Molecular_Function_2023 gene-set library GMT for offline molecular-function enrichment"
+url = "https://maayanlab.cloud/Enrichr/geneSetLibrary?mode=text&libraryName=GO_Molecular_Function_2023"
+filename = "GO_Molecular_Function_2023.gmt"
+size = 330621
+md5 = "4cb680f0985719f16de8d73818509a0a"
+sha256 = "65bcfb8fa0553482b3759c4c091ef8a3428eb319fa7f8dc2bc1828e0133fe17f"
+source = "Ma'ayan Lab Enrichr static gene-set library (GO_Molecular_Function_2023)"
+license = "CC-BY-4.0 (Ma'ayan Lab Enrichr public gene-set library; cite Kuleshov et al., Nucleic Acids Res. 2016)"
+access = "open"
+
+# --- Open Cluster-Sized GEO Matrices (Mouse snRNA-seq, Early-Grade HD snRNA-seq, Visium HD 8-um) ---
+
+[[data]]
+id = "gse294239_raw_tar"
+title = "NCBI GEO GSE294239 raw per-sample mouse dorsal and ventral striatum snRNA-seq .h5 matrices (26 samples)"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE294nnn/GSE294239/suppl/GSE294239_RAW.tar"
+filename = "GSE294239_RAW.tar"
+size = 2643793920
+md5 = "5983a28ffcf54e1c8b1ec26ffa3fb640"
+sha256 = "28b594bc7a5050cb3b2c28d5404ce5917efd415ec23e69e9b4681aefd5208d70"
+source = "NCBI GEO GSE294239 (public release 2026)"
+license = "NCBI GEO public repository (unrestricted research use; cite Linville et al., Cell 2026)"
+access = "open"
+
+[[data]]
+id = "gse152058_r62_counts"
+title = "NCBI GEO GSE152058 Lee et al. (2020) whole-striatum mouse snRNA-seq processed raw count matrix (8 control mice)"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE152nnn/GSE152058/suppl/GSE152058_R62_snRNA_processed_counts.mtx.gz"
+filename = "GSE152058_R62_snRNA_processed_counts.mtx.gz"
+size = 484958860
+md5 = "705073461fbf38ba789b95b9e3a19a09"
+sha256 = "e29d2c537bc2f9c5d9d373359ee6a858735157d151663b365b2f6bf1f1767b30"
+source = "NCBI GEO GSE152058 (Lee et al., Neuron 2020; integrated in Linville et al., Cell 2026)"
+license = "NCBI GEO public repository (unrestricted research use; cite Lee et al., Neuron 2020 and Linville et al., Cell 2026)"
+access = "open"
+
+[[data]]
+id = "gse152058_r62_coldata"
+title = "NCBI GEO GSE152058 Lee et al. (2020) whole-striatum mouse snRNA-seq per-nucleus metadata table"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE152nnn/GSE152058/suppl/GSE152058_R62_snRNA_processed_coldata.tsv.gz"
+filename = "GSE152058_R62_snRNA_processed_coldata.tsv.gz"
+size = 661744
+md5 = "62a8700b75e1cb5a455494088f895427"
+sha256 = "b13a91aec2e7c9ad274d584914fe8ab6119a321a69910a2576089d4a99b84012"
+source = "NCBI GEO GSE152058 (Lee et al., Neuron 2020; integrated in Linville et al., Cell 2026)"
+license = "NCBI GEO public repository (unrestricted research use; cite Lee et al., Neuron 2020 and Linville et al., Cell 2026)"
+access = "open"
+
+[[data]]
+id = "gse152058_r62_rowdata"
+title = "NCBI GEO GSE152058 Lee et al. (2020) whole-striatum mouse snRNA-seq gene feature table"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE152nnn/GSE152058/suppl/GSE152058_R62_snRNA_processed_rowdata.tsv.gz"
+filename = "GSE152058_R62_snRNA_processed_rowdata.tsv.gz"
+size = 250584
+md5 = "100c917d902c08140c99e501368c8fc0"
+sha256 = "5ebfb264a5cc9a46c51a91b0f269936655841462b5ad51f7b5f1e91ce3ec43a5"
+source = "NCBI GEO GSE152058 (Lee et al., Neuron 2020; integrated in Linville et al., Cell 2026)"
+license = "NCBI GEO public repository (unrestricted research use; cite Lee et al., Neuron 2020 and Linville et al., Cell 2026)"
+access = "open"
+
+[[data]]
+id = "gse327450_allcells_rds"
+title = "NCBI GEO GSE327450 Seurat v5 object of 304,740 early-grade HD and PN caudate and NAc nuclei"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE327nnn/GSE327450/suppl/GSE327450_Allcells.rds"
+filename = "GSE327450_Allcells.rds"
+size = 4078069552
+md5 = "d4b068a3c9585ba351151c241b66612d"
+sha256 = "5d6b6476963702e213a7efa1c1647228edaa2d7dc9c6ccf2a47c21bc8522beba"
+source = "NCBI GEO GSE327450 (public release 2026)"
+license = "NCBI GEO public repository (unrestricted research use; cite Linville et al., Cell 2026)"
+access = "open"
+
+[[data]]
+id = "gse327450_msn_rds"
+title = "NCBI GEO GSE327450 Seurat v5 object of 60,434 early-grade HD and PN caudate and NAc MSNs"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE327nnn/GSE327450/suppl/GSE327450_MSN.rds"
+filename = "GSE327450_MSN.rds"
+size = 1636912505
+md5 = "62bd2b6580a6fcd1f2ba72b631ec7c05"
+sha256 = "ccb571f7663f18d563098f4e877bc124f16dd27cd0b8f9a4766e416f1cea5638"
+source = "NCBI GEO GSE327450 (public release 2026)"
+license = "NCBI GEO public repository (unrestricted research use; cite Linville et al., Cell 2026)"
+access = "open"
+
+[[data]]
+id = "gse337131_pn_008um_h5ad"
+title = "NCBI GEO GSE337131 / GSM9848653 Visium HD 8-um AnnData for pathologically normal (PN) human caudate"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM9848nnn/GSM9848653/suppl/GSM9848653_BG_14_008um.h5ad"
+filename = "GSM9848653_BG_14_008um.h5ad"
+size = 2578207624
+md5 = "ec632311d78200ae1a2885c2ee0a8b40"
+sha256 = "69d57e9bf1125c5d10580b2c751bed4f33a8114aa0d46b87431c2e1cd553b3d1"
+source = "NCBI GEO GSE337131 / GSM9848653 (public release 2026)"
+license = "NCBI GEO public repository (unrestricted research use; cite Linville et al., Cell 2026)"
+access = "open"
+
+[[data]]
+id = "gse337131_hd_008um_h5ad"
+title = "NCBI GEO GSE337131 / GSM9848654 Visium HD 8-um AnnData for early-grade HD human caudate"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM9848nnn/GSM9848654/suppl/GSM9848654_BG_13_008um.h5ad"
+filename = "GSM9848654_BG_13_008um.h5ad"
+size = 2401177579
+md5 = "60db081d1d2ed41715f9677e3587a046"
+sha256 = "f871b724abf38be63fea163bd07834e48ed6790365f077d5df64b50642f21280"
+source = "NCBI GEO GSE337131 / GSM9848654 (public release 2026)"
+license = "NCBI GEO public repository (unrestricted research use; cite Linville et al., Cell 2026)"
+access = "open"
+
+# --- Controlled-Access Human SCORCH Atlas Cohort (Never Downloaded by RunPapers) ---
+
+[[data]]
+id = "scorch_nemo_human_atlas"
+title = "SCORCH NeMO protected human 69-donor / 109-sample striatal snRNA-seq raw reads and cell-level count matrices"
+url = "https://assets.nemoarchive.org/col-aa012a9"
+size = 0
+source = "SCORCH NeMO Archive collection nemo:col-aa012a9 / NCBI dbGaP study phs004675.v1.p1"
+license = "NIH dbGaP controlled access (phs004675.v1.p1) and SCORCH NeMO Data Use Certification"
+access = "controlled"
+access_note = "Apply for Authorized Access to NCBI dbGaP study phs004675.v1.p1 (https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004675) and SCORCH NeMO collection nemo:col-aa012a9 (https://assets.nemoarchive.org/col-aa012a9); RunPapers never downloads controlled-access human data."
+
+# --- Recipes (29 Open-Data Main-Figure Panels in Figure Order) ---
+
+[[recipes]]
+id = "fig1f"
+title = "Age-associated gene expression heatmap, JPH1 and ANKRD33B donor trajectories, and oxidative phosphorylation Complex I-V downregulation across human MSNs"
+panel = "Figure 1F"
+script = "recipes/fig1f.py"
+data = ["data_s2", "data_s4"]
+needs = { memory_gb = 2, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig2aii"
+title = "Visium HD spatial validation of D1 and D2 outlier MSNs in pathologically normal human caudate"
+panel = "Figure 2A(ii)"
+script = "recipes/fig2aii.py"
+data = ["gse337131_pn_008um_h5ad", "score_gene_sets", "data_s3"]
+needs = { memory_gb = 16, gpu = false, minutes = 3 }
+
+[[recipes]]
+id = "fig2eii"
+title = "Visium HD spatial transcriptomics of cholinergic interneurons and heterogeneous ADCYAP1 and GNRH1 neuropeptide expression in human caudate"
+panel = "Figure 2E(ii)"
+script = "recipes/fig2eii.py"
+data = ["gse337131_pn_008um_h5ad", "score_gene_sets", "data_s3"]
+needs = { memory_gb = 16, gpu = false, minutes = 3 }
+
+[[recipes]]
+id = "fig3c"
+title = "Enriched biological pathways along the CNR1-CRYM dorsolateral-ventromedial gradient in human D1 and D2 matrix MSNs"
+panel = "Figure 3C"
+script = "recipes/fig3c.py"
+data = ["data_s6"]
+needs = { memory_gb = 1, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig3e"
+title = "Cell-type-specific dorsoventral (putamen versus nucleus accumbens) differential expression UpSet intersection plot across 10 human striatal neuron types"
+panel = "Figure 3E"
+script = "recipes/fig3e.py"
+data = ["data_s7"]
+needs = { memory_gb = 1, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig3f"
+title = "Dorsoventral regional bias in endogenous opioid ligands, receptors, and degrading enzymes across 10 human striatal neuron types"
+panel = "Figure 3F"
+script = "recipes/fig3f.py"
+data = ["data_s7"]
+needs = { memory_gb = 1, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig4a"
+title = "Mouse striatal neuron UMAP across whole, dorsal, and ventral striatum cohorts (12 neuronal subtypes)"
+panel = "Figure 4A"
+script = "recipes/fig4a.py"
+data = ["gse294239_annotation", "gse294239_raw_tar", "gse152058_r62_counts", "gse152058_r62_coldata", "gse152058_r62_rowdata"]
+needs = { memory_gb = 32, gpu = false, minutes = 10 }
+
+[[recipes]]
+id = "fig4b"
+title = "Cross-species summary of mouse striatal neuron counts, paired dorsal-ventral abundance bias, human-versus-mouse DEGs, and conserved or species-specific markers"
+panel = "Figure 4B"
+script = "recipes/fig4b.py"
+data = ["gse294239_annotation", "data_s3", "data_s8", "data_s9", "data_s10"]
+needs = { memory_gb = 2, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig4c"
+title = "Cell-type specificity UpSet plot of strongly divergent human-versus-mouse striatal neuron DEGs (log2FC > 4)"
+panel = "Figure 4C"
+script = "recipes/fig4c.py"
+data = ["data_s9"]
+needs = { memory_gb = 1, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig4di"
+title = "Cross-species conservation and divergence of D1 outlier versus D1 matrix MSN gene enrichment"
+panel = "Figure 4D(i)"
+script = "recipes/fig4di.py"
+data = ["data_s10"]
+needs = { memory_gb = 1, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig4f"
+title = "Species-divergent neurotransmitter receptor expression across 12 homologous human and mouse striatal neuron types"
+panel = "Figure 4F"
+script = "recipes/fig4f.py"
+data = ["data_s9"]
+needs = { memory_gb = 1, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig4g"
+title = "Cross-species comparison of dorsolateral-ventromedial CNR1-CRYM gene zonation slopes in D1 and D2 matrix MSNs"
+panel = "Figure 4G"
+script = "recipes/fig4g.py"
+data = ["data_s10"]
+needs = { memory_gb = 1, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig4h"
+title = "Species divergence of 12 ventral-enriched feeding and reward-related neuropeptide receptors in matrix MSNs"
+panel = "Figure 4H"
+script = "recipes/fig4h.py"
+data = ["data_s7", "data_s10"]
+needs = { memory_gb = 1, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig4i"
+title = "Cross-species conservation and divergence of D1 striosome versus D1 matrix MSN identity genes"
+panel = "Figure 4I"
+script = "recipes/fig4i.py"
+data = ["data_s10"]
+needs = { memory_gb = 1, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig5a"
+title = "MAGMA genetic risk enrichment across 30 top GWAS traits and 24 striatal cell-class, MSN-subtype, subcompartment, and aging signatures"
+panel = "Figure 5A"
+script = "recipes/fig5a.py"
+data = ["data_s11"]
+needs = { memory_gb = 1, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig5bi"
+title = "Species-divergent opioid receptor (OPRM1, OPRD1, OPRK1, OPRL1) expression across 12 homologous human and mouse striatal neuron types"
+panel = "Figure 5B(i)"
+script = "recipes/fig5bi.py"
+data = ["data_s9"]
+needs = { memory_gb = 1, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig5c"
+title = "Dorsal versus ventral striatal DEG counts following chronic clozapine administration across 11 mouse striatal cell types"
+panel = "Figure 5C"
+script = "recipes/fig5c.py"
+data = ["data_s12"]
+needs = { memory_gb = 1, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig5d"
+title = "Cell-type-specific ventral MSN transcriptional response UpSet plot and enriched pathways after chronic clozapine administration"
+panel = "Figure 5D"
+script = "recipes/fig5d.py"
+data = ["data_s12"]
+needs = { memory_gb = 1, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig6a"
+title = "Expression enrichment of 17 Huntington's disease genetic modifiers across human striatal cell classes, MSN subtypes, subcompartments, species, and aging"
+panel = "Figure 6A"
+script = "recipes/fig6a.py"
+data = ["data_s13"]
+needs = { memory_gb = 1, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig6d"
+title = "Early-grade Huntington's disease striatal all-cell and MSN UMAPs with subregion, disease status, and HTT allele overlays"
+panel = "Figure 6D"
+script = "recipes/fig6d.py"
+data = ["gse327450_allcells_rds", "gse327450_msn_rds", "gse327439_repeat_sizing"]
+needs = { memory_gb = 16, gpu = false, minutes = 4 }
+
+[[recipes]]
+id = "fig6e"
+title = "Subregion and cell-type patterns of cell loss (propeller), transcriptional dysregulation (Data S14 and PyDESeq2), HTT CAG distributions, and expansion index"
+panel = "Figure 6E"
+script = "recipes/fig6e.py"
+data = ["gse327450_allcells_rds", "gse327450_msn_rds", "gse327439_repeat_sizing", "data_s14"]
+needs = { memory_gb = 32, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "fig6f"
+title = "De-repressed MSN UMAPs (identity, HOX score, delta CAG), inferred lost MSN composition, and conserved Cd/NAc marker Venn with offline Enrichr pathways"
+panel = "Figure 6F"
+script = "recipes/fig6f.py"
+data = ["gse327450_allcells_rds", "gse327450_msn_rds", "gse327439_repeat_sizing", "score_gene_sets", "data_s15", "enrichr_hdsigdb_human_2021", "enrichr_encode_chea_tfs", "enrichr_go_mf_2023"]
+needs = { memory_gb = 16, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig6g"
+title = "Dorsolateral-ventromedial continuum of HTT CAG repeat expansion, cell loss density, and binomial spline expansion propensity in D1 matrix MSNs"
+panel = "Figure 6G"
+script = "recipes/fig6g.py"
+data = ["gse327450_msn_rds", "gse327439_repeat_sizing", "score_gene_sets"]
+needs = { memory_gb = 16, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig7a"
+title = "Visium HD pure-Python RCTD cell-type maps, MSN and HOX score ROIs, 16-um pair correlation clustering g(r), and D1-D2 identity bias of de-repressed MSNs"
+panel = "Figure 7A(i-iv)"
+script = "recipes/fig7a.py"
+data = ["gse337131_pn_008um_h5ad", "gse337131_hd_008um_h5ad", "gse327450_allcells_rds", "gse327450_msn_rds", "score_gene_sets"]
+needs = { memory_gb = 48, gpu = false, minutes = 20 }
+
+[[recipes]]
+id = "fig7b"
+title = "Single-cell HTT CAG repeat length versus HOX de-repression score, binned de-repression frequency, and four-subgroup top-100 variable gene heatmap"
+panel = "Figure 7B"
+script = "recipes/fig7b.py"
+data = ["gse327450_msn_rds", "gse327439_repeat_sizing", "score_gene_sets"]
+needs = { memory_gb = 16, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig7ciii"
+title = "Protein toxicity modifier Venn enrichments (Wertz, GO:0006457, Justice HIPs) and Visium HD spatial maps of HSPA8 and HSPH1"
+panel = "Figure 7C(iii)"
+script = "recipes/fig7ciii.py"
+data = ["gse337131_hd_008um_h5ad", "score_gene_sets", "data_s15", "wertz2020_mhtt_modifiers", "msigdb_gobp_2025_1_hs", "justice2025_striatal_hips"]
+needs = { memory_gb = 16, gpu = false, minutes = 4 }
+
+[[recipes]]
+id = "fig7d"
+title = "Chromosomal HOXA-D expression maps in early-grade Huntington's disease de-repressed MSNs by snRNA-seq and Visium HD spatial transcriptomics"
+panel = "Figure 7D(i-ii)"
+script = "recipes/fig7d.py"
+data = ["gse327450_msn_rds", "gse337131_hd_008um_h5ad", "score_gene_sets"]
+needs = { memory_gb = 16, gpu = false, minutes = 4 }
+
+[[recipes]]
+id = "fig7e"
+title = "Joint snRNA-seq and spatial HOX-score correlation volcanoes, four-set cross-technology UpSet comparison, and SREBF2, TNRC6A, FAIM2, and MOAP1 validation"
+panel = "Figure 7E"
+script = "recipes/fig7e.py"
+data = ["gse327450_msn_rds", "gse337131_hd_008um_h5ad", "score_gene_sets", "data_s15", "enrichr_hdsigdb_human_2021"]
+needs = { memory_gb = 16, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig7fi"
+title = "Visium HD spatial expression maps of HOX gene score, NEFL, UCHL1, and PRNP across de-repressed MSNs in early-grade Huntington's disease caudate"
+panel = "Figure 7F(i)"
+script = "recipes/fig7fi.py"
+data = ["gse337131_hd_008um_h5ad", "score_gene_sets"]
+needs = { memory_gb = 16, gpu = false, minutes = 3 }

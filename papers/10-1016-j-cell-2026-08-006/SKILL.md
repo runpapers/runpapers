@@ -1,0 +1,152 @@
+---
+name: runpapers-10-1016-j-cell-2026-08-006
+description: Cross-species human and mouse striatal snRNA-seq, single-cell PacBio HTT CAG repeat sizing (scMOSAIC), and Visium HD 8-um spatial transcriptomics atlas covering MSN aging, dorsoventral specialization, GWAS risk, clozapine pharmacology, and early-grade Huntington's disease de-repression (Linville, James et al., Cell 2026, DOI 10.1016/j.cell.2026.08.006, PMID 42679819).
+---
+
+# Cross-Species Striatal Single-Cell, Repeat-Sizing, and Spatial Atlas (Linville, James et al., Cell 2026)
+
+## What this paper did and found
+
+Linville, James, Galani, et al. (*Cell* 189(20), 6490-6521.e1-e19, 2026; DOI `10.1016/j.cell.2026.08.006`, PMID `42679819`, PMCID `PMC13653636`) built a cross-species striatal single-cell atlas combining 69 adult human donors (109 postmortem preparations across putamen, nucleus accumbens, and caudate nucleus; controlled-access raw snRNA-seq in `nemo:col-aa012a9`, open pseudobulk/summary tables in `Data S2`-`Data S13`), 22 mouse striatum samples (`GSE294239` and `GSE152058`), early-grade Huntington's disease (HD, Vonsattel grade 0/1, `n = 3`) versus pathologically normal (`PN`, `n = 3`) caudate and nucleus accumbens snRNA-seq (`GSE327450`, `~305k` nuclei) paired with single-nucleus PacBio long-read *HTT* CAG repeat sizing (`scMOSAIC`, `GSE327439`), and 8-um Visium HD spatial transcriptomics of `PN` (`GSM9848653`) and early-grade `HD` (`GSM9848654`) human caudate (`GSE337131`).
+
+- **Adult human MSN aging and rare subtypes (Figures 1-2):** Across 6 conserved human medium spiny neuron (MSN) subtypes (`Data S4`), `1,406` genes vary with donor age (`FDR < 1e-5`, `logCPM > 1`), with subtype-specific trajectories (`JPH1` rising in D1 matrix, `ANKRD33B` rising in D1 outlier; `Data S2`) and broad downregulation of oxidative phosphorylation Complexes I-V (`fig1f`). Visium HD spatial profiling of `PN` caudate validates sparse D1 outlier (`3.88%`) and D2 outlier (`0.57%`) MSNs (`fig2aii`) and heterogeneous `ADCYAP1+` (`10.48%`), `GNRH1+` (`17.96%`), and dual-positive (`5.43%`) `CHAT+` cholinergic interneurons (`fig2eii`).
+- **Dorsolateral-to-ventromedial (DL-VM) zonation and regional opioid specialization (Figure 3):** Continuous `CNR1`-`CRYM` matrix MSN gradients enrich for morphine addiction (`hsa05032`, `padj < 1e-9` in D1 matrix) and synaptic pathways (`fig3c`). Paired putamen versus nucleus accumbens (NAc) comparisons across 10 neuronal types (`Data S7`) show cell-type-specific regional DEGs peaking in D1 outlier MSNs (`fig3e`) and opposing ventral enrichment of `OPRM1` versus dorsal enrichment of `OPRD1`, `MME`, and `PTN` (`fig3f`).
+- **Human-versus-mouse striatal divergence (Figure 4):** Integrating 8 whole-striatum control mice (`GSE152058`) with 7 dorsal (`DS`) and 7 ventral (`VS`) vehicle mice (`GSE294239`) resolves 12 homologous neuronal subtypes (`fig4a`, `92.45%` 15-NN purity) with strongly dorsal-biased striosomes and ventral-biased outlier/interface MSNs (`fig4b`). Cross-species comparisons (`Data S9`, `Data S10`) reveal broad divergence in neurotransmitter receptors (`CHRM5` human-enriched across 11/12 subtypes, `fig4c`, `fig4f`), modest zonation conservation (`D1 R^2 = 0.081`, `D2 R^2 = 0.068`, `fig4g`), human-specific `GHSR` vs. mouse-specific `TRHR` ventral neuropeptide receptors (`fig4h`), `RXFP1` vs. conserved `OTOF` in D1 outliers (`fig4di`), and human-specific `TH` vs. mouse-biased `OPRM1` in D1 striosomes (`17` shared genes, `fig4i`).
+- **GWAS genetic risk, opioid receptors, and chronic clozapine response (Figure 5):** MAGMA analysis of 124 GWAS traits (`Data S11`, `30` main-figure traits) links psychiatric, addiction, and neurodevelopmental risk to striatal MSNs and subcompartments (`fig5a`). `OPRM1` shifts from mouse interneurons to human D1 outlier MSNs (`fig5bi`). Chronic clozapine in mice (`Data S12`) induces transcriptional remodeling overwhelmingly in ventral striatum (`39` D1 / `38` D2 DEGs at `|log2FC| > 1` vs. `2` / `1` dorsally, `fig5c`), with subtype-specific ventral MSN modules (`D1 matrix` `+45`, `D2 matrix` `+24`, `D1 outlier` `+20` at `FDR < 0.05`, `fig5d`).
+- **Early-grade Huntington's disease vulnerability, CAG expansion, and MSN de-repression (Figures 6-7):** HD genetic modifiers (`MSH2`, `MSH3`) are enriched in MSNs, dorsal striatum, and humans (`Data S13`, `fig6a`). In early-grade HD (`GSE327450` + `GSE327439`, `fig6d`), caudate suffers selective depletion of D2 MSNs and D1 striosome MSNs (`propeller` matches 6/6 star cells), higher DEG burden (`591` pan-MSN Cd vs. `245` NAc), and higher MSN somatic CAG expansion (`paired one-tailed t p = 0.0425`, `fig6e`), tracking the DL-VM axis in D1 matrix MSNs (`per-sample rho = 0.94`, binomial spline `P(delta CAG <= 5)` dropping from `~75%` VM to `< 25%` DL, `fig6g`). Surviving MSNs enter a PRC2-compromised (`SUZ12`/`PRC2` Enrichr `BH ~ 10^-45` to `10^-24`), `HOX`-expressing de-repressed state (`168` conserved Cd+NAc markers, `fig6f`), enriched above `140` CAG repeats (`~18%` de-repressed, `fig7b`) and spatially clustered in Visium HD caudate (`7A(i)` symmetric 7-class RCTD MSN collapse `62.6% -> 7.1%`; `7A(iii)` 16-um pair-correlation `g(16 um) ~ 33.0`, returning to `1.6` by `300 um`; `7A(iv)` `~67%` NAc / `~75%` Cd D1-biased, `fig7a`). De-repressed MSNs co-express protective chaperones and mHTT toxicity modifiers (`HSPA8`, `HSPH1`, `fig7ciii`), chromosomal `HOXA-D` hotspots (`HOXD3`, `HOXD10`, `HOXC6/10/12`, `fig7d`), cross-technology `HOX`-correlated hits (`SREBF2`, `TNRC6A`, `NRN1`, `ATP1A3`, `TRAC`, `FAIM2`, `MOAP1`, `fig7e`), and neurodegeneration biomarkers (`NEFL`, `UCHL1`, `PRNP`, `fig7fi`).
+
+## Data
+
+All recipes read flat files directly from `$RP_DATA_DIR`. Sixteen desktop recipes use only small open supplemental tables and metadata (`~450 MB` total); thirteen cluster recipes additionally read large open GEO `.rds`, `.h5ad`, `.mtx.gz`, and `.tar` files (`~14.3 GB` total). Controlled-access human 69-donor cell-level matrices (`nemo:col-aa012a9` / dbGaP `phs004675.v1.p1`) are never downloaded by RunPapers.
+
+| Data ID | Filename in `$RP_DATA_DIR` | Format / Size | Contents & Schema Notes |
+|---|---|---|---|
+| `data_s2` | `1-s2.0-S0092867426009335-mmc3.zip` | ZIP (`.xlsb`, 90.7 MB) | `cell_14648_mmc3.xlsb`: `Donor metadata` (`n = 69`), `Sample metadata` (`n = 109`), and per-subtype pseudobulk `logCPM` sheets (rows 0-8 metadata, row 1 `Age`, genes from row 9). Read via `python-calamine`, not `openpyxl`. |
+| `data_s3` | `1-s2.0-S0092867426009335-mmc4.xlsx` | Excel (18.5 MB) | Human striatal marker genes across 22 subtypes (`gene`, `DESeq2_log2FC`, `DESeq2_FDR`). `log2FC > 2 & FDR < 0.05` yields `130` D1o, `113` D2o, and `431` CHAT markers. |
+| `data_s4` | `1-s2.0-S0092867426009335-mmc5.xlsx` | Excel (28.1 MB) | Human aging associations across 6 conserved MSN subtypes (`gene`, `log2FoldChange`, `padj`, `logCPM`). |
+| `data_s6` | `1-s2.0-S0092867426009335-mmc7.xlsx` | Excel (0.3 MB) | Matrix MSN `CNR1`-`CRYM` gradient pathway enrichments (sheet `8`; `WP4540` appears in both `Up` and `Down`—`Figure 3C` uses `Up`). |
+| `data_s7` | `1-s2.0-S0092867426009335-mmc8.xlsx` | Excel (17.3 MB) | Human dorsal putamen vs. ventral NAc DEGs across 10 neuron types + `CPM0.1` matrix sheets (`DESeq2_log2FC > 0` = dorsal; negate for ventral-positive plots in `Figure 3F` and `Figure 4H`). |
+| `data_s8` | `1-s2.0-S0092867426009335-mmc9.xlsx` | Excel (8.6 MB) | Mouse striatal neuron marker genes across 12 subtypes (same schema as `Data S3`). |
+| `data_s9` | `1-s2.0-S0092867426009335-mmc10.xlsx` | Excel (30.5 MB) | Human vs. mouse DEGs across 12 homologous neuron types. **`gene` stores `"HUMAN Mouse"` pairs**—always split on whitespace. |
+| `data_s10` | `1-s2.0-S0092867426009335-mmc11.xlsx` | Excel (16.5 MB) | Cross-species orthologs (`1`), `CNR1`-`CRYM` zonation (`2`, `3`), matrix DV (`4`), D1 striosome (`6`), and D1 outlier (`8`, negate `log2FC` for outlier/matrix; impute missing species `NA -> 0`). |
+| `data_s11` | `1-s2.0-S0092867426009335-mmc12.xlsx` | Excel (0.1 MB) | MAGMA GWAS enrichment (`124` traits × `24` columns; `GWAS metadata` flags `30` main-figure traits). **Row-sort defect in `P`/`BH_FDR`—see Guardrails.** |
+| `data_s12` | `1-s2.0-S0092867426009335-mmc13.xlsx` | Excel (18.4 MB) | Mouse chronic clozapine DEGs (`DS`/`VS` tabs across 10 types; `Th int.` has 0 DEGs) and ventral MSN pathway tabs (`Figure 5C` uses `|log2FC| > 1`, `Figure 5D` uses `FDR < 0.05` only). |
+| `data_s13` | `1-s2.0-S0092867426009335-mmc14.xlsx` | Excel (0.03 MB) | 17 HD genetic modifiers × 28 comparison columns (`Log2FC` and `adj-p` sheets; 2-row header). |
+| `data_s14` | `1-s2.0-S0092867426009335-mmc15.xlsx` | Excel (41.8 MB) | Early-grade HD pseudobulk DESeq2 DEGs (Tabs 1-14, 24-26, 36-38) and D1 matrix CAG correlations (Tab 39). |
+| `data_s15` | `1-s2.0-S0092867426009335-mmc16.xlsx` | Excel (2.4 MB) | De-repressed MSN markers (`1` Cd, `2` NAc, `3` Visium HD spatial) and `HOX`-score Spearman correlations (`4` snRNA, `5` spatial). |
+| `gse294239_annotation` | `GSE294239_annotation.h5ad` | `.h5ad` (119.8 MB) | Metadata-only (`689,862` mouse nuclei, no `X` or `obsm`; open `backed="r"`). Filter `Dx in {'Control','vehicle'}` and `region in {'striatum','DS','VS'}` across 12 neuron `CellType`s. |
+| `gse327439_repeat_sizing` | `GSE327439_percell_repeat_sizing.csv.gz` | CSV.gz (1.7 MB) | `26,468` single-nucleus PacBio *HTT* CAG sizing calls. Join to Seurat via `f"{snRNA_library}#{rna_barcode}-1"`. **Always filter `Comparison_group in {'HD_Cd','HD_NAc'}`** (PN nuclei also have non-null `cag_repeats_mean_exp` ~18-20). |
+| `score_gene_sets` | `score_gene_sets.xlsx` | Excel (0.1 MB) | Author gene sets (`MSN`, `D1`, `D2`, `HOX`, `DL`, `VM`, etc.). **Open with `openpyxl.load_workbook(..., read_only=True, data_only=True)` + `ws.reset_dimensions()`** (broken `openxlsx` dimension/drawing XML). |
+| `wertz2020_mhtt_modifiers`, `justice2025_striatal_hips`, `msigdb_gobp_2025_1_hs` | `1-s2.0-S0896627320300040-mmc4.xlsx`, `44320_2025_96_MOESM6_ESM.xlsx`, `c5.go.bp.v2025.1.Hs.symbols.gmt` | Excel / GMT (5.1 MB) | External `Figure 7C(iii)` gene sets: Wertz 2020 (`41` shared `normZ < 0` suppressors), Justice 2025 (`165` striatal HIPs), MSigDB v2025.1.Hs (`233` `GOBP_PROTEIN_FOLDING` genes). |
+| `enrichr_hdsigdb_human_2021`, `enrichr_encode_chea_tfs`, `enrichr_go_mf_2023` | `HDSigDB_Human_2021.gmt`, `ENCODE_and_ChEA_Consensus_TFs_from_ChIP-X.gmt`, `GO_Molecular_Function_2023.gmt` | GMT (14.4 MB) | Static offline Enrichr libraries for deterministic Fisher + BH enrichment (`N = 20,000`) in `fig6f` and `fig7e`. |
+| `gse294239_raw_tar`, `gse152058_r62_{counts,coldata,rowdata}` | `GSE294239_RAW.tar`, `GSE152058_R62_snRNA_processed_{counts.mtx,coldata.tsv,rowdata.tsv}.gz` | TAR / MTX.gz (3.13 GB) | Mouse raw counts for `fig4a` (`26` DS/VS `.h5` matrices + `8` Lee et al. WS control mice). Map `GSE294239` `Sample` to `GSE152058` `Batch` via `G2->1, G3->2, G4->3, G5->4, G10->8, G11->9, G12->10, G9->11`. |
+| `gse327450_allcells_rds`, `gse327450_msn_rds` | `GSE327450_Allcells.rds`, `GSE327450_MSN.rds` | Seurat v5 `.rds` (5.71 GB) | Early-grade HD + PN snRNA-seq (`304,740` all cells; `60,434` MSNs; joined Assay5 `counts` + `data`). Read in pure Python via `recipes/_rds_reader.py` (no R needed). GEO uses `donor` (not `Mayo_ID`), `Class` (not `HD_class`), `D1/D2 shell MSN` (`D1/2-TAFA1`), and `18,613` `NA` vascular/unclassified cells. |
+| `gse337131_pn_008um_h5ad`, `gse337131_hd_008um_h5ad` | `GSM9848653_BG_14_008um.h5ad`, `GSM9848654_BG_13_008um.h5ad` | `.h5ad` (4.98 GB) | Visium HD 8-um human caudate (`678,741` PN and `684,830` HD bins after `in_tissue == 1 & nCount > 25`). Plot `x = array_row`, `y = array_col`, `origin="lower"` (`8 um/bin`). |
+
+## Recipes
+
+All 29 recipes are standalone MIT-licensed PEP 723 Python scripts (`uv run --script`, zero R runtime). Sixteen desktop recipes run in 1-12 s under 2 GB RAM; thirteen cluster recipes run on 16-48 GB RAM (no GPU). Excluded wet-lab microscopy, schematics, and controlled-access panels are inventoried in `figures.toml`.
+
+| Recipe | Panel | Summary & Key Outputs | Environment |
+|---|---|---|---|
+| `fig1f` | Figure 1F | 1,406 age genes, 69-donor `JPH1`/`ANKRD33B` trajectories, OxPhos Complex I-V heatmap | Desktop (2 GB) |
+| `fig2aii` | Figure 2A(ii) | PN caudate Visium HD D1/D2 outlier MSN pie (`3.88%`/`0.57%`) & ROI somata | Cluster (16 GB) |
+| `fig2eii` | Figure 2E(ii) | PN caudate Visium HD `CHAT` interneuron `ADCYAP1`/`GNRH1` pie & ROI1/ROI2 maps | Cluster (16 GB) |
+| `fig3c` | Figure 3C | 11 `CNR1`-`CRYM` DL-VM gradient pathways in D1 and D2 matrix MSNs | Desktop (1 GB) |
+| `fig3e` | Figure 3E | 10-neuron putamen vs. NAc DEG UpSet (top 19 intersections, 24 callout genes) | Desktop (1 GB) |
+| `fig3f` | Figure 3F | 16 opioid ligands, receptors, and enzymes across 10 human neuron types | Desktop (1 GB) |
+| `fig4a` | Figure 4A | 12-subtype mouse neuron Harmony UMAP (`178,133` nuclei, `92.45%` 15-NN purity) | Cluster (32 GB) |
+| `fig4b` | Figure 4B | Mouse nuclei counts, paired `n = 7` DS/VS bias, human-vs.-mouse DEGs, and markers | Desktop (2 GB) |
+| `fig4c` | Figure 4C | 22-bar cross-species DEG UpSet (`|log2FC| > 4`) across 12 homologous neuron types | Desktop (1 GB) |
+| `fig4di` | Figure 4D(i) | Cross-species D1 outlier vs. matrix enrichment scatterplot (19 callouts) | Desktop (1 GB) |
+| `fig4f` | Figure 4F | Species-divergent expression of 10 neurotransmitter receptors across 12 subtypes | Desktop (1 GB) |
+| `fig4g` | Figure 4G | Cross-species `CNR1`-`CRYM` zonation slopes (`D1 R^2 = 0.081`, `D2 R^2 = 0.068`) | Desktop (1 GB) |
+| `fig4h` | Figure 4H | Cross-species ventral enrichment of 12 neuropeptide receptors (`GHSR`, `TRHR`) | Desktop (1 GB) |
+| `fig4i` | Figure 4I | Cross-species D1 striosome vs. matrix identity (`17` shared genes, `TH`, `OPRM1`) | Desktop (1 GB) |
+| `fig5a` | Figure 5A | MAGMA GWAS risk across 30 traits × 24 signatures (with Hungarian `P`/`BH_FDR` fix) | Desktop (1 GB) |
+| `fig5bi` | Figure 5B(i) | Cross-species `OPRM1`, `OPRD1`, `OPRK1`, `OPRL1` dot plot across 12 subtypes | Desktop (1 GB) |
+| `fig5c` | Figure 5C | Chronic clozapine DS vs. VS DEG heatmap across 11 mouse cell types (`|log2FC| > 1`) | Desktop (1 GB) |
+| `fig5d` | Figure 5D | Ventral MSN chronic clozapine UpSet (`FDR < 0.05`, no LFC cutoff) & 7 pathways | Desktop (1 GB) |
+| `fig6a` | Figure 6A | 17 HD genetic modifiers × 28 striatal cell-type, compartment, species, age columns | Desktop (1 GB) |
+| `fig6d` | Figure 6D | Early-grade HD `Allcells` and `MSN` UMAPs with subregion, disease, and *HTT* alleles | Cluster (16 GB) |
+| `fig6e` | Figure 6E | Pure-Python `propeller` cell loss, corrected `Data S14` + `PyDESeq2` DEGs, CAG & EI | Cluster (32 GB) |
+| `fig6f` | Figure 6F | De-repressed MSN UMAPs, inferred lost MSNs, Cd/NAc Venn (`498/168/535`), offline Enrichr | Cluster (16 GB) |
+| `fig6g` | Figure 6G | D1 matrix `<140` CAG correlations, DL-VM scatter (`rho = 0.94`), and binomial spline GAM | Cluster (16 GB) |
+| `fig7a` | Figure 7A(i-iv) | Symmetric 7-class pure-Python RCTD, MSN/HOX ROIs, 16-um PCF `g(r)`, D1-D2 bias | Cluster (48 GB) |
+| `fig7b` | Figure 7B | Single-cell CAG vs. `counts`-layer HOX score (`18.03%` at `>=140`), 4-group heatmap | Cluster (16 GB) |
+| `fig7ciii` | Figure 7C(iii) | Wertz/GO:0006457/Justice protein toxicity modifier Venns & `HSPA8`/`HSPH1` ROI2 maps | Cluster (16 GB) |
+| `fig7d` | Figure 7D(i-ii) | 38-gene chromosomal `HOXA-D` expression grids in snRNA-seq (`n = 3`) & Visium HD | Cluster (16 GB) |
+| `fig7e` | Figure 7E | Joint snRNA & spatial `HOX`-correlation volcanoes, 4-set UpSet, `SREBF2`/`TNRC6A`/`FAIM2`/`MOAP1` | Cluster (16 GB) |
+| `fig7fi` | Figure 7F(i) | Visium HD HD-caudate ROI2 spatial maps of `HOX`, `NEFL`, `UCHL1`, and `PRNP` | Cluster (16 GB) |
+
+## Guardrails
+
+- **Replicate unit is always donors or mice, never nuclei.** Use donor/mouse pseudobulk (`n = 69` human atlas, `n = 3` HD vs. `n = 3` PN, `n = 7` paired DS/VS vehicle mice) for differential abundance, differential expression, and paired regional tests.
+- **Dissection and label traps.** Human atlas donors do not all contribute every region (`39` NAc, `45` putamen, `8` caudate). Mouse `Control` samples are whole striatum while `vehicle`/`clozapine` are microdissected `DS`/`VS`—never pool whole-striatum controls into `DS` vs. `VS`. Human `TAC3` interneuron maps to mouse `Th` interneuron. In `GSE327450_Allcells.rds`, drop the `18,613` `NA` vascular/unclassified nuclei and collapse the 5 interneuron subtypes into `"Int"` before 7-class RCTD to avoid a 5:1 reference asymmetry against collapsed `"MSN"`.
+- **Gene-score layer conventions.** `Figure 6G(ii)` and `Figure 7B` use `counts`-layer `colMeans(log1p(counts[genes]))`, whereas `Figure 7E(i, iii)` uses `data`-layer `colMeans(data[HOX_39])` and plots `layer="data"` directly on the y-axis (avoiding a double-`log1p` bug in the author script). In `Figure 7A(iii)`, `fig7a.py` uses the pre-3.3 `spatstat` finite-at-zero convention (`divisor="d", zerocor="none"`) with exact Sutherland-Hodgman convex-hull edge correction.
+
+### Known Discrepancies (Synced 1:1 with `targets.toml` `kind = "discrepancy"`)
+
+All 22 documented discrepancies between printed figures/tables and deposited open files are tracked as `kind = "discrepancy"` (`required = false`) in `targets.toml`:
+
+| Recipe | Metric(s) | Printed / Published | Open-Data Value & Root Cause |
+|---|---|---|---|
+| `fig2aii` | `pie_d1o_pct_score_xlsx_lfc1_cutoff002` | `~4.0%` D1o | `score_gene_sets.xlsx` stores looser `log2FC > 1` lists (`409` D1o) inflating to `32.16%` at cutoff `0.02`; `Data S3` `log2FC > 2` (`130` D1o) reproduces `3.88%`. |
+| `fig2eii` | `n_chat_markers_vs_printed_479` | `479` CHAT genes | `Data S3` `log2FC > 2` has `431` CHAT markers (`score_gene_sets.xlsx` `log2FC > 1` has `955`); `479` reflects a pre-deposit build. |
+| `fig4a`, `fig4b` | `n_nuclei_annotated`, `total_mouse_neuron_nuclei` | `167,273` mouse neurons | `GSE294239_annotation.h5ad` holds `180,526` pre-cleanup control/vehicle neurons (`Sst.Npy` exact `1,976`). |
+| `fig4b` | `wilcoxon_n7_reaches_three_stars` | `**`/`***` Wilcoxon (`n=7`) | Exact two-sided Wilcoxon on `n = 7` pairs has floor `p = 2/2^7 = 0.015625` (`*` max); paired *t*-test reproduces `**`/`***`. |
+| `fig4g` | `printed_d1_r2_is_0068` | Green `R^2=0.068`, purple `0.081` | **Proven color swap:** `Data S10` proves `D1 matrix R^2 = 0.081` (`slope 0.299`) and `D2 matrix R^2 = 0.068` (`slope 0.219`). Recipe displays self-consistent green `D1 = 0.081` / purple `D2 = 0.068`. |
+| `fig5a` | `raw_data_s11_p_sheet_aligned_as_published`, `printed_colorbar_matches_raw_beta_std_scale` | Unaligned `P`/`BH_FDR`; colorbar `±0.5`/`±0.2` | `Data S11` `P`/`BH_FDR` were sorted by `Marker_D1_outlier_MSN` without moving `trait` (`raw r = 0.192`); Hungarian `|BETA_STD|` vs. `Z` restores 124/124 traits (`r >= 0.9976`, 720/720 stars). Actual `BETA_STD` max is `0.068` (`±0.05`/`±0.02`, 10x smaller than printed ticks). |
+| `fig6d` | `allcells_total_nuclei`, `msn_rds_total_nuclei` | `305,179` / `60,438` | GEO `Allcells.rds` has `304,740` (`-439`; `MSN` exact `60,438`, `18,613` `NA` vascular/unclassified); `MSN.rds` has `60,434` (`-4` HD NAc). |
+| `fig6e` | `deg_d1_striosome_cd_printed_swap`, `deg_d1_matrix_cd_pydeseq2`, `n_repeat_sized_pan_msn`, `n_repeat_sized_pan_glia` | D1 striosome `429/84`, D1 matrix `362/28`; `1,763` MSNs, `3,343` glia | **Proven printed row swap:** `Data S14` Tabs 1/3/8/10, canonical markers (`STXBP6`/`CALB1` vs. `KCNIP1`/`SEMA5B`), and raw-count `PyDESeq2` (`437` vs. `338`) prove `D1 matrix = 429/84` and `D1 striosome = 362/28` (displayed corrected). GEO repeat-sized counts are `1,756` MSNs (`-7`) and `3,340` glia (`-3`), matching the CSV verbatim. |
+| `fig6g` | `n_d1_matrix_lt140`, `per_nucleus_dlvm_cag_rho` | `n = 751`; `rho = 0.38` | GEO yields `748` (`-3`). `counts`-layer `DL_minus_VM` matches y-axis `[-0.5, 1.0]` & GAM (`rho = 0.343`); `data`-layer gives `0.373` (`~0.38`) but halves y-axis. |
+| `fig7b` | `n_hd_repeat_sized_msns`, `bin_sum_40_1000` | `1,763` / `1,648` | Upstream GEO deposit delta: `1,756` HD MSNs (`-7`) and `1,642` across the 11 CAG bins `[40, 1000)` (`-6`). |
+| `fig7ciii` | `n_spatial_derep_s15_tab3`, `go_protein_folding_overlap`, `justice_hips_overlap` | `628` spatial; `27` GO; `18` HIPs | `Data S15` Tab 3 at stated cutoff (`avg_logFC > 0.05, padj < 0.001`) has `561` genes (`26` GO, `16` HIPs, 22/22 named genes intact); `628` corresponds to `padj < 0.00207` (adding `HSPA4L`, `OPA1`, `LRPPRC`). |
+| `fig7e` | `upset_sp_derep_only_nonhox` | `528` non-HOX | `Data S15` Tab 3 spatial-only `528`-gene set includes `HOXA11`, so exact non-HOX count is `527`. |
+
+## Answering new questions
+
+### Well-supported analyses
+- Query any human or mouse gene across MSN aging (`Data S4`, donor `logCPM` in `Data S2`), human putamen-vs.-NAc bias (`Data S7`), human-vs.-mouse divergence (`Data S9`), cross-species subcompartments (`Data S10`), chronic clozapine (`Data S12`), and HD modifiers (`Data S13`).
+- Rank all 124 GWAS traits in `Data S11` across any of the 24 striatal signatures **after Hungarian `|BETA_STD|`-to-`Z` alignment of `P` and `BH_FDR`**.
+- Reanalyze early-grade HD single-nucleus counts (`GSE327450_{Allcells,MSN}.rds` via `recipes/_rds_reader.py`), single-nucleus *HTT* CAG repeat lengths (`GSE327439_percell_repeat_sizing.csv.gz`), or 8-um Visium HD spatial transcriptomics (`GSM9848653`/`GSM9848654`) for new gene sets, spatial neighborhoods, or repeat-length strata.
+
+### Unsupported analyses
+- Re-clustering or computing single-cell co-expression in the 69-donor adult human atlas (requires controlled-access `nemo:col-aa012a9` / `phs004675.v1.p1`), running MAGMA on new GWAS summary statistics, or re-quantifying wet-lab mFISH/EM48/histology images and un-deposited bulk GeneMapper tissue punches (`Figure 6B`).
+
+### Worked example
+
+Query any human gene (here `OPRM1`, the mu-opioid receptor) across putamen-versus-NAc regional bias (`Data S7`), human-versus-mouse species divergence (`Data S9`), and MSN aging (`Data S4`) directly from `$RP_DATA_DIR`:
+
+```python
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pandas>=2.2,<3", "python-calamine>=0.2"]
+# ///
+import os
+from pathlib import Path
+import pandas as pd
+from python_calamine import CalamineWorkbook
+
+data_dir = Path(os.environ["RP_DATA_DIR"])
+gene = "OPRM1"
+
+def load_sheet(fname: str, sheet: str) -> pd.DataFrame:
+    wb = CalamineWorkbook.from_path(data_dir / fname)
+    rows = wb.get_sheet_by_name(sheet).to_python()
+    return pd.DataFrame(rows[1:], columns=rows[0])
+
+s7 = load_sheet("1-s2.0-S0092867426009335-mmc8.xlsx", "D1 matrix MSN")
+r7 = s7[s7["gene"] == gene].iloc[0]
+print(f"Human DV (D1 matrix): log2FC={float(r7['DESeq2_log2FC']):.2f}, FDR={float(r7['DESeq2_FDR']):.2e}")
+
+for tab in ("D1 outlier MSN (D)", "CHAT int. (D)"):
+    s9 = load_sheet("1-s2.0-S0092867426009335-mmc10.xlsx", tab)
+    s9["hs"] = s9["gene"].astype(str).str.split().str[0]
+    r9 = s9[s9["hs"] == gene].iloc[0]
+    print(f"Species ({tab}): log2FC={float(r9['DESeq2_log2FC']):.2f}, FDR={float(r9['DESeq2_FDR']):.2e}")
+
+s4 = load_sheet("1-s2.0-S0092867426009335-mmc5.xlsx", "D1.striosome.MSN")
+r4 = s4[s4["gene"] == gene].iloc[0]
+print(f"Aging (D1 striosome): log2FC={float(r4['log2FoldChange']):.3f}, padj={float(r4['padj']):.2e}")
+```

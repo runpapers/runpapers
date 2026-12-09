@@ -1,0 +1,61 @@
+# Held-out test questions with independently double-verified answers (Desktop-cached inputs only; zero target leakage).
+
+[[question]]
+id = "q_h_s4_d2_matrix_age_up"
+ask = "In Data S4 (1-s2.0-S0092867426009335-mmc5.xlsx, sheet 'D2.matrix.MSN'), how many genes are significantly upregulated with age using the paper's threshold (padj < 1e-5, logCPM > 1, and log2FoldChange > 0)?"
+answer = 368
+tolerance = { exact = true }
+kind = "number"
+level = "new"
+source = "Double-verified via pandas+python-calamine and stdlib zipfile+XML parsing of 1-s2.0-S0092867426009335-mmc5.xlsx (sheet D2.matrix.MSN)"
+public = true
+
+[[question]]
+id = "q_h_s13_lig1_species_d2"
+ask = "In Data S13 (1-s2.0-S0092867426009335-mmc14.xlsx, sheet 'Log2FC'), what is the human-versus-mouse species difference Log2FC of the Huntington's disease genetic modifier LIG1 in D2 matrix MSNs (column 26 of the 28 comparison columns, under 'Species differences (human vs mouse)')?"
+answer = 1.8369
+tolerance = { abs = 0.005 }
+kind = "number"
+level = "reproduce"
+source = "Double-verified via python-calamine and stdlib zipfile+XML parsing of 1-s2.0-S0092867426009335-mmc14.xlsx (sheet Log2FC, row LIG1, col 26)"
+public = true
+
+[[question]]
+id = "q_h_s7_d1_d2_matrix_shared_nac"
+ask = "In Data S7 (1-s2.0-S0092867426009335-mmc8.xlsx), how many genes are significantly enriched in ventral nucleus accumbens relative to dorsal putamen (DESeq2_FDR < 0.05 and DESeq2_log2FC < -1) in BOTH 'D1 matrix MSN' and 'D2 matrix MSN' (total overlap across those two sheets, regardless of significance in other neuron types)?"
+answer = 314
+tolerance = { exact = true }
+kind = "number"
+level = "new"
+source = "Double-verified via pandas+python-calamine and stdlib zipfile+XML parsing of 1-s2.0-S0092867426009335-mmc8.xlsx (D1 matrix MSN intersect D2 matrix MSN)"
+public = true
+
+[[question]]
+id = "q_m_gse294239_dsvs_vehicle_chat"
+ask = "In the mouse striatal annotation table GSE294239_annotation.h5ad, restricting strictly to the seven vehicle-treated mice dissected into dorsal and ventral striatum (Dx == 'vehicle' and region in {'DS', 'VS'}, excluding whole-striatum Control mice), how many nuclei are annotated as 'Chat_interneuron' across DS and VS combined?"
+answer = 1307
+tolerance = { exact = true }
+kind = "number"
+level = "new"
+source = "Double-verified via anndata backed='r' and raw h5py obs categorical decoding on GSE294239_annotation.h5ad"
+public = false
+
+[[question]]
+id = "q_h_hd_cd_d1_matrix_cag140_pct"
+ask = "In GSE327439_percell_repeat_sizing.csv.gz, among early-grade Huntington's disease caudate nuclei (disease_state == 'HD_Grade0/1' and tissue == 'Caudate') annotated as 'D1 matrix MSN' with a measured expanded allele (cag_repeats_mean_exp non-null), what percentage have cag_repeats_mean_exp >= 140?"
+answer = 8.80
+tolerance = { abs = 0.05 }
+kind = "number"
+level = "new"
+source = "Double-verified via pandas.read_csv and stdlib gzip+csv.DictReader on GSE327439_percell_repeat_sizing.csv.gz (30 / 341 = 8.7977%)"
+public = true
+
+[[question]]
+id = "q_h_s11_aligned_glial_depleted_gwas"
+ask = "In Data S11 (1-s2.0-S0092867426009335-mmc12.xlsx), after resolving the accidental row-sort mismatch between BETA_STD and P/BH_FDR across all 124 GWAS traits (via two-sided Z-score matching across the 24 columns), how many of the 124 traits are significantly negatively enriched (BETA_STD < 0 and BH_FDR < 0.05) in striatal glial marker genes (column 'Marker_Glial')?"
+answer = 15
+tolerance = { exact = true }
+kind = "number"
+level = "new"
+source = "Double-verified via scipy linear_sum_assignment (pandas+calamine) and independent stdlib XML+greedy Pearson bijection on 1-s2.0-S0092867426009335-mmc12.xlsx (unaligned raw rows erroneously give 21)"
+public = false
