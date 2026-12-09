@@ -1,0 +1,524 @@
+{
+ "date": "2026-12-08",
+ "summary": {
+  "available": 5,
+  "in_progress": 0,
+  "requested": 25,
+  "not_possible": 0
+ },
+ "papers": {
+  "10.1016/j.cell.2022.11.026": {
+   "status": "Available",
+   "website_votes": 1,
+   "github_votes": 1,
+   "votes": 2,
+   "people_views": 0,
+   "agent_views": 1,
+   "crawlers": 9,
+   "downloads": {
+    "rp_get": 0,
+    "zenodo_total": 32,
+    "huggingface_total": 73,
+    "github_total": 0
+   },
+   "held": false,
+   "hold_reason": null
+  },
+  "10.1016/j.cell.2026.08.012": {
+   "status": "Requested",
+   "website_votes": 0,
+   "github_votes": 0,
+   "votes": 0,
+   "people_views": 0,
+   "agent_views": 0,
+   "crawlers": 0,
+   "downloads": {
+    "rp_get": 0,
+    "zenodo_total": 0,
+    "huggingface_total": 0,
+    "github_total": 0
+   },
+   "held": false,
+   "hold_reason": null
+  },
+  "10.1016/j.cell.2026.09.008": {
+   "status": "Requested",
+   "website_votes": 0,
+   "github_votes": 0,
+   "votes": 0,
+   "people_views": 0,
+   "agent_views": 0,
+   "crawlers": 0,
+   "downloads": {
+    "rp_get": 0,
+    "zenodo_total": 0,
+    "huggingface_total": 0,
+    "github_total": 0
+   },
+   "held": false,
+   "hold_reason": null
+  },
+  "10.1016/j.cell.2026.09.014": {
+   "status": "Requested",
+   "website_votes": 0,
+   "github_votes": 0,
+   "votes": 0,
+   "people_views": 0,
+   "agent_views": 0,
+   "crawlers": 0,
+   "downloads": {
+    "rp_get": 0,
+    "zenodo_total": 0,
+    "huggingface_total": 0,
+    "github_total": 0
+   },
+   "held": false,
+   "hold_reason": null
+  },
+  "10.1016/j.cell.2026.09.027": {
+   "status": "Requested",
+   "website_votes": 0,
+   "github_votes": 0,
+   "votes": 0,
+   "people_views": 0,
+   "agent_views": 0,
+   "crawlers": 0,
+   "downloads": {
+    "rp_get": 0,
+    "zenodo_total": 0,
+    "huggingface_total": 0,
+    "github_total": 0
+   },
+   "held": false,
+   "hold_reason": null
+  },
+  "10.1016/j.cell.2026.09.041": {
+   "status": "Requested",
+   "website_votes": 0,
+   "github_votes": 0,
+   "votes": 0,
+   "people_views": 0,
+   "agent_views": 0,
+   "crawlers": 0,
+   "downloads": {
+    "rp_get": 0,
+    "zenodo_total": 0,
+    "huggingface_total": 0,
+    "github_total": 0
+   },
+   "held": false,
+   "hold_reason": null
+  },
+  "10.1016/j.cell.2026.10.007": {
+   "status": "Requested",
+   "website_votes": 0,
+   "github_votes": 0,
+   "votes": 0,
+   "people_views": 0,
+   "agent_views": 0,
+   "crawlers": 0,
+   "downloads": {
+    "rp_get": 0,
+    "zenodo_total": 0,
+    "huggingface_total": 0,
+    "github_total": 0
+   },
+   "held": false,
+   "hold_reason": null
+  },
+  "10.1016/j.cell.2026.10.008": {
+   "status": "Requested",
+   "website_votes": 1,
+   "github_votes": 0,
+   "votes": 1,
+   "people_views": 0,
+   "agent_views": 0,
+   "crawlers": 0,
+   "downloads": {
+    "rp_get": 0,
+    "zenodo_total": 0,
+    "huggingface_total": 0,
+    "github_total": 0
+   },
+   "held": false,
+   "hold_reason": null
+  },
+  "10.1016/j.cell.2026.10.012": {
+   "status": "Available",
+   "website_votes": 0,
+   "github_votes": 0,
+   "votes": 0,
+   "people_views": 0,
+   "agent_views": 1,
+   "crawlers": 8,
+   "downloads": {
+    "rp_get": 0,
+    "zenodo_total": 31,
+    "huggingface_total": 79,
+    "github_total": 107,
+    "includes_aliases": true
+   },
+   "held": false,
+   "hold_reason": null
+  },
+  "10.1016/j.cell.2026.10.019": {
+   "status": "Requested",
+   "website_votes": 0,
+   "github_votes": 0,
+   "votes": 0,
+   "people_views": 0,
+   "agent_views": 0,
+   "crawlers": 0,
+   "downloads": {
+    "rp_get": 0,
+    "zenodo_total": 0,
+    "huggingface_total": 0,
+    "github_total": 0
+   },
+   "held": false,
+   "hold_reason": null
+  },
+  "10.1016/j.cell.2026.10.022": {
+   "status": "Requested",
+   "website_votes": 0,
+   "github_votes": 0,
+   "votes": 0,
+   "people_views": 0,
+   "agent_views": 0,
+   "crawlers": 0,
+   "downloads": {
+    "rp_get": 0,
+    "zenodo_total": 0,
+    "huggingface_total": 0,
+    "github_total": 0
+   },
+   "held": false,
+   "hold_reason": null
+  },
+  "10.1016/j.cell.2026.10.023": {
+   "status": "Available",
+   "website_votes": 0,
+   "github_votes": 0,
+   "votes": 0,
+   "people_views": 0,
+   "agent_views": 1,
+   "crawlers": 12,
+   "downloads": {
+    "rp_get": 0,
+    "zenodo_total": 20,
+    "huggingface_total": 64,
+    "github_total": 0,
+    "includes_aliases": true
+   },
+   "held": false,
+   "hold_reason": null
+  },
+  "10.1016/j.cell.2026.10.026": {
+   "status": "Requested",
+   "website_votes": 0,
+   "github_votes": 0,
+   "votes": 0,
+   "people_views": 0,
+   "agent_views": 0,
+   "crawlers": 0,
+   "downloads": {
+    "rp_get": 0,
+    "zenodo_total": 0,
+    "huggingface_total": 0,
+    "github_total": 0
+   },
+   "held": false,
+   "hold_reason": null
+  },
+  "10.1016/j.cell.2026.10.027": {
+   "status": "Requested",
+   "website_votes": 0,
+   "github_votes": 0,
+   "votes": 0,
+   "people_views": 0,
+   "agent_views": 0,
+   "crawlers": 0,
+   "downloads": {
+    "rp_get": 0,
+    "zenodo_total": 0,
+    "huggingface_total": 0,
+    "github_total": 0
+   },
+   "held": false,
+   "hold_reason": null
+  },
+  "10.1016/j.cell.2026.10.028": {
+   "status": "Requested",
+   "website_votes": 0,
+   "github_votes": 0,
+   "votes": 0,
+   "people_views": 0,
+   "agent_views": 0,
+   "crawlers": 0,
+   "downloads": {
+    "rp_get": 0,
+    "zenodo_total": 0,
+    "huggingface_total": 0,
+    "github_total": 0
+   },
+   "held": false,
+   "hold_reason": null
+  },
+  "10.1016/j.cell.2026.10.029": {
+   "status": "Available",
+   "website_votes": 0,
+   "github_votes": 0,
+   "votes": 0,
+   "people_views": 1,
+   "agent_views": 2,
+   "crawlers": 10,
+   "downloads": {
+    "rp_get": 0,
+    "zenodo_total": 8,
+    "huggingface_total": 53,
+    "github_total": 0
+   },
+   "held": false,
+   "hold_reason": null
+  },
+  "10.1016/j.cell.2026.10.031": {
+   "status": "Requested",
+   "website_votes": 0,
+   "github_votes": 0,
+   "votes": 0,
+   "people_views": 0,
+   "agent_views": 0,
+   "crawlers": 0,
+   "downloads": {
+    "rp_get": 0,
+    "zenodo_total": 0,
+    "huggingface_total": 0,
+    "github_total": 0
+   },
+   "held": false,
+   "hold_reason": null
+  },
+  "10.1016/j.cell.2026.10.033": {
+   "status": "Requested",
+   "website_votes": 0,
+   "github_votes": 0,
+   "votes": 0,
+   "people_views": 0,
+   "agent_views": 0,
+   "crawlers": 0,
+   "downloads": {
+    "rp_get": 0,
+    "zenodo_total": 0,
+    "huggingface_total": 0,
+    "github_total": 0
+   },
+   "held": false,
+   "hold_reason": null
+  },
+  "10.1016/j.cell.2026.10.034": {
+   "status": "Requested",
+   "website_votes": 0,
+   "github_votes": 0,
+   "votes": 0,
+   "people_views": 0,
+   "agent_views": 0,
+   "crawlers": 0,
+   "downloads": {
+    "rp_get": 0,
+    "zenodo_total": 0,
+    "huggingface_total": 0,
+    "github_total": 0
+   },
+   "held": false,
+   "hold_reason": null
+  },
+  "10.1016/j.celrep.2026.118132": {
+   "status": "Requested",
+   "website_votes": 0,
+   "github_votes": 0,
+   "votes": 0,
+   "people_views": 0,
+   "agent_views": 0,
+   "crawlers": 0,
+   "downloads": {
+    "rp_get": 0,
+    "zenodo_total": 0,
+    "huggingface_total": 0,
+    "github_total": 0
+   },
+   "held": false,
+   "hold_reason": null
+  },
+  "10.1016/j.celrep.2026.118269": {
+   "status": "Requested",
+   "website_votes": 0,
+   "github_votes": 0,
+   "votes": 0,
+   "people_views": 0,
+   "agent_views": 0,
+   "crawlers": 0,
+   "downloads": {
+    "rp_get": 0,
+    "zenodo_total": 0,
+    "huggingface_total": 0,
+    "github_total": 0
+   },
+   "held": false,
+   "hold_reason": null
+  },
+  "10.1016/j.cels.2026.101778": {
+   "status": "Requested",
+   "website_votes": 0,
+   "github_votes": 0,
+   "votes": 0,
+   "people_views": 0,
+   "agent_views": 0,
+   "crawlers": 0,
+   "downloads": {
+    "rp_get": 0,
+    "zenodo_total": 0,
+    "huggingface_total": 0,
+    "github_total": 0
+   },
+   "held": false,
+   "hold_reason": null
+  },
+  "10.1016/j.crmeth.2026.101567": {
+   "status": "Requested",
+   "website_votes": 0,
+   "github_votes": 0,
+   "votes": 0,
+   "people_views": 0,
+   "agent_views": 0,
+   "crawlers": 0,
+   "downloads": {
+    "rp_get": 0,
+    "zenodo_total": 0,
+    "huggingface_total": 0,
+    "github_total": 0
+   },
+   "held": false,
+   "hold_reason": null
+  },
+  "10.1016/j.crmeth.2026.101650": {
+   "status": "Requested",
+   "website_votes": 0,
+   "github_votes": 0,
+   "votes": 0,
+   "people_views": 0,
+   "agent_views": 0,
+   "crawlers": 0,
+   "downloads": {
+    "rp_get": 0,
+    "zenodo_total": 0,
+    "huggingface_total": 0,
+    "github_total": 0
+   },
+   "held": false,
+   "hold_reason": null
+  },
+  "10.1016/j.crmeth.2026.101661": {
+   "status": "Requested",
+   "website_votes": 0,
+   "github_votes": 0,
+   "votes": 0,
+   "people_views": 0,
+   "agent_views": 0,
+   "crawlers": 0,
+   "downloads": {
+    "rp_get": 0,
+    "zenodo_total": 0,
+    "huggingface_total": 0,
+    "github_total": 0
+   },
+   "held": false,
+   "hold_reason": null
+  },
+  "10.1016/j.crmeth.2026.101664": {
+   "status": "Requested",
+   "website_votes": 0,
+   "github_votes": 0,
+   "votes": 0,
+   "people_views": 0,
+   "agent_views": 0,
+   "crawlers": 0,
+   "downloads": {
+    "rp_get": 0,
+    "zenodo_total": 0,
+    "huggingface_total": 0,
+    "github_total": 0
+   },
+   "held": false,
+   "hold_reason": null
+  },
+  "10.1016/j.neuron.2026.10.006": {
+   "status": "Requested",
+   "website_votes": 1,
+   "github_votes": 0,
+   "votes": 1,
+   "people_views": 0,
+   "agent_views": 0,
+   "crawlers": 0,
+   "downloads": {
+    "rp_get": 0,
+    "zenodo_total": 0,
+    "huggingface_total": 0,
+    "github_total": 0
+   },
+   "held": false,
+   "hold_reason": null
+  },
+  "10.1016/j.xgen.2026.101423": {
+   "status": "Requested",
+   "website_votes": 0,
+   "github_votes": 0,
+   "votes": 0,
+   "people_views": 0,
+   "agent_views": 0,
+   "crawlers": 0,
+   "downloads": {
+    "rp_get": 0,
+    "zenodo_total": 0,
+    "huggingface_total": 0,
+    "github_total": 0
+   },
+   "held": false,
+   "hold_reason": null
+  },
+  "10.1016/j.xgen.2026.101427": {
+   "status": "Requested",
+   "website_votes": 0,
+   "github_votes": 0,
+   "votes": 0,
+   "people_views": 0,
+   "agent_views": 0,
+   "crawlers": 0,
+   "downloads": {
+    "rp_get": 0,
+    "zenodo_total": 0,
+    "huggingface_total": 0,
+    "github_total": 0
+   },
+   "held": false,
+   "hold_reason": null
+  },
+  "10.1038/s41586-025-09997-7": {
+   "status": "Available",
+   "website_votes": 2,
+   "github_votes": 1,
+   "votes": 3,
+   "people_views": 8,
+   "agent_views": 1,
+   "crawlers": 9,
+   "downloads": {
+    "rp_get": 0,
+    "zenodo_total": 32,
+    "huggingface_total": 83,
+    "github_total": 0,
+    "includes_aliases": true
+   },
+   "held": false,
+   "hold_reason": null
+  }
+ }
+}
