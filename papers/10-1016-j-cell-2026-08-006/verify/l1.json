@@ -1,17 +1,137 @@
 {
  "level": "L1",
- "pack_hash": "8f917207db2f1683bc1a49f629cd9690dd59d923d367e7d9c9479bf588a7be78",
+ "pack_hash": "85dd37af350e28fb32cd5ebbf24d62efc2304f823dc6e321c67019359a994936",
  "version": "0.1.0",
- "at": "2026-12-09T07:05:09-05:00",
+ "at": "2026-12-09T14:09:11-05:00",
  "rp_version": "0.1.0",
  "platform": "Linux x86_64 py3.13.18",
  "lint": [],
  "recipes": {
+  "fig1d": {
+   "panel": "Figure 1D",
+   "status": "ok",
+   "seconds": 3.6,
+   "peak_rss_mb": 182,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_subtypes_in_data_s3",
+     "expected": 21,
+     "observed": 21,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Data S3 (mmc4.xlsx) neuron subtype DEG tabs (21 subtypes deposited)",
+     "kind": "tally",
+     "required": true,
+     "note": "Data S3 deposits DEG and pathway sheets for 21 of the 22 printed Figure 1D neuron subtypes (plus pan-MSN DEGs); row 22 (Exc-SLC17A7/FAT2) is omitted."
+    },
+    {
+     "metric": "n_printed_subtypes",
+     "expected": 22,
+     "observed": 21,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": false,
+     "detail": "21 != 22",
+     "source": "Figure 1D, p. 6491 (22 printed human striatal neuron subtype rows)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Figure 1D prints 22 neuron subtype rows including Exc-SLC17A7/FAT2 (row 22, 126 nuclei), whereas open Data S3 (mmc4.xlsx) deposits only 21 subtype DEG tabs and omits Exc-SLC17A7/FAT2."
+    },
+    {
+     "metric": "canonical_msn_markers_lfc4_sum",
+     "expected": 0,
+     "observed": 0,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D(v), p. 6491 & Data S3 (D1/D2 matrix and striosome all 0)",
+     "kind": "figure",
+     "required": true,
+     "note": "All four canonical MSN subtypes (D1 matrix, D2 matrix, D1 striosome, D2 striosome) have zero subtype-specific markers at DESeq2_FDR < 0.05 and DESeq2_log2FC > 4."
+    },
+    {
+     "metric": "chat_int_markers_lfc4",
+     "expected": 138,
+     "observed": 138,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Data S3 tab 'CHAT int. DEGs' & Figure 1D(v), p. 6491 (darkest cell)",
+     "kind": "table",
+     "required": true,
+     "note": "Exact marker gene count (DESeq2_FDR < 0.05, DESeq2_log2FC > 4) for CHAT interneurons in Data S3."
+    },
+    {
+     "metric": "pthlh_int_markers_lfc4",
+     "expected": 135,
+     "observed": 135,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Data S3 tab 'PTHLH int DEGs' & Figure 1D(v), p. 6491",
+     "kind": "table",
+     "required": true,
+     "note": "Exact marker gene count (DESeq2_FDR < 0.05, DESeq2_log2FC > 4) for PTHLH interneurons in Data S3."
+    },
+    {
+     "metric": "tac3_int_markers_lfc4",
+     "expected": 121,
+     "observed": 121,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Data S3 tab 'TAC3 int. DEGs' & Figure 1D(v), p. 6491",
+     "kind": "table",
+     "required": true,
+     "note": "Exact marker gene count (DESeq2_FDR < 0.05, DESeq2_log2FC > 4) for TAC3 interneurons in Data S3."
+    },
+    {
+     "metric": "n_verified_notable_pathways",
+     "expected": 16,
+     "observed": 16,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D(vi), p. 6491 & Data S3 Pathways tabs (16 printed pathways)",
+     "kind": "figure",
+     "required": true,
+     "note": "All 16 printed notable pathway terms across the 7 callout boxes are verified Up at p.adjust < 0.05 in their corresponding Data S3 Pathways sheets."
+    }
+   ],
+   "figures": [
+    "fig1d.pdf",
+    "fig1d.png"
+   ],
+   "code_hashes": {
+    "recipes/_atlas_helpers.py": "dab7f7d64bdc7a457758c94a6807d618a44551f397b34a84ba7ed8d38ae93c64",
+    "recipes/fig1d.py": "4ec96487ee973d282da9ac1fd9a4a6af58e4d7ec85920adbbd06307e6b7c9af8"
+   },
+   "recipe_hash": "b18a8d06457fbbe0e5903d39cf241d251f0d211c01ccaa9cb7c88cdd901d941c",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "85dd37af350e28fb32cd5ebbf24d62efc2304f823dc6e321c67019359a994936",
+   "at": "2026-12-09T14:09:15-05:00"
+  },
   "fig1f": {
    "panel": "Figure 1F",
    "status": "ok",
    "seconds": 6.9,
-   "peak_rss_mb": 595,
+   "peak_rss_mb": 594,
    "pass": true,
    "checks": [
     {
@@ -152,8 +272,8 @@
    "recipe_hash": "4e644387d3ac059a037cd2b3f3c4457345f7e83240a84ac68ecc43136bc99e21",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "8f917207db2f1683bc1a49f629cd9690dd59d923d367e7d9c9479bf588a7be78",
-   "at": "2026-12-09T07:05:16-05:00"
+   "pack_hash": "85dd37af350e28fb32cd5ebbf24d62efc2304f823dc6e321c67019359a994936",
+   "at": "2026-12-09T14:09:22-05:00"
   },
   "fig2aii": {
    "panel": "Figure 2A(ii)",
@@ -273,8 +393,8 @@
    "recipe_hash": "e867156239f7b35d9a93ce786dd6c33e6f82d1c7a3aaaaa2517b83ec52011298",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "8f917207db2f1683bc1a49f629cd9690dd59d923d367e7d9c9479bf588a7be78",
-   "at": "2026-12-09T07:05:06-05:00"
+   "pack_hash": "85dd37af350e28fb32cd5ebbf24d62efc2304f823dc6e321c67019359a994936",
+   "at": "2026-12-09T14:08:57-05:00"
   },
   "fig2eii": {
    "panel": "Figure 2E(ii)",
@@ -464,8 +584,8 @@
    "recipe_hash": "b9c7b3c854cd742199d634aa53682a2b926ade8ad6957391cc5a53ed1e5ea75f",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "8f917207db2f1683bc1a49f629cd9690dd59d923d367e7d9c9479bf588a7be78",
-   "at": "2026-12-09T07:05:07-05:00"
+   "pack_hash": "85dd37af350e28fb32cd5ebbf24d62efc2304f823dc6e321c67019359a994936",
+   "at": "2026-12-09T14:08:57-05:00"
   },
   "fig3c": {
    "panel": "Figure 3C",
@@ -542,14 +662,134 @@
    "recipe_hash": "d2759b2a34e5992087d85f2b66e4f8283b4c91b1683349222f84e0dcd1c36025",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "8f917207db2f1683bc1a49f629cd9690dd59d923d367e7d9c9479bf588a7be78",
-   "at": "2026-12-09T07:05:17-05:00"
+   "pack_hash": "85dd37af350e28fb32cd5ebbf24d62efc2304f823dc6e321c67019359a994936",
+   "at": "2026-12-09T14:09:24-05:00"
+  },
+  "fig3d": {
+   "panel": "Figure 3D",
+   "status": "ok",
+   "seconds": 2.8,
+   "peak_rss_mb": 162,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_open_neuronal_subtypes",
+     "expected": 12,
+     "observed": 12,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Data S7 (mmc8.xlsx) neuronal subtype DEG tabs (12 open subtypes)",
+     "kind": "tally",
+     "required": true,
+     "note": "Open Data S7 deposits paired putamen-versus-NAc DESeq2 sheets for 12 of the 21 neuronal subtypes printed in Figure 3D."
+    },
+    {
+     "metric": "n_printed_neuronal_subtypes",
+     "expected": 21,
+     "observed": 12,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": false,
+     "detail": "12 != 21",
+     "source": "Figure 3D, p. 6497 (21 printed neuronal rows; 9 rare omitted in S7)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Figure 3D prints 21 neuronal subtypes plus a harmonic-mean p column, whereas open Data S7 deposits 12 neuronal subtypes (omitting 9 rare subtypes) and exports BH-adjusted DESeq2_FDR without raw nominal p-values; in addition, the printed colorbar and heatmap shading use |log2FC| > 1 rather than the log2FC > 0.5 cutoff mentioned in the Figure 3D caption."
+    },
+    {
+     "metric": "d2_matrix_pt_lfc1",
+     "expected": 297,
+     "observed": 297,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Data S7 tab 'D2 matrix MSN' & Figure 3D, p. 6497 (dorsal Pt DEGs)",
+     "kind": "table",
+     "required": true,
+     "note": "Dorsal putamen-enriched DEGs (DESeq2_FDR < 0.05, DESeq2_log2FC > 1) in D2 matrix MSNs."
+    },
+    {
+     "metric": "d2_matrix_nac_lfc1",
+     "expected": 437,
+     "observed": 437,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Data S7 tab 'D2 matrix MSN' & Figure 3D, p. 6497 (ventral NAc DEGs)",
+     "kind": "table",
+     "required": true,
+     "note": "Ventral nucleus accumbens-enriched DEGs (DESeq2_FDR < 0.05, DESeq2_log2FC < -1) in D2 matrix MSNs."
+    },
+    {
+     "metric": "d1_matrix_pt_lfc1",
+     "expected": 285,
+     "observed": 285,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Data S7 tab 'D1 matrix MSN' & Figure 3D, p. 6497 (dorsal Pt DEGs)",
+     "kind": "table",
+     "required": true,
+     "note": "Dorsal putamen-enriched DEGs (DESeq2_FDR < 0.05, DESeq2_log2FC > 1) in D1 matrix MSNs."
+    },
+    {
+     "metric": "d1_matrix_nac_lfc1",
+     "expected": 410,
+     "observed": 410,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Data S7 tab 'D1 matrix MSN' & Figure 3D, p. 6497 (ventral NAc DEGs)",
+     "kind": "table",
+     "required": true,
+     "note": "Ventral nucleus accumbens-enriched DEGs (DESeq2_FDR < 0.05, DESeq2_log2FC < -1) in D1 matrix MSNs."
+    },
+    {
+     "metric": "d2_outlier_dorsal_exceeds_ventral",
+     "expected": 1,
+     "observed": 1,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3D, p. 6497 & Data S7 (D2 outlier Pt 207 > NAc 160)",
+     "kind": "figure",
+     "required": true,
+     "note": "D2 outlier MSN has more dorsal putamen DEGs (207) than ventral NAc DEGs (160), matching the darker left cell in print."
+    }
+   ],
+   "figures": [
+    "fig3d.pdf",
+    "fig3d.png"
+   ],
+   "code_hashes": {
+    "recipes/_atlas_helpers.py": "dab7f7d64bdc7a457758c94a6807d618a44551f397b34a84ba7ed8d38ae93c64",
+    "recipes/fig3d.py": "90378c1832a2ec419a6cb5af0f0bc11431e56451bf083d231728b99b8f42db46"
+   },
+   "recipe_hash": "fa3853617a43909b8d02c37c8e0e7c3952a522c3d510fa4379fc3b35eb2191ca",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "85dd37af350e28fb32cd5ebbf24d62efc2304f823dc6e321c67019359a994936",
+   "at": "2026-12-09T14:09:26-05:00"
   },
   "fig3e": {
    "panel": "Figure 3E",
    "status": "ok",
-   "seconds": 3.1,
-   "peak_rss_mb": 153,
+   "seconds": 3.2,
+   "peak_rss_mb": 152,
    "pass": true,
    "checks": [
     {
@@ -648,14 +888,14 @@
    "recipe_hash": "c3af5502165db380b68a241956fdf7e4e3d9938ae216a7c1172a743f802c0d3f",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "8f917207db2f1683bc1a49f629cd9690dd59d923d367e7d9c9479bf588a7be78",
-   "at": "2026-12-09T07:05:20-05:00"
+   "pack_hash": "85dd37af350e28fb32cd5ebbf24d62efc2304f823dc6e321c67019359a994936",
+   "at": "2026-12-09T14:09:30-05:00"
   },
   "fig3f": {
    "panel": "Figure 3F",
    "status": "ok",
-   "seconds": 3.2,
-   "peak_rss_mb": 179,
+   "seconds": 3.1,
+   "peak_rss_mb": 178,
    "pass": true,
    "checks": [
     {
@@ -768,8 +1008,114 @@
    "recipe_hash": "3a77b2281b62bc3cf330d7aaf071861c21a00b361b6792d6a7adf50dd162bada",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "8f917207db2f1683bc1a49f629cd9690dd59d923d367e7d9c9479bf588a7be78",
-   "at": "2026-12-09T07:05:24-05:00"
+   "pack_hash": "85dd37af350e28fb32cd5ebbf24d62efc2304f823dc6e321c67019359a994936",
+   "at": "2026-12-09T14:09:33-05:00"
+  },
+  "fig3g": {
+   "panel": "Figure 3G",
+   "status": "ok",
+   "seconds": 3.1,
+   "peak_rss_mb": 168,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_matrix_ventral_sig_receptors",
+     "expected": 15,
+     "observed": 15,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3G, p. 6497 & Data S7 Tabs 15-16 (15/16 starred matrix cells)",
+     "kind": "figure",
+     "required": true,
+     "note": "15 of 16 matrix MSN receptor cells (7/8 in D1 matrix, only HCRTR2 n.s. at FDR=0.140; 8/8 in D2 matrix) are significantly ventral-enriched in Data S7 CPM0.1 tabs, matching all 16 printed cells."
+    },
+    {
+     "metric": "n_ventromedial_outlined_cells",
+     "expected": 6,
+     "observed": 6,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3G, p. 6497 & Data S6 Tabs 4-5 (6/6 ventromedial outlines)",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact 6 ventromedially zonated matrix MSN receptor cells (Data S6 Estimate < -0.2, Bonf < 0.05: D1 HCRTR2 and NPFFR1; D2 GLP2R, HCRTR2, NPFFR1, and GIPR)."
+    },
+    {
+     "metric": "d2_outlier_calcr_ventral_logcpm",
+     "expected": 5.074,
+     "observed": 5.0738,
+     "tolerance": {
+      "abs": 0.02
+     },
+     "ok": true,
+     "detail": "|5.0738 - 5.074| = 0.0002 (allowed 0.02)",
+     "source": "Data S7 tab 'D2 outlier MSN' & Figure 3G, p. 6497 (CALCR ventral peak)",
+     "kind": "table",
+     "required": true,
+     "note": "Pseudobulk ventral NAc LogCPM of CALCR in D2 outlier MSNs (deepest crimson cell in Figure 3G)."
+    },
+    {
+     "metric": "d1_matrix_npffr1_ventral_logcpm",
+     "expected": 3.887,
+     "observed": 3.8869,
+     "tolerance": {
+      "abs": 0.02
+     },
+     "ok": true,
+     "detail": "|3.8869 - 3.887| = 0.0001 (allowed 0.02)",
+     "source": "Data S7 tab 'D1 matrix MSN CPM0.1' & Figure 3G, p. 6497 (NPFFR1)",
+     "kind": "table",
+     "required": true,
+     "note": "Pseudobulk ventral NAc LogCPM of NPFFR1 in D1 matrix MSNs."
+    },
+    {
+     "metric": "n_open_msn_subtypes_in_3g",
+     "expected": 6,
+     "observed": 6,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Data S7 (mmc8.xlsx) MSN tabs (6 open MSN subtypes present)",
+     "kind": "tally",
+     "required": true,
+     "note": "Six MSN subtypes (D1/D2 matrix, D1/D2 striosome, D1/D2 outlier) are deposited in open Data S7."
+    },
+    {
+     "metric": "n_printed_ventral_msn_subtypes",
+     "expected": 8,
+     "observed": 6,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": false,
+     "detail": "6 != 8",
+     "source": "Figure 3G, p. 6497 (8 printed ventral MSN rows incl. D1/D2-TAFA1)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Figure 3G prints 8 ventral MSN rows including D1-TAFA1 and D2-TAFA1 and scales dot area by single-nucleus percent expressing; open Data S7 covers 6 MSN subtypes (omitting D1/D2-TAFA1 and single-nucleus percent expressing, which require controlled nemo:col-aa012a9)."
+    }
+   ],
+   "figures": [
+    "fig3g.pdf",
+    "fig3g.png"
+   ],
+   "code_hashes": {
+    "recipes/_atlas_helpers.py": "dab7f7d64bdc7a457758c94a6807d618a44551f397b34a84ba7ed8d38ae93c64",
+    "recipes/fig3g.py": "9242a92827e9a6b743468fa4c501230bb4355be78f5616e488b5f1edf2bde15d"
+   },
+   "recipe_hash": "43cf482c9a7283d29314c56fc9108a3ff96165ba05adbc0810de040983911cb4",
+   "rp_env_overrides": [],
+   "where": "ci",
+   "pack_hash": "85dd37af350e28fb32cd5ebbf24d62efc2304f823dc6e321c67019359a994936",
+   "at": "2026-12-09T14:09:36-05:00"
   },
   "fig4a": {
    "panel": "Figure 4A",
@@ -902,14 +1248,14 @@
    "recipe_hash": "a35bf2de3692a2ff4d3a6ce9d9cb8329edec0e4ac232e0c63cf049888ab0e9be",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "8f917207db2f1683bc1a49f629cd9690dd59d923d367e7d9c9479bf588a7be78",
-   "at": "2026-12-09T07:05:05-05:00"
+   "pack_hash": "85dd37af350e28fb32cd5ebbf24d62efc2304f823dc6e321c67019359a994936",
+   "at": "2026-12-09T14:08:57-05:00"
   },
   "fig4b": {
    "panel": "Figure 4B",
    "status": "ok",
-   "seconds": 8.8,
-   "peak_rss_mb": 752,
+   "seconds": 8.7,
+   "peak_rss_mb": 753,
    "pass": true,
    "checks": [
     {
@@ -1008,13 +1354,13 @@
    "recipe_hash": "110a89b1a861126a5182fed184ff04deabf7c966cd474ccc0228e7a6b344fff3",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "8f917207db2f1683bc1a49f629cd9690dd59d923d367e7d9c9479bf588a7be78",
-   "at": "2026-12-09T07:05:32-05:00"
+   "pack_hash": "85dd37af350e28fb32cd5ebbf24d62efc2304f823dc6e321c67019359a994936",
+   "at": "2026-12-09T14:09:45-05:00"
   },
   "fig4c": {
    "panel": "Figure 4C",
    "status": "ok",
-   "seconds": 3.7,
+   "seconds": 3.9,
    "peak_rss_mb": 160,
    "pass": true,
    "checks": [
@@ -1072,14 +1418,14 @@
    "recipe_hash": "58bb7633117026fb8e4d01f613e811cb5419c5c2d446f0ef97b60d003aa27ab5",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "8f917207db2f1683bc1a49f629cd9690dd59d923d367e7d9c9479bf588a7be78",
-   "at": "2026-12-09T07:05:36-05:00"
+   "pack_hash": "85dd37af350e28fb32cd5ebbf24d62efc2304f823dc6e321c67019359a994936",
+   "at": "2026-12-09T14:09:49-05:00"
   },
   "fig4di": {
    "panel": "Figure 4D(i)",
    "status": "ok",
-   "seconds": 2.6,
-   "peak_rss_mb": 155,
+   "seconds": 2.7,
+   "peak_rss_mb": 154,
    "pass": true,
    "checks": [
     {
@@ -1122,13 +1468,13 @@
    "recipe_hash": "4f36894f0d636b0411a793819eab26a77d417c8978b1a5541bd4d90ca5b95602",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "8f917207db2f1683bc1a49f629cd9690dd59d923d367e7d9c9479bf588a7be78",
-   "at": "2026-12-09T07:05:39-05:00"
+   "pack_hash": "85dd37af350e28fb32cd5ebbf24d62efc2304f823dc6e321c67019359a994936",
+   "at": "2026-12-09T14:09:52-05:00"
   },
   "fig4f": {
    "panel": "Figure 4F",
    "status": "ok",
-   "seconds": 3.3,
+   "seconds": 3.4,
    "peak_rss_mb": 172,
    "pass": true,
    "checks": [
@@ -1172,14 +1518,14 @@
    "recipe_hash": "64417dbefc0255e1edadaca4b6e5b54a39d4096e2d31d162a336b77c4f36e3e2",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "8f917207db2f1683bc1a49f629cd9690dd59d923d367e7d9c9479bf588a7be78",
-   "at": "2026-12-09T07:05:42-05:00"
+   "pack_hash": "85dd37af350e28fb32cd5ebbf24d62efc2304f823dc6e321c67019359a994936",
+   "at": "2026-12-09T14:09:55-05:00"
   },
   "fig4g": {
    "panel": "Figure 4G",
    "status": "ok",
-   "seconds": 3.8,
-   "peak_rss_mb": 227,
+   "seconds": 3.9,
+   "peak_rss_mb": 226,
    "pass": true,
    "checks": [
     {
@@ -1236,13 +1582,13 @@
    "recipe_hash": "8ffbf58f941150da2a37d8351adcf9b6d6530d259a55409387cfcde7a63db01b",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "8f917207db2f1683bc1a49f629cd9690dd59d923d367e7d9c9479bf588a7be78",
-   "at": "2026-12-09T07:05:46-05:00"
+   "pack_hash": "85dd37af350e28fb32cd5ebbf24d62efc2304f823dc6e321c67019359a994936",
+   "at": "2026-12-09T14:09:59-05:00"
   },
   "fig4h": {
    "panel": "Figure 4H",
    "status": "ok",
-   "seconds": 2.2,
+   "seconds": 2.3,
    "peak_rss_mb": 150,
    "pass": true,
    "checks": [
@@ -1314,8 +1660,8 @@
    "recipe_hash": "23c8b441051821a2a14826f443f3c4ab8e2a288b55f6e23df78f96e1dad189da",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "8f917207db2f1683bc1a49f629cd9690dd59d923d367e7d9c9479bf588a7be78",
-   "at": "2026-12-09T07:05:48-05:00"
+   "pack_hash": "85dd37af350e28fb32cd5ebbf24d62efc2304f823dc6e321c67019359a994936",
+   "at": "2026-12-09T14:10:01-05:00"
   },
   "fig4i": {
    "panel": "Figure 4I",
@@ -1378,14 +1724,14 @@
    "recipe_hash": "f68194a021acb813cc3d1d8adcb40670a1533bbc4cf975743fd2bc86bc44a49c",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "8f917207db2f1683bc1a49f629cd9690dd59d923d367e7d9c9479bf588a7be78",
-   "at": "2026-12-09T07:05:52-05:00"
+   "pack_hash": "85dd37af350e28fb32cd5ebbf24d62efc2304f823dc6e321c67019359a994936",
+   "at": "2026-12-09T14:10:05-05:00"
   },
   "fig5a": {
    "panel": "Figure 5A",
    "status": "ok",
-   "seconds": 9.7,
-   "peak_rss_mb": 336,
+   "seconds": 9.6,
+   "peak_rss_mb": 335,
    "pass": true,
    "checks": [
     {
@@ -1470,14 +1816,14 @@
    "recipe_hash": "71a572282a086807835b822e27985af18272eb35c153e955e8c17b9ea799db51",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "8f917207db2f1683bc1a49f629cd9690dd59d923d367e7d9c9479bf588a7be78",
-   "at": "2026-12-09T07:06:01-05:00"
+   "pack_hash": "85dd37af350e28fb32cd5ebbf24d62efc2304f823dc6e321c67019359a994936",
+   "at": "2026-12-09T14:10:14-05:00"
   },
   "fig5bi": {
    "panel": "Figure 5B(i)",
    "status": "ok",
    "seconds": 2.9,
-   "peak_rss_mb": 171,
+   "peak_rss_mb": 170,
    "pass": true,
    "checks": [
     {
@@ -1548,13 +1894,13 @@
    "recipe_hash": "a5d89229e436bf37c7ec2d0df7b61bab513c7d48a7927a1deef4be6724e7dd9d",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "8f917207db2f1683bc1a49f629cd9690dd59d923d367e7d9c9479bf588a7be78",
-   "at": "2026-12-09T07:06:04-05:00"
+   "pack_hash": "85dd37af350e28fb32cd5ebbf24d62efc2304f823dc6e321c67019359a994936",
+   "at": "2026-12-09T14:10:17-05:00"
   },
   "fig5c": {
    "panel": "Figure 5C",
    "status": "ok",
-   "seconds": 2.7,
+   "seconds": 2.8,
    "peak_rss_mb": 158,
    "pass": true,
    "checks": [
@@ -1598,13 +1944,13 @@
    "recipe_hash": "c865b64b5ab218cd7c80c16dbce1f502d8caa84406d275de0ad880dd4f18260c",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "8f917207db2f1683bc1a49f629cd9690dd59d923d367e7d9c9479bf588a7be78",
-   "at": "2026-12-09T07:06:07-05:00"
+   "pack_hash": "85dd37af350e28fb32cd5ebbf24d62efc2304f823dc6e321c67019359a994936",
+   "at": "2026-12-09T14:10:20-05:00"
   },
   "fig5d": {
    "panel": "Figure 5D",
    "status": "ok",
-   "seconds": 2.3,
+   "seconds": 2.4,
    "peak_rss_mb": 146,
    "pass": true,
    "checks": [
@@ -1676,13 +2022,13 @@
    "recipe_hash": "e725047dca61e033fabfa9f4b95c0df7e1fd90b154d3fc9e9d44e8e758dfc06c",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "8f917207db2f1683bc1a49f629cd9690dd59d923d367e7d9c9479bf588a7be78",
-   "at": "2026-12-09T07:06:09-05:00"
+   "pack_hash": "85dd37af350e28fb32cd5ebbf24d62efc2304f823dc6e321c67019359a994936",
+   "at": "2026-12-09T14:10:23-05:00"
   },
   "fig6a": {
    "panel": "Figure 6A",
    "status": "ok",
-   "seconds": 4.9,
+   "seconds": 5.0,
    "peak_rss_mb": 254,
    "pass": true,
    "checks": [
@@ -1740,8 +2086,8 @@
    "recipe_hash": "aeeda15099f043d6bc57b245f6aefce1edd5ef3aa04eb39552ddd91cfc345358",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "8f917207db2f1683bc1a49f629cd9690dd59d923d367e7d9c9479bf588a7be78",
-   "at": "2026-12-09T07:06:14-05:00"
+   "pack_hash": "85dd37af350e28fb32cd5ebbf24d62efc2304f823dc6e321c67019359a994936",
+   "at": "2026-12-09T14:10:28-05:00"
   },
   "fig6d": {
    "panel": "Figure 6D",
@@ -1875,8 +2221,8 @@
    "recipe_hash": "8b85ebf1d4658ccae0cb94c5948a4b3ba62fa273af0f9a78e2f04c039a072244",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "8f917207db2f1683bc1a49f629cd9690dd59d923d367e7d9c9479bf588a7be78",
-   "at": "2026-12-09T07:04:58-05:00"
+   "pack_hash": "85dd37af350e28fb32cd5ebbf24d62efc2304f823dc6e321c67019359a994936",
+   "at": "2026-12-09T14:08:57-05:00"
   },
   "fig6e": {
    "panel": "Figure 6E",
@@ -2108,8 +2454,8 @@
    "recipe_hash": "ce7ec509b6ee85ab44d0008841d0e4665561b72325a4218e3154ea415055ae4e",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "8f917207db2f1683bc1a49f629cd9690dd59d923d367e7d9c9479bf588a7be78",
-   "at": "2026-12-09T07:04:59-05:00"
+   "pack_hash": "85dd37af350e28fb32cd5ebbf24d62efc2304f823dc6e321c67019359a994936",
+   "at": "2026-12-09T14:08:57-05:00"
   },
   "fig6f": {
    "panel": "Figure 6F",
@@ -2285,8 +2631,8 @@
    "recipe_hash": "f5940cdc1d0d933effe5757f5d835ec70bdb0dfbf6fa9441d8ebcd2cf321e23d",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "8f917207db2f1683bc1a49f629cd9690dd59d923d367e7d9c9479bf588a7be78",
-   "at": "2026-12-09T07:05:05-05:00"
+   "pack_hash": "85dd37af350e28fb32cd5ebbf24d62efc2304f823dc6e321c67019359a994936",
+   "at": "2026-12-09T14:08:57-05:00"
   },
   "fig6g": {
    "panel": "Figure 6G",
@@ -2406,8 +2752,8 @@
    "recipe_hash": "312b426e993a1dcc2ebf64fb3b4869c32697696f7fe23ad4c65c9ecda320664f",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "8f917207db2f1683bc1a49f629cd9690dd59d923d367e7d9c9479bf588a7be78",
-   "at": "2026-12-09T07:05:00-05:00"
+   "pack_hash": "85dd37af350e28fb32cd5ebbf24d62efc2304f823dc6e321c67019359a994936",
+   "at": "2026-12-09T14:08:57-05:00"
   },
   "fig7a": {
    "panel": "Figure 7A(i-iv)",
@@ -2765,8 +3111,8 @@
    "recipe_hash": "e5f207207ca45437035dbd265599909de7d2723162cc168b349fb718ca6444fb",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "8f917207db2f1683bc1a49f629cd9690dd59d923d367e7d9c9479bf588a7be78",
-   "at": "2026-12-09T07:05:08-05:00"
+   "pack_hash": "85dd37af350e28fb32cd5ebbf24d62efc2304f823dc6e321c67019359a994936",
+   "at": "2026-12-09T14:08:58-05:00"
   },
   "fig7b": {
    "panel": "Figure 7B",
@@ -2886,8 +3232,8 @@
    "recipe_hash": "1984afd369ecd2457de7b5b99d8116a8525d650473a1905326d183593410ad24",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "8f917207db2f1683bc1a49f629cd9690dd59d923d367e7d9c9479bf588a7be78",
-   "at": "2026-12-09T07:05:01-05:00"
+   "pack_hash": "85dd37af350e28fb32cd5ebbf24d62efc2304f823dc6e321c67019359a994936",
+   "at": "2026-12-09T14:08:58-05:00"
   },
   "fig7ciii": {
    "panel": "Figure 7C(iii)",
@@ -3034,8 +3380,8 @@
    "recipe_hash": "3532c4e9800d0248fb2d6ef91ce8ed538f546fe80740a042ad424c161c2ed39f",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "8f917207db2f1683bc1a49f629cd9690dd59d923d367e7d9c9479bf588a7be78",
-   "at": "2026-12-09T07:05:02-05:00"
+   "pack_hash": "85dd37af350e28fb32cd5ebbf24d62efc2304f823dc6e321c67019359a994936",
+   "at": "2026-12-09T14:08:58-05:00"
   },
   "fig7d": {
    "panel": "Figure 7D(i-ii)",
@@ -3141,8 +3487,8 @@
    "recipe_hash": "2dd81dd2341c3204307fd83fe37f42af3dae405ce9346845d52d4b279306a1ad",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "8f917207db2f1683bc1a49f629cd9690dd59d923d367e7d9c9479bf588a7be78",
-   "at": "2026-12-09T07:05:02-05:00"
+   "pack_hash": "85dd37af350e28fb32cd5ebbf24d62efc2304f823dc6e321c67019359a994936",
+   "at": "2026-12-09T14:08:58-05:00"
   },
   "fig7e": {
    "panel": "Figure 7E",
@@ -3332,8 +3678,8 @@
    "recipe_hash": "9267678ec12866d560fb68e8357a3d1f677ed948f4539b0a47493f35d7702277",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "8f917207db2f1683bc1a49f629cd9690dd59d923d367e7d9c9479bf588a7be78",
-   "at": "2026-12-09T07:05:03-05:00"
+   "pack_hash": "85dd37af350e28fb32cd5ebbf24d62efc2304f823dc6e321c67019359a994936",
+   "at": "2026-12-09T14:08:58-05:00"
   },
   "fig7fi": {
    "panel": "Figure 7F(i)",
@@ -3396,8 +3742,8 @@
    "recipe_hash": "fb411347fb25b25dee1dccdbf3ef4a5765ed514028febf8a55598452f44cd71b",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "8f917207db2f1683bc1a49f629cd9690dd59d923d367e7d9c9479bf588a7be78",
-   "at": "2026-12-09T07:05:04-05:00"
+   "pack_hash": "85dd37af350e28fb32cd5ebbf24d62efc2304f823dc6e321c67019359a994936",
+   "at": "2026-12-09T14:08:58-05:00"
   }
  },
  "pass": true,

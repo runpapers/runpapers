@@ -405,7 +405,15 @@ license = "NIH dbGaP controlled access (phs004675.v1.p1) and SCORCH NeMO Data Us
 access = "controlled"
 access_note = "Apply for Authorized Access to NCBI dbGaP study phs004675.v1.p1 (https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004675) and SCORCH NeMO collection nemo:col-aa012a9 (https://assets.nemoarchive.org/col-aa012a9); RunPapers never downloads controlled-access human data."
 
-# --- Recipes (29 Open-Data Main-Figure Panels in Figure Order) ---
+# --- Recipes (32 Open-Data Main-Figure Panels in Figure Order) ---
+
+[[recipes]]
+id = "fig1d"
+title = "Subtype-specific marker gene counts (log2FC > 4) and notable enriched pathways across 21 human striatal neuron subtypes from Data S3"
+panel = "Figure 1D"
+script = "recipes/fig1d.py"
+data = ["data_s3"]
+needs = { memory_gb = 2, gpu = false, minutes = 2 }
 
 [[recipes]]
 id = "fig1f"
@@ -440,6 +448,14 @@ data = ["data_s6"]
 needs = { memory_gb = 1, gpu = false, minutes = 1 }
 
 [[recipes]]
+id = "fig3d"
+title = "Paired dorsal putamen versus ventral nucleus accumbens differentially expressed gene counts across human striatal neuron subtypes from Data S7"
+panel = "Figure 3D"
+script = "recipes/fig3d.py"
+data = ["data_s7"]
+needs = { memory_gb = 2, gpu = false, minutes = 2 }
+
+[[recipes]]
 id = "fig3e"
 title = "Cell-type-specific dorsoventral (putamen versus nucleus accumbens) differential expression UpSet intersection plot across 10 human striatal neuron types"
 panel = "Figure 3E"
@@ -454,6 +470,14 @@ panel = "Figure 3F"
 script = "recipes/fig3f.py"
 data = ["data_s7"]
 needs = { memory_gb = 1, gpu = false, minutes = 1 }
+
+[[recipes]]
+id = "fig3g"
+title = "Dorsal putamen and ventral nucleus accumbens pseudobulk expression and regional enrichment of eight feeding and reward peptide receptors across human MSNs"
+panel = "Figure 3G"
+script = "recipes/fig3g.py"
+data = ["data_s6", "data_s7"]
+needs = { memory_gb = 2, gpu = false, minutes = 2 }
 
 [[recipes]]
 id = "fig4a"

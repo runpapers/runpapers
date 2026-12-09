@@ -82,7 +82,7 @@ terms = "NIH dbGaP controlled access (phs004675.v1.p1) and SCORCH NeMO protected
 terms_url = "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004675"
 retrieved_at = "2026-12-08"
 
-# --- Figure 1 (6 panels; 1B-1E require protected SCORCH matrices; 1F open from Data S2 and Data S4) ---
+# --- Figure 1 (6 panels; 1D(v-vi) and 1F open from Data S2/S3/S4; 1B-1C, 1D(i-iv), 1E require protected SCORCH matrices) ---
 
 [[panels]]
 figure = "Figure 1A"
@@ -107,10 +107,10 @@ note = "UMAP projection of approximately 23,500 other human striatal neuronal su
 
 [[panels]]
 figure = "Figure 1D"
-reproducible = false
-access = "controlled"
-needs = "not_reproducible"
-note = "Percent-expressing marker dot plot, 22-subtype total cell counts, per-sample dorsal versus ventral abundance tests, and Exc-SLC17A7/FAT2 subtype markers are absent from open Data S3 and require protected single-cell matrices in nemo:col-aa012a9 (dbGaP phs004675)."
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Open Data S3 (mmc4.xlsx) reproduces sub-panels 1D(v) marker gene counts (log2FC > 4) across 21 of 22 subtypes and 1D(vi) 16/16 verified notable pathways; sub-panels 1D(i-iv) and row 22 (Exc-SLC17A7/FAT2) require controlled-access nemo:col-aa012a9 (dbGaP phs004675)."
 
 [[panels]]
 figure = "Figure 1E"
@@ -184,7 +184,7 @@ access = "controlled"
 needs = "not_reproducible"
 note = "Wet-lab mFISH validation and MEPE/NGFR puncta quantification of CHAT-NGFR neurons on left, and percent-expressing top-DEG dot plot on right requiring protected nemo:col-aa012a9."
 
-# --- Figure 3 (7 panels: 3C, 3E, 3F open; 3A, 3B, 3D, 3G protected/wet-lab) ---
+# --- Figure 3 (7 panels: 3C, 3D, 3E, 3F, 3G open or partial-open; 3A, 3B protected/wet-lab) ---
 
 [[panels]]
 figure = "Figure 3A"
@@ -209,10 +209,10 @@ note = "Pathway enrichment comparison of dorsolateral-ventromedial spatial gradi
 
 [[panels]]
 figure = "Figure 3D"
-reproducible = false
-access = "controlled"
-needs = "not_reproducible"
-note = "Paired dorsal putamen versus ventral nucleus accumbens harmonic-mean p-value bar plot across 20 neuronal subtypes requires protected nemo:col-aa012a9; open Data S7 (mmc8.xlsx) provides only 12 of 20 subtypes and omits nominal p-values."
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Open Data S7 (mmc8.xlsx) reproduces paired dorsal putamen versus ventral NAc DEG counts (|log2FC| > 1, FDR < 0.05) across 12 of 21 printed neuronal subtypes; 9 rare subtypes and raw nominal p-values for the harmonic-mean p column require controlled-access nemo:col-aa012a9."
 
 [[panels]]
 figure = "Figure 3E"
@@ -230,10 +230,10 @@ note = "Dot plot of dorsoventral log2FC and statistical significance for endogen
 
 [[panels]]
 figure = "Figure 3G"
-reproducible = false
-access = "controlled"
-needs = "not_reproducible"
-note = "Dot plot of eight ventral-enriched feeding and reward-related peptide receptors requires per-cell percent-expressing values from protected nemo:col-aa012a9."
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Open Data S7 (Tabs 3-6, 15-16) and Data S6 (Tabs 4-5) reproduce pseudobulk LogCPM expression, 15/16 matrix Pt-vs-NAc significance stars, and 6/6 ventromedial outlines across 6 of 8 MSN subtypes; single-nucleus percent-expressing dot areas and D1/D2-TAFA1 rows require controlled-access nemo:col-aa012a9."
 
 # --- Figure 4 (10 panels: 8 open reproducible; 4D(ii-iii), 4E, 4J wet-lab microscopy/electrophysiology excluded) ---
 

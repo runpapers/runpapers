@@ -19,8 +19,12 @@ panels = "1B, 1C"
 reason = "Human striatal MSN (~219,000 nuclei) and non-MSN neuron (~23,500 nuclei) UMAPs require controlled-access single-nucleus matrices in SCORCH NeMO collection nemo:col-aa012a9 (dbGaP phs004675.v1.p1)"
 
 [[not_reproduced]]
-panels = "1D, 1E"
-reason = "Percent-expressing marker dot plot, 22-subtype cell counts, per-sample dorsal-versus-ventral abundance tests, Exc-SLC17A7/FAT2 markers, and donor-level rare non-MSN expression heatmaps require controlled-access human single-nucleus matrices in nemo:col-aa012a9 (dbGaP phs004675.v1.p1)"
+panels = "1D(i-iv) and Exc-SLC17A7/FAT2 row"
+reason = "Single-nucleus percent-expressing marker dot plot, 22-subtype total cell counts, per-sample dorsal-versus-ventral abundance tests, and Exc-SLC17A7/FAT2 markers require controlled-access human matrices in nemo:col-aa012a9 (dbGaP phs004675.v1.p1); open Data S3 sub-panels 1D(v-vi) across 21 subtypes are reproduced by recipe fig1d"
+
+[[not_reproduced]]
+panels = "1E"
+reason = "Donor-level marker expression heatmaps across seven rare striatal neuron subtypes require controlled-access human single-nucleus matrices in nemo:col-aa012a9 (dbGaP phs004675.v1.p1) for the five non-MSN rare subtypes"
 
 [[not_reproduced]]
 panels = "2A(i)"
@@ -47,8 +51,16 @@ panels = "2F"
 reason = "Wet-lab mFISH microscopy and MEPE/NGFR puncta quantification of CHAT-NGFR neurons on the left, and percent-expressing top-DEG dot plot on the right requiring controlled-access nemo:col-aa012a9"
 
 [[not_reproduced]]
-panels = "3A, 3B, 3D, 3G"
-reason = "Human MSN CNR1-CRYM UMAP (3A(i)), smoothed single-cell 1,250-gene gradient heatmap (3B), 20-subtype paired dorsoventral harmonic-mean p-value bar plot (3D; Data S7 covers 12 of 20 subtypes and omits nominal p-values), and percent-expressing ventral receptor dot plot (3G) require controlled-access nemo:col-aa012a9; 3A(ii) is wet-lab coronal mFISH microscopy"
+panels = "3A, 3B"
+reason = "Human MSN CNR1-CRYM UMAP (3A(i)) and smoothed single-cell 1,250-gene gradient heatmap (3B) require controlled-access nemo:col-aa012a9 (dbGaP phs004675.v1.p1); 3A(ii) is wet-lab coronal mFISH microscopy"
+
+[[not_reproduced]]
+panels = "3D (harmonic mean p column and 9 rare subtypes)"
+reason = "Raw nominal p-values for the harmonic-mean p column and 9 rare neuronal subtypes omitted from Data S7 require controlled-access nemo:col-aa012a9; paired putamen-versus-NAc DEG counts (|log2FC| > 1) across the 12 open neuronal subtypes are reproduced by recipe fig3d"
+
+[[not_reproduced]]
+panels = "3G (single-nucleus Percent Expressing dot sizes and D1/D2-TAFA1 rows)"
+reason = "Single-nucleus percent-expressing dot areas and the D1-TAFA1 and D2-TAFA1 rows require controlled-access nemo:col-aa012a9; pseudobulk LogCPM expression, 15/16 matrix significance stars, and 6/6 ventromedial outlines across the 6 open MSN subtypes are reproduced by recipe fig3g"
 
 [[not_reproduced]]
 panels = "3E (right-side Allen Human Brain ISH GABRQ insets)"

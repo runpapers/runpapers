@@ -2,6 +2,78 @@
 # DOI: 10.1016/j.cell.2026.08.006
 # Expected values come strictly from published text, figures, legends, and supplementary tables.
 
+# --- fig1d ---
+
+[[target]]
+recipe = "fig1d"
+metric = "n_subtypes_in_data_s3"
+expected = 21
+tolerance = { exact = true }
+source = "Data S3 (mmc4.xlsx) neuron subtype DEG tabs (21 subtypes deposited)"
+kind = "tally"
+required = true
+note = "Data S3 deposits DEG and pathway sheets for 21 of the 22 printed Figure 1D neuron subtypes (plus pan-MSN DEGs); row 22 (Exc-SLC17A7/FAT2) is omitted."
+
+[[target]]
+recipe = "fig1d"
+metric = "n_printed_subtypes"
+expected = 22
+tolerance = { exact = true }
+source = "Figure 1D, p. 6491 (22 printed human striatal neuron subtype rows)"
+kind = "discrepancy"
+required = false
+note = "Figure 1D prints 22 neuron subtype rows including Exc-SLC17A7/FAT2 (row 22, 126 nuclei), whereas open Data S3 (mmc4.xlsx) deposits only 21 subtype DEG tabs and omits Exc-SLC17A7/FAT2."
+
+[[target]]
+recipe = "fig1d"
+metric = "canonical_msn_markers_lfc4_sum"
+expected = 0
+tolerance = { exact = true }
+source = "Figure 1D(v), p. 6491 & Data S3 (D1/D2 matrix and striosome all 0)"
+kind = "figure"
+required = true
+note = "All four canonical MSN subtypes (D1 matrix, D2 matrix, D1 striosome, D2 striosome) have zero subtype-specific markers at DESeq2_FDR < 0.05 and DESeq2_log2FC > 4."
+
+[[target]]
+recipe = "fig1d"
+metric = "chat_int_markers_lfc4"
+expected = 138
+tolerance = { exact = true }
+source = "Data S3 tab 'CHAT int. DEGs' & Figure 1D(v), p. 6491 (darkest cell)"
+kind = "table"
+required = true
+note = "Exact marker gene count (DESeq2_FDR < 0.05, DESeq2_log2FC > 4) for CHAT interneurons in Data S3."
+
+[[target]]
+recipe = "fig1d"
+metric = "pthlh_int_markers_lfc4"
+expected = 135
+tolerance = { exact = true }
+source = "Data S3 tab 'PTHLH int DEGs' & Figure 1D(v), p. 6491"
+kind = "table"
+required = true
+note = "Exact marker gene count (DESeq2_FDR < 0.05, DESeq2_log2FC > 4) for PTHLH interneurons in Data S3."
+
+[[target]]
+recipe = "fig1d"
+metric = "tac3_int_markers_lfc4"
+expected = 121
+tolerance = { exact = true }
+source = "Data S3 tab 'TAC3 int. DEGs' & Figure 1D(v), p. 6491"
+kind = "table"
+required = true
+note = "Exact marker gene count (DESeq2_FDR < 0.05, DESeq2_log2FC > 4) for TAC3 interneurons in Data S3."
+
+[[target]]
+recipe = "fig1d"
+metric = "n_verified_notable_pathways"
+expected = 16
+tolerance = { exact = true }
+source = "Figure 1D(vi), p. 6491 & Data S3 Pathways tabs (16 printed pathways)"
+kind = "figure"
+required = true
+note = "All 16 printed notable pathway terms across the 7 callout boxes are verified Up at p.adjust < 0.05 in their corresponding Data S3 Pathways sheets."
+
 # --- fig1f ---
 
 [[target]]
@@ -330,6 +402,78 @@ kind = "figure"
 required = true
 note = "ECM-receptor interaction (hsa04512) appears only in D1 matrix and peptide hormone binding (GO:0017046) only in D2 matrix."
 
+# --- fig3d ---
+
+[[target]]
+recipe = "fig3d"
+metric = "n_open_neuronal_subtypes"
+expected = 12
+tolerance = { exact = true }
+source = "Data S7 (mmc8.xlsx) neuronal subtype DEG tabs (12 open subtypes)"
+kind = "tally"
+required = true
+note = "Open Data S7 deposits paired putamen-versus-NAc DESeq2 sheets for 12 of the 21 neuronal subtypes printed in Figure 3D."
+
+[[target]]
+recipe = "fig3d"
+metric = "n_printed_neuronal_subtypes"
+expected = 21
+tolerance = { exact = true }
+source = "Figure 3D, p. 6497 (21 printed neuronal rows; 9 rare omitted in S7)"
+kind = "discrepancy"
+required = false
+note = "Figure 3D prints 21 neuronal subtypes plus a harmonic-mean p column, whereas open Data S7 deposits 12 neuronal subtypes (omitting 9 rare subtypes) and exports BH-adjusted DESeq2_FDR without raw nominal p-values; in addition, the printed colorbar and heatmap shading use |log2FC| > 1 rather than the log2FC > 0.5 cutoff mentioned in the Figure 3D caption."
+
+[[target]]
+recipe = "fig3d"
+metric = "d2_matrix_pt_lfc1"
+expected = 297
+tolerance = { exact = true }
+source = "Data S7 tab 'D2 matrix MSN' & Figure 3D, p. 6497 (dorsal Pt DEGs)"
+kind = "table"
+required = true
+note = "Dorsal putamen-enriched DEGs (DESeq2_FDR < 0.05, DESeq2_log2FC > 1) in D2 matrix MSNs."
+
+[[target]]
+recipe = "fig3d"
+metric = "d2_matrix_nac_lfc1"
+expected = 437
+tolerance = { exact = true }
+source = "Data S7 tab 'D2 matrix MSN' & Figure 3D, p. 6497 (ventral NAc DEGs)"
+kind = "table"
+required = true
+note = "Ventral nucleus accumbens-enriched DEGs (DESeq2_FDR < 0.05, DESeq2_log2FC < -1) in D2 matrix MSNs."
+
+[[target]]
+recipe = "fig3d"
+metric = "d1_matrix_pt_lfc1"
+expected = 285
+tolerance = { exact = true }
+source = "Data S7 tab 'D1 matrix MSN' & Figure 3D, p. 6497 (dorsal Pt DEGs)"
+kind = "table"
+required = true
+note = "Dorsal putamen-enriched DEGs (DESeq2_FDR < 0.05, DESeq2_log2FC > 1) in D1 matrix MSNs."
+
+[[target]]
+recipe = "fig3d"
+metric = "d1_matrix_nac_lfc1"
+expected = 410
+tolerance = { exact = true }
+source = "Data S7 tab 'D1 matrix MSN' & Figure 3D, p. 6497 (ventral NAc DEGs)"
+kind = "table"
+required = true
+note = "Ventral nucleus accumbens-enriched DEGs (DESeq2_FDR < 0.05, DESeq2_log2FC < -1) in D1 matrix MSNs."
+
+[[target]]
+recipe = "fig3d"
+metric = "d2_outlier_dorsal_exceeds_ventral"
+expected = 1
+tolerance = { exact = true }
+source = "Figure 3D, p. 6497 & Data S7 (D2 outlier Pt 207 > NAc 160)"
+kind = "figure"
+required = true
+note = "D2 outlier MSN has more dorsal putamen DEGs (207) than ventral NAc DEGs (160), matching the darker left cell in print."
+
 # --- fig3e ---
 
 [[target]]
@@ -463,6 +607,68 @@ source = "Figure 3F, p. 6497 (34 printed colored dots vs 46 in Data S7 --ruv 0)"
 kind = "discrepancy"
 required = false
 note = "Printed Figure 3F displays 34 colored dots from the initial --ruv 3 run (preserved in Data S7 Tabs 15-16 CPM0.1, where MME D2 matrix -log10 FDR = 22.90 and OPRK1/ECE2 are n.s.), whereas Data S7 Tabs 1-10 were updated in revision (dorsal_ventral.sh:16-19) to --ruv 0 --sample-col donor_id, yielding 46 FDR < 0.05 cells (all 34 printed dots plus 12 marginal cells)."
+
+# --- fig3g ---
+
+[[target]]
+recipe = "fig3g"
+metric = "n_matrix_ventral_sig_receptors"
+expected = 15
+tolerance = { exact = true }
+source = "Figure 3G, p. 6497 & Data S7 Tabs 15-16 (15/16 starred matrix cells)"
+kind = "figure"
+required = true
+note = "15 of 16 matrix MSN receptor cells (7/8 in D1 matrix, only HCRTR2 n.s. at FDR=0.140; 8/8 in D2 matrix) are significantly ventral-enriched in Data S7 CPM0.1 tabs, matching all 16 printed cells."
+
+[[target]]
+recipe = "fig3g"
+metric = "n_ventromedial_outlined_cells"
+expected = 6
+tolerance = { exact = true }
+source = "Figure 3G, p. 6497 & Data S6 Tabs 4-5 (6/6 ventromedial outlines)"
+kind = "figure"
+required = true
+note = "Exact 6 ventromedially zonated matrix MSN receptor cells (Data S6 Estimate < -0.2, Bonf < 0.05: D1 HCRTR2 and NPFFR1; D2 GLP2R, HCRTR2, NPFFR1, and GIPR)."
+
+[[target]]
+recipe = "fig3g"
+metric = "d2_outlier_calcr_ventral_logcpm"
+expected = 5.074
+tolerance = { abs = 0.02 }
+source = "Data S7 tab 'D2 outlier MSN' & Figure 3G, p. 6497 (CALCR ventral peak)"
+kind = "table"
+required = true
+note = "Pseudobulk ventral NAc LogCPM of CALCR in D2 outlier MSNs (deepest crimson cell in Figure 3G)."
+
+[[target]]
+recipe = "fig3g"
+metric = "d1_matrix_npffr1_ventral_logcpm"
+expected = 3.887
+tolerance = { abs = 0.02 }
+source = "Data S7 tab 'D1 matrix MSN CPM0.1' & Figure 3G, p. 6497 (NPFFR1)"
+kind = "table"
+required = true
+note = "Pseudobulk ventral NAc LogCPM of NPFFR1 in D1 matrix MSNs."
+
+[[target]]
+recipe = "fig3g"
+metric = "n_open_msn_subtypes_in_3g"
+expected = 6
+tolerance = { exact = true }
+source = "Data S7 (mmc8.xlsx) MSN tabs (6 open MSN subtypes present)"
+kind = "tally"
+required = true
+note = "Six MSN subtypes (D1/D2 matrix, D1/D2 striosome, D1/D2 outlier) are deposited in open Data S7."
+
+[[target]]
+recipe = "fig3g"
+metric = "n_printed_ventral_msn_subtypes"
+expected = 8
+tolerance = { exact = true }
+source = "Figure 3G, p. 6497 (8 printed ventral MSN rows incl. D1/D2-TAFA1)"
+kind = "discrepancy"
+required = false
+note = "Figure 3G prints 8 ventral MSN rows including D1-TAFA1 and D2-TAFA1 and scales dot area by single-nucleus percent expressing; open Data S7 covers 6 MSN subtypes (omitting D1/D2-TAFA1 and single-nucleus percent expressing, which require controlled nemo:col-aa012a9)."
 
 # --- fig4a ---
 
