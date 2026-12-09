@@ -32,6 +32,7 @@ from _track3b_utils import (
     cluster_points,
     compute_spatial_score,
     get_env_paths,
+    greedy_peak_nms,
     load_data_s3_markers,
     load_score_gene_sets,
     load_visium_hd_h5ad,
@@ -47,8 +48,8 @@ def detect_outlier_and_msn_circles(
     obs: pd.DataFrame,
     bounds: tuple[int, int, int, int],
     outlier_col: str,
-    outlier_thresh: float = 0.05,
-    msn_thresh: float = 0.085,
+    outlier_thresh: float = 0.045,
+    msn_thresh: float = 0.05,
 ) -> tuple[list[tuple[float, float, int]], list[tuple[float, float, int]]]:
     x0, x1, y0, y1 = bounds
     sub = obs[(obs["x"] >= x0) & (obs["x"] <= x1) & (obs["y"] >= y0) & (obs["y"] <= y1)]
@@ -69,19 +70,16 @@ def detect_outlier_and_msn_circles(
             return float(sub.loc[d <= 3.5, outlier_col].max())
         strong_out = [max(strong_out, key=_peak_score)]
 
-    reg_df = sub[sub["MSN_gene_score"] > msn_thresh]
-    raw_reg = cluster_points(
+    reg_df = sub[sub["MSN_gene_score"] >= msn_thresh]
+    reg_circles = greedy_peak_nms(
         reg_df[["x", "y"]].to_numpy(dtype=np.float64),
-        radius=3.0,
-        weights=reg_df["MSN_gene_score"].to_numpy(dtype=np.float64),
+        reg_df["MSN_gene_score"].to_numpy(dtype=np.float64),
+        centroid_radius=2.0,
+        suppress_radius=3.5,
+        min_px=2,
+        exclude_centers=strong_out,
+        exclude_dist=4.2,
     )
-    reg_circles = []
-    for cx, cy, n_px in raw_reg:
-        if n_px < 2:
-            continue
-        if any(np.hypot(cx - ox, cy - oy) < 4.5 for ox, oy, _ in strong_out):
-            continue
-        reg_circles.append((cx, cy, n_px))
     return strong_out, reg_circles
 
 
@@ -138,16 +136,23 @@ def main() -> None:
 
     X_pn, obs_pn, var_pn = load_visium_hd_h5ad(data_dir / "GSM9848653_BG_14_008um.h5ad")
     obs_pn["MSN_gene_score"], n_msn_var = compute_spatial_score(X_pn, var_pn, gene_sets["MSN_gene_score"])
-    obs_pn["D1o_s3_score"], n_d1o_s3_var = compute_spatial_score(X_pn, var_pn, s3_d1o)
-    obs_pn["D2o_s3_score"], n_d2o_s3_var = compute_spatial_score(X_pn, var_pn, s3_d2o)
-    # Also compute score_gene_sets.xlsx (log2FC > 1) sensitivity for discrepancy audit
+    # Full Data S3 marker-set denominator (unmapped GRCh38-2020->2024-A symbols treated as 0)
+    obs_pn["D1o_s3_full_score"], n_d1o_s3_var = compute_spatial_score(
+        X_pn, var_pn, s3_d1o, denom_override=len(s3_d1o)
+    )
+    obs_pn["D2o_s3_full_score"], n_d2o_s3_var = compute_spatial_score(
+        X_pn, var_pn, s3_d2o, denom_override=len(s3_d2o)
+    )
+    # Sensitivity scores: found-only denominator and score_gene_sets.xlsx (log2FC > 1)
+    d1o_found, _ = compute_spatial_score(X_pn, var_pn, s3_d1o)
+    d2o_found, _ = compute_spatial_score(X_pn, var_pn, s3_d2o)
     d1o_gs, _ = compute_spatial_score(X_pn, var_pn, gene_sets["D1o_gene_score"])
     d2o_gs, _ = compute_spatial_score(X_pn, var_pn, gene_sets["D2o_gene_score"])
 
-    # Pie chart proportions (Data S3 log2FC > 2 markers per Fig 2A(ii) legend, MSN > 0.05, outlier > 0.03, show_both=FALSE)
+    # Primary pie chart: exact unmodified cutoffs (MSN > 0.05, D1o > 0.02, D2o > 0.02, show_both=FALSE)
     m_msn = obs_pn["MSN_gene_score"].to_numpy() > 0.05
-    a_s3 = obs_pn["D1o_s3_score"].to_numpy()[m_msn] > 0.03
-    b_s3 = obs_pn["D2o_s3_score"].to_numpy()[m_msn] > 0.03
+    a_s3 = obs_pn["D1o_s3_full_score"].to_numpy()[m_msn] > 0.02
+    b_s3 = obs_pn["D2o_s3_full_score"].to_numpy()[m_msn] > 0.02
     n_d1o_only = int((a_s3 & ~b_s3).sum())
     n_d2o_only = int((b_s3 & ~a_s3).sum())
     n_both_s3 = int((a_s3 & b_s3).sum())
@@ -157,7 +162,14 @@ def main() -> None:
     pct_d2o = 100.0 * n_d2o_only / denom_nb
     pct_neither = 100.0 * n_neither / denom_nb
 
-    # Record score_gene_sets.xlsx log2FC > 1 example-cutoff sensitivity
+    # Sensitivity 1: Data S3 found-only denominator at cutoff > 0.03
+    a_f = d1o_found[m_msn] > 0.03
+    b_f = d2o_found[m_msn] > 0.03
+    denom_f = int((a_f & ~b_f).sum() + (b_f & ~a_f).sum() + (~a_f & ~b_f).sum())
+    pct_d1o_found003 = 100.0 * int((a_f & ~b_f).sum()) / denom_f
+    pct_d2o_found003 = 100.0 * int((b_f & ~a_f).sum()) / denom_f
+
+    # Sensitivity 2: score_gene_sets.xlsx (log2FC > 1) at cutoff > 0.02
     a_gs = d1o_gs[m_msn] > 0.02
     b_gs = d2o_gs[m_msn] > 0.02
     denom_gs = int((a_gs & ~b_gs).sum() + (b_gs & ~a_gs).sum() + (~a_gs & ~b_gs).sum())
@@ -171,8 +183,12 @@ def main() -> None:
     ])
     pie_df.to_csv(out_dir / "fig2aii_pie_proportions.csv", index=False)
 
-    d1o_circles, d1o_reg = detect_outlier_and_msn_circles(obs_pn, D1O_ROI, "D1o_s3_score", outlier_thresh=0.06, msn_thresh=0.085)
-    d2o_circles, d2o_reg = detect_outlier_and_msn_circles(obs_pn, D2O_ROI, "D2o_s3_score", outlier_thresh=0.05, msn_thresh=0.085)
+    d1o_circles, d1o_reg = detect_outlier_and_msn_circles(
+        obs_pn, D1O_ROI, "D1o_s3_full_score", outlier_thresh=0.045, msn_thresh=0.05
+    )
+    d2o_circles, d2o_reg = detect_outlier_and_msn_circles(
+        obs_pn, D2O_ROI, "D2o_s3_full_score", outlier_thresh=0.040, msn_thresh=0.05
+    )
 
     # Render Figure 2A(ii) matching fig2aii-published.png
     plt.rcParams.update({"font.sans-serif": ["DejaVu Sans", "Arial"], "font.size": 8.8})
@@ -200,7 +216,7 @@ def main() -> None:
     ax_foot.set_xticks([]); ax_foot.set_yticks([])
     for sp in ax_foot.spines.values():
         sp.set_edgecolor("#CCCCCC"); sp.set_linewidth(0.7)
-    fig.text(0.275, 0.736, "Visium HD (n=1)\nPN Caudate", ha="center", va="top", fontsize=8.0, color="#222222", linespacing=1.12)
+    fig.text(0.275, 0.736, "Capture area mask\nVisium HD (n=1)", ha="center", va="top", fontsize=7.6, color="#222222", linespacing=1.12)
 
     # Top-right: Pie chart + legend
     ax_pie = fig.add_axes([0.52, 0.762, 0.40, 0.140])
@@ -227,14 +243,14 @@ def main() -> None:
     # Middle: D1 outlier gene score ROI
     ax_d1 = fig.add_axes([0.13, 0.378, 0.74, 0.252])
     im1 = render_outlier_roi(
-        ax_d1, obs_pn, np.log1p(obs_pn["D1o_s3_score"].to_numpy()),
+        ax_d1, obs_pn, np.log1p(obs_pn["D1o_s3_full_score"].to_numpy()),
         D1O_ROI, d1o_circles, d1o_reg, title="D1 outlier gene score", show_scale_label=False,
     )
 
     # Lower: D2 outlier gene score ROI
     ax_d2 = fig.add_axes([0.13, 0.095, 0.74, 0.252])
     render_outlier_roi(
-        ax_d2, obs_pn, np.log1p(obs_pn["D2o_s3_score"].to_numpy()),
+        ax_d2, obs_pn, np.log1p(obs_pn["D2o_s3_full_score"].to_numpy()),
         D2O_ROI, d2o_circles, d2o_reg, title="D2 outlier gene score", show_scale_label=True,
     )
 
@@ -264,6 +280,8 @@ def main() -> None:
         "pie_d2o_pct": round(pct_d2o, 2),
         "pie_neither_pct": round(pct_neither, 2),
         "pie_both_excluded_bins": int(n_both_s3),
+        "pie_d1o_pct_found_denom_cutoff003": round(pct_d1o_found003, 2),
+        "pie_d2o_pct_found_denom_cutoff003": round(pct_d2o_found003, 2),
         "pie_d1o_pct_score_xlsx_lfc1_cutoff002": round(pct_d1o_gs, 2),
         "pie_d2o_pct_score_xlsx_lfc1_cutoff002": round(pct_d2o_gs, 2),
         "d1o_roi_circle_x": round(d1_peak[0], 1),
@@ -280,7 +298,7 @@ def main() -> None:
         recipe_id="fig2aii",
         panel="Figure 2A(ii)",
         script_path=Path(__file__).resolve(),
-        helper_paths=[THIS_DIR / "_track3b_utils.py"],
+        helper_paths=[THIS_DIR / "_track3b_utils.py", THIS_DIR / "_rds_reader.py"],
         metrics=metrics,
         elapsed_s=time.perf_counter() - t0,
         figures=["fig2aii.png", "fig2aii.pdf"],

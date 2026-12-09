@@ -34,14 +34,15 @@ from _track3b_utils import (
     RCTD_6_PLOT_CLASSES,
     _build_pln_table,
     cluster_points,
-    compute_allcells_7class_means,
     compute_pcf_16um,
     compute_spatial_score,
+    compute_uncollapsed_caudate_ref_means,
     get_env_paths,
+    greedy_peak_nms,
     load_score_gene_sets,
     load_visium_hd_h5ad,
     make_roi_grid,
-    run_pure_python_rctd_7class,
+    run_pure_python_rctd_uncollapsed,
     write_outputs,
 )
 
@@ -123,18 +124,18 @@ def detect_roi2_regular_msns(
         & (obs["x"] <= x1)
         & (obs["y"] >= y0)
         & (obs["y"] <= y1)
-        & (obs["MSN_gene_score"] >= 0.03)
+        & (obs["MSN_gene_score"] >= 0.035)
         & (obs["HOX_gene_score"] < 0.03)
     ]
-    raw = cluster_points(sub[["x", "y"]].to_numpy(dtype=np.float64), radius=3.5)
-    out = []
-    for cx, cy, n_px in raw:
-        if n_px < 2:
-            continue
-        if any(np.hypot(cx - dx, cy - dy) < 5.0 for dx, dy, _ in derep_clusters):
-            continue
-        out.append((cx, cy, n_px))
-    return out
+    return greedy_peak_nms(
+        sub[["x", "y"]].to_numpy(dtype=np.float64),
+        sub["MSN_gene_score"].to_numpy(dtype=np.float64),
+        centroid_radius=2.2,
+        suppress_radius=3.2,
+        min_px=1,
+        exclude_centers=derep_clusters,
+        exclude_dist=4.5,
+    )
 
 
 def compute_snrna_d1_d2_bias(msn_rds_path: Path, gene_sets: dict[str, list[str]]) -> pd.DataFrame:
@@ -190,13 +191,20 @@ def main() -> None:
     obs_hd["D1_gene_score"], _ = compute_spatial_score(X_hd, var_hd, gene_sets["D1_gene_score"])
     obs_hd["D2_gene_score"], _ = compute_spatial_score(X_hd, var_hd, gene_sets["D2_gene_score"])
 
-    # 2. Pure-Python symmetric 7-class RCTD on both slices (Fig 7A(i))
-    ref_7class_df = compute_allcells_7class_means(data_dir / "GSE327450_Allcells.rds")
+    # 2. Pure-Python uncollapsed PN_Cd subtype RCTD + pan-MSN/pan-Int summation (Fig 7A(i))
+    ref_df, msn_cols, int_cols = compute_uncollapsed_caudate_ref_means(
+        data_dir / "GSE327450_Allcells.rds",
+        data_dir / "GSE327450_MSN.rds",
+    )
     cand_sigmas = [0.15, 0.21, 0.29, 0.35, 0.45, 0.60, 0.80, 1.00]
     sigma_tables = {s: _build_pln_table(s) for s in cand_sigmas}
 
-    rctd_pn = run_pure_python_rctd_7class(X_pn, obs_pn, var_pn, ref_7class_df, seed=seed, sigma_tables=sigma_tables)
-    rctd_hd = run_pure_python_rctd_7class(X_hd, obs_hd, var_hd, ref_7class_df, seed=seed, sigma_tables=sigma_tables)
+    rctd_pn = run_pure_python_rctd_uncollapsed(
+        X_pn, obs_pn, var_pn, ref_df, msn_cols, int_cols, seed=seed, sigma_tables=sigma_tables
+    )
+    rctd_hd = run_pure_python_rctd_uncollapsed(
+        X_hd, obs_hd, var_hd, ref_df, msn_cols, int_cols, seed=seed, sigma_tables=sigma_tables
+    )
 
     rctd_summary_df = pd.DataFrame([
         {"sample": "PN_BG14", "n_spots": rctd_pn["n_spots"], "sigma": rctd_pn["sigma"], **rctd_pn["pct6"]},
@@ -204,8 +212,17 @@ def main() -> None:
     ])
     rctd_summary_df.to_csv(out_dir / "fig7ai_rctd_proportions.csv", index=False)
 
-    # 3. Pure-Python 16-um convex-hull PCF g(r) + 499-perm null (Fig 7A(iii))
-    pcf = compute_pcf_16um(obs_hd, r_max_um=310.0, n_r=156, n_perm=499, seed=seed)
+    # 3. Area-domain 16-um PCF g(r) + 499-perm null on RCTD-aligned HD counts (Fig 7A(iii))
+    hd_gmap = {g: i for i, g in enumerate(var_hd)}
+    hd_comm_idx = [hd_gmap[g] for g in rctd_hd["common_genes"]]
+    hd_comm_var = np.asarray(rctd_hd["common_genes"], dtype=str)
+    keep15_hd = rctd_hd["keep15_mask"]
+    X_hd_rctd = X_hd[:, hd_comm_idx].tocsr()[keep15_hd].tocsc()
+    obs_hd_pcf = obs_hd.loc[keep15_hd, ["x", "y"]].copy().reset_index(drop=True)
+    obs_hd_pcf["MSN_gene_score"], _ = compute_spatial_score(X_hd_rctd, hd_comm_var, gene_sets["MSN_gene_score"])
+    obs_hd_pcf["HOX_gene_score"], _ = compute_spatial_score(X_hd_rctd, hd_comm_var, gene_sets["HOX_gene_score"])
+
+    pcf = compute_pcf_16um(obs_hd_pcf, r_max_um=500.0, n_r=250, n_perm=499, seed=seed)
     pcf_df = pd.DataFrame({
         "r_um": pcf["r_um"],
         "g_hox": pcf["g_hox"],
@@ -339,10 +356,11 @@ def main() -> None:
     fig.text(0.848, 0.892, "(iii) De-repressed MSNs\nare spatially clustered", ha="center", va="bottom",
              fontsize=10.2, linespacing=1.12)
     ax_pcf = fig.add_axes([0.768, 0.595, 0.205, 0.280])
+    m_plot = pcf["r_um"] <= 305.0
     ax_pcf.axvline(16.0, color="#222222", ls=":", lw=1.4, zorder=1)
     ax_pcf.axhline(1.0, color="#111111", ls="-", lw=1.3, zorder=2)
-    ax_pcf.plot(pcf["r_um"], pcf["g_other"], color="#BDBDBD", lw=2.0, label="other MSNs", zorder=3)
-    ax_pcf.plot(pcf["r_um"], pcf["g_hox"], color="#C61A1A", lw=2.2, label=r"HOX$^{\mathrm{high}}$ MSNs", zorder=4)
+    ax_pcf.plot(pcf["r_um"][m_plot], pcf["g_other"][m_plot], color="#BDBDBD", lw=2.0, label="other MSNs", zorder=3)
+    ax_pcf.plot(pcf["r_um"][m_plot], pcf["g_hox"][m_plot], color="#C61A1A", lw=2.2, label=r"HOX$^{\mathrm{high}}$ MSNs", zorder=4)
     ax_pcf.annotate(
         "spatial\nrandomness",
         xy=(300.0, 1.3),
@@ -371,16 +389,18 @@ def main() -> None:
     d1_means = np.array([reg_stats["HD_NAc"]["d1_mean"], reg_stats["HD_Cd"]["d1_mean"]])
     d2_means = np.array([reg_stats["HD_NAc"]["d2_mean"], reg_stats["HD_Cd"]["d2_mean"]])
     d1_sds = np.array([reg_stats["HD_NAc"]["d1_sd"], reg_stats["HD_Cd"]["d1_sd"]])
+    d2_sds = np.array([reg_stats["HD_NAc"]["d2_sd"], reg_stats["HD_Cd"]["d2_sd"]])
 
     ax_bar.barh(y_pos, d1_means, height=0.68, color="#1B7837", edgecolor="black", lw=0.9)
     ax_bar.barh(y_pos, d2_means, left=d1_means, height=0.68, color="#6A3D9A", edgecolor="black", lw=0.9)
     ax_bar.errorbar(d1_means, y_pos, xerr=d1_sds, fmt="none", ecolor="black", elinewidth=0.9, capsize=3.0)
+    ax_bar.errorbar(np.ones_like(y_pos), y_pos, xerr=d2_sds, fmt="none", ecolor="black", elinewidth=0.9, capsize=3.0)
     ax_bar.set_yticks(y_pos)
     ax_bar.set_yticklabels(["NAc", "Cd"], fontsize=8.8)
-    ax_bar.set_xlim(0.0, 1.08)
+    ax_bar.set_xlim(0.0, 1.15)
     ax_bar.set_xticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
     ax_bar.tick_params(axis="x", labelsize=7.8)
-    ax_bar.set_xlabel("D1-D2 identity bias", fontsize=8.8, labelpad=2)
+    ax_bar.set_xlabel("D1-D2 identity bias (%)", fontsize=8.8, labelpad=2)
     ax_bar.spines["top"].set_visible(False)
     ax_bar.spines["right"].set_visible(False)
 
@@ -394,6 +414,8 @@ def main() -> None:
     ax_r2_d1 = fig.add_axes([0.722, 0.088, 0.128, 0.190])
     ax_r2_d2 = fig.add_axes([0.858, 0.088, 0.128, 0.190])
 
+    n_d1_arrows = 0
+    n_d2_arrows = 0
     for ax_r, img_r, cm_r, vmax_r, mode_d in [
         (ax_r2_d1, img_d1, cmap_d1, 0.045, "D1"),
         (ax_r2_d2, img_d2, cmap_d2, 0.075, "D2"),
@@ -405,15 +427,19 @@ def main() -> None:
             d1_v, d2_v = _local_d1d2(cx, cy)
             if mode_d == "D1" and (d1_v > 0.008 and d1_v >= d2_v * 0.45):
                 ax_r.plot(cx - 2.6, cy - 1.2, marker=">", color="#1B7837", markersize=5.2, zorder=5)
+                n_d1_arrows += 1
             elif mode_d == "D2" and (d2_v > 0.015 and d2_v > d1_v * 1.5):
                 ax_r.plot(cx - 2.6, cy - 1.2, marker=">", color="#762A83", markersize=5.2, zorder=5)
+                n_d2_arrows += 1
         for cx, cy, _ in roi2_derep:
             ax_r.add_patch(patches.Circle((cx, cy), radius=2.6, fill=False, edgecolor="black", lw=2.0, zorder=4))
             d1_v, d2_v = _local_d1d2(cx, cy)
             if mode_d == "D1" and d1_v > d2_v:
                 ax_r.plot(cx + 2.6, cy - 2.0, marker="<", color="#1B7837", markersize=5.8, zorder=6)
+                n_d1_arrows += 1
             elif mode_d == "D2" and d2_v >= d1_v:
                 ax_r.plot(cx - 2.8, cy - 1.6, marker=">", color="#762A83", markersize=5.8, zorder=6)
+                n_d2_arrows += 1
         ax_r.set_xlim(x0 - 0.5, x1 + 0.5); ax_r.set_ylim(y0 - 0.5, y1 + 0.5)
         ax_r.set_xticks([]); ax_r.set_yticks([])
         for sp in ax_r.spines.values():
@@ -432,10 +458,15 @@ def main() -> None:
         idx = int(np.argmin(np.abs(pcf["r_um"] - r_target)))
         return round(float(arr[idx]), 3)
 
+    check_rs = [0.0, 16.0, 50.0, 100.0, 150.0, 200.0, 300.0]
+    g_hox_check = [_g_at(pcf["g_hox"], r_t) for r_t in check_rs]
+    pcf_hox_monotone = bool(all(g_hox_check[i] > g_hox_check[i + 1] for i in range(len(g_hox_check) - 1)))
+
     n_pn_hox_high = int((obs_pn["HOX_gene_score"].to_numpy() > 0.03).sum())
     metrics = {
         "pn_rctd_n_spots": rctd_pn["n_spots"],
         "hd_rctd_n_spots": rctd_hd["n_spots"],
+        "rctd_n_ref_classes": rctd_pn["n_ref_classes"],
         "pn_rctd_msn_pct": rctd_pn["pct6"]["MSN"],
         "pn_rctd_oligo_pct": rctd_pn["pct6"]["Oligo"],
         "pn_rctd_astro_pct": rctd_pn["pct6"]["Astrocyte"],
@@ -453,14 +484,22 @@ def main() -> None:
         "pcf_n_tiles_hox": pcf["n_tiles_hox"],
         "pcf_n_tiles_other_msn": pcf["n_tiles_other"],
         "pcf_hox_g_at_16um": _g_at(pcf["g_hox"], 16.0),
+        "pcf_hox_g_at_50um": _g_at(pcf["g_hox"], 50.0),
         "pcf_hox_g_at_100um": _g_at(pcf["g_hox"], 100.0),
+        "pcf_hox_g_at_150um": _g_at(pcf["g_hox"], 150.0),
+        "pcf_hox_g_at_200um": _g_at(pcf["g_hox"], 200.0),
         "pcf_hox_g_at_300um": _g_at(pcf["g_hox"], 300.0),
+        "pcf_hox_monotone_decreasing": pcf_hox_monotone,
         "pcf_other_g_at_16um": _g_at(pcf["g_other"], 16.0),
+        "pcf_other_g_at_100um": _g_at(pcf["g_other"], 100.0),
         "pcf_hox_exceeds_null_p95_at_16um": bool(_g_at(pcf["g_hox"], 16.0) > _g_at(pcf["null_p95"], 16.0)),
         "snrna_nac_d1_bias_mean": round(reg_stats["HD_NAc"]["d1_mean"], 4),
         "snrna_nac_d1_bias_sd": round(reg_stats["HD_NAc"]["d1_sd"], 4),
         "snrna_cd_d1_bias_mean": round(reg_stats["HD_Cd"]["d1_mean"], 4),
         "snrna_cd_d1_bias_sd": round(reg_stats["HD_Cd"]["d1_sd"], 4),
+        "n_roi2_reg_msn_circles": int(len(roi2_reg)),
+        "n_roi2_d1_arrowheads": int(n_d1_arrows),
+        "n_roi2_d2_arrowheads": int(n_d2_arrows),
         "roi2_has_both_d1_and_d2_derep_msns": bool(
             len(roi2_derep) == 2
             and (

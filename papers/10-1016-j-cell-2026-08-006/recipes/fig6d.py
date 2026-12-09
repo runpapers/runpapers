@@ -122,6 +122,7 @@ def main() -> None:
     # Render figure matching fig6d-published.png
     plt.rcParams.update({"font.sans-serif": ["DejaVu Sans", "Arial"], "font.size": 8.5})
     fig = plt.figure(figsize=(10.2, 8.6), dpi=300, facecolor="white")
+    fig.text(0.014, 0.988, "D", fontsize=15.5, fontweight="bold", ha="left", va="top")
     fig.suptitle("UMAPs across cell types and metadata", fontsize=13, fontweight="bold", y=0.985)
 
     gs = fig.add_gridspec(2, 6, height_ratios=[1.22, 1.0], hspace=0.22, wspace=0.14,

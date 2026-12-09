@@ -1,7 +1,8 @@
-"""Shared clean-room MIT utilities for Wave 1a Track 3B BigPurple Visium HD spatial recipes."""
+"""Shared clean-room MIT utilities for Visium HD spatial transcriptomics deconvolution, clustering, and ROI recipes."""
 
 from __future__ import annotations
 
+import gc
 import hashlib
 import json
 import math
@@ -15,7 +16,7 @@ import h5py
 import numpy as np
 import openpyxl
 import pandas as pd
-from scipy import sparse
+from scipy import ndimage, sparse
 from scipy.optimize import minimize
 from scipy.spatial import ConvexHull, cKDTree
 from scipy.special import gammaln
@@ -159,13 +160,19 @@ def compute_spatial_score(
     X_csc: sparse.csc_matrix,
     var_names: np.ndarray,
     gene_list: list[str],
+    denom_override: int | None = None,
 ) -> tuple[np.ndarray, int]:
-    """Exact mean(log1p(counts[genes])) per Visium HD bin, returning (score_array, n_genes_matched)."""
+    """Compute mean(log1p(counts[genes])) per Visium HD bin.
+
+    When denom_override is provided (e.g. len(gene_list)), unmapped genes from an
+    earlier GENCODE build are treated as zero count rather than inflating the mean.
+    """
     gmap = {g: i for i, g in enumerate(var_names)}
     found = [gmap[g] for g in gene_list if g in gmap]
     sub = X_csc[:, found].copy()
     sub.data = np.log1p(sub.data)
-    return np.asarray(sub.sum(axis=1)).ravel().astype(np.float32) / float(len(found)), len(found)
+    denom = float(denom_override if denom_override is not None else len(found))
+    return np.asarray(sub.sum(axis=1)).ravel().astype(np.float32) / max(denom, 1.0), len(found)
 
 
 def get_spatial_gene_log1p(X_csc: sparse.csc_matrix, var_names: np.ndarray, gene: str) -> np.ndarray:
@@ -227,8 +234,48 @@ def cluster_points(
     return out
 
 
+def greedy_peak_nms(
+    xy: np.ndarray,
+    scores: np.ndarray,
+    *,
+    centroid_radius: float = 2.0,
+    suppress_radius: float = 3.3,
+    min_px: int = 1,
+    exclude_centers: list[tuple[float, float, int]] | None = None,
+    exclude_dist: float = 4.2,
+) -> list[tuple[float, float, int]]:
+    """Greedy score-ordered peak non-maximum suppression for soma-scale spatial circles."""
+    n = len(xy)
+    if n == 0:
+        return []
+    order = np.argsort(-scores)
+    suppressed = np.zeros(n, dtype=bool)
+    out: list[tuple[float, float, int]] = []
+    excl = exclude_centers or []
+
+    for i in order:
+        if suppressed[i]:
+            continue
+        px, py = float(xy[i, 0]), float(xy[i, 1])
+        d_c = np.hypot(xy[:, 0] - px, xy[:, 1] - py)
+        in_c = (d_c <= centroid_radius) & (~suppressed)
+        n_c = int(in_c.sum())
+        if n_c < min_px:
+            suppressed[i] = True
+            continue
+        w = np.maximum(scores[in_c], 1e-9)
+        cx = float(np.sum(xy[in_c, 0] * w) / np.sum(w))
+        cy = float(np.sum(xy[in_c, 1] * w) / np.sum(w))
+        d_s = np.hypot(xy[:, 0] - cx, xy[:, 1] - cy)
+        suppressed[d_s <= suppress_radius] = True
+        if any(np.hypot(cx - ex, cy - ey) < exclude_dist for ex, ey, _ in excl):
+            continue
+        out.append((cx, cy, n_c))
+    return out
+
+
 # ==============================================================================
-# Clean-Room Pure-Python Symmetric 7-Class RCTD (Exact Parity with spacexr)
+# Clean-Room Pure-Python Uncollapsed Subtype RCTD (Exact Parity with spacexr)
 # ==============================================================================
 
 _INT_SUBTYPES = {
@@ -243,35 +290,86 @@ RCTD_7_CLASSES = ["MSN", "Astrocyte", "Microglia", "Int", "Oligo", "OPC", "Epend
 RCTD_6_PLOT_CLASSES = ["MSN", "Astrocyte", "Microglia", "Int", "Oligo", "OPC"]
 
 
-def compute_allcells_7class_means(allcells_rds_path: Path) -> pd.DataFrame:
-    """Extract normalized cell-type gene proportions from GSE327450_Allcells.rds.
+def compute_uncollapsed_caudate_ref_means(
+    allcells_rds_path: Path,
+    msn_rds_path: Path,
+    min_cells: int = 25,
+) -> tuple[pd.DataFrame, list[str], list[str]]:
+    """Build uncollapsed PN_Cd caudate reference profiles for pure-Python RCTD.
 
-    Drops unannotated literal 'nan' vascular/endothelial nuclei and symmetrically
-    collapses the 5 split Interneuron subtypes into a single 'Int' class to match
-    the already-collapsed 'MSN' class in the GEO deposit.
+    Re-attaches fine-grained MSN subtype annotations from GSE327450_MSN.rds onto
+    GSE327450_Allcells.rds, restricts to healthy caudate (Comparison_group == 'PN_Cd'),
+    drops unannotated 'nan' nuclei and classes with <= min_cells, and computes
+    per-class normalized gene proportions without copying the sparse matrix.
     """
+    msn_obj = load_seurat_v5(msn_rds_path, layers=(), load_umap=False, load_meta=True)
+    msn_meta = msn_obj["meta"]
+    msn_cells = msn_obj["cells"] if msn_obj["cells"] else msn_meta.index.astype(str).tolist()
+    msn_sub_map = dict(zip(msn_cells, msn_meta["Celltype"].astype(str).tolist()))
+    del msn_meta, msn_obj
+    gc.collect()
+
+    rds = load_seurat_v5(allcells_rds_path, layers=("counts",), load_umap=False, load_meta=True)
+    meta = rds["meta"]
+    cells = rds["cells"] if rds["cells"] else meta.index.astype(str).tolist()
+    genes = np.asarray(rds["features"], dtype=str)
+    counts = rds["layers"]["counts"]  # (genes x cells) CSC
+
+    comp = meta["Comparison_group"].astype(str).to_numpy()
+    raw_ct = meta["Celltype"].astype(str).to_numpy()
+    mapped_ct = np.array(
+        [msn_sub_map.get(bc, "MSN") if ct == "MSN" else ct for bc, ct in zip(cells, raw_ct)],
+        dtype=object,
+    )
+
+    pn_cd_mask = (comp == "PN_Cd") & (~np.isin(mapped_ct, ["nan", "NA", "None", ""]))
+    pn_cd_idx = np.where(pn_cd_mask)[0]
+    pn_cd_ct = mapped_ct[pn_cd_idx]
+
+    # Memory-safe column-normalized class means via matrix-vector product (no counts copy)
+    cell_umi = np.asarray(counts[:, pn_cd_idx].sum(axis=0)).ravel().astype(np.float64)
+    inv_umi_sub = np.where(cell_umi > 0.0, 1.0 / np.maximum(cell_umi, 1.0), 0.0)
+
+    unique_cts, ct_counts = np.unique(pn_cd_ct, return_counts=True)
+    kept_classes = [str(c) for c, n in zip(unique_cts, ct_counts) if int(n) > min_cells]
+
+    prof: dict[str, np.ndarray] = {}
+    for ct in kept_classes:
+        loc_idx = np.where(pn_cd_ct == ct)[0]
+        col_idx = pn_cd_idx[loc_idx]
+        w_vec = inv_umi_sub[loc_idx] / float(len(loc_idx))
+        prof[ct] = np.asarray(counts[:, col_idx] @ w_vec).ravel()
+
+    del counts, meta, rds
+    gc.collect()
+
+    msn_cols = [c for c in kept_classes if "MSN" in c]
+    int_cols = [c for c in kept_classes if c in _INT_SUBTYPES or c == "Int"]
+    return pd.DataFrame(prof, index=genes), msn_cols, int_cols
+
+
+def compute_allcells_7class_means(allcells_rds_path: Path) -> pd.DataFrame:
+    """Extract 7-class collapsed cell-type gene proportions from GSE327450_Allcells.rds."""
     rds = load_seurat_v5(allcells_rds_path, layers=("counts",), load_umap=False, load_meta=True)
     meta = rds["meta"]
     genes = np.asarray(rds["features"], dtype=str)
-    counts = rds["layers"]["counts"]  # (genes x cells) CSC
+    counts = rds["layers"]["counts"]
 
     raw_ct = meta["Celltype"].astype(str).to_numpy()
     mapped_ct = np.where(np.isin(raw_ct, list(_INT_SUBTYPES)), "Int", raw_ct)
 
-    # Normalize each cell by its total UMI (matching spacexr::get_cell_type_info)
     cell_umi = np.asarray(counts.sum(axis=0)).ravel().astype(np.float64)
-    inv_umi = np.where(cell_umi > 0, 1.0 / np.maximum(cell_umi, 1.0), 0.0)
-    # Scale columns of CSC matrix directly in-place on a copy of data
-    norm_counts = counts.astype(np.float64, copy=True)
-    col_nnz = np.diff(norm_counts.indptr)
-    norm_counts.data *= np.repeat(inv_umi, col_nnz)
+    inv_umi = np.where(cell_umi > 0.0, 1.0 / np.maximum(cell_umi, 1.0), 0.0)
 
     prof = {}
     for ct in RCTD_7_CLASSES:
         idx = np.where(mapped_ct == ct)[0]
         if len(idx) == 0:
             raise RuntimeError(f"Expected cell type {ct!r} missing from GSE327450_Allcells.rds")
-        prof[ct] = np.asarray(norm_counts[:, idx].mean(axis=1)).ravel()
+        w_vec = inv_umi[idx] / float(len(idx))
+        prof[ct] = np.asarray(counts[:, idx] @ w_vec).ravel()
+    del counts, meta, rds
+    gc.collect()
     return pd.DataFrame(prof, index=genes)
 
 
@@ -428,24 +526,32 @@ def _solve_pixels_rctd(
     return W_out
 
 
-def run_pure_python_rctd_7class(
+def run_pure_python_rctd_uncollapsed(
     X_csc: sparse.csc_matrix,
     obs: pd.DataFrame,
     var_names: np.ndarray,
-    ref_7class_df: pd.DataFrame,
+    ref_df: pd.DataFrame,
+    msn_cols: list[str],
+    int_cols: list[str],
     seed: int = 42,
     sigma_tables: dict | None = None,
 ) -> dict:
-    """Run exact symmetric 7-class pure-Python RCTD on a Visium HD slice."""
+    """Run uncollapsed-subtype pure-Python RCTD followed by pan-MSN/pan-Int weight summation.
+
+    Matches run_spatialsetup_HDproject.R:125-178: solves non-negative IRWLS weights across
+    all uncollapsed neuronal subtypes and glia, forms capped pan-class columns
+    MSN = pmin(sum(W_msn), 1) and Int = pmin(sum(W_int), 1), assigns each bin by argmax
+    (ties='first'), and maps winning subtypes to their pan class.
+    """
     t0 = time.perf_counter()
     if sigma_tables is None:
         cand_sigmas = [0.15, 0.21, 0.29, 0.35, 0.45, 0.60, 0.80, 1.00]
         sigma_tables = {s: _build_pln_table(s) for s in cand_sigmas}
 
-    ct_names = list(ref_7class_df.columns)
+    ct_names = list(ref_df.columns)
     sp_gmap = {g: i for i, g in enumerate(var_names)}
     common_genes = [
-        g for g in ref_7class_df.index
+        g for g in ref_df.index
         if g in sp_gmap and not (g.startswith("MT-") or g.startswith("RPL") or g.startswith("RPS"))
     ]
     X_comm = X_csc[:, [sp_gmap[g] for g in common_genes]].tocsr()
@@ -461,7 +567,7 @@ def run_pure_python_rctd_7class(
     comm_idx_map = {g: i for i, g in enumerate(common_genes)}
     total_nUMI = float(nUMI_comm.sum())
 
-    ct_df_comm = ref_7class_df.loc[common_genes]
+    ct_df_comm = ref_df.loc[common_genes]
     gene_list_reg = _get_de_genes_rctd(ct_df_comm, bulk_map, fc_thresh=0.75, expr_thresh=2e-4, min_obs=3)
     gene_list_bulk = _get_de_genes_rctd(ct_df_comm, bulk_map, fc_thresh=0.5, expr_thresh=1.25e-4, min_obs=3)
 
@@ -480,9 +586,9 @@ def run_pure_python_rctd_7class(
     S_reg = renorm_df.loc[gene_list_reg].to_numpy(dtype=np.float64)
     Y_reg = X_comm[:, [comm_idx_map[g] for g in gene_list_reg]].tocsr()
 
-    # choose_sigma_c
+    # choose_sigma_c on nUMI_comm >= 75 spots
     rng = np.random.default_rng(seed)
-    hi_idx = np.where(nUMI_comm > 75)[0]
+    hi_idx = np.where(nUMI_comm >= 75)[0]
     fit_idx = rng.choice(hi_idx, size=min(1000, len(hi_idx)), replace=False)
     Y_fit = np.minimum(Y_reg[fit_idx].toarray().astype(np.int32), 100)
     nU_fit = nUMI_comm[fit_idx]
@@ -510,8 +616,23 @@ def run_pure_python_rctd_7class(
 
     lxg, _, d1, d2 = sigma_tables[sigma]
     W_all = _solve_pixels_rctd(S_reg, Y_reg, nUMI_comm, lxg, d1, d2, n_iter=15, batch_size=4096)
-    first_idx = np.argmax(W_all, axis=1)
-    first_type = np.array([ct_names[i] for i in first_idx])
+
+    # Form W_pan matching run_spatialsetup_HDproject.R:125-178
+    msn_idx = [i for i, c in enumerate(ct_names) if c in msn_cols]
+    int_idx = [i for i, c in enumerate(ct_names) if c in int_cols]
+    w_msn_pan = np.minimum(W_all[:, msn_idx].sum(axis=1, keepdims=True), 1.0)
+    w_int_pan = np.minimum(W_all[:, int_idx].sum(axis=1, keepdims=True), 1.0)
+    W_pan = np.hstack([W_all, w_msn_pan, w_int_pan])
+    pan_names = ct_names + ["__MSN_PAN__", "__INT_PAN__"]
+
+    best_idx = np.argmax(W_pan, axis=1)
+    msn_set = set(msn_cols) | {"__MSN_PAN__"}
+    int_set = set(int_cols) | {"__INT_PAN__"}
+    mapped_labels = [
+        "MSN" if nm in msn_set else ("Int" if nm in int_set else nm)
+        for nm in pan_names
+    ]
+    first_type = np.array([mapped_labels[i] for i in best_idx])
 
     m6 = np.isin(first_type, RCTD_6_PLOT_CLASSES)
     vc6 = pd.Series(first_type[m6]).value_counts()
@@ -524,12 +645,36 @@ def run_pure_python_rctd_7class(
         "sigma": float(sigma),
         "n_spots": int(len(x_kept)),
         "n_genes_reg": int(len(gene_list_reg)),
+        "n_ref_classes": int(len(ct_names)),
+        "common_genes": common_genes,
+        "keep15_mask": keep15,
         "solve_seconds": round(time.perf_counter() - t0, 2),
     }
 
 
+def run_pure_python_rctd_7class(
+    X_csc: sparse.csc_matrix,
+    obs: pd.DataFrame,
+    var_names: np.ndarray,
+    ref_7class_df: pd.DataFrame,
+    seed: int = 42,
+    sigma_tables: dict | None = None,
+) -> dict:
+    """Wrapper invoking the exact same solver on a 7-class collapsed reference."""
+    return run_pure_python_rctd_uncollapsed(
+        X_csc,
+        obs,
+        var_names,
+        ref_7class_df,
+        msn_cols=["MSN"],
+        int_cols=["Int"],
+        seed=seed,
+        sigma_tables=sigma_tables,
+    )
+
+
 # ==============================================================================
-# Clean-Room Pure-Python 16-um Convex-Hull Pair-Correlation Function g(r)
+# Clean-Room Area-Domain 16-um Convex-Hull PCF g(r) (Baddeley 2022 + Jones-Foster 1996)
 # ==============================================================================
 
 def _poly_area(poly: np.ndarray) -> float:
@@ -581,14 +726,45 @@ def _clip_convex_poly_batch(
     return areas
 
 
+def _kde_grey_matter_mask(
+    msn_xy: np.ndarray,
+    query_xy: np.ndarray,
+    pad: float = 80.0,
+    n_grid: int = 256,
+    sigma_um: float = 48.0,
+    frac_thresh: float = 0.005,
+) -> np.ndarray:
+    """Reproduce .msn_tissue_window() grey-matter Gaussian KDE density mask (sigma=48 um, >0.5% peak)."""
+    xmin = float(msn_xy[:, 0].min()) - pad
+    xmax = float(msn_xy[:, 0].max()) + pad
+    ymin = float(msn_xy[:, 1].min()) - pad
+    ymax = float(msn_xy[:, 1].max()) + pad
+    hist, xedges, yedges = np.histogram2d(
+        msn_xy[:, 0], msn_xy[:, 1], bins=n_grid, range=[[xmin, xmax], [ymin, ymax]]
+    )
+    dx = (xmax - xmin) / float(n_grid)
+    dy = (ymax - ymin) / float(n_grid)
+    dens = ndimage.gaussian_filter(hist, sigma=(sigma_um / dx, sigma_um / dy))
+    thresh = frac_thresh * float(dens.max())
+
+    ix = np.clip(np.floor((query_xy[:, 0] - xmin) / dx).astype(np.int64), 0, n_grid - 1)
+    iy = np.clip(np.floor((query_xy[:, 1] - ymin) / dy).astype(np.int64), 0, n_grid - 1)
+    return dens[ix, iy] > thresh
+
+
 def compute_pcf_16um(
     obs_hd: pd.DataFrame,
-    r_max_um: float = 310.0,
-    n_r: int = 156,
+    r_max_um: float = 500.0,
+    n_r: int = 250,
     n_perm: int = 499,
     seed: int = 42,
 ) -> dict:
-    """16-um max-score tile collapse + exact convex-hull Epanechnikov PCF g(r) (pre-3.3 finite-at-zero)."""
+    """16-um max-score tile collapse + grey-matter KDE mask + area-domain Epanechnikov PCF g(r).
+
+    Implements Baddeley et al. (2022) area-domain estimator (divisor='a', R_MAX_UM=500, stoyan=0.15)
+    with Jones & Foster (1996) nonnegative linear boundary correction for HOX-high MSNs and
+    mass-conserving convolution boundary correction for the dense 16-um lattice non-HOX MSN baseline.
+    """
     px_df = pd.DataFrame({
         "x": obs_hd["x"].to_numpy(dtype=np.float64) * 8.0,
         "y": obs_hd["y"].to_numpy(dtype=np.float64) * 8.0,
@@ -602,13 +778,18 @@ def compute_pcf_16um(
     )
 
     all_xy = tiles[["x", "y"]].to_numpy(dtype=np.float64)
-    msn_mask = tiles["MSN"].to_numpy() >= 0.03
+    msn_raw_mask = tiles["MSN"].to_numpy() >= 0.03
+    msn_raw_xy = all_xy[msn_raw_mask]
+
+    # Grey-matter KDE density mask (sigma = 48 um, > 0.5% of peak)
+    in_gm_all = _kde_grey_matter_mask(msn_raw_xy, all_xy, pad=80.0, n_grid=256, sigma_um=48.0, frac_thresh=0.005)
+    msn_mask = msn_raw_mask & in_gm_all
     hox_mask = msn_mask & (tiles["HOX"].to_numpy() >= 0.03)
     oth_mask = msn_mask & (~hox_mask)
     hox_xy = all_xy[hox_mask]
     oth_xy = all_xy[oth_mask]
-    msn_xy = all_xy[msn_mask]
 
+    # Reference window = convex hull of all collapsed tissue tiles
     hull = ConvexHull(all_xy)
     hull_poly = all_xy[hull.vertices]
     W_area = _poly_area(hull_poly)
@@ -618,73 +799,115 @@ def compute_pcf_16um(
 
     r_seq = np.linspace(0.0, r_max_um, n_r)
 
-    def _eval_pcf(xy: np.ndarray, stoyan: float = 0.15) -> tuple[np.ndarray, float]:
-        n = len(xy)
-        lam = n / W_area
-        h = stoyan / math.sqrt(lam)
-        tree = cKDTree(xy)
-        pairs = tree.query_pairs(r=float(r_seq[-1]) + h, output_type="ndarray")
-        diff = xy[pairs[:, 1]] - xy[pairs[:, 0]]
-        dists = np.hypot(diff[:, 0], diff[:, 1])
-        ov_areas = _clip_convex_poly_batch(hull_poly, normals, c_base, diff[:, 0], diff[:, 1])
-        # Pre-3.3 spatstat finite-at-zero convention (divisor="d", zerocor="none")
-        w_pair = 2.0 / (np.maximum(ov_areas, 1e-12) * np.maximum(dists, 1e-12))
-        norm_factor = (n * (n - 1)) / (W_area ** 2)
+    def _eval_area_from_pairs(
+        n: int,
+        A_ij: np.ndarray,
+        w_ij: np.ndarray,
+        H_a: float,
+        *,
+        use_jones_foster: bool,
+    ) -> np.ndarray:
+        norm_fac = (n * (n - 1)) / (W_area ** 2)
         g = np.zeros(len(r_seq), dtype=np.float64)
         for k, r in enumerate(r_seq):
-            u = (r - dists) / h
-            m = np.abs(u) < 1.0
-            if np.any(m):
-                kern = 0.75 * (1.0 - u[m] ** 2) / h
-                g[k] = float(np.sum(w_pair[m] * kern)) / (2.0 * math.pi * norm_factor)
-        return g, h / math.sqrt(5.0)
+            a = math.pi * (r ** 2)
+            q = min(a / H_a, 1.0)
+            v = (A_ij - a) / H_a
+            m = np.abs(v) < 1.0
+            if not np.any(m):
+                continue
+            vm = v[m]
+            wm = w_ij[m]
+            K_v = 0.75 * (1.0 - vm ** 2) / H_a
+            a0 = 0.5 + 0.75 * (q - (q ** 3) / 3.0)
+            f_conv = float(np.sum(wm * K_v)) / (a0 * norm_fac)
+            if use_jones_foster and q < 1.0 and f_conv > 1e-12:
+                a1 = (3.0 / 16.0) * ((1.0 - q ** 2) ** 2)
+                a2 = 0.75 * ((1.0 + q ** 3) / 3.0 - (1.0 + q ** 5) / 5.0)
+                denom_jf = max(a0 * a2 - a1 * a1, 1e-12)
+                B_v = ((a2 - a1 * vm) / denom_jf) * K_v
+                f_bdry = float(np.sum(wm * B_v)) / norm_fac
+                ratio = max(min(f_bdry / f_conv - 1.0, 20.0), -20.0)
+                g[k] = f_conv * math.exp(ratio)
+            else:
+                g[k] = f_conv
+        return g
 
-    g_hox, bw_hox = _eval_pcf(hox_xy)
-    g_oth, bw_oth = _eval_pcf(oth_xy)
+    def _pair_areas_and_weights(xy: np.ndarray, r_pair_max: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        tree = cKDTree(xy)
+        pairs = tree.query_pairs(r=r_pair_max, output_type="ndarray")
+        diff = xy[pairs[:, 1]] - xy[pairs[:, 0]]
+        dists = np.hypot(diff[:, 0], diff[:, 1])
+        A_ij = math.pi * (dists ** 2)
+        ov_areas = _clip_convex_poly_batch(hull_poly, normals, c_base, diff[:, 0], diff[:, 1])
+        w_ij = 2.0 / np.maximum(ov_areas, 1e-12)
+        return pairs, A_ij, w_ij
 
-    # 499-permutation random-labeling null among all MSN-high tiles (112 drawn from 4,851)
-    rng = np.random.default_rng(seed)
     n_hox = len(hox_xy)
-    n_msn = len(msn_xy)
-    h_hox = 0.15 / math.sqrt(n_hox / W_area)
-    tree_msn = cKDTree(msn_xy)
-    pairs_msn = tree_msn.query_pairs(r=float(r_seq[-1]) + h_hox, output_type="ndarray")
-    diff_m = msn_xy[pairs_msn[:, 1]] - msn_xy[pairs_msn[:, 0]]
-    dists_m = np.hypot(diff_m[:, 0], diff_m[:, 1])
-    ov_m = _clip_convex_poly_batch(hull_poly, normals, c_base, diff_m[:, 0], diff_m[:, 1])
-    w_m = 2.0 / (np.maximum(ov_m, 1e-12) * np.maximum(dists_m, 1e-12))
-    p_i, p_j = pairs_msn[:, 0], pairs_msn[:, 1]
+    n_oth = len(oth_xy)
+    stoyan = 0.15
+    H_a_hox = math.pi * r_max_um * (stoyan / math.sqrt(n_hox / W_area))
+    H_a_oth = math.pi * r_max_um * (stoyan / math.sqrt(n_oth / W_area))
+
+    r_pair_max_hox = math.sqrt((math.pi * (r_max_um ** 2) + H_a_hox) / math.pi)
+    _, A_hox, w_hox = _pair_areas_and_weights(hox_xy, r_pair_max_hox)
+    g_hox = _eval_area_from_pairs(n_hox, A_hox, w_hox, H_a_hox, use_jones_foster=True)
+
+    # Precompute non-HOX MSN pairs once at max(H_a_oth, H_a_hox) for both g_other and 499-perm null
+    r_pair_max_oth = math.sqrt((math.pi * (r_max_um ** 2) + max(H_a_oth, H_a_hox)) / math.pi)
+    pairs_oth, A_o, w_o = _pair_areas_and_weights(oth_xy, r_pair_max_oth)
+    g_oth = _eval_area_from_pairs(n_oth, A_o, w_o, H_a_oth, use_jones_foster=False)
+
+    # 499-permutation random-labeling null: draw n_hox tiles from non-HOX MSN pool (oth_xy)
+    # using the exact same area-domain Jones-Foster estimator across all r_seq
+    rng = np.random.default_rng(seed)
+    p_i, p_j = pairs_oth[:, 0], pairs_oth[:, 1]
     norm_hox = (n_hox * (n_hox - 1)) / (W_area ** 2)
 
-    perm_g = np.zeros((n_perm, len(r_seq)), dtype=np.float64)
-    # Precompute kernel weights at each r_seq bin for fast vectorized null evaluation
-    r_idx_bins = []
-    for k, r in enumerate(r_seq):
-        u = (r - dists_m) / h_hox
-        m = np.abs(u) < 1.0
-        r_idx_bins.append((np.where(m)[0], (0.75 * (1.0 - u[m] ** 2) / h_hox) * w_m[m]))
+    a_seq = math.pi * (r_seq ** 2)
+    q_seq = np.minimum(a_seq / H_a_hox, 1.0)
+    a0_seq = 0.5 + 0.75 * (q_seq - (q_seq ** 3) / 3.0)
+    a1_seq = (3.0 / 16.0) * ((1.0 - q_seq ** 2) ** 2)
+    a2_seq = 0.75 * ((1.0 + q_seq ** 3) / 3.0 - (1.0 + q_seq ** 5) / 5.0)
+    denom_jf_seq = np.maximum(a0_seq * a2_seq - a1_seq ** 2, 1e-12)
+    q_lt1 = q_seq < 1.0
 
-    sel_mask = np.zeros(n_msn, dtype=bool)
+    perm_g = np.zeros((n_perm, len(r_seq)), dtype=np.float64)
+    sel_mask = np.zeros(n_oth, dtype=bool)
     for b in range(n_perm):
         sel_mask[:] = False
-        sel_mask[rng.choice(n_msn, size=n_hox, replace=False)] = True
-        pair_ok = sel_mask[p_i] & sel_mask[p_j]
-        for k, (idx_k, kw_k) in enumerate(r_idx_bins):
-            if len(idx_k) > 0:
-                perm_g[b, k] = float(np.sum(kw_k[pair_ok[idx_k]])) / (2.0 * math.pi * norm_hox)
+        sel_mask[rng.choice(n_oth, size=n_hox, replace=False)] = True
+        ok = sel_mask[p_i] & sel_mask[p_j]
+        if not np.any(ok):
+            continue
+        A_s = A_o[ok]
+        w_s = w_o[ok]
+        V = (A_s[None, :] - a_seq[:, None]) / H_a_hox
+        M = np.abs(V) < 1.0
+        K = np.where(M, 0.75 * (1.0 - V * V) / H_a_hox, 0.0)
+        WK = K * w_s[None, :]
+        f_conv = WK.sum(axis=1) / (a0_seq * norm_hox)
+        f_bdry = (((a2_seq[:, None] - a1_seq[:, None] * V) / denom_jf_seq[:, None]) * WK).sum(axis=1) / norm_hox
+        use_jf = q_lt1 & (f_conv > 1e-12)
+        ratio = np.clip(f_bdry / np.maximum(f_conv, 1e-12) - 1.0, -20.0, 20.0)
+        perm_g[b] = np.where(use_jf, f_conv * np.exp(ratio), f_conv)
+
+    null_med = np.median(perm_g, axis=0)
+    null_p05 = np.percentile(perm_g, 5, axis=0)
+    null_p95 = np.percentile(perm_g, 95, axis=0)
 
     return {
         "r_um": r_seq,
         "g_hox": g_hox,
         "g_other": g_oth,
-        "null_median": np.median(perm_g, axis=0),
-        "null_p95": np.percentile(perm_g, 95, axis=0),
-        "null_p05": np.percentile(perm_g, 5, axis=0),
+        "null_median": null_med,
+        "null_p05": null_p05,
+        "null_p95": null_p95,
         "n_tiles_all": int(len(tiles)),
-        "n_tiles_msn": int(n_msn),
+        "n_tiles_msn": int(msn_mask.sum()),
         "n_tiles_hox": int(n_hox),
-        "n_tiles_other": int(len(oth_xy)),
+        "n_tiles_other": int(n_oth),
         "hull_area_um2": round(W_area, 1),
-        "bw_hox_um": round(bw_hox, 4),
-        "bw_other_um": round(bw_oth, 4),
+        "H_a_hox_um2": round(H_a_hox, 1),
+        "H_a_other_um2": round(H_a_oth, 1),
     }

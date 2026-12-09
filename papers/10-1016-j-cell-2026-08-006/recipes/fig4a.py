@@ -98,14 +98,16 @@ WS_SAMPLE_TO_BATCH = {
 def _harmony_cleanroom(
     Z: np.ndarray,
     batch_codes: np.ndarray,
+    extra_codes: np.ndarray | None = None,
     n_clusters: int = 80,
     theta: float = 2.0,
+    theta_extra: float = 2.5,
     sigma: float = 0.1,
     ridge: float = 1.0,
-    max_iter: int = 8,
+    max_iter: int = 10,
     seed: int = 42,
 ) -> np.ndarray:
-    """Clean-room MIT NumPy/SciPy Harmony (Korsunsky et al. 2019) soft k-means + MoE correction."""
+    """Clean-room MIT NumPy/SciPy multi-covariate Harmony (Korsunsky et al. 2019) soft k-means + MoE correction."""
     n, d = Z.shape
     B = int(batch_codes.max()) + 1
     # One-hot batch indicator (n x B) and prior batch proportions
@@ -114,6 +116,12 @@ def _harmony_cleanroom(
     Pr_b = Phi.mean(axis=0)  # (B,)
     Phi_design = np.hstack([np.ones((n, 1), dtype=np.float64), Phi])  # (n, B+1)
     ridge_diag = np.diag([0.0] + [ridge] * B)
+
+    if extra_codes is not None:
+        Be = int(extra_codes.max()) + 1
+        Phi_e = np.zeros((n, Be), dtype=np.float64)
+        Phi_e[np.arange(n), extra_codes] = 1.0
+        Pr_e = Phi_e.mean(axis=0)
 
     # Cosine-normalize Z for spherical clustering
     Z_corr = Z.astype(np.float64, copy=True)
@@ -131,25 +139,39 @@ def _harmony_cleanroom(
     R = np.exp(logits)
     R /= R.sum(axis=1, keepdims=True)
 
+    rng_h = np.random.default_rng(seed)
+    R_colsum = R.sum(axis=0)
     O = Phi.T @ R  # (B, K) observed batch x cluster counts
-    E = np.outer(Pr_b, R.sum(axis=0))  # (B, K) expected
+    if extra_codes is not None:
+        Oe = Phi_e.T @ R
 
+    n_blocks = 20
     for _it in range(max_iter):
-        # Update cluster centroids on cosine-normalized Z_corr
-        Y = R.T @ Z_cos
-        Y /= np.linalg.norm(Y, axis=1, keepdims=True) + 1e-12
-
-        # Update soft assignments with diversity penalty in blocks
-        dist_term = (2.0 * (Z_cos @ Y.T) - 2.0) / sigma
-        penalty = np.power((E + 1.0) / (O + 1.0), theta)  # (B, K)
-        log_pen = np.log(penalty[batch_codes, :])
-        logits = dist_term + log_pen
-        logits -= logits.max(axis=1, keepdims=True)
-        R = np.exp(logits)
-        R /= R.sum(axis=1, keepdims=True)
-
-        O = Phi.T @ R
-        E = np.outer(Pr_b, R.sum(axis=0))
+        # Inner cluster refinement (Korsunsky et al. 2019): update centroids + 20 asynchronous 5%-block R updates
+        for _inner in range(2):
+            Y = R.T @ Z_cos
+            Y /= np.linalg.norm(Y, axis=1, keepdims=True) + 1e-12
+            perm = rng_h.permutation(n)
+            blocks = np.array_split(perm, n_blocks)
+            for blk in blocks:
+                R_old = R[blk]
+                O = np.maximum(O - Phi[blk].T @ R_old, 0.0)
+                R_colsum = np.maximum(R_colsum - R_old.sum(axis=0), 0.0)
+                E = np.outer(Pr_b, R_colsum)
+                log_pen = (theta * np.log((E + 1.0) / (O + 1.0)))[batch_codes[blk], :]
+                if extra_codes is not None:
+                    Oe = np.maximum(Oe - Phi_e[blk].T @ R_old, 0.0)
+                    Ee = np.outer(Pr_e, R_colsum)
+                    log_pen = log_pen + (theta_extra * np.log((Ee + 1.0) / (Oe + 1.0)))[extra_codes[blk], :]
+                logits = (2.0 * (Z_cos[blk] @ Y.T) - 2.0) / sigma + log_pen
+                logits -= logits.max(axis=1, keepdims=True)
+                R_new = np.exp(logits)
+                R_new /= R_new.sum(axis=1, keepdims=True)
+                R[blk] = R_new
+                O += Phi[blk].T @ R_new
+                R_colsum += R_new.sum(axis=0)
+                if extra_codes is not None:
+                    Oe += Phi_e[blk].T @ R_new
 
         # Mixture-of-experts ridge regression correction per cluster
         Z_new = Z.astype(np.float64, copy=True)
@@ -157,11 +179,10 @@ def _harmony_cleanroom(
             rk = R[:, k]
             if rk.sum() < 1e-6:
                 continue
-            # Solve (Phi_d^T diag(rk) Phi_d + ridge) W = Phi_d^T (rk[:, None] * Z)
             P_w = Phi_design * rk[:, None]
             lhs = P_w.T @ Phi_design + ridge_diag
             rhs = P_w.T @ Z
-            W = np.linalg.solve(lhs, rhs)  # (B+1, d); row 0 = intercept, rows 1..B = batch offsets
+            W = np.linalg.solve(lhs, rhs)
             Z_new -= rk[:, None] * W[1 + batch_codes, :]
         Z_corr = Z_new
         Z_cos = Z_corr / (np.linalg.norm(Z_corr, axis=1, keepdims=True) + 1e-12)
@@ -326,13 +347,17 @@ def main() -> None:
     hs = X_hvg.std(axis=0, keepdims=True)
     X_hvg = np.clip((X_hvg - hm) / np.where(hs > 1e-6, hs, 1.0), -10.0, 10.0)
 
-    svd = TruncatedSVD(n_components=30, random_state=seed)
+    svd = TruncatedSVD(n_components=50, random_state=seed)
     Z_pca = svd.fit_transform(X_hvg).astype(np.float32)
     del X_hvg
 
-    # Clean-room Harmony across sequencing batch (190912Kel WS vs 220908Kel DS/VS) — preserves DS/VS biology
-    batch_codes = pd.Categorical(meta_umap["batch"].astype(str)).codes
-    Z_harm = _harmony_cleanroom(Z_pca, batch_codes, n_clusters=60, theta=1.5, sigma=0.1, ridge=1.0, max_iter=8, seed=seed)
+    # Clean-room multi-covariate Harmony across Sample (22 libraries) + region (striatum/DS/VS)
+    sample_codes = pd.Categorical(meta_umap["Sample"].astype(str)).codes
+    region_codes = pd.Categorical(meta_umap["region"].astype(str)).codes
+    Z_harm = _harmony_cleanroom(
+        Z_pca, sample_codes, extra_codes=region_codes,
+        n_clusters=60, theta=2.0, theta_extra=2.0, sigma=0.1, ridge=1.0, max_iter=10, seed=seed,
+    )
 
     # UMAP on Harmony embedding
     reducer = umap.UMAP(n_neighbors=30, min_dist=0.30, metric="cosine", random_state=seed, low_memory=True)
@@ -343,6 +368,20 @@ def main() -> None:
     _, nbrs = nn.kneighbors(emb)
     ct_arr = meta_umap["CellType"].astype(str).to_numpy()
     purity_15nn = float(np.mean(ct_arr[nbrs[:, 1:]] == ct_arr[:, None]))
+
+    # Dorsoventral within-island mixing entropy on DS/VS D1_matrix_MSN and D2_matrix_MSN
+    reg_arr = meta_umap["region"].astype(str).to_numpy()
+    m_dv_mat = np.isin(reg_arr, ["DS", "VS"]) & np.isin(ct_arr, ["D1_matrix_MSN", "D2_matrix_MSN"])
+    emb_dv = emb[m_dv_mat]
+    is_ds_dv = (reg_arr[m_dv_mat] == "DS").astype(np.float64)
+    nn_dv = NearestNeighbors(n_neighbors=16, n_jobs=4).fit(emb_dv)
+    _, nbrs_dv = nn_dv.kneighbors(emb_dv)
+    p_ds = is_ds_dv[nbrs_dv[:, 1:]].mean(axis=1)
+    h_bits = -(
+        np.where(p_ds > 0.0, p_ds * np.log2(np.where(p_ds > 0.0, p_ds, 1.0)), 0.0)
+        + np.where(p_ds < 1.0, (1.0 - p_ds) * np.log2(np.where(p_ds < 1.0, 1.0 - p_ds, 1.0)), 0.0)
+    )
+    dv_entropy_bits = float(np.mean(h_bits))
 
     # Backing tables
     comp_tbl = pd.crosstab(sub_obs["CellType"].astype(str), sub_obs["region"].astype(str)).reindex(NEUR12)
@@ -360,42 +399,32 @@ def main() -> None:
     # 4. Render 3-part Figure 4A matching fig4a-published.png
     plt.rcParams.update({"font.sans-serif": ["DejaVu Sans", "Arial"], "font.size": 8.5})
     fig = plt.figure(figsize=(8.6, 10.6), dpi=300, facecolor="white")
+    fig.text(0.018, 0.985, "A", fontsize=15.0, fontweight="bold", ha="left", va="top")
     fig.suptitle(f"UMAP of mouse striatal neurons ({n_annotated:,} annotated; {n_cells:,} with raw counts)",
                  fontsize=11.5, fontweight="bold", y=0.985)
 
     ax_main = fig.add_axes([0.04, 0.03, 0.92, 0.61])
     ax_main.patch.set_alpha(0.0)
-    ax_bar = fig.add_axes([0.05, 0.72, 0.25, 0.21])
+    ax_bar = fig.add_axes([0.04, 0.72, 0.27, 0.21])
     ax_ins = fig.add_axes([0.33, 0.71, 0.34, 0.22])
     ax_leg = fig.add_axes([0.70, 0.64, 0.28, 0.31])
     ax_leg.set_zorder(10)
 
-    # Top-left: Regional stacked composition bar + cohort legend (Striatum n=8, DS n=7, VS n=7)
-    reg_tot = sub_obs["region"].value_counts()
-    r_order = ["striatum", "DS", "VS"]
+    # Top-left: Clean 3-row cohort legend swatches only (matching fig4a-published.png; no invented bar chart)
     r_cols = {"striatum": "#8E8E8E", "DS": "#008080", "VS": "#D97706"}
-    r_fracs = [100.0 * reg_tot.get(r, 0) / n_annotated for r in r_order]
-    ax_bar.barh([0], [r_fracs[0]], height=0.38, color=r_cols["striatum"], edgecolor="black", lw=0.8)
-    ax_bar.barh([0], [r_fracs[1]], left=[r_fracs[0]], height=0.38, color=r_cols["DS"], edgecolor="black", lw=0.8)
-    ax_bar.barh([0], [r_fracs[2]], left=[r_fracs[0] + r_fracs[1]], height=0.38, color=r_cols["VS"], edgecolor="black", lw=0.8)
-    ax_bar.set_xlim(0, 100); ax_bar.set_ylim(-1.6, 0.55)
-    ax_bar.set_yticks([]); ax_bar.set_xticks([0, 50, 100])
-    ax_bar.set_xticklabels(["0%", "50%", "100%"], fontsize=7.2)
-    ax_bar.set_title("Cohort share (%)", fontsize=8.5, fontweight="bold", pad=3)
-    for sp in ("top", "right", "left"):
-        ax_bar.spines[sp].set_visible(False)
+    ax_bar.set_xlim(0, 100); ax_bar.set_ylim(0, 10)
+    ax_bar.axis("off")
     leg_items = [
         (r_cols["striatum"], f"Striatum (n={n_ws_mice})\n(Lee et al.)"),
-        (r_cols["DS"], f"Dorsal striatum (n={n_ds_mice})"),
-        (r_cols["VS"], f"Ventral striatum (n={n_vs_mice})"),
+        (r_cols["DS"], f"Dorsal striatum\n(n={n_ds_mice})"),
+        (r_cols["VS"], f"Ventral striatum\n(n={n_vs_mice})"),
     ]
     for li, (lc, lt) in enumerate(leg_items):
-        yy = -0.45 - li * 0.42
-        ax_bar.add_patch(plt.Rectangle((2, yy - 0.11), 9, 0.22, facecolor=lc, edgecolor="black", lw=0.7))
-        ax_bar.text(14, yy, lt, fontsize=7.8, va="center", ha="left")
+        yy = 7.8 - li * 2.8
+        ax_bar.add_patch(plt.Rectangle((4, yy - 0.75), 11, 1.50, facecolor=lc, edgecolor="black", lw=0.8))
+        ax_bar.text(19, yy, lt, fontsize=8.8, va="center", ha="left", linespacing=1.15)
 
     # Top-center: Dorsoventral inset UMAP (DS teal vs VS orange over WS light grey)
-    reg_arr = meta_umap["region"].astype(str).to_numpy()
     m_ws = reg_arr == "striatum"
     m_dsvs = ~m_ws
     ord_dsvs = rng.permutation(np.flatnonzero(m_dsvs))
@@ -472,10 +501,13 @@ def main() -> None:
         "n_vs_mice": n_vs_mice,
         "n_sst_npy_interneurons": n_sst_npy,
         "n_nuclei_annotated": n_annotated,
+        "n_nuclei_with_raw_counts": int(n_cells),
         "n_nuclei_umap_raw_matched": int(n_cells),
         "n_common_genes": int(len(common_genes)),
         "umap_15nn_subtype_purity": round(purity_15nn, 4),
         "umap_15nn_subtype_purity_gt_085": bool(purity_15nn > 0.85),
+        "dv_within_msn_island_entropy_bits": round(dv_entropy_bits, 4),
+        "dv_within_msn_island_well_mixed": bool(dv_entropy_bits > 0.70),
     }
     write_outputs(
         out_dir=out_dir,

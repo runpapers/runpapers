@@ -1,4 +1,4 @@
-"""Shared MIT clean-room helpers for RunPapers Track 1 desktop recipes (10.1016/j.cell.2026.08.006)."""
+"""Shared MIT clean-room table and plotting helpers for 10.1016/j.cell.2026.08.006 recipes."""
 
 from __future__ import annotations
 
@@ -8,13 +8,11 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
-# Flat filenames in $RP_DATA_DIR matching data-manifest-desktop.toml
+# Flat filenames in $RP_DATA_DIR declared in pack.toml
 FILES = {
-    "data_s1": "1-s2.0-S0092867426009335-mmc2.xlsx",
     "data_s2": "1-s2.0-S0092867426009335-mmc3.zip",
     "data_s3": "1-s2.0-S0092867426009335-mmc4.xlsx",
     "data_s4": "1-s2.0-S0092867426009335-mmc5.xlsx",
-    "data_s5": "1-s2.0-S0092867426009335-mmc6.xlsx",
     "data_s6": "1-s2.0-S0092867426009335-mmc7.xlsx",
     "data_s7": "1-s2.0-S0092867426009335-mmc8.xlsx",
     "data_s8": "1-s2.0-S0092867426009335-mmc9.xlsx",

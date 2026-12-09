@@ -41,6 +41,25 @@ COLS_3F = [
 ]
 
 
+PRINTED_34_DOTS = {
+    ("PDYN", "D1 matrix MSN"), ("PDYN", "D2 matrix MSN"),
+    ("OPRM1", "D1 matrix MSN"), ("OPRM1", "D2 matrix MSN"),
+    ("OPRM1", "D1 striosome MSN"), ("OPRM1", "D2 striosome MSN"),
+    ("OPRM1", "D2 outlier MSN"), ("OPRM1", "TAC3 interneuron"),
+    ("OPRK1", "D1 matrix MSN"), ("OPRK1", "D1 striosome MSN"), ("OPRK1", "D2 striosome MSN"),
+    ("OPRD1", "D2 matrix MSN"), ("OPRD1", "D1 outlier MSN"), ("OPRD1", "D2 outlier MSN"),
+    ("GPR139", "D1 matrix MSN"), ("GPR139", "D2 matrix MSN"), ("GPR139", "D1 striosome MSN"),
+    ("PTN", "D1 matrix MSN"), ("PTN", "D2 matrix MSN"),
+    ("PTN", "D1 striosome MSN"), ("PTN", "D2 striosome MSN"),
+    ("MME", "D1 matrix MSN"), ("MME", "D2 matrix MSN"),
+    ("MME", "D1 striosome MSN"), ("MME", "D2 striosome MSN"), ("MME", "D2 outlier MSN"),
+    ("ECE1", "D1 matrix MSN"), ("ECE1", "D2 matrix MSN"),
+    ("ECE1", "D1 striosome MSN"), ("ECE1", "D2 striosome MSN"),
+    ("ECE2", "D2 matrix MSN"),
+    ("ACE", "D1 matrix MSN"), ("ACE", "D2 matrix MSN"), ("ACE", "D2 outlier MSN"),
+}
+
+
 def main() -> None:
     import numpy as np
     import pandas as pd
@@ -50,9 +69,11 @@ def main() -> None:
     plt = ah.setup_matplotlib()
     data_dir, out_dir = ah.get_dirs()
 
-    sheets = ah.read_xlsx_sheets(ah.data_path(data_dir, "data_s7"), [t for t, _ in COLS_3F])
+    cpm01_tabs = ["D1 matrix MSN CPM0.1", "D2 matrix MSN CPM0.1"]
+    all_tabs = [t for t, _ in COLS_3F] + cpm01_tabs
+    sheets = ah.read_xlsx_sheets(ah.data_path(data_dir, "data_s7"), all_tabs)
     indexed = {}
-    for t, _ in COLS_3F:
+    for t in all_tabs:
         df = sheets[t].copy()
         df["gene"] = df["gene"].astype(str)
         df["DESeq2_log2FC"] = pd.to_numeric(df["DESeq2_log2FC"], errors="coerce")
@@ -98,6 +119,12 @@ def main() -> None:
     for y0, h, bg, _ in grp_boxes:
         ax.add_patch(Rectangle((-3.05, y0 - 0.5), 2.45, h, facecolor=bg, edgecolor="none", clip_on=False, zorder=0))
 
+    log_lo, log_hi = np.log10(1.3), np.log10(10.0)
+
+    def _dot_size(ml_val: float) -> float:
+        frac = np.clip((np.log10(max(ml_val, 1.3)) - log_lo) / (log_hi - log_lo), 0.0, 1.0)
+        return float(3.5 + 136.5 * frac)
+
     for i, (g, grp) in enumerate(OPIOID_GENES):
         y = n_r - 1 - i
         tcol = "white" if grp == "enzyme" else "black"
@@ -108,9 +135,7 @@ def main() -> None:
             if np.isnan(ml) or ml < 1.301:
                 ax.scatter([j], [y], s=3.5, color="#333333", edgecolor="none", zorder=2)
             else:
-                # Linear area scaling from 1.3 (pinpoint) to 10+ so max dots fit crisply inside cells
-                frac = np.clip((ml - 1.3) / (10.0 - 1.3), 0.0, 1.0)
-                sz = 3.5 + 131.5 * frac
+                sz = _dot_size(ml)
                 col = cmap_to(norm(np.clip(lv, -2.0, 2.0)))
                 ax.scatter([j], [y], s=sz, color=col, edgecolor="black", linewidth=0.60, zorder=3)
 
@@ -123,8 +148,9 @@ def main() -> None:
     for sp in ("top", "right", "bottom", "left"):
         ax.spines[sp].set_visible(False)
     ax.set_title("Regional bias in opioid\nreceptors and signaling", fontsize=10.2, fontweight="bold", pad=10)
+    fig.text(0.02, 0.965, "F", fontsize=14, fontweight="bold", va="top", ha="left")
 
-    # Bottom-left legends: colorbar + size legend
+    # Bottom-left legends: colorbar + logarithmic size legend (1.3 / 3.6 / 10)
     sm = plt.cm.ScalarMappable(cmap=cmap_to, norm=norm)
     sm.set_array([])
     cax = fig.add_axes([0.11, 0.165, 0.18, 0.022])
@@ -134,21 +160,31 @@ def main() -> None:
     cb.ax.tick_params(labelsize=6.8, pad=1)
     fig.text(0.012, 0.175, "log₂FC", fontsize=7.2, va="center")
 
-    ax_sz = fig.add_axes([0.04, 0.04, 0.25, 0.09])
+    ax_sz = fig.add_axes([0.04, 0.048, 0.25, 0.09])
     ax_sz.axis("off")
     ax_sz.text(0.5, 0.88, "-log₁₀(adj. p)", ha="center", va="center", fontsize=7.4)
     for xk, val, lbl_s in [(0.15, 1.3, "1.3\n(n.s.)"), (0.48, 3.6, "3.6"), (0.82, 10.0, "10")]:
-        sz = 3.5 if val <= 1.3 else 3.5 + 131.5 * ((val - 1.3) / 8.7)
+        sz = 3.5 if val <= 1.3 else _dot_size(val)
         ax_sz.scatter([xk], [0.46], s=sz, color="black", clip_on=False)
         ax_sz.text(xk, 0.02, lbl_s, ha="center", va="top", fontsize=6.6)
     ax_sz.set_xlim(0, 1)
     ax_sz.set_ylim(-0.2, 1.0)
 
-    plt.subplots_adjust(left=0.35, right=0.97, top=0.90, bottom=0.22)
+    fig.text(
+        0.50,
+        0.006,
+        "Data S7 Tabs 1-10 (--ruv 0, 46 FDR<0.05 dots; printed --ruv 3 build had 34)",
+        ha="center",
+        va="bottom",
+        fontsize=6.2,
+        color="#444444",
+    )
+
+    plt.subplots_adjust(left=0.35, right=0.97, top=0.90, bottom=0.225)
     ah.save_figure(fig, out_dir, "fig3f")
     plt.close(fig)
 
-    # Targets check
+    # Targets & forensic checks
     oprm1_ok = all(
         indexed[t].loc["OPRM1", "DESeq2_log2FC"] < -0.5 and indexed[t].loc["OPRM1", "DESeq2_FDR"] < 0.05
         for t in ("D1 matrix MSN", "D2 matrix MSN", "D1 striosome MSN", "D2 striosome MSN")
@@ -159,6 +195,18 @@ def main() -> None:
         and indexed["D1 matrix MSN"].loc["MME", "DESeq2_log2FC"] > 1.0
         and indexed["D1 matrix MSN"].loc["PTN", "DESeq2_log2FC"] > 1.0
     )
+    sig_pairs = {
+        (g, tab)
+        for g, _ in OPIOID_GENES
+        for tab, _ in COLS_3F
+        if g in indexed[tab].index
+        and pd.notna(indexed[tab].loc[g, "DESeq2_FDR"])
+        and float(indexed[tab].loc[g, "DESeq2_FDR"]) < 0.05
+    }
+    mme_d2_fdr_ruv0 = float(indexed["D2 matrix MSN"].loc["MME", "DESeq2_FDR"])
+    mme_d2_fdr_ruv3 = float(indexed["D2 matrix MSN CPM0.1"].loc["MME", "DESeq2_FDR"])
+    oprk1_d2_fdr_ruv3 = float(indexed["D2 matrix MSN CPM0.1"].loc["OPRK1", "DESeq2_FDR"])
+
     metrics = {
         "n_opioid_genes": len(OPIOID_GENES),
         "n_neuron_types": len(COLS_3F),
@@ -167,6 +215,11 @@ def main() -> None:
         "ptn_d1_matrix_plot_log2fc": round(float(-indexed["D1 matrix MSN"].loc["PTN", "DESeq2_log2FC"]), 4),
         "oprm1_ventral_in_matrix_and_striosome": bool(oprm1_ok),
         "oprd1_mme_ptn_dorsal_enriched": bool(dorsal_ok),
+        "n_visible_dots_data_s7": int(len(sig_pairs)),
+        "all_34_printed_dots_significant_in_data_s7": bool(PRINTED_34_DOTS.issubset(sig_pairs)),
+        "mme_d2_matrix_neglog10_fdr_ruv0": round(float(-np.log10(max(mme_d2_fdr_ruv0, 1e-300))), 2),
+        "mme_d2_matrix_neglog10_fdr_ruv3_cpm01": round(float(-np.log10(max(mme_d2_fdr_ruv3, 1e-300))), 2),
+        "oprk1_d2_matrix_ns_in_ruv3_cpm01": bool(oprk1_d2_fdr_ruv3 >= 0.05),
     }
     ah.write_metrics(out_dir, metrics)
 

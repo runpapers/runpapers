@@ -206,7 +206,8 @@ def main() -> None:
     # Render figure matching fig6g-published.png
     plt.rcParams.update({"font.sans-serif": ["DejaVu Sans", "Arial"], "font.size": 8.5})
     fig = plt.figure(figsize=(11.2, 6.0), dpi=300, facecolor="white")
-    fig.text(0.02, 0.965, "DL-VM continuum of HTT CAG repeat expansion", fontsize=12.5, fontweight="bold", va="top")
+    fig.text(0.008, 0.978, "G", fontsize=15.5, fontweight="bold", ha="left", va="top")
+    fig.text(0.042, 0.968, "DL-VM continuum of HTT CAG repeat expansion", fontsize=12.5, fontweight="bold", va="top")
 
     ax_v = fig.add_axes([0.075, 0.13, 0.11, 0.58])
     ax_grad = fig.add_axes([0.305, 0.14, 0.028, 0.56])
@@ -299,8 +300,8 @@ def main() -> None:
                    markeredgecolor="black", markeredgewidth=0.5, label="NAc"),
     ]
     ax_sc.legend(handles=h_sc, loc="upper right", bbox_to_anchor=(1.0, 1.04), ncol=2, frameon=False, fontsize=8.3)
-    ax_sc.text(0.97, 0.04, f"per sample: $\\rho$ = {pb_rho:.2f} (**)\nper nucleus: $\\rho$ = {sc_rho:.2f} (***)",
-               transform=ax_sc.transAxes, ha="right", va="bottom", fontsize=8.4)
+    ax_sc.text(0.97, 0.04, f"per sample: $\\rho$ = {pb_rho:.2f} (**)\nper nucleus: $\\rho$ = {sc_rho:.2f} (printed 0.38, ***)",
+               transform=ax_sc.transAxes, ha="right", va="bottom", fontsize=7.8)
     ax_sc.spines["top"].set_visible(False)
     ax_sc.spines["right"].set_visible(False)
 

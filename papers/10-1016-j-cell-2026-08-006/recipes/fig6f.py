@@ -103,7 +103,7 @@ def main() -> None:
     data_dir, out_dir, _seed = get_env_paths()
 
     all_obj = load_seurat_v5(data_dir / "GSE327450_Allcells.rds", layers=(), load_umap=False)
-    msn_obj = load_seurat_v5(data_dir / "GSE327450_MSN.rds", layers=("counts",), load_umap=True)
+    msn_obj = load_seurat_v5(data_dir / "GSE327450_MSN.rds", layers=("counts", "data"), load_umap=True)
     rs = load_repeat_sizing(data_dir / "GSE327439_percell_repeat_sizing.csv.gz")
     gene_sets = load_score_gene_sets(data_dir / "score_gene_sets.xlsx")
 
@@ -113,27 +113,31 @@ def main() -> None:
     features = np.asarray(msn_obj["features"])
     feat_to_idx = {g: i for i, g in enumerate(features)}
     counts_csc = msn_obj["layers"]["counts"]
+    data_csc = msn_obj["layers"]["data"]
 
-    # Counts-based HOX_gene_score
+    # Counts-based HOX_gene_score for 6F(i) UMAP + data-layer HOX_gene_score for 6F(ii) classification (analysis_derepression.R:49)
     hox_idx = np.array([feat_to_idx[g] for g in gene_sets["HOX_gene_score"] if g in feat_to_idx], dtype=np.int64)
     hox_sub = counts_csc[hox_idx, :].tocsc()
     hox_sub.data = np.log1p(hox_sub.data)
     hox_score = np.asarray(hox_sub.mean(axis=0)).ravel()
+    hox_data = np.asarray(data_csc[hox_idx, :].mean(axis=0)).ravel()
     msn_meta["HOX_gene_score"] = hox_score
+    msn_meta["HOX_gene_score_data"] = hox_data
 
-    # (ii) Donor-mean inferred lost MSN composition
+    # (ii) Pooled classified-nuclei remaining / de-repressed (data-layer HOX > 0.03) / inferred lost MSN composition
     msn_is_derep = msn_meta["Celltype"].astype(str) == "De-repressed MSN"
-    derep_barcodes = set(msn_meta.index[msn_is_derep])
-    all_meta["is_msn"] = all_meta["Celltype"].astype(str) == "MSN"
-    all_meta["is_derep"] = all_meta.index.isin(derep_barcodes)
+    derep_barcodes_hox = set(msn_meta.index[hox_data > 0.03])
+    all_classified = all_meta[~all_meta["Celltype"].astype(str).isin(["nan", "None", ""])].copy()
+    all_classified["is_msn"] = all_classified["Celltype"].astype(str) == "MSN"
+    all_classified["is_derep"] = all_classified.index.isin(derep_barcodes_hox) & all_classified["is_msn"]
 
     comp_rows = []
     for reg_lbl, grp_pn, grp_hd in [("Cd", "PN_Cd", "HD_Cd"), ("NAc", "PN_NAc", "HD_NAc")]:
-        pn_sub = all_meta[all_meta["Comparison_group"].astype(str) == grp_pn]
-        hd_sub = all_meta[all_meta["Comparison_group"].astype(str) == grp_hd]
-        pn_msn_prop = float(pn_sub.groupby("donor", observed=True)["is_msn"].mean().mean())
-        hd_msn_prop = float(hd_sub.groupby("donor", observed=True)["is_msn"].mean().mean())
-        hd_derep_prop = float(hd_sub.groupby("donor", observed=True)["is_derep"].mean().mean())
+        pn_sub = all_classified[all_classified["Comparison_group"].astype(str) == grp_pn]
+        hd_sub = all_classified[all_classified["Comparison_group"].astype(str) == grp_hd]
+        pn_msn_prop = float(pn_sub["is_msn"].mean())
+        hd_msn_prop = float(hd_sub["is_msn"].mean())
+        hd_derep_prop = float(hd_sub["is_derep"].mean())
         pct_derep = 100.0 * hd_derep_prop / pn_msn_prop
         pct_intact = 100.0 * (hd_msn_prop - hd_derep_prop) / pn_msn_prop
         pct_lost = 100.0 * (pn_msn_prop - hd_msn_prop) / pn_msn_prop
@@ -185,6 +189,7 @@ def main() -> None:
     # Render figure matching fig6f-published.png
     plt.rcParams.update({"font.sans-serif": ["DejaVu Sans", "Arial"], "font.size": 8.5})
     fig = plt.figure(figsize=(10.0, 7.6), dpi=300, facecolor="white")
+    fig.text(0.014, 0.985, "F", fontsize=15.5, fontweight="bold", ha="left", va="top")
     fig.suptitle("Features of de-repressed MSNs across subregions", fontsize=12.5, fontweight="bold", y=0.98)
 
     gs_top = fig.add_gridspec(1, 3, wspace=0.06, left=0.04, right=0.97, top=0.90, bottom=0.47)
@@ -333,8 +338,12 @@ def main() -> None:
         "enrichr_suz12_chea_neglog10_fdr": round(float(suz12_row["neg_log10_fdr"]), 3),
         "enrichr_go1990837_p_value": float(gomf_row["p_value"]),
         "enrichr_go1990837_bh_fdr": float(gomf_row["bh_fdr"]),
+        "cd_remaining_msn_pct": round(float(comp_df.loc[comp_df["region"] == "Cd", "pct_intact"].iloc[0]), 2),
+        "cd_derepressed_msn_pct": round(float(comp_df.loc[comp_df["region"] == "Cd", "pct_derep"].iloc[0]), 2),
         "cd_inferred_lost_msn_pct": round(float(comp_df.loc[comp_df["region"] == "Cd", "pct_lost"].iloc[0]), 2),
         "cd_derep_msn_pct": round(float(comp_df.loc[comp_df["region"] == "Cd", "pct_derep"].iloc[0]), 2),
+        "nac_remaining_msn_pct": round(float(comp_df.loc[comp_df["region"] == "NAc", "pct_intact"].iloc[0]), 2),
+        "nac_derepressed_msn_pct": round(float(comp_df.loc[comp_df["region"] == "NAc", "pct_derep"].iloc[0]), 2),
         "nac_inferred_lost_msn_pct": round(float(comp_df.loc[comp_df["region"] == "NAc", "pct_lost"].iloc[0]), 2),
         "nac_derep_msn_pct": round(float(comp_df.loc[comp_df["region"] == "NAc", "pct_derep"].iloc[0]), 2),
         "pydeseq2_derep_vs_other_cd": pydeseq_cd,

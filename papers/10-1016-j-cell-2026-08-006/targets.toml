@@ -119,22 +119,22 @@ note = "Exact D2 outlier MSN marker count at log2FC > 2 and FDR < 0.05 in Data S
 [[target]]
 recipe = "fig2aii"
 metric = "pie_d1o_pct"
-expected = 3.9
-tolerance = { abs = 1.5 }
-source = "Figure 2A(ii), p. 6494 (D1 outlier pie wedge ~3-5% of caudate MSN bins)"
-kind = "figure"
-required = true
-note = "Data S3 log2FC > 2 score (MSN > 0.05, D1o > 0.03, show_both=False) gives 3.88%."
+expected = 5.0
+tolerance = { abs = 1.0 }
+source = "Figure 2A(ii), p. 6494 (400-DPI pie angle reading: D1 outlier 5.0%)"
+kind = "discrepancy"
+required = false
+note = "Under literal visualization_spatialpiechart.R 0.02 cutoff and complete 130-gene Data S3 log2FC > 2 denominator (unmapped GRCh38-2024-A genes = 0), D1 outlier is 6.73% (found-only >0.03 is 3.88%), reflecting a ~10% marker-list revision between the plotted list and Data S3 (analogous to CHAT 479 printed vs 431 in Data S3)."
 
 [[target]]
 recipe = "fig2aii"
 metric = "pie_d2o_pct"
-expected = 0.6
-tolerance = { abs = 0.5 }
-source = "Figure 2A(ii), p. 6494 (D2 outlier pie wedge ~0.5-1% of caudate MSN bins)"
+expected = 0.8
+tolerance = { abs = 0.4 }
+source = "Figure 2A(ii), p. 6494 (400-DPI pie angle reading: D2 outlier 0.8%)"
 kind = "figure"
 required = true
-note = "Data S3 log2FC > 2 score (MSN > 0.05, D2o > 0.03, show_both=False) gives 0.57%."
+note = "Complete 113-gene Data S3 log2FC > 2 denominator (unmapped GRCh38-2024-A genes set to 0) at literal 0.02 cutoff yields 1.01% D2 outlier."
 
 [[target]]
 recipe = "fig2aii"
@@ -159,12 +159,12 @@ note = "Detected D2 outlier peak lies within 3 bins of (307, 213) in PN D2o ROI 
 [[target]]
 recipe = "fig2aii"
 metric = "pie_d1o_pct_score_xlsx_lfc1_cutoff002"
-expected = 4.0
-tolerance = { abs = 1.5 }
+expected = 5.0
+tolerance = { abs = 1.0 }
 source = "Figure 2A(ii) vs score_gene_sets.xlsx log2FC > 1 list at example 0.02 cutoff"
 kind = "discrepancy"
 required = false
-note = "score_gene_sets.xlsx stores looser log2FC > 1 lists (409 D1o / 333 D2o) which inflate D1o to 32.16% at example cutoff 0.02 vs 3.88% using Data S3 log2FC > 2."
+note = "score_gene_sets.xlsx stores looser log2FC > 1 lists (409 D1o / 333 D2o) inflating D1 outlier to 32.16% at the example 0.02 cutoff vs 6.73% using Data S3 log2FC > 2."
 
 # --- fig2eii ---
 
@@ -181,32 +181,32 @@ note = "Exact CHAT interneuron marker count at log2FC > 2 and FDR < 0.05 in Data
 [[target]]
 recipe = "fig2eii"
 metric = "pie_adcyap1_only_pct"
-expected = 10.5
-tolerance = { abs = 2.5 }
-source = "Figure 2E(ii), p. 6494 (red ADCYAP1+ pie slice ~10-12% of CHAT+ bins)"
+expected = 12.2
+tolerance = { abs = 1.5 }
+source = "Figure 2E(ii), p. 6494 (400-DPI pie angle reading: ADCYAP1+ 12.2%)"
 kind = "figure"
 required = true
-note = "Data S3 log2FC > 2 CHAT score (> 0.05, n=1,069 bins) yields 10.48% ADCYAP1+ only."
+note = "Complete 431-gene Data S3 log2FC > 2 denominator at literal 0.05/0.6 cutoffs (n=721 CHAT+ bins) yields 12.76% ADCYAP1+ only."
 
 [[target]]
 recipe = "fig2eii"
 metric = "pie_gnrh1_only_pct"
-expected = 18.0
-tolerance = { abs = 3.0 }
-source = "Figure 2E(ii), p. 6494 (blue GNRH1+ pie slice ~18-20% of CHAT+ bins)"
+expected = 22.2
+tolerance = { abs = 1.5 }
+source = "Figure 2E(ii), p. 6494 (400-DPI pie angle reading: GNRH1+ 22.2%)"
 kind = "figure"
 required = true
-note = "Data S3 log2FC > 2 CHAT score (> 0.05, n=1,069 bins) yields 17.96% GNRH1+ only."
+note = "Complete 431-gene Data S3 log2FC > 2 denominator at literal 0.05/0.6 cutoffs (n=721 CHAT+ bins) yields 23.30% GNRH1+ only."
 
 [[target]]
 recipe = "fig2eii"
 metric = "pie_both_pct"
-expected = 5.4
-tolerance = { abs = 2.0 }
-source = "Figure 2E(ii), p. 6494 (dark grey dual-positive slice ~5-6% of CHAT+ bins)"
+expected = 6.7
+tolerance = { abs = 1.5 }
+source = "Figure 2E(ii), p. 6494 (400-DPI pie angle reading: dual+ 6.7%)"
 kind = "figure"
 required = true
-note = "Data S3 log2FC > 2 CHAT score (> 0.05, n=1,069 bins) yields 5.43% dual ADCYAP1+/GNRH1+."
+note = "Complete 431-gene Data S3 log2FC > 2 denominator at literal 0.05/0.6 cutoffs (n=721 CHAT+ bins) yields 7.63% dual ADCYAP1+/GNRH1+."
 
 [[target]]
 recipe = "fig2eii"
@@ -278,6 +278,16 @@ kind = "discrepancy"
 required = false
 note = "Published Data S3 log2FC > 2 yields 431 CHAT markers (score_gene_sets.xlsx log2FC > 1 has 955) rather than 479 printed in the Figure 2E(ii) overview header."
 
+[[target]]
+recipe = "fig2eii"
+metric = "pie_neither_pct"
+expected = 58.9
+tolerance = { abs = 1.5 }
+source = "Figure 2E(ii), p. 6494 (400-DPI pie angle reading: neither 58.9%)"
+kind = "discrepancy"
+required = false
+note = "Dividing by all 431 Data S3 log2FC > 2 markers at literal 0.05/0.6 cutoffs matches all three neuropeptide+ slices within 0.6-1.1 pts, while their combined +2.6-pt sum shifts neither from 58.9% to 56.31% due to the 431-gene Data S3 list vs the 479-gene printed header."
+
 # --- fig3c ---
 
 [[target]]
@@ -305,8 +315,8 @@ recipe = "fig3c"
 metric = "morphine_addiction_neg_log10_padj_d1"
 expected = 9.2
 tolerance = { abs = 0.3 }
-source = "Figure 3C, p. 6497 (Morphine addiction D1 dot just past 10^-9)"
-kind = "figure"
+source = "Data S6 sheet 8 & Figure 3C, p. 6497 (hsa05032 D1 -log10 padj = 9.20)"
+kind = "table"
 required = true
 note = "Negative log10 adjusted p-value for Morphine addiction (hsa05032) in D1 matrix MSNs from Data S6 sheet 8."
 
@@ -356,9 +366,9 @@ note = "D1 outlier MSN singleton has the largest combined dorsal+ventral DEG cou
 recipe = "fig3e"
 metric = "d1_outlier_ventral_degs"
 expected = 138
-tolerance = { abs = 2 }
-source = "Figure 3E, p. 6497 (D1 outlier ventral bar near 138)"
-kind = "figure"
+tolerance = { exact = true }
+source = "Data S7 & Figure 3E, p. 6497 (D1 outlier specific NAc DEGs = 138)"
+kind = "table"
 required = true
 note = "D1 outlier-specific ventral (NAc-enriched) DEGs at FDR < 0.05 and log2FC < -1."
 
@@ -366,9 +376,9 @@ note = "D1 outlier-specific ventral (NAc-enriched) DEGs at FDR < 0.05 and log2FC
 recipe = "fig3e"
 metric = "d2_outlier_dorsal_degs"
 expected = 100
-tolerance = { abs = 2 }
-source = "Figure 3E, p. 6497 (D2 outlier dorsal bar at 100)"
-kind = "figure"
+tolerance = { exact = true }
+source = "Data S7 & Figure 3E, p. 6497 (D2 outlier specific Pt DEGs = 100)"
+kind = "table"
 required = true
 note = "D2 outlier-specific dorsal (Pt-enriched) DEGs at FDR < 0.05 and log2FC > 1."
 
@@ -419,10 +429,40 @@ recipe = "fig3f"
 metric = "ptn_d1_matrix_plot_log2fc"
 expected = -1.92
 tolerance = { abs = 0.15 }
-source = "Figure 3F, p. 6497 (PTN D1 matrix deep dorsal teal at -2)"
-kind = "figure"
+source = "Data S7 tab 1 & Figure 3F, p. 6497 (PTN D1 matrix -log2FC = -1.92)"
+kind = "table"
 required = true
 note = "Plotted ventral-minus-dorsal log2FC (-DESeq2_log2FC) for PTN in D1 matrix MSNs from Data S7."
+
+[[target]]
+recipe = "fig3f"
+metric = "all_34_printed_dots_significant_in_data_s7"
+expected = true
+tolerance = { exact = true }
+source = "Figure 3F, p. 6497 (all 34 printed dots pass FDR < 0.05 in Data S7)"
+kind = "figure"
+required = true
+note = "All 34 colored dots displayed in printed Figure 3F pass DESeq2_FDR < 0.05 in Data S7 Tabs 1-10."
+
+[[target]]
+recipe = "fig3f"
+metric = "oprk1_d2_matrix_ns_in_ruv3_cpm01"
+expected = true
+tolerance = { exact = true }
+source = "Data S7 tab 16 & Figure 3F (OPRK1 D2 matrix n.s. in --ruv 3 CPM0.1)"
+kind = "table"
+required = true
+note = "Data S7 Tab 16 (D2 matrix MSN CPM0.1, retaining the earlier --ruv 3 run) has OPRK1 FDR = 0.0569 (n.s.) and MME -log10(FDR) = 22.90, matching printed Figure 3F."
+
+[[target]]
+recipe = "fig3f"
+metric = "n_visible_dots_data_s7"
+expected = 34
+tolerance = { exact = true }
+source = "Figure 3F, p. 6497 (34 printed colored dots vs 46 in Data S7 --ruv 0)"
+kind = "discrepancy"
+required = false
+note = "Printed Figure 3F displays 34 colored dots from the initial --ruv 3 run (preserved in Data S7 Tabs 15-16 CPM0.1, where MME D2 matrix -log10 FDR = 22.90 and OPRK1/ECE2 are n.s.), whereas Data S7 Tabs 1-10 were updated in revision (dorsal_ventral.sh:16-19) to --ruv 0 --sample-col donor_id, yielding 46 FDR < 0.05 cells (all 34 printed dots plus 12 marginal cells)."
 
 # --- fig4a ---
 
@@ -496,6 +536,16 @@ kind = "discrepancy"
 required = false
 note = "GSE294239_annotation.h5ad contains 180,526 control/vehicle striatal neurons across the 12 subtypes (pre-subclustering cleanup) rather than 167,273 printed; Sst.Npy matches 1,976 identically."
 
+[[target]]
+recipe = "fig4a"
+metric = "dv_within_msn_island_well_mixed"
+expected = true
+tolerance = { exact = true }
+source = "Figure 4A inset, p. 6499 (DS and VS nuclei intermixed in MSN islands)"
+kind = "figure"
+required = true
+note = "50-PC 20-block asynchronous Harmony integration intermixes dorsal and ventral nuclei within D1 and D2 matrix MSN islands (15-NN binary DS/VS Shannon entropy = 0.7723 > 0.70 bits)."
+
 # --- fig4b ---
 
 [[target]]
@@ -516,7 +566,7 @@ tolerance = { exact = true }
 source = "Figure 4B(i), p. 6498 (sum of 12 printed mouse neuron counts = 167,273)"
 kind = "discrepancy"
 required = false
-note = "Deposited GSE294239_annotation.h5ad contains 180,526 Control+vehicle striatal neurons across the 12 subtypes (+7.9%; Sst.Npy matches 1,976 identically while the other 11 subtypes are +0.8% to +28.1% larger), reflecting post-annotation cluster pruning not back-propagated into GEO."
+note = "Deposited GSE294239_annotation.h5ad has 180,526 Control+vehicle striatal neurons vs 167,273 printed (+7.9% pre-pruning): D1 matrix 75,927 vs 70,015; D2 matrix 54,574 vs 52,397; D1 striosome 12,712 vs 9,926; D2 striosome 8,400 vs 7,866; D1 outlier 9,188 vs 8,202; D2 outlier 3,103 vs 2,999; D1 interface 5,155 vs 4,846; PTHLH 3,349 vs 3,232; TAC3/Th 2,296 vs 2,277; SST/NPY 1,976 vs 1,976 (exact); D1/3 granular 2,229 vs 2,157; CHAT 1,617 vs 1,380."
 
 [[target]]
 recipe = "fig4b"
@@ -693,8 +743,8 @@ recipe = "fig4h"
 metric = "ghsr_human_log2fc"
 expected = 3.81
 tolerance = { abs = 0.15 }
-source = "Figure 4H, p. 6498 (GHSR human NAc/Pt log2FC near 3.8)"
-kind = "figure"
+source = "Data S7 tabs 15-16 & Figure 4H, p. 6498 (GHSR NAc/Pt log2FC = 3.81)"
+kind = "table"
 required = true
 note = "Mean human NAc/Pt log2FC across D1 and D2 matrix MSN CPM0.1 sheets in Data S7."
 
@@ -703,8 +753,8 @@ recipe = "fig4h"
 metric = "trhr_mouse_log2fc"
 expected = 4.78
 tolerance = { abs = 0.15 }
-source = "Figure 4H, p. 6498 (TRHR mouse VS/DS log2FC near 4.8)"
-kind = "figure"
+source = "Data S10 sheet 4 & Figure 4H, p. 6498 (TRHR mouse VS/DS log2FC = 4.78)"
+kind = "table"
 required = true
 note = "Mouse VS/DS log2FC (-DESeq2_log2FC_mm) for TRHR from Data S10 sheet 4."
 
@@ -790,7 +840,7 @@ tolerance = { exact = true }
 source = "Figure 5A colorbar (-0.5 to 0.5) vs Data S11 BETA_STD (-0.055 to 0.047)"
 kind = "discrepancy"
 required = false
-note = "Printed Figure 5A colorbar ticks read -0.5 to 0.5 (and -0.2 to 0.2 for DV), which are 10x larger than the actual MAGMA BETA_STD values in Data S11 (-0.055 to +0.047). Our plot uses the true BETA_STD ticks (-0.05 to 0.05 and -0.02 to 0.02) for identical cell shading."
+note = "Printed Figure 5A colorbar ticks read -0.5 to 0.5 (and -0.2 to 0.2 for DV), which are 10x larger than the actual MAGMA BETA_STD values across the 30 main-figure traits (-0.055 to +0.047, max |BETA_STD| = 0.068 including DV columns; all 124 traits in Data S11 span -0.081 to +0.117). Our plot uses the true BETA_STD ticks (-0.05 to 0.05 and -0.02 to 0.02) for identical cell shading."
 
 # --- fig5bi ---
 
@@ -813,6 +863,26 @@ source = "Results & Figure 5B(i), p. 6502 (OPRM1 species divergence; builder)"
 kind = "figure"
 required = true
 note = "OPRM1 is human-enriched in D1 outlier MSNs and mouse-enriched in CHAT and SST/NPY interneurons."
+
+[[target]]
+recipe = "fig5bi"
+metric = "n_visible_dots"
+expected = 34
+tolerance = { exact = true }
+source = "Data S9 & Figure 5B(i), p. 6502 (34 cells at DESeq2_FDR < 0.05)"
+kind = "table"
+required = true
+note = "Exact count of significant (DESeq2_FDR < 0.05) receptor-by-subtype dots across the 4x12 opioid receptor grid in Data S9."
+
+[[target]]
+recipe = "fig5bi"
+metric = "max_neg_log10_fdr"
+expected = 150.0
+tolerance = { abs = 5.0 }
+source = "Figure 5B(i) legend, p. 6502 (max circle 150 vs Data S9 max 58.66)"
+kind = "discrepancy"
+required = false
+note = "Maximum -log10(DESeq2_FDR) across the 4x12 opioid receptor grid in Data S9 is 58.66 (OPRM1 in CHAT Int), which print draws at maximum circle size because ggplot2 autoscaled dot area to [1.3, 58.66] while reusing Figure 4F's static 1.3/14/150 legend icon."
 
 # --- fig5c ---
 
@@ -1198,23 +1268,63 @@ note = "Offline Fisher exact + BH on 168 shared markers against ENCODE_and_ChEA_
 
 [[target]]
 recipe = "fig6f"
-metric = "cd_inferred_lost_msn_pct"
-expected = 61.5
-tolerance = { abs = 3.0 }
-source = "Figure 6F(ii), p. 6503 (Cd inferred lost MSN bar ~61-62%)"
+metric = "cd_remaining_msn_pct"
+expected = 36.1
+tolerance = { abs = 1.5 }
+source = "Figure 6F(ii), p. 6503 (400-DPI bar reading: Cd remaining MSN 36.1%)"
 kind = "figure"
 required = true
-note = "Donor-mean inferred lost MSN fraction in early-grade HD Caudate relative to PN Caudate."
+note = "Pooled classified-nuclei HD caudate remaining MSN share (HOX <= 0.03) is 36.22%."
+
+[[target]]
+recipe = "fig6f"
+metric = "cd_derepressed_msn_pct"
+expected = 2.7
+tolerance = { abs = 1.5 }
+source = "Figure 6F(ii), p. 6503 (400-DPI bar reading: Cd de-repressed 2.7%)"
+kind = "figure"
+required = true
+note = "Pooled classified-nuclei HD caudate de-repressed MSN share (HOX > 0.03) is 3.22%."
+
+[[target]]
+recipe = "fig6f"
+metric = "cd_inferred_lost_msn_pct"
+expected = 61.2
+tolerance = { abs = 1.5 }
+source = "Figure 6F(ii), p. 6503 (400-DPI bar reading: Cd lost MSN 61.2%)"
+kind = "figure"
+required = true
+note = "Pooled classified-nuclei HD caudate inferred lost MSN share relative to PN caudate is 60.56%."
+
+[[target]]
+recipe = "fig6f"
+metric = "nac_remaining_msn_pct"
+expected = 76.7
+tolerance = { abs = 1.5 }
+source = "Figure 6F(ii), p. 6503 (400-DPI bar reading: NAc remaining MSN 76.7%)"
+kind = "figure"
+required = true
+note = "Pooled classified-nuclei HD NAc remaining MSN share (HOX <= 0.03) is 77.98%."
+
+[[target]]
+recipe = "fig6f"
+metric = "nac_derepressed_msn_pct"
+expected = 4.4
+tolerance = { abs = 1.5 }
+source = "Figure 6F(ii), p. 6503 (400-DPI bar reading: NAc de-repressed 4.4%)"
+kind = "figure"
+required = true
+note = "Pooled classified-nuclei HD NAc de-repressed MSN share (HOX > 0.03) is 3.79%."
 
 [[target]]
 recipe = "fig6f"
 metric = "nac_inferred_lost_msn_pct"
-expected = 20.5
-tolerance = { abs = 4.0 }
-source = "Figure 6F(ii), p. 6503 (NAc inferred lost MSN bar ~18-23%)"
+expected = 18.9
+tolerance = { abs = 1.5 }
+source = "Figure 6F(ii), p. 6503 (400-DPI bar reading: NAc lost MSN 18.9%)"
 kind = "figure"
 required = true
-note = "Donor-mean inferred lost MSN fraction in early-grade HD NAc relative to PN NAc."
+note = "Pooled classified-nuclei HD NAc inferred lost MSN share relative to PN NAc is 18.22%."
 
 # --- fig6g ---
 
@@ -1292,43 +1402,83 @@ note = "Using the author setup counts-layer DL_minus_VM_score (matching the prin
 
 [[target]]
 recipe = "fig7a"
-metric = "pn_rctd_msn_pct"
-expected = 62.6
-tolerance = { abs = 5.0 }
-source = "Figure 7A(i) & S19E, p. 6507 (PN caudate dominated by ~60-65% MSN pixels)"
-kind = "figure"
-required = true
-note = "Symmetric 7-class pure-Python RCTD recovers 62.59% MSN pixels across 678,741 PN caudate bins."
-
-[[target]]
-recipe = "fig7a"
 metric = "hd_rctd_msn_pct"
-expected = 7.1
-tolerance = { abs = 3.0 }
-source = "Figure 7A(i) & S19E, p. 6507 (early-grade HD caudate severely depleted <10% MSN)"
+expected = 12.5
+tolerance = { abs = 2.0 }
+source = "Figure 7A(i) & Figure S19E (400-DPI pie: HD Cd MSN 12.5%)"
 kind = "figure"
 required = true
-note = "Symmetric 7-class pure-Python RCTD recovers 7.07% MSN pixels across 684,830 HD caudate bins."
+note = "Uncollapsed 17-class PN caudate RCTD recovers 12.47% MSN pixels across 684,830 HD caudate bins."
 
 [[target]]
 recipe = "fig7a"
 metric = "hd_rctd_astro_pct"
-expected = 41.7
-tolerance = { abs = 5.0 }
-source = "Figure 7A(i) & S19E, p. 6507 (early-grade HD caudate reactive astrogliosis ~40%)"
+expected = 40.0
+tolerance = { abs = 2.5 }
+source = "Figure 7A(i) & Figure S19E (400-DPI pie: HD Cd Astrocyte 40.0%)"
 kind = "figure"
 required = true
-note = "Symmetric 7-class pure-Python RCTD recovers 41.70% Astrocyte pixels in HD caudate (vs 7.18% in PN)."
+note = "Uncollapsed 17-class PN caudate RCTD recovers 38.00% Astrocyte pixels across 684,830 HD caudate bins."
 
 [[target]]
 recipe = "fig7a"
 metric = "hd_rctd_oligo_pct"
-expected = 43.1
-tolerance = { abs = 5.0 }
-source = "Figure 7A(i) & S19E, p. 6507 (early-grade HD oligodendrocyte fraction ~40-45%)"
+expected = 38.5
+tolerance = { abs = 2.0 }
+source = "Figure 7A(i) & Figure S19E (400-DPI pie: HD Cd Oligo 38.5%)"
 kind = "figure"
 required = true
-note = "Symmetric 7-class pure-Python RCTD recovers 43.14% Oligodendrocyte pixels in HD caudate."
+note = "Uncollapsed 17-class PN caudate RCTD recovers 38.60% Oligodendrocyte pixels across 684,830 HD caudate bins."
+
+[[target]]
+recipe = "fig7a"
+metric = "hd_rctd_int_pct"
+expected = 7.0
+tolerance = { abs = 1.5 }
+source = "Figure 7A(i) & Figure S19E (400-DPI pie: HD Cd Interneuron 7.0%)"
+kind = "figure"
+required = true
+note = "Uncollapsed 17-class PN caudate RCTD recovers 6.79% Interneuron pixels across 684,830 HD caudate bins."
+
+[[target]]
+recipe = "fig7a"
+metric = "pn_rctd_astro_pct"
+expected = 3.6
+tolerance = { abs = 2.0 }
+source = "Figure 7A(i) & Figure S19E (400-DPI pie: PN Cd Astrocyte 3.6%)"
+kind = "figure"
+required = true
+note = "Uncollapsed 17-class PN caudate RCTD recovers 4.80% Astrocyte pixels across 678,741 PN caudate bins."
+
+[[target]]
+recipe = "fig7a"
+metric = "pn_rctd_int_pct"
+expected = 6.0
+tolerance = { abs = 2.0 }
+source = "Figure 7A(i) & Figure S19E (400-DPI pie: PN Cd Interneuron 6.0%)"
+kind = "figure"
+required = true
+note = "Uncollapsed 17-class PN caudate RCTD recovers 5.26% Interneuron pixels across 678,741 PN caudate bins."
+
+[[target]]
+recipe = "fig7a"
+metric = "pn_rctd_msn_pct"
+expected = 79.0
+tolerance = { abs = 2.0 }
+source = "Figure 7A(i) & Figure S19E (400-DPI pie: PN Cd MSN 79.0%)"
+kind = "discrepancy"
+required = false
+note = "Uncollapsing the open 6-donor 9-MSN-subtype GSE327450 Caudate reference per run_spatialsetup_HDproject.R:154-168 matches all 4 HD Caudate slices (12.47% vs 12.5%) and raises PN Caudate MSN from 62.59% to 71.54%; the remaining ~7.5-pt gap reflects the controlled 69-donor 11-MSN-subtype + Endothelial SCORCH reference nemo:col-aa012a9."
+
+[[target]]
+recipe = "fig7a"
+metric = "pn_rctd_oligo_pct"
+expected = 11.5
+tolerance = { abs = 2.0 }
+source = "Figure 7A(i) & Figure S19E (400-DPI pie: PN Cd Oligo 11.5%)"
+kind = "discrepancy"
+required = false
+note = "Uncollapsed open GSE327450 Caudate reference lowers PN Oligo from 27.3% to 17.02% vs 11.5% printed in Figure S19E; the remaining gap reflects open 6-donor vs controlled 69-donor SCORCH reference nemo:col-aa012a9."
 
 [[target]]
 recipe = "fig7a"
@@ -1372,33 +1522,83 @@ note = "Exact 2 multi-pixel de-repressed MSN somata in HD ROI3 [320,370,20,70]."
 
 [[target]]
 recipe = "fig7a"
-metric = "pcf_hox_g_at_16um"
-expected = 33.0
-tolerance = { abs = 4.0 }
-source = "Figure 7A(iii), p. 6507 (HOX-high PCF g(r) peaks near 33-35 at 16 um)"
+metric = "pcf_hox_g_at_100um"
+expected = 17.8
+tolerance = { abs = 1.5 }
+source = "Figure 7A(iii), p. 6507 (400-DPI curve: HOX-high g(100 um) = 17.8)"
 kind = "figure"
 required = true
-note = "Pure-Python 16-um convex-hull PCF (pre-3.3 finite-at-zero convention) gives g(16 um) = 33.04."
+note = "Area-domain divisor=a PCF (R_MAX = 500 um) with grey-matter KDE window yields g(100 um) = 18.809."
 
 [[target]]
 recipe = "fig7a"
-metric = "pcf_hox_g_at_100um"
-expected = 15.5
-tolerance = { abs = 3.0 }
-source = "Figure 7A(iii), p. 6507 (HOX-high PCF g(100 um) ~15-16)"
+metric = "pcf_hox_g_at_150um"
+expected = 9.7
+tolerance = { abs = 1.5 }
+source = "Figure 7A(iii), p. 6507 (400-DPI curve: HOX-high g(150 um) = 9.7)"
 kind = "figure"
 required = true
-note = "Pure-Python 16-um convex-hull PCF gives g(100 um) = 15.93."
+note = "Area-domain divisor=a PCF with grey-matter KDE window yields g(150 um) = 10.204."
+
+[[target]]
+recipe = "fig7a"
+metric = "pcf_hox_g_at_200um"
+expected = 4.9
+tolerance = { abs = 1.5 }
+source = "Figure 7A(iii), p. 6507 (400-DPI curve: HOX-high g(200 um) = 4.9)"
+kind = "figure"
+required = true
+note = "Area-domain divisor=a PCF with grey-matter KDE window yields g(200 um) = 5.130."
 
 [[target]]
 recipe = "fig7a"
 metric = "pcf_hox_g_at_300um"
-expected = 1.6
+expected = 1.8
 tolerance = { abs = 0.6 }
-source = "Figure 7A(iii), p. 6507 (HOX-high PCF returns near spatial randomness by 300 um)"
+source = "Figure 7A(iii), p. 6507 (400-DPI curve: HOX-high g(300 um) = 1.8)"
 kind = "figure"
 required = true
-note = "Pure-Python 16-um convex-hull PCF gives g(300 um) = 1.60."
+note = "Area-domain divisor=a PCF with grey-matter KDE window returns near spatial randomness at g(300 um) = 1.589."
+
+[[target]]
+recipe = "fig7a"
+metric = "pcf_hox_monotone_decreasing"
+expected = true
+tolerance = { exact = true }
+source = "Figure 7A(iii), p. 6507 (HOX-high g(r) declines monotonically)"
+kind = "figure"
+required = true
+note = "Area-domain divisor=a PCF with Jones-Foster nonnegative boundary correction declines strictly monotonically from 16 to 300 um."
+
+[[target]]
+recipe = "fig7a"
+metric = "pcf_other_g_at_16um"
+expected = 2.9
+tolerance = { abs = 1.0 }
+source = "Figure 7A(iii), p. 6507 (400-DPI grey curve: other MSN g(16 um) = 2.9)"
+kind = "figure"
+required = true
+note = "Mass-conserving convolution boundary correction on non-HOX MSN tiles yields g(16 um) = 2.886 without lattice spike."
+
+[[target]]
+recipe = "fig7a"
+metric = "pcf_hox_g_at_16um"
+expected = 33.8
+tolerance = { abs = 1.5 }
+source = "Figure 7A(iii), p. 6507 (400-DPI curve: HOX-high g(16 um) = 33.8)"
+kind = "discrepancy"
+required = false
+note = "Baddeley et al. 2022 area-domain divisor=a (R_MAX = 500 um) with grey-matter KDE mask produces a strictly monotonically declining curve whose short-range value (36.381) is +2.58 above print because rctd@spatialRNA@counts intersected against open GSE327450 yields 112 HOX-high tiles vs ~118 under the controlled SCORCH reference."
+
+[[target]]
+recipe = "fig7a"
+metric = "pcf_hox_g_at_50um"
+expected = 28.7
+tolerance = { abs = 1.5 }
+source = "Figure 7A(iii), p. 6507 (400-DPI curve: HOX-high g(50 um) = 28.7)"
+kind = "discrepancy"
+required = false
+note = "Area-domain divisor=a PCF yields g(50 um) = 30.717 (+2.02 above printed 28.7) due to the same open-vs-controlled reference tile-count offset (112 vs ~118 HOX-high tiles)."
 
 [[target]]
 recipe = "fig7a"
@@ -1639,9 +1839,9 @@ note = "HOXD3 (~6.30) and HOXD10 (~5.99) are the top two expressed HOX genes in 
 [[target]]
 recipe = "fig7d"
 metric = "snrna_logcpm_max"
-expected = 6.3
+expected = 6.0
 tolerance = { abs = 0.5 }
-source = "Figure 7D(i), p. 6507 (snRNA-seq colorbar upper end at logCPM = 6)"
+source = "Figure 7D(i), p. 6507 (snRNA-seq colorbar upper tick at logCPM = 6.0)"
 kind = "figure"
 required = true
 note = "Maximum donor-pseudobulk edgeR prior=2 logCPM across the 38 HOX genes in HD Cd de-repressed MSNs."

@@ -1,4 +1,4 @@
-"""Shared clean-room MIT utilities for Wave 1a Track 2 BigPurple recipes."""
+"""Shared clean-room MIT utilities for early-grade HD single-nucleus and repeat-sizing recipes."""
 
 from __future__ import annotations
 

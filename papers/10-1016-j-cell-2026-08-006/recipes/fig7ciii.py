@@ -177,9 +177,9 @@ def main() -> None:
 
     ax_v.text(5.0, 12.85, "(iii) Enrichment of protein\ntoxicity modifiers", ha="center", va="top",
               fontsize=11.0, fontweight="bold")
-    ax_v.add_patch(Circle((2.15, 11.40), 0.28, facecolor="#3FA36C", edgecolor="#222222", lw=0.8))
-    ax_v.text(2.60, 11.40, "de-repressed MSN enriched\nby spatial transcriptomics (Data S15, n=561)",
-              ha="left", va="center", fontsize=8.0)
+    ax_v.add_patch(Circle((1.15, 11.40), 0.28, facecolor="#3FA36C", edgecolor="#222222", lw=0.8))
+    ax_v.text(1.58, 11.40, "de-repressed MSN enriched by spatial\nData S15 padj<0.001: n=561 (printed n=628 at padj<0.00207)",
+              ha="left", va="center", fontsize=7.6)
 
     row_specs = [
         (9.05, "mHTT toxicity\nsuppressor\n(Wertz et al.)", len(wertz - sp_561), len(ov_w), len(sp_561 - wertz),

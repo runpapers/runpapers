@@ -54,6 +54,12 @@ DEATH_LINKED = {
     "MOAP1", "BCL2L13", "CDIP1", "PEG3", "BEX3", "PNMA1", "GPX4", "CASP3", "CASP7", "CASP9",
     "BAX", "BAK1", "PMAIP1", "BBC3", "FAS", "FADD", "TNFRSF10B", "TP53", "CDKN1A", "CDKN2A",
 }
+SN_POS_LABELS = {
+    "HOXD3", "HOXA3", "HOXD10", "HOXB3", "HOXC4", "PAX3", "NRXN3", "HOXC8", "TBX5",
+    "GATA4", "SREBF2", "HECW1", "HOTAIR", "TNRC6A", "JAK1", "HOTTIP", "ONECUT1",
+}
+SN_NEG_LABELS = {"GRIA2", "CHL1", "UNC5D"}
+SP_POS_LABELS = {"NRN1", "ATP1A3", "TRAC", "HSPA8"}
 
 
 def _vectorized_spearman_rows(mat_csr, target: np.ndarray, gene_names: np.ndarray, min_pct: float) -> pd.DataFrame:
@@ -213,7 +219,8 @@ def main() -> None:
     # 4. Render 3-column Figure 7E matching fig7e-published.png
     plt.rcParams.update({"font.sans-serif": ["DejaVu Sans", "Arial"], "font.size": 8.0})
     fig = plt.figure(figsize=(15.4, 5.2), dpi=300, facecolor="white")
-    fig.text(0.015, 0.975, "MSN de-repression engages diverse pathways including gene silencing machinery and pro-survival genes",
+    fig.text(0.006, 0.980, "E", fontsize=15.0, fontweight="bold", ha="left", va="top")
+    fig.text(0.032, 0.975, "MSN de-repression engages diverse pathways including gene silencing machinery and pro-survival genes",
              fontsize=11.5, fontweight="bold", va="top")
 
     # Top legend for (i)
@@ -240,17 +247,18 @@ def main() -> None:
         x = df_c["rho"].to_numpy()
         y = np.minimum(-np.log10(np.maximum(df_c["padj"].to_numpy(), 1e-300)), y_cap)
         g = df_c["gene"].to_numpy()
-        pos_m = (x > 0.2) & (df_c["padj"].to_numpy() < 0.01)
-        neg_m = (x < -0.2) & (df_c["padj"].to_numpy() < 0.01)
+        # Per visualization_volcano.R lines 120 & 296-310 (color_sig = FALSE): highlight only curated gene_groups
+        pos_m = np.isin(g, list(SN_POS_LABELS if is_sn else SP_POS_LABELS))
+        neg_m = np.isin(g, list(SN_NEG_LABELS)) if is_sn else np.zeros(len(g), dtype=bool)
         mod_m = np.isin(g, list(HD_MODIFIERS))
         dth_m = np.isin(g, list(DEATH_LINKED))
         bg_m = ~(pos_m | neg_m | mod_m | dth_m)
 
-        ax.scatter(x[bg_m], y[bg_m], c="#CCCCCC", s=5, alpha=0.55, linewidths=0, zorder=2, rasterized=True)
-        ax.scatter(x[pos_m], y[pos_m], c="#B22222", s=16, alpha=0.88, linewidths=0, zorder=3)
-        ax.scatter(x[neg_m], y[neg_m], c="#2E6DA4", s=16, alpha=0.88, linewidths=0, zorder=3)
+        ax.scatter(x[bg_m], y[bg_m], c="#CCCCCC", s=5.5, alpha=0.65, linewidths=0, zorder=2, rasterized=True)
         ax.scatter(x[dth_m], y[dth_m], c="#111111", s=16, alpha=0.90, linewidths=0, zorder=4)
         ax.scatter(x[mod_m], y[mod_m], c="#006400", s=18, alpha=0.92, linewidths=0, zorder=5)
+        ax.scatter(x[pos_m], y[pos_m], c="#B22222", s=18, alpha=0.92, linewidths=0, zorder=5)
+        ax.scatter(x[neg_m], y[neg_m], c="#2E6DA4", s=18, alpha=0.92, linewidths=0, zorder=5)
 
         # Soft pale-grey tilted oval behind the positive HOX-correlated arm (matching fig7e-published.png)
         theta = np.linspace(0.0, 2.0 * np.pi, 120)

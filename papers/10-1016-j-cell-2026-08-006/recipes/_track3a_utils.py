@@ -1,4 +1,4 @@
-"""Shared clean-room MIT utilities for Wave 1a Track 3A BigPurple joint & spatial recipes."""
+"""Shared clean-room MIT utilities for joint single-nucleus and Visium HD spatial recipes."""
 
 from __future__ import annotations
 
@@ -224,22 +224,39 @@ def detect_roi2_msn_circles(
     obs: pd.DataFrame,
     bounds: tuple[int, int, int, int] = ROI2_BOUNDS,
 ) -> tuple[list[tuple[float, float, int]], list[tuple[float, float, int]]]:
-    """Detect the 2 de-repressed MSN clusters (black circles) and regular MSN clusters (grey circles) in ROI2."""
+    """Detect the 2 de-repressed MSN clusters (black circles) and regular MSN somata (grey circles) in ROI2."""
     x0, x1, y0, y1 = bounds
     sub = obs[(obs["x"] >= x0) & (obs["x"] <= x1) & (obs["y"] >= y0) & (obs["y"] <= y1)]
     dr_df = sub[(sub["MSN_gene_score"] >= 0.03) & (sub["HOX_gene_score"] >= 0.03)]
     derep_clusters = _cluster_points(dr_df[["x", "y"]].to_numpy(dtype=np.float64), radius=4.0)
 
-    # Regular MSNs: MSN_gene_score >= 0.03 & HOX < 0.03, grouped into cells (n_px >= 2) far from derep centers
-    reg_df = sub[(sub["MSN_gene_score"] >= 0.03) & (sub["HOX_gene_score"] < 0.03)]
-    raw_reg = _cluster_points(reg_df[["x", "y"]].to_numpy(dtype=np.float64), radius=3.5)
-    reg_clusters = []
-    for cx, cy, n_px in raw_reg:
-        if n_px < 2:
+    # Regular MSNs: MSN_gene_score >= 0.035 & HOX < 0.03 (per visualization_spatial.R line 697),
+    # separated >= 4.5 bins from de-repressed centers, with greedy score-weighted soma NMS
+    reg_df = sub[(sub["MSN_gene_score"] >= 0.035) & (sub["HOX_gene_score"] < 0.03)].copy()
+    if reg_df.empty:
+        return derep_clusters, []
+    rx = reg_df["x"].to_numpy(dtype=np.float64)
+    ry = reg_df["y"].to_numpy(dtype=np.float64)
+    rs = reg_df["MSN_gene_score"].to_numpy(dtype=np.float64)
+    if derep_clusters:
+        far_mask = np.ones(len(rx), dtype=bool)
+        for dx, dy, _ in derep_clusters:
+            far_mask &= np.hypot(rx - dx, ry - dy) >= 4.5
+        rx, ry, rs = rx[far_mask], ry[far_mask], rs[far_mask]
+
+    order = np.lexsort((ry, rx, -rs))
+    rx, ry, rs = rx[order], ry[order], rs[order]
+    active = np.ones(len(rx), dtype=bool)
+    reg_clusters: list[tuple[float, float, int]] = []
+    for i in range(len(rx)):
+        if not active[i]:
             continue
-        if any(np.hypot(cx - dx, cy - dy) < 5.0 for dx, dy, _ in derep_clusters):
-            continue
-        reg_clusters.append((cx, cy, n_px))
+        near = active & (np.hypot(rx - rx[i], ry - ry[i]) <= 2.2)
+        w = rs[near]
+        cx = float(np.sum(rx[near] * w) / np.sum(w))
+        cy = float(np.sum(ry[near] * w) / np.sum(w))
+        reg_clusters.append((cx, cy, int(near.sum())))
+        active &= np.hypot(rx - cx, ry - cy) > 3.2
     return derep_clusters, reg_clusters
 
 
