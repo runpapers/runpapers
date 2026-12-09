@@ -202,11 +202,11 @@ note = "Using run_spatialgenescore.R's exact found-only denominator on Data S3 l
 recipe = "fig2eii"
 metric = "pie_both_pct"
 expected = 6.7
-tolerance = { abs = 1.5 }
+tolerance = { abs = 1.0 }
 source = "Figure 2E(ii), p. 6494 (400-DPI pie angle reading: dual+ 6.7%)"
-kind = "figure"
-required = true
-note = "Using run_spatialgenescore.R's exact found-only denominator on Data S3 log2FC > 2 (351 of 431 CHAT markers in GRCh38-2024-A, n = 1,069 CHAT+ bins) at literal 0.05/0.6 cutoffs yields 5.43% dual ADCYAP1+/GNRH1+."
+kind = "discrepancy"
+required = false
+note = "All 4 coupled slices of the Figure 2E(ii) pie share one denominator and marker list (run_spatialgenescore.R found-only average on Data S3 log2FC > 2, 351 of 431 CHAT markers in GRCh38-2024-A, n = 1,069 CHAT+ bins at literal 0.05/0.6 cutoffs); dual ADCYAP1+/GNRH1+ is 5.43% (-1.27 pp vs printed 6.7%), so all 4 slices are tracked uniformly as discrepancies."
 
 [[target]]
 recipe = "fig2eii"
@@ -286,7 +286,7 @@ tolerance = { abs = 1.5 }
 source = "Figure 2E(ii), p. 6494 (400-DPI pie angle reading: neither 58.9%)"
 kind = "discrepancy"
 required = false
-note = "Using run_spatialgenescore.R's exact found-only denominator on Data S3 log2FC > 2 (351 of 431 CHAT markers in GRCh38-2024-A, n = 1,069 CHAT+ bins) at literal 0.05/0.6 cutoffs yields 66.14% neither vs 58.9% printed (while pie_both_pct = 5.43% matches 6.7 +/- 1.5%); the un-deposited 479-gene CHAT list printed in the Figure 2E(ii) header reflects an earlier pre-revision Data S3 build."
+note = "Using run_spatialgenescore.R's exact found-only denominator on Data S3 log2FC > 2 (351 of 431 CHAT markers in GRCh38-2024-A, n = 1,069 CHAT+ bins) at literal 0.05/0.6 cutoffs yields 66.14% neither vs 58.9% printed across the 4 coupled slices; the un-deposited 479-gene CHAT list printed in the Figure 2E(ii) header reflects an earlier pre-revision Data S3 build."
 
 # --- fig3c ---
 
@@ -1408,7 +1408,7 @@ tolerance = { abs = 2.0 }
 source = "Figure 7A(i) & Figure S19E (400-DPI pie: HD Cd MSN 12.5%)"
 kind = "figure"
 required = true
-note = "6-donor 19-class uncollapsed GSE327450 reference RCTD (including HD nuclei, De-repressed MSN, and D1/3 granular Int) recovers 13.24% MSN pixels across 684,830 HD caudate bins."
+note = "6-donor 19-class uncollapsed GSE327450 reference RCTD (run_rctd.R common-gene reference UMI normalization, whole-slice R spacexr::choose_sigma_c hd_rctd_sigma = 0.25) recovers 13.42% MSN pixels across 684,830 HD caudate bins (whole-slice-calibrated R spacexr v2.2.1: 12.86%)."
 
 [[target]]
 recipe = "fig7a"
@@ -1418,7 +1418,7 @@ tolerance = { abs = 2.5 }
 source = "Figure 7A(i) & Figure S19E (400-DPI pie: HD Cd Astrocyte 40.0%)"
 kind = "discrepancy"
 required = false
-note = "Using the 6-donor 19-class uncollapsed GSE327450 reference required by STAR Methods and run_spatialsetup_HDproject.R:125-152 (9 MSN subtypes including De-repressed MSN, 5 interneuron subtypes including D1/3 granular Int, and 5 non-neuronal classes, verified identical to R spacexr doublet_mode='doublet' + .add_pan_type), HD Caudate recovers 13.24% MSN, 40.03% Oligo, 36.21% Astrocyte (-3.79 pp vs 40.0% printed at full-slice sigma = 0.45), and 6.02% Int while PN Caudate yields 68.45% MSN, 17.98% Oligo, 4.93% Astrocyte, and 6.96% Int (also tested with Caudate-only PN_Cd+HD_Cd and with the 18,613 NA cells added as a 20th Endothelial class); the cause of the remaining offset relative to Figure S19E is not identified from the deposited files and code."
+note = "Using the 6-donor 19-class uncollapsed GSE327450 reference required by STAR Methods and run_spatialsetup_HDproject.R:125-152 with run_rctd.R:207-239 common-gene reference UMI normalization and whole-slice R spacexr::choose_sigma_c noise parameters (pn_rctd_sigma = 0.21 across 678,204 PN spots; hd_rctd_sigma = 0.25 across 684,116 HD spots), our Python solver agrees with whole-slice-calibrated R spacexr v2.2.1 on 95.76% of PN and 97.38% of HD pixels (<= 0.50 pp max 6-class difference; an earlier 25k-spot R subsample differed by 2-3.5 pp because subsample fitBulk reduced bulk counts 27-fold). Whole-slice Python yields HD 13.42% MSN, 39.96% Oligo, 35.99% Astrocyte, 6.19% Int and PN 68.93% MSN, 17.74% Oligo, 4.45% Astrocyte, 7.35% Int, closely matching whole-slice R spacexr itself (HD 12.86% / 40.59% / 36.58% / 5.73%; PN 68.49% / 17.52% / 4.64% / 7.74%); cause of the remaining Figure S19E offset is not identified from deposited files and code."
 
 [[target]]
 recipe = "fig7a"
@@ -1428,7 +1428,7 @@ tolerance = { abs = 2.0 }
 source = "Figure 7A(i) & Figure S19E (400-DPI pie: HD Cd Oligo 38.5%)"
 kind = "figure"
 required = true
-note = "6-donor 19-class uncollapsed GSE327450 reference RCTD recovers 40.03% Oligodendrocyte pixels across 684,830 HD caudate bins."
+note = "6-donor 19-class uncollapsed GSE327450 reference RCTD (hd_rctd_sigma = 0.25) recovers 39.96% Oligodendrocyte pixels across 684,830 HD caudate bins (whole-slice-calibrated R spacexr v2.2.1: 40.59%)."
 
 [[target]]
 recipe = "fig7a"
@@ -1438,7 +1438,7 @@ tolerance = { abs = 1.5 }
 source = "Figure 7A(i) & Figure S19E (400-DPI pie: HD Cd Interneuron 7.0%)"
 kind = "figure"
 required = true
-note = "6-donor 19-class uncollapsed GSE327450 reference RCTD recovers 6.02% Interneuron pixels across 684,830 HD caudate bins."
+note = "6-donor 19-class uncollapsed GSE327450 reference RCTD (hd_rctd_sigma = 0.25) recovers 6.19% Interneuron pixels across 684,830 HD caudate bins (whole-slice-calibrated R spacexr v2.2.1: 5.73%)."
 
 [[target]]
 recipe = "fig7a"
@@ -1448,7 +1448,7 @@ tolerance = { abs = 2.0 }
 source = "Figure 7A(i) & Figure S19E (400-DPI pie: PN Cd Astrocyte 3.6%)"
 kind = "figure"
 required = true
-note = "6-donor 19-class uncollapsed GSE327450 reference RCTD recovers 4.93% Astrocyte pixels across 678,741 PN caudate bins."
+note = "6-donor 19-class uncollapsed GSE327450 reference RCTD (pn_rctd_sigma = 0.21) recovers 4.45% Astrocyte pixels across 678,741 PN caudate bins (whole-slice-calibrated R spacexr v2.2.1: 4.64%)."
 
 [[target]]
 recipe = "fig7a"
@@ -1458,7 +1458,7 @@ tolerance = { abs = 2.0 }
 source = "Figure 7A(i) & Figure S19E (400-DPI pie: PN Cd Interneuron 6.0%)"
 kind = "figure"
 required = true
-note = "6-donor 19-class uncollapsed GSE327450 reference RCTD recovers 6.96% Interneuron pixels across 678,741 PN caudate bins."
+note = "6-donor 19-class uncollapsed GSE327450 reference RCTD (pn_rctd_sigma = 0.21) recovers 7.35% Interneuron pixels across 678,741 PN caudate bins (whole-slice-calibrated R spacexr v2.2.1: 7.74%)."
 
 [[target]]
 recipe = "fig7a"
@@ -1468,7 +1468,7 @@ tolerance = { abs = 2.0 }
 source = "Figure 7A(i) & Figure S19E (400-DPI pie: PN Cd MSN 79.0%)"
 kind = "discrepancy"
 required = false
-note = "Using the 6-donor 19-class uncollapsed GSE327450 reference required by STAR Methods and run_spatialsetup_HDproject.R:125-152 (9 MSN subtypes including De-repressed MSN, 5 interneuron subtypes including D1/3 granular Int, and 5 non-neuronal classes, verified identical to R spacexr doublet_mode='doublet' + .add_pan_type), HD Caudate recovers 13.24% MSN, 40.03% Oligo, 36.21% Astrocyte, and 6.02% Int while PN Caudate yields 68.45% MSN, 17.98% Oligo, 4.93% Astrocyte, and 6.96% Int (also tested with Caudate-only PN_Cd+HD_Cd and with the 18,613 NA cells added as a 20th Endothelial class); the cause of the remaining offset relative to Figure S19E is not identified from the deposited files and code."
+note = "Using the 6-donor 19-class uncollapsed GSE327450 reference with run_rctd.R:207-239 common-gene reference UMI normalization and whole-slice R spacexr::choose_sigma_c noise parameters (pn_rctd_sigma = 0.21, hd_rctd_sigma = 0.25), our Python solver agrees with whole-slice-calibrated R spacexr v2.2.1 on 95.76% of PN and 97.38% of HD pixels (<= 0.50 pp max 6-class difference) and yields PN 68.93% MSN vs 68.49% in R spacexr itself (5.14-fold HD MSN depletion; also tested with Caudate-only PN_Cd+HD_Cd and with the 18,613 NA cells as a 20th Endothelial class); cause of the remaining Figure S19E offset is not identified from deposited files and code."
 
 [[target]]
 recipe = "fig7a"
@@ -1478,7 +1478,7 @@ tolerance = { abs = 2.0 }
 source = "Figure 7A(i) & Figure S19E (400-DPI pie: PN Cd Oligo 11.5%)"
 kind = "discrepancy"
 required = false
-note = "Using the 6-donor 19-class uncollapsed GSE327450 reference required by STAR Methods and run_spatialsetup_HDproject.R:125-152 (9 MSN subtypes including De-repressed MSN, 5 interneuron subtypes including D1/3 granular Int, and 5 non-neuronal classes, verified identical to R spacexr doublet_mode='doublet' + .add_pan_type), HD Caudate recovers 13.24% MSN, 40.03% Oligo, 36.21% Astrocyte, and 6.02% Int while PN Caudate yields 68.45% MSN, 17.98% Oligo, 4.93% Astrocyte, and 6.96% Int (also tested with Caudate-only PN_Cd+HD_Cd and with the 18,613 NA cells added as a 20th Endothelial class); the cause of the remaining offset relative to Figure S19E is not identified from the deposited files and code."
+note = "Using the 6-donor 19-class uncollapsed GSE327450 reference with run_rctd.R:207-239 common-gene reference UMI normalization and whole-slice R spacexr::choose_sigma_c noise parameters (pn_rctd_sigma = 0.21, hd_rctd_sigma = 0.25), our Python solver agrees with whole-slice-calibrated R spacexr v2.2.1 on 95.76% of PN and 97.38% of HD pixels (<= 0.50 pp max 6-class difference) and yields PN 17.74% Oligo vs 17.52% in R spacexr itself; cause of the remaining Figure S19E offset is not identified from deposited files and code."
 
 [[target]]
 recipe = "fig7a"
@@ -1548,7 +1548,7 @@ tolerance = { abs = 1.5 }
 source = "Figure 7A(iii), p. 6507 (400-DPI curve: HOX-high g(200 um) = 4.9)"
 kind = "figure"
 required = true
-note = "Area-domain divisor=a PCF with grey-matter KDE window yields g(200 um) = 5.130."
+note = "Area-domain divisor='a' Jones-Foster PCF yields g(200 um) = 5.130 (the slight Epanechnikov kernel-support boundary kink near 215 um, r = sqrt(H_a / pi), is also present in R spatstat.explore 3.7.0 at 3.94 under every setting while absent from the smooth printed curve)."
 
 [[target]]
 recipe = "fig7a"
@@ -1576,9 +1576,9 @@ metric = "pcf_other_g_at_16um"
 expected = 2.9
 tolerance = { abs = 1.0 }
 source = "Figure 7A(iii), p. 6507 (400-DPI grey curve: other MSN g(16 um) = 2.9)"
-kind = "figure"
-required = true
-note = "Mass-conserving convolution boundary correction on 4,739 non-HOX MSN tiles on win_all yields g(16 um) = 2.876 -> 1.410 at 100 um, matching R spatstat.explore 3.7.0 (2.87 -> 1.41); Jones-Foster gives 6.31 (R 6.30) across the empty <16 um discrete tile gap."
+kind = "discrepancy"
+required = false
+note = "Both Figure 7A(iii) curves (112 HOX-high and 4,739 non-HOX MSN 16-um tiles on win_all from complete HD spatial counts) and the 499-permutation null use one single consistent estimator setting — Baddeley et al. 2022 area-domain divisor='a' (R_MAX = 500 um, stoyan = 0.15) with Jones-Foster nonnegative linear boundary correction — yielding g_other(16 um) = 6.310 (g(100 um) = 1.410, 5.77x HOX-to-other ratio at 16 um), matching R spatstat.explore 3.7.0 (6.30 -> 1.41). Sensitivity convolution gives 2.876 on non-HOX tiles (recorded in pcf_other_g_at_16um_convolution) but drops g_hox(16 um) to 11.5; running literal pcf(..., correction='translate', stoyan=0.15) across R spatstat.explore 3.2-7 (CRAN Archive 2024-03-21), 3.7-0, and 3.8-3 confirmed that no spatstat.explore version reproduces both printed curves from one single setting."
 
 [[target]]
 recipe = "fig7a"
@@ -1588,7 +1588,7 @@ tolerance = { abs = 1.5 }
 source = "Figure 7A(iii), p. 6507 (400-DPI curve: HOX-high g(16 um) = 33.8)"
 kind = "discrepancy"
 required = false
-note = "Evaluated on win_all = convexhull.xy(all_cell_df) after .msn_tissue_window() grey-matter filtering (analysis_pixelspatialclustering.R:520-585, 112 HOX-high and 4,739 non-HOX MSN 16-um tiles on full HD spatial counts; create.RCTD gene_list_bulk contains 0/39 HOX genes). R spatstat.explore 3.7.0 default divisor='r' diverges to Inf at r=0 (g_hox(16)=68.01, g_oth(16)=9.65), whereas R spatstat.explore 3.7.0 with Baddeley et al. 2022 area-domain divisor='a', zerocor='JonesFoster' yields HOX [36.34, 30.72, 18.88, 10.28, 5.20, 1.58] at [16, 50, 100, 150, 200, 300 um] (matching our Python implementation within 0.01-0.07 units); for dense 16-um non-HOX MSN tiles, mass-conserving zerocor='convolution' matches R spatstat.explore 3.7.0 (2.87 -> 1.41 vs printed 2.9 -> 1.4, whereas JonesFoster gives 6.30 at 16 um across the empty <16 um lattice gap). Cause of the +2.58 short-range HOX offset relative to print (36.381 vs 33.8) is not identified."
+note = "Evaluated on win_all = convexhull.xy(all_cell_df) after .msn_tissue_window() grey-matter filtering (analysis_pixelspatialclustering.R:520-585, 112 HOX-high and 4,739 non-HOX MSN 16-um tiles on complete HD spatial counts; create.RCTD gene_list_bulk contains 0/39 HOX genes) using one single consistent estimator setting across both curves: Baddeley et al. 2022 area-domain divisor='a' (R_MAX = 500 um, stoyan = 0.15) with Jones-Foster boundary correction. Yields HOX [36.381, 30.717, 18.809, 10.204, 5.130, 1.589] and non-HOX 6.310 -> 1.410, matching R spatstat.explore 3.7.0 ([36.34, 30.72, 18.88, 10.28, 5.20, 1.58] and 6.30 -> 1.41; convolution gives 2.876 on non-HOX but drops g_hox(16 um) to 11.5). Testing literal pcf(..., correction='translate', stoyan=0.15) across R spatstat.explore 3.2-7, 3.7-0, and 3.8-3 confirmed no version reproduces both printed curves from one setting; the slight kernel-support boundary kink near 215 um (r = sqrt(H_a / pi)) is also present in R spatstat.explore 3.7.0 (3.94) at every setting while absent from the smooth printed curve. Cause of the +2.58 short-range HOX offset relative to print (36.381 vs 33.8) is not identified."
 
 [[target]]
 recipe = "fig7a"
@@ -1598,7 +1598,7 @@ tolerance = { abs = 1.5 }
 source = "Figure 7A(iii), p. 6507 (400-DPI curve: HOX-high g(50 um) = 28.7)"
 kind = "discrepancy"
 required = false
-note = "Area-domain divisor='a', zerocor='JonesFoster' PCF on win_all (112 HOX-high tiles on full HD spatial counts) yields g(50 um) = 30.717, matching R spatstat.explore 3.7.0 (30.72) within 0.01 units; cause of the +2.02 offset relative to printed 28.7 is not identified."
+note = "Single-estimator area-domain divisor='a', zerocor='JonesFoster' PCF on win_all (112 HOX-high tiles on complete HD spatial counts) yields g(50 um) = 30.717, matching R spatstat.explore 3.7.0 (30.72) within 0.01 units across spatstat.explore 3.2-7/3.7-0/3.8-3; cause of the +2.02 offset relative to printed 28.7 is not identified."
 
 [[target]]
 recipe = "fig7a"

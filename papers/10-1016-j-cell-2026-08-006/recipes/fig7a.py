@@ -14,6 +14,12 @@
 
 from __future__ import annotations
 
+import os
+
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("MKL_NUM_THREADS", "1")
+
 import sys
 import time
 from pathlib import Path
@@ -192,18 +198,22 @@ def main() -> None:
     obs_hd["D2_gene_score"], _ = compute_spatial_score(X_hd, var_hd, gene_sets["D2_gene_score"])
 
     # 2. Pure-Python 6-donor 19-class uncollapsed GSE327450 RCTD + pan-MSN/pan-Int summation (Fig 7A(i))
-    ref_df, msn_cols, int_cols = compute_uncollapsed_gse327450_ref_means(
+    # Uses exact run_rctd.R common-gene reference UMI normalization and full-slice R spacexr::choose_sigma_c
+    # noise parameters (0.21 across 678,204 PN bins; 0.25 across 684,116 HD bins)
+    ref_by_slice, msn_cols, int_cols = compute_uncollapsed_gse327450_ref_means(
         data_dir / "GSE327450_Allcells.rds",
         data_dir / "GSE327450_MSN.rds",
+        spatial_genes_by_key={"PN": var_pn, "HD": var_hd},
     )
-    cand_sigmas = [0.15, 0.21, 0.23, 0.29, 0.35, 0.45, 0.60, 0.80, 1.00]
-    sigma_tables = {s: _build_pln_table(s) for s in cand_sigmas}
+    sigma_tables = {s: _build_pln_table(s) for s in (0.21, 0.25)}
 
     rctd_pn = run_pure_python_rctd_uncollapsed(
-        X_pn, obs_pn, var_pn, ref_df, msn_cols, int_cols, seed=seed, sigma_tables=sigma_tables
+        X_pn, obs_pn, var_pn, ref_by_slice["PN"], msn_cols, int_cols,
+        seed=seed, sigma_tables=sigma_tables, fixed_sigma=0.21, n_iter=15,
     )
     rctd_hd = run_pure_python_rctd_uncollapsed(
-        X_hd, obs_hd, var_hd, ref_df, msn_cols, int_cols, seed=seed, sigma_tables=sigma_tables
+        X_hd, obs_hd, var_hd, ref_by_slice["HD"], msn_cols, int_cols,
+        seed=seed, sigma_tables=sigma_tables, fixed_sigma=0.25, n_iter=15,
     )
 
     rctd_summary_df = pd.DataFrame([
@@ -212,13 +222,13 @@ def main() -> None:
     ])
     rctd_summary_df.to_csv(out_dir / "fig7ai_rctd_proportions.csv", index=False)
 
-    # 3. Area-domain 16-um PCF g(r) + 499-perm null on full HD spatial counts & win_all (Fig 7A(iii))
+    # 3. Single-estimator area-domain 16-um PCF g(r) (Jones-Foster) + 499-perm null on full HD counts (Fig 7A(iii))
     pcf = compute_pcf_16um(obs_hd, r_max_um=500.0, n_r=250, n_perm=499, seed=seed)
     pcf_df = pd.DataFrame({
         "r_um": pcf["r_um"],
         "g_hox": pcf["g_hox"],
         "g_other_msn": pcf["g_other"],
-        "g_other_msn_jones_foster": pcf["g_other_jones_foster"],
+        "g_other_msn_convolution": pcf["g_other_convolution"],
         "null_median": pcf["null_median"],
         "null_p05": pcf["null_p05"],
         "null_p95": pcf["null_p95"],
@@ -459,6 +469,8 @@ def main() -> None:
         "pn_rctd_n_spots": rctd_pn["n_spots"],
         "hd_rctd_n_spots": rctd_hd["n_spots"],
         "rctd_n_ref_classes": rctd_pn["n_ref_classes"],
+        "pn_rctd_sigma": round(float(rctd_pn["sigma"]), 2),
+        "hd_rctd_sigma": round(float(rctd_hd["sigma"]), 2),
         "pn_rctd_msn_pct": rctd_pn["pct6"]["MSN"],
         "pn_rctd_oligo_pct": rctd_pn["pct6"]["Oligo"],
         "pn_rctd_astro_pct": rctd_pn["pct6"]["Astrocyte"],
@@ -484,7 +496,8 @@ def main() -> None:
         "pcf_hox_monotone_decreasing": pcf_hox_monotone,
         "pcf_other_g_at_16um": _g_at(pcf["g_other"], 16.0),
         "pcf_other_g_at_100um": _g_at(pcf["g_other"], 100.0),
-        "pcf_other_g_at_16um_jones_foster": _g_at(pcf["g_other_jones_foster"], 16.0),
+        "pcf_other_g_at_16um_convolution": _g_at(pcf["g_other_convolution"], 16.0),
+        "pcf_hox_to_other_ratio_at_16um": round(_g_at(pcf["g_hox"], 16.0) / max(_g_at(pcf["g_other"], 16.0), 1e-6), 2),
         "pcf_hox_exceeds_null_p95_at_16um": bool(_g_at(pcf["g_hox"], 16.0) > _g_at(pcf["null_p95"], 16.0)),
         "snrna_nac_d1_bias_mean": round(reg_stats["HD_NAc"]["d1_mean"], 4),
         "snrna_nac_d1_bias_sd": round(reg_stats["HD_NAc"]["d1_sd"], 4),

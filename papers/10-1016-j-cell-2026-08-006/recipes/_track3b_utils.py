@@ -289,15 +289,15 @@ def compute_uncollapsed_gse327450_ref_means(
     msn_rds_path: Path,
     min_cells: int = 25,
     min_umi: float = 100.0,
-) -> tuple[pd.DataFrame, list[str], list[str]]:
+    spatial_genes_by_key: dict[str, Iterable[str]] | None = None,
+) -> tuple[pd.DataFrame | dict[str, pd.DataFrame], list[str], list[str]]:
     """Build 6-donor 19-class uncollapsed GSE327450 reference profiles for pure-Python RCTD.
 
     Re-attaches fine-grained MSN subtype annotations (including De-repressed MSN) from
-    GSE327450_MSN.rds onto GSE327450_Allcells.rds across all 6 donors (PN and HD), keeps
-    nuclei with nUMI >= min_umi and valid annotations, retains all classes with > min_cells
-    nuclei (9 MSN subtypes, 5 interneuron subtypes including D1/3 granular Int, and 5
-    non-neuronal classes), and computes per-class normalized gene proportions without copying
-    the sparse count matrix.
+    GSE327450_MSN.rds onto GSE327450_Allcells.rds across all 6 donors (PN and HD). When
+    spatial_genes_by_key is provided, intersects reference and spatial genes and drops
+    MT-/RPL/RPS before computing per-cell UMI normalization (matching run_rctd.R lines
+    104-123 and 207-239) from a single load of GSE327450_Allcells.rds.
     """
     msn_obj = load_seurat_v5(msn_rds_path, layers=(), load_umap=False, load_meta=True)
     msn_meta = msn_obj["meta"]
@@ -318,28 +318,41 @@ def compute_uncollapsed_gse327450_ref_means(
         dtype=object,
     )
 
-    cell_umi = np.asarray(counts.sum(axis=0)).ravel().astype(np.float64)
-    inv_umi = np.where(cell_umi >= min_umi, 1.0 / np.maximum(cell_umi, 1.0), 0.0)
-
-    valid_mask = (cell_umi >= min_umi) & (~np.isin(mapped_ct, ["nan", "NA", "None", "", "MSN"]))
-    valid_idx = np.where(valid_mask)[0]
-    valid_ct = mapped_ct[valid_idx]
-
-    unique_cts, ct_counts = np.unique(valid_ct, return_counts=True)
+    # Filter kept classes (> min_cells) on valid annotated nuclei before min_umi check (run_rctd.R:104-123)
+    valid_ct_mask = ~np.isin(mapped_ct, ["nan", "NA", "None", "", "MSN"])
+    unique_cts, ct_counts = np.unique(mapped_ct[valid_ct_mask], return_counts=True)
     kept_classes = [str(c) for c, n in zip(unique_cts, ct_counts) if int(n) > min_cells]
-
-    prof: dict[str, np.ndarray] = {}
-    for ct in kept_classes:
-        col_idx = valid_idx[valid_ct == ct]
-        w_vec = inv_umi[col_idx] / float(len(col_idx))
-        prof[ct] = np.asarray(counts[:, col_idx] @ w_vec).ravel()
-
-    del counts, meta, rds
-    gc.collect()
-
     msn_cols = [c for c in kept_classes if "MSN" in c]
     int_cols = [c for c in kept_classes if c in _INT_SUBTYPES or c == "Int"]
-    return pd.DataFrame(prof, index=genes), msn_cols, int_cols
+
+    def _build_from_sub(c_mat: sparse.csc_matrix, g_arr: np.ndarray) -> pd.DataFrame:
+        cell_umi = np.asarray(c_mat.sum(axis=0)).ravel().astype(np.float64)
+        inv_umi = np.where(cell_umi >= min_umi, 1.0 / np.maximum(cell_umi, 1.0), 0.0)
+        prof: dict[str, np.ndarray] = {}
+        for ct in kept_classes:
+            col_idx = np.where((mapped_ct == ct) & (cell_umi >= min_umi))[0]
+            w_vec = inv_umi[col_idx] / float(len(col_idx))
+            prof[ct] = np.asarray(c_mat[:, col_idx] @ w_vec).ravel()
+        return pd.DataFrame(prof, index=g_arr)
+
+    if spatial_genes_by_key is not None:
+        out_dfs: dict[str, pd.DataFrame] = {}
+        for key, sp_genes in spatial_genes_by_key.items():
+            sp_set = set(sp_genes)
+            keep_g_idx = [
+                i for i, g in enumerate(genes)
+                if g in sp_set and not (g.startswith("MT-") or g.startswith("RPL") or g.startswith("RPS"))
+            ]
+            c_sub = counts[keep_g_idx, :]
+            out_dfs[key] = _build_from_sub(c_sub, genes[keep_g_idx])
+        del counts, meta, rds
+        gc.collect()
+        return out_dfs, msn_cols, int_cols
+
+    df = _build_from_sub(counts, genes)
+    del counts, meta, rds
+    gc.collect()
+    return df, msn_cols, int_cols
 
 
 def compute_allcells_7class_means(allcells_rds_path: Path) -> pd.DataFrame:
@@ -533,17 +546,25 @@ def run_pure_python_rctd_uncollapsed(
     int_cols: list[str],
     seed: int = 42,
     sigma_tables: dict | None = None,
+    fixed_sigma: float | None = None,
+    n_iter: int = 15,
 ) -> dict:
     """Run uncollapsed-subtype pure-Python RCTD followed by pan-MSN/pan-Int weight summation.
 
     Matches run_spatialsetup_HDproject.R:125-178: solves non-negative IRWLS weights across
     all uncollapsed neuronal subtypes and glia, forms capped pan-class columns
     MSN = pmin(sum(W_msn), 1) and Int = pmin(sum(W_int), 1), assigns each bin by argmax
-    (ties='first'), and maps winning subtypes to their pan class.
+    (ties='first'), and maps winning subtypes to their pan class. When fixed_sigma is
+    supplied (e.g., full-slice R spacexr::choose_sigma_c value), uses that noise parameter
+    directly; otherwise selects sigma by profile negative log-likelihood on UMI >= 75 spots.
     """
     t0 = time.perf_counter()
-    if sigma_tables is None:
-        cand_sigmas = [0.15, 0.21, 0.29, 0.35, 0.45, 0.60, 0.80, 1.00]
+    if fixed_sigma is not None:
+        sigma = float(fixed_sigma)
+        if sigma_tables is None or sigma not in sigma_tables:
+            sigma_tables = {sigma: _build_pln_table(sigma)}
+    elif sigma_tables is None:
+        cand_sigmas = [0.15, 0.18, 0.21, 0.23, 0.25, 0.28, 0.32, 0.36, 0.40, 0.45, 0.60, 0.80, 1.00]
         sigma_tables = {s: _build_pln_table(s) for s in cand_sigmas}
 
     ct_names = list(ref_df.columns)
@@ -584,36 +605,28 @@ def run_pure_python_rctd_uncollapsed(
     S_reg = renorm_df.loc[gene_list_reg].to_numpy(dtype=np.float64)
     Y_reg = X_comm[:, [comm_idx_map[g] for g in gene_list_reg]].tocsr()
 
-    # choose_sigma_c on nUMI_comm >= 75 spots
-    rng = np.random.default_rng(seed)
-    hi_idx = np.where(nUMI_comm >= 75)[0]
-    fit_idx = rng.choice(hi_idx, size=min(1000, len(hi_idx)), replace=False)
-    Y_fit = np.minimum(Y_reg[fit_idx].toarray().astype(np.int32), 100)
-    nU_fit = nUMI_comm[fit_idx]
-    sigma = 1.0
-    for _ in range(6):
-        lxg, _, d1, d2 = sigma_tables[sigma]
-        W_fit = _solve_pixels_rctd(S_reg, Y_reg[fit_idx], nU_fit, lxg, d1, d2, n_iter=20, batch_size=1000)
-        pred_fit = np.clip((W_fit * nU_fit[:, None]) @ S_reg.T, 1e-4, 1599.9)
-        best_s, best_nll = sigma, np.inf
-        for s_cand, (lxg_c, q0_c, _, _) in sigma_tables.items():
-            s_best = np.inf
-            for mf in (0.8, 0.9, 1.0, 1.1, 1.2):
-                lp = np.log(np.clip(pred_fit * mf, 1e-4, 1599.9))
-                pos = (lp - float(lxg_c[0])) * ((len(lxg_c) - 1) / (float(lxg_c[-1]) - float(lxg_c[0])))
-                idx = np.clip(pos.astype(np.int32), 0, len(lxg_c) - 2)
-                fr = pos - idx
-                nll = -float(np.sum((1.0 - fr) * q0_c[Y_fit, idx] + fr * q0_c[Y_fit, idx + 1]))
-                if nll < s_best:
-                    s_best = nll
-            if s_best < best_nll:
-                best_nll, best_s = s_best, s_cand
-        if abs(best_s - sigma) < 1e-6:
-            break
+    if fixed_sigma is None:
+        # Profile negative log-likelihood selection on UMI >= 75 spots (no per-spot scaling bias)
+        rng = np.random.default_rng(seed)
+        hi_idx = np.where(nUMI_comm >= 75)[0]
+        fit_idx = rng.choice(hi_idx, size=min(1000, len(hi_idx)), replace=False)
+        Y_fit = np.minimum(Y_reg[fit_idx].toarray().astype(np.int32), 100)
+        nU_fit = nUMI_comm[fit_idx]
+        best_s, best_nll = 0.25, np.inf
+        for s_cand, (lxg_c, q0_c, d1_c, d2_c) in sigma_tables.items():
+            W_fit = _solve_pixels_rctd(S_reg, Y_reg[fit_idx], nU_fit, lxg_c, d1_c, d2_c, n_iter=20, batch_size=1000)
+            pred_fit = np.clip((W_fit * nU_fit[:, None]) @ S_reg.T, 1e-4, 1599.9)
+            lp = np.log(pred_fit)
+            pos = (lp - float(lxg_c[0])) * ((len(lxg_c) - 1) / (float(lxg_c[-1]) - float(lxg_c[0])))
+            idx = np.clip(pos.astype(np.int32), 0, len(lxg_c) - 2)
+            fr = pos - idx
+            nll = -float(np.sum((1.0 - fr) * q0_c[Y_fit, idx] + fr * q0_c[Y_fit, idx + 1]))
+            if nll < best_nll:
+                best_nll, best_s = nll, float(s_cand)
         sigma = best_s
 
     lxg, _, d1, d2 = sigma_tables[sigma]
-    W_all = _solve_pixels_rctd(S_reg, Y_reg, nUMI_comm, lxg, d1, d2, n_iter=15, batch_size=4096)
+    W_all = _solve_pixels_rctd(S_reg, Y_reg, nUMI_comm, lxg, d1, d2, n_iter=n_iter, batch_size=4096)
 
     # Form W_pan matching run_spatialsetup_HDproject.R:125-178
     msn_idx = [i for i, c in enumerate(ct_names) if c in msn_cols]
@@ -757,11 +770,12 @@ def compute_pcf_16um(
     n_perm: int = 499,
     seed: int = 42,
 ) -> dict:
-    """16-um max-score tile collapse + grey-matter KDE mask + area-domain Epanechnikov PCF g(r).
+    """16-um max-score tile collapse + grey-matter KDE mask + single-estimator area-domain PCF g(r).
 
     Implements Baddeley et al. (2022) area-domain estimator (divisor='a', R_MAX_UM=500, stoyan=0.15)
-    with Jones & Foster (1996) nonnegative linear boundary correction for HOX-high MSNs and
-    mass-conserving convolution boundary correction for the dense 16-um lattice non-HOX MSN baseline.
+    with Jones & Foster (1996) nonnegative linear boundary correction applied identically to both
+    HOX-high MSNs, non-HOX MSNs, and the 499-permutation random-labeling null (also returning the
+    convolution-corrected non-HOX MSN curve for sensitivity auditing).
     """
     px_df = pd.DataFrame({
         "x": obs_hd["x"].to_numpy(dtype=np.float64) * 8.0,
@@ -852,10 +866,11 @@ def compute_pcf_16um(
     g_hox = _eval_area_from_pairs(n_hox, A_hox, w_hox, H_a_hox, use_jones_foster=True)
 
     # Precompute non-HOX MSN pairs once at max(H_a_oth, H_a_hox) for both g_other and 499-perm null
+    # Apply the exact same Jones-Foster estimator to both HOX-high and non-HOX MSNs (plus convolution sensitivity)
     r_pair_max_oth = math.sqrt((math.pi * (r_max_um ** 2) + max(H_a_oth, H_a_hox)) / math.pi)
     pairs_oth, A_o, w_o = _pair_areas_and_weights(oth_xy, r_pair_max_oth)
-    g_oth = _eval_area_from_pairs(n_oth, A_o, w_o, H_a_oth, use_jones_foster=False)
-    g_oth_jf = _eval_area_from_pairs(n_oth, A_o, w_o, H_a_oth, use_jones_foster=True)
+    g_oth = _eval_area_from_pairs(n_oth, A_o, w_o, H_a_oth, use_jones_foster=True)
+    g_oth_conv = _eval_area_from_pairs(n_oth, A_o, w_o, H_a_oth, use_jones_foster=False)
 
     # 499-permutation random-labeling null: draw n_hox tiles from non-HOX MSN pool (oth_xy)
     # using the exact same area-domain Jones-Foster estimator across all r_seq
@@ -899,7 +914,7 @@ def compute_pcf_16um(
         "r_um": r_seq,
         "g_hox": g_hox,
         "g_other": g_oth,
-        "g_other_jones_foster": g_oth_jf,
+        "g_other_convolution": g_oth_conv,
         "null_median": null_med,
         "null_p05": null_p05,
         "null_p95": null_p95,
