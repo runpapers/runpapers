@@ -104,6 +104,16 @@ kind = "discrepancy"
 required = false
 note = "Printed D2-TAFA1 shading reads ~9 on the 0-150 colorbar, whereas Data S3 Tab 9 gives 0 under logCPM_Yes - logCPM_No > 4 (1 under DESeq2_log2FC > 4)."
 
+[[target]]
+recipe = "fig1d"
+metric = "tac3_int_dlogcpm_gt4"
+expected = 112
+tolerance = { abs = 8 }
+source = "Figure 1D(v) printed TAC3 int. cell (~112 on colorbar)"
+kind = "discrepancy"
+required = false
+note = "Printed TAC3 interneuron shading reads ~112 on the 0-150 colorbar (visibly lighter than PTHLH), whereas Data S3 Tab 12 gives 131 under logCPM_Yes - logCPM_No > 4 (121 under DESeq2_log2FC > 4); printed ordering (PTHLH > TAC3) is preserved."
+
 # --- fig1f ---
 
 [[target]]
@@ -698,7 +708,7 @@ tolerance = { abs = 0.5 }
 source = "Figure 3G printed dorsal D1 matrix GIPR dot color (~2.4-2.8)"
 kind = "discrepancy"
 required = false
-note = "Printed dorsal D1 matrix GIPR reads ~2.4-2.8 on the colorbar, whereas Data S7 Tab 15 pseudobulk logCPM_Dorsal is 0.114 (across 49 shared dots, print correlates at r = 0.79 and sits ~0.9 log-units higher on average, likely reflecting single-nucleus expression from controlled nemo:col-aa012a9)."
+note = "Printed dorsal D1 matrix GIPR reads ~2.4-2.8 on the colorbar, whereas Data S7 Tab 15 pseudobulk logCPM_Dorsal is 0.114 (across 49 shared dots, print sits ~0.9 log-units higher on average, r = 0.79; the printed LogCPM quantity is not specified in the legend or Methods and its cause is not identified)."
 
 [[target]]
 recipe = "fig3g"
@@ -708,7 +718,7 @@ tolerance = { abs = 0.5 }
 source = "Figure 3G printed dorsal D1 matrix GLP2R dot color (~2.5)"
 kind = "discrepancy"
 required = false
-note = "Printed dorsal D1 matrix GLP2R reads ~2.5 on the colorbar, whereas Data S7 Tab 15 pseudobulk logCPM_Dorsal is 0.613 (same pseudobulk-versus-single-nucleus color-scale offset as GIPR)."
+note = "Printed dorsal D1 matrix GLP2R reads ~2.5 on the colorbar, whereas Data S7 Tab 15 pseudobulk logCPM_Dorsal is 0.613 (across 49 shared dots, print sits ~0.9 log-units higher on average, r = 0.79; the printed LogCPM quantity is not specified in the legend or Methods and its cause is not identified)."
 
 [[target]]
 recipe = "fig3g"

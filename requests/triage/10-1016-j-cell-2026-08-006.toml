@@ -110,7 +110,7 @@ figure = "Figure 1D"
 reproducible = true
 access = "open"
 needs = "laptop"
-note = "Open Data S3 (mmc4.xlsx) plots sub-panels 1D(v) marker gene counts (logCPM_Yes - logCPM_No > 4, recovering printed row orderings across 21 of 22 subtypes while CHAT-NGFR and D2-TAFA1 stay lighter than print) and verifies 16/16 notable pathways in 1D(vi); sub-panels 1D(i-iv) and row 22 (Exc-SLC17A7/FAT2) require controlled-access nemo:col-aa012a9 (dbGaP phs004675)."
+note = "Open Data S3 (mmc4.xlsx) plots sub-panels 1D(v) marker gene counts (logCPM_Yes - logCPM_No > 4, recovering printed row orderings across 21 of 22 subtypes while CHAT-NGFR, D2-TAFA1, and TAC3 differ in level) and verifies 16/16 notable pathways in 1D(vi); sub-panels 1D(i-iv) and row 22 (Exc-SLC17A7/FAT2) require controlled-access nemo:col-aa012a9 (dbGaP phs004675)."
 
 [[panels]]
 figure = "Figure 1E"
@@ -233,7 +233,7 @@ figure = "Figure 3G"
 reproducible = true
 access = "open"
 needs = "laptop"
-note = "Open Data S7 (Tabs 3-6, 15-16) and Data S6 (Tabs 4-5) reproduce all 15 matrix Pt-vs-NAc significance stars and 6 ventromedial outlines with Data S7 pseudobulk logCPM across 6 of 8 MSN subtypes; single-nucleus percent-expressing dot sizes, single-nucleus expression colors, 40 non-matrix cells below CPM 1, and D1/D2-TAFA1 rows require controlled-access nemo:col-aa012a9."
+note = "Open Data S7 (Tabs 3-6, 15-16) and Data S6 (Tabs 4-5) reproduce all 15 matrix Pt-vs-NAc significance stars and 6 ventromedial outlines across 6 of 8 MSN subtypes using Data S7 pseudobulk logCPM (print sits ~0.9 log-units higher on average; printed LogCPM quantity is unspecified and cause is not identified); single-nucleus percent-expressing dot sizes, 40 non-matrix cells below CPM 1, and D1/D2-TAFA1 rows require controlled-access nemo:col-aa012a9."
 
 # --- Figure 4 (10 panels: 8 open reproducible; 4D(ii-iii), 4E, 4J wet-lab microscopy/electrophysiology excluded) ---
 

@@ -267,11 +267,11 @@ def main() -> None:
     fig.text(
         0.50,
         0.012,
-        "Note: Colors show Data S7 group-average pseudobulk logCPM (lower dorsally than print's single-nucleus scale; for CALCR, paired\n"
-        "covariate-adjusted DESeq2 is ventral [***] despite higher raw dorsal average). Percent Exp., 40 <CPM 1 cells, and TAFA1 require NeMO col-aa012a9.",
+        "Note: Colors show Data S7 pseudobulk logCPM (print sits ~0.9 log-units higher on average; printed LogCPM quantity is unspecified, cause not\n"
+        "identified; for CALCR, paired DESeq2 is ventral [***] despite higher raw dorsal average). Percent Exp., 40 <CPM 1 cells, and TAFA1 require NeMO col-aa012a9.",
         ha="center",
         va="bottom",
-        fontsize=5.8,
+        fontsize=5.6,
         color="#444444",
     )
 

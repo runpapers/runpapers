@@ -347,10 +347,10 @@ def main() -> None:
         0.50,
         0.010,
         "Note: Sub-panels (i–iv) and row 22 (Exc-SLC17A7/FAT2) require controlled human matrices (NeMO col-aa012a9).\n"
-        "Data S3 ΔlogCPM > 4 (FDR < 0.05) recovers printed row orderings; CHAT-NGFR (74 vs ~87) and D2-TAFA1 (0 vs ~9) remain lighter than print.",
+        "Data S3 ΔlogCPM > 4 (FDR < 0.05) recovers printed row orderings; CHAT-NGFR (74 vs ~87), D2-TAFA1 (0 vs ~9), and TAC3 (131 vs ~112) differ from print.",
         ha="center",
         va="bottom",
-        fontsize=6.3,
+        fontsize=6.1,
         color="#444444",
     )
 
@@ -375,6 +375,7 @@ def main() -> None:
         "chat_ngfr_dlogcpm_gt4": int(by_pfx["CHAT-NGFR"]),
         "d2_tafa1_dlogcpm_gt4": int(by_pfx["D2-TAFA1 MSN"]),
         "chat_int_deseq2_lfc_gt4": int(by_pfx_deseq["CHAT int."]),
+        "tac3_int_deseq2_lfc_gt4": int(by_pfx_deseq["TAC3 int."]),
         "chat_ngfr_deseq2_lfc_gt4": int(by_pfx_deseq["CHAT-NGFR"]),
         "inh_trdn_deseq2_lfc_gt4": int(by_pfx_deseq["Inh-TRDN"]),
         "n_verified_notable_pathways": int(n_verified_pw),

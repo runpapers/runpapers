@@ -1,8 +1,8 @@
 {
  "level": "L1",
- "pack_hash": "4e1777a721317067b0b6982fcfa6019d0c9cf89400051e3d7da355bc17250c53",
+ "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
  "version": "0.1.0",
- "at": "2026-12-09T14:35:43-05:00",
+ "at": "2026-12-09T14:46:23-05:00",
  "rp_version": "0.1.0",
  "platform": "Linux x86_64 py3.13.18",
  "lint": [],
@@ -10,7 +10,7 @@
   "fig1d": {
    "panel": "Figure 1D",
    "status": "ok",
-   "seconds": 3.6,
+   "seconds": 3.7,
    "peak_rss_mb": 182,
    "pass": true,
    "checks": [
@@ -153,6 +153,20 @@
      "kind": "discrepancy",
      "required": false,
      "note": "Printed D2-TAFA1 shading reads ~9 on the 0-150 colorbar, whereas Data S3 Tab 9 gives 0 under logCPM_Yes - logCPM_No > 4 (1 under DESeq2_log2FC > 4)."
+    },
+    {
+     "metric": "tac3_int_dlogcpm_gt4",
+     "expected": 112,
+     "observed": 131,
+     "tolerance": {
+      "abs": 8
+     },
+     "ok": false,
+     "detail": "|131 - 112| = 19 (allowed 8)",
+     "source": "Figure 1D(v) printed TAC3 int. cell (~112 on colorbar)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Printed TAC3 interneuron shading reads ~112 on the 0-150 colorbar (visibly lighter than PTHLH), whereas Data S3 Tab 12 gives 131 under logCPM_Yes - logCPM_No > 4 (121 under DESeq2_log2FC > 4); printed ordering (PTHLH > TAC3) is preserved."
     }
    ],
    "figures": [
@@ -161,19 +175,19 @@
    ],
    "code_hashes": {
     "recipes/_atlas_helpers.py": "dab7f7d64bdc7a457758c94a6807d618a44551f397b34a84ba7ed8d38ae93c64",
-    "recipes/fig1d.py": "fea1e73e5b3f554b9c96ad5be1327fd4911617d2d4ac03b14acbc179901247ac"
+    "recipes/fig1d.py": "f8e8ca8166c89c49e75e5887b7fca54d23a74260c07dafaf253f9b69701bbd4d"
    },
-   "recipe_hash": "48bf878454d7fb6be5ec175a033a2d5d0e0edb67939979a8838b6be63c316267",
+   "recipe_hash": "6ca34cff0c6dd050a0ce891b63edefdc7345ffd68f220ce7736c23c0af469c93",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "4e1777a721317067b0b6982fcfa6019d0c9cf89400051e3d7da355bc17250c53",
-   "at": "2026-12-09T14:35:47-05:00"
+   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
+   "at": "2026-12-09T14:46:27-05:00"
   },
   "fig1f": {
    "panel": "Figure 1F",
    "status": "ok",
-   "seconds": 7.2,
-   "peak_rss_mb": 595,
+   "seconds": 7.0,
+   "peak_rss_mb": 594,
    "pass": true,
    "checks": [
     {
@@ -314,8 +328,8 @@
    "recipe_hash": "4e644387d3ac059a037cd2b3f3c4457345f7e83240a84ac68ecc43136bc99e21",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "4e1777a721317067b0b6982fcfa6019d0c9cf89400051e3d7da355bc17250c53",
-   "at": "2026-12-09T14:35:54-05:00"
+   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
+   "at": "2026-12-09T14:46:34-05:00"
   },
   "fig2aii": {
    "panel": "Figure 2A(ii)",
@@ -435,8 +449,8 @@
    "recipe_hash": "e867156239f7b35d9a93ce786dd6c33e6f82d1c7a3aaaaa2517b83ec52011298",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "4e1777a721317067b0b6982fcfa6019d0c9cf89400051e3d7da355bc17250c53",
-   "at": "2026-12-09T14:35:42-05:00"
+   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
+   "at": "2026-12-09T14:46:22-05:00"
   },
   "fig2eii": {
    "panel": "Figure 2E(ii)",
@@ -626,8 +640,8 @@
    "recipe_hash": "b9c7b3c854cd742199d634aa53682a2b926ade8ad6957391cc5a53ed1e5ea75f",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "4e1777a721317067b0b6982fcfa6019d0c9cf89400051e3d7da355bc17250c53",
-   "at": "2026-12-09T14:35:42-05:00"
+   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
+   "at": "2026-12-09T14:46:22-05:00"
   },
   "fig3c": {
    "panel": "Figure 3C",
@@ -704,8 +718,8 @@
    "recipe_hash": "d2759b2a34e5992087d85f2b66e4f8283b4c91b1683349222f84e0dcd1c36025",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "4e1777a721317067b0b6982fcfa6019d0c9cf89400051e3d7da355bc17250c53",
-   "at": "2026-12-09T14:35:56-05:00"
+   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
+   "at": "2026-12-09T14:46:36-05:00"
   },
   "fig3d": {
    "panel": "Figure 3D",
@@ -824,8 +838,8 @@
    "recipe_hash": "367f0cd63bb7d612688a7463d92a53923f5b245f125308ed27df540eeb9dd488",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "4e1777a721317067b0b6982fcfa6019d0c9cf89400051e3d7da355bc17250c53",
-   "at": "2026-12-09T14:35:59-05:00"
+   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
+   "at": "2026-12-09T14:46:39-05:00"
   },
   "fig3e": {
    "panel": "Figure 3E",
@@ -930,13 +944,13 @@
    "recipe_hash": "c3af5502165db380b68a241956fdf7e4e3d9938ae216a7c1172a743f802c0d3f",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "4e1777a721317067b0b6982fcfa6019d0c9cf89400051e3d7da355bc17250c53",
-   "at": "2026-12-09T14:36:02-05:00"
+   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
+   "at": "2026-12-09T14:46:42-05:00"
   },
   "fig3f": {
    "panel": "Figure 3F",
    "status": "ok",
-   "seconds": 3.1,
+   "seconds": 3.2,
    "peak_rss_mb": 179,
    "pass": true,
    "checks": [
@@ -1050,14 +1064,14 @@
    "recipe_hash": "3a77b2281b62bc3cf330d7aaf071861c21a00b361b6792d6a7adf50dd162bada",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "4e1777a721317067b0b6982fcfa6019d0c9cf89400051e3d7da355bc17250c53",
-   "at": "2026-12-09T14:36:05-05:00"
+   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
+   "at": "2026-12-09T14:46:45-05:00"
   },
   "fig3g": {
    "panel": "Figure 3G",
    "status": "ok",
-   "seconds": 3.2,
-   "peak_rss_mb": 169,
+   "seconds": 3.1,
+   "peak_rss_mb": 170,
    "pass": true,
    "checks": [
     {
@@ -1142,7 +1156,7 @@
      "source": "Figure 3G printed dorsal D1 matrix GIPR dot color (~2.4-2.8)",
      "kind": "discrepancy",
      "required": false,
-     "note": "Printed dorsal D1 matrix GIPR reads ~2.4-2.8 on the colorbar, whereas Data S7 Tab 15 pseudobulk logCPM_Dorsal is 0.114 (across 49 shared dots, print correlates at r = 0.79 and sits ~0.9 log-units higher on average, likely reflecting single-nucleus expression from controlled nemo:col-aa012a9)."
+     "note": "Printed dorsal D1 matrix GIPR reads ~2.4-2.8 on the colorbar, whereas Data S7 Tab 15 pseudobulk logCPM_Dorsal is 0.114 (across 49 shared dots, print sits ~0.9 log-units higher on average, r = 0.79; the printed LogCPM quantity is not specified in the legend or Methods and its cause is not identified)."
     },
     {
      "metric": "d1_matrix_glp2r_dorsal_logcpm",
@@ -1156,7 +1170,7 @@
      "source": "Figure 3G printed dorsal D1 matrix GLP2R dot color (~2.5)",
      "kind": "discrepancy",
      "required": false,
-     "note": "Printed dorsal D1 matrix GLP2R reads ~2.5 on the colorbar, whereas Data S7 Tab 15 pseudobulk logCPM_Dorsal is 0.613 (same pseudobulk-versus-single-nucleus color-scale offset as GIPR)."
+     "note": "Printed dorsal D1 matrix GLP2R reads ~2.5 on the colorbar, whereas Data S7 Tab 15 pseudobulk logCPM_Dorsal is 0.613 (across 49 shared dots, print sits ~0.9 log-units higher on average, r = 0.79; the printed LogCPM quantity is not specified in the legend or Methods and its cause is not identified)."
     },
     {
      "metric": "n_present_6msn_dots",
@@ -1193,13 +1207,13 @@
    ],
    "code_hashes": {
     "recipes/_atlas_helpers.py": "dab7f7d64bdc7a457758c94a6807d618a44551f397b34a84ba7ed8d38ae93c64",
-    "recipes/fig3g.py": "7b15bdf6eb8b7f2548234dff66f7c90a2f449d88e1bb60a6856e99b4529bfb9a"
+    "recipes/fig3g.py": "697bcb0487f70a3d8a2e39ce5bc03904bc06ad33a385ce24cb4b51f9f530ecce"
    },
-   "recipe_hash": "e34fe789841ef681e5002ce297389c3a115824fc40488cff95bc752628d83bd6",
+   "recipe_hash": "d3cf2d565a47c4b78b866199b6290d75d119409be6bd29f60ce57ab39a7e6d53",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "4e1777a721317067b0b6982fcfa6019d0c9cf89400051e3d7da355bc17250c53",
-   "at": "2026-12-09T14:36:09-05:00"
+   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
+   "at": "2026-12-09T14:46:48-05:00"
   },
   "fig4a": {
    "panel": "Figure 4A",
@@ -1332,13 +1346,13 @@
    "recipe_hash": "a35bf2de3692a2ff4d3a6ce9d9cb8329edec0e4ac232e0c63cf049888ab0e9be",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "4e1777a721317067b0b6982fcfa6019d0c9cf89400051e3d7da355bc17250c53",
-   "at": "2026-12-09T14:35:42-05:00"
+   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
+   "at": "2026-12-09T14:46:22-05:00"
   },
   "fig4b": {
    "panel": "Figure 4B",
    "status": "ok",
-   "seconds": 8.4,
+   "seconds": 8.5,
    "peak_rss_mb": 752,
    "pass": true,
    "checks": [
@@ -1438,13 +1452,13 @@
    "recipe_hash": "110a89b1a861126a5182fed184ff04deabf7c966cd474ccc0228e7a6b344fff3",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "4e1777a721317067b0b6982fcfa6019d0c9cf89400051e3d7da355bc17250c53",
-   "at": "2026-12-09T14:36:17-05:00"
+   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
+   "at": "2026-12-09T14:46:57-05:00"
   },
   "fig4c": {
    "panel": "Figure 4C",
    "status": "ok",
-   "seconds": 3.8,
+   "seconds": 3.9,
    "peak_rss_mb": 160,
    "pass": true,
    "checks": [
@@ -1502,13 +1516,13 @@
    "recipe_hash": "58bb7633117026fb8e4d01f613e811cb5419c5c2d446f0ef97b60d003aa27ab5",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "4e1777a721317067b0b6982fcfa6019d0c9cf89400051e3d7da355bc17250c53",
-   "at": "2026-12-09T14:36:21-05:00"
+   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
+   "at": "2026-12-09T14:47:01-05:00"
   },
   "fig4di": {
    "panel": "Figure 4D(i)",
    "status": "ok",
-   "seconds": 2.7,
+   "seconds": 2.9,
    "peak_rss_mb": 155,
    "pass": true,
    "checks": [
@@ -1552,14 +1566,14 @@
    "recipe_hash": "4f36894f0d636b0411a793819eab26a77d417c8978b1a5541bd4d90ca5b95602",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "4e1777a721317067b0b6982fcfa6019d0c9cf89400051e3d7da355bc17250c53",
-   "at": "2026-12-09T14:36:24-05:00"
+   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
+   "at": "2026-12-09T14:47:04-05:00"
   },
   "fig4f": {
    "panel": "Figure 4F",
    "status": "ok",
-   "seconds": 3.4,
-   "peak_rss_mb": 172,
+   "seconds": 3.3,
+   "peak_rss_mb": 173,
    "pass": true,
    "checks": [
     {
@@ -1602,14 +1616,14 @@
    "recipe_hash": "64417dbefc0255e1edadaca4b6e5b54a39d4096e2d31d162a336b77c4f36e3e2",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "4e1777a721317067b0b6982fcfa6019d0c9cf89400051e3d7da355bc17250c53",
-   "at": "2026-12-09T14:36:27-05:00"
+   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
+   "at": "2026-12-09T14:47:07-05:00"
   },
   "fig4g": {
    "panel": "Figure 4G",
    "status": "ok",
    "seconds": 3.9,
-   "peak_rss_mb": 229,
+   "peak_rss_mb": 227,
    "pass": true,
    "checks": [
     {
@@ -1666,13 +1680,13 @@
    "recipe_hash": "8ffbf58f941150da2a37d8351adcf9b6d6530d259a55409387cfcde7a63db01b",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "4e1777a721317067b0b6982fcfa6019d0c9cf89400051e3d7da355bc17250c53",
-   "at": "2026-12-09T14:36:31-05:00"
+   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
+   "at": "2026-12-09T14:47:11-05:00"
   },
   "fig4h": {
    "panel": "Figure 4H",
    "status": "ok",
-   "seconds": 2.3,
+   "seconds": 2.5,
    "peak_rss_mb": 150,
    "pass": true,
    "checks": [
@@ -1744,14 +1758,14 @@
    "recipe_hash": "23c8b441051821a2a14826f443f3c4ab8e2a288b55f6e23df78f96e1dad189da",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "4e1777a721317067b0b6982fcfa6019d0c9cf89400051e3d7da355bc17250c53",
-   "at": "2026-12-09T14:36:33-05:00"
+   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
+   "at": "2026-12-09T14:47:14-05:00"
   },
   "fig4i": {
    "panel": "Figure 4I",
    "status": "ok",
-   "seconds": 3.5,
-   "peak_rss_mb": 151,
+   "seconds": 3.6,
+   "peak_rss_mb": 150,
    "pass": true,
    "checks": [
     {
@@ -1808,14 +1822,14 @@
    "recipe_hash": "f68194a021acb813cc3d1d8adcb40670a1533bbc4cf975743fd2bc86bc44a49c",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "4e1777a721317067b0b6982fcfa6019d0c9cf89400051e3d7da355bc17250c53",
-   "at": "2026-12-09T14:36:37-05:00"
+   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
+   "at": "2026-12-09T14:47:17-05:00"
   },
   "fig5a": {
    "panel": "Figure 5A",
    "status": "ok",
-   "seconds": 9.9,
-   "peak_rss_mb": 335,
+   "seconds": 10.4,
+   "peak_rss_mb": 336,
    "pass": true,
    "checks": [
     {
@@ -1900,14 +1914,14 @@
    "recipe_hash": "71a572282a086807835b822e27985af18272eb35c153e955e8c17b9ea799db51",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "4e1777a721317067b0b6982fcfa6019d0c9cf89400051e3d7da355bc17250c53",
-   "at": "2026-12-09T14:36:47-05:00"
+   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
+   "at": "2026-12-09T14:47:28-05:00"
   },
   "fig5bi": {
    "panel": "Figure 5B(i)",
    "status": "ok",
-   "seconds": 2.9,
-   "peak_rss_mb": 170,
+   "seconds": 2.8,
+   "peak_rss_mb": 171,
    "pass": true,
    "checks": [
     {
@@ -1978,8 +1992,8 @@
    "recipe_hash": "a5d89229e436bf37c7ec2d0df7b61bab513c7d48a7927a1deef4be6724e7dd9d",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "4e1777a721317067b0b6982fcfa6019d0c9cf89400051e3d7da355bc17250c53",
-   "at": "2026-12-09T14:36:50-05:00"
+   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
+   "at": "2026-12-09T14:47:30-05:00"
   },
   "fig5c": {
    "panel": "Figure 5C",
@@ -2028,8 +2042,8 @@
    "recipe_hash": "c865b64b5ab218cd7c80c16dbce1f502d8caa84406d275de0ad880dd4f18260c",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "4e1777a721317067b0b6982fcfa6019d0c9cf89400051e3d7da355bc17250c53",
-   "at": "2026-12-09T14:36:52-05:00"
+   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
+   "at": "2026-12-09T14:47:33-05:00"
   },
   "fig5d": {
    "panel": "Figure 5D",
@@ -2106,14 +2120,14 @@
    "recipe_hash": "e725047dca61e033fabfa9f4b95c0df7e1fd90b154d3fc9e9d44e8e758dfc06c",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "4e1777a721317067b0b6982fcfa6019d0c9cf89400051e3d7da355bc17250c53",
-   "at": "2026-12-09T14:36:55-05:00"
+   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
+   "at": "2026-12-09T14:47:36-05:00"
   },
   "fig6a": {
    "panel": "Figure 6A",
    "status": "ok",
-   "seconds": 5.0,
-   "peak_rss_mb": 255,
+   "seconds": 5.1,
+   "peak_rss_mb": 254,
    "pass": true,
    "checks": [
     {
@@ -2170,8 +2184,8 @@
    "recipe_hash": "aeeda15099f043d6bc57b245f6aefce1edd5ef3aa04eb39552ddd91cfc345358",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "4e1777a721317067b0b6982fcfa6019d0c9cf89400051e3d7da355bc17250c53",
-   "at": "2026-12-09T14:37:00-05:00"
+   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
+   "at": "2026-12-09T14:47:41-05:00"
   },
   "fig6d": {
    "panel": "Figure 6D",
@@ -2305,8 +2319,8 @@
    "recipe_hash": "8b85ebf1d4658ccae0cb94c5948a4b3ba62fa273af0f9a78e2f04c039a072244",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "4e1777a721317067b0b6982fcfa6019d0c9cf89400051e3d7da355bc17250c53",
-   "at": "2026-12-09T14:35:42-05:00"
+   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
+   "at": "2026-12-09T14:46:22-05:00"
   },
   "fig6e": {
    "panel": "Figure 6E",
@@ -2538,8 +2552,8 @@
    "recipe_hash": "ce7ec509b6ee85ab44d0008841d0e4665561b72325a4218e3154ea415055ae4e",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "4e1777a721317067b0b6982fcfa6019d0c9cf89400051e3d7da355bc17250c53",
-   "at": "2026-12-09T14:35:42-05:00"
+   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
+   "at": "2026-12-09T14:46:22-05:00"
   },
   "fig6f": {
    "panel": "Figure 6F",
@@ -2715,8 +2729,8 @@
    "recipe_hash": "f5940cdc1d0d933effe5757f5d835ec70bdb0dfbf6fa9441d8ebcd2cf321e23d",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "4e1777a721317067b0b6982fcfa6019d0c9cf89400051e3d7da355bc17250c53",
-   "at": "2026-12-09T14:35:42-05:00"
+   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
+   "at": "2026-12-09T14:46:22-05:00"
   },
   "fig6g": {
    "panel": "Figure 6G",
@@ -2836,8 +2850,8 @@
    "recipe_hash": "312b426e993a1dcc2ebf64fb3b4869c32697696f7fe23ad4c65c9ecda320664f",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "4e1777a721317067b0b6982fcfa6019d0c9cf89400051e3d7da355bc17250c53",
-   "at": "2026-12-09T14:35:42-05:00"
+   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
+   "at": "2026-12-09T14:46:22-05:00"
   },
   "fig7a": {
    "panel": "Figure 7A(i-iv)",
@@ -3195,8 +3209,8 @@
    "recipe_hash": "e5f207207ca45437035dbd265599909de7d2723162cc168b349fb718ca6444fb",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "4e1777a721317067b0b6982fcfa6019d0c9cf89400051e3d7da355bc17250c53",
-   "at": "2026-12-09T14:35:42-05:00"
+   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
+   "at": "2026-12-09T14:46:22-05:00"
   },
   "fig7b": {
    "panel": "Figure 7B",
@@ -3316,8 +3330,8 @@
    "recipe_hash": "1984afd369ecd2457de7b5b99d8116a8525d650473a1905326d183593410ad24",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "4e1777a721317067b0b6982fcfa6019d0c9cf89400051e3d7da355bc17250c53",
-   "at": "2026-12-09T14:35:42-05:00"
+   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
+   "at": "2026-12-09T14:46:22-05:00"
   },
   "fig7ciii": {
    "panel": "Figure 7C(iii)",
@@ -3464,8 +3478,8 @@
    "recipe_hash": "3532c4e9800d0248fb2d6ef91ce8ed538f546fe80740a042ad424c161c2ed39f",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "4e1777a721317067b0b6982fcfa6019d0c9cf89400051e3d7da355bc17250c53",
-   "at": "2026-12-09T14:35:42-05:00"
+   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
+   "at": "2026-12-09T14:46:22-05:00"
   },
   "fig7d": {
    "panel": "Figure 7D(i-ii)",
@@ -3571,8 +3585,8 @@
    "recipe_hash": "2dd81dd2341c3204307fd83fe37f42af3dae405ce9346845d52d4b279306a1ad",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "4e1777a721317067b0b6982fcfa6019d0c9cf89400051e3d7da355bc17250c53",
-   "at": "2026-12-09T14:35:42-05:00"
+   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
+   "at": "2026-12-09T14:46:22-05:00"
   },
   "fig7e": {
    "panel": "Figure 7E",
@@ -3762,8 +3776,8 @@
    "recipe_hash": "9267678ec12866d560fb68e8357a3d1f677ed948f4539b0a47493f35d7702277",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "4e1777a721317067b0b6982fcfa6019d0c9cf89400051e3d7da355bc17250c53",
-   "at": "2026-12-09T14:35:42-05:00"
+   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
+   "at": "2026-12-09T14:46:22-05:00"
   },
   "fig7fi": {
    "panel": "Figure 7F(i)",
@@ -3826,8 +3840,8 @@
    "recipe_hash": "fb411347fb25b25dee1dccdbf3ef4a5765ed514028febf8a55598452f44cd71b",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "4e1777a721317067b0b6982fcfa6019d0c9cf89400051e3d7da355bc17250c53",
-   "at": "2026-12-09T14:35:42-05:00"
+   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
+   "at": "2026-12-09T14:46:22-05:00"
   }
  },
  "pass": true,
