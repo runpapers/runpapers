@@ -98,6 +98,15 @@
      "warnings": [
       "Zenodo draft 25107521 uploaded, but attaching community 'runpapers' failed: PUT https://zenodo.org/api/records/25107521/draft/review: HTTP 400 b'{\"status\": 400, \"message\": \"You cannot create a review for a new version of a published record.\"}'"
      ]
+    },
+    "zenodo": {
+     "at": "2026-12-11T17:51:16-05:00",
+     "deposition_id": 25107521,
+     "doi": "10.5281/zenodo.25107521",
+     "concept_doi": "10.5281/zenodo.25025315",
+     "url": "https://zenodo.org/record/25107521",
+     "preview_file": "runpapers-10-1016-j-cell-2026-08-006-v0.2.0-figures.pdf",
+     "draft": false
     }
    }
   }
@@ -105,10 +114,8 @@
  "pack_hash": "c6ce393082c731de2c22725cf37d7d87677386e5ffca7974e067e885be53f0ea",
  "zenodo": {
   "zenodo": {
-   "deposition_id": 25025316,
-   "concept_doi": "10.5281/zenodo.25025315",
-   "draft_id": 25107521,
-   "reserved_doi": "10.5281/zenodo.25107521"
+   "deposition_id": 25107521,
+   "concept_doi": "10.5281/zenodo.25025315"
   }
  }
 }
