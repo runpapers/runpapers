@@ -8,19 +8,29 @@
 #   "h5py>=3.10",
 #   "matplotlib>=3.8",
 #   "openpyxl>=3.1",
+#   "scikit-learn>=1.4",
+#   "umap-learn>=0.5.5",
+#   "pynndescent>=0.5.11",
 # ]
 # ///
-"""Reproduce Figure 2E(ii) (Visium HD spatial transcriptomics of CHAT, ADCYAP1, and GNRH1 in PN human caudate)."""
+"""Reproduce Figure 2E(ii): Human snRNA-seq CHAT interneuron GNRH1/ADCYAP1 UMAPs paired with Visium HD spatial transcriptomics in PN human caudate (Linville et al., Cell 2026)."""
 
 from __future__ import annotations
 
+import os
 import sys
 import time
 from pathlib import Path
 
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("MKL_NUM_THREADS", "1")
+os.environ.setdefault("NUMBA_NUM_THREADS", "1")
+
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.patches as patches
+from matplotlib.colors import LinearSegmentedColormap
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -28,6 +38,7 @@ import pandas as pd
 THIS_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(THIS_DIR))
 
+from _chat_subcluster import compute_chat_subcluster_umap
 from _track3b_utils import (
     cluster_points,
     compute_spatial_score,
@@ -55,8 +66,8 @@ def detect_chat_circles(
     m = (
         (obs["x"].to_numpy() >= x0)
         & (obs["x"].to_numpy() <= x1)
-        & (obs["y"].to_numpy() >= y0)
         & (obs["y"].to_numpy() <= y1)
+        & (obs["y"].to_numpy() >= y0)
         & (obs["CHAT_s3_score"].to_numpy() > 0.05)
     )
     xy = obs.loc[m, ["x", "y"]].to_numpy(dtype=np.float64)
@@ -95,21 +106,30 @@ def _pie_stats(mask: np.ndarray, adcy: np.ndarray, gnrh: np.ndarray) -> dict:
 
 def main() -> None:
     t0 = time.perf_counter()
-    data_dir, out_dir, _seed = get_env_paths()
+    data_dir, out_dir, seed = get_env_paths()
 
+    # 1. Human snRNA-seq CHAT interneuron subcluster UMAP (identical geometry to fig2ei.py)
+    chat_sn = compute_chat_subcluster_umap(
+        data_dir / "Atlas_otherneurons.rds",
+        genes=["GNRH1", "ADCYAP1"],
+        seed=seed,
+    )
+    chat_xy = chat_sn["xy"]
+    sn_gnrh = chat_sn["gene_data"]["GNRH1"]
+    sn_adcy = chat_sn["gene_data"]["ADCYAP1"]
+    sn_stats = chat_sn["stats"]
+
+    # 2. Visium HD PN caudate spatial analysis (retained verbatim from v0.1.0)
     gene_sets = load_score_gene_sets(data_dir / "score_gene_sets.xlsx")
     s3_chat = load_data_s3_markers(data_dir / "1-s2.0-S0092867426009335-mmc4.xlsx", "CHAT int. DEGs", 2.0, 0.05)
 
     X_pn, obs_pn, var_pn = load_visium_hd_h5ad(data_dir / "GSM9848653_BG_14_008um.h5ad")
-    # Found-only denominator matching run_spatialgenescore.R (colMeans over detected markers)
     obs_pn["CHAT_s3_score"], n_chat_s3_var = compute_spatial_score(X_pn, var_pn, s3_chat)
     chat_gs, n_chat_gs_var = compute_spatial_score(X_pn, var_pn, gene_sets["CHAT_gene_score"])
     adcy = get_spatial_gene_log1p(X_pn, var_pn, "ADCYAP1")
     gnrh = get_spatial_gene_log1p(X_pn, var_pn, "GNRH1")
 
-    # Primary pie chart: exact found-only CHAT score at unmodified cutoffs (CHAT > 0.05, ADCYAP1 > 0.6, GNRH1 > 0.6)
     pie_s3 = _pie_stats(obs_pn["CHAT_s3_score"].to_numpy() > 0.05, adcy, gnrh)
-    # Sensitivity checks using score_gene_sets.xlsx (log2FC > 1, 955 genes)
     pie_gs08 = _pie_stats(chat_gs > 0.08, adcy, gnrh)
     pie_gs05 = _pie_stats(chat_gs > 0.05, adcy, gnrh)
 
@@ -124,36 +144,62 @@ def main() -> None:
     roi1_circles = detect_chat_circles(obs_pn, adcy, gnrh, CHAT_ROI1, require_neuropeptide=False)
     roi2_circles = detect_chat_circles(obs_pn, adcy, gnrh, CHAT_ROI2, require_neuropeptide=True)
 
-    # Render standalone Figure 2E(ii) cleanly matching the spatial half of fig2e-published.png
+    # Render full Figure 2E(ii) matching fig2eii-published.png 1:1
     plt.rcParams.update({"font.sans-serif": ["DejaVu Sans", "Arial"], "font.size": 8.8})
-    fig = plt.figure(figsize=(7.6, 6.6), dpi=300, facecolor="white")
+    fig = plt.figure(figsize=(7.2, 7.2), dpi=300, facecolor="white")
 
     fig.patches.append(
         patches.FancyBboxPatch(
-            (0.02, 0.02), 0.96, 0.955,
+            (0.018, 0.018), 0.964, 0.964,
             boxstyle="round,pad=0.0,rounding_size=0.03",
             transform=fig.transFigure, facecolor="none", edgecolor="#222222",
             linewidth=1.15, linestyle=(0, (4, 3)),
         )
     )
     fig.text(
-        0.50, 0.952,
-        "(ii) Spatial transcriptomics validates heterogeneous\nexpression of neuropeptides in human caudate",
-        ha="center", va="top", fontsize=11.5, linespacing=1.15,
+        0.50, 0.960,
+        "(ii) Spatial transcriptomics validates heterogeneous\nexpression of neuropeptides:",
+        ha="center", va="top", fontsize=11.6, linespacing=1.16,
     )
 
-    # Top-left: PN caudate Visium HD tissue footprint indicator (clear above zoom line)
-    ax_foot = fig.add_axes([0.365, 0.660, 0.165, 0.168])
+    # Top-left: TWO human snRNA-seq CHAT interneuron UMAP insets (GNRH1, ADCYAP1)
+    umap_cmap = LinearSegmentedColormap.from_list("sn_expr", ["#dadada", "#fcbba1", "#ef3b2c", "#a50f15"])
+    xlo, xhi = np.percentile(chat_xy[:, 0], [0.5, 99.5])
+    ylo, yhi = np.percentile(chat_xy[:, 1], [0.5, 99.5])
+    xpad = 0.08 * (xhi - xlo)
+    ypad = 0.08 * (yhi - ylo)
+
+    for k_i, (g_lbl, g_vec, left_x) in enumerate([
+        ("GNRH1", sn_gnrh, 0.048),
+        ("ADCYAP1", sn_adcy, 0.240),
+    ]):
+        ax_u = fig.add_axes([left_x, 0.625, 0.175, 0.200])
+        ord_i = np.argsort(g_vec)
+        vmax_g = float(np.percentile(g_vec[g_vec > 0], 96)) if (g_vec > 0).any() else 1.0
+        ax_u.scatter(
+            chat_xy[ord_i, 0], chat_xy[ord_i, 1],
+            c=np.clip(g_vec[ord_i], 0.0, vmax_g),
+            cmap=umap_cmap, vmin=0.0, vmax=max(vmax_g, 0.5),
+            s=3.4, alpha=0.92, edgecolors="none", rasterized=True,
+        )
+        ax_u.set_xlim(xlo - xpad, xhi + xpad)
+        ax_u.set_ylim(ylo - ypad, yhi + ypad)
+        ax_u.set_aspect("equal", adjustable="box")
+        ax_u.axis("off")
+        ax_u.set_title(f"${g_lbl}$", fontsize=10.2, pad=3, color="#111111")
+
+    # Top-middle: PN caudate Visium HD capture area footprint
+    ax_foot = fig.add_axes([0.455, 0.675, 0.140, 0.145])
     foot_grid = np.zeros((838 // 4 + 1, 838 // 4 + 1), dtype=np.float32)
     foot_grid[obs_pn["y"].to_numpy() // 4, obs_pn["x"].to_numpy() // 4] = 1.0
     ax_foot.imshow(foot_grid, origin="lower", extent=[0, 838, 0, 838], cmap="Blues", vmin=0, vmax=1.8, interpolation="nearest")
     ax_foot.set_xticks([]); ax_foot.set_yticks([])
     for sp in ax_foot.spines.values():
-        sp.set_edgecolor("#CCCCCC"); sp.set_linewidth(0.7)
-    fig.text(0.447, 0.648, "Capture area mask\nVisium HD (n=1)", ha="center", va="top", fontsize=8.0, color="#222222", linespacing=1.12)
+        sp.set_edgecolor("#cccccc"); sp.set_linewidth(0.7)
+    fig.text(0.525, 0.662, "Visium HD\n(n=1)", ha="center", va="top", fontsize=8.3, color="#222222", linespacing=1.12)
 
     # Top-right: Whole-slice CHAT gene score overview with dashed ROI1 & ROI2 boxes
-    ax_ov = fig.add_axes([0.605, 0.565, 0.300, 0.258])
+    ax_ov = fig.add_axes([0.635, 0.600, 0.290, 0.242])
     ov_grid = np.zeros((838 // 2 + 1, 838 // 2 + 1), dtype=np.float32)
     gx = obs_pn["x"].to_numpy() // 2
     gy = obs_pn["y"].to_numpy() // 2
@@ -169,12 +215,12 @@ def main() -> None:
         sp.set_linewidth(1.05)
     ax_ov.set_title("CHAT gene score (431 markers)", fontsize=9.4, pad=5)
 
-    # Clean zoom connector lines from overview ROI2 down to top corners above zoomed ROI grid
-    fig.add_artist(plt.Line2D([0.680, 0.305], [0.610, 0.528], transform=fig.transFigure, color="#777777", lw=0.75))
-    fig.add_artist(plt.Line2D([0.716, 0.945], [0.610, 0.528], transform=fig.transFigure, color="#777777", lw=0.75))
+    # Clean zoom connector lines from overview ROI2 down to zoomed ROI grid
+    fig.add_artist(plt.Line2D([0.708, 0.285], [0.642, 0.548], transform=fig.transFigure, color="#777777", lw=0.75))
+    fig.add_artist(plt.Line2D([0.742, 0.942], [0.642, 0.548], transform=fig.transFigure, color="#777777", lw=0.75))
 
     # Left: Pie chart & legend
-    ax_pie = fig.add_axes([0.055, 0.305, 0.210, 0.205])
+    ax_pie = fig.add_axes([0.045, 0.305, 0.205, 0.200])
     ax_pie.pie(
         [pie_s3["pct_adcy"], pie_s3["pct_both"], pie_s3["pct_gnrh"], pie_s3["pct_neither"]],
         colors=["#D7191C", "#636363", "#2B7BBA", "#CCCCCC"],
@@ -191,17 +237,17 @@ def main() -> None:
         ("#CCCCCC", "neither", False),
     ]
     for k, (col, lbl, ital) in enumerate(leg_rows):
-        yy = 0.272 - k * 0.032
+        yy = 0.270 - k * 0.032
         fig.patches.append(
-            patches.Rectangle((0.085, yy - 0.008), 0.024, 0.019, transform=fig.transFigure,
+            patches.Rectangle((0.068, yy - 0.008), 0.025, 0.019, transform=fig.transFigure,
                               facecolor=col, edgecolor="#333333", linewidth=0.65)
         )
         tcol = col if col != "#CCCCCC" else "#666666"
-        fig.text(0.120, yy + 0.001, lbl, ha="left", va="center", fontsize=9.5,
+        fig.text(0.104, yy + 0.001, lbl, ha="left", va="center", fontsize=9.5,
                  color=tcol, style=("italic" if ital else "normal"))
 
     # 2 x 3 zoomed ROI grid (ROI1 top, ROI2 bottom; CHAT gene score, ADCYAP1, GNRH1)
-    gs_roi = fig.add_gridspec(2, 3, left=0.305, right=0.945, bottom=0.128, top=0.495, wspace=0.06, hspace=0.09)
+    gs_roi = fig.add_gridspec(2, 3, left=0.285, right=0.942, bottom=0.125, top=0.515, wspace=0.06, hspace=0.09)
     col_specs = [
         ("CHAT gene score", chat_log, 0.0, 0.20, False),
         ("ADCYAP1", adcy, 0.0, 2.5, True),
@@ -229,7 +275,6 @@ def main() -> None:
             )
             if c_i == 2:
                 im_gene_ref = im
-            # Radius 6.2 bins gives crisp rim separation between adjacent ROI1 somata (415,378) and (427,366)
             for cx, cy, _ in circs:
                 ax.add_patch(patches.Circle((cx, cy), radius=6.2, fill=False, edgecolor="black", lw=1.55, zorder=4))
             ax.set_xlim(x0 - 0.5, x1 + 0.5)
@@ -246,12 +291,12 @@ def main() -> None:
                 ax.text(x1 - 21.5, y0 + 11.2, "200 µm", ha="center", va="bottom", fontsize=8.2, color="black", zorder=5)
 
     # Bottom colorbar for zoomed ROIs: log exp. 0 .. 2.5
-    ax_cb2 = fig.add_axes([0.520, 0.056, 0.220, 0.028])
+    ax_cb2 = fig.add_axes([0.505, 0.056, 0.220, 0.026])
     cb2 = fig.colorbar(im_gene_ref, cax=ax_cb2, orientation="horizontal")
     cb2.set_ticks([])
     cb2.outline.set_linewidth(0.65)
-    fig.text(0.506, 0.070, "log exp.   0", ha="right", va="center", fontsize=9.0)
-    fig.text(0.752, 0.070, "2.5", ha="left", va="center", fontsize=9.0)
+    fig.text(0.491, 0.069, "log exp.   0", ha="right", va="center", fontsize=9.0)
+    fig.text(0.737, 0.069, "2.5", ha="left", va="center", fontsize=9.0)
 
     fig.savefig(out_dir / "fig2eii.png", dpi=300)
     fig.savefig(out_dir / "fig2eii.pdf", dpi=300)
@@ -280,13 +325,26 @@ def main() -> None:
         "roi1_adcyap1_circle_present": bool(any(np.hypot(c[0] - 427.0, c[1] - 366.5) <= 4.0 for c in roi1_circles)),
         "roi2_adcyap1_circle_present": bool(any(np.hypot(c[0] - 240.0, c[1] - 200.5) <= 4.0 for c in roi2_circles)),
         "roi2_gnrh1_circle_present": bool(any(np.hypot(c[0] - 284.0, c[1] - 196.0) <= 4.0 for c in roi2_circles)),
+        "snrna_chat_total_nuclei": sn_stats["n_chat_total"],
+        "snrna_chat_gnrh1_pos_pct": sn_stats["gnrh1_pos_pct"],
+        "snrna_chat_adcyap1_pos_pct": sn_stats["adcyap1_pos_pct"],
+        "snrna_chat_both_pos_pct": sn_stats["both_pos_pct"],
+        "snrna_chat_adcyap1_drd2_pct": sn_stats["adcyap1_drd2_pct"],
+        "snrna_chat_adcyap1_pth2r_pct": sn_stats["adcyap1_pth2r_pct"],
+        "snrna_chat_gnrh1_gt_25pct": bool(sn_stats["gnrh1_pos_pct"] > 25.0),
+        "snrna_chat_adcyap1_gt_15pct": bool(sn_stats["adcyap1_pos_pct"] > 15.0),
+        "snrna_adcyap1_enriched_in_chat_drd2": bool(sn_stats["adcyap1_drd2_pct"] > sn_stats["adcyap1_pth2r_pct"]),
     }
     write_outputs(
         out_dir=out_dir,
         recipe_id="fig2eii",
         panel="Figure 2E(ii)",
         script_path=Path(__file__).resolve(),
-        helper_paths=[THIS_DIR / "_track3b_utils.py", THIS_DIR / "_rds_reader.py"],
+        helper_paths=[
+            THIS_DIR / "_track3b_utils.py",
+            THIS_DIR / "_rds_reader.py",
+            THIS_DIR / "_chat_subcluster.py",
+        ],
         metrics=metrics,
         elapsed_s=time.perf_counter() - t0,
         figures=["fig2eii.png", "fig2eii.pdf"],

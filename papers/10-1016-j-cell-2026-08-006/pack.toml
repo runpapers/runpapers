@@ -12,7 +12,7 @@ year = 2026
 license = "Elsevier All Rights Reserved"
 
 [pack]
-version = "0.1.0"
+version = "0.2.0"
 summary = "Cross-species human and mouse single-nucleus RNA-seq, single-cell PacBio HTT CAG repeat sizing (scMOSAIC), and Visium HD 8-um spatial transcriptomics atlas of the striatum covering aging, dorsoventral specialization, GWAS genetic risk, chronic clozapine pharmacology, and early-grade Huntington's disease MSN de-repression."
 license = "CC-BY-4.0"
 code_license = "MIT"
@@ -59,6 +59,18 @@ filename = "1-s2.0-S0092867426009335-mmc5.xlsx"
 size = 28063911
 md5 = "91643ce44e12b8471619696249889a8c"
 sha256 = "b328b62355a3a280462f773ce7310541a2feba380a549c611f32535cb7e4de39"
+source = "Cell 189(20), 6490-6521.e1-e19 (2026-10-01), PII S0092867426009335, Elsevier Open CDN"
+license = "Elsevier Inc. All rights reserved (published supplemental spreadsheet hosted on Elsevier CDN; cite Linville et al., Cell 2026)"
+access = "open"
+
+[[data]]
+id = "data_s5"
+title = "Data S5 (mmc6.xlsx): Marker genes and enriched pathways for D1 interface (P31), D1/3 granular (P32), and CHAT interneuron (P33) subclusters"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0092867426009335-mmc6.xlsx"
+filename = "1-s2.0-S0092867426009335-mmc6.xlsx"
+size = 27264349
+md5 = "ec55db5da97d3835582907650706374e"
+sha256 = "c7d95f66ed282d74e0950ccdd65a62e651e4e87e008f58cf23372f51754a34f6"
 source = "Cell 189(20), 6490-6521.e1-e19 (2026-10-01), PII S0092867426009335, Elsevier Open CDN"
 license = "Elsevier Inc. All rights reserved (published supplemental spreadsheet hosted on Elsevier CDN; cite Linville et al., Cell 2026)"
 access = "open"
@@ -393,27 +405,101 @@ source = "NCBI GEO GSE337131 / GSM9848654 (public release 2026)"
 license = "NCBI GEO public repository (unrestricted research use; cite Linville et al., Cell 2026)"
 access = "open"
 
-# --- Controlled-Access Human SCORCH Atlas Cohort (Never Downloaded by RunPapers) ---
+# --- Open Human Striatal Single-Nucleus Seurat Objects & Immutable OmniPath CellChatDB ---
+
+[[data]]
+id = "human_atlas_allcells_rds"
+title = "Annotated human striatal all-cells Seurat v5 object (671,495 nuclei across 69 donors, 109 libraries, 38 cell types, 58 subtypes)"
+url = "https://www.dropbox.com/scl/fo/ejv1u8nc6v8wrbs28ydas/AN7kPNikClg4ss6IqwRkG4E/Atlas_allcells.rds?rlkey=38cbzw85fd0ainve8rw7iheey&st=xb4lxiww&dl=1"
+filename = "Atlas_allcells.rds"
+size = 4844038191
+md5 = "78772bfa1357ece9ba475ea9dbded02a"
+sha256 = "a7f74581f5b88330dad89b6ed68c0dcd95e02f8c4b6ad1b690c46e95e8ed5a7c"
+source = "SCORCH NeMO Archive collection nemo:col-aa012a9 (author-provided staging copy SCORCH_Upload_260901 pending NeMO anonymous download; Linville et al., Cell 2026)"
+license = "SCORCH / NeMO Archive de-identified processed count release terms (nemo:col-aa012a9; cite Linville et al., Cell 2026)"
+access = "open"
+
+[[data]]
+id = "human_atlas_msn_rds"
+title = "Annotated human striatal medium spiny neuron Seurat v5 object (218,761 nuclei, 9 cell types, 10 subtypes, counts/data layers, PCA and UMAP)"
+url = "https://www.dropbox.com/scl/fo/ejv1u8nc6v8wrbs28ydas/AFPBvOFkjVxm70VDULs6tu4/Atlas_MSN.rds?rlkey=38cbzw85fd0ainve8rw7iheey&st=xb4lxiww&dl=1"
+filename = "Atlas_MSN.rds"
+size = 5508004975
+md5 = "fb1a129a8f33bd9a9a5bf05437f9d8d3"
+sha256 = "187eb026cc1a6ceb2fd2422e56825f3d94bb7e6fa854ff5fa457279436856a72"
+source = "SCORCH NeMO Archive collection nemo:col-aa012a9 (author-provided staging copy SCORCH_Upload_260901 pending NeMO anonymous download; Linville et al., Cell 2026)"
+license = "SCORCH / NeMO Archive de-identified processed count release terms (nemo:col-aa012a9; cite Linville et al., Cell 2026)"
+access = "open"
+
+[[data]]
+id = "human_atlas_otherneurons_rds"
+title = "Annotated human striatal non-MSN neuron Seurat v5 object (23,509 nuclei, 13 cell types, 21 subtypes, counts/data layers, PCA and UMAP)"
+url = "https://www.dropbox.com/scl/fo/ejv1u8nc6v8wrbs28ydas/AF1McaZ_usMbQacwJ0eNm7Q/Atlas_otherneurons.rds?rlkey=38cbzw85fd0ainve8rw7iheey&st=xb4lxiww&dl=1"
+filename = "Atlas_otherneurons.rds"
+size = 616074945
+md5 = "58e0550e9a04323da2f23dfe7a03a824"
+sha256 = "56f3de9ca7c564f30713115ce3b8b7ceea0361f1488d11ac343bd91329789735"
+source = "SCORCH NeMO Archive collection nemo:col-aa012a9 (author-provided staging copy SCORCH_Upload_260901 pending NeMO anonymous download; Linville et al., Cell 2026)"
+license = "SCORCH / NeMO Archive de-identified processed count release terms (nemo:col-aa012a9; cite Linville et al., Cell 2026)"
+access = "open"
+
+[[data]]
+id = "omnipath_cellchatdb_interactions_20250813"
+title = "OmniPath dated archive snapshot (20230728-20250813) of curated human ligand-receptor interactions including CellChatDB category annotations"
+url = "https://archive.omnipathdb.org/omnipath_webservice_interactions__20230728-20250813.tsv.xz"
+filename = "omnipath_webservice_interactions__20230728-20250813.tsv.xz"
+size = 25441316
+md5 = "8fa219c69f14baaf5f47b047c25164e3"
+sha256 = "02a7af0502dc555d9e325ad6e5ce28577e61320fee2c8897087dd64248f1ad16"
+source = "OmniPath static archive (archive.omnipathdb.org, dated snapshot 20230728-20250813; cite Turei et al., Mol. Syst. Biol. 2021)"
+license = "CC-BY-4.0"
+access = "open"
+
+# --- Controlled-Access Human SCORCH Raw Sequencing Reads (Never Downloaded by RunPapers) ---
 
 [[data]]
 id = "scorch_nemo_human_atlas"
-title = "SCORCH NeMO protected human 69-donor / 109-sample striatal snRNA-seq raw reads and cell-level count matrices"
+title = "SCORCH NeMO protected human 69-donor / 109-sample striatal snRNA-seq raw sequencing reads (FASTQ/BAM)"
 url = "https://assets.nemoarchive.org/col-aa012a9"
 size = 0
 source = "SCORCH NeMO Archive collection nemo:col-aa012a9 / NCBI dbGaP study phs004675.v1.p1"
 license = "NIH dbGaP controlled access (phs004675.v1.p1) and SCORCH NeMO Data Use Certification"
 access = "controlled"
-access_note = "Apply for Authorized Access to NCBI dbGaP study phs004675.v1.p1 (https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004675) and SCORCH NeMO collection nemo:col-aa012a9 (https://assets.nemoarchive.org/col-aa012a9); RunPapers never downloads controlled-access human data."
+access_note = "Apply for Authorized Access to NCBI dbGaP study phs004675.v1.p1 (https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004675) and SCORCH NeMO collection nemo:col-aa012a9 (https://assets.nemoarchive.org/col-aa012a9) for raw sequencing reads; processed single-nucleus Seurat objects are openly provided above."
 
-# --- Recipes (32 Open-Data Main-Figure Panels in Figure Order) ---
+# --- Recipes (41 Open-Data Main-Figure Panels in Figure Order) ---
+
+[[recipes]]
+id = "fig1b"
+title = "UMAP of human striatal medium spiny neuron subtypes across 218,761 nuclei"
+panel = "Figure 1B"
+script = "recipes/fig1b.py"
+data = ["human_atlas_msn_rds"]
+needs = { memory_gb = 16, gpu = false, minutes = 3 }
+
+[[recipes]]
+id = "fig1c"
+title = "UMAP of human non-MSN striatal interneurons and striatal-associated neurons across 23,509 nuclei with unified 31-subcluster legend"
+panel = "Figure 1C"
+script = "recipes/fig1c.py"
+data = ["human_atlas_otherneurons_rds"]
+needs = { memory_gb = 16, gpu = false, minutes = 2 }
 
 [[recipes]]
 id = "fig1d"
-title = "Subtype-specific marker gene counts (Data S3 delta-logCPM > 4) and notable enriched pathways across 21 human striatal neuron subtypes"
+title = "Complete 22-subtype human striatal neuron taxonomy: 38-gene marker dot plot, total nuclei counts, donor-level dorsoventral bias, marker counts, and notable pathways"
 panel = "Figure 1D"
 script = "recipes/fig1d.py"
-data = ["data_s3"]
-needs = { memory_gb = 2, gpu = false, minutes = 2 }
+data = ["human_atlas_allcells_rds", "data_s3"]
+needs = { memory_gb = 32, gpu = false, minutes = 6 }
+
+[[recipes]]
+id = "fig1e"
+title = "Top-50 marker gene expression across human donor metadata (Age, PMI, Sex, and brain bank Source) in seven rare striatal neuron subtypes"
+panel = "Figure 1E"
+script = "recipes/fig1e.py"
+data = ["human_atlas_allcells_rds", "data_s3", "data_s4"]
+needs = { memory_gb = 32, gpu = false, minutes = 12 }
 
 [[recipes]]
 id = "fig1f"
@@ -432,12 +518,60 @@ data = ["gse337131_pn_008um_h5ad", "score_gene_sets", "data_s3"]
 needs = { memory_gb = 16, gpu = false, minutes = 3 }
 
 [[recipes]]
+id = "fig2b"
+title = "Clean-room OmniPath ligand-receptor communication, ligand-receptor dot plot, and CRH/CRHR2 MSN co-expression in adult human striatum"
+panel = "Figure 2B"
+script = "recipes/fig2b.py"
+data = ["human_atlas_allcells_rds", "human_atlas_msn_rds", "omnipath_cellchatdb_interactions_20250813"]
+needs = { memory_gb = 64, gpu = false, minutes = 6 }
+
+[[recipes]]
+id = "fig2c"
+title = "Molecular subtypes of human striatal islands: D1 interface (HTR4 vs CHST9) and D1/3 granular (VIP vs HGF) UMAPs, pathways, and marker dot plots"
+panel = "Figure 2C"
+script = "recipes/fig2c.py"
+data = ["human_atlas_msn_rds", "human_atlas_otherneurons_rds", "data_s5"]
+needs = { memory_gb = 32, gpu = false, minutes = 6 }
+
+[[recipes]]
+id = "fig2ei"
+title = "Two molecular subtypes of human striatal cholinergic interneurons (CHAT-DRD2 vs CHAT-PTH2R): subcluster UMAPs and Data S5 tab P33 pathways"
+panel = "Figure 2E(i)"
+script = "recipes/fig2ei.py"
+data = ["human_atlas_otherneurons_rds", "data_s5"]
+needs = { memory_gb = 16, gpu = false, minutes = 2 }
+
+[[recipes]]
 id = "fig2eii"
-title = "Visium HD spatial transcriptomics of cholinergic interneurons and heterogeneous ADCYAP1 and GNRH1 neuropeptide expression in human caudate"
+title = "Human snRNA-seq CHAT interneuron GNRH1 and ADCYAP1 UMAPs paired with Visium HD spatial transcriptomics in human caudate"
 panel = "Figure 2E(ii)"
 script = "recipes/fig2eii.py"
-data = ["gse337131_pn_008um_h5ad", "score_gene_sets", "data_s3"]
+data = ["human_atlas_otherneurons_rds", "gse337131_pn_008um_h5ad", "score_gene_sets", "data_s3"]
 needs = { memory_gb = 16, gpu = false, minutes = 3 }
+
+[[recipes]]
+id = "fig2f"
+title = "Comparison of CHAT-NGFR neurons to striatal CHAT interneurons across 10 cholinergic and trophic marker genes"
+panel = "Figure 2F(ii)"
+script = "recipes/fig2f.py"
+data = ["human_atlas_otherneurons_rds"]
+needs = { memory_gb = 16, gpu = false, minutes = 2 }
+
+[[recipes]]
+id = "fig3ai"
+title = "Human striatal MSN CNR1-CRYM dorsolateral-ventromedial expression gradient UMAP with dorsal versus ventral region inset"
+panel = "Figure 3A(i)"
+script = "recipes/fig3ai.py"
+data = ["human_atlas_msn_rds"]
+needs = { memory_gb = 32, gpu = false, minutes = 4 }
+
+[[recipes]]
+id = "fig3b"
+title = "Smoothed single-cell zonated expression heatmap across 1,250 dorsolateral-ventromedial genes in 156,892 human matrix MSNs"
+panel = "Figure 3B"
+script = "recipes/fig3b.py"
+data = ["human_atlas_msn_rds", "data_s6"]
+needs = { memory_gb = 32, gpu = false, minutes = 6 }
 
 [[recipes]]
 id = "fig3c"
@@ -449,11 +583,11 @@ needs = { memory_gb = 1, gpu = false, minutes = 1 }
 
 [[recipes]]
 id = "fig3d"
-title = "Paired dorsal putamen versus ventral nucleus accumbens differentially expressed gene counts across human striatal neuron subtypes from Data S7"
+title = "Paired putamen versus nucleus accumbens differentially expressed gene counts and Landau-calibrated harmonic-mean p-values across 21 human striatal neuron subtypes"
 panel = "Figure 3D"
 script = "recipes/fig3d.py"
-data = ["data_s7"]
-needs = { memory_gb = 2, gpu = false, minutes = 2 }
+data = ["human_atlas_allcells_rds", "data_s7"]
+needs = { memory_gb = 32, gpu = false, minutes = 10 }
 
 [[recipes]]
 id = "fig3e"
@@ -473,11 +607,11 @@ needs = { memory_gb = 1, gpu = false, minutes = 1 }
 
 [[recipes]]
 id = "fig3g"
-title = "Dorsal putamen and ventral nucleus accumbens pseudobulk expression and regional enrichment of eight feeding and reward peptide receptors across human MSNs"
+title = "Dorsal and ventral pooled expression, single-nucleus percent expressing, regional enrichment, and ventromedial gradient status of eight feeding and reward peptide receptors across human MSNs"
 panel = "Figure 3G"
 script = "recipes/fig3g.py"
-data = ["data_s6", "data_s7"]
-needs = { memory_gb = 2, gpu = false, minutes = 2 }
+data = ["human_atlas_msn_rds", "data_s6", "data_s7"]
+needs = { memory_gb = 24, gpu = false, minutes = 5 }
 
 [[recipes]]
 id = "fig4a"

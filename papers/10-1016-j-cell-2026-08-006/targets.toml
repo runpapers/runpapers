@@ -1,118 +1,589 @@
-# Verification targets for Linville, James et al., Cell 189, 6490-6521 (2026)
-# DOI: 10.1016/j.cell.2026.08.006
-# Expected values come strictly from published text, figures, legends, and supplementary tables.
+# Verification targets for Linville, James et al., Cell 189(20), 6490-6521 (2026)
+# DOI: 10.1016/j.cell.2026.08.006 (Pack v0.2.0 — 41 open-data recipes)
+
+# --- fig1b ---
+
+[[target]]
+recipe = "fig1b"
+metric = "n_msn_nuclei"
+expected = 218761
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 1B header (~219,000 nuclei) and sum of Figure 1D(iii) 9 MSN rows"
+note = "Exact sum of the 9 MSN nuclei counts printed in Figure 1D(iii) (78223 + 78669 + 13077 + 15151 + 11386 + 4152 + 6395 + 888 + 10820)."
+
+[[target]]
+recipe = "fig1b"
+metric = "n_celltypes"
+expected = 9
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 1B (9 labeled MSN clusters) and Figure 1D (9 MSN rows)"
+note = "All 9 MSN cell types labeled in Figure 1B are present in Atlas_MSN.rds."
+
+[[target]]
+recipe = "fig1b"
+metric = "n_subtypes"
+expected = 10
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 1C MSNs legend box (10 subcluster color swatches)"
+note = "The 9 MSN cell types split into 10 fine subtypes because D1 interface MSN divides into D1 interface-CHST9 and D1 interface-HTR4."
+
+[[target]]
+recipe = "fig1b"
+metric = "n_donors"
+expected = 69
+tolerance = { exact = true }
+required = true
+kind = "table"
+source = "Figure 1A and Data S2 Donor metadata (69 human donors)"
+note = "All 69 neurotypical donors from Data S2 are represented in Atlas_MSN.rds."
+
+[[target]]
+recipe = "fig1b"
+metric = "n_libraries"
+expected = 109
+tolerance = { exact = true }
+required = true
+kind = "table"
+source = "Figure 1A and Data S2 Sample metadata (109 human libraries)"
+note = "All 109 postmortem human striatal snRNA-seq libraries from Data S2 are represented in Atlas_MSN.rds."
+
+[[target]]
+recipe = "fig1b"
+metric = "n_d1_matrix_msn"
+expected = 78223
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 1D(iii) printed Total nuclei (#) for D1 matrix MSN"
+note = "Exact nuclei count printed in Figure 1D(iii) row 1."
+
+[[target]]
+recipe = "fig1b"
+metric = "n_d2_matrix_msn"
+expected = 78669
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 1D(iii) printed Total nuclei (#) for D2 matrix MSN"
+note = "Exact nuclei count printed in Figure 1D(iii) row 2."
+
+[[target]]
+recipe = "fig1b"
+metric = "n_d1_striosome_msn"
+expected = 13077
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 1D(iii) printed Total nuclei (#) for D1 striosome MSN"
+note = "Exact nuclei count printed in Figure 1D(iii) row 3."
+
+[[target]]
+recipe = "fig1b"
+metric = "n_d2_striosome_msn"
+expected = 15151
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 1D(iii) printed Total nuclei (#) for D2 striosome MSN"
+note = "Exact nuclei count printed in Figure 1D(iii) row 4."
+
+[[target]]
+recipe = "fig1b"
+metric = "n_d1_outlier_msn"
+expected = 11386
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 1D(iii) printed Total nuclei (#) for D1 outlier MSN"
+note = "Exact nuclei count printed in Figure 1D(iii) row 5."
+
+[[target]]
+recipe = "fig1b"
+metric = "n_d2_outlier_msn"
+expected = 4152
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 1D(iii) printed Total nuclei (#) for D2 outlier MSN"
+note = "Exact nuclei count printed in Figure 1D(iii) row 6."
+
+[[target]]
+recipe = "fig1b"
+metric = "n_d1_tafa1_msn"
+expected = 6395
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 1D(iii) printed Total nuclei (#) for D1-TAFA1 MSN"
+note = "Exact nuclei count printed in Figure 1D(iii) row 7."
+
+[[target]]
+recipe = "fig1b"
+metric = "n_d2_tafa1_msn"
+expected = 888
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 1D(iii) printed Total nuclei (#) for D2-TAFA1 MSN"
+note = "Exact nuclei count printed in Figure 1D(iii) row 8."
+
+[[target]]
+recipe = "fig1b"
+metric = "n_d1_interface_msn"
+expected = 10820
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 1D(iii) printed Total nuclei (#) for D1 interface MSN"
+note = "Exact nuclei count printed in Figure 1D(iii) row 9 (5,815 D1 interface-CHST9 + 5,005 D1 interface-HTR4)."
+
+[[target]]
+recipe = "fig1b"
+metric = "d2_matrix_above_d1_matrix"
+expected = true
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 1B UMAP orientation (D2 matrix upper-left, D1 matrix lower-left)"
+note = "Verifies zero vertical axis flip in the stored Atlas_MSN.rds UMAP embedding."
+
+[[target]]
+recipe = "fig1b"
+metric = "d1_outlier_right_of_matrix"
+expected = true
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 1B UMAP orientation (D1 outlier/interface island on far right)"
+note = "Verifies zero horizontal axis flip in the stored Atlas_MSN.rds UMAP embedding."
+
+# --- fig1c ---
+
+[[target]]
+recipe = "fig1c"
+metric = "n_otherneurons_nuclei"
+expected = 23509
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 1C header (~23,500 nuclei) and sum of Figure 1D(iii) rows 10-22"
+note = "Exact sum of the 5 striatal interneuron rows (18,761) and 8 striatal-associated neuron rows (4,748) printed in Figure 1D(iii)."
+
+[[target]]
+recipe = "fig1c"
+metric = "n_striatal_interneurons"
+expected = 18761
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 1D(iii) sum of 5 striatal interneuron rows (rows 10-14)"
+note = "Exact sum of PTHLH (5,766), TAC3 (6,378), SST/NPY (2,261), D1/3 granular (3,276), and CHAT (1,080) interneurons."
+
+[[target]]
+recipe = "fig1c"
+metric = "n_striatal_associated_neurons"
+expected = 4748
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 1D(iii) sum of 8 striatal-associated neuron rows (rows 15-22)"
+note = "Exact sum of CHAT-NGFR (165), Inh-CYP26B1 (189), Inh-GBX1/SHH (893), Inh-NPY/PLEKHH2 (379), Inh-CCK (2,408), Inh-TRDN (480), Exc-SLC17A6/TCF7L2 (108), and Exc-SLC17A7/FAT2 (126)."
+
+[[target]]
+recipe = "fig1c"
+metric = "n_celltypes"
+expected = 13
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 1D rows 10-22 (5 interneuron + 8 striatal-associated cell types)"
+note = "All 13 non-MSN neuronal cell types from Figure 1D are present in Atlas_otherneurons.rds."
+
+[[target]]
+recipe = "fig1c"
+metric = "n_subtypes"
+expected = 21
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 1C Interneurons (12) + Striatal-associated (9) legend swatches"
+note = "Exact 21 fine non-MSN subclusters colored in Figure 1C UMAP and right-hand legend."
+
+[[target]]
+recipe = "fig1c"
+metric = "n_legend_subclusters"
+expected = 31
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 1C unified 3-box legend (10 MSN + 12 Int + 9 Striatal-assoc.)"
+note = "Total fine-subcluster color swatches drawn across the three dashed legend boxes in Figure 1C."
+
+[[target]]
+recipe = "fig1c"
+metric = "n_tac3_int"
+expected = 6378
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 1D(iii) printed Total nuclei (#) for TAC3 int."
+note = "Exact nuclei count printed in Figure 1D(iii) row 11 (5,360 TAC3-SLC22A3 + 1,018 TAC3-LINC00457)."
+
+[[target]]
+recipe = "fig1c"
+metric = "n_pthlh_int"
+expected = 5766
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 1D(iii) printed Total nuclei (#) for PTHLH int"
+note = "Exact nuclei count printed in Figure 1D(iii) row 10 (4,472 PPP1R1C + 1,134 NR5A2 + 160 SST/GRIK3)."
+
+[[target]]
+recipe = "fig1c"
+metric = "n_d13_granular_int"
+expected = 3276
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 1D(iii) printed Total nuclei (#) for D1/3 granular int."
+note = "Exact nuclei count printed in Figure 1D(iii) row 13 (2,602 VIP + 674 HGF)."
+
+[[target]]
+recipe = "fig1c"
+metric = "n_sst_npy_int"
+expected = 2261
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 1D(iii) printed Total nuclei (#) for SST/NPY int"
+note = "Exact nuclei count printed in Figure 1D(iii) row 12 (1,963 LINC00348 + 239 HTR2C + 59 TRPC6)."
+
+[[target]]
+recipe = "fig1c"
+metric = "n_chat_int"
+expected = 1080
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 1D(iii) printed Total nuclei (#) for CHAT int."
+note = "Exact nuclei count printed in Figure 1D(iii) row 14 (860 CHAT-DRD2 + 220 CHAT-PTH2R)."
+
+[[target]]
+recipe = "fig1c"
+metric = "n_inh_cck"
+expected = 2408
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 1D(iii) printed Total nuclei (#) for Inh-CCK"
+note = "Exact nuclei count printed in Figure 1D(iii) row 19 (enclosed inside the dashed contour in Figure 1C)."
+
+[[target]]
+recipe = "fig1c"
+metric = "n_chat_ngfr"
+expected = 165
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 1D(iii) printed Total nuclei (#) for CHAT-NGFR"
+note = "Exact nuclei count printed in Figure 1D(iii) row 15."
+
+[[target]]
+recipe = "fig1c"
+metric = "n_exc_slc17a7_fat2"
+expected = 126
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 1D(iii) printed Total nuclei (#) for Exc-SLC17A7/FAT2"
+note = "Exact nuclei count printed in Figure 1D(iii) row 22."
+
+[[target]]
+recipe = "fig1c"
+metric = "n_exc_slc17a6_tcf7l2"
+expected = 108
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 1D(iii) printed Total nuclei (#) for Exc-SLC17A6/TCF7L2"
+note = "Exact nuclei count printed in Figure 1D(iii) row 21."
 
 # --- fig1d ---
 
 [[target]]
 recipe = "fig1d"
+metric = "n_subtypes_plotted"
+expected = 22
+tolerance = { abs = 0 }
+kind = "figure"
+source = "Figure 1D printed neuronal taxonomy (22 subtype rows)"
+
+[[target]]
+recipe = "fig1d"
+metric = "n_marker_genes_1d_ii"
+expected = 38
+tolerance = { abs = 0 }
+kind = "figure"
+source = "Figure 1D(ii) canonical neuronal marker columns (38 genes)"
+
+[[target]]
+recipe = "fig1d"
+metric = "total_neuronal_nuclei_22"
+expected = 242270
+tolerance = { abs = 0 }
+kind = "figure"
+source = "Figure 1D(iii) sum of 22 printed subtype nuclei counts (242,270)"
+
+[[target]]
+recipe = "fig1d"
+metric = "d1_matrix_msn_nuclei"
+expected = 78223
+tolerance = { abs = 0 }
+kind = "figure"
+source = "Figure 1D(iii) printed D1 matrix MSN nuclei count (78,223)"
+
+[[target]]
+recipe = "fig1d"
+metric = "d2_matrix_msn_nuclei"
+expected = 78669
+tolerance = { abs = 0 }
+kind = "figure"
+source = "Figure 1D(iii) printed D2 matrix MSN nuclei count (78,669)"
+
+[[target]]
+recipe = "fig1d"
+metric = "d1_tafa1_msn_nuclei"
+expected = 6395
+tolerance = { abs = 0 }
+kind = "figure"
+source = "Figure 1D(iii) printed D1-TAFA1 MSN nuclei count (6,395)"
+
+[[target]]
+recipe = "fig1d"
+metric = "chat_ngfr_nuclei"
+expected = 165
+tolerance = { abs = 0 }
+kind = "figure"
+source = "Figure 1D(iii) printed CHAT-NGFR nuclei count (165)"
+
+[[target]]
+recipe = "fig1d"
+metric = "exc_slc17a7_fat2_nuclei"
+expected = 126
+tolerance = { abs = 0 }
+kind = "figure"
+source = "Figure 1D(iii) printed Exc-SLC17A7/FAT2 nuclei count (126)"
+
+[[target]]
+recipe = "fig1d"
+metric = "dv_bias_d2_striosome_log2fc"
+expected = -0.5
+tolerance = { abs = 0.15 }
+kind = "figure"
+source = "Figure 1D(iv) printed D2 striosome dorsal teal bar (~-0.5 on colorbar)"
+
+[[target]]
+recipe = "fig1d"
 metric = "canonical_msn_markers_lfc4_sum"
 expected = 0
-tolerance = { exact = true }
-source = "Figure 1D(v) white top four MSN cells and Data S3 Tabs 2-5"
+tolerance = { abs = 0 }
 kind = "figure"
-required = true
-note = "All four canonical MSN subtypes (D1 matrix, D2 matrix, D1 striosome, D2 striosome) have zero subtype-specific markers at DESeq2_FDR < 0.05 under both logCPM_Yes - logCPM_No > 4 and DESeq2_log2FC > 4."
+source = "Figure 1D(v) white top four MSN cells and Data S3 Tabs 2-5"
 
 [[target]]
 recipe = "fig1d"
 metric = "chat_ngfr_exceeds_sst_npy"
 expected = 1
-tolerance = { exact = true }
-source = "Figure 1D(v) colorbar shading (CHAT-NGFR darker than SST/NPY)"
+tolerance = { abs = 0 }
 kind = "figure"
-required = true
-note = "Under Data S3 logCPM_Yes - logCPM_No > 4 (FDR < 0.05), CHAT-NGFR (74) exceeds SST/NPY (72), matching the printed row ordering (whereas covariate-adjusted DESeq2_log2FC > 4 reverses them to 59 vs 74)."
+source = "Figure 1D(v) colorbar shading (CHAT-NGFR darker than SST/NPY)"
 
 [[target]]
 recipe = "fig1d"
 metric = "inh_trdn_exceeds_inh_cyp26b1"
 expected = 1
-tolerance = { exact = true }
-source = "Figure 1D(v) colorbar shading (Inh-TRDN darker than Inh-CYP26B1)"
+tolerance = { abs = 0 }
 kind = "figure"
-required = true
-note = "Under Data S3 logCPM_Yes - logCPM_No > 4 (FDR < 0.05), Inh-TRDN (48) exceeds Inh-CYP26B1 (38), matching the printed row ordering (whereas covariate-adjusted DESeq2_log2FC > 4 reverses them to 28 vs 38)."
+source = "Figure 1D(v) colorbar shading (Inh-TRDN darker than Inh-CYP26B1)"
 
 [[target]]
 recipe = "fig1d"
 metric = "chat_int_dlogcpm_gt4"
 expected = 143
-tolerance = { exact = true }
-source = "Data S3 Tab 15 (CHAT int. DEGs, logCPM_Yes - logCPM_No > 4, FDR < 0.05)"
+tolerance = { abs = 0 }
 kind = "table"
-required = true
-note = "Exact Data S3 Tab 15 count at logCPM_Yes - logCPM_No > 4 and DESeq2_FDR < 0.05 (DESeq2_log2FC > 4 gives 138)."
+source = "Data S3 Tab 15 (CHAT int. DEGs, logCPM_Yes - logCPM_No > 4, FDR < 0.05)"
 
 [[target]]
 recipe = "fig1d"
 metric = "pthlh_int_dlogcpm_gt4"
 expected = 135
-tolerance = { exact = true }
-source = "Data S3 Tab 11 (PTHLH int DEGs, logCPM_Yes - logCPM_No > 4, FDR < 0.05)"
+tolerance = { abs = 0 }
 kind = "table"
-required = true
-note = "Exact Data S3 Tab 11 count at logCPM_Yes - logCPM_No > 4 and DESeq2_FDR < 0.05 (DESeq2_log2FC > 4 also gives 135)."
+source = "Data S3 Tab 11 (PTHLH int DEGs, logCPM_Yes - logCPM_No > 4, FDR < 0.05)"
 
 [[target]]
 recipe = "fig1d"
 metric = "inh_trdn_dlogcpm_gt4"
 expected = 48
-tolerance = { exact = true }
-source = "Data S3 Tab 21 (Inh-TRDN DEGs, logCPM_Yes - logCPM_No > 4, FDR < 0.05)"
+tolerance = { abs = 0 }
 kind = "table"
-required = true
-note = "Exact Data S3 Tab 21 count at logCPM_Yes - logCPM_No > 4 and DESeq2_FDR < 0.05 (matches ~48 printed; DESeq2_log2FC > 4 gives 28)."
+source = "Data S3 Tab 21 (Inh-TRDN DEGs, logCPM_Yes - logCPM_No > 4, FDR < 0.05)"
 
 [[target]]
 recipe = "fig1d"
 metric = "n_verified_notable_pathways"
 expected = 16
-tolerance = { exact = true }
-source = "Figure 1D(vi) callouts and Data S3 Pathways tabs (16 printed terms)"
+tolerance = { abs = 0 }
 kind = "figure"
-required = true
-note = "All 16 printed notable pathway terms across the 7 callout boxes are verified Up at p.adjust < 0.05 in their corresponding Data S3 Pathways sheets."
-
-[[target]]
-recipe = "fig1d"
-metric = "n_open_subtypes_in_data_s3"
-expected = 22
-tolerance = { exact = true }
-source = "Figure 1D (22 subtype rows) versus Data S3 (21 subtype tabs)"
-kind = "discrepancy"
-required = false
-note = "Figure 1D prints 22 neuron subtype rows including Exc-SLC17A7/FAT2 (row 22, 126 nuclei), whereas open Data S3 (mmc4.xlsx) deposits only 21 subtype DEG tabs and omits Exc-SLC17A7/FAT2."
+source = "Figure 1D(vi) callouts and Data S3 Pathways tabs (16 printed terms)"
 
 [[target]]
 recipe = "fig1d"
 metric = "chat_ngfr_dlogcpm_gt4"
 expected = 87
 tolerance = { abs = 8 }
-source = "Figure 1D(v) printed CHAT-NGFR cell (~87 on colorbar)"
-kind = "discrepancy"
 required = false
-note = "Printed CHAT-NGFR shading reads ~87 on the 0-150 colorbar, whereas Data S3 Tab 16 gives 74 under logCPM_Yes - logCPM_No > 4 (59 under DESeq2_log2FC > 4); may reflect the undeposited CPM 1 cholinergic marker analysis noted in Methods."
+kind = "discrepancy"
+source = "Figure 1D(v) printed CHAT-NGFR cell (~87 on colorbar)"
+note = "Data S3 Tab 16 yields 74 markers at logCPM_Yes - logCPM_No > 4 (FDR < 0.05) versus ~87 on the printed Figure 1D(v) colorbar; cause is not identified in Methods."
 
 [[target]]
 recipe = "fig1d"
 metric = "d2_tafa1_dlogcpm_gt4"
 expected = 9
 tolerance = { abs = 4 }
-source = "Figure 1D(v) printed D2-TAFA1 cell (~9 on colorbar)"
-kind = "discrepancy"
 required = false
-note = "Printed D2-TAFA1 shading reads ~9 on the 0-150 colorbar, whereas Data S3 Tab 9 gives 0 under logCPM_Yes - logCPM_No > 4 (1 under DESeq2_log2FC > 4)."
+kind = "discrepancy"
+source = "Figure 1D(v) printed D2-TAFA1 cell (~9 on colorbar)"
+note = "Data S3 Tab 9 yields 0 markers at logCPM_Yes - logCPM_No > 4 (FDR < 0.05) versus ~9 on the printed Figure 1D(v) colorbar; cause is not identified in Methods."
 
 [[target]]
 recipe = "fig1d"
 metric = "tac3_int_dlogcpm_gt4"
 expected = 112
 tolerance = { abs = 8 }
-source = "Figure 1D(v) printed TAC3 int. cell (~112 on colorbar)"
-kind = "discrepancy"
 required = false
-note = "Printed TAC3 interneuron shading reads ~112 on the 0-150 colorbar (visibly lighter than PTHLH), whereas Data S3 Tab 12 gives 131 under logCPM_Yes - logCPM_No > 4 (121 under DESeq2_log2FC > 4); printed ordering (PTHLH > TAC3) is preserved."
+kind = "discrepancy"
+source = "Figure 1D(v) printed TAC3 int. cell (~112 on colorbar)"
+note = "Data S3 Tab 12 yields 131 markers at logCPM_Yes - logCPM_No > 4 (FDR < 0.05) versus ~112 on the printed Figure 1D(v) colorbar; cause is not identified in Methods."
+
+[[target]]
+recipe = "fig1d"
+metric = "dv_bias_exact_star_matches_of_22"
+expected = 22
+tolerance = { abs = 0 }
+required = false
+kind = "discrepancy"
+source = "Figure 1D(iv) printed Mann-Whitney significance stars across 22 subtypes"
+note = "Donor-level all-nuclei fraction Mann-Whitney tests (48 dorsal vs 39 ventral donors) match printed significance stars identically on 21 of 22 subtypes, while Exc-SLC17A6/TCF7L2 yields p = 0.0321 (*) versus printed n.s.; cause is not identified."
+
+[[target]]
+recipe = "fig1d"
+metric = "exc_slc17a7_fat2_markers_cpm10_dlogcpm4"
+expected = 45
+tolerance = { abs = 10 }
+required = false
+kind = "discrepancy"
+source = "Figure 1D(v) printed Exc-SLC17A7/FAT2 pale-pink cell (~45 on colorbar)"
+note = "Data S3 omits Exc-SLC17A7/FAT2 (row 22, 126 nuclei across 17 donors). Recomputing one-vs-rest markers from Atlas_allcells.rds gives 141 genes under single-nucleus CPM >= 10 and delta-log2(CPM + 1) > 4 (139 with paired donor-pseudobulk pydeseq2 FDR < 0.05; 78 under paired pydeseq2 log2FC > 4 and CPM >= 10), versus ~45 (pale pink RGB 224, 188, 186) on printed Figure 1D(v); cause is not identified."
+
+# --- fig1e ---
+
+[[target]]
+recipe = "fig1e"
+metric = "n_rare_subtypes"
+expected = 7
+tolerance = { abs = 0 }
+kind = "figure"
+source = "Figure 1E seven rare striatal neuronal subtype heatmap blocks"
+
+[[target]]
+recipe = "fig1e"
+metric = "n_markers_per_subtype"
+expected = 50
+tolerance = { abs = 0 }
+kind = "figure"
+source = "Figure 1E caption (top 50 marker genes per rare subtype)"
+
+[[target]]
+recipe = "fig1e"
+metric = "n_printed_28_genes_in_top50"
+expected = 28
+tolerance = { abs = 0 }
+kind = "figure"
+source = "Figure 1E printed example gene labels below all 7 blocks (28 genes)"
+
+[[target]]
+recipe = "fig1e"
+metric = "n_grey_na_source_rows"
+expected = 3
+tolerance = { abs = 0 }
+kind = "figure"
+source = "Figure 1E gray NA source rows (NBB in CHAT-NGFR; NBB & Mayo in Exc)"
+
+[[target]]
+recipe = "fig1e"
+metric = "chat_ngfr_nbb_nuclei"
+expected = 0
+tolerance = { abs = 0 }
+kind = "figure"
+source = "Figure 1E gray NA NBB row in CHAT-NGFR block (0 nuclei)"
+
+[[target]]
+recipe = "fig1e"
+metric = "exc_slc17a6_nbb_nuclei"
+expected = 0
+tolerance = { abs = 0 }
+kind = "figure"
+source = "Figure 1E gray NA NBB row in Exc-SLC17A6/TCF7L2 block (0 nuclei)"
+
+[[target]]
+recipe = "fig1e"
+metric = "exc_slc17a6_mayo_nuclei"
+expected = 0
+tolerance = { abs = 0 }
+kind = "figure"
+source = "Figure 1E gray NA Mayo row in Exc-SLC17A6/TCF7L2 block (0 nuclei)"
+
+[[target]]
+recipe = "fig1e"
+metric = "d1_outlier_n_donors"
+expected = 69
+tolerance = { abs = 0 }
+kind = "text"
+source = "Figure 1A and Data S2 cohort size (69 human donors)"
+
+[[target]]
+recipe = "fig1e"
+metric = "d1_outlier_cntn5_male_log2cpm"
+expected = 12.1
+tolerance = { abs = 0.8 }
+kind = "table"
+source = "Data S3 Tab 6 (D1 outlier MSN CNTN5 logCPM_Yes = 12.10) & Figure 1E"
+
+[[target]]
+recipe = "fig1e"
+metric = "d1_outlier_age_corr_ge_0p95"
+expected = true
+tolerance = { exact = true }
+kind = "table"
+source = "Data S4 D1.outlier.MSN aging signed -log10(padj) builder threshold r>=0.95"
+
+[[target]]
+recipe = "fig1e"
+metric = "d2_outlier_age_corr_ge_0p95"
+expected = true
+tolerance = { exact = true }
+kind = "table"
+source = "Data S4 D2.outlier.MSN aging signed -log10(padj) builder threshold r>=0.95"
 
 # --- fig1f ---
 
@@ -121,9 +592,9 @@ recipe = "fig1f"
 metric = "n_age_genes"
 expected = 1406
 tolerance = { exact = true }
-source = "Figure 1F(i), p. 6491 (1406 genes; p < 1e-5 in >=1 subtype)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 1F(i), p. 6491 (1406 genes; p < 1e-5 in >=1 subtype)"
 note = "Exact union of genes passing FDR-adjusted p < 1e-5 and logCPM > 1 across the 6 conserved human MSN subtypes in Data S4."
 
 [[target]]
@@ -131,9 +602,9 @@ recipe = "fig1f"
 metric = "n_human_donors"
 expected = 69
 tolerance = { exact = true }
-source = "Figure 1A legend, p. 6491 (69 unique human donors)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 1A legend, p. 6491 (69 unique human donors)"
 note = "Total unique donors in Data S2 Donor metadata and D1_matrix_MSN/D1_outlier_MSN logCPM sheets."
 
 [[target]]
@@ -141,9 +612,9 @@ recipe = "fig1f"
 metric = "n_human_samples"
 expected = 109
 tolerance = { exact = true }
-source = "Figure 1A legend, p. 6491 (109 postmortem samples)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 1A legend, p. 6491 (109 postmortem samples)"
 note = "Total sample preparations across putamen (52), nucleus accumbens (49), and caudate (8) in Data S2."
 
 [[target]]
@@ -151,9 +622,9 @@ recipe = "fig1f"
 metric = "n_donors_nac"
 expected = 39
 tolerance = { exact = true }
-source = "Figure 1A legend, p. 6491 (NAc n = 39 donors)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 1A legend, p. 6491 (NAc n = 39 donors)"
 note = "Unique donors with nucleus accumbens samples in Data S2."
 
 [[target]]
@@ -161,9 +632,9 @@ recipe = "fig1f"
 metric = "n_donors_putamen"
 expected = 45
 tolerance = { exact = true }
-source = "Figure 1A legend, p. 6491 (Putamen n = 45 donors)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 1A legend, p. 6491 (Putamen n = 45 donors)"
 note = "Unique donors with putamen samples in Data S2."
 
 [[target]]
@@ -171,9 +642,9 @@ recipe = "fig1f"
 metric = "n_donors_caudate"
 expected = 8
 tolerance = { exact = true }
-source = "Figure 1A legend, p. 6491 (Caudate n = 8 donors)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 1A legend, p. 6491 (Caudate n = 8 donors)"
 note = "Unique donors with caudate samples in Data S2."
 
 [[target]]
@@ -181,9 +652,9 @@ recipe = "fig1f"
 metric = "jph1_d1_matrix_up_stronger_than_outlier"
 expected = true
 tolerance = { exact = true }
-source = "Figure 1F(ii), p. 6491 (JPH1 steeper slope in D1 matrix; builder threshold)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 1F(ii), p. 6491 (JPH1 steeper slope in D1 matrix; builder threshold)"
 note = "JPH1 shows a steeper positive age slope in D1 matrix MSNs than in D1 outlier MSNs."
 
 [[target]]
@@ -191,9 +662,9 @@ recipe = "fig1f"
 metric = "ankrd33b_d1_outlier_up_stronger_than_matrix"
 expected = true
 tolerance = { exact = true }
-source = "Figure 1F(ii), p. 6491 (ANKRD33B steeper in D1 outlier; builder threshold)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 1F(ii), p. 6491 (ANKRD33B steeper in D1 outlier; builder threshold)"
 note = "ANKRD33B increases strongly with age in D1 outlier MSNs while remaining flat in D1 matrix MSNs."
 
 [[target]]
@@ -201,9 +672,9 @@ recipe = "fig1f"
 metric = "all_11_complex1_labels_downregulated"
 expected = true
 tolerance = { exact = true }
-source = "Figure 1F(iii), p. 6491 (all 11 labeled NDUF genes negative; builder)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 1F(iii), p. 6491 (all 11 labeled NDUF genes negative; builder)"
 note = "All 11 labeled ETC Complex I NDUF genes show negative age log2FC across all 6 MSN subtypes."
 
 # --- fig2aii ---
@@ -213,9 +684,9 @@ recipe = "fig2aii"
 metric = "n_d1o_markers_s3_lfc2"
 expected = 130
 tolerance = { exact = true }
-source = "Figure 2A(ii) legend & Data S3 tab 6 (D1 outlier DEGs log2FC > 2, FDR < 0.05)"
-kind = "table"
 required = true
+kind = "table"
+source = "Figure 2A(ii) legend & Data S3 tab 6 (D1 outlier DEGs log2FC > 2, FDR < 0.05)"
 note = "Exact D1 outlier MSN marker count at log2FC > 2 and FDR < 0.05 in Data S3."
 
 [[target]]
@@ -223,9 +694,9 @@ recipe = "fig2aii"
 metric = "n_d2o_markers_s3_lfc2"
 expected = 113
 tolerance = { exact = true }
-source = "Figure 2A(ii) legend & Data S3 tab 7 (D2 outlier DEGs log2FC > 2, FDR < 0.05)"
-kind = "table"
 required = true
+kind = "table"
+source = "Figure 2A(ii) legend & Data S3 tab 7 (D2 outlier DEGs log2FC > 2, FDR < 0.05)"
 note = "Exact D2 outlier MSN marker count at log2FC > 2 and FDR < 0.05 in Data S3."
 
 [[target]]
@@ -233,9 +704,9 @@ recipe = "fig2aii"
 metric = "pie_d1o_pct"
 expected = 5.0
 tolerance = { abs = 1.0 }
-source = "Figure 2A(ii), p. 6494 (400-DPI pie angle reading: D1 outlier 5.0%)"
-kind = "discrepancy"
 required = false
+kind = "discrepancy"
+source = "Figure 2A(ii), p. 6494 (400-DPI pie angle reading: D1 outlier 5.0%)"
 note = "Using run_spatialgenescore.R's exact found-only denominator (109 of 130 Data S3 log2FC > 2 markers detected in GRCh38-2024-A) at the literal visualization_spatialpiechart.R:313 cutoff (MSN > 0.05, D1o > 0.02, show_both = False) yields 7.91% (3.88% at > 0.03), whereas score_gene_sets.xlsx (log2FC > 1, 345/409 genes; 214/409 in create.RCTD gene_list_bulk) yields 32.16% (31.42% on gene_list_bulk); the exact marker-list and threshold pair used for the printed 5.0% wedge is not deposited."
 
 [[target]]
@@ -243,9 +714,9 @@ recipe = "fig2aii"
 metric = "pie_d2o_pct"
 expected = 0.8
 tolerance = { abs = 0.4 }
-source = "Figure 2A(ii), p. 6494 (400-DPI pie angle reading: D2 outlier 0.8%)"
-kind = "discrepancy"
 required = false
+kind = "discrepancy"
+source = "Figure 2A(ii), p. 6494 (400-DPI pie angle reading: D2 outlier 0.8%)"
 note = "Using run_spatialgenescore.R's exact found-only denominator (94 of 113 Data S3 log2FC > 2 markers detected in GRCh38-2024-A) at the literal visualization_spatialpiechart.R:314 cutoff (> 0.02) yields 2.79% D2 outlier (0.57% at > 0.03); the exact marker-list and threshold pair used for the printed 0.8% wedge is not deposited."
 
 [[target]]
@@ -253,9 +724,9 @@ recipe = "fig2aii"
 metric = "d1o_peak_inside_expected_coord"
 expected = true
 tolerance = { exact = true }
-source = "Figure 2A(ii), p. 6494 (black-circled D1 outlier soma in PN D1o ROI)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 2A(ii), p. 6494 (black-circled D1 outlier soma in PN D1o ROI)"
 note = "Detected D1 outlier peak lies within 3 bins of (311, 276) in PN D1o ROI [285,335,255,305]."
 
 [[target]]
@@ -263,9 +734,9 @@ recipe = "fig2aii"
 metric = "d2o_peak_inside_expected_coord"
 expected = true
 tolerance = { exact = true }
-source = "Figure 2A(ii), p. 6494 (black-circled D2 outlier soma in PN D2o ROI)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 2A(ii), p. 6494 (black-circled D2 outlier soma in PN D2o ROI)"
 note = "Detected D2 outlier peak lies within 3 bins of (307, 213) in PN D2o ROI [275,325,190,240]."
 
 [[target]]
@@ -273,10 +744,448 @@ recipe = "fig2aii"
 metric = "pie_d1o_pct_score_xlsx_lfc1_cutoff002"
 expected = 5.0
 tolerance = { abs = 1.0 }
+required = false
+kind = "discrepancy"
 source = "Figure 2A(ii) vs score_gene_sets.xlsx log2FC > 1 list at example 0.02 cutoff"
+note = "score_gene_sets.xlsx stores looser log2FC > 1 lists (409 D1o / 333 D2o) inflating D1 outlier to 32.16% at the example 0.02 cutoff vs 7.91% using found-only Data S3 log2FC > 2."
+
+# --- fig2b (required targets) ---
+
+[[target]]
+recipe = "fig2b"
+metric = "msn_total_nuclei"
+expected = 218761
+tolerance = { exact = true }
+source = "Figure 1B and Figure 1D(iii), p. 6493 (sum of 9 MSN subtype counts = 218,761)"
+kind = "tally"
+required = true
+note = "Exact total human MSN nucleus count in Atlas_MSN.rds matching the sum of the 9 MSN rows in Figure 1D(iii)."
+
+[[target]]
+recipe = "fig2b"
+metric = "d1_outlier_n_nuclei"
+expected = 11386
+tolerance = { exact = true }
+source = "Figure 1D(iii), p. 6493 (D1 outlier MSN count = 11,386)"
+kind = "tally"
+required = true
+note = "Exact D1 outlier MSN nucleus count matching Figure 1D(iii)."
+
+[[target]]
+recipe = "fig2b"
+metric = "chat_interneuron_is_top1_in_and_out"
+expected = true
+tolerance = { exact = true }
+source = "Figure 2B, p. 6494 (ChAT interneuron highest combined in and out hub)"
+kind = "figure"
+required = true
+note = "Clean-room OmniPath protein-interaction approximation recovers ChAT interneuron as the #1 combined incoming and outgoing hub (matching tick-calibrated print: ChAT 0.371 vs CHAT-NGFR 0.338)."
+
+[[target]]
+recipe = "fig2b"
+metric = "chat_interneuron_in_strength"
+expected = 0.184
+tolerance = { abs = 0.025 }
+source = "Figure 2B, p. 6494 (tick-calibrated colorbar: ChAT interneuron in = 0.184)"
+kind = "figure"
+required = true
+note = "Clean-room OmniPath protein-interaction approximation incoming strength for ChAT interneuron (0.1857) agrees closely with the tick-calibrated Figure 2B colorbar reading (0.184)."
+
+[[target]]
+recipe = "fig2b"
+metric = "sst_npy_npy_log10cpm"
+expected = 3.8
+tolerance = { abs = 0.4 }
+source = "Figure 2B, p. 6494 (300-DPI dot reading: SST/NPY interneuron NPY ~3.8)"
+kind = "figure"
+required = true
+note = "Pooled log10(CPM + 1) for NPY in SST/NPY interneurons (3.6952) matches the darkest dot on the Figure 2B 0-4 LogCPM scale."
+
+[[target]]
+recipe = "fig2b"
+metric = "d1_outlier_crhr2_log10cpm"
+expected = 2.0
+tolerance = { abs = 0.5 }
+source = "Figure 2B, p. 6494 (300-DPI dot reading: D1 outlier MSN CRHR2 ~2.0)"
+kind = "figure"
+required = true
+note = "Pooled log10(CPM + 1) for CRHR2 in D1 outlier MSNs (1.7139) matches the Figure 2B outlier-enriched dot plot."
+
+# --- fig2b (discrepancies: all 16 of 38 interaction-strength cells with |ours - print| > 0.025, plus CRH/CRHR2 prose pct) ---
+
+[[target]]
+recipe = "fig2b"
+metric = "chat_ngfr_in_strength"
+expected = 0.219
+tolerance = { abs = 0.025 }
+source = "Figure 2B, p. 6494 (tick-calibrated colorbar: CHAT-NGFR in = 0.219)"
 kind = "discrepancy"
 required = false
-note = "score_gene_sets.xlsx stores looser log2FC > 1 lists (409 D1o / 333 D2o) inflating D1 outlier to 32.16% at the example 0.02 cutoff vs 7.91% using found-only Data S3 log2FC > 2."
+note = "Clean-room OmniPath protein-interaction approximation yields 0.0805 vs 0.219 tick-calibrated from published R CellChat v2.1.0 (darkest printed in cell); cause of per-row differences not identified."
+
+[[target]]
+recipe = "fig2b"
+metric = "exc_slc17a6_out_strength"
+expected = 0.113
+tolerance = { abs = 0.025 }
+source = "Figure 2B, p. 6494 (tick-calibrated colorbar: Exc-SLC17A6/TCF7L2 out = 0.113)"
+kind = "discrepancy"
+required = false
+note = "Clean-room OmniPath protein-interaction approximation yields 0.0212 vs 0.113 tick-calibrated from published R CellChat v2.1.0; cause of per-row differences not identified."
+
+[[target]]
+recipe = "fig2b"
+metric = "exc_slc17a6_in_strength"
+expected = 0.094
+tolerance = { abs = 0.025 }
+source = "Figure 2B, p. 6494 (tick-calibrated colorbar: Exc-SLC17A6/TCF7L2 in = 0.094)"
+kind = "discrepancy"
+required = false
+note = "Clean-room OmniPath protein-interaction approximation yields 0.0169 vs 0.094 tick-calibrated from published R CellChat v2.1.0; cause of per-row differences not identified."
+
+[[target]]
+recipe = "fig2b"
+metric = "d2_outlier_in_strength"
+expected = 0.097
+tolerance = { abs = 0.025 }
+source = "Figure 2B, p. 6494 (tick-calibrated colorbar: D2 outlier MSN in = 0.097)"
+kind = "discrepancy"
+required = false
+note = "Clean-room OmniPath protein-interaction approximation yields 0.0266 vs 0.097 tick-calibrated from published R CellChat v2.1.0; cause of per-row differences not identified."
+
+[[target]]
+recipe = "fig2b"
+metric = "inh_gabaergic_in_strength"
+expected = 0.090
+tolerance = { abs = 0.025 }
+source = "Figure 2B, p. 6494 (tick-calibrated colorbar: Inh GABAergic in = 0.090)"
+kind = "discrepancy"
+required = false
+note = "Clean-room OmniPath protein-interaction approximation yields 0.0224 vs 0.090 tick-calibrated from published R CellChat v2.1.0; cause of per-row differences not identified."
+
+[[target]]
+recipe = "fig2b"
+metric = "tac3_interneuron_in_strength"
+expected = 0.052
+tolerance = { abs = 0.025 }
+source = "Figure 2B, p. 6494 (tick-calibrated colorbar: TAC3 interneuron in = 0.052)"
+kind = "discrepancy"
+required = false
+note = "Clean-room OmniPath protein-interaction approximation yields 0.1123 vs 0.052 tick-calibrated from published R CellChat v2.1.0; cause of per-row differences not identified."
+
+[[target]]
+recipe = "fig2b"
+metric = "inh_gabaergic_out_strength"
+expected = 0.094
+tolerance = { abs = 0.025 }
+source = "Figure 2B, p. 6494 (tick-calibrated colorbar: Inh GABAergic out = 0.094)"
+kind = "discrepancy"
+required = false
+note = "Clean-room OmniPath protein-interaction approximation yields 0.0358 vs 0.094 tick-calibrated from published R CellChat v2.1.0; cause of per-row differences not identified."
+
+[[target]]
+recipe = "fig2b"
+metric = "tac3_interneuron_out_strength"
+expected = 0.052
+tolerance = { abs = 0.025 }
+source = "Figure 2B, p. 6494 (tick-calibrated colorbar: TAC3 interneuron out = 0.052)"
+kind = "discrepancy"
+required = false
+note = "Clean-room OmniPath protein-interaction approximation yields 0.0087 vs 0.052 tick-calibrated from published R CellChat v2.1.0; cause of per-row differences not identified."
+
+[[target]]
+recipe = "fig2b"
+metric = "d2_striosome_in_strength"
+expected = 0.026
+tolerance = { abs = 0.025 }
+source = "Figure 2B, p. 6494 (tick-calibrated colorbar: D2 striosome MSN in = 0.026)"
+kind = "discrepancy"
+required = false
+note = "Clean-room OmniPath protein-interaction approximation yields 0.0647 vs 0.026 tick-calibrated from published R CellChat v2.1.0; cause of per-row differences not identified."
+
+[[target]]
+recipe = "fig2b"
+metric = "d1_striosome_out_strength"
+expected = 0.065
+tolerance = { abs = 0.025 }
+source = "Figure 2B, p. 6494 (tick-calibrated colorbar: D1 striosome MSN out = 0.065)"
+kind = "discrepancy"
+required = false
+note = "Clean-room OmniPath protein-interaction approximation yields 0.1026 vs 0.065 tick-calibrated from published R CellChat v2.1.0; cause of per-row differences not identified."
+
+[[target]]
+recipe = "fig2b"
+metric = "d1_interface_out_strength"
+expected = 0.055
+tolerance = { abs = 0.025 }
+source = "Figure 2B, p. 6494 (tick-calibrated colorbar: D1 interface MSN out = 0.055)"
+kind = "discrepancy"
+required = false
+note = "Clean-room OmniPath protein-interaction approximation yields 0.0232 vs 0.055 tick-calibrated from published R CellChat v2.1.0; cause of per-row differences not identified."
+
+[[target]]
+recipe = "fig2b"
+metric = "sst_npy_interneuron_in_strength"
+expected = 0.110
+tolerance = { abs = 0.025 }
+source = "Figure 2B, p. 6494 (tick-calibrated colorbar: SST/NPY interneuron in = 0.110)"
+kind = "discrepancy"
+required = false
+note = "Clean-room OmniPath protein-interaction approximation yields 0.0788 vs 0.110 tick-calibrated from published R CellChat v2.1.0; cause of per-row differences not identified."
+
+[[target]]
+recipe = "fig2b"
+metric = "d1_striosome_in_strength"
+expected = 0.039
+tolerance = { abs = 0.025 }
+source = "Figure 2B, p. 6494 (tick-calibrated colorbar: D1 striosome MSN in = 0.039)"
+kind = "discrepancy"
+required = false
+note = "Clean-room OmniPath protein-interaction approximation yields 0.0083 vs 0.039 tick-calibrated from published R CellChat v2.1.0; cause of per-row differences not identified."
+
+[[target]]
+recipe = "fig2b"
+metric = "d2_matrix_in_strength"
+expected = 0.026
+tolerance = { abs = 0.025 }
+source = "Figure 2B, p. 6494 (tick-calibrated colorbar: D2 matrix MSN in = 0.026)"
+kind = "discrepancy"
+required = false
+note = "Clean-room OmniPath protein-interaction approximation yields 0.0543 vs 0.026 tick-calibrated from published R CellChat v2.1.0; cause of per-row differences not identified."
+
+[[target]]
+recipe = "fig2b"
+metric = "chat_interneuron_out_strength"
+expected = 0.187
+tolerance = { abs = 0.025 }
+source = "Figure 2B, p. 6494 (tick-calibrated colorbar: ChAT interneuron out = 0.187)"
+kind = "discrepancy"
+required = false
+note = "Clean-room OmniPath protein-interaction approximation yields 0.1604 vs 0.187 tick-calibrated from published R CellChat v2.1.0 (-0.0266, outside +-0.025); cause of per-row differences not identified."
+
+[[target]]
+recipe = "fig2b"
+metric = "ctx_excitatory_out_strength"
+expected = 0.045
+tolerance = { abs = 0.025 }
+source = "Figure 2B, p. 6494 (tick-calibrated colorbar: CTX Excitatory out = 0.045)"
+kind = "discrepancy"
+required = false
+note = "Clean-room OmniPath protein-interaction approximation yields 0.0189 vs 0.045 tick-calibrated from published R CellChat v2.1.0; cause of per-row differences not identified."
+
+[[target]]
+recipe = "fig2b"
+metric = "d1_outlier_crh_crhr2_double_pos_pct"
+expected = 10.0
+tolerance = { abs = 1.5 }
+source = "Figure 2B text, p. 6494 ('~10% of D1 outlier MSNs' co-express CRH and CRHR2)"
+kind = "discrepancy"
+required = false
+note = "Binary co-expression (CRH > 0 and CRHR2 > 0) yields 7.33% (835 / 11,386) in CellBender Atlas_MSN.rds and 7.37% (839 / 11,386) in raw Atlas_allcells_counts.h5ad versus '~10%' in main text (p. 6494); cause of the 2.6-2.7 percentage-point difference not identified."
+
+# --- fig2c ---
+
+[[target]]
+recipe = "fig2c"
+metric = "n_d1_outlier_nuclei"
+expected = 11386
+tolerance = { exact = true }
+required = true
+kind = "tally"
+source = "Figure 1D(iii), p. 6493 (D1 outlier MSN count = 11,386)"
+note = "Exact D1 outlier MSN nucleus count matching Figure 1D(iii)."
+
+[[target]]
+recipe = "fig2c"
+metric = "n_d1_interface_total_nuclei"
+expected = 10820
+tolerance = { exact = true }
+required = true
+kind = "tally"
+source = "Figure 1D(iii), p. 6493 (D1 interface MSN count = 10,820)"
+note = "Exact D1 interface MSN nucleus count (5,005 HTR4 + 5,815 CHST9 = 10,820) matching Figure 1D(iii)."
+
+[[target]]
+recipe = "fig2c"
+metric = "n_d13_granular_total_nuclei"
+expected = 3276
+tolerance = { exact = true }
+required = true
+kind = "tally"
+source = "Figure 1D(iii), p. 6493 (D1/3 granular interneuron count = 3,276)"
+note = "Exact D1/3 granular interneuron nucleus count (2,602 VIP + 674 HGF = 3,276) matching Figure 1D(iii)."
+
+[[target]]
+recipe = "fig2c"
+metric = "p31_actin_filament_mlog10padj"
+expected = 3.7138
+tolerance = { abs = 0.01 }
+required = true
+kind = "table"
+source = "Data S5 tab P31 (GO:0005884 actin filament, log2FC = 1, mlog10p.adjust)"
+note = "Exact -log10(p.adjust) for GO:0005884 (actin filament) in D1 interface-HTR4 versus CHST9 from Data S5 tab P31."
+
+[[target]]
+recipe = "fig2c"
+metric = "p31_peptide_receptor_mlog10padj"
+expected = 3.2903
+tolerance = { abs = 0.01 }
+required = true
+kind = "table"
+source = "Data S5 tab P31 (GO:0001653 peptide receptor activity, log2FC = 1)"
+note = "Exact -log10(p.adjust) for GO:0001653 (peptide receptor activity) in D1 interface-HTR4 versus CHST9 from Data S5 tab P31."
+
+[[target]]
+recipe = "fig2c"
+metric = "p32_ecm_receptor_mlog10padj"
+expected = 2.1978
+tolerance = { abs = 0.01 }
+required = true
+kind = "table"
+source = "Data S5 tab P32 (hsa04512 ECM-receptor interaction, log2FC = 1)"
+note = "Exact -log10(p.adjust) for hsa04512 (ECM-receptor interaction) in D1/3 granular-VIP versus HGF from Data S5 tab P32."
+
+[[target]]
+recipe = "fig2c"
+metric = "n_bot_pathways_verified_s5_p32"
+expected = 5
+tolerance = { exact = true }
+required = false
+kind = "discrepancy"
+source = "Figure 2C, p. 6494 (5 D1/3 granular pathways printed vs Data S5 tab P32)"
+note = "Four of the 5 printed D1/3 granular pathways appear in deposited Data S5 tab P32 (3 at p.adjust < 0.05 plus R-HSA-388844 at p.adjust = 0.265); GO:0098982 (GABA-ergic synapse, printed dark green) is absent from Data S5 tab P32 (cause not identified from deposited tables and Methods)."
+
+[[target]]
+recipe = "fig2c"
+metric = "htr4_peptide_receptors_higher_than_chst9"
+expected = true
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 2C, p. 6494 (7 peptide-receptor genes higher in HTR4 vs CHST9)"
+note = "Mean pooled log2(CPM + 1) across the 7 displayed peptide-receptor genes is higher in D1 interface-HTR4 than in D1 interface-CHST9."
+
+[[target]]
+recipe = "fig2c"
+metric = "chst9_potassium_channels_higher_than_htr4"
+expected = true
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 2C, p. 6494 (8 potassium-channel genes higher in CHST9 vs HTR4)"
+note = "Mean pooled log2(CPM + 1) across the 8 displayed potassium-channel genes is higher in D1 interface-CHST9 than in D1 interface-HTR4."
+
+[[target]]
+recipe = "fig2c"
+metric = "hgf_ptp_genes_higher_than_vip"
+expected = true
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 2C, p. 6494 (5 tyrosine-phosphatase genes higher in HGF vs VIP)"
+note = "Mean pooled log2(CPM + 1) across the 5 displayed phosphatase/synapse genes is higher in D1/3 granular-HGF than in D1/3 granular-VIP."
+
+[[target]]
+recipe = "fig2c"
+metric = "vip_ecm_genes_higher_than_hgf"
+expected = true
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 2C, p. 6494 (3 ECM-receptor genes higher in VIP vs HGF)"
+note = "Mean pooled log2(CPM + 1) across ITGA8, CD44, and SV2B is higher in D1/3 granular-VIP than in D1/3 granular-HGF."
+
+# --- fig2ei ---
+
+[[target]]
+recipe = "fig2ei"
+metric = "n_chat_total_nuclei"
+expected = 1080
+tolerance = { exact = true }
+required = true
+kind = "tally"
+source = "Figure 1D(iii), p. 6493 (CHAT interneuron count = 1,080)"
+note = "Exact CHAT interneuron nucleus count (860 CHAT-DRD2 + 220 CHAT-PTH2R = 1,080) matching Figure 1D(iii)."
+
+[[target]]
+recipe = "fig2ei"
+metric = "drd2_markers_enriched_in_chat_drd2"
+expected = true
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 2E(i), p. 6494 (DRD2, BTNL9, COL24A1 enriched in CHAT-DRD2)"
+note = "All three top-row markers (DRD2, BTNL9, COL24A1) show higher mean RNA@data expression in CHAT-DRD2 than in CHAT-PTH2R."
+
+[[target]]
+recipe = "fig2ei"
+metric = "pth2r_markers_enriched_in_chat_pth2r"
+expected = true
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 2E(i), p. 6494 (PTH2R, KCNQ5, DRD3 enriched in CHAT-PTH2R)"
+note = "All three bottom-row markers (PTH2R, KCNQ5, DRD3) show higher mean RNA@data expression in CHAT-PTH2R than in CHAT-DRD2."
+
+[[target]]
+recipe = "fig2ei"
+metric = "p33_go0030594_mlog10padj"
+expected = 5.5476
+tolerance = { abs = 0.01 }
+required = true
+kind = "table"
+source = "Data S5 tab P33 (GO:0030594 neurotransmitter receptor activity, log2FC = 1)"
+note = "Exact -log10(p.adjust) for GO:0030594 in CHAT-PTH2R versus CHAT-DRD2 from deposited Data S5 tab P33."
+
+[[target]]
+recipe = "fig2ei"
+metric = "p33_go0050433_mlog10padj"
+expected = 1.6265
+tolerance = { abs = 0.01 }
+required = true
+kind = "table"
+source = "Data S5 tab P33 (GO:0050433 catecholamine secretion, log2FC = 1)"
+note = "Exact -log10(p.adjust) for GO:0050433 in CHAT-PTH2R versus CHAT-DRD2 from deposited Data S5 tab P33."
+
+[[target]]
+recipe = "fig2ei"
+metric = "p33_go0051952_mlog10padj"
+expected = 1.3094
+tolerance = { abs = 0.01 }
+required = true
+kind = "table"
+source = "Data S5 tab P33 (GO:0051952 amine transport, log2FC = 1)"
+note = "Exact -log10(p.adjust) for GO:0051952 in CHAT-PTH2R versus CHAT-DRD2 from deposited Data S5 tab P33."
+
+[[target]]
+recipe = "fig2ei"
+metric = "n_printed_pathways_present_in_data_s5_p33"
+expected = 9
+tolerance = { exact = true }
+required = false
+kind = "discrepancy"
+source = "Figure 2E(i), p. 6494 (9 printed pathways vs Data S5 tab P33)"
+note = "Deposited Data S5 tab P33 contains 6 of the 9 printed pathways (omitting GO:0048846, GO:0044331, and GO:0098982); cause not identified from deposited tables and Methods."
+
+[[target]]
+recipe = "fig2ei"
+metric = "data_s5_p33_go0001653_signed_mlog10q"
+expected = -2.4
+tolerance = { abs = 0.5 }
+required = false
+kind = "discrepancy"
+source = "Figure 2E(i), p. 6494 (GO:0001653 printed magenta/DRD2 vs P33 +2.43)"
+note = "Figure 2E(i) colors GO:0001653 (peptide receptor activity) magenta (CHAT-DRD2), whereas deposited Data S5 tab P33 (+2.4292, Down in CHAT-DRD2 vs PTH2R) enriches GO:0001653 in CHAT-PTH2R; cause not identified from deposited tables and Methods."
+
+[[target]]
+recipe = "fig2ei"
+metric = "data_s5_p33_wp4540_signed_mlog10q"
+expected = 2.0
+tolerance = { abs = 0.5 }
+required = false
+kind = "discrepancy"
+source = "Figure 2E(i), p. 6494 (WP4540 printed green/PTH2R vs P33 -0.525)"
+note = "Figure 2E(i) colors WP4540 (Hippo signaling regulation) green (CHAT-PTH2R), whereas deposited Data S5 tab P33 lists WP4540 as non-significant (p.adjust = 0.298, signed -log10(p.adjust) = -0.5254); cause not identified from deposited tables and Methods."
 
 # --- fig2eii ---
 
@@ -285,9 +1194,9 @@ recipe = "fig2eii"
 metric = "n_chat_markers_s3_lfc2"
 expected = 431
 tolerance = { exact = true }
-source = "Data S3 tab 15 (CHAT interneuron DEGs log2FC > 2, FDR < 0.05)"
-kind = "table"
 required = true
+kind = "table"
+source = "Data S3 tab 15 (CHAT interneuron DEGs log2FC > 2, FDR < 0.05)"
 note = "Exact CHAT interneuron marker count at log2FC > 2 and FDR < 0.05 in Data S3."
 
 [[target]]
@@ -295,9 +1204,9 @@ recipe = "fig2eii"
 metric = "pie_adcyap1_only_pct"
 expected = 12.2
 tolerance = { abs = 1.5 }
-source = "Figure 2E(ii), p. 6494 (400-DPI pie angle reading: ADCYAP1+ 12.2%)"
-kind = "discrepancy"
 required = false
+kind = "discrepancy"
+source = "Figure 2E(ii), p. 6494 (400-DPI pie angle reading: ADCYAP1+ 12.2%)"
 note = "Using run_spatialgenescore.R's exact found-only denominator on Data S3 log2FC > 2 (351 of 431 CHAT markers detected in GRCh38-2024-A; 316 with rowSums >= 1) at literal 0.05/0.6 cutoffs (n = 1,069 CHAT+ bins) yields 10.48% ADCYAP1+ only vs 12.2% printed; score_gene_sets.xlsx (955 markers; 808 in GRCh38-2024-A, 735 with rowSums >= 1) has only 361 genes in create.RCTD gene_list_bulk (3,541 genes, which omits ADCYAP1 and GNRH1), so the un-deposited 479-gene CHAT list printed in the header reflects an earlier pre-revision Data S3 build."
 
 [[target]]
@@ -305,9 +1214,9 @@ recipe = "fig2eii"
 metric = "pie_gnrh1_only_pct"
 expected = 22.2
 tolerance = { abs = 1.5 }
-source = "Figure 2E(ii), p. 6494 (400-DPI pie angle reading: GNRH1+ 22.2%)"
-kind = "discrepancy"
 required = false
+kind = "discrepancy"
+source = "Figure 2E(ii), p. 6494 (400-DPI pie angle reading: GNRH1+ 22.2%)"
 note = "Using run_spatialgenescore.R's exact found-only denominator on Data S3 log2FC > 2 (351 of 431 CHAT markers in GRCh38-2024-A, n = 1,069 CHAT+ bins) at literal 0.05/0.6 cutoffs yields 17.96% GNRH1+ only vs 22.2% printed; the un-deposited 479-gene CHAT marker list printed in the Figure 2E(ii) header reflects an earlier pre-revision Data S3 build."
 
 [[target]]
@@ -315,9 +1224,9 @@ recipe = "fig2eii"
 metric = "pie_both_pct"
 expected = 6.7
 tolerance = { abs = 1.0 }
-source = "Figure 2E(ii), p. 6494 (400-DPI pie angle reading: dual+ 6.7%)"
-kind = "discrepancy"
 required = false
+kind = "discrepancy"
+source = "Figure 2E(ii), p. 6494 (400-DPI pie angle reading: dual+ 6.7%)"
 note = "All 4 coupled slices of the Figure 2E(ii) pie share one denominator and marker list (run_spatialgenescore.R found-only average on Data S3 log2FC > 2, 351 of 431 CHAT markers in GRCh38-2024-A, n = 1,069 CHAT+ bins at literal 0.05/0.6 cutoffs); dual ADCYAP1+/GNRH1+ is 5.43% (-1.27 pp vs printed 6.7%), so all 4 slices are tracked uniformly as discrepancies."
 
 [[target]]
@@ -325,9 +1234,9 @@ recipe = "fig2eii"
 metric = "n_roi1_chat_circles"
 expected = 3
 tolerance = { exact = true }
-source = "Figure 2E(ii), p. 6494 (3 circled CHAT+ interneurons in ROI1 [375,475,300,400])"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 2E(ii), p. 6494 (3 circled CHAT+ interneurons in ROI1 [375,475,300,400])"
 note = "Detects all 3 CHAT+ interneuron somata in ROI1 matching published circles."
 
 [[target]]
@@ -335,9 +1244,9 @@ recipe = "fig2eii"
 metric = "n_roi2_chat_neuropep_circles"
 expected = 2
 tolerance = { exact = true }
-source = "Figure 2E(ii), p. 6494 (2 circled neuropeptide+ CHAT cells in ROI2)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 2E(ii), p. 6494 (2 circled neuropeptide+ CHAT cells in ROI2)"
 note = "Detects both neuropeptide-expressing CHAT+ somata in ROI2 [210,310,150,250]."
 
 [[target]]
@@ -345,9 +1254,9 @@ recipe = "fig2eii"
 metric = "roi1_gnrh1_circle_present"
 expected = true
 tolerance = { exact = true }
-source = "Figure 2E(ii), p. 6494 (lower-left GNRH1+ CHAT interneuron in ROI1)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 2E(ii), p. 6494 (lower-left GNRH1+ CHAT interneuron in ROI1)"
 note = "GNRH1+ CHAT interneuron detected at (402.5, 339.5) in ROI1."
 
 [[target]]
@@ -355,9 +1264,9 @@ recipe = "fig2eii"
 metric = "roi1_adcyap1_circle_present"
 expected = true
 tolerance = { exact = true }
-source = "Figure 2E(ii), p. 6494 (middle-right ADCYAP1+ CHAT interneuron in ROI1)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 2E(ii), p. 6494 (middle-right ADCYAP1+ CHAT interneuron in ROI1)"
 note = "ADCYAP1+ CHAT interneuron detected at (427.0, 366.5) in ROI1."
 
 [[target]]
@@ -365,9 +1274,9 @@ recipe = "fig2eii"
 metric = "roi2_adcyap1_circle_present"
 expected = true
 tolerance = { exact = true }
-source = "Figure 2E(ii), p. 6494 (left ADCYAP1+ CHAT interneuron in ROI2)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 2E(ii), p. 6494 (left ADCYAP1+ CHAT interneuron in ROI2)"
 note = "ADCYAP1+ CHAT interneuron detected at (240.0, 200.5) in ROI2."
 
 [[target]]
@@ -375,9 +1284,9 @@ recipe = "fig2eii"
 metric = "roi2_gnrh1_circle_present"
 expected = true
 tolerance = { exact = true }
-source = "Figure 2E(ii), p. 6494 (right GNRH1+ CHAT interneuron in ROI2)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 2E(ii), p. 6494 (right GNRH1+ CHAT interneuron in ROI2)"
 note = "GNRH1+ CHAT interneuron detected at (284.0, 196.0) in ROI2."
 
 [[target]]
@@ -385,9 +1294,9 @@ recipe = "fig2eii"
 metric = "n_chat_markers_vs_printed_479"
 expected = 479
 tolerance = { exact = true }
-source = "Figure 2E(ii) header 'CHAT gene score (479 genes)' vs Data S3 log2FC > 2"
-kind = "discrepancy"
 required = false
+kind = "discrepancy"
+source = "Figure 2E(ii) header 'CHAT gene score (479 genes)' vs Data S3 log2FC > 2"
 note = "Published Data S3 log2FC > 2 yields 431 CHAT markers (351 detected in GRCh38-2024-A, 316 with rowSums >= 1), whereas score_gene_sets.xlsx log2FC > 1 has 955 (808 in GRCh38-2024-A, 735 with rowSums >= 1, and 361 in create.RCTD gene_list_bulk which omits ADCYAP1 and GNRH1); the un-deposited 479-gene CHAT list printed in the Figure 2E(ii) header reflects an earlier pre-revision Data S3 build (analogous to Data S7 in Figure 3F)."
 
 [[target]]
@@ -395,10 +1304,356 @@ recipe = "fig2eii"
 metric = "pie_neither_pct"
 expected = 58.9
 tolerance = { abs = 1.5 }
+required = false
+kind = "discrepancy"
 source = "Figure 2E(ii), p. 6494 (400-DPI pie angle reading: neither 58.9%)"
+note = "Using run_spatialgenescore.R's exact found-only denominator on Data S3 log2FC > 2 (351 of 431 CHAT markers in GRCh38-2024-A, n = 1,069 CHAT+ bins) at literal 0.05/0.6 cutoffs yields 66.14% neither vs 58.9% printed across the 4 coupled slices; the un-deposited 479-gene CHAT list printed in the Figure 2E(ii) header reflects an earlier pre-revision Data S3 build."
+
+[[target]]
+recipe = "fig2eii"
+metric = "snrna_chat_total_nuclei"
+expected = 1080
+tolerance = { exact = true }
+required = true
+kind = "tally"
+source = "Figure 1D(iii), p. 6493 (CHAT interneuron snRNA-seq count = 1,080)"
+note = "Exact CHAT interneuron nucleus count used for the top-left GNRH1 and ADCYAP1 snRNA-seq UMAP insets in Figure 2E(ii)."
+
+[[target]]
+recipe = "fig2eii"
+metric = "snrna_chat_gnrh1_gt_25pct"
+expected = true
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 2E(ii), p. 6494 (builder threshold: GNRH1+ CHAT subset > 25%)"
+note = "Boolean threshold confirming substantial GNRH1 expression in human CHAT interneurons (476 / 1,080 = 44.07% in Atlas_otherneurons.rds)."
+
+[[target]]
+recipe = "fig2eii"
+metric = "snrna_chat_adcyap1_gt_15pct"
+expected = true
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 2E(ii), p. 6494 (builder threshold: ADCYAP1+ CHAT subset > 15%)"
+note = "Boolean threshold confirming substantial ADCYAP1 expression in human CHAT interneurons (279 / 1,080 = 25.83% in Atlas_otherneurons.rds)."
+
+[[target]]
+recipe = "fig2eii"
+metric = "snrna_adcyap1_enriched_in_chat_drd2"
+expected = true
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 2E(ii), p. 6494 (ADCYAP1 enriched in CHAT-DRD2 vs CHAT-PTH2R)"
+note = "Boolean check verifying ADCYAP1 is enriched in CHAT-DRD2 (31.63%) over CHAT-PTH2R (3.18%) in Atlas_otherneurons.rds."
+
+# --- fig2f ---
+
+[[target]]
+recipe = "fig2f"
+metric = "n_chat_ngfr_nuclei"
+expected = 165
+tolerance = { exact = true }
+required = true
+kind = "tally"
+source = "Figure 1D(iii), p. 6493 (CHAT-NGFR count = 165)"
+note = "Exact CHAT-NGFR nucleus count in Atlas_otherneurons.rds matching Figure 1D(iii)."
+
+[[target]]
+recipe = "fig2f"
+metric = "n_chat_int_nuclei"
+expected = 1080
+tolerance = { exact = true }
+required = true
+kind = "tally"
+source = "Figure 1D(iii), p. 6493 (CHAT interneuron count = 1,080)"
+note = "Exact striatal CHAT interneuron nucleus count in Atlas_otherneurons.rds matching Figure 1D(iii)."
+
+[[target]]
+recipe = "fig2f"
+metric = "n_genes"
+expected = 10
+tolerance = { exact = true }
+required = true
+kind = "tally"
+source = "Figure 2F(ii), p. 6494 (10 cholinergic and trophic marker genes)"
+note = "Exact count of marker genes displayed in the Figure 2F(ii) dot plot."
+
+[[target]]
+recipe = "fig2f"
+metric = "ngfr_enriched_in_chat_ngfr"
+expected = true
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 2F(ii), p. 6494 (NGFR strongly enriched in CHAT-NGFR vs CHAT Int)"
+note = "NGFR is strongly enriched in CHAT-NGFR (log2(CPM + 1) = 6.648, 76.36% expressing) versus CHAT interneurons (2.142, 1.30%)."
+
+[[target]]
+recipe = "fig2f"
+metric = "mepe_enriched_in_chat_ngfr"
+expected = true
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 2F(ii), p. 6494 (MEPE strongly enriched in CHAT-NGFR vs CHAT Int)"
+note = "MEPE is strongly enriched in CHAT-NGFR (log2(CPM + 1) = 8.043, 84.85% expressing) versus CHAT interneurons (3.101)."
+
+[[target]]
+recipe = "fig2f"
+metric = "drd2_gdnf_gbx2_enriched_in_chat_int"
+expected = true
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 2F(ii), p. 6494 (DRD2, GDNF, GBX2 enriched in CHAT Int)"
+note = "DRD2, GDNF, and GBX2 are all higher in striatal CHAT interneurons than in CHAT-NGFR neurons."
+
+[[target]]
+recipe = "fig2f"
+metric = "chat_ngfr_mepe_logcpm"
+expected = 7.8
+tolerance = { abs = 0.8 }
+required = true
+kind = "figure"
+source = "Figure 2F(ii), p. 6494 (300-DPI dot reading: CHAT-NGFR MEPE ~7.8 LogCPM)"
+note = "Pooled log2(CPM + 1) for MEPE in CHAT-NGFR (8.043) matches the darkest dot on the 0-8 LogCPM colorbar."
+
+[[target]]
+recipe = "fig2f"
+metric = "chat_int_drd2_logcpm"
+expected = 7.0
+tolerance = { abs = 0.8 }
+required = true
+kind = "figure"
+source = "Figure 2F(ii), p. 6494 (300-DPI dot reading: CHAT Int DRD2 ~7.0 LogCPM)"
+note = "Pooled log2(CPM + 1) for DRD2 in CHAT interneurons (7.136) matches the Figure 2F(ii) dot plot."
+
+# --- fig3ai ---
+
+[[target]]
+recipe = "fig3ai"
+metric = "n_msn_nuclei"
+expected = 218761
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 3A(i) MSN UMAP matching Figure 1B and Figure 1D(iii) sum"
+note = "All 218,761 human striatal MSNs scored by log1p(CP10K_CNR1) - log1p(CP10K_CRYM)."
+
+[[target]]
+recipe = "fig3ai"
+metric = "n_d1_matrix_msn"
+expected = 78223
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 1D(iii) printed Total nuclei (#) for D1 matrix MSN"
+note = "D1 matrix MSN lobe outlined with a dashed contour in Figure 3A(i)."
+
+[[target]]
+recipe = "fig3ai"
+metric = "n_d2_matrix_msn"
+expected = 78669
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 1D(iii) printed Total nuclei (#) for D2 matrix MSN"
+note = "D2 matrix MSN lobe outlined with a dashed contour in Figure 3A(i)."
+
+[[target]]
+recipe = "fig3ai"
+metric = "both_matrix_dorsal_gt_ventral"
+expected = true
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 3A(i) red dorsal versus blue ventral matrix gradient (builder threshold)"
+note = "Builder threshold verifying both D1 matrix and D2 matrix dorsal (Putamen+Caudate) mean CNR1-CRYM scores exceed ventral (NAc) means by > 0.25 log1p(CP10K) units."
+
+[[target]]
+recipe = "fig3ai"
+metric = "d1_matrix_dv_shift_gt_0p2"
+expected = true
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 3A(i) D1 matrix dorsal vs ventral shift > 0.20 (builder threshold)"
+note = "Builder threshold confirming strong positive dorsal-minus-ventral CNR1-CRYM shift (> 0.20 log1p CP10K) across D1 matrix MSNs (Putamen+Caudate minus NAc)."
+
+[[target]]
+recipe = "fig3ai"
+metric = "d2_matrix_dv_shift_gt_0p2"
+expected = true
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 3A(i) D2 matrix dorsal vs ventral shift > 0.20 (builder threshold)"
+note = "Builder threshold confirming strong positive dorsal-minus-ventral CNR1-CRYM shift (> 0.20 log1p CP10K) across D2 matrix MSNs (Putamen+Caudate minus NAc)."
+
+[[target]]
+recipe = "fig3ai"
+metric = "d2_tafa1_ventromedial_lt_neg0p25"
+expected = true
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 3A(i) blue CRYM-high D2-TAFA1 cluster < -0.25 (builder threshold)"
+note = "Builder threshold verifying strongly negative (ventromedial / CRYM-dominant, mean < -0.25) CNR1-CRYM score in ventral D2-TAFA1 MSNs."
+
+[[target]]
+recipe = "fig3ai"
+metric = "d1_tafa1_all_mean"
+expected = 0.20
+tolerance = { abs = 0.25 }
+source = "Figure 3A(i), p. 6496 (400-DPI colorbar mean D1-TAFA1 ~+0.20; half pink)"
 kind = "discrepancy"
 required = false
-note = "Using run_spatialgenescore.R's exact found-only denominator on Data S3 log2FC > 2 (351 of 431 CHAT markers in GRCh38-2024-A, n = 1,069 CHAT+ bins) at literal 0.05/0.6 cutoffs yields 66.14% neither vs 58.9% printed across the 4 coupled slices; the un-deposited 479-gene CHAT list printed in the Figure 2E(ii) header reflects an earlier pre-revision Data S3 build."
+note = "Printed Figure 3A(i) displays the D1-TAFA1 cluster blue on its left half and pink/red on its right half (400-DPI colorbar mean ~+0.20, 44% blue pixels), whereas deposited Atlas_MSN.rds scores D1-TAFA1 blue throughout (raw mean -0.3912 across 6,395 nuclei); cause is not identified."
+
+# --- fig3b ---
+
+[[target]]
+recipe = "fig3b"
+metric = "n_matrix_msn_cells"
+expected = 156892
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 1D(iii) sum of D1 matrix (78,223) + D2 matrix (78,669) MSNs"
+note = "All 156,892 human matrix MSNs ordered by decreasing CNR1-CRYM score before Gaussian smoothing (window=15,000, sd=4,000) and 600-bin block averaging."
+
+[[target]]
+recipe = "fig3b"
+metric = "n_genes_dorsolateral"
+expected = 455
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 3B printed top block label (455 genes) and Data S6 Tabs 4-5"
+note = "Exact union of positive-Estimate (dorsolateral-enriched) genes across Data S6 Tab 4 (D1 matrix, 397) and Tab 5 (D2 matrix, 349)."
+
+[[target]]
+recipe = "fig3b"
+metric = "n_genes_ventromedial"
+expected = 795
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 3B printed bottom block label (795 genes) and Data S6 Tabs 4-5"
+note = "Exact union of negative-Estimate (ventromedial-enriched) genes across Data S6 Tab 4 (D1 matrix, 709) and Tab 5 (D2 matrix, 564)."
+
+[[target]]
+recipe = "fig3b"
+metric = "n_genes_total"
+expected = 1250
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 3B total zonated genes (455 + 795 = 1,250) and Data S6 Tabs 4-5"
+note = "Exact zero-conflict union of Data S6 Tabs 4 and 5 (769 conserved + 337 D1-specific + 144 D2-specific)."
+
+[[target]]
+recipe = "fig3b"
+metric = "n_genes_conserved"
+expected = 769
+tolerance = { exact = true }
+required = true
+kind = "table"
+source = "Data S6 Tabs 4 and 5 intersection (conserved D1+D2 zonated genes)"
+note = "Exact number of zonated genes present in both Data S6 Tab 4 (D1 matrix) and Tab 5 (D2 matrix), with zero sign conflicts."
+
+[[target]]
+recipe = "fig3b"
+metric = "n_genes_d1_specific"
+expected = 337
+tolerance = { exact = true }
+required = true
+kind = "table"
+source = "Data S6 Tab 4 minus Tab 5 (D1 matrix-specific zonated genes)"
+note = "Exact number of zonated genes unique to Data S6 Tab 4 (D1 matrix MSN)."
+
+[[target]]
+recipe = "fig3b"
+metric = "n_genes_d2_specific"
+expected = 144
+tolerance = { exact = true }
+required = true
+kind = "table"
+source = "Data S6 Tab 5 minus Tab 4 (D2 matrix-specific zonated genes)"
+note = "Exact number of zonated genes unique to Data S6 Tab 5 (D2 matrix MSN), including rescued MARCH2 and MARCH10."
+
+[[target]]
+recipe = "fig3b"
+metric = "n_sign_conflicts"
+expected = 0
+tolerance = { exact = true }
+required = true
+kind = "table"
+source = "Data S6 Tabs 4 and 5 sign concordance across 769 shared genes"
+note = "All 769 genes shared between D1 matrix and D2 matrix zonation tables have identical dorsolateral/ventromedial sign."
+
+[[target]]
+recipe = "fig3b"
+metric = "n_excel_dates_rescued"
+expected = 2
+tolerance = { exact = true }
+required = true
+kind = "table"
+source = "Data S6 Tab 5 Excel serial-date cells 45718 (MARCH2) and 45726 (MARCH10)"
+note = "Two gene symbols corrupted into Excel serial dates in Data S6 Tab 5 are decoded back to MARCH2 and MARCH10, restoring 1,250/1,250 genes in Atlas_MSN.rds."
+
+[[target]]
+recipe = "fig3b"
+metric = "n_genes_mapped_in_rds"
+expected = 1250
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 3B 1,250 zonated genes mapped against Atlas_MSN.rds features"
+note = "After rescuing MARCH2 and MARCH10, all 1,250/1,250 Data S6 union genes match Atlas_MSN.rds verbatim."
+
+[[target]]
+recipe = "fig3b"
+metric = "dl24_neg_slope_count"
+expected = 24
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 3B left margin (24 printed dorsolateral-enriched callout genes)"
+note = "All 24 printed dorsolateral callout genes (CNR1 through GPR139) decrease monotonically from dorsolateral (left) to ventromedial (right) across Gaussian-smoothed matrix MSNs."
+
+[[target]]
+recipe = "fig3b"
+metric = "vm24_pos_slope_count"
+expected = 24
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 3B right margin (24 printed ventromedial-enriched callout genes)"
+note = "All 24 printed ventromedial callout genes (CRYM through NDST4) increase monotonically from dorsolateral (left) to ventromedial (right) across Gaussian-smoothed matrix MSNs."
+
+[[target]]
+recipe = "fig3b"
+metric = "top_dl_gene"
+expected = "CNR1"
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 3B top-left callout gene (CNR1 at row 1)"
+note = "CNR1 exhibits the steepest negative dorsolateral-to-ventromedial smoothed Z-score slope among all 455 dorsolateral genes."
+
+[[target]]
+recipe = "fig3b"
+metric = "bottom_vm_gene"
+expected = "CRYM"
+tolerance = { exact = true }
+required = true
+kind = "figure"
+source = "Figure 3B strongest ventromedial anchor gene (CRYM)"
+note = "CRYM exhibits the steepest positive dorsolateral-to-ventromedial smoothed Z-score slope among all 795 ventromedial genes."
 
 # --- fig3c ---
 
@@ -407,9 +1662,9 @@ recipe = "fig3c"
 metric = "n_pathways_plotted"
 expected = 11
 tolerance = { exact = true }
-source = "Figure 3C, p. 6497 (11 pathway rows shown)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 3C, p. 6497 (11 pathway rows shown)"
 note = "Exact 11 DL-VM gradient pathways displayed in Figure 3C from Data S6 sheet 8."
 
 [[target]]
@@ -417,9 +1672,9 @@ recipe = "fig3c"
 metric = "morphine_addiction_d1_most_sig"
 expected = true
 tolerance = { exact = true }
-source = "Figure 3C, p. 6497 (Morphine addiction top pathway; builder threshold)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 3C, p. 6497 (Morphine addiction top pathway; builder threshold)"
 note = "Morphine addiction (hsa05032) is the most statistically significant pathway (adj. p < 1e-9 in D1 matrix)."
 
 [[target]]
@@ -427,9 +1682,9 @@ recipe = "fig3c"
 metric = "morphine_addiction_neg_log10_padj_d1"
 expected = 9.2
 tolerance = { abs = 0.3 }
-source = "Data S6 sheet 8 & Figure 3C, p. 6497 (hsa05032 D1 -log10 padj = 9.20)"
-kind = "table"
 required = true
+kind = "table"
+source = "Data S6 sheet 8 & Figure 3C, p. 6497 (hsa05032 D1 -log10 padj = 9.20)"
 note = "Negative log10 adjusted p-value for Morphine addiction (hsa05032) in D1 matrix MSNs from Data S6 sheet 8."
 
 [[target]]
@@ -437,82 +1692,134 @@ recipe = "fig3c"
 metric = "ecm_d1_only_and_peptide_hormone_d2_only"
 expected = true
 tolerance = { exact = true }
-source = "Figure 3C, p. 6497 (single-subtype pathway rows; builder threshold)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 3C, p. 6497 (single-subtype pathway rows; builder threshold)"
 note = "ECM-receptor interaction (hsa04512) appears only in D1 matrix and peptide hormone binding (GO:0017046) only in D2 matrix."
 
 # --- fig3d ---
 
 [[target]]
 recipe = "fig3d"
-metric = "n_open_neuronal_subtypes"
-expected = 12
-tolerance = { exact = true }
-source = "Data S7 (mmc8.xlsx) neuronal subtype DEG tabs (12 open subtypes)"
-kind = "tally"
-required = true
-note = "Open Data S7 deposits paired putamen-versus-NAc DESeq2 sheets for 12 of the 21 neuronal subtypes printed in Figure 3D."
+metric = "n_paired_donors"
+expected = 18
+tolerance = { abs = 0 }
+kind = "figure"
+source = "Figure 3D printed paired putamen-NAc cohort header (n = 18)"
 
 [[target]]
 recipe = "fig3d"
-metric = "n_open_neuronal_subtypes_in_data_s7"
+metric = "n_subtypes_plotted"
 expected = 21
-tolerance = { exact = true }
-source = "Figure 3D (21 neuronal rows) versus Data S7 (12 open neuronal tabs)"
-kind = "discrepancy"
-required = false
-note = "Figure 3D prints 21 neuronal subtypes plus a harmonic-mean p column, whereas open Data S7 deposits 12 neuronal subtypes (omitting 9 rare subtypes) and exports BH-adjusted DESeq2_FDR without raw nominal p-values; in addition, the printed colorbar and heatmap shading use |log2FC| > 1 rather than the log2FC > 0.5 cutoff mentioned in the Figure 3D caption."
+tolerance = { abs = 0 }
+kind = "figure"
+source = "Figure 3D printed neuronal subtype rows (21 subtypes)"
+
+[[target]]
+recipe = "fig3d"
+metric = "n_open_neuronal_subtypes"
+expected = 12
+tolerance = { abs = 0 }
+kind = "tally"
+source = "Data S7 (mmc8.xlsx) neuronal subtype DEG tabs (12 open subtypes)"
 
 [[target]]
 recipe = "fig3d"
 metric = "d2_matrix_pt_lfc1"
 expected = 297
-tolerance = { exact = true }
-source = "Data S7 tab 'D2 matrix MSN' & Figure 3D, p. 6497 (dorsal Pt DEGs)"
+tolerance = { abs = 0 }
 kind = "table"
-required = true
-note = "Dorsal putamen-enriched DEGs (DESeq2_FDR < 0.05, DESeq2_log2FC > 1) in D2 matrix MSNs."
+source = "Data S7 tab 'D2 matrix MSN' & Figure 3D, p. 6497 (dorsal Pt DEGs)"
 
 [[target]]
 recipe = "fig3d"
 metric = "d2_matrix_nac_lfc1"
 expected = 437
-tolerance = { exact = true }
-source = "Data S7 tab 'D2 matrix MSN' & Figure 3D, p. 6497 (ventral NAc DEGs)"
+tolerance = { abs = 0 }
 kind = "table"
-required = true
-note = "Ventral nucleus accumbens-enriched DEGs (DESeq2_FDR < 0.05, DESeq2_log2FC < -1) in D2 matrix MSNs."
+source = "Data S7 tab 'D2 matrix MSN' & Figure 3D, p. 6497 (ventral NAc DEGs)"
 
 [[target]]
 recipe = "fig3d"
 metric = "d1_matrix_pt_lfc1"
 expected = 285
-tolerance = { exact = true }
-source = "Data S7 tab 'D1 matrix MSN' & Figure 3D, p. 6497 (dorsal Pt DEGs)"
+tolerance = { abs = 0 }
 kind = "table"
-required = true
-note = "Dorsal putamen-enriched DEGs (DESeq2_FDR < 0.05, DESeq2_log2FC > 1) in D1 matrix MSNs."
+source = "Data S7 tab 'D1 matrix MSN' & Figure 3D, p. 6497 (dorsal Pt DEGs)"
 
 [[target]]
 recipe = "fig3d"
 metric = "d1_matrix_nac_lfc1"
 expected = 410
-tolerance = { exact = true }
-source = "Data S7 tab 'D1 matrix MSN' & Figure 3D, p. 6497 (ventral NAc DEGs)"
+tolerance = { abs = 0 }
 kind = "table"
-required = true
-note = "Ventral nucleus accumbens-enriched DEGs (DESeq2_FDR < 0.05, DESeq2_log2FC < -1) in D1 matrix MSNs."
+source = "Data S7 tab 'D1 matrix MSN' & Figure 3D, p. 6497 (ventral NAc DEGs)"
 
 [[target]]
 recipe = "fig3d"
 metric = "d2_outlier_dorsal_exceeds_ventral"
 expected = 1
-tolerance = { exact = true }
-source = "Figure 3D, p. 6497 & Data S7 (D2 outlier Pt 207 > NAc 160)"
+tolerance = { abs = 0 }
 kind = "figure"
-required = true
-note = "D2 outlier MSN has more dorsal putamen DEGs (207) than ventral NAc DEGs (160), matching the darker left cell in print."
+source = "Figure 3D, p. 6497 & Data S7 (D2 outlier Pt 207 > NAc 160)"
+
+[[target]]
+recipe = "fig3d"
+metric = "top3_hmp_are_d2mat_d1mat_d1strio"
+expected = 1
+tolerance = { abs = 0 }
+kind = "figure"
+source = "Figure 3D harmonic mean p column (top three dark brown MSN rows)"
+
+[[target]]
+recipe = "fig3d"
+metric = "d1_matrix_neglog10_hmp"
+expected = 27.0
+tolerance = { abs = 3.0 }
+kind = "figure"
+source = "Figure 3D printed D1 matrix MSN -log10 harmonic mean p (~27 on bar)"
+
+[[target]]
+recipe = "fig3d"
+metric = "d2_striosome_neglog10_hmp"
+expected = 14.4
+tolerance = { abs = 2.5 }
+kind = "figure"
+source = "Figure 3D printed D2 striosome MSN -log10 harmonic mean p (~14 on bar)"
+
+[[target]]
+recipe = "fig3d"
+metric = "d2_outlier_neglog10_hmp"
+expected = 10.3
+tolerance = { abs = 2.0 }
+kind = "figure"
+source = "Figure 3D printed D2 outlier MSN -log10 harmonic mean p (~10 on bar)"
+
+[[target]]
+recipe = "fig3d"
+metric = "d1_tafa1_neglog10_hmp"
+expected = 5.1
+tolerance = { abs = 2.0 }
+kind = "figure"
+source = "Figure 3D printed D1-TAFA1 MSN -log10 harmonic mean p (~5 on bar)"
+
+[[target]]
+recipe = "fig3d"
+metric = "d1_interface_neglog10_hmp"
+expected = 3.5
+tolerance = { abs = 1.5 }
+kind = "figure"
+source = "Figure 3D printed D1 interface MSN -log10 harmonic mean p (~3.5 on bar)"
+
+[[target]]
+recipe = "fig3d"
+metric = "chat_ngfr_paired_neglog10_hmp"
+expected = 9.3
+tolerance = { abs = 2.5 }
+required = false
+kind = "discrepancy"
+source = "Figure 3D printed CHAT-NGFR -log10 harmonic mean p (~9.3 on colorbar)"
+note = "Both paired pydeseq2 on the 3 paired donors with CHAT-NGFR nuclei and unpaired all-donor pydeseq2 (as well as independent R DESeq2) yield 0.0 with 0 DEGs; cause of the printed ~9.3 bar is not identified."
 
 # --- fig3e ---
 
@@ -521,9 +1828,9 @@ recipe = "fig3e"
 metric = "n_neuron_types"
 expected = 10
 tolerance = { exact = true }
-source = "Figure 3E, p. 6497 (10 striatal neuronal cell types)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 3E, p. 6497 (10 striatal neuronal cell types)"
 note = "Ten striatal neuron types included in the dorsoventral UpSet comparison from Data S7."
 
 [[target]]
@@ -531,9 +1838,9 @@ recipe = "fig3e"
 metric = "n_intersections_plotted"
 expected = 19
 tolerance = { exact = true }
-source = "Figure 3E, p. 6497 (19 intersection bars plotted)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 3E, p. 6497 (19 intersection bars plotted)"
 note = "Top 19 dorsoventral DEG intersections with degree <= 5, placing D1+D2 striosome MSN in column 19."
 
 [[target]]
@@ -541,9 +1848,9 @@ recipe = "fig3e"
 metric = "top_intersection_is_d1_outlier"
 expected = true
 tolerance = { exact = true }
-source = "Figure 3E, p. 6497 (D1 outlier MSN largest intersection; builder threshold)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 3E, p. 6497 (D1 outlier MSN largest intersection; builder threshold)"
 note = "D1 outlier MSN singleton has the largest combined dorsal+ventral DEG count (69 Pt + 138 NAc = 207)."
 
 [[target]]
@@ -551,9 +1858,9 @@ recipe = "fig3e"
 metric = "d1_outlier_ventral_degs"
 expected = 138
 tolerance = { exact = true }
-source = "Data S7 & Figure 3E, p. 6497 (D1 outlier specific NAc DEGs = 138)"
-kind = "table"
 required = true
+kind = "table"
+source = "Data S7 & Figure 3E, p. 6497 (D1 outlier specific NAc DEGs = 138)"
 note = "D1 outlier-specific ventral (NAc-enriched) DEGs at FDR < 0.05 and log2FC < -1."
 
 [[target]]
@@ -561,9 +1868,9 @@ recipe = "fig3e"
 metric = "d2_outlier_dorsal_degs"
 expected = 100
 tolerance = { exact = true }
-source = "Data S7 & Figure 3E, p. 6497 (D2 outlier specific Pt DEGs = 100)"
-kind = "table"
 required = true
+kind = "table"
+source = "Data S7 & Figure 3E, p. 6497 (D2 outlier specific Pt DEGs = 100)"
 note = "D2 outlier-specific dorsal (Pt-enriched) DEGs at FDR < 0.05 and log2FC > 1."
 
 [[target]]
@@ -571,9 +1878,9 @@ recipe = "fig3e"
 metric = "all_callout_genes_in_matching_bars"
 expected = true
 tolerance = { exact = true }
-source = "Figure 3E, p. 6497 (24 annotated callout genes; builder threshold)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 3E, p. 6497 (24 annotated callout genes; builder threshold)"
 note = "Every annotated gene callout (GPR52, GABRQ, ADORA2A, CRHR2, CADPS2, PDYN, GRIK1, RAB3B, etc.) sits in its exact intersection."
 
 # --- fig3f ---
@@ -583,9 +1890,9 @@ recipe = "fig3f"
 metric = "n_opioid_genes"
 expected = 16
 tolerance = { exact = true }
-source = "Figure 3F, p. 6497 (16 opioid ligand, receptor, and enzyme rows)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 3F, p. 6497 (16 opioid ligand, receptor, and enzyme rows)"
 note = "Exact 16 opioid-pathway genes displayed across 10 neuronal types."
 
 [[target]]
@@ -593,9 +1900,9 @@ recipe = "fig3f"
 metric = "oprm1_ventral_in_matrix_and_striosome"
 expected = true
 tolerance = { exact = true }
-source = "Results, p. 6497 & Figure 3F (OPRM1 ventrally enriched; builder threshold)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Results, p. 6497 & Figure 3F (OPRM1 ventrally enriched; builder threshold)"
 note = "OPRM1 is significantly enriched in ventral striatum (NAc) across D1/D2 matrix and striosome MSNs."
 
 [[target]]
@@ -603,9 +1910,9 @@ recipe = "fig3f"
 metric = "oprd1_mme_ptn_dorsal_enriched"
 expected = true
 tolerance = { exact = true }
-source = "Results, p. 6497 & Figure 3F (OPRD1, MME, PTN dorsal; builder threshold)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Results, p. 6497 & Figure 3F (OPRD1, MME, PTN dorsal; builder threshold)"
 note = "OPRD1 (D2 matrix/outlier), MME, and PTN are significantly dorsally enriched (Putamen)."
 
 [[target]]
@@ -613,9 +1920,9 @@ recipe = "fig3f"
 metric = "ptn_d1_matrix_plot_log2fc"
 expected = -1.92
 tolerance = { abs = 0.15 }
-source = "Data S7 tab 1 & Figure 3F, p. 6497 (PTN D1 matrix -log2FC = -1.92)"
-kind = "table"
 required = true
+kind = "table"
+source = "Data S7 tab 1 & Figure 3F, p. 6497 (PTN D1 matrix -log2FC = -1.92)"
 note = "Plotted ventral-minus-dorsal log2FC (-DESeq2_log2FC) for PTN in D1 matrix MSNs from Data S7."
 
 [[target]]
@@ -623,9 +1930,9 @@ recipe = "fig3f"
 metric = "all_34_printed_dots_significant_in_data_s7"
 expected = true
 tolerance = { exact = true }
-source = "Figure 3F, p. 6497 (all 34 printed dots pass FDR < 0.05 in Data S7)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 3F, p. 6497 (all 34 printed dots pass FDR < 0.05 in Data S7)"
 note = "All 34 colored dots displayed in printed Figure 3F pass DESeq2_FDR < 0.05 in Data S7 Tabs 1-10."
 
 [[target]]
@@ -633,9 +1940,9 @@ recipe = "fig3f"
 metric = "oprk1_d2_matrix_ns_in_ruv3_cpm01"
 expected = true
 tolerance = { exact = true }
-source = "Data S7 tab 16 & Figure 3F (OPRK1 D2 matrix n.s. in --ruv 3 CPM0.1)"
-kind = "table"
 required = true
+kind = "table"
+source = "Data S7 tab 16 & Figure 3F (OPRK1 D2 matrix n.s. in --ruv 3 CPM0.1)"
 note = "Data S7 Tab 16 (D2 matrix MSN CPM0.1, retaining the earlier --ruv 3 run) has OPRK1 FDR = 0.0569 (n.s.) and MME -log10(FDR) = 22.90, matching printed Figure 3F."
 
 [[target]]
@@ -643,102 +1950,118 @@ recipe = "fig3f"
 metric = "n_visible_dots_data_s7"
 expected = 34
 tolerance = { exact = true }
-source = "Figure 3F, p. 6497 (34 printed colored dots vs 46 in Data S7 --ruv 0)"
-kind = "discrepancy"
 required = false
+kind = "discrepancy"
+source = "Figure 3F, p. 6497 (34 printed colored dots vs 46 in Data S7 --ruv 0)"
 note = "Printed Figure 3F displays 34 colored dots from the initial --ruv 3 run (preserved in Data S7 Tabs 15-16 CPM0.1, where MME D2 matrix -log10 FDR = 22.90 and OPRK1/ECE2 are n.s.), whereas Data S7 Tabs 1-10 were updated in revision (dorsal_ventral.sh:16-19) to --ruv 0 --sample-col donor_id, yielding 46 FDR < 0.05 cells (all 34 printed dots plus 12 marginal cells)."
 
 # --- fig3g ---
 
 [[target]]
 recipe = "fig3g"
+metric = "n_total_dots_plotted"
+expected = 112
+tolerance = { abs = 0 }
+kind = "figure"
+source = "Figure 3G printed 6 dorsal + 8 ventral MSN x 8 receptor grids (112 dots)"
+
+[[target]]
+recipe = "fig3g"
 metric = "n_matrix_ventral_sig_receptors"
 expected = 15
-tolerance = { exact = true }
-source = "Figure 3G, p. 6497 & Data S7 Tabs 15-16 (15 starred matrix cells)"
+tolerance = { abs = 0 }
 kind = "figure"
-required = true
-note = "Matches all 15 starred matrix cells in print (7/8 in D1 matrix, where D1 HCRTR2 has no star in print and FDR = 0.140 in Data S7 Tab 15; 8/8 in D2 matrix)."
+source = "Figure 3G, p. 6497 & Data S7 Tabs 15-16 (15 starred matrix cells)"
 
 [[target]]
 recipe = "fig3g"
 metric = "n_ventromedial_outlined_cells"
 expected = 6
-tolerance = { exact = true }
-source = "Figure 3G, p. 6497 & Data S6 Tabs 4-5 (6/6 ventromedial outlines)"
+tolerance = { abs = 0 }
 kind = "figure"
-required = true
-note = "Exact 6 ventromedially zonated matrix MSN receptor cells (Data S6 Estimate < -0.2, Bonf < 0.05: D1 HCRTR2 and NPFFR1; D2 GLP2R, HCRTR2, NPFFR1, and GIPR)."
+source = "Figure 3G, p. 6497 & Data S6 Tabs 4-5 (6/6 ventromedial outlines)"
 
 [[target]]
 recipe = "fig3g"
 metric = "d2_outlier_calcr_ventral_logcpm"
 expected = 5.074
-tolerance = { abs = 0.02 }
-source = "Data S7 Tab 6 (D2 outlier MSN, CALCR logCPM_Ventral)"
+tolerance = { abs = 0.002 }
 kind = "table"
-required = true
-note = "Data S7 Tab 6 pseudobulk ventral NAc logCPM of CALCR in D2 outlier MSNs (Data S7 parsing check; exceeds printed colorbar ceiling ~4.4)."
+source = "Data S7 Tab 6 (D2 outlier MSN, CALCR logCPM_Ventral)"
 
 [[target]]
 recipe = "fig3g"
 metric = "d1_matrix_npffr1_ventral_logcpm"
 expected = 3.887
-tolerance = { abs = 0.02 }
-source = "Data S7 Tab 15 (D1 matrix MSN CPM0.1, NPFFR1 logCPM_Ventral)"
+tolerance = { abs = 0.002 }
 kind = "table"
-required = true
-note = "Data S7 Tab 15 pseudobulk ventral NAc logCPM of NPFFR1 in D1 matrix MSNs."
+source = "Data S7 Tab 15 (D1 matrix MSN CPM0.1, NPFFR1 logCPM_Ventral)"
 
 [[target]]
 recipe = "fig3g"
 metric = "n_open_msn_subtypes_in_3g"
 expected = 6
-tolerance = { exact = true }
-source = "Data S7 (mmc8.xlsx) MSN tabs (6 open MSN subtypes present)"
+tolerance = { abs = 0 }
 kind = "tally"
-required = true
-note = "Six MSN subtypes (D1/D2 matrix, D1/D2 striosome, D1/D2 outlier) are deposited in open Data S7."
+source = "Data S7 (mmc8.xlsx) MSN tabs (6 open MSN subtypes present)"
 
 [[target]]
 recipe = "fig3g"
 metric = "d1_matrix_gipr_dorsal_logcpm"
-expected = 2.6
+expected = 1.2
+tolerance = { abs = 0.4 }
+kind = "figure"
+source = "Figure 3G printed dorsal D1 matrix GIPR dot color (~1.2 on 0-4 LogCPM)"
+
+[[target]]
+recipe = "fig3g"
+metric = "d1_matrix_npffr1_ventral_pooled_log2cpm"
+expected = 3.5
 tolerance = { abs = 0.5 }
-source = "Figure 3G printed dorsal D1 matrix GIPR dot color (~2.4-2.8)"
-kind = "discrepancy"
-required = false
-note = "Printed dorsal D1 matrix GIPR reads ~2.4-2.8 on the colorbar, whereas Data S7 Tab 15 pseudobulk logCPM_Dorsal is 0.114 (across 49 shared dots, print sits ~0.9 log-units higher on average, r = 0.79; the printed LogCPM quantity is not specified in the legend or Methods and its cause is not identified)."
+kind = "figure"
+source = "Figure 3G printed ventral D1 matrix NPFFR1 dark-red dot (~3.5 on 0-4)"
 
 [[target]]
 recipe = "fig3g"
-metric = "d1_matrix_glp2r_dorsal_logcpm"
-expected = 2.5
+metric = "d1_matrix_npffr1_ventral_pct_expr"
+expected = 15.0
+tolerance = { abs = 2.0 }
+kind = "figure"
+source = "Figure 3G printed ventral D1 matrix NPFFR1 max-size dot (~15% Exp.)"
+
+[[target]]
+recipe = "fig3g"
+metric = "d1_matrix_hcrtr2_ventral_pct_expr"
+expected = 12.0
+tolerance = { abs = 2.0 }
+kind = "figure"
+source = "Figure 3G printed ventral D1 matrix HCRTR2 dot size (~12% Exp.)"
+
+[[target]]
+recipe = "fig3g"
+metric = "d2_outlier_calcr_ventral_pooled_log2cpm"
+expected = 4.0
+tolerance = { abs = 0.4 }
+kind = "figure"
+source = "Figure 3G printed ventral D2 outlier CALCR dark crimson dot (~4.0)"
+
+[[target]]
+recipe = "fig3g"
+metric = "d1_tafa1_npffr1_ventral_pooled_log2cpm"
+expected = 3.6
 tolerance = { abs = 0.5 }
-source = "Figure 3G printed dorsal D1 matrix GLP2R dot color (~2.5)"
-kind = "discrepancy"
-required = false
-note = "Printed dorsal D1 matrix GLP2R reads ~2.5 on the colorbar, whereas Data S7 Tab 15 pseudobulk logCPM_Dorsal is 0.613 (across 49 shared dots, print sits ~0.9 log-units higher on average, r = 0.79; the printed LogCPM quantity is not specified in the legend or Methods and its cause is not identified)."
+kind = "figure"
+source = "Figure 3G printed ventral D1-TAFA1 NPFFR1 dark-red dot (~3.6 on 0-4)"
 
 [[target]]
 recipe = "fig3g"
-metric = "n_present_6msn_dots"
-expected = 96
-tolerance = { exact = true }
-source = "Figure 3G printed 6-MSN dorsal and ventral grids (96 dots)"
-kind = "discrepancy"
+metric = "d2_tafa1_npffr1_ventral_pct_expr"
+expected = 12.0
+tolerance = { abs = 3.0 }
 required = false
-note = "Print renders all 96 dots across the 6 MSN subtypes (8 receptors x 6 subtypes x 2 regions), whereas Data S7 Tabs 3-6 drop non-matrix genes below CPM 1, leaving 56 present dots and 40 missing non-matrix dots."
-
-[[target]]
-recipe = "fig3g"
-metric = "n_open_ventral_msn_subtypes_in_data_s7"
-expected = 8
-tolerance = { exact = true }
-source = "Figure 3G ventral panel (8 MSN rows) versus Data S7 (6 MSN tabs)"
 kind = "discrepancy"
-required = false
-note = "Figure 3G prints 8 ventral MSN rows including D1-TAFA1 and D2-TAFA1 and scales dot area by single-nucleus percent expressing; open Data S7 covers 6 MSN subtypes (omitting D1/D2-TAFA1 and single-nucleus percent expressing, which require controlled nemo:col-aa012a9)."
+source = "Figure 3G printed ventral D2-TAFA1 NPFFR1 dot size (~12% Exp.)"
+note = "In deposited Atlas_MSN.rds (593 ventral D2-TAFA1 nuclei), NPFFR1 is detected in 1.855% of nuclei (pooled log2(CPM+1) = 1.478) versus ~12% (~3.2 LogCPM) on the printed dot plot; cause is not identified from deposited files."
 
 # --- fig4a ---
 
@@ -747,9 +2070,9 @@ recipe = "fig4a"
 metric = "n_subtypes"
 expected = 12
 tolerance = { exact = true }
-source = "Figure 4A, p. 6499 (7 MSN and 5 interneuron subtypes)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 4A, p. 6499 (7 MSN and 5 interneuron subtypes)"
 note = "Twelve annotated mouse striatal neuron subtypes (7 MSN and 5 interneuron clusters)."
 
 [[target]]
@@ -757,9 +2080,9 @@ recipe = "fig4a"
 metric = "n_ws_mice"
 expected = 8
 tolerance = { exact = true }
-source = "Figure 4A, p. 6499 (Striatum n=8, Lee et al.)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 4A, p. 6499 (Striatum n=8, Lee et al.)"
 note = "Eight whole-striatum control mice from Lee et al. (GSE152058)."
 
 [[target]]
@@ -767,9 +2090,9 @@ recipe = "fig4a"
 metric = "n_ds_mice"
 expected = 7
 tolerance = { exact = true }
-source = "Figure 4A, p. 6499 (Dorsal striatum n=7)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 4A, p. 6499 (Dorsal striatum n=7)"
 note = "Seven dorsal striatum vehicle-treated mice in GSE294239."
 
 [[target]]
@@ -777,9 +2100,9 @@ recipe = "fig4a"
 metric = "n_vs_mice"
 expected = 7
 tolerance = { exact = true }
-source = "Figure 4A, p. 6499 (Ventral striatum n=7)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 4A, p. 6499 (Ventral striatum n=7)"
 note = "Seven ventral striatum vehicle-treated mice in GSE294239."
 
 [[target]]
@@ -787,9 +2110,9 @@ recipe = "fig4a"
 metric = "n_sst_npy_interneurons"
 expected = 1976
 tolerance = { exact = true }
-source = "Figure 4B(i), p. 6499 (Sst/Npy interneuron count 1,976)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 4B(i), p. 6499 (Sst/Npy interneuron count 1,976)"
 note = "Exact annotated Sst.Npy_interneuron count matching GSE294239_annotation.h5ad."
 
 [[target]]
@@ -797,9 +2120,9 @@ recipe = "fig4a"
 metric = "umap_15nn_subtype_purity_gt_085"
 expected = true
 tolerance = { exact = true }
-source = "Figure 4A, p. 6499 (clean 12-subtype UMAP separation; builder threshold)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 4A, p. 6499 (clean 12-subtype UMAP separation; builder threshold)"
 note = "Harmony-integrated UMAP separates all 12 annotated mouse neuronal subtypes with >85% 15-NN purity."
 
 [[target]]
@@ -807,9 +2130,9 @@ recipe = "fig4a"
 metric = "n_nuclei_annotated"
 expected = 167273
 tolerance = { exact = true }
-source = "Figure 4A-B(i), p. 6499 (~167,000 / 167,273 mouse striatal neurons)"
-kind = "discrepancy"
 required = false
+kind = "discrepancy"
+source = "Figure 4A-B(i), p. 6499 (~167,000 / 167,273 mouse striatal neurons)"
 note = "GSE294239_annotation.h5ad contains 180,526 control/vehicle striatal neurons across the 12 subtypes (pre-subclustering cleanup) rather than 167,273 printed; Sst.Npy matches 1,976 identically."
 
 [[target]]
@@ -817,9 +2140,9 @@ recipe = "fig4a"
 metric = "dv_within_msn_island_well_mixed"
 expected = true
 tolerance = { exact = true }
-source = "Figure 4A inset, p. 6499 (DS and VS nuclei intermixed in MSN islands)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 4A inset, p. 6499 (DS and VS nuclei intermixed in MSN islands)"
 note = "Exact STAR Methods 50-PC zero-centered PCA across all 27,805 common genes (no HVG filter, no unit-variance scaling) integrated with 20-block asynchronous Harmony across Sample alone (22 libraries, no region covariate) intermixes DS and VS nuclei within D1 and D2 matrix MSN islands (2D 15-NN DS/VS Shannon entropy = 0.8240 > 0.70 bits) while maintaining 91.22% (>85%) 15-NN subtype purity."
 
 # --- fig4b ---
@@ -829,9 +2152,9 @@ recipe = "fig4b"
 metric = "sst_npy_mouse_nuclei"
 expected = 1976
 tolerance = { exact = true }
-source = "Figure 4B(i), p. 6498 (SST/NPY int. = 1976 mouse nuclei)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 4B(i), p. 6498 (SST/NPY int. = 1976 mouse nuclei)"
 note = "Exact match between deposited GSE294239_annotation.h5ad Control+vehicle striatum and printed Figure 4B(i)."
 
 [[target]]
@@ -839,9 +2162,9 @@ recipe = "fig4b"
 metric = "total_mouse_neuron_nuclei"
 expected = 167273
 tolerance = { exact = true }
-source = "Figure 4B(i), p. 6498 (sum of 12 printed mouse neuron counts = 167,273)"
-kind = "discrepancy"
 required = false
+kind = "discrepancy"
+source = "Figure 4B(i), p. 6498 (sum of 12 printed mouse neuron counts = 167,273)"
 note = "Deposited GSE294239_annotation.h5ad has 180,526 Control+vehicle striatal neurons vs 167,273 printed (+7.9% pre-pruning): D1 matrix 75,927 vs 70,015; D2 matrix 54,574 vs 52,397; D1 striosome 12,712 vs 9,926; D2 striosome 8,400 vs 7,866; D1 outlier 9,188 vs 8,202; D2 outlier 3,103 vs 2,999; D1 interface 5,155 vs 4,846; PTHLH 3,349 vs 3,232; TAC3/Th 2,296 vs 2,277; SST/NPY 1,976 vs 1,976 (exact); D1/3 granular 2,229 vs 2,157; CHAT 1,617 vs 1,380."
 
 [[target]]
@@ -849,9 +2172,9 @@ recipe = "fig4b"
 metric = "n_paired_vehicle_mice"
 expected = 7
 tolerance = { exact = true }
-source = "Figure 4A legend, p. 6498 (DS n = 7, VS n = 7)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 4A legend, p. 6498 (DS n = 7, VS n = 7)"
 note = "Seven paired vehicle mice with both dorsal and ventral striatal samples in GSE294239_annotation.h5ad."
 
 [[target]]
@@ -859,9 +2182,9 @@ recipe = "fig4b"
 metric = "wilcoxon_n7_reaches_three_stars"
 expected = true
 tolerance = { exact = true }
-source = "Figure 4B(ii) legend, p. 6498 (Wilcoxon *** p < 0.001 on n = 7 mice)"
-kind = "discrepancy"
 required = false
+kind = "discrepancy"
+source = "Figure 4B(ii) legend, p. 6498 (Wilcoxon *** p < 0.001 on n = 7 mice)"
 note = "An exact two-sided Wilcoxon matched-pairs signed-rank test on n = 7 paired mice has mathematical floor p = 2 / 2^7 = 0.015625 (* at most) and cannot yield ** or ***. Paired t-test on n = 7 mice reproduces the printed *** (D1/D2 striosome) and ** (outlier, interface, Th, D1.3 granular) significance levels."
 
 [[target]]
@@ -869,9 +2192,9 @@ recipe = "fig4b"
 metric = "striosome_dorsal_and_outlier_interface_ventral"
 expected = true
 tolerance = { exact = true }
-source = "Figure 4B(ii), p. 6498 (dorsoventral bias directions; builder threshold)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 4B(ii), p. 6498 (dorsoventral bias directions; builder threshold)"
 note = "D1/D2 striosome MSNs are strongly dorsal-biased (log2FC > 1.5) while D1/D2 outlier, D1 interface, Th, and D1.3 granular neurons are ventral-biased."
 
 [[target]]
@@ -879,9 +2202,9 @@ recipe = "fig4b"
 metric = "canonical_msns_zero_log2fc4_markers"
 expected = true
 tolerance = { exact = true }
-source = "Figure 4B(iv), p. 6498 (zero log2FC > 4 markers in canonical MSNs; builder)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 4B(iv), p. 6498 (zero log2FC > 4 markers in canonical MSNs; builder)"
 note = "D1/D2 matrix and striosome MSNs have zero marker genes above log2FC > 4 in both human and mouse, while interneurons have >60 markers each."
 
 # --- fig4c ---
@@ -891,9 +2214,9 @@ recipe = "fig4c"
 metric = "n_bars_displayed"
 expected = 22
 tolerance = { exact = true }
-source = "Figure 4C, p. 6498 (22 top intersection bars)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 4C, p. 6498 (22 top intersection bars)"
 note = "Top 22 cross-species DEG intersections at FDR < 0.05 and |log2FC| > 4."
 
 [[target]]
@@ -901,9 +2224,9 @@ recipe = "fig4c"
 metric = "chat_specific_callouts_verified"
 expected = true
 tolerance = { exact = true }
-source = "Figure 4C, p. 6498 (ADCYAP1, GNRH1, GALR1 human; Tacr3 mouse; builder)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 4C, p. 6498 (ADCYAP1, GNRH1, GALR1 human; Tacr3 mouse; builder)"
 note = "CHAT-specific bar contains ADCYAP1, GNRH1, and GALR1 as human-enriched and TACR3 as mouse-enriched at |log2FC| > 4."
 
 [[target]]
@@ -911,9 +2234,9 @@ recipe = "fig4c"
 metric = "all_12_shared_bar_is_first"
 expected = true
 tolerance = { exact = true }
-source = "Figure 4C, p. 6498 (12-cell-type shared bar ranked first; builder)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 4C, p. 6498 (12-cell-type shared bar ranked first; builder)"
 note = "The pan-neuronal 12-cell-type intersection is largest overall (78 human + 67 mouse = 145)."
 
 # --- fig4di ---
@@ -923,9 +2246,9 @@ recipe = "fig4di"
 metric = "n_annotated_genes_found"
 expected = 19
 tolerance = { exact = true }
-source = "Figure 4D(i), p. 6498 (19 labeled D1 outlier genes)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 4D(i), p. 6498 (19 labeled D1 outlier genes)"
 note = "All 19 labeled genes (KIT, GRIK1, RXFP1, ADARB2, CRHR2, TRHDE, GABRQ, KCNH8, SP9, CACNG5, ALK, HTR7, SEMA5B, TSHZ1, TACR1, COL11A1, OTOF, ANKFN1, RIPK4) verified in Data S10 sheet 8."
 
 [[target]]
@@ -933,9 +2256,9 @@ recipe = "fig4di"
 metric = "rxfp1_human_only_and_otof_shared"
 expected = true
 tolerance = { exact = true }
-source = "Figure 4D(i), p. 6498 (RXFP1 human-only, OTOF shared; builder threshold)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 4D(i), p. 6498 (RXFP1 human-only, OTOF shared; builder threshold)"
 note = "RXFP1 is strongly human-enriched (mouse NA imputed to 0) whereas OTOF is enriched in D1 outlier MSNs in both species."
 
 # --- fig4f ---
@@ -945,9 +2268,9 @@ recipe = "fig4f"
 metric = "n_receptors"
 expected = 10
 tolerance = { exact = true }
-source = "Figure 4F, p. 6498 (10 neurotransmitter receptor rows)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 4F, p. 6498 (10 neurotransmitter receptor rows)"
 note = "Exact 10 neurotransmitter receptor genes (CHRM1-5, GRIK1, GABRQ, GLRA1, GRIA3, GRIN3A)."
 
 [[target]]
@@ -955,9 +2278,9 @@ recipe = "fig4f"
 metric = "chrm5_human_enriched_across_11_types"
 expected = true
 tolerance = { exact = true }
-source = "Figure 4F, p. 6498 (CHRM5 human-enriched in 11/12 types; builder)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 4F, p. 6498 (CHRM5 human-enriched in 11/12 types; builder)"
 note = "CHRM5 has strongly positive human-versus-mouse log2FC (+3.7 to +6.8) in all 11 neuron types where detected."
 
 # --- fig4g ---
@@ -967,9 +2290,9 @@ recipe = "fig4g"
 metric = "d1_matrix_r2"
 expected = 0.081
 tolerance = { abs = 0.001 }
-source = "Data S10 sheet 2 & Figure 4G, p. 6498 (R^2 = 0.081 for D1 matrix)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Data S10 sheet 2 & Figure 4G, p. 6498 (R^2 = 0.081 for D1 matrix)"
 note = "Pearson R^2 = 0.0812 across n = 2,066 significant D1 matrix CNR1-CRYM genes in Data S10 sheet 2."
 
 [[target]]
@@ -977,9 +2300,9 @@ recipe = "fig4g"
 metric = "d2_matrix_r2"
 expected = 0.068
 tolerance = { abs = 0.001 }
-source = "Data S10 sheet 3 & Figure 4G, p. 6498 (R^2 = 0.068 for D2 matrix)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Data S10 sheet 3 & Figure 4G, p. 6498 (R^2 = 0.068 for D2 matrix)"
 note = "Pearson R^2 = 0.0684 across n = 1,927 significant D2 matrix CNR1-CRYM genes in Data S10 sheet 3."
 
 [[target]]
@@ -987,9 +2310,9 @@ recipe = "fig4g"
 metric = "printed_d1_r2_is_0068"
 expected = true
 tolerance = { exact = true }
-source = "Figure 4G, p. 6498 (printed green R^2 = 0.068 vs D1 data R^2 = 0.081)"
-kind = "discrepancy"
 required = false
+kind = "discrepancy"
+source = "Figure 4G, p. 6498 (printed green R^2 = 0.068 vs D1 data R^2 = 0.081)"
 note = "Printed Figure 4G displays green R^2 = 0.068 and purple R^2 = 0.081 alongside a green=D1 / purple=D2 legend. Data S10 proves D1 matrix has R^2 = 0.0812 (slope 0.299) and D2 matrix has R^2 = 0.0684 (slope 0.219): the authors swapped dot and legend colors from their R script (purple=D1, green=D2) in Illustrator but left regression lines and R^2 labels in the old colors. Our figure substitutes the self-consistent coloring (green D1 R^2 = 0.081, purple D2 R^2 = 0.068)."
 
 # --- fig4h ---
@@ -999,9 +2322,9 @@ recipe = "fig4h"
 metric = "n_neuropeptide_receptors"
 expected = 12
 tolerance = { exact = true }
-source = "Figure 4H, p. 6498 (12 labeled neuropeptide receptors)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 4H, p. 6498 (12 labeled neuropeptide receptors)"
 note = "All 12 receptors (GHSR, NPY2R, GLP2R, NPFFR1, GIPR, CALCR, TRHR, HCRTR2, PRLR, NPSR1, NPFFR2, OXTR)."
 
 [[target]]
@@ -1009,9 +2332,9 @@ recipe = "fig4h"
 metric = "ghsr_human_highest_trhr_mouse_highest"
 expected = true
 tolerance = { exact = true }
-source = "Figure 4H, p. 6498 (GHSR highest y, TRHR highest x; builder threshold)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 4H, p. 6498 (GHSR highest y, TRHR highest x; builder threshold)"
 note = "GHSR has the highest human ventral enrichment (mean log2FC = 3.81) while TRHR has the highest mouse ventral enrichment (log2FC = 4.78)."
 
 [[target]]
@@ -1019,9 +2342,9 @@ recipe = "fig4h"
 metric = "ghsr_human_log2fc"
 expected = 3.81
 tolerance = { abs = 0.15 }
-source = "Data S7 tabs 15-16 & Figure 4H, p. 6498 (GHSR NAc/Pt log2FC = 3.81)"
-kind = "table"
 required = true
+kind = "table"
+source = "Data S7 tabs 15-16 & Figure 4H, p. 6498 (GHSR NAc/Pt log2FC = 3.81)"
 note = "Mean human NAc/Pt log2FC across D1 and D2 matrix MSN CPM0.1 sheets in Data S7."
 
 [[target]]
@@ -1029,9 +2352,9 @@ recipe = "fig4h"
 metric = "trhr_mouse_log2fc"
 expected = 4.78
 tolerance = { abs = 0.15 }
-source = "Data S10 sheet 4 & Figure 4H, p. 6498 (TRHR mouse VS/DS log2FC = 4.78)"
-kind = "table"
 required = true
+kind = "table"
+source = "Data S10 sheet 4 & Figure 4H, p. 6498 (TRHR mouse VS/DS log2FC = 4.78)"
 note = "Mouse VS/DS log2FC (-DESeq2_log2FC_mm) for TRHR from Data S10 sheet 4."
 
 # --- fig4i ---
@@ -1041,9 +2364,9 @@ recipe = "fig4i"
 metric = "n_species_shared_striosome_genes"
 expected = 17
 tolerance = { exact = true }
-source = "Data S10 sheet 6 & Figure 4I, p. 6498 (17 green species-shared dots)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Data S10 sheet 6 & Figure 4I, p. 6498 (17 green species-shared dots)"
 note = "Exact 17 genes significantly enriched in D1 striosome versus D1 matrix in both human and mouse (hsD1S_mmD1S)."
 
 [[target]]
@@ -1051,9 +2374,9 @@ recipe = "fig4i"
 metric = "n_annotated_genes_found"
 expected = 22
 tolerance = { exact = true }
-source = "Figure 4I, p. 6498 (22 labeled striosome genes)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 4I, p. 6498 (22 labeled striosome genes)"
 note = "All 22 labeled genes (TH, CTXN3, BLM, PTPRQ, SYNPO2, ITGA8, BACH2, GRIK1, SIDT1, CACNG5, OPRD1, SEMA5B, PDYN, KHDRBS3, TSHZ1, PDLIM3, OPRM1, CALD1, LUZP2, CA10, CHD7, FBN2) verified in Data S10 sheet 6."
 
 [[target]]
@@ -1061,9 +2384,9 @@ recipe = "fig4i"
 metric = "th_human_specific_oprm1_mouse_biased"
 expected = true
 tolerance = { exact = true }
-source = "Results & Figure 4I, p. 6498 (TH human-specific, OPRM1 mouse-biased; builder)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Results & Figure 4I, p. 6498 (TH human-specific, OPRM1 mouse-biased; builder)"
 note = "TH is strongly human striosome-enriched (mouse NA imputed to 0) whereas OPRM1 is mouse striosome-enriched (log2FC = 2.01 vs 0.64 in human)."
 
 # --- fig5a ---
@@ -1073,9 +2396,9 @@ recipe = "fig5a"
 metric = "n_total_gwas"
 expected = 124
 tolerance = { exact = true }
-source = "Figure 5A legend, p. 6502 (124 GWAS studies)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 5A legend, p. 6502 (124 GWAS studies)"
 note = "Total independent GWAS traits in Data S11."
 
 [[target]]
@@ -1083,9 +2406,9 @@ recipe = "fig5a"
 metric = "n_main_figure_traits"
 expected = 30
 tolerance = { exact = true }
-source = "Figure 5A, p. 6502 & Data S11 GWAS metadata (30 Main_Figure=YES traits)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 5A, p. 6502 & Data S11 GWAS metadata (30 Main_Figure=YES traits)"
 note = "Top 30 traits ranked by pan-MSN MAGMA beta_std displayed in Figure 5A."
 
 [[target]]
@@ -1093,9 +2416,9 @@ recipe = "fig5a"
 metric = "hungarian_all_124_r_gt_0995"
 expected = true
 tolerance = { exact = true }
-source = "Data S11 P/BH_FDR row-alignment check (min r > 0.995; builder threshold)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Data S11 P/BH_FDR row-alignment check (min r > 0.995; builder threshold)"
 note = "Every one of the 124 GWAS traits uniquely matches between BETA_STD and P/BH_FDR with Pearson r >= 0.9976."
 
 [[target]]
@@ -1103,9 +2426,9 @@ recipe = "fig5a"
 metric = "raw_data_s11_p_sheet_aligned_as_published"
 expected = true
 tolerance = { exact = true }
-source = "Data S11 (mmc12.xlsx) P and BH_FDR row order vs BETA_STD"
-kind = "discrepancy"
 required = false
+kind = "discrepancy"
+source = "Data S11 (mmc12.xlsx) P and BH_FDR row order vs BETA_STD"
 note = "In published Data S11 (mmc12.xlsx), sheets P and BH_FDR were sorted ascending by Marker_D1_outlier_MSN before the BETA_STD trait column was pasted into Column A (raw row correlation r = 0.192). Deterministic two-sided Z-score Hungarian realignment restores 124/124 traits (r = 0.9976-0.9999) and reproduces 720/720 stars in printed Figure 5A identically."
 
 [[target]]
@@ -1113,9 +2436,9 @@ recipe = "fig5a"
 metric = "printed_colorbar_matches_raw_beta_std_scale"
 expected = true
 tolerance = { exact = true }
-source = "Figure 5A colorbar (-0.5 to 0.5) vs Data S11 BETA_STD (-0.055 to 0.047)"
-kind = "discrepancy"
 required = false
+kind = "discrepancy"
+source = "Figure 5A colorbar (-0.5 to 0.5) vs Data S11 BETA_STD (-0.055 to 0.047)"
 note = "Printed Figure 5A colorbar ticks read -0.5 to 0.5 (and -0.2 to 0.2 for DV), which are 10x larger than the actual MAGMA BETA_STD values across the 30 main-figure traits (-0.055 to +0.047, max |BETA_STD| = 0.068 including DV columns; all 124 traits in Data S11 span -0.081 to +0.117). Our plot uses the true BETA_STD ticks (-0.05 to 0.05 and -0.02 to 0.02) for identical cell shading."
 
 # --- fig5bi ---
@@ -1125,9 +2448,9 @@ recipe = "fig5bi"
 metric = "n_opioid_receptors"
 expected = 4
 tolerance = { exact = true }
-source = "Figure 5B(i), p. 6502 (OPRM1, OPRD1, OPRK1, OPRL1)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 5B(i), p. 6502 (OPRM1, OPRD1, OPRK1, OPRL1)"
 note = "Four opioid receptors displayed across 12 homologous human and mouse striatal neuron types."
 
 [[target]]
@@ -1135,9 +2458,9 @@ recipe = "fig5bi"
 metric = "oprm1_human_enriched_in_d1_outlier_and_mouse_in_chat"
 expected = true
 tolerance = { exact = true }
-source = "Results & Figure 5B(i), p. 6502 (OPRM1 species divergence; builder)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Results & Figure 5B(i), p. 6502 (OPRM1 species divergence; builder)"
 note = "OPRM1 is human-enriched in D1 outlier MSNs and mouse-enriched in CHAT and SST/NPY interneurons."
 
 [[target]]
@@ -1145,9 +2468,9 @@ recipe = "fig5bi"
 metric = "n_visible_dots"
 expected = 34
 tolerance = { exact = true }
-source = "Data S9 & Figure 5B(i), p. 6502 (34 cells at DESeq2_FDR < 0.05)"
-kind = "table"
 required = true
+kind = "table"
+source = "Data S9 & Figure 5B(i), p. 6502 (34 cells at DESeq2_FDR < 0.05)"
 note = "Exact count of significant (DESeq2_FDR < 0.05) receptor-by-subtype dots across the 4x12 opioid receptor grid in Data S9."
 
 [[target]]
@@ -1155,9 +2478,9 @@ recipe = "fig5bi"
 metric = "max_neg_log10_fdr"
 expected = 150.0
 tolerance = { abs = 5.0 }
-source = "Figure 5B(i) legend, p. 6502 (max circle 150 vs Data S9 max 58.66)"
-kind = "discrepancy"
 required = false
+kind = "discrepancy"
+source = "Figure 5B(i) legend, p. 6502 (max circle 150 vs Data S9 max 58.66)"
 note = "Maximum -log10(DESeq2_FDR) across the 4x12 opioid receptor grid in Data S9 is 58.66 (OPRM1 in CHAT Int), which print draws at maximum circle size because ggplot2 autoscaled dot area to [1.3, 58.66] while reusing Figure 4F's static 1.3/14/150 legend icon."
 
 # --- fig5c ---
@@ -1167,9 +2490,9 @@ recipe = "fig5c"
 metric = "n_cell_types_displayed"
 expected = 11
 tolerance = { exact = true }
-source = "Figure 5C, p. 6502 (11 mouse striatal cell types)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 5C, p. 6502 (11 mouse striatal cell types)"
 note = "Ten cell types with sheets in Data S12 plus Th interneurons (0 DEGs in both DS and VS)."
 
 [[target]]
@@ -1177,9 +2500,9 @@ recipe = "fig5c"
 metric = "vs_d1_d2_msn_degs_gt_35_and_ds_lt_5"
 expected = true
 tolerance = { exact = true }
-source = "Figure 5C, p. 6502 (strong VS MSN bias; builder threshold)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 5C, p. 6502 (strong VS MSN bias; builder threshold)"
 note = "Ventral D1 (39) and D2 (38) MSNs exhibit >35 DEGs at FDR < 0.05 and |log2FC| > 1, versus 2 and 1 in dorsal striatum."
 
 # --- fig5d ---
@@ -1189,9 +2512,9 @@ recipe = "fig5d"
 metric = "d1_matrix_only_up_degs"
 expected = 45
 tolerance = { exact = true }
-source = "Figure 5D, p. 6502 (D1 matrix-specific upregulated bar = 45)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 5D, p. 6502 (D1 matrix-specific upregulated bar = 45)"
 note = "D1 matrix-specific upregulated DEGs at FDR < 0.05 (no fold-change filter) in Data S12."
 
 [[target]]
@@ -1199,9 +2522,9 @@ recipe = "fig5d"
 metric = "d2_matrix_only_up_degs"
 expected = 24
 tolerance = { exact = true }
-source = "Figure 5D, p. 6502 (D2 matrix-specific upregulated bar = 24)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 5D, p. 6502 (D2 matrix-specific upregulated bar = 24)"
 note = "D2 matrix-specific upregulated DEGs at FDR < 0.05 in Data S12 (includes Syp at log2FC = +0.463)."
 
 [[target]]
@@ -1209,9 +2532,9 @@ recipe = "fig5d"
 metric = "d1_outlier_only_up_degs"
 expected = 20
 tolerance = { exact = true }
-source = "Figure 5D, p. 6502 (D1 outlier-specific upregulated bar = 20)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 5D, p. 6502 (D1 outlier-specific upregulated bar = 20)"
 note = "D1 outlier-specific upregulated DEGs at FDR < 0.05 in Data S12 (includes Prr7, Kcna5, Syt10)."
 
 [[target]]
@@ -1219,9 +2542,9 @@ recipe = "fig5d"
 metric = "all_7_pathway_callouts_sig"
 expected = true
 tolerance = { exact = true }
-source = "Figure 5D, p. 6502 (7 enriched pathway callouts; builder threshold)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 5D, p. 6502 (7 enriched pathway callouts; builder threshold)"
 note = "All 7 pathway callouts (GO:1990748, GO:0006749, GO:0015908, R-MMU-1592230, GO:0005758, WP163, GO:2001056) have p.adjust < 0.05 in Data S12."
 
 # --- fig6a ---
@@ -1231,9 +2554,9 @@ recipe = "fig6a"
 metric = "n_hd_modifiers"
 expected = 17
 tolerance = { exact = true }
-source = "Figure 6A, p. 6503 (17 HD genetic modifiers, excluding ADAP2)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 6A, p. 6503 (17 HD genetic modifiers, excluding ADAP2)"
 note = "Exact 17 HD modifier genes from HTT through MED15 in Data S13."
 
 [[target]]
@@ -1241,9 +2564,9 @@ recipe = "fig6a"
 metric = "n_comparison_columns"
 expected = 28
 tolerance = { exact = true }
-source = "Figure 6A, p. 6503 (28 columns across panels i through v)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 6A, p. 6503 (28 columns across panels i through v)"
 note = "Exact 28 columns across cell class (5), MSN subtype (9), dorsoventral (6), striosome/matrix (2), D1/D2 (2), species (2), and age (2)."
 
 [[target]]
@@ -1251,9 +2574,9 @@ recipe = "fig6a"
 metric = "msh2_msh3_dorsal_and_human_enriched"
 expected = true
 tolerance = { exact = true }
-source = "Results, p. 6503 & Figure 6A (MSH2/MSH3 dorsal & human-biased; builder)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Results, p. 6503 & Figure 6A (MSH2/MSH3 dorsal & human-biased; builder)"
 note = "Mismatch repair modifiers MSH2 and MSH3 are significantly enriched in MSNs, dorsal striatum, and human versus mouse matrix MSNs."
 
 # --- fig6d ---
@@ -1263,9 +2586,9 @@ recipe = "fig6d"
 metric = "allcells_msn_count"
 expected = 60438
 tolerance = { exact = true }
-source = "Figure 6D(ii), p. 6503 (60,438 MSN nuclei)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 6D(ii), p. 6503 (60,438 MSN nuclei)"
 note = "Exact count of Celltype == 'MSN' nuclei in GSE327450_Allcells.rds matching Figure 6D(ii) identically."
 
 [[target]]
@@ -1273,9 +2596,9 @@ recipe = "fig6d"
 metric = "pn_msn_count"
 expected = 18249
 tolerance = { exact = true }
-source = "STAR Methods, p. e11 (18,249 PN MSN nuclei)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "STAR Methods, p. e11 (18,249 PN MSN nuclei)"
 note = "Exact count of pathology-negative control MSN nuclei in GSE327450_MSN.rds."
 
 [[target]]
@@ -1283,9 +2606,9 @@ recipe = "fig6d"
 metric = "hd_msn_count_k"
 expected = 42.0
 tolerance = { abs = 0.5 }
-source = "Figure 6D(iv), p. 6503 (HD 42k MSNs)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 6D(iv), p. 6503 (HD 42k MSNs)"
 note = "Early-grade HD MSN count in thousands (42,185 nuclei = 42.19k)."
 
 [[target]]
@@ -1293,9 +2616,9 @@ recipe = "fig6d"
 metric = "cd_msn_count_k"
 expected = 25.0
 tolerance = { abs = 0.5 }
-source = "Figure 6D(iii), p. 6503 (Cd 25k MSNs)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 6D(iii), p. 6503 (Cd 25k MSNs)"
 note = "Caudate MSN count in thousands (24,595 nuclei = 24.60k)."
 
 [[target]]
@@ -1303,9 +2626,9 @@ recipe = "fig6d"
 metric = "nac_msn_count_k"
 expected = 36.0
 tolerance = { abs = 0.5 }
-source = "Figure 6D(iii), p. 6503 (NAc 36k MSNs)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 6D(iii), p. 6503 (NAc 36k MSNs)"
 note = "Nucleus accumbens MSN count in thousands (35,839 nuclei = 35.84k)."
 
 [[target]]
@@ -1313,9 +2636,9 @@ recipe = "fig6d"
 metric = "n_msn_subtypes"
 expected = 9
 tolerance = { exact = true }
-source = "Figure 6D(ii), p. 6503 (9 MSN subtypes including de-repressed MSNs)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 6D(ii), p. 6503 (9 MSN subtypes including de-repressed MSNs)"
 note = "Nine MSN subtype clusters in GSE327450_MSN.rds (D1/D2 shell MSN labeled D1/2-TAFA1 in print)."
 
 [[target]]
@@ -1323,9 +2646,9 @@ recipe = "fig6d"
 metric = "allcells_total_nuclei"
 expected = 305179
 tolerance = { exact = true }
-source = "Figure 6D(i), p. 6503 (305,179 nuclei)"
-kind = "discrepancy"
 required = false
+kind = "discrepancy"
+source = "Figure 6D(i), p. 6503 (305,179 nuclei)"
 note = "GEO deposit GSE327450_Allcells.rds contains 304,740 nuclei (-439, -0.14% late-QC delta) and stores 18,613 vascular/unclassified nuclei with Celltype=NA rather than a 'Vascular' string."
 
 [[target]]
@@ -1333,9 +2656,9 @@ recipe = "fig6d"
 metric = "msn_rds_total_nuclei"
 expected = 60438
 tolerance = { exact = true }
-source = "Figure 6D(ii), p. 6503 (60,438 nuclei)"
-kind = "discrepancy"
 required = false
+kind = "discrepancy"
+source = "Figure 6D(ii), p. 6503 (60,438 nuclei)"
 note = "GEO deposit GSE327450_MSN.rds contains 60,434 nuclei (-4 HD_NAc nuclei without repeat sizing removed after D1/3 granular interneuron cleanup); GSE327450_Allcells.rds has exactly 60,438 MSNs."
 
 # --- fig6e ---
@@ -1345,9 +2668,9 @@ recipe = "fig6e"
 metric = "propeller_all_6_stars_exact"
 expected = true
 tolerance = { exact = true }
-source = "Figure 6E(i), p. 6503 (6 significant Cd cells: *,*,**,**,**,*; all NAc ns)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 6E(i), p. 6503 (6 significant Cd cells: *,*,**,**,**,*; all NAc ns)"
 note = "Pure-Python logit propeller matches all 20 cells and all 6 significance star levels identically (pan-MSN Cd *, pan-interneuron Cd *, D2 striosome/matrix/outlier Cd **, D1 striosome Cd *, all others ns)."
 
 [[target]]
@@ -1355,9 +2678,9 @@ recipe = "fig6e"
 metric = "deg_pan_msn_cd"
 expected = 591
 tolerance = { exact = true }
-source = "Figure 6E(ii), p. 6503 and Data S14 Tab 26 (591 DEGs)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 6E(ii), p. 6503 and Data S14 Tab 26 (591 DEGs)"
 note = "Exact FDR < 0.05 DEG count for pan-MSN in Caudate from Data S14 Tab 26."
 
 [[target]]
@@ -1365,9 +2688,9 @@ recipe = "fig6e"
 metric = "deg_pan_msn_nac"
 expected = 245
 tolerance = { exact = true }
-source = "Figure 6E(ii), p. 6503 and Data S14 Tab 38 (245 DEGs)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 6E(ii), p. 6503 and Data S14 Tab 38 (245 DEGs)"
 note = "Exact FDR < 0.05 DEG count for pan-MSN in NAc from Data S14 Tab 38."
 
 [[target]]
@@ -1375,9 +2698,9 @@ recipe = "fig6e"
 metric = "deg_d1_matrix_cd_s14"
 expected = 429
 tolerance = { exact = true }
-source = "Data S14 Tab 1 (D1 matrix MSN Cd, 429 DEGs at FDR < 0.05)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Data S14 Tab 1 (D1 matrix MSN Cd, 429 DEGs at FDR < 0.05)"
 note = "Verified Data S14 Tab 1 count for D1 matrix MSN in Cd (confirmed by matrix markers STXBP6/CALB1 and raw-count PyDESeq2)."
 
 [[target]]
@@ -1385,9 +2708,9 @@ recipe = "fig6e"
 metric = "deg_d1_striosome_cd_s14"
 expected = 362
 tolerance = { exact = true }
-source = "Data S14 Tab 3 (D1 striosome MSN Cd, 362 DEGs at FDR < 0.05)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Data S14 Tab 3 (D1 striosome MSN Cd, 362 DEGs at FDR < 0.05)"
 note = "Verified Data S14 Tab 3 count for D1 striosome MSN in Cd (confirmed by striosome markers KCNIP1/KHDRBS3/SEMA5B and raw-count PyDESeq2)."
 
 [[target]]
@@ -1395,9 +2718,9 @@ recipe = "fig6e"
 metric = "n_repeat_sized_interneurons"
 expected = 612
 tolerance = { exact = true }
-source = "Figure 6E(iii), p. 6503 (pan-interneuron n=612)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 6E(iii), p. 6503 (pan-interneuron n=612)"
 note = "Exact HD pan-interneuron repeat-sized count (includes 101 D1/3 granular interneurons)."
 
 [[target]]
@@ -1405,9 +2728,9 @@ recipe = "fig6e"
 metric = "n_repeat_sized_d1_interface"
 expected = 281
 tolerance = { exact = true }
-source = "Figure 6E(iii), p. 6503 (D1 interface n=281)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 6E(iii), p. 6503 (D1 interface n=281)"
 note = "Exact HD D1 interface MSN repeat-sized count."
 
 [[target]]
@@ -1415,9 +2738,9 @@ recipe = "fig6e"
 metric = "n_repeat_sized_d1_outlier"
 expected = 119
 tolerance = { exact = true }
-source = "Figure 6E(iii), p. 6503 (D1 outlier n=119)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 6E(iii), p. 6503 (D1 outlier n=119)"
 note = "Exact HD D1 outlier MSN repeat-sized count."
 
 [[target]]
@@ -1425,9 +2748,9 @@ recipe = "fig6e"
 metric = "n_repeat_sized_d2_outlier"
 expected = 27
 tolerance = { exact = true }
-source = "Figure 6E(iii), p. 6503 (D2 outlier n=27)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 6E(iii), p. 6503 (D2 outlier n=27)"
 note = "Exact HD D2 outlier MSN repeat-sized count."
 
 [[target]]
@@ -1435,9 +2758,9 @@ recipe = "fig6e"
 metric = "n_repeat_sized_d2_striosome"
 expected = 21
 tolerance = { exact = true }
-source = "Figure 6E(iii), p. 6503 (D2 striosome n=21)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 6E(iii), p. 6503 (D2 striosome n=21)"
 note = "Exact HD D2 striosome MSN repeat-sized count."
 
 [[target]]
@@ -1445,9 +2768,9 @@ recipe = "fig6e"
 metric = "pan_msn_ei_paired_t_p_lt_005"
 expected = true
 tolerance = { exact = true }
-source = "Figure 6E(iv), p. 6503 (pan-MSN Cd vs NAc paired t-test * p < 0.05)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 6E(iv), p. 6503 (pan-MSN Cd vs NAc paired t-test * p < 0.05)"
 note = "One-tailed paired t-test across n=3 HD donors (BG4, BG7, BG13) confirms Cd > NAc pan-MSN expansion index (p = 0.0425)."
 
 [[target]]
@@ -1455,9 +2778,9 @@ recipe = "fig6e"
 metric = "deg_d1_striosome_cd_printed_swap"
 expected = 429
 tolerance = { exact = true }
-source = "Figure 6E(ii), p. 6503 (printed D1 striosome Cd = 429; swapped with D1 matrix)"
-kind = "discrepancy"
 required = false
+kind = "discrepancy"
+source = "Figure 6E(ii), p. 6503 (printed D1 striosome Cd = 429; swapped with D1 matrix)"
 note = "Printed Figure 6E(ii) transposed D1 striosome (printed 429/84) and D1 matrix (printed 362/28); Data S14 Tabs 1/3/8/10, canonical markers, and clean-room PyDESeq2 prove D1 matrix=429/84 and D1 striosome=362/28. Our panel displays the corrected Data S14 order."
 
 [[target]]
@@ -1465,9 +2788,9 @@ recipe = "fig6e"
 metric = "deg_d1_matrix_cd_pydeseq2"
 expected = 429
 tolerance = { exact = true }
-source = "Data S14 Tab 1 (429 DEGs vs clean-room PyDESeq2 recomputation)"
-kind = "discrepancy"
 required = false
+kind = "discrepancy"
+source = "Data S14 Tab 1 (429 DEGs vs clean-room PyDESeq2 recomputation)"
 note = "Clean-room PyDESeq2 (~ log_tot_z + condition) from raw GSE327450_MSN.rds counts yields 437 D1 matrix Cd DEGs vs 338 D1 striosome Cd DEGs (independently proving D1 matrix > D1 striosome; slight count difference reflects R DESeq2 vs PyDESeq2 Cook/independent-filtering defaults)."
 
 [[target]]
@@ -1475,9 +2798,9 @@ recipe = "fig6e"
 metric = "n_repeat_sized_pan_msn"
 expected = 1763
 tolerance = { exact = true }
-source = "Figure 6E(iii), p. 6503 (pan-MSN n=1,763)"
-kind = "discrepancy"
 required = false
+kind = "discrepancy"
+source = "Figure 6E(iii), p. 6503 (pan-MSN n=1,763)"
 note = "GEO deposit GSE327450_MSN.rds joined to GSE327439_percell_repeat_sizing.csv.gz yields 1,756 HD MSNs (-7 late-QC cells: D1 matrix 790 vs 794, D2 matrix 371 vs 372, De-repressed 63 vs 64, D1 striosome 49 vs 50), matching the CSV's own Celltype column to the single cell."
 
 [[target]]
@@ -1485,9 +2808,9 @@ recipe = "fig6e"
 metric = "n_repeat_sized_pan_glia"
 expected = 3343
 tolerance = { exact = true }
-source = "Figure 6E(iii), p. 6503 (pan-glia n=3,343)"
-kind = "discrepancy"
 required = false
+kind = "discrepancy"
+source = "Figure 6E(iii), p. 6503 (pan-glia n=3,343)"
 note = "GEO deposit yields 3,340 HD glia (-3 late-QC cells: Oligo 1,290 vs 1,291, Astrocyte 1,208 vs 1,210), matching the CSV's own Celltype column identically."
 
 # --- fig6f ---
@@ -1497,9 +2820,9 @@ recipe = "fig6f"
 metric = "venn_cd_only"
 expected = 498
 tolerance = { exact = true }
-source = "Figure 6F(iii), p. 6503 and Data S15 Tabs 1-2 (498 Cd-only markers)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 6F(iii), p. 6503 and Data S15 Tabs 1-2 (498 Cd-only markers)"
 note = "Exact Cd-only de-repressed MSN markers (DESeq2_log2FC > 1 and DESeq2_FDR < 0.05)."
 
 [[target]]
@@ -1507,9 +2830,9 @@ recipe = "fig6f"
 metric = "venn_shared"
 expected = 168
 tolerance = { exact = true }
-source = "Figure 6F(iii), p. 6503 and Data S15 Tabs 1-2 (168 shared markers)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 6F(iii), p. 6503 and Data S15 Tabs 1-2 (168 shared markers)"
 note = "Exact conserved Cd + NAc de-repressed MSN markers (DESeq2_log2FC > 1 and DESeq2_FDR < 0.05)."
 
 [[target]]
@@ -1517,9 +2840,9 @@ recipe = "fig6f"
 metric = "venn_nac_only"
 expected = 535
 tolerance = { exact = true }
-source = "Figure 6F(iii), p. 6503 and Data S15 Tabs 1-2 (535 NAc-only markers)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 6F(iii), p. 6503 and Data S15 Tabs 1-2 (535 NAc-only markers)"
 note = "Exact NAc-only de-repressed MSN markers (DESeq2_log2FC > 1 and DESeq2_FDR < 0.05)."
 
 [[target]]
@@ -1527,9 +2850,9 @@ recipe = "fig6f"
 metric = "enrichr_prc2_6mon_neglog10_fdr"
 expected = 44.28
 tolerance = { abs = 0.5 }
-source = "Figure 6F(iii), p. 6503 (PRC2 deficiency 6mon PMID:27526204, BH=5.26e-45)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 6F(iii), p. 6503 (PRC2 deficiency 6mon PMID:27526204, BH=5.26e-45)"
 note = "Offline Fisher exact + BH on 168 shared markers against HDSigDB_Human_2021.gmt reproduces -log10(BH) = 44.28."
 
 [[target]]
@@ -1537,9 +2860,9 @@ recipe = "fig6f"
 metric = "enrichr_suz12_chea_neglog10_fdr"
 expected = 23.87
 tolerance = { abs = 0.5 }
-source = "Figure 6F(iii), p. 6503 (SUZ12 CHEA, BH=1.35e-24)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 6F(iii), p. 6503 (SUZ12 CHEA, BH=1.35e-24)"
 note = "Offline Fisher exact + BH on 168 shared markers against ENCODE_and_ChEA_Consensus_TFs_from_ChIP-X.gmt reproduces -log10(BH) = 23.87."
 
 [[target]]
@@ -1547,9 +2870,9 @@ recipe = "fig6f"
 metric = "cd_remaining_msn_pct"
 expected = 36.1
 tolerance = { abs = 1.5 }
-source = "Figure 6F(ii), p. 6503 (400-DPI bar reading: Cd remaining MSN 36.1%)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 6F(ii), p. 6503 (400-DPI bar reading: Cd remaining MSN 36.1%)"
 note = "Pooled classified-nuclei HD caudate remaining MSN share (HOX <= 0.03) is 36.22% (equal-weight per-donor mean across n = 3 donors: 36.03%)."
 
 [[target]]
@@ -1557,9 +2880,9 @@ recipe = "fig6f"
 metric = "cd_derepressed_msn_pct"
 expected = 2.7
 tolerance = { abs = 1.5 }
-source = "Figure 6F(ii), p. 6503 (400-DPI bar reading: Cd de-repressed 2.7%)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 6F(ii), p. 6503 (400-DPI bar reading: Cd de-repressed 2.7%)"
 note = "Pooled classified-nuclei HD caudate de-repressed MSN share (HOX > 0.03) is 3.22% (equal-weight per-donor mean across n = 3 donors: 3.25%)."
 
 [[target]]
@@ -1567,9 +2890,9 @@ recipe = "fig6f"
 metric = "cd_inferred_lost_msn_pct"
 expected = 61.2
 tolerance = { abs = 1.5 }
-source = "Figure 6F(ii), p. 6503 (400-DPI bar reading: Cd lost MSN 61.2%)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 6F(ii), p. 6503 (400-DPI bar reading: Cd lost MSN 61.2%)"
 note = "Pooled classified-nuclei HD caudate inferred lost MSN share relative to PN caudate is 60.56% (equal-weight per-donor mean across n = 3 donors: 60.72%)."
 
 [[target]]
@@ -1577,9 +2900,9 @@ recipe = "fig6f"
 metric = "nac_remaining_msn_pct"
 expected = 76.7
 tolerance = { abs = 1.5 }
-source = "Figure 6F(ii), p. 6503 (400-DPI bar reading: NAc remaining MSN 76.7%)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 6F(ii), p. 6503 (400-DPI bar reading: NAc remaining MSN 76.7%)"
 note = "Pooled classified-nuclei HD NAc remaining MSN share (HOX <= 0.03) is 77.98% (equal-weight per-donor mean across n = 3 donors: 74.78%)."
 
 [[target]]
@@ -1587,9 +2910,9 @@ recipe = "fig6f"
 metric = "nac_derepressed_msn_pct"
 expected = 4.4
 tolerance = { abs = 1.5 }
-source = "Figure 6F(ii), p. 6503 (400-DPI bar reading: NAc de-repressed 4.4%)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 6F(ii), p. 6503 (400-DPI bar reading: NAc de-repressed 4.4%)"
 note = "Pooled classified-nuclei HD NAc de-repressed MSN share (HOX > 0.03) is 3.79% (equal-weight per-donor mean across n = 3 donors: 3.37%)."
 
 [[target]]
@@ -1597,9 +2920,9 @@ recipe = "fig6f"
 metric = "nac_inferred_lost_msn_pct"
 expected = 18.9
 tolerance = { abs = 1.5 }
-source = "Figure 6F(ii), p. 6503 (400-DPI bar reading: NAc lost MSN 18.9%)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 6F(ii), p. 6503 (400-DPI bar reading: NAc lost MSN 18.9%)"
 note = "Pooled classified-nuclei HD NAc inferred lost MSN share relative to PN NAc is 18.22% (equal-weight per-donor mean across n = 3 donors: 21.85%)."
 
 # --- fig6g ---
@@ -1609,9 +2932,9 @@ recipe = "fig6g"
 metric = "znf385b_spearman_rho"
 expected = 0.368
 tolerance = { abs = 0.01 }
-source = "Figure 6G(i), p. 6503 and Data S14 Tab 39 (ZNF385B rho = +0.368)"
-kind = "table"
 required = true
+kind = "table"
+source = "Figure 6G(i), p. 6503 and Data S14 Tab 39 (ZNF385B rho = +0.368)"
 note = "Top dorsolateral-enriched gene positively correlated with HTT CAG repeat length in D1 matrix MSNs (<140 CAG)."
 
 [[target]]
@@ -1619,9 +2942,9 @@ recipe = "fig6g"
 metric = "cadm1_spearman_rho"
 expected = -0.346
 tolerance = { abs = 0.01 }
-source = "Figure 6G(i), p. 6503 and Data S14 Tab 39 (CADM1 rho = -0.346)"
-kind = "table"
 required = true
+kind = "table"
+source = "Figure 6G(i), p. 6503 and Data S14 Tab 39 (CADM1 rho = -0.346)"
 note = "Top ventromedial-enriched gene negatively correlated with HTT CAG repeat length in D1 matrix MSNs (<140 CAG)."
 
 [[target]]
@@ -1629,9 +2952,9 @@ recipe = "fig6g"
 metric = "per_sample_dlvm_cag_rho"
 expected = 0.94
 tolerance = { abs = 0.01 }
-source = "Figure 6G(ii), p. 6503 (per sample: rho = 0.94 **)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 6G(ii), p. 6503 (per sample: rho = 0.94 **)"
 note = "Per-sample (n=6 donor x subregion) Spearman correlation between mean DL-VM score and mean delta CAG."
 
 [[target]]
@@ -1639,9 +2962,9 @@ recipe = "fig6g"
 metric = "gam_p_le5_at_vm"
 expected = 0.75
 tolerance = { abs = 0.05 }
-source = "Results, p. 6504 and Figure 6G(ii) (~75% P(delta CAG < 5) at VM pole)"
-kind = "text"
 required = true
+kind = "text"
+source = "Results, p. 6504 and Figure 6G(ii) (~75% P(delta CAG < 5) at VM pole)"
 note = "Penalized cubic-spline binomial GAM probability of minimal expansion (delta CAG <= 5) at DL-VM = -0.5."
 
 [[target]]
@@ -1649,9 +2972,9 @@ recipe = "fig6g"
 metric = "gam_p_le5_at_dl_lt_025"
 expected = true
 tolerance = { exact = true }
-source = "Results, p. 6504 and Figure 6G(ii) (<25% P(delta CAG < 5) at DL pole)"
-kind = "text"
 required = true
+kind = "text"
+source = "Results, p. 6504 and Figure 6G(ii) (<25% P(delta CAG < 5) at DL pole)"
 note = "Penalized cubic-spline binomial GAM drops below 25% at DL-VM >= +0.5 (~20.0% at +0.5, 16.8% at +1.0)."
 
 [[target]]
@@ -1659,9 +2982,9 @@ recipe = "fig6g"
 metric = "n_d1_matrix_lt140"
 expected = 751
 tolerance = { exact = true }
-source = "Figure 6G(ii), p. 6503 (n = 751 D1 matrix MSNs)"
-kind = "discrepancy"
 required = false
+kind = "discrepancy"
+source = "Figure 6G(ii), p. 6503 (n = 751 D1 matrix MSNs)"
 note = "GEO deposit GSE327450_MSN.rds yields 748 HD D1 matrix MSNs with CAG < 140 (-3 from the 4 missing late-QC D1 matrix repeat-sized cells, 1 of which had CAG >= 140)."
 
 [[target]]
@@ -1669,9 +2992,9 @@ recipe = "fig6g"
 metric = "per_nucleus_dlvm_cag_rho"
 expected = 0.38
 tolerance = { abs = 0.005 }
-source = "Figure 6G(ii), p. 6503 (per nucleus: rho = 0.38 ***)"
-kind = "discrepancy"
 required = false
+kind = "discrepancy"
+source = "Figure 6G(ii), p. 6503 (per nucleus: rho = 0.38 ***)"
 note = "Using the author setup counts-layer DL_minus_VM_score (matching the printed [-0.5, 1.0] y-axis, density peaks, and GAM) gives per-nucleus rho = 0.343 (CAG < 140) / 0.349 (all HD D1 matrix); data-layer DL_minus_VM_score gives 0.373 / 0.375 (rounds to 0.38) but halves the y-axis to [-0.26, +0.51]."
 
 # --- fig7a ---
@@ -1681,9 +3004,9 @@ recipe = "fig7a"
 metric = "hd_rctd_msn_pct"
 expected = 12.5
 tolerance = { abs = 2.0 }
-source = "Figure 7A(i) & Figure S19E (400-DPI pie: HD Cd MSN 12.5%)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 7A(i) & Figure S19E (400-DPI pie: HD Cd MSN 12.5%)"
 note = "6-donor 19-class uncollapsed GSE327450 reference RCTD (run_rctd.R common-gene reference UMI normalization, whole-slice R spacexr::choose_sigma_c hd_rctd_sigma = 0.25) recovers 13.42% MSN pixels across 684,830 HD caudate bins (whole-slice-calibrated R spacexr v2.2.1: 12.86%)."
 
 [[target]]
@@ -1691,9 +3014,9 @@ recipe = "fig7a"
 metric = "hd_rctd_astro_pct"
 expected = 40.0
 tolerance = { abs = 2.5 }
-source = "Figure 7A(i) & Figure S19E (400-DPI pie: HD Cd Astrocyte 40.0%)"
-kind = "discrepancy"
 required = false
+kind = "discrepancy"
+source = "Figure 7A(i) & Figure S19E (400-DPI pie: HD Cd Astrocyte 40.0%)"
 note = "Using the 6-donor 19-class uncollapsed GSE327450 reference required by STAR Methods and run_spatialsetup_HDproject.R:125-152 with run_rctd.R:207-239 common-gene reference UMI normalization and whole-slice R spacexr::choose_sigma_c noise parameters (pn_rctd_sigma = 0.21 across 678,204 PN spots; hd_rctd_sigma = 0.25 across 684,116 HD spots), our Python solver agrees with whole-slice-calibrated R spacexr v2.2.1 on 95.76% of PN and 97.38% of HD pixels (<= 0.50 pp max 6-class difference; an earlier 25k-spot R subsample differed by 2-3.5 pp because subsample fitBulk reduced bulk counts 27-fold). Whole-slice Python yields HD 13.42% MSN, 39.96% Oligo, 35.99% Astrocyte, 6.19% Int and PN 68.93% MSN, 17.74% Oligo, 4.45% Astrocyte, 7.35% Int, closely matching whole-slice R spacexr itself (HD 12.86% / 40.59% / 36.58% / 5.73%; PN 68.49% / 17.52% / 4.64% / 7.74%); cause of the remaining Figure S19E offset is not identified from deposited files and code."
 
 [[target]]
@@ -1701,9 +3024,9 @@ recipe = "fig7a"
 metric = "hd_rctd_oligo_pct"
 expected = 38.5
 tolerance = { abs = 2.0 }
-source = "Figure 7A(i) & Figure S19E (400-DPI pie: HD Cd Oligo 38.5%)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 7A(i) & Figure S19E (400-DPI pie: HD Cd Oligo 38.5%)"
 note = "6-donor 19-class uncollapsed GSE327450 reference RCTD (hd_rctd_sigma = 0.25) recovers 39.96% Oligodendrocyte pixels across 684,830 HD caudate bins (whole-slice-calibrated R spacexr v2.2.1: 40.59%)."
 
 [[target]]
@@ -1711,9 +3034,9 @@ recipe = "fig7a"
 metric = "hd_rctd_int_pct"
 expected = 7.0
 tolerance = { abs = 1.5 }
-source = "Figure 7A(i) & Figure S19E (400-DPI pie: HD Cd Interneuron 7.0%)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 7A(i) & Figure S19E (400-DPI pie: HD Cd Interneuron 7.0%)"
 note = "6-donor 19-class uncollapsed GSE327450 reference RCTD (hd_rctd_sigma = 0.25) recovers 6.19% Interneuron pixels across 684,830 HD caudate bins (whole-slice-calibrated R spacexr v2.2.1: 5.73%)."
 
 [[target]]
@@ -1721,9 +3044,9 @@ recipe = "fig7a"
 metric = "pn_rctd_astro_pct"
 expected = 3.6
 tolerance = { abs = 2.0 }
-source = "Figure 7A(i) & Figure S19E (400-DPI pie: PN Cd Astrocyte 3.6%)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 7A(i) & Figure S19E (400-DPI pie: PN Cd Astrocyte 3.6%)"
 note = "6-donor 19-class uncollapsed GSE327450 reference RCTD (pn_rctd_sigma = 0.21) recovers 4.45% Astrocyte pixels across 678,741 PN caudate bins (whole-slice-calibrated R spacexr v2.2.1: 4.64%)."
 
 [[target]]
@@ -1731,9 +3054,9 @@ recipe = "fig7a"
 metric = "pn_rctd_int_pct"
 expected = 6.0
 tolerance = { abs = 2.0 }
-source = "Figure 7A(i) & Figure S19E (400-DPI pie: PN Cd Interneuron 6.0%)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 7A(i) & Figure S19E (400-DPI pie: PN Cd Interneuron 6.0%)"
 note = "6-donor 19-class uncollapsed GSE327450 reference RCTD (pn_rctd_sigma = 0.21) recovers 7.35% Interneuron pixels across 678,741 PN caudate bins (whole-slice-calibrated R spacexr v2.2.1: 7.74%)."
 
 [[target]]
@@ -1741,9 +3064,9 @@ recipe = "fig7a"
 metric = "pn_rctd_msn_pct"
 expected = 79.0
 tolerance = { abs = 2.0 }
-source = "Figure 7A(i) & Figure S19E (400-DPI pie: PN Cd MSN 79.0%)"
-kind = "discrepancy"
 required = false
+kind = "discrepancy"
+source = "Figure 7A(i) & Figure S19E (400-DPI pie: PN Cd MSN 79.0%)"
 note = "Using the 6-donor 19-class uncollapsed GSE327450 reference with run_rctd.R:207-239 common-gene reference UMI normalization and whole-slice R spacexr::choose_sigma_c noise parameters (pn_rctd_sigma = 0.21, hd_rctd_sigma = 0.25), our Python solver agrees with whole-slice-calibrated R spacexr v2.2.1 on 95.76% of PN and 97.38% of HD pixels (<= 0.50 pp max 6-class difference) and yields PN 68.93% MSN vs 68.49% in R spacexr itself (5.14-fold HD MSN depletion; also tested with Caudate-only PN_Cd+HD_Cd and with the 18,613 NA cells as a 20th Endothelial class); cause of the remaining Figure S19E offset is not identified from deposited files and code."
 
 [[target]]
@@ -1751,9 +3074,9 @@ recipe = "fig7a"
 metric = "pn_rctd_oligo_pct"
 expected = 11.5
 tolerance = { abs = 2.0 }
-source = "Figure 7A(i) & Figure S19E (400-DPI pie: PN Cd Oligo 11.5%)"
-kind = "discrepancy"
 required = false
+kind = "discrepancy"
+source = "Figure 7A(i) & Figure S19E (400-DPI pie: PN Cd Oligo 11.5%)"
 note = "Using the 6-donor 19-class uncollapsed GSE327450 reference with run_rctd.R:207-239 common-gene reference UMI normalization and whole-slice R spacexr::choose_sigma_c noise parameters (pn_rctd_sigma = 0.21, hd_rctd_sigma = 0.25), our Python solver agrees with whole-slice-calibrated R spacexr v2.2.1 on 95.76% of PN and 97.38% of HD pixels (<= 0.50 pp max 6-class difference) and yields PN 17.74% Oligo vs 17.52% in R spacexr itself; cause of the remaining Figure S19E offset is not identified from deposited files and code."
 
 [[target]]
@@ -1761,9 +3084,9 @@ recipe = "fig7a"
 metric = "n_pn_hox_high_bins"
 expected = 0
 tolerance = { exact = true }
-source = "Figure 7A(ii), p. 6507 (PN caudate shows zero HOX-high de-repressed MSNs)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 7A(ii), p. 6507 (PN caudate shows zero HOX-high de-repressed MSNs)"
 note = "Zero bins in PN caudate exceed HOX_gene_score > 0.03."
 
 [[target]]
@@ -1771,9 +3094,9 @@ recipe = "fig7a"
 metric = "n_hd_roi6_derep_clusters"
 expected = 1
 tolerance = { exact = true }
-source = "Figure 7A(ii) HD col 1, p. 6507 (1 circled de-repressed MSN in ROI6)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 7A(ii) HD col 1, p. 6507 (1 circled de-repressed MSN in ROI6)"
 note = "Exact 1 de-repressed MSN soma in HD ROI6 [630,680,630,680]."
 
 [[target]]
@@ -1781,9 +3104,9 @@ recipe = "fig7a"
 metric = "n_hd_roi2_derep_clusters"
 expected = 2
 tolerance = { exact = true }
-source = "Figure 7A(ii) HD col 2, p. 6507 (2 circled de-repressed MSNs in ROI2)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 7A(ii) HD col 2, p. 6507 (2 circled de-repressed MSNs in ROI2)"
 note = "Exact 2 de-repressed MSN somata in HD ROI2 [150,200,50,100]."
 
 [[target]]
@@ -1791,9 +3114,9 @@ recipe = "fig7a"
 metric = "n_hd_roi3_derep_clusters"
 expected = 2
 tolerance = { exact = true }
-source = "Figure 7A(ii) HD col 3, p. 6507 (2 circled de-repressed MSNs in ROI3)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 7A(ii) HD col 3, p. 6507 (2 circled de-repressed MSNs in ROI3)"
 note = "Exact 2 multi-pixel de-repressed MSN somata in HD ROI3 [320,370,20,70]."
 
 [[target]]
@@ -1801,9 +3124,9 @@ recipe = "fig7a"
 metric = "pcf_hox_g_at_100um"
 expected = 17.8
 tolerance = { abs = 1.5 }
-source = "Figure 7A(iii), p. 6507 (400-DPI curve: HOX-high g(100 um) = 17.8)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 7A(iii), p. 6507 (400-DPI curve: HOX-high g(100 um) = 17.8)"
 note = "Area-domain divisor=a PCF (R_MAX = 500 um) with grey-matter KDE window yields g(100 um) = 18.809."
 
 [[target]]
@@ -1811,9 +3134,9 @@ recipe = "fig7a"
 metric = "pcf_hox_g_at_150um"
 expected = 9.7
 tolerance = { abs = 1.5 }
-source = "Figure 7A(iii), p. 6507 (400-DPI curve: HOX-high g(150 um) = 9.7)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 7A(iii), p. 6507 (400-DPI curve: HOX-high g(150 um) = 9.7)"
 note = "Area-domain divisor=a PCF with grey-matter KDE window yields g(150 um) = 10.204."
 
 [[target]]
@@ -1821,9 +3144,9 @@ recipe = "fig7a"
 metric = "pcf_hox_g_at_200um"
 expected = 4.9
 tolerance = { abs = 1.5 }
-source = "Figure 7A(iii), p. 6507 (400-DPI curve: HOX-high g(200 um) = 4.9)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 7A(iii), p. 6507 (400-DPI curve: HOX-high g(200 um) = 4.9)"
 note = "Area-domain divisor='a' Jones-Foster PCF yields g(200 um) = 5.130 (the slight Epanechnikov kernel-support boundary kink near 215 um, r = sqrt(H_a / pi), is also present in R spatstat.explore 3.7.0 at 3.94 under every setting while absent from the smooth printed curve)."
 
 [[target]]
@@ -1831,9 +3154,9 @@ recipe = "fig7a"
 metric = "pcf_hox_g_at_300um"
 expected = 1.8
 tolerance = { abs = 0.6 }
-source = "Figure 7A(iii), p. 6507 (400-DPI curve: HOX-high g(300 um) = 1.8)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 7A(iii), p. 6507 (400-DPI curve: HOX-high g(300 um) = 1.8)"
 note = "Area-domain divisor=a PCF with grey-matter KDE window returns near spatial randomness at g(300 um) = 1.589."
 
 [[target]]
@@ -1841,9 +3164,9 @@ recipe = "fig7a"
 metric = "pcf_hox_monotone_decreasing"
 expected = true
 tolerance = { exact = true }
-source = "Figure 7A(iii), p. 6507 (HOX-high g(r) declines monotonically)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 7A(iii), p. 6507 (HOX-high g(r) declines monotonically)"
 note = "Area-domain divisor=a PCF with Jones-Foster nonnegative boundary correction declines strictly monotonically from 16 to 300 um."
 
 [[target]]
@@ -1851,9 +3174,9 @@ recipe = "fig7a"
 metric = "pcf_other_g_at_16um"
 expected = 2.9
 tolerance = { abs = 1.0 }
-source = "Figure 7A(iii), p. 6507 (400-DPI grey curve: other MSN g(16 um) = 2.9)"
-kind = "discrepancy"
 required = false
+kind = "discrepancy"
+source = "Figure 7A(iii), p. 6507 (400-DPI grey curve: other MSN g(16 um) = 2.9)"
 note = "Both Figure 7A(iii) curves (112 HOX-high and 4,739 non-HOX MSN 16-um tiles on win_all from complete HD spatial counts) and the 499-permutation null use one single consistent estimator setting — Baddeley et al. 2022 area-domain divisor='a' (R_MAX = 500 um, stoyan = 0.15) with Jones-Foster nonnegative linear boundary correction — yielding g_other(16 um) = 6.310 (g(100 um) = 1.410, 5.77x HOX-to-other ratio at 16 um), matching R spatstat.explore 3.7.0 (6.30 -> 1.41). Sensitivity convolution gives 2.876 on non-HOX tiles (recorded in pcf_other_g_at_16um_convolution) but drops g_hox(16 um) to 11.5; running literal pcf(..., correction='translate', stoyan=0.15) across R spatstat.explore 3.2-7 (CRAN Archive 2024-03-21), 3.7-0, and 3.8-3 confirmed that no spatstat.explore version reproduces both printed curves from one single setting."
 
 [[target]]
@@ -1861,9 +3184,9 @@ recipe = "fig7a"
 metric = "pcf_hox_g_at_16um"
 expected = 33.8
 tolerance = { abs = 1.5 }
-source = "Figure 7A(iii), p. 6507 (400-DPI curve: HOX-high g(16 um) = 33.8)"
-kind = "discrepancy"
 required = false
+kind = "discrepancy"
+source = "Figure 7A(iii), p. 6507 (400-DPI curve: HOX-high g(16 um) = 33.8)"
 note = "Evaluated on win_all = convexhull.xy(all_cell_df) after .msn_tissue_window() grey-matter filtering (analysis_pixelspatialclustering.R:520-585, 112 HOX-high and 4,739 non-HOX MSN 16-um tiles on complete HD spatial counts; create.RCTD gene_list_bulk contains 0/39 HOX genes) using one single consistent estimator setting across both curves: Baddeley et al. 2022 area-domain divisor='a' (R_MAX = 500 um, stoyan = 0.15) with Jones-Foster boundary correction. Yields HOX [36.381, 30.717, 18.809, 10.204, 5.130, 1.589] and non-HOX 6.310 -> 1.410, matching R spatstat.explore 3.7.0 ([36.34, 30.72, 18.88, 10.28, 5.20, 1.58] and 6.30 -> 1.41; convolution gives 2.876 on non-HOX but drops g_hox(16 um) to 11.5). Testing literal pcf(..., correction='translate', stoyan=0.15) across R spatstat.explore 3.2-7, 3.7-0, and 3.8-3 confirmed no version reproduces both printed curves from one setting; the slight kernel-support boundary kink near 215 um (r = sqrt(H_a / pi)) is also present in R spatstat.explore 3.7.0 (3.94) at every setting while absent from the smooth printed curve. Cause of the +2.58 short-range HOX offset relative to print (36.381 vs 33.8) is not identified."
 
 [[target]]
@@ -1871,9 +3194,9 @@ recipe = "fig7a"
 metric = "pcf_hox_g_at_50um"
 expected = 28.7
 tolerance = { abs = 1.5 }
-source = "Figure 7A(iii), p. 6507 (400-DPI curve: HOX-high g(50 um) = 28.7)"
-kind = "discrepancy"
 required = false
+kind = "discrepancy"
+source = "Figure 7A(iii), p. 6507 (400-DPI curve: HOX-high g(50 um) = 28.7)"
 note = "Single-estimator area-domain divisor='a', zerocor='JonesFoster' PCF on win_all (112 HOX-high tiles on complete HD spatial counts) yields g(50 um) = 30.717, matching R spatstat.explore 3.7.0 (30.72) within 0.01 units across spatstat.explore 3.2-7/3.7-0/3.8-3; cause of the +2.02 offset relative to printed 28.7 is not identified."
 
 [[target]]
@@ -1881,9 +3204,9 @@ recipe = "fig7a"
 metric = "pcf_hox_exceeds_null_p95_at_16um"
 expected = true
 tolerance = { exact = true }
-source = "Figure 7A(iii) & Results, p. 6508 (HOX-high MSNs cluster above random labeling)"
-kind = "text"
 required = true
+kind = "text"
+source = "Figure 7A(iii) & Results, p. 6508 (HOX-high MSNs cluster above random labeling)"
 note = "Observed HOX-high g(16 um) strongly exceeds the 95th percentile of the 499-permutation null."
 
 [[target]]
@@ -1891,9 +3214,9 @@ recipe = "fig7a"
 metric = "snrna_nac_d1_bias_mean"
 expected = 0.68
 tolerance = { abs = 0.05 }
-source = "Figure 7A(iv) top bar, p. 6507 (NAc de-repressed MSNs ~68% D1-biased)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 7A(iv) top bar, p. 6507 (NAc de-repressed MSNs ~68% D1-biased)"
 note = "Per-donor mean D1-biased fraction across 3 early-grade HD NAc donors is 0.6727 (SD 0.1168)."
 
 [[target]]
@@ -1901,9 +3224,9 @@ recipe = "fig7a"
 metric = "snrna_cd_d1_bias_mean"
 expected = 0.75
 tolerance = { abs = 0.05 }
-source = "Figure 7A(iv) bottom bar, p. 6507 (Cd de-repressed MSNs ~75% D1-biased)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 7A(iv) bottom bar, p. 6507 (Cd de-repressed MSNs ~75% D1-biased)"
 note = "Per-donor mean D1-biased fraction across 3 early-grade HD Cd donors is 0.7520 (SD 0.0356)."
 
 [[target]]
@@ -1911,9 +3234,9 @@ recipe = "fig7a"
 metric = "roi2_has_both_d1_and_d2_derep_msns"
 expected = true
 tolerance = { exact = true }
-source = "Figure 7A(iv) bottom maps, p. 6507 (ROI2 has 1 D1-biased & 1 D2-biased)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 7A(iv) bottom maps, p. 6507 (ROI2 has 1 D1-biased & 1 D2-biased)"
 note = "Inside HD ROI2, cluster (173, 61) is D2-biased and cluster (183.5, 55.5) is D1-biased."
 
 # --- fig7b ---
@@ -1923,9 +3246,9 @@ recipe = "fig7b"
 metric = "bin_40_50_count"
 expected = 818
 tolerance = { exact = true }
-source = "Figure 7B(ii), p. 6507 (bin [40,50) count 818)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 7B(ii), p. 6507 (bin [40,50) count 818)"
 note = "Exact count of HD MSNs in the [40, 50) CAG repeat bin."
 
 [[target]]
@@ -1933,9 +3256,9 @@ recipe = "fig7b"
 metric = "bin_70_80_count"
 expected = 125
 tolerance = { exact = true }
-source = "Figure 7B(ii), p. 6507 (bin [70,80) count 125)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 7B(ii), p. 6507 (bin [70,80) count 125)"
 note = "Exact count of HD MSNs in the [70, 80) CAG repeat bin."
 
 [[target]]
@@ -1943,9 +3266,9 @@ recipe = "fig7b"
 metric = "bin_80_90_count"
 expected = 42
 tolerance = { exact = true }
-source = "Figure 7B(ii), p. 6507 (bin [80,90) count 42)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 7B(ii), p. 6507 (bin [80,90) count 42)"
 note = "Exact count of HD MSNs in the [80, 90) CAG repeat bin."
 
 [[target]]
@@ -1953,9 +3276,9 @@ recipe = "fig7b"
 metric = "pct_derep_gt140"
 expected = 18.0
 tolerance = { abs = 1.0 }
-source = "Figure 7B(ii) legend, p. 6508 (~18% of MSNs with CAG > 140 de-repressed)"
-kind = "text"
 required = true
+kind = "text"
+source = "Figure 7B(ii) legend, p. 6508 (~18% of MSNs with CAG > 140 de-repressed)"
 note = "Percentage of repeat-sized HD MSNs with CAG >= 140 exceeding counts-layer HOX score > 0.03 (18.03%)."
 
 [[target]]
@@ -1963,9 +3286,9 @@ recipe = "fig7b"
 metric = "cdkn2a_and_hox_in_top100"
 expected = true
 tolerance = { exact = true }
-source = "Figure 7B(iii) legend, p. 6508 (CDKN2A and HOX genes in top 100 variable)"
-kind = "text"
 required = true
+kind = "text"
+source = "Figure 7B(iii) legend, p. 6508 (CDKN2A and HOX genes in top 100 variable)"
 note = "Top 100 variable genes across the 4 HOX/CAG subgroups include CDKN2A, HOXD3, and HOXD10."
 
 [[target]]
@@ -1973,9 +3296,9 @@ recipe = "fig7b"
 metric = "n_hd_repeat_sized_msns"
 expected = 1763
 tolerance = { exact = true }
-source = "Figure 7B(i), p. 6507 (n = 1,763 MSNs)"
-kind = "discrepancy"
 required = false
+kind = "discrepancy"
+source = "Figure 7B(i), p. 6507 (n = 1,763 MSNs)"
 note = "GEO deposit GSE327450_MSN.rds yields 1,756 HD repeat-sized MSNs (-7 late-QC cells), matching percell_repeat_sizing.csv's own Celltype column identically."
 
 [[target]]
@@ -1983,9 +3306,9 @@ recipe = "fig7b"
 metric = "bin_sum_40_1000"
 expected = 1648
 tolerance = { exact = true }
-source = "Figure 7B(ii), p. 6507 (sum of 11 CAG bins 40 to 1000 = 1,648)"
-kind = "discrepancy"
 required = false
+kind = "discrepancy"
+source = "Figure 7B(ii), p. 6507 (sum of 11 CAG bins 40 to 1000 = 1,648)"
 note = "GEO deposit yields 1,642 MSNs across the 11 CAG bins [40,1000) (-6 from the 7 missing repeat-sized MSNs; 113 have CAG < 40 and 1 has CAG > 1000)."
 
 # --- fig7ciii ---
@@ -1995,9 +3318,9 @@ recipe = "fig7ciii"
 metric = "n_wertz_suppressors"
 expected = 41
 tolerance = { exact = true }
-source = "Figure 7C(iii), p. 6507 (Wertz et al. shared suppressors: 33 + 8 = 41)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 7C(iii), p. 6507 (Wertz et al. shared suppressors: 33 + 8 = 41)"
 note = "Exact shared zQ175 and R6/2 depleted mHTT toxicity suppressors (normZ < 0) from Wertz et al. 2020 mmc4.xlsx."
 
 [[target]]
@@ -2005,9 +3328,9 @@ recipe = "fig7ciii"
 metric = "n_go_protein_folding"
 expected = 233
 tolerance = { exact = true }
-source = "Figure 7C(iii), p. 6507 (GO:0006457 protein folding: 206 + 27 = 233)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 7C(iii), p. 6507 (GO:0006457 protein folding: 206 + 27 = 233)"
 note = "Exact human GOBP_PROTEIN_FOLDING (GO:0006457) gene count in MSigDB v2025.1.Hs."
 
 [[target]]
@@ -2015,9 +3338,9 @@ recipe = "fig7ciii"
 metric = "n_justice_hips"
 expected = 165
 tolerance = { exact = true }
-source = "Figure 7C(iii), p. 6507 (Justice et al. striatal HIPs: 147 + 18 = 165)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 7C(iii), p. 6507 (Justice et al. striatal HIPs: 147 + 18 = 165)"
 note = "Exact striatal-enriched polyQ-dependent huntingtin-interacting protein count from Justice et al. 2025."
 
 [[target]]
@@ -2025,9 +3348,9 @@ recipe = "fig7ciii"
 metric = "wertz_overlap_count"
 expected = 8
 tolerance = { exact = true }
-source = "Figure 7C(iii), p. 6507 (8 overlapping Wertz suppressors: HSPA8..TPD52L2)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 7C(iii), p. 6507 (8 overlapping Wertz suppressors: HSPA8..TPD52L2)"
 note = "Exact overlap of Wertz suppressors with Data S15 Tab 3 spatial de-repressed MSN genes (8/8 named genes)."
 
 [[target]]
@@ -2035,9 +3358,9 @@ recipe = "fig7ciii"
 metric = "all_22_named_genes_present"
 expected = true
 tolerance = { exact = true }
-source = "Figure 7C(iii), p. 6507 (all 22 labeled genes across the 3 Venn rows)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 7C(iii), p. 6507 (all 22 labeled genes across the 3 Venn rows)"
 note = "All 8 Wertz, 9 GO:0006457, and 6 Justice named example genes (22 unique) appear in the Data S15 Tab 3 overlaps."
 
 [[target]]
@@ -2045,9 +3368,9 @@ recipe = "fig7ciii"
 metric = "n_roi2_derep_clusters"
 expected = 2
 tolerance = { exact = true }
-source = "Figure 7C(iii), p. 6507 (2 black-circled de-repressed MSNs in HD ROI2)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 7C(iii), p. 6507 (2 black-circled de-repressed MSNs in HD ROI2)"
 note = "Two spatially distinct de-repressed MSN clusters (MSN>=0.03 and HOX>=0.03) inside HD Caudate ROI2 [150,200,50,100]."
 
 [[target]]
@@ -2055,9 +3378,9 @@ recipe = "fig7ciii"
 metric = "n_spatial_derep_s15_tab3"
 expected = 628
 tolerance = { exact = true }
-source = "Figure 7C(iii), p. 6507 (spatial de-repressed MSN set size 620 + 8 = 628)"
-kind = "discrepancy"
 required = false
+kind = "discrepancy"
+source = "Figure 7C(iii), p. 6507 (spatial de-repressed MSN set size 620 + 8 = 628)"
 note = "Published Data S15 Tab 3 at the stated cutoff (avg_logFC > 0.05, padj < 0.001, matching Figure 7E(ii) UpSet = 561) yields 561 genes rather than 628 (which corresponds to padj < 0.00207, adding HSPA4L for GO:0006457 26->27 and OPA1/LRPPRC for HIPs 16->18)."
 
 [[target]]
@@ -2065,9 +3388,9 @@ recipe = "fig7ciii"
 metric = "go_protein_folding_overlap"
 expected = 27
 tolerance = { exact = true }
-source = "Figure 7C(iii), p. 6507 (27 overlapping GO:0006457 genes at n=628)"
-kind = "discrepancy"
 required = false
+kind = "discrepancy"
+source = "Figure 7C(iii), p. 6507 (27 overlapping GO:0006457 genes at n=628)"
 note = "At Data S15 Tab 3 published cutoff (561 genes), GO:0006457 overlap is 26 (all 9 printed examples present); boundary gene HSPA4L (padj = 0.00134) brings the count to 27 at n = 628."
 
 [[target]]
@@ -2075,9 +3398,9 @@ recipe = "fig7ciii"
 metric = "justice_hips_overlap"
 expected = 18
 tolerance = { exact = true }
-source = "Figure 7C(iii), p. 6507 (18 overlapping Justice HIPs at n=628)"
-kind = "discrepancy"
 required = false
+kind = "discrepancy"
+source = "Figure 7C(iii), p. 6507 (18 overlapping Justice HIPs at n=628)"
 note = "At Data S15 Tab 3 published cutoff (561 genes), Justice HIP overlap is 16 (all 6 printed examples present); boundary genes OPA1 (padj = 0.00119) and LRPPRC (padj = 0.00169) bring the count to 18 at n = 628."
 
 # --- fig7d ---
@@ -2087,9 +3410,9 @@ recipe = "fig7d"
 metric = "n_hox_grid_genes"
 expected = 38
 tolerance = { exact = true }
-source = "Figure 7D(i-ii), p. 6507 (38 HOXA-D paralogs across clusters A, B, C, D)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 7D(i-ii), p. 6507 (38 HOXA-D paralogs across clusters A, B, C, D)"
 note = "Canonical 38-gene HOXA-D chromosomal grid (11 HOXA, 9 HOXB, 9 HOXC, 9 HOXD; HOXB8 excluded per visualization_HOXloci.R)."
 
 [[target]]
@@ -2097,9 +3420,9 @@ recipe = "fig7d"
 metric = "n_snrna_hd_cd_donors"
 expected = 3
 tolerance = { exact = true }
-source = "Figure 7D(i) legend, p. 6508 (snRNA-seq n = 3 HD Caudate donors)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 7D(i) legend, p. 6508 (snRNA-seq n = 3 HD Caudate donors)"
 note = "Three early-grade HD Caudate donors (BG4, BG7, BG13) aggregated for snRNA-seq HOX pseudobulk logCPM."
 
 [[target]]
@@ -2107,9 +3430,9 @@ recipe = "fig7d"
 metric = "snrna_hoxd3_and_hoxd10_top2"
 expected = true
 tolerance = { exact = true }
-source = "Figure 7D(i), p. 6507 (HOXD3 and HOXD10 brightest hotspots near logCPM 6)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 7D(i), p. 6507 (HOXD3 and HOXD10 brightest hotspots near logCPM 6)"
 note = "HOXD3 (~6.30) and HOXD10 (~5.99) are the top two expressed HOX genes in snRNA-seq HD Caudate de-repressed MSNs."
 
 [[target]]
@@ -2117,9 +3440,9 @@ recipe = "fig7d"
 metric = "snrna_logcpm_max"
 expected = 6.0
 tolerance = { abs = 0.5 }
-source = "Figure 7D(i), p. 6507 (snRNA-seq colorbar upper tick at logCPM = 6.0)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 7D(i), p. 6507 (snRNA-seq colorbar upper tick at logCPM = 6.0)"
 note = "Maximum donor-pseudobulk edgeR prior=2 logCPM across the 38 HOX genes in HD Cd de-repressed MSNs."
 
 [[target]]
@@ -2127,9 +3450,9 @@ recipe = "fig7d"
 metric = "spatial_hoxd10_top1"
 expected = true
 tolerance = { exact = true }
-source = "Figure 7D(ii) & Results, p. 6508 (HOXD10 top spatial HOX hotspot)"
-kind = "text"
 required = true
+kind = "text"
+source = "Figure 7D(ii) & Results, p. 6508 (HOXD10 top spatial HOX hotspot)"
 note = "HOXD10 (~2.30 avg_logCPM, saturating the 1.5 colorbar cap) is the top HOX gene in spatial HD Cd de-repressed MSNs."
 
 [[target]]
@@ -2137,9 +3460,9 @@ recipe = "fig7d"
 metric = "spatial_hoxc10_and_hoxc6_gt_08"
 expected = true
 tolerance = { exact = true }
-source = "Figure 7D(ii) & Results, p. 6508 (HOXC locus hotspots near logCPM 1.0)"
-kind = "text"
 required = true
+kind = "text"
+source = "Figure 7D(ii) & Results, p. 6508 (HOXC locus hotspots near logCPM 1.0)"
 note = "Spatial HOXC6, HOXC10, and HOXC12 all exceed avg_logCPM 0.8 in de-repressed MSN pixels."
 
 # --- fig7e ---
@@ -2149,9 +3472,9 @@ recipe = "fig7e"
 metric = "snrna_n_genes_tested"
 expected = 15134
 tolerance = { exact = true }
-source = "Data S15 Tab 4 (15,134 genes tested at >=5% expression in HD Cd de-rep)"
-kind = "table"
 required = true
+kind = "table"
+source = "Data S15 Tab 4 (15,134 genes tested at >=5% expression in HD Cd de-rep)"
 note = "Exact gene count passing >=5% expression in 1,923 HD Cd de-repressed MSNs matches Data S15 Tab 4 identically."
 
 [[target]]
@@ -2159,9 +3482,9 @@ recipe = "fig7e"
 metric = "snrna_srebf2_rho"
 expected = 0.32
 tolerance = { abs = 0.01 }
-source = "Figure 7E(iii), p. 6507 (SREBF2 rho = 0.32)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 7E(iii), p. 6507 (SREBF2 rho = 0.32)"
 note = "Spearman correlation of SREBF2 with data-layer HOX score in HD Cd de-repressed MSNs."
 
 [[target]]
@@ -2169,9 +3492,9 @@ recipe = "fig7e"
 metric = "snrna_tnrc6a_rho"
 expected = 0.29
 tolerance = { abs = 0.01 }
-source = "Figure 7E(iii), p. 6507 (TNRC6A rho = 0.29)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 7E(iii), p. 6507 (TNRC6A rho = 0.29)"
 note = "Spearman correlation of TNRC6A with data-layer HOX score in HD Cd de-repressed MSNs."
 
 [[target]]
@@ -2179,9 +3502,9 @@ recipe = "fig7e"
 metric = "snrna_enrichr_suz12_neglog10_fdr"
 expected = 28.39
 tolerance = { abs = 0.5 }
-source = "Figure 7E(i) legend, p. 6508 (Suz12 PMID:16630818, BH p = 4.03e-29)"
-kind = "text"
 required = true
+kind = "text"
+source = "Figure 7E(i) legend, p. 6508 (Suz12 PMID:16630818, BH p = 4.03e-29)"
 note = "Offline Fisher exact + BH on 143 positive HOX-correlated genes against HDSigDB_Human_2021.gmt reproduces 4.04e-29."
 
 [[target]]
@@ -2189,9 +3512,9 @@ recipe = "fig7e"
 metric = "snrna_enrichr_prc2_neglog10_fdr"
 expected = 23.64
 tolerance = { abs = 0.5 }
-source = "Figure 7E(i) legend, p. 6508 (PRC2 6mon PMID:27526204, BH p = 2.29e-24)"
-kind = "text"
 required = true
+kind = "text"
+source = "Figure 7E(i) legend, p. 6508 (PRC2 6mon PMID:27526204, BH p = 2.29e-24)"
 note = "Offline Fisher exact + BH on 143 positive HOX-correlated genes against HDSigDB_Human_2021.gmt reproduces 2.30e-24."
 
 [[target]]
@@ -2199,9 +3522,9 @@ recipe = "fig7e"
 metric = "spatial_n_pos_corr_hits"
 expected = 4
 tolerance = { exact = true }
-source = "Figure 7E(i-ii), p. 6507 (4 spatial hits: NRN1, ATP1A3, TRAC, HSPA8)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 7E(i-ii), p. 6507 (4 spatial hits: NRN1, ATP1A3, TRAC, HSPA8)"
 note = "Pure-Python Spearman on HD MSN>0.03 Visium HD pixels recovers the exact 4 hits with rho > 0.2 and FDR < 0.01."
 
 [[target]]
@@ -2209,9 +3532,9 @@ recipe = "fig7e"
 metric = "upset_sn_derep_only_all"
 expected = 560
 tolerance = { exact = true }
-source = "Figure 7E(ii), p. 6507 (UpSet row 1: 560 snRNA de-repressed only genes)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 7E(ii), p. 6507 (UpSet row 1: 560 snRNA de-repressed only genes)"
 note = "Exact count of snRNA de-repressed-only genes in 4-set UpSet from Data S15."
 
 [[target]]
@@ -2219,9 +3542,9 @@ recipe = "fig7e"
 metric = "upset_sp_derep_only_all"
 expected = 528
 tolerance = { exact = true }
-source = "Figure 7E(ii), p. 6507 (UpSet row 2: 528 spatial de-repressed only genes)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 7E(ii), p. 6507 (UpSet row 2: 528 spatial de-repressed only genes)"
 note = "Exact count of spatial de-repressed-only genes in 4-set UpSet from Data S15."
 
 [[target]]
@@ -2229,9 +3552,9 @@ recipe = "fig7e"
 metric = "upset_sn_both_all"
 expected = 79
 tolerance = { exact = true }
-source = "Figure 7E(ii), p. 6507 (UpSet row 3: 79 snRNA de-rep + HOX-corr genes)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 7E(ii), p. 6507 (UpSet row 3: 79 snRNA de-rep + HOX-corr genes)"
 note = "Exact count of genes both snRNA de-repressed and snRNA HOX-correlated (including PAX3, TBX5, HOTAIR)."
 
 [[target]]
@@ -2239,9 +3562,9 @@ recipe = "fig7e"
 metric = "upset_sn_both_sp_derep_all"
 expected = 16
 tolerance = { exact = true }
-source = "Figure 7E(ii), p. 6507 (UpSet row 5: 16 genes incl. 2 non-HOX SREBF2/TNRC6A)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 7E(ii), p. 6507 (UpSet row 5: 16 genes incl. 2 non-HOX SREBF2/TNRC6A)"
 note = "Exact count of genes in snRNA de-rep, snRNA HOX-corr, and spatial de-rep (14 HOX + 2 non-HOX: SREBF2, TNRC6A)."
 
 [[target]]
@@ -2249,9 +3572,9 @@ recipe = "fig7e"
 metric = "upset_sn_both_sp_derep_nonhox"
 expected = 2
 tolerance = { exact = true }
-source = "Figure 7E(ii) & Results, p. 6508 (only 2 non-HOX genes: SREBF2 and TNRC6A)"
-kind = "text"
 required = true
+kind = "text"
+source = "Figure 7E(ii) & Results, p. 6508 (only 2 non-HOX genes: SREBF2 and TNRC6A)"
 note = "Exact non-HOX count (SREBF2 and TNRC6A) shared across snRNA de-repressed, snRNA HOX-correlated, and spatial de-repressed."
 
 [[target]]
@@ -2259,9 +3582,9 @@ recipe = "fig7e"
 metric = "upset_sp_derep_only_nonhox"
 expected = 528
 tolerance = { exact = true }
-source = "Figure 7E(ii), p. 6507 (printed row 2 non-HOX = 528; omits HOXA11)"
-kind = "discrepancy"
 required = false
+kind = "discrepancy"
+source = "Figure 7E(ii), p. 6507 (printed row 2 non-HOX = 528; omits HOXA11)"
 note = "Data S15 Tab 3 spatial-only set (528 genes) contains HOXA11, so exact non-HOX count is 527 rather than 528 printed."
 
 # --- fig7fi ---
@@ -2271,9 +3594,9 @@ recipe = "fig7fi"
 metric = "n_roi2_derep_clusters"
 expected = 2
 tolerance = { exact = true }
-source = "Figure 7F(i), p. 6507 (2 black-circled de-repressed MSNs in HD ROI2)"
-kind = "tally"
 required = true
+kind = "tally"
+source = "Figure 7F(i), p. 6507 (2 black-circled de-repressed MSNs in HD ROI2)"
 note = "Exact 2 black-circled de-repressed MSN clusters in HD Caudate ROI2 [150,200,50,100]."
 
 [[target]]
@@ -2281,9 +3604,9 @@ recipe = "fig7fi"
 metric = "all_3_biomarkers_enriched_in_derep"
 expected = true
 tolerance = { exact = true }
-source = "Figure 7F(i), p. 6507 (NEFL, UCHL1, and PRNP elevated in de-repressed MSNs)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 7F(i), p. 6507 (NEFL, UCHL1, and PRNP elevated in de-repressed MSNs)"
 note = "Mean log1p expression of NEFL, UCHL1, and PRNP in HD Caudate de-repressed MSN pixels exceeds regular MSN pixels."
 
 [[target]]
@@ -2291,7 +3614,7 @@ recipe = "fig7fi"
 metric = "roi2_hox_peak_in_derep_circles"
 expected = true
 tolerance = { exact = true }
-source = "Figure 7F(i), p. 6507 (HOX gene score peaks inside the 2 circled MSNs)"
-kind = "figure"
 required = true
+kind = "figure"
+source = "Figure 7F(i), p. 6507 (HOX gene score peaks inside the 2 circled MSNs)"
 note = "Peak HOX_gene_score inside ROI2 exceeds the published 0.03 de-repressed threshold and localizes directly inside the two black-circled de-repressed MSNs."

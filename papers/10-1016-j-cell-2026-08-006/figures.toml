@@ -15,52 +15,24 @@ panels = "1A"
 reason = "Experimental workflow and human striatal dissection diagram across 69 donors and 109 sample preparations (underlying donor and sample counts are verified in recipe fig1f from Data S2)"
 
 [[not_reproduced]]
-panels = "1B, 1C"
-reason = "Human striatal MSN (~219,000 nuclei) and non-MSN neuron (~23,500 nuclei) UMAPs require controlled-access single-nucleus matrices in SCORCH NeMO collection nemo:col-aa012a9 (dbGaP phs004675.v1.p1)"
-
-[[not_reproduced]]
-panels = "1D(i-iv) and Exc-SLC17A7/FAT2 row"
-reason = "Single-nucleus percent-expressing marker dot plot, 22-subtype total cell counts, per-sample dorsal-versus-ventral abundance tests, and Exc-SLC17A7/FAT2 markers require controlled-access human matrices in nemo:col-aa012a9 (dbGaP phs004675.v1.p1); recipe fig1d plots Data S3 1D(v-vi) across 21 subtypes using logCPM_Yes - logCPM_No > 4 (recovering printed row orderings while CHAT-NGFR 74 vs ~87, D2-TAFA1 0 vs ~9, and TAC3 131 vs ~112 differ from print)"
-
-[[not_reproduced]]
-panels = "1E"
-reason = "Donor-level marker expression heatmaps across seven rare striatal neuron subtypes require controlled-access human single-nucleus matrices in nemo:col-aa012a9 (dbGaP phs004675.v1.p1) for the five non-MSN rare subtypes"
-
-[[not_reproduced]]
 panels = "2A(i)"
 reason = "Wet-lab mFISH fluorescence microscopy images of RXFP1+ D1 and SMYD2+ D2 outlier MSNs with PTPRQ striosome colocalization and manual puncta density counts"
 
 [[not_reproduced]]
-panels = "2B, 2C"
-reason = "CellChat v2 communication plots, CRH-CRHR2 co-expression UMAP, and D1 interface and D1/3 granular interneuron UMAPs and dot plots require controlled-access nemo:col-aa012a9; left-hand striatal island images in 2C are wet-lab mFISH microscopy"
+panels = "2C (left-side mFISH microscopy images)"
+reason = "Wet-lab RNAscope mFISH microscopy images of human striatal islands on the left of Figure 2C; all computational UMAPs, Data S5 pathway strips, and marker dot plots on the right are reproduced by recipe fig2c"
 
 [[not_reproduced]]
 panels = "2D"
 reason = "Modified Allen Brain Reference Atlas coronal schematics, H&E histology sections, and mFISH-annotated tissue block maps"
 
 [[not_reproduced]]
-panels = "2E(i)"
-reason = "CHAT-PTH2R versus CHAT-DRD2 snRNA UMAPs require controlled-access nemo:col-aa012a9, and deposited Data S5 tab P33 omits three of the nine printed pathways and reverses GO:0001653 relative to the published panel"
+panels = "2F(i)"
+reason = "Wet-lab RNAscope mFISH microscopy and manual MEPE/NGFR puncta quantification of CHAT-NGFR neurons on the left of Figure 2F; the 10-gene marker dot plot (2F(ii)) is reproduced by recipe fig2f"
 
 [[not_reproduced]]
-panels = "2E(ii) (top-left snRNA-seq UMAP insets)"
-reason = "The two top-left human snRNA-seq ADCYAP1 and GNRH1 UMAP insets inside Figure 2E(ii) require controlled-access nemo:col-aa012a9; the Visium HD spatial maps, zoomed ROIs, and neuropeptide pie chart are reproduced by recipe fig2eii"
-
-[[not_reproduced]]
-panels = "2F"
-reason = "Wet-lab mFISH microscopy and MEPE/NGFR puncta quantification of CHAT-NGFR neurons on the left, and percent-expressing top-DEG dot plot on the right requiring controlled-access nemo:col-aa012a9"
-
-[[not_reproduced]]
-panels = "3A, 3B"
-reason = "Human MSN CNR1-CRYM UMAP (3A(i)) and smoothed single-cell 1,250-gene gradient heatmap (3B) require controlled-access nemo:col-aa012a9 (dbGaP phs004675.v1.p1); 3A(ii) is wet-lab coronal mFISH microscopy"
-
-[[not_reproduced]]
-panels = "3D (harmonic mean p column and 9 rare subtypes)"
-reason = "Raw nominal p-values for the harmonic-mean p column and 9 rare neuronal subtypes omitted from Data S7 require controlled-access nemo:col-aa012a9; paired putamen-versus-NAc DEG counts (|log2FC| > 1) across the 12 open neuronal subtypes are reproduced by recipe fig3d"
-
-[[not_reproduced]]
-panels = "3G (single-nucleus Percent Expressing dot sizes and D1/D2-TAFA1 rows)"
-reason = "Single-nucleus percent-expressing dot sizes, 40 non-matrix receptor cells omitted below CPM 1 in Data S7 Tabs 3-6, and D1-TAFA1/D2-TAFA1 rows require controlled-access nemo:col-aa012a9; recipe fig3g reproduces all 15 matrix Pt-vs-NAc stars and 6 ventromedial outlines across 6 MSN subtypes using Data S7 pseudobulk logCPM (print sits ~0.9 log-units higher on average, r = 0.79 across 49 shared dots; the printed LogCPM quantity is unspecified in the legend/Methods and its cause is not identified)"
+panels = "3A(ii)"
+reason = "Wet-lab coronal mFISH microscopy validation and manual puncta quantification of the dorsolateral-ventromedial gradient; the human MSN CNR1-CRYM UMAP and dorsal-versus-ventral inset (3A(i)) are reproduced by recipe fig3ai"
 
 [[not_reproduced]]
 panels = "3E (right-side Allen Human Brain ISH GABRQ insets)"

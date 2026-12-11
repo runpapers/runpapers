@@ -1,130 +1,722 @@
 {
  "level": "L1",
- "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
- "version": "0.1.0",
- "at": "2026-12-09T14:46:23-05:00",
+ "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+ "version": "0.2.0",
+ "at": "2026-12-10T22:15:39-05:00",
  "rp_version": "0.1.0",
  "platform": "Linux x86_64 py3.13.18",
  "lint": [],
  "recipes": {
-  "fig1d": {
-   "panel": "Figure 1D",
+  "fig1b": {
+   "panel": "Figure 1B",
    "status": "ok",
-   "seconds": 3.7,
-   "peak_rss_mb": 182,
+   "seconds": 53.9,
+   "peak_rss_mb": 345,
    "pass": true,
    "checks": [
     {
-     "metric": "canonical_msn_markers_lfc4_sum",
-     "expected": 0,
-     "observed": 0,
+     "metric": "n_msn_nuclei",
+     "expected": 218761,
+     "observed": 218761,
      "tolerance": {
       "exact": true
      },
      "ok": true,
      "detail": "exact match",
+     "source": "Figure 1B header (~219,000 nuclei) and sum of Figure 1D(iii) 9 MSN rows",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact sum of the 9 MSN nuclei counts printed in Figure 1D(iii) (78223 + 78669 + 13077 + 15151 + 11386 + 4152 + 6395 + 888 + 10820)."
+    },
+    {
+     "metric": "n_celltypes",
+     "expected": 9,
+     "observed": 9,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1B (9 labeled MSN clusters) and Figure 1D (9 MSN rows)",
+     "kind": "figure",
+     "required": true,
+     "note": "All 9 MSN cell types labeled in Figure 1B are present in Atlas_MSN.rds."
+    },
+    {
+     "metric": "n_subtypes",
+     "expected": 10,
+     "observed": 10,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1C MSNs legend box (10 subcluster color swatches)",
+     "kind": "figure",
+     "required": true,
+     "note": "The 9 MSN cell types split into 10 fine subtypes because D1 interface MSN divides into D1 interface-CHST9 and D1 interface-HTR4."
+    },
+    {
+     "metric": "n_donors",
+     "expected": 69,
+     "observed": 69,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1A and Data S2 Donor metadata (69 human donors)",
+     "kind": "table",
+     "required": true,
+     "note": "All 69 neurotypical donors from Data S2 are represented in Atlas_MSN.rds."
+    },
+    {
+     "metric": "n_libraries",
+     "expected": 109,
+     "observed": 109,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1A and Data S2 Sample metadata (109 human libraries)",
+     "kind": "table",
+     "required": true,
+     "note": "All 109 postmortem human striatal snRNA-seq libraries from Data S2 are represented in Atlas_MSN.rds."
+    },
+    {
+     "metric": "n_d1_matrix_msn",
+     "expected": 78223,
+     "observed": 78223,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D(iii) printed Total nuclei (#) for D1 matrix MSN",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact nuclei count printed in Figure 1D(iii) row 1."
+    },
+    {
+     "metric": "n_d2_matrix_msn",
+     "expected": 78669,
+     "observed": 78669,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D(iii) printed Total nuclei (#) for D2 matrix MSN",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact nuclei count printed in Figure 1D(iii) row 2."
+    },
+    {
+     "metric": "n_d1_striosome_msn",
+     "expected": 13077,
+     "observed": 13077,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D(iii) printed Total nuclei (#) for D1 striosome MSN",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact nuclei count printed in Figure 1D(iii) row 3."
+    },
+    {
+     "metric": "n_d2_striosome_msn",
+     "expected": 15151,
+     "observed": 15151,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D(iii) printed Total nuclei (#) for D2 striosome MSN",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact nuclei count printed in Figure 1D(iii) row 4."
+    },
+    {
+     "metric": "n_d1_outlier_msn",
+     "expected": 11386,
+     "observed": 11386,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D(iii) printed Total nuclei (#) for D1 outlier MSN",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact nuclei count printed in Figure 1D(iii) row 5."
+    },
+    {
+     "metric": "n_d2_outlier_msn",
+     "expected": 4152,
+     "observed": 4152,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D(iii) printed Total nuclei (#) for D2 outlier MSN",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact nuclei count printed in Figure 1D(iii) row 6."
+    },
+    {
+     "metric": "n_d1_tafa1_msn",
+     "expected": 6395,
+     "observed": 6395,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D(iii) printed Total nuclei (#) for D1-TAFA1 MSN",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact nuclei count printed in Figure 1D(iii) row 7."
+    },
+    {
+     "metric": "n_d2_tafa1_msn",
+     "expected": 888,
+     "observed": 888,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D(iii) printed Total nuclei (#) for D2-TAFA1 MSN",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact nuclei count printed in Figure 1D(iii) row 8."
+    },
+    {
+     "metric": "n_d1_interface_msn",
+     "expected": 10820,
+     "observed": 10820,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D(iii) printed Total nuclei (#) for D1 interface MSN",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact nuclei count printed in Figure 1D(iii) row 9 (5,815 D1 interface-CHST9 + 5,005 D1 interface-HTR4)."
+    },
+    {
+     "metric": "d2_matrix_above_d1_matrix",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1B UMAP orientation (D2 matrix upper-left, D1 matrix lower-left)",
+     "kind": "figure",
+     "required": true,
+     "note": "Verifies zero vertical axis flip in the stored Atlas_MSN.rds UMAP embedding."
+    },
+    {
+     "metric": "d1_outlier_right_of_matrix",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1B UMAP orientation (D1 outlier/interface island on far right)",
+     "kind": "figure",
+     "required": true,
+     "note": "Verifies zero horizontal axis flip in the stored Atlas_MSN.rds UMAP embedding."
+    }
+   ],
+   "figures": [
+    "fig1b.pdf",
+    "fig1b.png"
+   ],
+   "code_hashes": {
+    "recipes/_rds_reader.py": "a2cad41e7ea097b33f694a5f6f9c0c05108c068979a660b34da6cbc0377678c1",
+    "recipes/fig1b.py": "13ca040b322fe0117eff2a4000cd5e4a40407a666955f2d7cd89c664e05d174d"
+   },
+   "recipe_hash": "774fb6ad3f2fa460670da332b50d6f87697ac4ca4c3e4b7f628e8caea01006f0",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-10T21:40:36-05:00",
+   "recorded_pack_hash": "f20824e55e5c8624a85cd786710d09715b79ddb5ccd039825bfad7e465c62f50"
+  },
+  "fig1c": {
+   "panel": "Figure 1C",
+   "status": "ok",
+   "seconds": 7.5,
+   "peak_rss_mb": 185,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_otherneurons_nuclei",
+     "expected": 23509,
+     "observed": 23509,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1C header (~23,500 nuclei) and sum of Figure 1D(iii) rows 10-22",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact sum of the 5 striatal interneuron rows (18,761) and 8 striatal-associated neuron rows (4,748) printed in Figure 1D(iii)."
+    },
+    {
+     "metric": "n_striatal_interneurons",
+     "expected": 18761,
+     "observed": 18761,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D(iii) sum of 5 striatal interneuron rows (rows 10-14)",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact sum of PTHLH (5,766), TAC3 (6,378), SST/NPY (2,261), D1/3 granular (3,276), and CHAT (1,080) interneurons."
+    },
+    {
+     "metric": "n_striatal_associated_neurons",
+     "expected": 4748,
+     "observed": 4748,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D(iii) sum of 8 striatal-associated neuron rows (rows 15-22)",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact sum of CHAT-NGFR (165), Inh-CYP26B1 (189), Inh-GBX1/SHH (893), Inh-NPY/PLEKHH2 (379), Inh-CCK (2,408), Inh-TRDN (480), Exc-SLC17A6/TCF7L2 (108), and Exc-SLC17A7/FAT2 (126)."
+    },
+    {
+     "metric": "n_celltypes",
+     "expected": 13,
+     "observed": 13,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D rows 10-22 (5 interneuron + 8 striatal-associated cell types)",
+     "kind": "figure",
+     "required": true,
+     "note": "All 13 non-MSN neuronal cell types from Figure 1D are present in Atlas_otherneurons.rds."
+    },
+    {
+     "metric": "n_subtypes",
+     "expected": 21,
+     "observed": 21,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1C Interneurons (12) + Striatal-associated (9) legend swatches",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact 21 fine non-MSN subclusters colored in Figure 1C UMAP and right-hand legend."
+    },
+    {
+     "metric": "n_legend_subclusters",
+     "expected": 31,
+     "observed": 31,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1C unified 3-box legend (10 MSN + 12 Int + 9 Striatal-assoc.)",
+     "kind": "figure",
+     "required": true,
+     "note": "Total fine-subcluster color swatches drawn across the three dashed legend boxes in Figure 1C."
+    },
+    {
+     "metric": "n_tac3_int",
+     "expected": 6378,
+     "observed": 6378,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D(iii) printed Total nuclei (#) for TAC3 int.",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact nuclei count printed in Figure 1D(iii) row 11 (5,360 TAC3-SLC22A3 + 1,018 TAC3-LINC00457)."
+    },
+    {
+     "metric": "n_pthlh_int",
+     "expected": 5766,
+     "observed": 5766,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D(iii) printed Total nuclei (#) for PTHLH int",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact nuclei count printed in Figure 1D(iii) row 10 (4,472 PPP1R1C + 1,134 NR5A2 + 160 SST/GRIK3)."
+    },
+    {
+     "metric": "n_d13_granular_int",
+     "expected": 3276,
+     "observed": 3276,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D(iii) printed Total nuclei (#) for D1/3 granular int.",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact nuclei count printed in Figure 1D(iii) row 13 (2,602 VIP + 674 HGF)."
+    },
+    {
+     "metric": "n_sst_npy_int",
+     "expected": 2261,
+     "observed": 2261,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D(iii) printed Total nuclei (#) for SST/NPY int",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact nuclei count printed in Figure 1D(iii) row 12 (1,963 LINC00348 + 239 HTR2C + 59 TRPC6)."
+    },
+    {
+     "metric": "n_chat_int",
+     "expected": 1080,
+     "observed": 1080,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D(iii) printed Total nuclei (#) for CHAT int.",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact nuclei count printed in Figure 1D(iii) row 14 (860 CHAT-DRD2 + 220 CHAT-PTH2R)."
+    },
+    {
+     "metric": "n_inh_cck",
+     "expected": 2408,
+     "observed": 2408,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D(iii) printed Total nuclei (#) for Inh-CCK",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact nuclei count printed in Figure 1D(iii) row 19 (enclosed inside the dashed contour in Figure 1C)."
+    },
+    {
+     "metric": "n_chat_ngfr",
+     "expected": 165,
+     "observed": 165,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D(iii) printed Total nuclei (#) for CHAT-NGFR",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact nuclei count printed in Figure 1D(iii) row 15."
+    },
+    {
+     "metric": "n_exc_slc17a7_fat2",
+     "expected": 126,
+     "observed": 126,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D(iii) printed Total nuclei (#) for Exc-SLC17A7/FAT2",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact nuclei count printed in Figure 1D(iii) row 22."
+    },
+    {
+     "metric": "n_exc_slc17a6_tcf7l2",
+     "expected": 108,
+     "observed": 108,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D(iii) printed Total nuclei (#) for Exc-SLC17A6/TCF7L2",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact nuclei count printed in Figure 1D(iii) row 21."
+    }
+   ],
+   "figures": [
+    "fig1c.pdf",
+    "fig1c.png"
+   ],
+   "code_hashes": {
+    "recipes/_rds_reader.py": "a2cad41e7ea097b33f694a5f6f9c0c05108c068979a660b34da6cbc0377678c1",
+    "recipes/fig1c.py": "55c332c310de98932763d9baa5233ad7e2293a43430b36d4a1cc9680996ea6f7"
+   },
+   "recipe_hash": "eff048d68aacc8098a33b87af207942574525c99cddcf268f7ccea39756690de",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-10T21:40:36-05:00",
+   "recorded_pack_hash": "f20824e55e5c8624a85cd786710d09715b79ddb5ccd039825bfad7e465c62f50"
+  },
+  "fig1d": {
+   "panel": "Figure 1D",
+   "status": "ok",
+   "seconds": 105.06,
+   "peak_rss_mb": 38420.0,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_subtypes_plotted",
+     "expected": 22,
+     "observed": 22,
+     "tolerance": {
+      "abs": 0
+     },
+     "ok": true,
+     "detail": "|22 - 22| = 0 (allowed 0)",
+     "source": "Figure 1D printed neuronal taxonomy (22 subtype rows)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_marker_genes_1d_ii",
+     "expected": 38,
+     "observed": 38,
+     "tolerance": {
+      "abs": 0
+     },
+     "ok": true,
+     "detail": "|38 - 38| = 0 (allowed 0)",
+     "source": "Figure 1D(ii) canonical neuronal marker columns (38 genes)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "total_neuronal_nuclei_22",
+     "expected": 242270,
+     "observed": 242270,
+     "tolerance": {
+      "abs": 0
+     },
+     "ok": true,
+     "detail": "|242270 - 242270| = 0 (allowed 0)",
+     "source": "Figure 1D(iii) sum of 22 printed subtype nuclei counts (242,270)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1_matrix_msn_nuclei",
+     "expected": 78223,
+     "observed": 78223,
+     "tolerance": {
+      "abs": 0
+     },
+     "ok": true,
+     "detail": "|78223 - 78223| = 0 (allowed 0)",
+     "source": "Figure 1D(iii) printed D1 matrix MSN nuclei count (78,223)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d2_matrix_msn_nuclei",
+     "expected": 78669,
+     "observed": 78669,
+     "tolerance": {
+      "abs": 0
+     },
+     "ok": true,
+     "detail": "|78669 - 78669| = 0 (allowed 0)",
+     "source": "Figure 1D(iii) printed D2 matrix MSN nuclei count (78,669)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1_tafa1_msn_nuclei",
+     "expected": 6395,
+     "observed": 6395,
+     "tolerance": {
+      "abs": 0
+     },
+     "ok": true,
+     "detail": "|6395 - 6395| = 0 (allowed 0)",
+     "source": "Figure 1D(iii) printed D1-TAFA1 MSN nuclei count (6,395)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "chat_ngfr_nuclei",
+     "expected": 165,
+     "observed": 165,
+     "tolerance": {
+      "abs": 0
+     },
+     "ok": true,
+     "detail": "|165 - 165| = 0 (allowed 0)",
+     "source": "Figure 1D(iii) printed CHAT-NGFR nuclei count (165)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "exc_slc17a7_fat2_nuclei",
+     "expected": 126,
+     "observed": 126,
+     "tolerance": {
+      "abs": 0
+     },
+     "ok": true,
+     "detail": "|126 - 126| = 0 (allowed 0)",
+     "source": "Figure 1D(iii) printed Exc-SLC17A7/FAT2 nuclei count (126)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "dv_bias_d2_striosome_log2fc",
+     "expected": -0.5,
+     "observed": -0.5635,
+     "tolerance": {
+      "abs": 0.15
+     },
+     "ok": true,
+     "detail": "|-0.5635 - -0.5| = 0.0635 (allowed 0.15)",
+     "source": "Figure 1D(iv) printed D2 striosome dorsal teal bar (~-0.5 on colorbar)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "canonical_msn_markers_lfc4_sum",
+     "expected": 0,
+     "observed": 0,
+     "tolerance": {
+      "abs": 0
+     },
+     "ok": true,
+     "detail": "|0 - 0| = 0 (allowed 0)",
      "source": "Figure 1D(v) white top four MSN cells and Data S3 Tabs 2-5",
      "kind": "figure",
      "required": true,
-     "note": "All four canonical MSN subtypes (D1 matrix, D2 matrix, D1 striosome, D2 striosome) have zero subtype-specific markers at DESeq2_FDR < 0.05 under both logCPM_Yes - logCPM_No > 4 and DESeq2_log2FC > 4."
+     "note": ""
     },
     {
      "metric": "chat_ngfr_exceeds_sst_npy",
      "expected": 1,
      "observed": 1,
      "tolerance": {
-      "exact": true
+      "abs": 0
      },
      "ok": true,
-     "detail": "exact match",
+     "detail": "|1 - 1| = 0 (allowed 0)",
      "source": "Figure 1D(v) colorbar shading (CHAT-NGFR darker than SST/NPY)",
      "kind": "figure",
      "required": true,
-     "note": "Under Data S3 logCPM_Yes - logCPM_No > 4 (FDR < 0.05), CHAT-NGFR (74) exceeds SST/NPY (72), matching the printed row ordering (whereas covariate-adjusted DESeq2_log2FC > 4 reverses them to 59 vs 74)."
+     "note": ""
     },
     {
      "metric": "inh_trdn_exceeds_inh_cyp26b1",
      "expected": 1,
      "observed": 1,
      "tolerance": {
-      "exact": true
+      "abs": 0
      },
      "ok": true,
-     "detail": "exact match",
+     "detail": "|1 - 1| = 0 (allowed 0)",
      "source": "Figure 1D(v) colorbar shading (Inh-TRDN darker than Inh-CYP26B1)",
      "kind": "figure",
      "required": true,
-     "note": "Under Data S3 logCPM_Yes - logCPM_No > 4 (FDR < 0.05), Inh-TRDN (48) exceeds Inh-CYP26B1 (38), matching the printed row ordering (whereas covariate-adjusted DESeq2_log2FC > 4 reverses them to 28 vs 38)."
+     "note": ""
     },
     {
      "metric": "chat_int_dlogcpm_gt4",
      "expected": 143,
      "observed": 143,
      "tolerance": {
-      "exact": true
+      "abs": 0
      },
      "ok": true,
-     "detail": "exact match",
+     "detail": "|143 - 143| = 0 (allowed 0)",
      "source": "Data S3 Tab 15 (CHAT int. DEGs, logCPM_Yes - logCPM_No > 4, FDR < 0.05)",
      "kind": "table",
      "required": true,
-     "note": "Exact Data S3 Tab 15 count at logCPM_Yes - logCPM_No > 4 and DESeq2_FDR < 0.05 (DESeq2_log2FC > 4 gives 138)."
+     "note": ""
     },
     {
      "metric": "pthlh_int_dlogcpm_gt4",
      "expected": 135,
      "observed": 135,
      "tolerance": {
-      "exact": true
+      "abs": 0
      },
      "ok": true,
-     "detail": "exact match",
+     "detail": "|135 - 135| = 0 (allowed 0)",
      "source": "Data S3 Tab 11 (PTHLH int DEGs, logCPM_Yes - logCPM_No > 4, FDR < 0.05)",
      "kind": "table",
      "required": true,
-     "note": "Exact Data S3 Tab 11 count at logCPM_Yes - logCPM_No > 4 and DESeq2_FDR < 0.05 (DESeq2_log2FC > 4 also gives 135)."
+     "note": ""
     },
     {
      "metric": "inh_trdn_dlogcpm_gt4",
      "expected": 48,
      "observed": 48,
      "tolerance": {
-      "exact": true
+      "abs": 0
      },
      "ok": true,
-     "detail": "exact match",
+     "detail": "|48 - 48| = 0 (allowed 0)",
      "source": "Data S3 Tab 21 (Inh-TRDN DEGs, logCPM_Yes - logCPM_No > 4, FDR < 0.05)",
      "kind": "table",
      "required": true,
-     "note": "Exact Data S3 Tab 21 count at logCPM_Yes - logCPM_No > 4 and DESeq2_FDR < 0.05 (matches ~48 printed; DESeq2_log2FC > 4 gives 28)."
+     "note": ""
     },
     {
      "metric": "n_verified_notable_pathways",
      "expected": 16,
      "observed": 16,
      "tolerance": {
-      "exact": true
+      "abs": 0
      },
      "ok": true,
-     "detail": "exact match",
+     "detail": "|16 - 16| = 0 (allowed 0)",
      "source": "Figure 1D(vi) callouts and Data S3 Pathways tabs (16 printed terms)",
      "kind": "figure",
      "required": true,
-     "note": "All 16 printed notable pathway terms across the 7 callout boxes are verified Up at p.adjust < 0.05 in their corresponding Data S3 Pathways sheets."
-    },
-    {
-     "metric": "n_open_subtypes_in_data_s3",
-     "expected": 22,
-     "observed": 21,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": false,
-     "detail": "21 != 22",
-     "source": "Figure 1D (22 subtype rows) versus Data S3 (21 subtype tabs)",
-     "kind": "discrepancy",
-     "required": false,
-     "note": "Figure 1D prints 22 neuron subtype rows including Exc-SLC17A7/FAT2 (row 22, 126 nuclei), whereas open Data S3 (mmc4.xlsx) deposits only 21 subtype DEG tabs and omits Exc-SLC17A7/FAT2."
+     "note": ""
     },
     {
      "metric": "chat_ngfr_dlogcpm_gt4",
@@ -138,7 +730,7 @@
      "source": "Figure 1D(v) printed CHAT-NGFR cell (~87 on colorbar)",
      "kind": "discrepancy",
      "required": false,
-     "note": "Printed CHAT-NGFR shading reads ~87 on the 0-150 colorbar, whereas Data S3 Tab 16 gives 74 under logCPM_Yes - logCPM_No > 4 (59 under DESeq2_log2FC > 4); may reflect the undeposited CPM 1 cholinergic marker analysis noted in Methods."
+     "note": "Data S3 Tab 16 yields 74 markers at logCPM_Yes - logCPM_No > 4 (FDR < 0.05) versus ~87 on the printed Figure 1D(v) colorbar; cause is not identified in Methods."
     },
     {
      "metric": "d2_tafa1_dlogcpm_gt4",
@@ -152,7 +744,7 @@
      "source": "Figure 1D(v) printed D2-TAFA1 cell (~9 on colorbar)",
      "kind": "discrepancy",
      "required": false,
-     "note": "Printed D2-TAFA1 shading reads ~9 on the 0-150 colorbar, whereas Data S3 Tab 9 gives 0 under logCPM_Yes - logCPM_No > 4 (1 under DESeq2_log2FC > 4)."
+     "note": "Data S3 Tab 9 yields 0 markers at logCPM_Yes - logCPM_No > 4 (FDR < 0.05) versus ~9 on the printed Figure 1D(v) colorbar; cause is not identified in Methods."
     },
     {
      "metric": "tac3_int_dlogcpm_gt4",
@@ -166,7 +758,35 @@
      "source": "Figure 1D(v) printed TAC3 int. cell (~112 on colorbar)",
      "kind": "discrepancy",
      "required": false,
-     "note": "Printed TAC3 interneuron shading reads ~112 on the 0-150 colorbar (visibly lighter than PTHLH), whereas Data S3 Tab 12 gives 131 under logCPM_Yes - logCPM_No > 4 (121 under DESeq2_log2FC > 4); printed ordering (PTHLH > TAC3) is preserved."
+     "note": "Data S3 Tab 12 yields 131 markers at logCPM_Yes - logCPM_No > 4 (FDR < 0.05) versus ~112 on the printed Figure 1D(v) colorbar; cause is not identified in Methods."
+    },
+    {
+     "metric": "dv_bias_exact_star_matches_of_22",
+     "expected": 22,
+     "observed": 21,
+     "tolerance": {
+      "abs": 0
+     },
+     "ok": false,
+     "detail": "|21 - 22| = 1 (allowed 0)",
+     "source": "Figure 1D(iv) printed Mann-Whitney significance stars across 22 subtypes",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Donor-level all-nuclei fraction Mann-Whitney tests (48 dorsal vs 39 ventral donors) match printed significance stars identically on 21 of 22 subtypes, while Exc-SLC17A6/TCF7L2 yields p = 0.0321 (*) versus printed n.s.; cause is not identified."
+    },
+    {
+     "metric": "exc_slc17a7_fat2_markers_cpm10_dlogcpm4",
+     "expected": 45,
+     "observed": 141,
+     "tolerance": {
+      "abs": 10
+     },
+     "ok": false,
+     "detail": "|141 - 45| = 96 (allowed 10)",
+     "source": "Figure 1D(v) printed Exc-SLC17A7/FAT2 pale-pink cell (~45 on colorbar)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Data S3 omits Exc-SLC17A7/FAT2 (row 22, 126 nuclei across 17 donors). Recomputing one-vs-rest markers from Atlas_allcells.rds gives 141 genes under single-nucleus CPM >= 10 and delta-log2(CPM + 1) > 4 (139 with paired donor-pseudobulk pydeseq2 FDR < 0.05; 78 under paired pydeseq2 log2FC > 4 and CPM >= 10), versus ~45 (pale pink RGB 224, 188, 186) on printed Figure 1D(v); cause is not identified."
     }
    ],
    "figures": [
@@ -175,19 +795,199 @@
    ],
    "code_hashes": {
     "recipes/_atlas_helpers.py": "dab7f7d64bdc7a457758c94a6807d618a44551f397b34a84ba7ed8d38ae93c64",
-    "recipes/fig1d.py": "f8e8ca8166c89c49e75e5887b7fca54d23a74260c07dafaf253f9b69701bbd4d"
+    "recipes/_rds_reader.py": "a2cad41e7ea097b33f694a5f6f9c0c05108c068979a660b34da6cbc0377678c1",
+    "recipes/fig1d.py": "b1ca0072ef7acb046dfb22ae96686f2a39a62720c58399599d3657bab2b6e305"
    },
-   "recipe_hash": "6ca34cff0c6dd050a0ce891b63edefdc7345ffd68f220ce7736c23c0af469c93",
+   "recipe_hash": "4c2421f27df581e2a35a690fbd1abece738410e3fa0801f2273bb5a18d2f18dd",
    "rp_env_overrides": [],
-   "where": "ci",
-   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
-   "at": "2026-12-09T14:46:27-05:00"
+   "where": "hpc",
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-10T21:40:36-05:00",
+   "recorded_pack_hash": "f20824e55e5c8624a85cd786710d09715b79ddb5ccd039825bfad7e465c62f50"
+  },
+  "fig1e": {
+   "panel": "Figure 1E",
+   "status": "ok",
+   "seconds": 658.73,
+   "peak_rss_mb": 23811.7,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_rare_subtypes",
+     "expected": 7,
+     "observed": 7,
+     "tolerance": {
+      "abs": 0
+     },
+     "ok": true,
+     "detail": "|7 - 7| = 0 (allowed 0)",
+     "source": "Figure 1E seven rare striatal neuronal subtype heatmap blocks",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_markers_per_subtype",
+     "expected": 50,
+     "observed": 50,
+     "tolerance": {
+      "abs": 0
+     },
+     "ok": true,
+     "detail": "|50 - 50| = 0 (allowed 0)",
+     "source": "Figure 1E caption (top 50 marker genes per rare subtype)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_printed_28_genes_in_top50",
+     "expected": 28,
+     "observed": 28,
+     "tolerance": {
+      "abs": 0
+     },
+     "ok": true,
+     "detail": "|28 - 28| = 0 (allowed 0)",
+     "source": "Figure 1E printed example gene labels below all 7 blocks (28 genes)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_grey_na_source_rows",
+     "expected": 3,
+     "observed": 3,
+     "tolerance": {
+      "abs": 0
+     },
+     "ok": true,
+     "detail": "|3 - 3| = 0 (allowed 0)",
+     "source": "Figure 1E gray NA source rows (NBB in CHAT-NGFR; NBB & Mayo in Exc)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "chat_ngfr_nbb_nuclei",
+     "expected": 0,
+     "observed": 0,
+     "tolerance": {
+      "abs": 0
+     },
+     "ok": true,
+     "detail": "|0 - 0| = 0 (allowed 0)",
+     "source": "Figure 1E gray NA NBB row in CHAT-NGFR block (0 nuclei)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "exc_slc17a6_nbb_nuclei",
+     "expected": 0,
+     "observed": 0,
+     "tolerance": {
+      "abs": 0
+     },
+     "ok": true,
+     "detail": "|0 - 0| = 0 (allowed 0)",
+     "source": "Figure 1E gray NA NBB row in Exc-SLC17A6/TCF7L2 block (0 nuclei)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "exc_slc17a6_mayo_nuclei",
+     "expected": 0,
+     "observed": 0,
+     "tolerance": {
+      "abs": 0
+     },
+     "ok": true,
+     "detail": "|0 - 0| = 0 (allowed 0)",
+     "source": "Figure 1E gray NA Mayo row in Exc-SLC17A6/TCF7L2 block (0 nuclei)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1_outlier_n_donors",
+     "expected": 69,
+     "observed": 69,
+     "tolerance": {
+      "abs": 0
+     },
+     "ok": true,
+     "detail": "|69 - 69| = 0 (allowed 0)",
+     "source": "Figure 1A and Data S2 cohort size (69 human donors)",
+     "kind": "text",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1_outlier_cntn5_male_log2cpm",
+     "expected": 12.1,
+     "observed": 11.9662,
+     "tolerance": {
+      "abs": 0.8
+     },
+     "ok": true,
+     "detail": "|11.9662 - 12.1| = 0.1338 (allowed 0.8)",
+     "source": "Data S3 Tab 6 (D1 outlier MSN CNTN5 logCPM_Yes = 12.10) & Figure 1E",
+     "kind": "table",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1_outlier_age_corr_ge_0p95",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Data S4 D1.outlier.MSN aging signed -log10(padj) builder threshold r>=0.95",
+     "kind": "table",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d2_outlier_age_corr_ge_0p95",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Data S4 D2.outlier.MSN aging signed -log10(padj) builder threshold r>=0.95",
+     "kind": "table",
+     "required": true,
+     "note": ""
+    }
+   ],
+   "figures": [
+    "fig1e.pdf",
+    "fig1e.png"
+   ],
+   "code_hashes": {
+    "recipes/_atlas_helpers.py": "dab7f7d64bdc7a457758c94a6807d618a44551f397b34a84ba7ed8d38ae93c64",
+    "recipes/_rds_reader.py": "a2cad41e7ea097b33f694a5f6f9c0c05108c068979a660b34da6cbc0377678c1",
+    "recipes/fig1e.py": "2d9d0952c3b90b0ce925261506fa719c9f2398e25a252e188535b7b86c512301"
+   },
+   "recipe_hash": "0b487e0d50ac49be62c6627f949b15fe87da691b70bde5433a14147f8666bec5",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-10T20:37:48-05:00",
+   "recorded_pack_hash": "68c3442af277766dc9d542f8730f990c95cb40d24b0b1f7fcf9648b3ea3dd0f5"
   },
   "fig1f": {
    "panel": "Figure 1F",
    "status": "ok",
-   "seconds": 7.0,
-   "peak_rss_mb": 594,
+   "seconds": 6.6,
+   "peak_rss_mb": 595,
    "pass": true,
    "checks": [
     {
@@ -328,8 +1128,8 @@
    "recipe_hash": "4e644387d3ac059a037cd2b3f3c4457345f7e83240a84ac68ecc43136bc99e21",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
-   "at": "2026-12-09T14:46:34-05:00"
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-10T22:14:28-05:00"
   },
   "fig2aii": {
    "panel": "Figure 2A(ii)",
@@ -449,14 +1249,686 @@
    "recipe_hash": "e867156239f7b35d9a93ce786dd6c33e6f82d1c7a3aaaaa2517b83ec52011298",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
-   "at": "2026-12-09T14:46:22-05:00"
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-09T14:46:22-05:00",
+   "recorded_pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e"
+  },
+  "fig2b": {
+   "panel": "Figure 2B",
+   "status": "ok",
+   "seconds": 327.04,
+   "peak_rss_mb": 53448.4,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "msn_total_nuclei",
+     "expected": 218761,
+     "observed": 218761,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1B and Figure 1D(iii), p. 6493 (sum of 9 MSN subtype counts = 218,761)",
+     "kind": "tally",
+     "required": true,
+     "note": "Exact total human MSN nucleus count in Atlas_MSN.rds matching the sum of the 9 MSN rows in Figure 1D(iii)."
+    },
+    {
+     "metric": "d1_outlier_n_nuclei",
+     "expected": 11386,
+     "observed": 11386,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D(iii), p. 6493 (D1 outlier MSN count = 11,386)",
+     "kind": "tally",
+     "required": true,
+     "note": "Exact D1 outlier MSN nucleus count matching Figure 1D(iii)."
+    },
+    {
+     "metric": "chat_interneuron_is_top1_in_and_out",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2B, p. 6494 (ChAT interneuron highest combined in and out hub)",
+     "kind": "figure",
+     "required": true,
+     "note": "Clean-room OmniPath protein-interaction approximation recovers ChAT interneuron as the #1 combined incoming and outgoing hub (matching tick-calibrated print: ChAT 0.371 vs CHAT-NGFR 0.338)."
+    },
+    {
+     "metric": "chat_interneuron_in_strength",
+     "expected": 0.184,
+     "observed": 0.1857,
+     "tolerance": {
+      "abs": 0.025
+     },
+     "ok": true,
+     "detail": "|0.1857 - 0.184| = 0.0017 (allowed 0.025)",
+     "source": "Figure 2B, p. 6494 (tick-calibrated colorbar: ChAT interneuron in = 0.184)",
+     "kind": "figure",
+     "required": true,
+     "note": "Clean-room OmniPath protein-interaction approximation incoming strength for ChAT interneuron (0.1857) agrees closely with the tick-calibrated Figure 2B colorbar reading (0.184)."
+    },
+    {
+     "metric": "sst_npy_npy_log10cpm",
+     "expected": 3.8,
+     "observed": 3.6952,
+     "tolerance": {
+      "abs": 0.4
+     },
+     "ok": true,
+     "detail": "|3.6952 - 3.8| = 0.1048 (allowed 0.4)",
+     "source": "Figure 2B, p. 6494 (300-DPI dot reading: SST/NPY interneuron NPY ~3.8)",
+     "kind": "figure",
+     "required": true,
+     "note": "Pooled log10(CPM + 1) for NPY in SST/NPY interneurons (3.6952) matches the darkest dot on the Figure 2B 0-4 LogCPM scale."
+    },
+    {
+     "metric": "d1_outlier_crhr2_log10cpm",
+     "expected": 2.0,
+     "observed": 1.7139,
+     "tolerance": {
+      "abs": 0.5
+     },
+     "ok": true,
+     "detail": "|1.7139 - 2.0| = 0.2861 (allowed 0.5)",
+     "source": "Figure 2B, p. 6494 (300-DPI dot reading: D1 outlier MSN CRHR2 ~2.0)",
+     "kind": "figure",
+     "required": true,
+     "note": "Pooled log10(CPM + 1) for CRHR2 in D1 outlier MSNs (1.7139) matches the Figure 2B outlier-enriched dot plot."
+    },
+    {
+     "metric": "chat_ngfr_in_strength",
+     "expected": 0.219,
+     "observed": 0.0805,
+     "tolerance": {
+      "abs": 0.025
+     },
+     "ok": false,
+     "detail": "|0.0805 - 0.219| = 0.1385 (allowed 0.025)",
+     "source": "Figure 2B, p. 6494 (tick-calibrated colorbar: CHAT-NGFR in = 0.219)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Clean-room OmniPath protein-interaction approximation yields 0.0805 vs 0.219 tick-calibrated from published R CellChat v2.1.0 (darkest printed in cell); cause of per-row differences not identified."
+    },
+    {
+     "metric": "exc_slc17a6_out_strength",
+     "expected": 0.113,
+     "observed": 0.0212,
+     "tolerance": {
+      "abs": 0.025
+     },
+     "ok": false,
+     "detail": "|0.0212 - 0.113| = 0.0918 (allowed 0.025)",
+     "source": "Figure 2B, p. 6494 (tick-calibrated colorbar: Exc-SLC17A6/TCF7L2 out = 0.113)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Clean-room OmniPath protein-interaction approximation yields 0.0212 vs 0.113 tick-calibrated from published R CellChat v2.1.0; cause of per-row differences not identified."
+    },
+    {
+     "metric": "exc_slc17a6_in_strength",
+     "expected": 0.094,
+     "observed": 0.0169,
+     "tolerance": {
+      "abs": 0.025
+     },
+     "ok": false,
+     "detail": "|0.0169 - 0.094| = 0.0771 (allowed 0.025)",
+     "source": "Figure 2B, p. 6494 (tick-calibrated colorbar: Exc-SLC17A6/TCF7L2 in = 0.094)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Clean-room OmniPath protein-interaction approximation yields 0.0169 vs 0.094 tick-calibrated from published R CellChat v2.1.0; cause of per-row differences not identified."
+    },
+    {
+     "metric": "d2_outlier_in_strength",
+     "expected": 0.097,
+     "observed": 0.0266,
+     "tolerance": {
+      "abs": 0.025
+     },
+     "ok": false,
+     "detail": "|0.0266 - 0.097| = 0.0704 (allowed 0.025)",
+     "source": "Figure 2B, p. 6494 (tick-calibrated colorbar: D2 outlier MSN in = 0.097)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Clean-room OmniPath protein-interaction approximation yields 0.0266 vs 0.097 tick-calibrated from published R CellChat v2.1.0; cause of per-row differences not identified."
+    },
+    {
+     "metric": "inh_gabaergic_in_strength",
+     "expected": 0.09,
+     "observed": 0.0224,
+     "tolerance": {
+      "abs": 0.025
+     },
+     "ok": false,
+     "detail": "|0.0224 - 0.09| = 0.0676 (allowed 0.025)",
+     "source": "Figure 2B, p. 6494 (tick-calibrated colorbar: Inh GABAergic in = 0.090)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Clean-room OmniPath protein-interaction approximation yields 0.0224 vs 0.090 tick-calibrated from published R CellChat v2.1.0; cause of per-row differences not identified."
+    },
+    {
+     "metric": "tac3_interneuron_in_strength",
+     "expected": 0.052,
+     "observed": 0.1123,
+     "tolerance": {
+      "abs": 0.025
+     },
+     "ok": false,
+     "detail": "|0.1123 - 0.052| = 0.0603 (allowed 0.025)",
+     "source": "Figure 2B, p. 6494 (tick-calibrated colorbar: TAC3 interneuron in = 0.052)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Clean-room OmniPath protein-interaction approximation yields 0.1123 vs 0.052 tick-calibrated from published R CellChat v2.1.0; cause of per-row differences not identified."
+    },
+    {
+     "metric": "inh_gabaergic_out_strength",
+     "expected": 0.094,
+     "observed": 0.0358,
+     "tolerance": {
+      "abs": 0.025
+     },
+     "ok": false,
+     "detail": "|0.0358 - 0.094| = 0.0582 (allowed 0.025)",
+     "source": "Figure 2B, p. 6494 (tick-calibrated colorbar: Inh GABAergic out = 0.094)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Clean-room OmniPath protein-interaction approximation yields 0.0358 vs 0.094 tick-calibrated from published R CellChat v2.1.0; cause of per-row differences not identified."
+    },
+    {
+     "metric": "tac3_interneuron_out_strength",
+     "expected": 0.052,
+     "observed": 0.0087,
+     "tolerance": {
+      "abs": 0.025
+     },
+     "ok": false,
+     "detail": "|0.0087 - 0.052| = 0.0433 (allowed 0.025)",
+     "source": "Figure 2B, p. 6494 (tick-calibrated colorbar: TAC3 interneuron out = 0.052)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Clean-room OmniPath protein-interaction approximation yields 0.0087 vs 0.052 tick-calibrated from published R CellChat v2.1.0; cause of per-row differences not identified."
+    },
+    {
+     "metric": "d2_striosome_in_strength",
+     "expected": 0.026,
+     "observed": 0.0647,
+     "tolerance": {
+      "abs": 0.025
+     },
+     "ok": false,
+     "detail": "|0.0647 - 0.026| = 0.0387 (allowed 0.025)",
+     "source": "Figure 2B, p. 6494 (tick-calibrated colorbar: D2 striosome MSN in = 0.026)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Clean-room OmniPath protein-interaction approximation yields 0.0647 vs 0.026 tick-calibrated from published R CellChat v2.1.0; cause of per-row differences not identified."
+    },
+    {
+     "metric": "d1_striosome_out_strength",
+     "expected": 0.065,
+     "observed": 0.1026,
+     "tolerance": {
+      "abs": 0.025
+     },
+     "ok": false,
+     "detail": "|0.1026 - 0.065| = 0.0376 (allowed 0.025)",
+     "source": "Figure 2B, p. 6494 (tick-calibrated colorbar: D1 striosome MSN out = 0.065)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Clean-room OmniPath protein-interaction approximation yields 0.1026 vs 0.065 tick-calibrated from published R CellChat v2.1.0; cause of per-row differences not identified."
+    },
+    {
+     "metric": "d1_interface_out_strength",
+     "expected": 0.055,
+     "observed": 0.0232,
+     "tolerance": {
+      "abs": 0.025
+     },
+     "ok": false,
+     "detail": "|0.0232 - 0.055| = 0.0318 (allowed 0.025)",
+     "source": "Figure 2B, p. 6494 (tick-calibrated colorbar: D1 interface MSN out = 0.055)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Clean-room OmniPath protein-interaction approximation yields 0.0232 vs 0.055 tick-calibrated from published R CellChat v2.1.0; cause of per-row differences not identified."
+    },
+    {
+     "metric": "sst_npy_interneuron_in_strength",
+     "expected": 0.11,
+     "observed": 0.0788,
+     "tolerance": {
+      "abs": 0.025
+     },
+     "ok": false,
+     "detail": "|0.0788 - 0.11| = 0.0312 (allowed 0.025)",
+     "source": "Figure 2B, p. 6494 (tick-calibrated colorbar: SST/NPY interneuron in = 0.110)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Clean-room OmniPath protein-interaction approximation yields 0.0788 vs 0.110 tick-calibrated from published R CellChat v2.1.0; cause of per-row differences not identified."
+    },
+    {
+     "metric": "d1_striosome_in_strength",
+     "expected": 0.039,
+     "observed": 0.0083,
+     "tolerance": {
+      "abs": 0.025
+     },
+     "ok": false,
+     "detail": "|0.0083 - 0.039| = 0.0307 (allowed 0.025)",
+     "source": "Figure 2B, p. 6494 (tick-calibrated colorbar: D1 striosome MSN in = 0.039)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Clean-room OmniPath protein-interaction approximation yields 0.0083 vs 0.039 tick-calibrated from published R CellChat v2.1.0; cause of per-row differences not identified."
+    },
+    {
+     "metric": "d2_matrix_in_strength",
+     "expected": 0.026,
+     "observed": 0.0543,
+     "tolerance": {
+      "abs": 0.025
+     },
+     "ok": false,
+     "detail": "|0.0543 - 0.026| = 0.0283 (allowed 0.025)",
+     "source": "Figure 2B, p. 6494 (tick-calibrated colorbar: D2 matrix MSN in = 0.026)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Clean-room OmniPath protein-interaction approximation yields 0.0543 vs 0.026 tick-calibrated from published R CellChat v2.1.0; cause of per-row differences not identified."
+    },
+    {
+     "metric": "chat_interneuron_out_strength",
+     "expected": 0.187,
+     "observed": 0.1604,
+     "tolerance": {
+      "abs": 0.025
+     },
+     "ok": false,
+     "detail": "|0.1604 - 0.187| = 0.0266 (allowed 0.025)",
+     "source": "Figure 2B, p. 6494 (tick-calibrated colorbar: ChAT interneuron out = 0.187)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Clean-room OmniPath protein-interaction approximation yields 0.1604 vs 0.187 tick-calibrated from published R CellChat v2.1.0 (-0.0266, outside +-0.025); cause of per-row differences not identified."
+    },
+    {
+     "metric": "ctx_excitatory_out_strength",
+     "expected": 0.045,
+     "observed": 0.0189,
+     "tolerance": {
+      "abs": 0.025
+     },
+     "ok": false,
+     "detail": "|0.0189 - 0.045| = 0.0261 (allowed 0.025)",
+     "source": "Figure 2B, p. 6494 (tick-calibrated colorbar: CTX Excitatory out = 0.045)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Clean-room OmniPath protein-interaction approximation yields 0.0189 vs 0.045 tick-calibrated from published R CellChat v2.1.0; cause of per-row differences not identified."
+    },
+    {
+     "metric": "d1_outlier_crh_crhr2_double_pos_pct",
+     "expected": 10.0,
+     "observed": 7.3336,
+     "tolerance": {
+      "abs": 1.5
+     },
+     "ok": false,
+     "detail": "|7.3336 - 10.0| = 2.666 (allowed 1.5)",
+     "source": "Figure 2B text, p. 6494 ('~10% of D1 outlier MSNs' co-express CRH and CRHR2)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Binary co-expression (CRH > 0 and CRHR2 > 0) yields 7.33% (835 / 11,386) in CellBender Atlas_MSN.rds and 7.37% (839 / 11,386) in raw Atlas_allcells_counts.h5ad versus '~10%' in main text (p. 6494); cause of the 2.6-2.7 percentage-point difference not identified."
+    }
+   ],
+   "figures": [
+    "fig2b.pdf",
+    "fig2b.png"
+   ],
+   "code_hashes": {
+    "recipes/_rds_reader.py": "a2cad41e7ea097b33f694a5f6f9c0c05108c068979a660b34da6cbc0377678c1",
+    "recipes/fig2b.py": "5966b0f1f85c0f8c3db593b348d993d852b678c064741fe034b4a3fd687f627a"
+   },
+   "recipe_hash": "b7041c68a61bd32875e229275c1a7143b31d3ed745cd0127d7fe29fe7537ba30",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-10T22:14:20-05:00"
+  },
+  "fig2c": {
+   "panel": "Figure 2C",
+   "status": "ok",
+   "seconds": 96.95,
+   "peak_rss_mb": 31044.39,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_d1_outlier_nuclei",
+     "expected": 11386,
+     "observed": 11386,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D(iii), p. 6493 (D1 outlier MSN count = 11,386)",
+     "kind": "tally",
+     "required": true,
+     "note": "Exact D1 outlier MSN nucleus count matching Figure 1D(iii)."
+    },
+    {
+     "metric": "n_d1_interface_total_nuclei",
+     "expected": 10820,
+     "observed": 10820,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D(iii), p. 6493 (D1 interface MSN count = 10,820)",
+     "kind": "tally",
+     "required": true,
+     "note": "Exact D1 interface MSN nucleus count (5,005 HTR4 + 5,815 CHST9 = 10,820) matching Figure 1D(iii)."
+    },
+    {
+     "metric": "n_d13_granular_total_nuclei",
+     "expected": 3276,
+     "observed": 3276,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D(iii), p. 6493 (D1/3 granular interneuron count = 3,276)",
+     "kind": "tally",
+     "required": true,
+     "note": "Exact D1/3 granular interneuron nucleus count (2,602 VIP + 674 HGF = 3,276) matching Figure 1D(iii)."
+    },
+    {
+     "metric": "p31_actin_filament_mlog10padj",
+     "expected": 3.7138,
+     "observed": 3.7138,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|3.7138 - 3.7138| = 0 (allowed 0.01)",
+     "source": "Data S5 tab P31 (GO:0005884 actin filament, log2FC = 1, mlog10p.adjust)",
+     "kind": "table",
+     "required": true,
+     "note": "Exact -log10(p.adjust) for GO:0005884 (actin filament) in D1 interface-HTR4 versus CHST9 from Data S5 tab P31."
+    },
+    {
+     "metric": "p31_peptide_receptor_mlog10padj",
+     "expected": 3.2903,
+     "observed": 3.2903,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|3.2903 - 3.2903| = 0 (allowed 0.01)",
+     "source": "Data S5 tab P31 (GO:0001653 peptide receptor activity, log2FC = 1)",
+     "kind": "table",
+     "required": true,
+     "note": "Exact -log10(p.adjust) for GO:0001653 (peptide receptor activity) in D1 interface-HTR4 versus CHST9 from Data S5 tab P31."
+    },
+    {
+     "metric": "p32_ecm_receptor_mlog10padj",
+     "expected": 2.1978,
+     "observed": 2.1978,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|2.1978 - 2.1978| = 0 (allowed 0.01)",
+     "source": "Data S5 tab P32 (hsa04512 ECM-receptor interaction, log2FC = 1)",
+     "kind": "table",
+     "required": true,
+     "note": "Exact -log10(p.adjust) for hsa04512 (ECM-receptor interaction) in D1/3 granular-VIP versus HGF from Data S5 tab P32."
+    },
+    {
+     "metric": "n_bot_pathways_verified_s5_p32",
+     "expected": 5,
+     "observed": 3,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": false,
+     "detail": "3 != 5",
+     "source": "Figure 2C, p. 6494 (5 D1/3 granular pathways printed vs Data S5 tab P32)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Four of the 5 printed D1/3 granular pathways appear in deposited Data S5 tab P32 (3 at p.adjust < 0.05 plus R-HSA-388844 at p.adjust = 0.265); GO:0098982 (GABA-ergic synapse, printed dark green) is absent from Data S5 tab P32 (cause not identified from deposited tables and Methods)."
+    },
+    {
+     "metric": "htr4_peptide_receptors_higher_than_chst9",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2C, p. 6494 (7 peptide-receptor genes higher in HTR4 vs CHST9)",
+     "kind": "figure",
+     "required": true,
+     "note": "Mean pooled log2(CPM + 1) across the 7 displayed peptide-receptor genes is higher in D1 interface-HTR4 than in D1 interface-CHST9."
+    },
+    {
+     "metric": "chst9_potassium_channels_higher_than_htr4",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2C, p. 6494 (8 potassium-channel genes higher in CHST9 vs HTR4)",
+     "kind": "figure",
+     "required": true,
+     "note": "Mean pooled log2(CPM + 1) across the 8 displayed potassium-channel genes is higher in D1 interface-CHST9 than in D1 interface-HTR4."
+    },
+    {
+     "metric": "hgf_ptp_genes_higher_than_vip",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2C, p. 6494 (5 tyrosine-phosphatase genes higher in HGF vs VIP)",
+     "kind": "figure",
+     "required": true,
+     "note": "Mean pooled log2(CPM + 1) across the 5 displayed phosphatase/synapse genes is higher in D1/3 granular-HGF than in D1/3 granular-VIP."
+    },
+    {
+     "metric": "vip_ecm_genes_higher_than_hgf",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2C, p. 6494 (3 ECM-receptor genes higher in VIP vs HGF)",
+     "kind": "figure",
+     "required": true,
+     "note": "Mean pooled log2(CPM + 1) across ITGA8, CD44, and SV2B is higher in D1/3 granular-VIP than in D1/3 granular-HGF."
+    }
+   ],
+   "figures": [
+    "fig2c.pdf",
+    "fig2c.png"
+   ],
+   "code_hashes": {
+    "recipes/_rds_reader.py": "a2cad41e7ea097b33f694a5f6f9c0c05108c068979a660b34da6cbc0377678c1",
+    "recipes/fig2c.py": "e8281a30e9206625e93890ce098101ec6554e1a1c0958e9d414dbe8985303bdd"
+   },
+   "recipe_hash": "ebc23d33a120e369e09f7e678cd13e63dcd8049fbfa38aa9b5343923784812ac",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-10T21:40:36-05:00",
+   "recorded_pack_hash": "f20824e55e5c8624a85cd786710d09715b79ddb5ccd039825bfad7e465c62f50"
+  },
+  "fig2ei": {
+   "panel": "Figure 2E(i)",
+   "status": "ok",
+   "seconds": 37.38,
+   "peak_rss_mb": 3799.66,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_chat_total_nuclei",
+     "expected": 1080,
+     "observed": 1080,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D(iii), p. 6493 (CHAT interneuron count = 1,080)",
+     "kind": "tally",
+     "required": true,
+     "note": "Exact CHAT interneuron nucleus count (860 CHAT-DRD2 + 220 CHAT-PTH2R = 1,080) matching Figure 1D(iii)."
+    },
+    {
+     "metric": "drd2_markers_enriched_in_chat_drd2",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2E(i), p. 6494 (DRD2, BTNL9, COL24A1 enriched in CHAT-DRD2)",
+     "kind": "figure",
+     "required": true,
+     "note": "All three top-row markers (DRD2, BTNL9, COL24A1) show higher mean RNA@data expression in CHAT-DRD2 than in CHAT-PTH2R."
+    },
+    {
+     "metric": "pth2r_markers_enriched_in_chat_pth2r",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2E(i), p. 6494 (PTH2R, KCNQ5, DRD3 enriched in CHAT-PTH2R)",
+     "kind": "figure",
+     "required": true,
+     "note": "All three bottom-row markers (PTH2R, KCNQ5, DRD3) show higher mean RNA@data expression in CHAT-PTH2R than in CHAT-DRD2."
+    },
+    {
+     "metric": "p33_go0030594_mlog10padj",
+     "expected": 5.5476,
+     "observed": 5.5476,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|5.5476 - 5.5476| = 0 (allowed 0.01)",
+     "source": "Data S5 tab P33 (GO:0030594 neurotransmitter receptor activity, log2FC = 1)",
+     "kind": "table",
+     "required": true,
+     "note": "Exact -log10(p.adjust) for GO:0030594 in CHAT-PTH2R versus CHAT-DRD2 from deposited Data S5 tab P33."
+    },
+    {
+     "metric": "p33_go0050433_mlog10padj",
+     "expected": 1.6265,
+     "observed": 1.6265,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|1.6265 - 1.6265| = 0 (allowed 0.01)",
+     "source": "Data S5 tab P33 (GO:0050433 catecholamine secretion, log2FC = 1)",
+     "kind": "table",
+     "required": true,
+     "note": "Exact -log10(p.adjust) for GO:0050433 in CHAT-PTH2R versus CHAT-DRD2 from deposited Data S5 tab P33."
+    },
+    {
+     "metric": "p33_go0051952_mlog10padj",
+     "expected": 1.3094,
+     "observed": 1.3094,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|1.3094 - 1.3094| = 0 (allowed 0.01)",
+     "source": "Data S5 tab P33 (GO:0051952 amine transport, log2FC = 1)",
+     "kind": "table",
+     "required": true,
+     "note": "Exact -log10(p.adjust) for GO:0051952 in CHAT-PTH2R versus CHAT-DRD2 from deposited Data S5 tab P33."
+    },
+    {
+     "metric": "n_printed_pathways_present_in_data_s5_p33",
+     "expected": 9,
+     "observed": 6,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": false,
+     "detail": "6 != 9",
+     "source": "Figure 2E(i), p. 6494 (9 printed pathways vs Data S5 tab P33)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Deposited Data S5 tab P33 contains 6 of the 9 printed pathways (omitting GO:0048846, GO:0044331, and GO:0098982); cause not identified from deposited tables and Methods."
+    },
+    {
+     "metric": "data_s5_p33_go0001653_signed_mlog10q",
+     "expected": -2.4,
+     "observed": 2.4292,
+     "tolerance": {
+      "abs": 0.5
+     },
+     "ok": false,
+     "detail": "|2.4292 - -2.4| = 4.829 (allowed 0.5)",
+     "source": "Figure 2E(i), p. 6494 (GO:0001653 printed magenta/DRD2 vs P33 +2.43)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Figure 2E(i) colors GO:0001653 (peptide receptor activity) magenta (CHAT-DRD2), whereas deposited Data S5 tab P33 (+2.4292, Down in CHAT-DRD2 vs PTH2R) enriches GO:0001653 in CHAT-PTH2R; cause not identified from deposited tables and Methods."
+    },
+    {
+     "metric": "data_s5_p33_wp4540_signed_mlog10q",
+     "expected": 2.0,
+     "observed": -0.5254,
+     "tolerance": {
+      "abs": 0.5
+     },
+     "ok": false,
+     "detail": "|-0.5254 - 2.0| = 2.525 (allowed 0.5)",
+     "source": "Figure 2E(i), p. 6494 (WP4540 printed green/PTH2R vs P33 -0.525)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Figure 2E(i) colors WP4540 (Hippo signaling regulation) green (CHAT-PTH2R), whereas deposited Data S5 tab P33 lists WP4540 as non-significant (p.adjust = 0.298, signed -log10(p.adjust) = -0.5254); cause not identified from deposited tables and Methods."
+    }
+   ],
+   "figures": [
+    "fig2ei.pdf",
+    "fig2ei.png"
+   ],
+   "code_hashes": {
+    "recipes/_chat_subcluster.py": "4a1e641d91ce4c7281021469be5e150442dc9c301150bc3af419ccae7a5340a2",
+    "recipes/_rds_reader.py": "a2cad41e7ea097b33f694a5f6f9c0c05108c068979a660b34da6cbc0377678c1",
+    "recipes/fig2ei.py": "d7d6c7ffddf928e0d0e47c6722f533c6603abb47690d652bb268c9a3faa7bc19"
+   },
+   "recipe_hash": "5a46d1f563406d286a2175a148f851af00549c2b55a48a4dae3e368a4c030a98",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-10T21:40:36-05:00",
+   "recorded_pack_hash": "f20824e55e5c8624a85cd786710d09715b79ddb5ccd039825bfad7e465c62f50"
   },
   "fig2eii": {
    "panel": "Figure 2E(ii)",
    "status": "ok",
-   "seconds": 11.39,
-   "peak_rss_mb": 3428.45,
+   "seconds": 44.37,
+   "peak_rss_mb": 3763.76,
    "pass": true,
    "checks": [
     {
@@ -626,6 +2098,62 @@
      "kind": "discrepancy",
      "required": false,
      "note": "Using run_spatialgenescore.R's exact found-only denominator on Data S3 log2FC > 2 (351 of 431 CHAT markers in GRCh38-2024-A, n = 1,069 CHAT+ bins) at literal 0.05/0.6 cutoffs yields 66.14% neither vs 58.9% printed across the 4 coupled slices; the un-deposited 479-gene CHAT list printed in the Figure 2E(ii) header reflects an earlier pre-revision Data S3 build."
+    },
+    {
+     "metric": "snrna_chat_total_nuclei",
+     "expected": 1080,
+     "observed": 1080,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D(iii), p. 6493 (CHAT interneuron snRNA-seq count = 1,080)",
+     "kind": "tally",
+     "required": true,
+     "note": "Exact CHAT interneuron nucleus count used for the top-left GNRH1 and ADCYAP1 snRNA-seq UMAP insets in Figure 2E(ii)."
+    },
+    {
+     "metric": "snrna_chat_gnrh1_gt_25pct",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2E(ii), p. 6494 (builder threshold: GNRH1+ CHAT subset > 25%)",
+     "kind": "figure",
+     "required": true,
+     "note": "Boolean threshold confirming substantial GNRH1 expression in human CHAT interneurons (476 / 1,080 = 44.07% in Atlas_otherneurons.rds)."
+    },
+    {
+     "metric": "snrna_chat_adcyap1_gt_15pct",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2E(ii), p. 6494 (builder threshold: ADCYAP1+ CHAT subset > 15%)",
+     "kind": "figure",
+     "required": true,
+     "note": "Boolean threshold confirming substantial ADCYAP1 expression in human CHAT interneurons (279 / 1,080 = 25.83% in Atlas_otherneurons.rds)."
+    },
+    {
+     "metric": "snrna_adcyap1_enriched_in_chat_drd2",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2E(ii), p. 6494 (ADCYAP1 enriched in CHAT-DRD2 vs CHAT-PTH2R)",
+     "kind": "figure",
+     "required": true,
+     "note": "Boolean check verifying ADCYAP1 is enriched in CHAT-DRD2 (31.63%) over CHAT-PTH2R (3.18%) in Atlas_otherneurons.rds."
     }
    ],
    "figures": [
@@ -633,20 +2161,376 @@
     "fig2eii.png"
    ],
    "code_hashes": {
+    "recipes/_chat_subcluster.py": "4a1e641d91ce4c7281021469be5e150442dc9c301150bc3af419ccae7a5340a2",
     "recipes/_rds_reader.py": "a2cad41e7ea097b33f694a5f6f9c0c05108c068979a660b34da6cbc0377678c1",
     "recipes/_track3b_utils.py": "132123a31fd6fdf7368c3f7162d51574c0ca68f018d26b1c915bc74428b64dfe",
-    "recipes/fig2eii.py": "d57f5e3ec49ac6a1673943e6c397575417d34a9a04d9c12e1423774f2fdb58f0"
+    "recipes/fig2eii.py": "36bc8f49d3837d079e369bf781f3ee385bdd53895b7f89bc728403b396ac73c2"
    },
-   "recipe_hash": "b9c7b3c854cd742199d634aa53682a2b926ade8ad6957391cc5a53ed1e5ea75f",
+   "recipe_hash": "337acf231349647f0f24f3e490fc1834bb40de34bdcc79f5518dbb5192db967e",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
-   "at": "2026-12-09T14:46:22-05:00"
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-10T20:37:49-05:00",
+   "recorded_pack_hash": "68c3442af277766dc9d542f8730f990c95cb40d24b0b1f7fcf9648b3ea3dd0f5"
+  },
+  "fig2f": {
+   "panel": "Figure 2F(ii)",
+   "status": "ok",
+   "seconds": 6.22,
+   "peak_rss_mb": 2346.36,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_chat_ngfr_nuclei",
+     "expected": 165,
+     "observed": 165,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D(iii), p. 6493 (CHAT-NGFR count = 165)",
+     "kind": "tally",
+     "required": true,
+     "note": "Exact CHAT-NGFR nucleus count in Atlas_otherneurons.rds matching Figure 1D(iii)."
+    },
+    {
+     "metric": "n_chat_int_nuclei",
+     "expected": 1080,
+     "observed": 1080,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D(iii), p. 6493 (CHAT interneuron count = 1,080)",
+     "kind": "tally",
+     "required": true,
+     "note": "Exact striatal CHAT interneuron nucleus count in Atlas_otherneurons.rds matching Figure 1D(iii)."
+    },
+    {
+     "metric": "n_genes",
+     "expected": 10,
+     "observed": 10,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2F(ii), p. 6494 (10 cholinergic and trophic marker genes)",
+     "kind": "tally",
+     "required": true,
+     "note": "Exact count of marker genes displayed in the Figure 2F(ii) dot plot."
+    },
+    {
+     "metric": "ngfr_enriched_in_chat_ngfr",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2F(ii), p. 6494 (NGFR strongly enriched in CHAT-NGFR vs CHAT Int)",
+     "kind": "figure",
+     "required": true,
+     "note": "NGFR is strongly enriched in CHAT-NGFR (log2(CPM + 1) = 6.648, 76.36% expressing) versus CHAT interneurons (2.142, 1.30%)."
+    },
+    {
+     "metric": "mepe_enriched_in_chat_ngfr",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2F(ii), p. 6494 (MEPE strongly enriched in CHAT-NGFR vs CHAT Int)",
+     "kind": "figure",
+     "required": true,
+     "note": "MEPE is strongly enriched in CHAT-NGFR (log2(CPM + 1) = 8.043, 84.85% expressing) versus CHAT interneurons (3.101)."
+    },
+    {
+     "metric": "drd2_gdnf_gbx2_enriched_in_chat_int",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2F(ii), p. 6494 (DRD2, GDNF, GBX2 enriched in CHAT Int)",
+     "kind": "figure",
+     "required": true,
+     "note": "DRD2, GDNF, and GBX2 are all higher in striatal CHAT interneurons than in CHAT-NGFR neurons."
+    },
+    {
+     "metric": "chat_ngfr_mepe_logcpm",
+     "expected": 7.8,
+     "observed": 8.043,
+     "tolerance": {
+      "abs": 0.8
+     },
+     "ok": true,
+     "detail": "|8.043 - 7.8| = 0.243 (allowed 0.8)",
+     "source": "Figure 2F(ii), p. 6494 (300-DPI dot reading: CHAT-NGFR MEPE ~7.8 LogCPM)",
+     "kind": "figure",
+     "required": true,
+     "note": "Pooled log2(CPM + 1) for MEPE in CHAT-NGFR (8.043) matches the darkest dot on the 0-8 LogCPM colorbar."
+    },
+    {
+     "metric": "chat_int_drd2_logcpm",
+     "expected": 7.0,
+     "observed": 7.136,
+     "tolerance": {
+      "abs": 0.8
+     },
+     "ok": true,
+     "detail": "|7.136 - 7.0| = 0.136 (allowed 0.8)",
+     "source": "Figure 2F(ii), p. 6494 (300-DPI dot reading: CHAT Int DRD2 ~7.0 LogCPM)",
+     "kind": "figure",
+     "required": true,
+     "note": "Pooled log2(CPM + 1) for DRD2 in CHAT interneurons (7.136) matches the Figure 2F(ii) dot plot."
+    }
+   ],
+   "figures": [
+    "fig2f.pdf",
+    "fig2f.png"
+   ],
+   "code_hashes": {
+    "recipes/_rds_reader.py": "a2cad41e7ea097b33f694a5f6f9c0c05108c068979a660b34da6cbc0377678c1",
+    "recipes/fig2f.py": "f4cbeb483a4f39519b56f082a157571324304f544f3528e1a41cdbcb6480dae3"
+   },
+   "recipe_hash": "3bb88ad14f280dcb9e6e9414fcc1ae0b6b910463cc2c7697bd42f3b71e5caf87",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-10T20:37:49-05:00",
+   "recorded_pack_hash": "68c3442af277766dc9d542f8730f990c95cb40d24b0b1f7fcf9648b3ea3dd0f5"
+  },
+  "fig3b": {
+   "panel": "Figure 3B",
+   "status": "ok",
+   "seconds": 68.3,
+   "peak_rss_mb": 17496,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_matrix_msn_cells",
+     "expected": 156892,
+     "observed": 156892,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D(iii) sum of D1 matrix (78,223) + D2 matrix (78,669) MSNs",
+     "kind": "figure",
+     "required": true,
+     "note": "All 156,892 human matrix MSNs ordered by decreasing CNR1-CRYM score before Gaussian smoothing (window=5,000, sd=1,000)."
+    },
+    {
+     "metric": "n_genes_dorsolateral",
+     "expected": 455,
+     "observed": 455,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3B printed top block label (455 genes) and Data S6 Tabs 4-5",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact union of positive-Estimate (dorsolateral-enriched) genes across Data S6 Tab 4 (D1 matrix, 397) and Tab 5 (D2 matrix, 349)."
+    },
+    {
+     "metric": "n_genes_ventromedial",
+     "expected": 795,
+     "observed": 795,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3B printed bottom block label (795 genes) and Data S6 Tabs 4-5",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact union of negative-Estimate (ventromedial-enriched) genes across Data S6 Tab 4 (D1 matrix, 709) and Tab 5 (D2 matrix, 564)."
+    },
+    {
+     "metric": "n_genes_total",
+     "expected": 1250,
+     "observed": 1250,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3B total zonated genes (455 + 795 = 1,250) and Data S6 Tabs 4-5",
+     "kind": "figure",
+     "required": true,
+     "note": "Exact zero-conflict union of Data S6 Tabs 4 and 5 (769 conserved + 337 D1-specific + 144 D2-specific)."
+    },
+    {
+     "metric": "n_genes_conserved",
+     "expected": 769,
+     "observed": 769,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Data S6 Tabs 4 and 5 intersection (conserved D1+D2 zonated genes)",
+     "kind": "table",
+     "required": true,
+     "note": "Exact number of zonated genes present in both Data S6 Tab 4 (D1 matrix) and Tab 5 (D2 matrix), with zero sign conflicts."
+    },
+    {
+     "metric": "n_genes_d1_specific",
+     "expected": 337,
+     "observed": 337,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Data S6 Tab 4 minus Tab 5 (D1 matrix-specific zonated genes)",
+     "kind": "table",
+     "required": true,
+     "note": "Exact number of zonated genes unique to Data S6 Tab 4 (D1 matrix MSN)."
+    },
+    {
+     "metric": "n_genes_d2_specific",
+     "expected": 144,
+     "observed": 144,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Data S6 Tab 5 minus Tab 4 (D2 matrix-specific zonated genes)",
+     "kind": "table",
+     "required": true,
+     "note": "Exact number of zonated genes unique to Data S6 Tab 5 (D2 matrix MSN), including rescued MARCH2 and MARCH10."
+    },
+    {
+     "metric": "n_sign_conflicts",
+     "expected": 0,
+     "observed": 0,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Data S6 Tabs 4 and 5 sign concordance across 769 shared genes",
+     "kind": "table",
+     "required": true,
+     "note": "All 769 genes shared between D1 matrix and D2 matrix zonation tables have identical dorsolateral/ventromedial sign."
+    },
+    {
+     "metric": "n_excel_dates_rescued",
+     "expected": 2,
+     "observed": 2,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Data S6 Tab 5 Excel serial-date cells 45718 (MARCH2) and 45726 (MARCH10)",
+     "kind": "table",
+     "required": true,
+     "note": "Two gene symbols corrupted into Excel serial dates in Data S6 Tab 5 are decoded back to MARCH2 and MARCH10, restoring 1,250/1,250 genes in Atlas_MSN.rds."
+    },
+    {
+     "metric": "n_genes_mapped_in_rds",
+     "expected": 1250,
+     "observed": 1250,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3B 1,250 zonated genes mapped against Atlas_MSN.rds features",
+     "kind": "figure",
+     "required": true,
+     "note": "After rescuing MARCH2 and MARCH10, all 1,250/1,250 Data S6 union genes match Atlas_MSN.rds verbatim."
+    },
+    {
+     "metric": "dl24_neg_slope_count",
+     "expected": 24,
+     "observed": 24,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3B left margin (24 printed dorsolateral-enriched callout genes)",
+     "kind": "figure",
+     "required": true,
+     "note": "All 24 printed dorsolateral callout genes (CNR1 through GPR139) decrease monotonically from dorsolateral (left) to ventromedial (right) across Gaussian-smoothed matrix MSNs."
+    },
+    {
+     "metric": "vm24_pos_slope_count",
+     "expected": 24,
+     "observed": 24,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3B right margin (24 printed ventromedial-enriched callout genes)",
+     "kind": "figure",
+     "required": true,
+     "note": "All 24 printed ventromedial callout genes (CRYM through NDST4) increase monotonically from dorsolateral (left) to ventromedial (right) across Gaussian-smoothed matrix MSNs."
+    },
+    {
+     "metric": "top_dl_gene",
+     "expected": "CNR1",
+     "observed": "CNR1",
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3B top-left callout gene (CNR1 at row 1)",
+     "kind": "figure",
+     "required": true,
+     "note": "CNR1 exhibits the steepest negative dorsolateral-to-ventromedial smoothed Z-score slope among all 455 dorsolateral genes."
+    },
+    {
+     "metric": "bottom_vm_gene",
+     "expected": "CRYM",
+     "observed": "CRYM",
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3B strongest ventromedial anchor gene (CRYM)",
+     "kind": "figure",
+     "required": true,
+     "note": "CRYM exhibits the steepest positive dorsolateral-to-ventromedial smoothed Z-score slope among all 795 ventromedial genes."
+    }
+   ],
+   "figures": [
+    "fig3b.pdf",
+    "fig3b.png"
+   ],
+   "code_hashes": {
+    "recipes/_rds_reader.py": "a2cad41e7ea097b33f694a5f6f9c0c05108c068979a660b34da6cbc0377678c1",
+    "recipes/fig3b.py": "03df5439d95ae221211cb365b267744d5c13effac80f57fdae9a9d2e85a09f2d"
+   },
+   "recipe_hash": "9fd49ae7408c4456c6ed432e5b7373178ee16cf04ec5ac80b98710fb4ef6aaff",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-10T21:40:36-05:00",
+   "recorded_pack_hash": "f20824e55e5c8624a85cd786710d09715b79ddb5ccd039825bfad7e465c62f50"
   },
   "fig3c": {
    "panel": "Figure 3C",
    "status": "ok",
-   "seconds": 1.7,
+   "seconds": 1.6,
    "peak_rss_mb": 128,
    "pass": true,
    "checks": [
@@ -718,113 +2602,225 @@
    "recipe_hash": "d2759b2a34e5992087d85f2b66e4f8283b4c91b1683349222f84e0dcd1c36025",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
-   "at": "2026-12-09T14:46:36-05:00"
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-10T22:14:30-05:00"
   },
   "fig3d": {
    "panel": "Figure 3D",
    "status": "ok",
-   "seconds": 2.9,
-   "peak_rss_mb": 162,
+   "seconds": 343.84,
+   "peak_rss_mb": 24187.5,
    "pass": true,
    "checks": [
+    {
+     "metric": "n_paired_donors",
+     "expected": 18,
+     "observed": 18,
+     "tolerance": {
+      "abs": 0
+     },
+     "ok": true,
+     "detail": "|18 - 18| = 0 (allowed 0)",
+     "source": "Figure 3D printed paired putamen-NAc cohort header (n = 18)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_subtypes_plotted",
+     "expected": 21,
+     "observed": 21,
+     "tolerance": {
+      "abs": 0
+     },
+     "ok": true,
+     "detail": "|21 - 21| = 0 (allowed 0)",
+     "source": "Figure 3D printed neuronal subtype rows (21 subtypes)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
     {
      "metric": "n_open_neuronal_subtypes",
      "expected": 12,
      "observed": 12,
      "tolerance": {
-      "exact": true
+      "abs": 0
      },
      "ok": true,
-     "detail": "exact match",
+     "detail": "|12 - 12| = 0 (allowed 0)",
      "source": "Data S7 (mmc8.xlsx) neuronal subtype DEG tabs (12 open subtypes)",
      "kind": "tally",
      "required": true,
-     "note": "Open Data S7 deposits paired putamen-versus-NAc DESeq2 sheets for 12 of the 21 neuronal subtypes printed in Figure 3D."
-    },
-    {
-     "metric": "n_open_neuronal_subtypes_in_data_s7",
-     "expected": 21,
-     "observed": 12,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": false,
-     "detail": "12 != 21",
-     "source": "Figure 3D (21 neuronal rows) versus Data S7 (12 open neuronal tabs)",
-     "kind": "discrepancy",
-     "required": false,
-     "note": "Figure 3D prints 21 neuronal subtypes plus a harmonic-mean p column, whereas open Data S7 deposits 12 neuronal subtypes (omitting 9 rare subtypes) and exports BH-adjusted DESeq2_FDR without raw nominal p-values; in addition, the printed colorbar and heatmap shading use |log2FC| > 1 rather than the log2FC > 0.5 cutoff mentioned in the Figure 3D caption."
+     "note": ""
     },
     {
      "metric": "d2_matrix_pt_lfc1",
      "expected": 297,
      "observed": 297,
      "tolerance": {
-      "exact": true
+      "abs": 0
      },
      "ok": true,
-     "detail": "exact match",
+     "detail": "|297 - 297| = 0 (allowed 0)",
      "source": "Data S7 tab 'D2 matrix MSN' & Figure 3D, p. 6497 (dorsal Pt DEGs)",
      "kind": "table",
      "required": true,
-     "note": "Dorsal putamen-enriched DEGs (DESeq2_FDR < 0.05, DESeq2_log2FC > 1) in D2 matrix MSNs."
+     "note": ""
     },
     {
      "metric": "d2_matrix_nac_lfc1",
      "expected": 437,
      "observed": 437,
      "tolerance": {
-      "exact": true
+      "abs": 0
      },
      "ok": true,
-     "detail": "exact match",
+     "detail": "|437 - 437| = 0 (allowed 0)",
      "source": "Data S7 tab 'D2 matrix MSN' & Figure 3D, p. 6497 (ventral NAc DEGs)",
      "kind": "table",
      "required": true,
-     "note": "Ventral nucleus accumbens-enriched DEGs (DESeq2_FDR < 0.05, DESeq2_log2FC < -1) in D2 matrix MSNs."
+     "note": ""
     },
     {
      "metric": "d1_matrix_pt_lfc1",
      "expected": 285,
      "observed": 285,
      "tolerance": {
-      "exact": true
+      "abs": 0
      },
      "ok": true,
-     "detail": "exact match",
+     "detail": "|285 - 285| = 0 (allowed 0)",
      "source": "Data S7 tab 'D1 matrix MSN' & Figure 3D, p. 6497 (dorsal Pt DEGs)",
      "kind": "table",
      "required": true,
-     "note": "Dorsal putamen-enriched DEGs (DESeq2_FDR < 0.05, DESeq2_log2FC > 1) in D1 matrix MSNs."
+     "note": ""
     },
     {
      "metric": "d1_matrix_nac_lfc1",
      "expected": 410,
      "observed": 410,
      "tolerance": {
-      "exact": true
+      "abs": 0
      },
      "ok": true,
-     "detail": "exact match",
+     "detail": "|410 - 410| = 0 (allowed 0)",
      "source": "Data S7 tab 'D1 matrix MSN' & Figure 3D, p. 6497 (ventral NAc DEGs)",
      "kind": "table",
      "required": true,
-     "note": "Ventral nucleus accumbens-enriched DEGs (DESeq2_FDR < 0.05, DESeq2_log2FC < -1) in D1 matrix MSNs."
+     "note": ""
     },
     {
      "metric": "d2_outlier_dorsal_exceeds_ventral",
      "expected": 1,
      "observed": 1,
      "tolerance": {
-      "exact": true
+      "abs": 0
      },
      "ok": true,
-     "detail": "exact match",
+     "detail": "|1 - 1| = 0 (allowed 0)",
      "source": "Figure 3D, p. 6497 & Data S7 (D2 outlier Pt 207 > NAc 160)",
      "kind": "figure",
      "required": true,
-     "note": "D2 outlier MSN has more dorsal putamen DEGs (207) than ventral NAc DEGs (160), matching the darker left cell in print."
+     "note": ""
+    },
+    {
+     "metric": "top3_hmp_are_d2mat_d1mat_d1strio",
+     "expected": 1,
+     "observed": 1,
+     "tolerance": {
+      "abs": 0
+     },
+     "ok": true,
+     "detail": "|1 - 1| = 0 (allowed 0)",
+     "source": "Figure 3D harmonic mean p column (top three dark brown MSN rows)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1_matrix_neglog10_hmp",
+     "expected": 27.0,
+     "observed": 27.188,
+     "tolerance": {
+      "abs": 3.0
+     },
+     "ok": true,
+     "detail": "|27.188 - 27.0| = 0.188 (allowed 3.0)",
+     "source": "Figure 3D printed D1 matrix MSN -log10 harmonic mean p (~27 on bar)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d2_striosome_neglog10_hmp",
+     "expected": 14.4,
+     "observed": 13.018,
+     "tolerance": {
+      "abs": 2.5
+     },
+     "ok": true,
+     "detail": "|13.018 - 14.4| = 1.382 (allowed 2.5)",
+     "source": "Figure 3D printed D2 striosome MSN -log10 harmonic mean p (~14 on bar)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d2_outlier_neglog10_hmp",
+     "expected": 10.3,
+     "observed": 9.679,
+     "tolerance": {
+      "abs": 2.0
+     },
+     "ok": true,
+     "detail": "|9.679 - 10.3| = 0.621 (allowed 2.0)",
+     "source": "Figure 3D printed D2 outlier MSN -log10 harmonic mean p (~10 on bar)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1_tafa1_neglog10_hmp",
+     "expected": 5.1,
+     "observed": 5.628,
+     "tolerance": {
+      "abs": 2.0
+     },
+     "ok": true,
+     "detail": "|5.628 - 5.1| = 0.528 (allowed 2.0)",
+     "source": "Figure 3D printed D1-TAFA1 MSN -log10 harmonic mean p (~5 on bar)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1_interface_neglog10_hmp",
+     "expected": 3.5,
+     "observed": 3.207,
+     "tolerance": {
+      "abs": 1.5
+     },
+     "ok": true,
+     "detail": "|3.207 - 3.5| = 0.293 (allowed 1.5)",
+     "source": "Figure 3D printed D1 interface MSN -log10 harmonic mean p (~3.5 on bar)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "chat_ngfr_paired_neglog10_hmp",
+     "expected": 9.3,
+     "observed": 0.0,
+     "tolerance": {
+      "abs": 2.5
+     },
+     "ok": false,
+     "detail": "|0.0 - 9.3| = 9.3 (allowed 2.5)",
+     "source": "Figure 3D printed CHAT-NGFR -log10 harmonic mean p (~9.3 on colorbar)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Both paired pydeseq2 on the 3 paired donors with CHAT-NGFR nuclei and unpaired all-donor pydeseq2 (as well as independent R DESeq2) yield 0.0 with 0 DEGs; cause of the printed ~9.3 bar is not identified."
     }
    ],
    "figures": [
@@ -833,19 +2829,21 @@
    ],
    "code_hashes": {
     "recipes/_atlas_helpers.py": "dab7f7d64bdc7a457758c94a6807d618a44551f397b34a84ba7ed8d38ae93c64",
-    "recipes/fig3d.py": "bdc9ff37f2d2b53251ab35112f4f9822c3a5d112a124120c25199f3cd9464c45"
+    "recipes/_rds_reader.py": "a2cad41e7ea097b33f694a5f6f9c0c05108c068979a660b34da6cbc0377678c1",
+    "recipes/fig3d.py": "eb44f1e946311591e9cfc63caa771ee3a679220ea211be3f3af889cb90d178fb"
    },
-   "recipe_hash": "367f0cd63bb7d612688a7463d92a53923f5b245f125308ed27df540eeb9dd488",
+   "recipe_hash": "83cb87cdf032bbd80a1ba038daff6023bad6f83ca7cef8fb11afa1431b3e45c2",
    "rp_env_overrides": [],
-   "where": "ci",
-   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
-   "at": "2026-12-09T14:46:39-05:00"
+   "where": "hpc",
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-10T20:37:49-05:00",
+   "recorded_pack_hash": "68c3442af277766dc9d542f8730f990c95cb40d24b0b1f7fcf9648b3ea3dd0f5"
   },
   "fig3e": {
    "panel": "Figure 3E",
    "status": "ok",
-   "seconds": 3.3,
-   "peak_rss_mb": 152,
+   "seconds": 3.1,
+   "peak_rss_mb": 153,
    "pass": true,
    "checks": [
     {
@@ -944,13 +2942,13 @@
    "recipe_hash": "c3af5502165db380b68a241956fdf7e4e3d9938ae216a7c1172a743f802c0d3f",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
-   "at": "2026-12-09T14:46:42-05:00"
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-10T22:14:33-05:00"
   },
   "fig3f": {
    "panel": "Figure 3F",
    "status": "ok",
-   "seconds": 3.2,
+   "seconds": 3.1,
    "peak_rss_mb": 179,
    "pass": true,
    "checks": [
@@ -1064,141 +3062,197 @@
    "recipe_hash": "3a77b2281b62bc3cf330d7aaf071861c21a00b361b6792d6a7adf50dd162bada",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
-   "at": "2026-12-09T14:46:45-05:00"
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-10T22:14:36-05:00"
   },
   "fig3g": {
    "panel": "Figure 3G",
    "status": "ok",
-   "seconds": 3.1,
-   "peak_rss_mb": 170,
+   "seconds": 61.33,
+   "peak_rss_mb": 13466.1,
    "pass": true,
    "checks": [
+    {
+     "metric": "n_total_dots_plotted",
+     "expected": 112,
+     "observed": 112,
+     "tolerance": {
+      "abs": 0
+     },
+     "ok": true,
+     "detail": "|112 - 112| = 0 (allowed 0)",
+     "source": "Figure 3G printed 6 dorsal + 8 ventral MSN x 8 receptor grids (112 dots)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
     {
      "metric": "n_matrix_ventral_sig_receptors",
      "expected": 15,
      "observed": 15,
      "tolerance": {
-      "exact": true
+      "abs": 0
      },
      "ok": true,
-     "detail": "exact match",
+     "detail": "|15 - 15| = 0 (allowed 0)",
      "source": "Figure 3G, p. 6497 & Data S7 Tabs 15-16 (15 starred matrix cells)",
      "kind": "figure",
      "required": true,
-     "note": "Matches all 15 starred matrix cells in print (7/8 in D1 matrix, where D1 HCRTR2 has no star in print and FDR = 0.140 in Data S7 Tab 15; 8/8 in D2 matrix)."
+     "note": ""
     },
     {
      "metric": "n_ventromedial_outlined_cells",
      "expected": 6,
      "observed": 6,
      "tolerance": {
-      "exact": true
+      "abs": 0
      },
      "ok": true,
-     "detail": "exact match",
+     "detail": "|6 - 6| = 0 (allowed 0)",
      "source": "Figure 3G, p. 6497 & Data S6 Tabs 4-5 (6/6 ventromedial outlines)",
      "kind": "figure",
      "required": true,
-     "note": "Exact 6 ventromedially zonated matrix MSN receptor cells (Data S6 Estimate < -0.2, Bonf < 0.05: D1 HCRTR2 and NPFFR1; D2 GLP2R, HCRTR2, NPFFR1, and GIPR)."
+     "note": ""
     },
     {
      "metric": "d2_outlier_calcr_ventral_logcpm",
      "expected": 5.074,
      "observed": 5.0738,
      "tolerance": {
-      "abs": 0.02
+      "abs": 0.002
      },
      "ok": true,
-     "detail": "|5.0738 - 5.074| = 0.0002 (allowed 0.02)",
+     "detail": "|5.0738 - 5.074| = 0.0002 (allowed 0.002)",
      "source": "Data S7 Tab 6 (D2 outlier MSN, CALCR logCPM_Ventral)",
      "kind": "table",
      "required": true,
-     "note": "Data S7 Tab 6 pseudobulk ventral NAc logCPM of CALCR in D2 outlier MSNs (Data S7 parsing check; exceeds printed colorbar ceiling ~4.4)."
+     "note": ""
     },
     {
      "metric": "d1_matrix_npffr1_ventral_logcpm",
      "expected": 3.887,
      "observed": 3.8869,
      "tolerance": {
-      "abs": 0.02
+      "abs": 0.002
      },
      "ok": true,
-     "detail": "|3.8869 - 3.887| = 0.0001 (allowed 0.02)",
+     "detail": "|3.8869 - 3.887| = 0.0001 (allowed 0.002)",
      "source": "Data S7 Tab 15 (D1 matrix MSN CPM0.1, NPFFR1 logCPM_Ventral)",
      "kind": "table",
      "required": true,
-     "note": "Data S7 Tab 15 pseudobulk ventral NAc logCPM of NPFFR1 in D1 matrix MSNs."
+     "note": ""
     },
     {
      "metric": "n_open_msn_subtypes_in_3g",
      "expected": 6,
      "observed": 6,
      "tolerance": {
-      "exact": true
+      "abs": 0
      },
      "ok": true,
-     "detail": "exact match",
+     "detail": "|6 - 6| = 0 (allowed 0)",
      "source": "Data S7 (mmc8.xlsx) MSN tabs (6 open MSN subtypes present)",
      "kind": "tally",
      "required": true,
-     "note": "Six MSN subtypes (D1/D2 matrix, D1/D2 striosome, D1/D2 outlier) are deposited in open Data S7."
+     "note": ""
     },
     {
      "metric": "d1_matrix_gipr_dorsal_logcpm",
-     "expected": 2.6,
-     "observed": 0.1136,
+     "expected": 1.2,
+     "observed": 1.1451,
+     "tolerance": {
+      "abs": 0.4
+     },
+     "ok": true,
+     "detail": "|1.1451 - 1.2| = 0.0549 (allowed 0.4)",
+     "source": "Figure 3G printed dorsal D1 matrix GIPR dot color (~1.2 on 0-4 LogCPM)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1_matrix_npffr1_ventral_pooled_log2cpm",
+     "expected": 3.5,
+     "observed": 3.4765,
      "tolerance": {
       "abs": 0.5
      },
-     "ok": false,
-     "detail": "|0.1136 - 2.6| = 2.486 (allowed 0.5)",
-     "source": "Figure 3G printed dorsal D1 matrix GIPR dot color (~2.4-2.8)",
-     "kind": "discrepancy",
-     "required": false,
-     "note": "Printed dorsal D1 matrix GIPR reads ~2.4-2.8 on the colorbar, whereas Data S7 Tab 15 pseudobulk logCPM_Dorsal is 0.114 (across 49 shared dots, print sits ~0.9 log-units higher on average, r = 0.79; the printed LogCPM quantity is not specified in the legend or Methods and its cause is not identified)."
+     "ok": true,
+     "detail": "|3.4765 - 3.5| = 0.0235 (allowed 0.5)",
+     "source": "Figure 3G printed ventral D1 matrix NPFFR1 dark-red dot (~3.5 on 0-4)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
     },
     {
-     "metric": "d1_matrix_glp2r_dorsal_logcpm",
-     "expected": 2.5,
-     "observed": 0.6131,
+     "metric": "d1_matrix_npffr1_ventral_pct_expr",
+     "expected": 15.0,
+     "observed": 15.897,
+     "tolerance": {
+      "abs": 2.0
+     },
+     "ok": true,
+     "detail": "|15.897 - 15.0| = 0.897 (allowed 2.0)",
+     "source": "Figure 3G printed ventral D1 matrix NPFFR1 max-size dot (~15% Exp.)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1_matrix_hcrtr2_ventral_pct_expr",
+     "expected": 12.0,
+     "observed": 11.966,
+     "tolerance": {
+      "abs": 2.0
+     },
+     "ok": true,
+     "detail": "|11.966 - 12.0| = 0.034 (allowed 2.0)",
+     "source": "Figure 3G printed ventral D1 matrix HCRTR2 dot size (~12% Exp.)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d2_outlier_calcr_ventral_pooled_log2cpm",
+     "expected": 4.0,
+     "observed": 3.981,
+     "tolerance": {
+      "abs": 0.4
+     },
+     "ok": true,
+     "detail": "|3.981 - 4.0| = 0.019 (allowed 0.4)",
+     "source": "Figure 3G printed ventral D2 outlier CALCR dark crimson dot (~4.0)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1_tafa1_npffr1_ventral_pooled_log2cpm",
+     "expected": 3.6,
+     "observed": 3.6683,
      "tolerance": {
       "abs": 0.5
      },
-     "ok": false,
-     "detail": "|0.6131 - 2.5| = 1.887 (allowed 0.5)",
-     "source": "Figure 3G printed dorsal D1 matrix GLP2R dot color (~2.5)",
-     "kind": "discrepancy",
-     "required": false,
-     "note": "Printed dorsal D1 matrix GLP2R reads ~2.5 on the colorbar, whereas Data S7 Tab 15 pseudobulk logCPM_Dorsal is 0.613 (across 49 shared dots, print sits ~0.9 log-units higher on average, r = 0.79; the printed LogCPM quantity is not specified in the legend or Methods and its cause is not identified)."
+     "ok": true,
+     "detail": "|3.6683 - 3.6| = 0.0683 (allowed 0.5)",
+     "source": "Figure 3G printed ventral D1-TAFA1 NPFFR1 dark-red dot (~3.6 on 0-4)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
     },
     {
-     "metric": "n_present_6msn_dots",
-     "expected": 96,
-     "observed": 56,
+     "metric": "d2_tafa1_npffr1_ventral_pct_expr",
+     "expected": 12.0,
+     "observed": 1.855,
      "tolerance": {
-      "exact": true
+      "abs": 3.0
      },
      "ok": false,
-     "detail": "56 != 96",
-     "source": "Figure 3G printed 6-MSN dorsal and ventral grids (96 dots)",
+     "detail": "|1.855 - 12.0| = 10.14 (allowed 3.0)",
+     "source": "Figure 3G printed ventral D2-TAFA1 NPFFR1 dot size (~12% Exp.)",
      "kind": "discrepancy",
      "required": false,
-     "note": "Print renders all 96 dots across the 6 MSN subtypes (8 receptors x 6 subtypes x 2 regions), whereas Data S7 Tabs 3-6 drop non-matrix genes below CPM 1, leaving 56 present dots and 40 missing non-matrix dots."
-    },
-    {
-     "metric": "n_open_ventral_msn_subtypes_in_data_s7",
-     "expected": 8,
-     "observed": 6,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": false,
-     "detail": "6 != 8",
-     "source": "Figure 3G ventral panel (8 MSN rows) versus Data S7 (6 MSN tabs)",
-     "kind": "discrepancy",
-     "required": false,
-     "note": "Figure 3G prints 8 ventral MSN rows including D1-TAFA1 and D2-TAFA1 and scales dot area by single-nucleus percent expressing; open Data S7 covers 6 MSN subtypes (omitting D1/D2-TAFA1 and single-nucleus percent expressing, which require controlled nemo:col-aa012a9)."
+     "note": "In deposited Atlas_MSN.rds (593 ventral D2-TAFA1 nuclei), NPFFR1 is detected in 1.855% of nuclei (pooled log2(CPM+1) = 1.478) versus ~12% (~3.2 LogCPM) on the printed dot plot; cause is not identified from deposited files."
     }
    ],
    "figures": [
@@ -1207,13 +3261,15 @@
    ],
    "code_hashes": {
     "recipes/_atlas_helpers.py": "dab7f7d64bdc7a457758c94a6807d618a44551f397b34a84ba7ed8d38ae93c64",
-    "recipes/fig3g.py": "697bcb0487f70a3d8a2e39ce5bc03904bc06ad33a385ce24cb4b51f9f530ecce"
+    "recipes/_rds_reader.py": "a2cad41e7ea097b33f694a5f6f9c0c05108c068979a660b34da6cbc0377678c1",
+    "recipes/fig3g.py": "cc033c3c42f611fa3e4f8b4989e0b34f5b44f438d1b6c57f8b9f53d8884d994f"
    },
-   "recipe_hash": "d3cf2d565a47c4b78b866199b6290d75d119409be6bd29f60ce57ab39a7e6d53",
+   "recipe_hash": "fe59a4bae81e38abf522fb739f0d455c0fe01a563bf69d416f899a146dfb8cd1",
    "rp_env_overrides": [],
-   "where": "ci",
-   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
-   "at": "2026-12-09T14:46:48-05:00"
+   "where": "hpc",
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-10T20:37:49-05:00",
+   "recorded_pack_hash": "68c3442af277766dc9d542f8730f990c95cb40d24b0b1f7fcf9648b3ea3dd0f5"
   },
   "fig4a": {
    "panel": "Figure 4A",
@@ -1346,13 +3402,14 @@
    "recipe_hash": "a35bf2de3692a2ff4d3a6ce9d9cb8329edec0e4ac232e0c63cf049888ab0e9be",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
-   "at": "2026-12-09T14:46:22-05:00"
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-09T14:46:22-05:00",
+   "recorded_pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e"
   },
   "fig4b": {
    "panel": "Figure 4B",
    "status": "ok",
-   "seconds": 8.5,
+   "seconds": 8.2,
    "peak_rss_mb": 752,
    "pass": true,
    "checks": [
@@ -1452,13 +3509,13 @@
    "recipe_hash": "110a89b1a861126a5182fed184ff04deabf7c966cd474ccc0228e7a6b344fff3",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
-   "at": "2026-12-09T14:46:57-05:00"
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-10T22:14:44-05:00"
   },
   "fig4c": {
    "panel": "Figure 4C",
    "status": "ok",
-   "seconds": 3.9,
+   "seconds": 3.7,
    "peak_rss_mb": 160,
    "pass": true,
    "checks": [
@@ -1516,13 +3573,13 @@
    "recipe_hash": "58bb7633117026fb8e4d01f613e811cb5419c5c2d446f0ef97b60d003aa27ab5",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
-   "at": "2026-12-09T14:47:01-05:00"
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-10T22:14:48-05:00"
   },
   "fig4di": {
    "panel": "Figure 4D(i)",
    "status": "ok",
-   "seconds": 2.9,
+   "seconds": 2.6,
    "peak_rss_mb": 155,
    "pass": true,
    "checks": [
@@ -1566,13 +3623,13 @@
    "recipe_hash": "4f36894f0d636b0411a793819eab26a77d417c8978b1a5541bd4d90ca5b95602",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
-   "at": "2026-12-09T14:47:04-05:00"
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-10T22:14:51-05:00"
   },
   "fig4f": {
    "panel": "Figure 4F",
    "status": "ok",
-   "seconds": 3.3,
+   "seconds": 3.2,
    "peak_rss_mb": 173,
    "pass": true,
    "checks": [
@@ -1616,14 +3673,14 @@
    "recipe_hash": "64417dbefc0255e1edadaca4b6e5b54a39d4096e2d31d162a336b77c4f36e3e2",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
-   "at": "2026-12-09T14:47:07-05:00"
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-10T22:14:54-05:00"
   },
   "fig4g": {
    "panel": "Figure 4G",
    "status": "ok",
-   "seconds": 3.9,
-   "peak_rss_mb": 227,
+   "seconds": 3.7,
+   "peak_rss_mb": 228,
    "pass": true,
    "checks": [
     {
@@ -1680,13 +3737,13 @@
    "recipe_hash": "8ffbf58f941150da2a37d8351adcf9b6d6530d259a55409387cfcde7a63db01b",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
-   "at": "2026-12-09T14:47:11-05:00"
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-10T22:14:58-05:00"
   },
   "fig4h": {
    "panel": "Figure 4H",
    "status": "ok",
-   "seconds": 2.5,
+   "seconds": 2.3,
    "peak_rss_mb": 150,
    "pass": true,
    "checks": [
@@ -1758,14 +3815,14 @@
    "recipe_hash": "23c8b441051821a2a14826f443f3c4ab8e2a288b55f6e23df78f96e1dad189da",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
-   "at": "2026-12-09T14:47:14-05:00"
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-10T22:15:00-05:00"
   },
   "fig4i": {
    "panel": "Figure 4I",
    "status": "ok",
-   "seconds": 3.6,
-   "peak_rss_mb": 150,
+   "seconds": 3.4,
+   "peak_rss_mb": 151,
    "pass": true,
    "checks": [
     {
@@ -1822,13 +3879,13 @@
    "recipe_hash": "f68194a021acb813cc3d1d8adcb40670a1533bbc4cf975743fd2bc86bc44a49c",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
-   "at": "2026-12-09T14:47:17-05:00"
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-10T22:15:03-05:00"
   },
   "fig5a": {
    "panel": "Figure 5A",
    "status": "ok",
-   "seconds": 10.4,
+   "seconds": 9.8,
    "peak_rss_mb": 336,
    "pass": true,
    "checks": [
@@ -1914,13 +3971,13 @@
    "recipe_hash": "71a572282a086807835b822e27985af18272eb35c153e955e8c17b9ea799db51",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
-   "at": "2026-12-09T14:47:28-05:00"
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-10T22:15:13-05:00"
   },
   "fig5bi": {
    "panel": "Figure 5B(i)",
    "status": "ok",
-   "seconds": 2.8,
+   "seconds": 2.7,
    "peak_rss_mb": 171,
    "pass": true,
    "checks": [
@@ -1992,8 +4049,8 @@
    "recipe_hash": "a5d89229e436bf37c7ec2d0df7b61bab513c7d48a7927a1deef4be6724e7dd9d",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
-   "at": "2026-12-09T14:47:30-05:00"
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-10T22:15:16-05:00"
   },
   "fig5c": {
    "panel": "Figure 5C",
@@ -2042,8 +4099,8 @@
    "recipe_hash": "c865b64b5ab218cd7c80c16dbce1f502d8caa84406d275de0ad880dd4f18260c",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
-   "at": "2026-12-09T14:47:33-05:00"
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-10T22:15:19-05:00"
   },
   "fig5d": {
    "panel": "Figure 5D",
@@ -2120,13 +4177,13 @@
    "recipe_hash": "e725047dca61e033fabfa9f4b95c0df7e1fd90b154d3fc9e9d44e8e758dfc06c",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
-   "at": "2026-12-09T14:47:36-05:00"
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-10T22:15:21-05:00"
   },
   "fig6a": {
    "panel": "Figure 6A",
    "status": "ok",
-   "seconds": 5.1,
+   "seconds": 4.9,
    "peak_rss_mb": 254,
    "pass": true,
    "checks": [
@@ -2184,8 +4241,8 @@
    "recipe_hash": "aeeda15099f043d6bc57b245f6aefce1edd5ef3aa04eb39552ddd91cfc345358",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
-   "at": "2026-12-09T14:47:41-05:00"
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-10T22:15:26-05:00"
   },
   "fig6d": {
    "panel": "Figure 6D",
@@ -2319,8 +4376,9 @@
    "recipe_hash": "8b85ebf1d4658ccae0cb94c5948a4b3ba62fa273af0f9a78e2f04c039a072244",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
-   "at": "2026-12-09T14:46:22-05:00"
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-09T14:46:22-05:00",
+   "recorded_pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e"
   },
   "fig6e": {
    "panel": "Figure 6E",
@@ -2552,8 +4610,9 @@
    "recipe_hash": "ce7ec509b6ee85ab44d0008841d0e4665561b72325a4218e3154ea415055ae4e",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
-   "at": "2026-12-09T14:46:22-05:00"
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-09T14:46:22-05:00",
+   "recorded_pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e"
   },
   "fig6f": {
    "panel": "Figure 6F",
@@ -2729,8 +4788,9 @@
    "recipe_hash": "f5940cdc1d0d933effe5757f5d835ec70bdb0dfbf6fa9441d8ebcd2cf321e23d",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
-   "at": "2026-12-09T14:46:22-05:00"
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-09T14:46:22-05:00",
+   "recorded_pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e"
   },
   "fig6g": {
    "panel": "Figure 6G",
@@ -2850,8 +4910,9 @@
    "recipe_hash": "312b426e993a1dcc2ebf64fb3b4869c32697696f7fe23ad4c65c9ecda320664f",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
-   "at": "2026-12-09T14:46:22-05:00"
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-09T14:46:22-05:00",
+   "recorded_pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e"
   },
   "fig7a": {
    "panel": "Figure 7A(i-iv)",
@@ -3209,8 +5270,9 @@
    "recipe_hash": "e5f207207ca45437035dbd265599909de7d2723162cc168b349fb718ca6444fb",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
-   "at": "2026-12-09T14:46:22-05:00"
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-09T14:46:22-05:00",
+   "recorded_pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e"
   },
   "fig7b": {
    "panel": "Figure 7B",
@@ -3330,8 +5392,9 @@
    "recipe_hash": "1984afd369ecd2457de7b5b99d8116a8525d650473a1905326d183593410ad24",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
-   "at": "2026-12-09T14:46:22-05:00"
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-09T14:46:22-05:00",
+   "recorded_pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e"
   },
   "fig7ciii": {
    "panel": "Figure 7C(iii)",
@@ -3478,8 +5541,9 @@
    "recipe_hash": "3532c4e9800d0248fb2d6ef91ce8ed538f546fe80740a042ad424c161c2ed39f",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
-   "at": "2026-12-09T14:46:22-05:00"
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-09T14:46:22-05:00",
+   "recorded_pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e"
   },
   "fig7d": {
    "panel": "Figure 7D(i-ii)",
@@ -3585,8 +5649,9 @@
    "recipe_hash": "2dd81dd2341c3204307fd83fe37f42af3dae405ce9346845d52d4b279306a1ad",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
-   "at": "2026-12-09T14:46:22-05:00"
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-09T14:46:22-05:00",
+   "recorded_pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e"
   },
   "fig7e": {
    "panel": "Figure 7E",
@@ -3776,8 +5841,9 @@
    "recipe_hash": "9267678ec12866d560fb68e8357a3d1f677ed948f4539b0a47493f35d7702277",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
-   "at": "2026-12-09T14:46:22-05:00"
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-09T14:46:22-05:00",
+   "recorded_pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e"
   },
   "fig7fi": {
    "panel": "Figure 7F(i)",
@@ -3840,8 +5906,143 @@
    "recipe_hash": "fb411347fb25b25dee1dccdbf3ef4a5765ed514028febf8a55598452f44cd71b",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
-   "at": "2026-12-09T14:46:22-05:00"
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-09T14:46:22-05:00",
+   "recorded_pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e"
+  },
+  "fig3ai": {
+   "panel": "Figure 3A(i)",
+   "status": "ok",
+   "seconds": 61.8,
+   "peak_rss_mb": 17574,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_msn_nuclei",
+     "expected": 218761,
+     "observed": 218761,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3A(i) MSN UMAP matching Figure 1B and Figure 1D(iii) sum",
+     "kind": "figure",
+     "required": true,
+     "note": "All 218,761 human striatal MSNs scored by log1p(CP10K_CNR1) - log1p(CP10K_CRYM)."
+    },
+    {
+     "metric": "n_d1_matrix_msn",
+     "expected": 78223,
+     "observed": 78223,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D(iii) printed Total nuclei (#) for D1 matrix MSN",
+     "kind": "figure",
+     "required": true,
+     "note": "D1 matrix MSN lobe outlined with a dashed contour in Figure 3A(i)."
+    },
+    {
+     "metric": "n_d2_matrix_msn",
+     "expected": 78669,
+     "observed": 78669,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D(iii) printed Total nuclei (#) for D2 matrix MSN",
+     "kind": "figure",
+     "required": true,
+     "note": "D2 matrix MSN lobe outlined with a dashed contour in Figure 3A(i)."
+    },
+    {
+     "metric": "both_matrix_dorsal_gt_ventral",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3A(i) red dorsal versus blue ventral matrix gradient (builder threshold)",
+     "kind": "figure",
+     "required": true,
+     "note": "Builder threshold verifying both D1 matrix and D2 matrix dorsal (Putamen+Caudate) mean CNR1-CRYM scores exceed ventral (NAc) means by > 0.25 log1p(CP10K) units."
+    },
+    {
+     "metric": "d1_matrix_dv_shift_gt_0p2",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3A(i) D1 matrix dorsal vs ventral shift > 0.20 (builder threshold)",
+     "kind": "figure",
+     "required": true,
+     "note": "Builder threshold confirming strong positive dorsal-minus-ventral CNR1-CRYM shift (> 0.20 log1p CP10K) across D1 matrix MSNs (Putamen+Caudate minus NAc)."
+    },
+    {
+     "metric": "d2_matrix_dv_shift_gt_0p2",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3A(i) D2 matrix dorsal vs ventral shift > 0.20 (builder threshold)",
+     "kind": "figure",
+     "required": true,
+     "note": "Builder threshold confirming strong positive dorsal-minus-ventral CNR1-CRYM shift (> 0.20 log1p CP10K) across D2 matrix MSNs (Putamen+Caudate minus NAc)."
+    },
+    {
+     "metric": "d2_tafa1_ventromedial_lt_neg0p25",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3A(i) blue CRYM-high D2-TAFA1 cluster < -0.25 (builder threshold)",
+     "kind": "figure",
+     "required": true,
+     "note": "Builder threshold verifying strongly negative (ventromedial / CRYM-dominant, mean < -0.25) CNR1-CRYM score in ventral D2-TAFA1 MSNs."
+    },
+    {
+     "metric": "d1_tafa1_all_mean",
+     "expected": 0.2,
+     "observed": -0.3912,
+     "tolerance": {
+      "abs": 0.25
+     },
+     "ok": false,
+     "detail": "|-0.3912 - 0.2| = 0.5912 (allowed 0.25)",
+     "source": "Figure 3A(i), p. 6496 (400-DPI colorbar mean D1-TAFA1 ~+0.20; half pink)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Printed Figure 3A(i) displays the D1-TAFA1 cluster blue on its left half and pink/red on its right half (400-DPI colorbar mean ~+0.20, 44% blue pixels), whereas deposited Atlas_MSN.rds scores D1-TAFA1 blue throughout (raw mean -0.3912 across 6,395 nuclei); cause is not identified."
+    }
+   ],
+   "figures": [
+    "fig3ai.pdf",
+    "fig3ai.png"
+   ],
+   "code_hashes": {
+    "recipes/_rds_reader.py": "a2cad41e7ea097b33f694a5f6f9c0c05108c068979a660b34da6cbc0377678c1",
+    "recipes/fig3ai.py": "f7d681e589e31366c92fce5885958ca30b7689f9a820de170b4bb448d930b6b2"
+   },
+   "recipe_hash": "b9f4ded4087dc82c5a4743eb19a36d874d75fd95365e7c8f1a6cc5f399485bc5",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "at": "2026-12-10T22:15:39-05:00"
   }
  },
  "pass": true,

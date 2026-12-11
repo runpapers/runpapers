@@ -1,13 +1,12 @@
 {
- "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
- "version": "0.1.0",
- "at": "2026-12-09T14:51:29-05:00",
+ "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+ "version": "0.2.0",
+ "at": "2026-12-10T22:21:46-05:00",
  "by": "RunPapers",
  "verdict": "pass",
- "note": "Round 7: both remaining items are fixed. The Figure 3G colour mismatch is now recorded as observed (print about 0.9 log-units higher on average, r = 0.79 across 49 shared dots) with the printed quantity unspecified and the cause not identified, and controlled-access attributions are limited to percent-expressing sizes, the 40 cells below CPM 1, and the TAFA1 rows. The TAC3 interneuron level in Figure 1D (about 112 printed vs 131) is recorded as a discrepancy alongside CHAT-NGFR and D2-TAFA1, with printed row orderings preserved. All 74 code hashes match, L1 and lint pass, and the revised recipes rerun identically from their declared files. Every panel is defensible against the published figure, with all remaining differences recorded.",
+ "note": "Round 10 re-check of version 0.2.0 Figure 2B and 3A(i) targets. Figure 2B now reads the interaction-strength colour bar on its printed tick scale, emits all 38 cells, and records the 16 cells that differ from our clean-room approximation by more than 0.025, including CHAT-NGFR in and ChAT out; ChAT in and the combined ChAT hub check pass. Figure 3A(i) no longer carries targets equal to our own outputs and records the D1-TAFA1 cluster (half pink in print, blue in ours) as a discrepancy with cause not identified. Code hashes, L1 for all 41 recipes, lint, and the 65 documented discrepancies are consistent. All earlier round items were verified in previous rounds.",
  "figures": {
-  "fig1d": "pass: printed row orderings reproduced; CHAT-NGFR, D2-TAFA1 and TAC3 levels recorded as discrepancies",
-  "fig3d": "pass: counts match printed colours in all 12 deposited rows",
-  "fig3g": "pass: 15 stars and 6 outlines match; colour offset recorded with cause not identified"
+  "fig2b": "pass: tick-calibrated readings, all cells beyond tolerance recorded, labelled as an approximation of CellChat",
+  "fig3ai": "pass: smoothed display disclosed, print-grounded checks only, D1-TAFA1 recorded as a discrepancy"
  }
 }
