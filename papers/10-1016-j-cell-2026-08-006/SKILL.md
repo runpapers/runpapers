@@ -7,7 +7,7 @@ description: Cross-species human and mouse striatal snRNA-seq, single-cell PacBi
 
 ## What this paper did and found
 
-Linville, James, Galani, et al. (*Cell* 189(20), 6490-6521.e1-e19, 2026; DOI `10.1016/j.cell.2026.08.006`, PMID `42679819`, PMCID `PMC13653636`) built a cross-species striatal atlas combining 69 adult human donors (`109` postmortem preparations across putamen, nucleus accumbens, and caudate; `671,495` QC-passed nuclei across `Atlas_allcells.rds`, `Atlas_MSN.rds`, `Atlas_otherneurons.rds` from SCORCH NeMO Archive `nemo:col-aa012a9` (`https://assets.nemoarchive.org/col-aa012a9`), plus `Data S2`-`Data S13`; raw reads in dbGaP `phs004675.v1.p1`), 22 mouse samples (`GSE294239`, `GSE152058`), early-grade Huntington's disease (HD, Vonsattel 0/1, `n = 3`) vs. pathologically normal (`PN`, `n = 3`) snRNA-seq (`GSE327450`, `304,740` nuclei) paired with single-nucleus PacBio *HTT* CAG sizing (`scMOSAIC`, `GSE327439`), and 8-um Visium HD spatial transcriptomics of `PN` (`GSM9848653`) and `HD` (`GSM9848654`) caudate (`GSE337131`). All 65 open-data departures from printed values are tracked in `targets.toml` (`kind = "discrepancy"`).
+Linville, James, Galani, et al. (*Cell* 189(20), 6490-6521.e1-e19, 2026; DOI `10.1016/j.cell.2026.08.006`, PMID `42679819`, PMCID `PMC13653636`) built a cross-species striatal atlas combining 69 adult human donors (`109` postmortem preparations across putamen, nucleus accumbens, and caudate; `671,495` QC-passed nuclei across `Atlas_allcells.rds`, `Atlas_MSN.rds`, `Atlas_otherneurons.rds` under controlled-access SCORCH NeMO `nemo:col-aa012a9` (`https://assets.nemoarchive.org/col-aa012a9`), plus open `Data S2`-`Data S13`; raw reads in dbGaP `phs004675.v1.p1`), 22 mouse samples (`GSE294239`, `GSE152058`), early-grade Huntington's disease (HD, Vonsattel 0/1, `n = 3`) vs. pathologically normal (`PN`, `n = 3`) snRNA-seq (`GSE327450`, `304,740` nuclei) paired with single-nucleus PacBio *HTT* CAG sizing (`scMOSAIC`, `GSE327439`), and 8-um Visium HD spatial transcriptomics of `PN` (`GSM9848653`) and `HD` (`GSM9848654`) caudate (`GSE337131`). All 65 open-data departures from printed values are tracked in `targets.toml` (`kind = "discrepancy"`).
 
 - **Human striatal neuronal diversity, metadata stability, and aging (Figure 1):** `Atlas_MSN.rds` (`218,761` MSNs, `9` types, `10` subtypes, `fig1b`) and `Atlas_otherneurons.rds` (`23,509` non-MSNs, `13` types, `21` subtypes, `fig1c`) resolve all `22` neuronal populations (`242,270` nuclei, `22/22` exact integer parity with `Figure 1D(iii)`). `fig1d` reproduces `1D(i-vi)` (`38`-gene marker dot plot with `ggplot2` area-with-floor sizing, donor-level DV bias `21/22` star matches, `Data S3` `ΔlogCPM > 4` plus row 22 `Exc-SLC17A7/FAT2` `141` vs. `~45` print, `16` pathways). `fig1e` profiles the top-50 markers across `7` rare subtypes (`28/28` printed genes, `Age` `r = 0.959`/`0.996` vs. `Data S4`, `3/3` zero-nuclei `NA` bank rows; `PMI` is weaker than print). Across 6 conserved MSNs (`Data S4`), `1,406` age genes (`FDR < 1e-5`, `logCPM > 1`), `JPH1`/`ANKRD33B` (`Data S2`), and OxPhos Complex I-V decline (`fig1f`).
 - **Non-canonical neurons, cell-cell signaling, and spatial islands (Figure 2):** Visium HD `PN` caudate validates rare D1 (`7.91%` vs. `~5.0%`) and D2 (`2.79%` vs. `~0.8%`) outlier MSNs (`fig2aii`). A clean-room OmniPath `CellChatDB` protein-interaction approximation (`fig2b`) ranks `ChAT` interneurons `#1` combined in+out while differing from tick-calibrated published R `CellChat v2.1.0` on 16/38 cells, plots `19x21` L-R expression (`log10(CPM+1)`), and finds `7.33%` (`835/11,386`; `7.37%` raw `.h5ad` vs. `~10%` text) `CRH+CRHR2+` D1 outlier MSNs. `fig2c` separates striatal-island `D1 interface` (`HTR4` vs. `CHST9`) and `D1/3 granular` (`VIP` vs. `HGF`) subtypes (`Data S5` `P31`/`P32`; `GO:0098982` absent from `P32`, cause not identified). `fig2ei` and `fig2eii` share deterministic `CHAT` subcluster UMAPs (`860` `CHAT-DRD2`, `220` `CHAT-PTH2R`), pairing `Data S5` `P33` pathways with `GNRH1`/`ADCYAP1` snRNA insets and Visium HD caudate maps (`10.5/18.0/5.4/66.1%`). `fig2f` contrasts `CHAT-NGFR` (`165`) vs. `CHAT Int` (`1,080`) across 10 markers.
@@ -18,11 +18,11 @@ Linville, James, Galani, et al. (*Cell* 189(20), 6490-6521.e1-e19, 2026; DOI `10
 
 ## Data
 
-All recipes read flat files from `$RP_DATA_DIR`. Sixteen desktop recipes use small open tables (`~450 MB`); twenty-five cluster recipes additionally read open Seurat `.rds`, `.h5ad`, `.mtx.gz`, `.tar`, and OmniPath files (`~25.3 GB` total). Controlled-access raw reads (`nemo:col-aa012a9` / `phs004675.v1.p1`) are never downloaded.
+All recipes read flat files from `$RP_DATA_DIR`. `rp fetch` downloads all open files (`~14.3 GB`) for 28 open-data recipes (16 desktop on `~450 MB` tables + 12 cluster). The 13 human-atlas cluster recipes also read three controlled-access `.rds` objects (`10.97 GB`, `access = "controlled"` under SCORCH NeMO `nemo:col-aa012a9`, `https://assets.nemoarchive.org/col-aa012a9`; as of `2026-12-11`, restricted, license TBD / dbGaP `phs004675`, no download URLs—obtain via NeMO/dbGaP and place in `$RP_DATA_DIR`). Raw reads (`phs004675.v1.p1`) are never downloaded.
 
 | Data ID | Filename in `$RP_DATA_DIR` | Format / Size | Contents & Schema Notes |
 |---|---|---|---|
-| `human_atlas_{allcells,msn,otherneurons}_rds` | `Atlas_allcells.rds`, `Atlas_MSN.rds`, `Atlas_otherneurons.rds` | Seurat v5 `.rds` (10.97 GB) | SCORCH NeMO Archive `nemo:col-aa012a9` (`https://assets.nemoarchive.org/col-aa012a9`, place `.rds` files in `$RP_DATA_DIR`): 69-donor / 109-library snRNA-seq (`671,495` all cells, `218,761` MSNs, `23,509` non-MSNs; `36,601` genes, `33` metadata cols; `counts`/`data` + PCA/UMAP in MSN & non-MSN). Read via `recipes/_rds_reader.py`. |
+| `human_atlas_{allcells,msn,otherneurons}_rds` | `Atlas_allcells.rds`, `Atlas_MSN.rds`, `Atlas_otherneurons.rds` | Controlled `.rds` (10.97 GB) | Controlled-access NeMO `nemo:col-aa012a9` (restricted / license TBD / no URLs as of `2026-12-11`; place in `$RP_DATA_DIR`): 69-donor snRNA-seq (`671,495` all cells, `218,761` MSNs, `23,509` non-MSNs; `36,601` genes). Read via `_rds_reader.py`. |
 | `data_s2` | `1-s2.0-S0092867426009335-mmc3.zip` | ZIP (`.xlsb`, 90.7 MB) | `cell_14648_mmc3.xlsb`: `Donor` (`n = 69`), `Sample` (`n = 109`), and subtype pseudobulk `logCPM` (row 1 `Age`, genes from row 9). Read via `python-calamine`. |
 | `data_s3` | `1-s2.0-S0092867426009335-mmc4.xlsx` | Excel (18.5 MB) | Human marker genes/pathways across 21 subtypes (row 22 `Exc-SLC17A7/FAT2` omitted) + `pan-MSN DEGs`. `log2FC > 2` gives `130` D1o, `113` D2o, `431` CHAT markers. |
 | `data_s4` | `1-s2.0-S0092867426009335-mmc5.xlsx` | Excel (28.1 MB) | Human aging (`coef == "age"`, no `pmi` rows) across 6 conserved MSN + 4 glial subtypes (`gene`, `log2FoldChange`, `padj`, `logCPM`). |
@@ -43,7 +43,7 @@ All recipes read flat files from `$RP_DATA_DIR`. Sixteen desktop recipes use sma
 
 ## Recipes
 
-All 41 recipes are standalone MIT PEP 723 Python scripts (`uv run --script`, zero R). Sixteen desktop recipes run in 2-12 s under 2 GB RAM; twenty-five cluster recipes run on 16-64 GB RAM (no GPU). Non-computational panels and un-deposited `6B` are inventoried in `figures.toml`.
+All 41 recipes are standalone MIT PEP 723 Python scripts (`uv run --script`, zero R): 28 open-data recipes (16 desktop in 2-12 s under 2 GB RAM; 12 cluster on 16-48 GB RAM) plus 13 cluster recipes (16-64 GB RAM) requiring controlled-access NeMO `.rds` objects in `$RP_DATA_DIR`. Non-computational panels and un-deposited `6B` are inventoried in `figures.toml`.
 
 | Recipe | Panel | Summary & Key Outputs | Environment |
 |---|---|---|---|
@@ -128,12 +128,12 @@ All 65 documented discrepancies between printed figures/tables and deposited ope
 ## Answering new questions
 
 ### Well-supported analyses
-- Reanalyze the 69-donor adult human striatal atlas (`Atlas_allcells.rds`, `Atlas_MSN.rds`, `Atlas_otherneurons.rds` via `recipes/_rds_reader.py`) for co-expression, subclustering, pseudobulk regressions, or `CNR1 - CRYM` zonation queries.
-- Query any human or mouse gene across aging (`Data S4`/`S2`), Pt-vs.-NAc bias (`Data S7`), species divergence (`Data S9`/`S10`), clozapine (`Data S12`), HD modifiers (`Data S13`), and Hungarian-aligned MAGMA GWAS (`Data S11`).
-- Reanalyze early-grade HD snRNA-seq (`GSE327450`), PacBio *HTT* CAG sizing (`GSE327439`), or 8-um Visium HD caudate (`GSM9848653`/`GSM9848654`).
+- Reanalyze the 69-donor human striatal atlas (`Atlas_{allcells,MSN,otherneurons}.rds` via `_rds_reader.py` once placed in `$RP_DATA_DIR` from controlled NeMO `nemo:col-aa012a9` / dbGaP `phs004675`) for co-expression, subclustering, pseudobulk regressions, or `CNR1 - CRYM` queries.
+- Query any human or mouse gene across open tables: aging (`Data S4`/`S2`), Pt-vs.-NAc bias (`Data S7`), species divergence (`Data S9`/`S10`), clozapine (`Data S12`), HD modifiers (`Data S13`), and Hungarian-aligned MAGMA GWAS (`Data S11`).
+- Reanalyze open early-grade HD snRNA-seq (`GSE327450`), PacBio *HTT* CAG sizing (`GSE327439`), or 8-um Visium HD caudate (`GSM9848653`/`GSM9848654`).
 
 ### Unsupported analyses
-- Re-aligning raw human reads (`nemo:col-aa012a9` / `phs004675.v1.p1`), running MAGMA on new GWAS summary statistics, or re-quantifying microscopy and un-deposited bulk PCR (`Figure 6B`).
+- Automatic download of controlled-access NeMO/dbGaP human `.rds` objects or raw reads (`nemo:col-aa012a9` / `phs004675.v1.p1`), running MAGMA on new GWAS summary statistics, or re-quantifying microscopy and un-deposited bulk PCR (`Figure 6B`).
 
 ### Worked example
 

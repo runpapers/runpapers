@@ -4,9 +4,9 @@ doi = "10.1016/j.cell.2026.08.006"
 pmid = "42679819"
 pmcid = "PMC13653636"
 title = "Cross-species single-cell atlas of the striatum defines cell-type and subregion disease vulnerabilities"
-checked_at = "2026-12-10"
+checked_at = "2026-12-11"
 feasible = true
-estimated_open_bytes = 25311000000
+estimated_open_bytes = 14342881889
 needs_cluster = true
 needs_gpu = false
 
@@ -77,10 +77,10 @@ retrieved_at = "2026-12-08"
 [[sources]]
 name = "SCORCH NeMO Archive collection nemo:col-aa012a9 processed human 69-donor / 109-library striatal snRNA-seq Seurat v5 objects"
 url = "https://assets.nemoarchive.org/col-aa012a9"
-access = "open"
-terms = "SCORCH / NeMO Archive de-identified processed count release terms (nemo:col-aa012a9; cite Linville et al., Cell 2026). The paper's Data and Code Availability statement designates nemo:col-aa012a9 (https://assets.nemoarchive.org/col-aa012a9) as the canonical repository for processed human single-nucleus Seurat objects (with raw sequencing reads protected under dbGaP phs004675.v1.p1): Atlas_allcells.rds (4,844,038,191 bytes, 671,495 nuclei), Atlas_MSN.rds (5,508,004,975 bytes, 218,761 MSNs), and Atlas_otherneurons.rds (616,074,945 bytes, 23,509 non-MSN neurons), totaling 10,968,118,111 bytes used by recipes (plus optional raw count AnnData files Atlas_allcells_counts.h5ad and Atlas_allcells_counts_cellbender.h5ad totaling 10.26 GB not required by recipes)."
+access = "controlled"
+terms = "SCORCH NeMO Archive collection nemo:col-aa012a9 (https://assets.nemoarchive.org/col-aa012a9; checked 2026-12-11; cite Linville et al., Cell 2026). The paper's Data and Code Availability statement designates nemo:col-aa012a9 for processed human single-nucleus matrices ('for protected public use'). As of 2026-12-11, the collection page lists Access: restricted, 'Public data available under TBD license, restricted access data available via dbGaP (accession: phs004675)', and 'No download URLs listed for this collection'. Verified Seurat objects used by the 13 controlled-access recipes: Atlas_allcells.rds (4,844,038,191 bytes, 671,495 nuclei), Atlas_MSN.rds (5,508,004,975 bytes, 218,761 MSNs), and Atlas_otherneurons.rds (616,074,945 bytes, 23,509 non-MSN neurons), totaling 10,968,118,111 bytes."
 terms_url = "https://assets.nemoarchive.org/col-aa012a9"
-retrieved_at = "2026-12-10"
+retrieved_at = "2026-12-11"
 
 [[sources]]
 name = "OmniPath static archive dated snapshot (20230728-20250813) of curated human CellChatDB ligand-receptor interactions"
@@ -98,7 +98,7 @@ terms = "NIH dbGaP controlled access (phs004675.v1.p1) and SCORCH NeMO protected
 terms_url = "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004675"
 retrieved_at = "2026-12-10"
 
-# --- Figure 1 (6 panels; 1B, 1C, 1D, 1E, 1F open; 1A workflow schematic excluded) ---
+# --- Figure 1 (6 panels; 1F open; 1B, 1C, 1D, 1E controlled NeMO human atlas; 1A workflow schematic excluded) ---
 
 [[panels]]
 figure = "Figure 1A"
@@ -110,28 +110,28 @@ note = "Experimental workflow diagram and human donor cohort illustration across
 [[panels]]
 figure = "Figure 1B"
 reproducible = true
-access = "open"
+access = "controlled"
 needs = "cluster"
 note = "UMAP projection of all 218,761 human striatal MSNs across 9 cell types and 10 subtypes from Atlas_MSN.rds."
 
 [[panels]]
 figure = "Figure 1C"
 reproducible = true
-access = "open"
+access = "controlled"
 needs = "cluster"
 note = "UMAP projection of all 23,509 human non-MSN striatal interneurons and striatal-associated neurons across 21 subtypes with the unified 31-subcluster legend from Atlas_otherneurons.rds."
 
 [[panels]]
 figure = "Figure 1D"
 reproducible = true
-access = "open"
+access = "controlled"
 needs = "cluster"
 note = "Complete 22-subtype neuronal taxonomy (1D(i-vi), 242,270 nuclei, 38-gene marker dot plot, donor-level dorsoventral bias, marker counts including row 22 Exc-SLC17A7/FAT2, and 16 notable pathways) from Atlas_allcells.rds and Data S3."
 
 [[panels]]
 figure = "Figure 1E"
 reproducible = true
-access = "open"
+access = "controlled"
 needs = "cluster"
 note = "Top-50 marker gene expression across donor metadata (Age, PMI, Sex, and brain bank Source) in seven rare striatal neuron subtypes from Atlas_allcells.rds, Data S3, and Data S4."
 
@@ -142,7 +142,7 @@ access = "open"
 needs = "laptop"
 note = "Heatmap of 1,406 age-associated genes and oxidative phosphorylation Complex I-V genes across six conserved MSN subtypes from Data S4 (mmc5.xlsx), plus 69-donor JPH1 and ANKRD33B age scatterplots from Data S2 (mmc3.zip)."
 
-# --- Figure 2 (8 sub-panels: 2A(ii), 2B, 2C right, 2E(i), 2E(ii), 2F(ii) open; wet-lab mFISH/histology excluded) ---
+# --- Figure 2 (8 sub-panels: 2A(ii) open; 2B, 2C right, 2E(i), 2E(ii), 2F(ii) controlled NeMO human atlas; wet-lab mFISH/histology excluded) ---
 
 [[panels]]
 figure = "Figure 2A(i)"
@@ -161,14 +161,14 @@ note = "Visium HD spatial validation of D1 and D2 outlier MSNs in PN human cauda
 [[panels]]
 figure = "Figure 2B"
 reproducible = true
-access = "open"
+access = "controlled"
 needs = "cluster"
 note = "Clean-room OmniPath CellChatDB protein-interaction approximation of incoming/outgoing communication strength, 19x21 ligand-receptor dot plot, and CRH-CRHR2 co-expression MSN UMAP from Atlas_allcells.rds, Atlas_MSN.rds, and OmniPath CellChatDB snapshot."
 
 [[panels]]
 figure = "Figure 2C"
 reproducible = true
-access = "open"
+access = "controlled"
 needs = "cluster"
 note = "Computational right-hand UMAPs, Data S5 pathway strips (P31/P32), and marker dot plots for D1 interface (HTR4/CHST9) and D1/3 granular interneuron (VIP/HGF) striatal islands from Atlas_MSN.rds, Atlas_otherneurons.rds, and Data S5 (left-hand wet-lab mFISH images excluded)."
 
@@ -182,37 +182,37 @@ note = "Modified Brodmann Allen Brain Reference Atlas coronal schematics, H&E hi
 [[panels]]
 figure = "Figure 2E(i)"
 reproducible = true
-access = "open"
+access = "controlled"
 needs = "cluster"
 note = "CHAT-PTH2R versus CHAT-DRD2 subcluster UMAPs across 1,080 CHAT interneurons and Data S5 tab P33 pathway comparison from Atlas_otherneurons.rds and Data S5 (omitted and sign-flipped P33 pathways documented as discrepancies)."
 
 [[panels]]
 figure = "Figure 2E(ii)"
 reproducible = true
-access = "open"
+access = "controlled"
 needs = "cluster"
 note = "Top-left human snRNA-seq CHAT interneuron GNRH1 and ADCYAP1 UMAPs from Atlas_otherneurons.rds paired with Visium HD spatial transcriptomics maps, zoomed ROIs, and neuropeptide pie chart in PN human caudate from GSE337131 GSM9848653, score_gene_sets.xlsx, and Data S3."
 
 [[panels]]
 figure = "Figure 2F"
 reproducible = true
-access = "open"
+access = "controlled"
 needs = "cluster"
 note = "Ten-gene cholinergic and trophic marker dot plot comparing CHAT-NGFR neurons (165 nuclei) to CHAT interneurons (1,080 nuclei) in 2F(ii) from Atlas_otherneurons.rds (left-hand wet-lab mFISH microscopy in 2F(i) excluded)."
 
-# --- Figure 3 (7 panels: all computational panels 3A(i), 3B, 3C, 3D, 3E, 3F, 3G open; wet-lab 3A(ii) and 3E ISH excluded) ---
+# --- Figure 3 (7 panels: 3C, 3E, 3F open; 3A(i), 3B, 3D, 3G controlled NeMO human atlas; wet-lab 3A(ii) and 3E ISH excluded) ---
 
 [[panels]]
 figure = "Figure 3A"
 reproducible = true
-access = "open"
+access = "controlled"
 needs = "cluster"
 note = "CNR1-CRYM dorsolateral-ventromedial expression continuum UMAP and dorsal-versus-ventral region inset across 218,761 human MSNs (3A(i)) from Atlas_MSN.rds (coronal mFISH microscopy in 3A(ii) excluded)."
 
 [[panels]]
 figure = "Figure 3B"
 reproducible = true
-access = "open"
+access = "controlled"
 needs = "cluster"
 note = "Gaussian-smoothed single-cell Z-score heatmap of all 1,250 dorsolateral-ventromedial zonated genes (455 DL + 795 VM, rescuing MARCH2 and MARCH10) across 156,892 human matrix MSNs from Atlas_MSN.rds and Data S6."
 
@@ -226,7 +226,7 @@ note = "Pathway enrichment comparison of dorsolateral-ventromedial spatial gradi
 [[panels]]
 figure = "Figure 3D"
 reproducible = true
-access = "open"
+access = "controlled"
 needs = "cluster"
 note = "Paired dorsal putamen versus ventral NAc DEG counts (|log2FC| > 1, FDR < 0.05) and Landau-calibrated harmonic-mean p-values across all 21 printed neuronal subtypes (18 paired donors) from Atlas_allcells.rds and Data S7."
 
@@ -247,7 +247,7 @@ note = "Dot plot of dorsoventral log2FC and statistical significance for endogen
 [[panels]]
 figure = "Figure 3G"
 reproducible = true
-access = "open"
+access = "controlled"
 needs = "cluster"
 note = "All 112 dots across 6 dorsal and 8 ventral MSN subtypes (adding D1-TAFA1 and D2-TAFA1) for eight feeding/reward peptide receptors with pooled 69-donor log2(CPM+1) colors, single-nucleus Percent Exp. sizes, 15 Data S7 matrix stars, and 6 Data S6 ventromedial outlines from Atlas_MSN.rds, Data S6, and Data S7."
 

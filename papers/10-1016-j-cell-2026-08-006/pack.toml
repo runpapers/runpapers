@@ -405,7 +405,7 @@ source = "NCBI GEO GSE337131 / GSM9848654 (public release 2026)"
 license = "NCBI GEO public repository (unrestricted research use; cite Linville et al., Cell 2026)"
 access = "open"
 
-# --- Open Human Striatal Single-Nucleus Seurat Objects & Immutable OmniPath CellChatDB ---
+# --- Controlled-Access Human Striatal Single-Nucleus Seurat Objects (SCORCH NeMO) & Open OmniPath CellChatDB ---
 
 [[data]]
 id = "human_atlas_allcells_rds"
@@ -415,9 +415,10 @@ filename = "Atlas_allcells.rds"
 size = 4844038191
 md5 = "78772bfa1357ece9ba475ea9dbded02a"
 sha256 = "a7f74581f5b88330dad89b6ed68c0dcd95e02f8c4b6ad1b690c46e95e8ed5a7c"
-source = "SCORCH NeMO Archive collection nemo:col-aa012a9 (Linville et al., Cell 2026)"
-license = "SCORCH / NeMO Archive de-identified processed count release terms (nemo:col-aa012a9; cite Linville et al., Cell 2026)"
-access = "open"
+source = "SCORCH NeMO Archive collection nemo:col-aa012a9 (protected public use; Linville et al., Cell 2026)"
+license = "SCORCH NeMO Archive collection nemo:col-aa012a9: 'Public data available under TBD license, restricted access data available via dbGaP (accession: phs004675)' (checked 2026-12-11; cite Linville et al., Cell 2026)"
+access = "controlled"
+access_note = "SCORCH NeMO collection nemo:col-aa012a9 (https://assets.nemoarchive.org/col-aa012a9) is the paper's designated repository for processed human single-nucleus matrices ('for protected public use'). As of 2026-12-11, the collection page lists Access: restricted, 'Public data available under TBD license, restricted access data available via dbGaP (accession: phs004675)', and 'No download URLs listed for this collection'. Request access via dbGaP study phs004675.v1.p1 / NeMO Archive (or obtain the processed Seurat objects once NeMO posts collection download links) and place Atlas_allcells.rds (4844038191 bytes, SHA-256 a7f74581f5b88330dad89b6ed68c0dcd95e02f8c4b6ad1b690c46e95e8ed5a7c) in $RP_DATA_DIR; RunPapers does not download controlled-access files automatically."
 
 [[data]]
 id = "human_atlas_msn_rds"
@@ -427,9 +428,10 @@ filename = "Atlas_MSN.rds"
 size = 5508004975
 md5 = "fb1a129a8f33bd9a9a5bf05437f9d8d3"
 sha256 = "187eb026cc1a6ceb2fd2422e56825f3d94bb7e6fa854ff5fa457279436856a72"
-source = "SCORCH NeMO Archive collection nemo:col-aa012a9 (Linville et al., Cell 2026)"
-license = "SCORCH / NeMO Archive de-identified processed count release terms (nemo:col-aa012a9; cite Linville et al., Cell 2026)"
-access = "open"
+source = "SCORCH NeMO Archive collection nemo:col-aa012a9 (protected public use; Linville et al., Cell 2026)"
+license = "SCORCH NeMO Archive collection nemo:col-aa012a9: 'Public data available under TBD license, restricted access data available via dbGaP (accession: phs004675)' (checked 2026-12-11; cite Linville et al., Cell 2026)"
+access = "controlled"
+access_note = "SCORCH NeMO collection nemo:col-aa012a9 (https://assets.nemoarchive.org/col-aa012a9) is the paper's designated repository for processed human single-nucleus matrices ('for protected public use'). As of 2026-12-11, the collection page lists Access: restricted, 'Public data available under TBD license, restricted access data available via dbGaP (accession: phs004675)', and 'No download URLs listed for this collection'. Request access via dbGaP study phs004675.v1.p1 / NeMO Archive (or obtain the processed Seurat objects once NeMO posts collection download links) and place Atlas_MSN.rds (5508004975 bytes, SHA-256 187eb026cc1a6ceb2fd2422e56825f3d94bb7e6fa854ff5fa457279436856a72) in $RP_DATA_DIR; RunPapers does not download controlled-access files automatically."
 
 [[data]]
 id = "human_atlas_otherneurons_rds"
@@ -439,9 +441,10 @@ filename = "Atlas_otherneurons.rds"
 size = 616074945
 md5 = "58e0550e9a04323da2f23dfe7a03a824"
 sha256 = "56f3de9ca7c564f30713115ce3b8b7ceea0361f1488d11ac343bd91329789735"
-source = "SCORCH NeMO Archive collection nemo:col-aa012a9 (Linville et al., Cell 2026)"
-license = "SCORCH / NeMO Archive de-identified processed count release terms (nemo:col-aa012a9; cite Linville et al., Cell 2026)"
-access = "open"
+source = "SCORCH NeMO Archive collection nemo:col-aa012a9 (protected public use; Linville et al., Cell 2026)"
+license = "SCORCH NeMO Archive collection nemo:col-aa012a9: 'Public data available under TBD license, restricted access data available via dbGaP (accession: phs004675)' (checked 2026-12-11; cite Linville et al., Cell 2026)"
+access = "controlled"
+access_note = "SCORCH NeMO collection nemo:col-aa012a9 (https://assets.nemoarchive.org/col-aa012a9) is the paper's designated repository for processed human single-nucleus matrices ('for protected public use'). As of 2026-12-11, the collection page lists Access: restricted, 'Public data available under TBD license, restricted access data available via dbGaP (accession: phs004675)', and 'No download URLs listed for this collection'. Request access via dbGaP study phs004675.v1.p1 / NeMO Archive (or obtain the processed Seurat objects once NeMO posts collection download links) and place Atlas_otherneurons.rds (616074945 bytes, SHA-256 56f3de9ca7c564f30713115ce3b8b7ceea0361f1488d11ac343bd91329789735) in $RP_DATA_DIR; RunPapers does not download controlled-access files automatically."
 
 [[data]]
 id = "omnipath_cellchatdb_interactions_20250813"
@@ -465,9 +468,9 @@ size = 0
 source = "SCORCH NeMO Archive collection nemo:col-aa012a9 / NCBI dbGaP study phs004675.v1.p1"
 license = "NIH dbGaP controlled access (phs004675.v1.p1) and SCORCH NeMO Data Use Certification"
 access = "controlled"
-access_note = "Apply for Authorized Access to NCBI dbGaP study phs004675.v1.p1 (https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004675) and SCORCH NeMO collection nemo:col-aa012a9 (https://assets.nemoarchive.org/col-aa012a9) for raw sequencing reads; processed single-nucleus Seurat objects are openly provided above."
+access_note = "Apply for Authorized Access to NCBI dbGaP study phs004675.v1.p1 (https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004675) and SCORCH NeMO collection nemo:col-aa012a9 (https://assets.nemoarchive.org/col-aa012a9) for raw sequencing reads; processed single-nucleus Seurat objects are declared under controlled access above (place Atlas_allcells.rds, Atlas_MSN.rds, and Atlas_otherneurons.rds in $RP_DATA_DIR after authorized NeMO/dbGaP access)."
 
-# --- Recipes (41 Open-Data Main-Figure Panels in Figure Order) ---
+# --- Recipes (41 Main-Figure Panels in Figure Order: 28 Open-Data + 13 Controlled-Access Human snRNA-seq) ---
 
 [[recipes]]
 id = "fig1b"
