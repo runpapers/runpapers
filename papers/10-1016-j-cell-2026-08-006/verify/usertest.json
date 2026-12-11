@@ -144,6 +144,151 @@
    "seconds": 208,
    "error": null,
    "run_id": "usertest/10-1016-j-cell-2026-08-006/codex-20261209-160911"
+  },
+  {
+   "agent": "claude",
+   "family": "anthropic",
+   "model": "claude-sonnet-5-5",
+   "effort": "high",
+   "at": "2026-12-11T17:28:35-05:00",
+   "pack_hash": "c6ce393082c731de2c22725cf37d7d87677386e5ffca7974e067e885be53f0ea",
+   "version": "0.2.0",
+   "recipe": "fig1f",
+   "recipe_pass": true,
+   "answers": {
+    "q_h_s4_d2_matrix_age_up": {
+     "ok": true,
+     "answer": 368.0,
+     "detail": "exact match"
+    },
+    "q_h_s13_lig1_species_d2": {
+     "ok": true,
+     "answer": 1.83689603307899,
+     "detail": "|1.83689603307899 - 1.8369| = 3.967e-06 (allowed 0.005)"
+    },
+    "q_h_s7_d1_d2_matrix_shared_nac": {
+     "ok": true,
+     "answer": 314.0,
+     "detail": "exact match"
+    },
+    "q_m_gse294239_dsvs_vehicle_chat": {
+     "ok": true,
+     "answer": 1307.0,
+     "detail": "exact match"
+    },
+    "q_h_hd_cd_d1_matrix_cag140_pct": {
+     "ok": true,
+     "answer": 8.797653958944283,
+     "detail": "|8.797653958944283 - 8.8| = 0.002346 (allowed 0.05)"
+    },
+    "q_h_s11_aligned_glial_depleted_gwas": {
+     "ok": true,
+     "answer": 15.0,
+     "detail": "exact match"
+    }
+   },
+   "score": "6/6",
+   "public_evals_passed": "6/6",
+   "pass": true,
+   "seconds": 114,
+   "error": null,
+   "run_id": "usertest/10-1016-j-cell-2026-08-006/claude-20261211-172641"
+  },
+  {
+   "agent": "agy",
+   "family": "google",
+   "model": "gemini-4-neon-high",
+   "at": "2026-12-11T17:31:43-05:00",
+   "pack_hash": "c6ce393082c731de2c22725cf37d7d87677386e5ffca7974e067e885be53f0ea",
+   "version": "0.2.0",
+   "recipe": "fig1f",
+   "recipe_pass": true,
+   "answers": {
+    "q_h_s4_d2_matrix_age_up": {
+     "ok": true,
+     "answer": 368.0,
+     "detail": "exact match"
+    },
+    "q_h_s13_lig1_species_d2": {
+     "ok": true,
+     "answer": 1.83689603307899,
+     "detail": "|1.83689603307899 - 1.8369| = 3.967e-06 (allowed 0.005)"
+    },
+    "q_h_s7_d1_d2_matrix_shared_nac": {
+     "ok": true,
+     "answer": 314.0,
+     "detail": "exact match"
+    },
+    "q_m_gse294239_dsvs_vehicle_chat": {
+     "ok": true,
+     "answer": 1307.0,
+     "detail": "exact match"
+    },
+    "q_h_hd_cd_d1_matrix_cag140_pct": {
+     "ok": true,
+     "answer": 8.797654,
+     "detail": "|8.797654 - 8.8| = 0.002346 (allowed 0.05)"
+    },
+    "q_h_s11_aligned_glial_depleted_gwas": {
+     "ok": true,
+     "answer": 15.0,
+     "detail": "exact match"
+    }
+   },
+   "score": "6/6",
+   "public_evals_passed": "6/6",
+   "pass": true,
+   "seconds": 188,
+   "error": null,
+   "run_id": "usertest/10-1016-j-cell-2026-08-006/agy-20261211-172835"
+  },
+  {
+   "agent": "codex",
+   "family": "openai",
+   "model": "default",
+   "at": "2026-12-11T17:31:45-05:00",
+   "pack_hash": "c6ce393082c731de2c22725cf37d7d87677386e5ffca7974e067e885be53f0ea",
+   "version": "0.2.0",
+   "recipe": "fig1f",
+   "recipe_pass": false,
+   "answers": {
+    "q_h_s4_d2_matrix_age_up": {
+     "ok": false,
+     "answer": null,
+     "detail": "metric missing from metrics.json"
+    },
+    "q_h_s13_lig1_species_d2": {
+     "ok": false,
+     "answer": null,
+     "detail": "metric missing from metrics.json"
+    },
+    "q_h_s7_d1_d2_matrix_shared_nac": {
+     "ok": false,
+     "answer": null,
+     "detail": "metric missing from metrics.json"
+    },
+    "q_m_gse294239_dsvs_vehicle_chat": {
+     "ok": false,
+     "answer": null,
+     "detail": "metric missing from metrics.json"
+    },
+    "q_h_hd_cd_d1_matrix_cag140_pct": {
+     "ok": false,
+     "answer": null,
+     "detail": "metric missing from metrics.json"
+    },
+    "q_h_s11_aligned_glial_depleted_gwas": {
+     "ok": false,
+     "answer": null,
+     "detail": "metric missing from metrics.json"
+    }
+   },
+   "score": "0/6",
+   "public_evals_passed": "0/6",
+   "pass": false,
+   "seconds": 3,
+   "error": "exit 1",
+   "run_id": "usertest/10-1016-j-cell-2026-08-006/codex-20261211-173143"
   }
  ]
 }
