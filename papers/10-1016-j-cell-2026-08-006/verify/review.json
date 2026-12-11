@@ -1,12 +1,12 @@
 {
- "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+ "pack_hash": "c6ce393082c731de2c22725cf37d7d87677386e5ffca7974e067e885be53f0ea",
  "version": "0.2.0",
- "at": "2026-12-10T22:21:46-05:00",
+ "at": "2026-12-11T17:25:26-05:00",
  "by": "RunPapers",
  "verdict": "pass",
- "note": "Round 10 re-check of version 0.2.0 Figure 2B and 3A(i) targets. Figure 2B now reads the interaction-strength colour bar on its printed tick scale, emits all 38 cells, and records the 16 cells that differ from our clean-room approximation by more than 0.025, including CHAT-NGFR in and ChAT out; ChAT in and the combined ChAT hub check pass. Figure 3A(i) no longer carries targets equal to our own outputs and records the D1-TAFA1 cluster (half pink in print, blue in ours) as a discrepancy with cause not identified. Code hashes, L1 for all 41 recipes, lint, and the 65 documented discrepancies are consistent. All earlier round items were verified in previous rounds.",
+ "note": "The three human single-nucleus Seurat objects are now declared controlled access, with a dated access note and the licence wording taken from the NeMO collection page (rechecked 2026-12-11: access restricted, licence to be decided, no download links). The runner skips them when fetching and uses copies a user places in the data folder. The 13 recipes that read them are recorded from the same runs as before: code hashes (98 of 98) and outputs are identical, and only the access label and the recipe hash changed. The changelog, instructions, raw-reads entry and triage rows describe 28 open-data and 13 controlled-access recipes consistently, and no test question depends on the controlled files. Panels, targets and the 65 recorded discrepancies are unchanged since the previous full pass; lint ok, 41 of 41 recipes pass L1 under one pack hash.",
  "figures": {
-  "fig2b": "pass: tick-calibrated readings, all cells beyond tolerance recorded, labelled as an approximation of CellChat",
-  "fig3ai": "pass: smoothed display disclosed, print-grounded checks only, D1-TAFA1 recorded as a discrepancy"
+  "fig1b": "pass; controlled-access input described accurately",
+  "fig3g": "pass; controlled-access input described accurately"
  }
 }
