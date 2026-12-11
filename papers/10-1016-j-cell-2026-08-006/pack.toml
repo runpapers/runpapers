@@ -410,36 +410,36 @@ access = "open"
 [[data]]
 id = "human_atlas_allcells_rds"
 title = "Annotated human striatal all-cells Seurat v5 object (671,495 nuclei across 69 donors, 109 libraries, 38 cell types, 58 subtypes)"
-url = "https://www.dropbox.com/scl/fo/ejv1u8nc6v8wrbs28ydas/AN7kPNikClg4ss6IqwRkG4E/Atlas_allcells.rds?rlkey=38cbzw85fd0ainve8rw7iheey&st=xb4lxiww&dl=1"
+url = "https://assets.nemoarchive.org/col-aa012a9"
 filename = "Atlas_allcells.rds"
 size = 4844038191
 md5 = "78772bfa1357ece9ba475ea9dbded02a"
 sha256 = "a7f74581f5b88330dad89b6ed68c0dcd95e02f8c4b6ad1b690c46e95e8ed5a7c"
-source = "SCORCH NeMO Archive collection nemo:col-aa012a9 (author-provided staging copy SCORCH_Upload_260901 pending NeMO anonymous download; Linville et al., Cell 2026)"
+source = "SCORCH NeMO Archive collection nemo:col-aa012a9 (Linville et al., Cell 2026)"
 license = "SCORCH / NeMO Archive de-identified processed count release terms (nemo:col-aa012a9; cite Linville et al., Cell 2026)"
 access = "open"
 
 [[data]]
 id = "human_atlas_msn_rds"
 title = "Annotated human striatal medium spiny neuron Seurat v5 object (218,761 nuclei, 9 cell types, 10 subtypes, counts/data layers, PCA and UMAP)"
-url = "https://www.dropbox.com/scl/fo/ejv1u8nc6v8wrbs28ydas/AFPBvOFkjVxm70VDULs6tu4/Atlas_MSN.rds?rlkey=38cbzw85fd0ainve8rw7iheey&st=xb4lxiww&dl=1"
+url = "https://assets.nemoarchive.org/col-aa012a9"
 filename = "Atlas_MSN.rds"
 size = 5508004975
 md5 = "fb1a129a8f33bd9a9a5bf05437f9d8d3"
 sha256 = "187eb026cc1a6ceb2fd2422e56825f3d94bb7e6fa854ff5fa457279436856a72"
-source = "SCORCH NeMO Archive collection nemo:col-aa012a9 (author-provided staging copy SCORCH_Upload_260901 pending NeMO anonymous download; Linville et al., Cell 2026)"
+source = "SCORCH NeMO Archive collection nemo:col-aa012a9 (Linville et al., Cell 2026)"
 license = "SCORCH / NeMO Archive de-identified processed count release terms (nemo:col-aa012a9; cite Linville et al., Cell 2026)"
 access = "open"
 
 [[data]]
 id = "human_atlas_otherneurons_rds"
 title = "Annotated human striatal non-MSN neuron Seurat v5 object (23,509 nuclei, 13 cell types, 21 subtypes, counts/data layers, PCA and UMAP)"
-url = "https://www.dropbox.com/scl/fo/ejv1u8nc6v8wrbs28ydas/AF1McaZ_usMbQacwJ0eNm7Q/Atlas_otherneurons.rds?rlkey=38cbzw85fd0ainve8rw7iheey&st=xb4lxiww&dl=1"
+url = "https://assets.nemoarchive.org/col-aa012a9"
 filename = "Atlas_otherneurons.rds"
 size = 616074945
 md5 = "58e0550e9a04323da2f23dfe7a03a824"
 sha256 = "56f3de9ca7c564f30713115ce3b8b7ceea0361f1488d11ac343bd91329789735"
-source = "SCORCH NeMO Archive collection nemo:col-aa012a9 (author-provided staging copy SCORCH_Upload_260901 pending NeMO anonymous download; Linville et al., Cell 2026)"
+source = "SCORCH NeMO Archive collection nemo:col-aa012a9 (Linville et al., Cell 2026)"
 license = "SCORCH / NeMO Archive de-identified processed count release terms (nemo:col-aa012a9; cite Linville et al., Cell 2026)"
 access = "open"
 

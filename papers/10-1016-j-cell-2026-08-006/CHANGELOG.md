@@ -2,7 +2,7 @@
 
 ## 0.2.0 (2026-12-10)
 
-Expanded the pack from 32 to 41 open-data pure-Python recipes, achieving complete computational coverage of every reproducible main-figure panel across Figures 1 through 7 by integrating the SCORCH NeMO Archive (`nemo:col-aa012a9`) de-identified human striatal single-nucleus RNA-seq Seurat objects (`Atlas_allcells.rds`, `Atlas_MSN.rds`, `Atlas_otherneurons.rds`, accessed via author-provided copy pending NeMO anonymous download), supplemental spreadsheet Data S5, and an immutable dated OmniPath `CellChatDB` interaction archive.
+Expanded the pack from 32 to 41 open-data pure-Python recipes, achieving complete computational coverage of every reproducible main-figure panel across Figures 1 through 7 by integrating the SCORCH NeMO Archive (`nemo:col-aa012a9`, `https://assets.nemoarchive.org/col-aa012a9`) de-identified human striatal single-nucleus RNA-seq Seurat objects (`Atlas_allcells.rds`, `Atlas_MSN.rds`, `Atlas_otherneurons.rds`), supplemental spreadsheet Data S5, and an immutable dated OmniPath `CellChatDB` interaction archive.
 
 ### Added
 - **Figure 1B (`fig1b`):** Human striatal medium spiny neuron UMAP across all 218,761 nuclei and 10 subtypes.

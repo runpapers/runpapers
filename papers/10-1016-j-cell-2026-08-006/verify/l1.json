@@ -1,8 +1,8 @@
 {
  "level": "L1",
- "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+ "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
  "version": "0.2.0",
- "at": "2026-12-10T22:15:39-05:00",
+ "at": "2026-12-11T17:04:59-05:00",
  "rp_version": "0.1.0",
  "platform": "Linux x86_64 py3.13.18",
  "lint": [],
@@ -250,7 +250,7 @@
    "recipe_hash": "774fb6ad3f2fa460670da332b50d6f87697ac4ca4c3e4b7f628e8caea01006f0",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
    "at": "2026-12-10T21:40:36-05:00",
    "recorded_pack_hash": "f20824e55e5c8624a85cd786710d09715b79ddb5ccd039825bfad7e465c62f50"
   },
@@ -483,7 +483,7 @@
    "recipe_hash": "eff048d68aacc8098a33b87af207942574525c99cddcf268f7ccea39756690de",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
    "at": "2026-12-10T21:40:36-05:00",
    "recorded_pack_hash": "f20824e55e5c8624a85cd786710d09715b79ddb5ccd039825bfad7e465c62f50"
   },
@@ -801,7 +801,7 @@
    "recipe_hash": "4c2421f27df581e2a35a690fbd1abece738410e3fa0801f2273bb5a18d2f18dd",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
    "at": "2026-12-10T21:40:36-05:00",
    "recorded_pack_hash": "f20824e55e5c8624a85cd786710d09715b79ddb5ccd039825bfad7e465c62f50"
   },
@@ -979,15 +979,15 @@
    "recipe_hash": "0b487e0d50ac49be62c6627f949b15fe87da691b70bde5433a14147f8666bec5",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
    "at": "2026-12-10T20:37:48-05:00",
    "recorded_pack_hash": "68c3442af277766dc9d542f8730f990c95cb40d24b0b1f7fcf9648b3ea3dd0f5"
   },
   "fig1f": {
    "panel": "Figure 1F",
    "status": "ok",
-   "seconds": 6.6,
-   "peak_rss_mb": 595,
+   "seconds": 6.7,
+   "peak_rss_mb": 594,
    "pass": true,
    "checks": [
     {
@@ -1128,8 +1128,8 @@
    "recipe_hash": "4e644387d3ac059a037cd2b3f3c4457345f7e83240a84ac68ecc43136bc99e21",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
-   "at": "2026-12-10T22:14:28-05:00"
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
+   "at": "2026-12-11T17:05:06-05:00"
   },
   "fig2aii": {
    "panel": "Figure 2A(ii)",
@@ -1249,7 +1249,7 @@
    "recipe_hash": "e867156239f7b35d9a93ce786dd6c33e6f82d1c7a3aaaaa2517b83ec52011298",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
    "at": "2026-12-09T14:46:22-05:00",
    "recorded_pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e"
   },
@@ -1594,8 +1594,9 @@
    "recipe_hash": "b7041c68a61bd32875e229275c1a7143b31d3ed745cd0127d7fe29fe7537ba30",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
-   "at": "2026-12-10T22:14:20-05:00"
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
+   "at": "2026-12-10T22:14:20-05:00",
+   "recorded_pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa"
   },
   "fig2c": {
    "panel": "Figure 2C",
@@ -1770,7 +1771,7 @@
    "recipe_hash": "ebc23d33a120e369e09f7e678cd13e63dcd8049fbfa38aa9b5343923784812ac",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
    "at": "2026-12-10T21:40:36-05:00",
    "recorded_pack_hash": "f20824e55e5c8624a85cd786710d09715b79ddb5ccd039825bfad7e465c62f50"
   },
@@ -1920,7 +1921,7 @@
    "recipe_hash": "5a46d1f563406d286a2175a148f851af00549c2b55a48a4dae3e368a4c030a98",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
    "at": "2026-12-10T21:40:36-05:00",
    "recorded_pack_hash": "f20824e55e5c8624a85cd786710d09715b79ddb5ccd039825bfad7e465c62f50"
   },
@@ -2169,7 +2170,7 @@
    "recipe_hash": "337acf231349647f0f24f3e490fc1834bb40de34bdcc79f5518dbb5192db967e",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
    "at": "2026-12-10T20:37:49-05:00",
    "recorded_pack_hash": "68c3442af277766dc9d542f8730f990c95cb40d24b0b1f7fcf9648b3ea3dd0f5"
   },
@@ -2304,9 +2305,144 @@
    "recipe_hash": "3bb88ad14f280dcb9e6e9414fcc1ae0b6b910463cc2c7697bd42f3b71e5caf87",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
    "at": "2026-12-10T20:37:49-05:00",
    "recorded_pack_hash": "68c3442af277766dc9d542f8730f990c95cb40d24b0b1f7fcf9648b3ea3dd0f5"
+  },
+  "fig3ai": {
+   "panel": "Figure 3A(i)",
+   "status": "ok",
+   "seconds": 61.8,
+   "peak_rss_mb": 17574,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_msn_nuclei",
+     "expected": 218761,
+     "observed": 218761,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3A(i) MSN UMAP matching Figure 1B and Figure 1D(iii) sum",
+     "kind": "figure",
+     "required": true,
+     "note": "All 218,761 human striatal MSNs scored by log1p(CP10K_CNR1) - log1p(CP10K_CRYM)."
+    },
+    {
+     "metric": "n_d1_matrix_msn",
+     "expected": 78223,
+     "observed": 78223,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D(iii) printed Total nuclei (#) for D1 matrix MSN",
+     "kind": "figure",
+     "required": true,
+     "note": "D1 matrix MSN lobe outlined with a dashed contour in Figure 3A(i)."
+    },
+    {
+     "metric": "n_d2_matrix_msn",
+     "expected": 78669,
+     "observed": 78669,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1D(iii) printed Total nuclei (#) for D2 matrix MSN",
+     "kind": "figure",
+     "required": true,
+     "note": "D2 matrix MSN lobe outlined with a dashed contour in Figure 3A(i)."
+    },
+    {
+     "metric": "both_matrix_dorsal_gt_ventral",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3A(i) red dorsal versus blue ventral matrix gradient (builder threshold)",
+     "kind": "figure",
+     "required": true,
+     "note": "Builder threshold verifying both D1 matrix and D2 matrix dorsal (Putamen+Caudate) mean CNR1-CRYM scores exceed ventral (NAc) means by > 0.25 log1p(CP10K) units."
+    },
+    {
+     "metric": "d1_matrix_dv_shift_gt_0p2",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3A(i) D1 matrix dorsal vs ventral shift > 0.20 (builder threshold)",
+     "kind": "figure",
+     "required": true,
+     "note": "Builder threshold confirming strong positive dorsal-minus-ventral CNR1-CRYM shift (> 0.20 log1p CP10K) across D1 matrix MSNs (Putamen+Caudate minus NAc)."
+    },
+    {
+     "metric": "d2_matrix_dv_shift_gt_0p2",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3A(i) D2 matrix dorsal vs ventral shift > 0.20 (builder threshold)",
+     "kind": "figure",
+     "required": true,
+     "note": "Builder threshold confirming strong positive dorsal-minus-ventral CNR1-CRYM shift (> 0.20 log1p CP10K) across D2 matrix MSNs (Putamen+Caudate minus NAc)."
+    },
+    {
+     "metric": "d2_tafa1_ventromedial_lt_neg0p25",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3A(i) blue CRYM-high D2-TAFA1 cluster < -0.25 (builder threshold)",
+     "kind": "figure",
+     "required": true,
+     "note": "Builder threshold verifying strongly negative (ventromedial / CRYM-dominant, mean < -0.25) CNR1-CRYM score in ventral D2-TAFA1 MSNs."
+    },
+    {
+     "metric": "d1_tafa1_all_mean",
+     "expected": 0.2,
+     "observed": -0.3912,
+     "tolerance": {
+      "abs": 0.25
+     },
+     "ok": false,
+     "detail": "|-0.3912 - 0.2| = 0.5912 (allowed 0.25)",
+     "source": "Figure 3A(i), p. 6496 (400-DPI colorbar mean D1-TAFA1 ~+0.20; half pink)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Printed Figure 3A(i) displays the D1-TAFA1 cluster blue on its left half and pink/red on its right half (400-DPI colorbar mean ~+0.20, 44% blue pixels), whereas deposited Atlas_MSN.rds scores D1-TAFA1 blue throughout (raw mean -0.3912 across 6,395 nuclei); cause is not identified."
+    }
+   ],
+   "figures": [
+    "fig3ai.pdf",
+    "fig3ai.png"
+   ],
+   "code_hashes": {
+    "recipes/_rds_reader.py": "a2cad41e7ea097b33f694a5f6f9c0c05108c068979a660b34da6cbc0377678c1",
+    "recipes/fig3ai.py": "f7d681e589e31366c92fce5885958ca30b7689f9a820de170b4bb448d930b6b2"
+   },
+   "recipe_hash": "b9f4ded4087dc82c5a4743eb19a36d874d75fd95365e7c8f1a6cc5f399485bc5",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
+   "at": "2026-12-10T22:15:39-05:00",
+   "recorded_pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa"
   },
   "fig3b": {
    "panel": "Figure 3B",
@@ -2523,7 +2659,7 @@
    "recipe_hash": "9fd49ae7408c4456c6ed432e5b7373178ee16cf04ec5ac80b98710fb4ef6aaff",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
    "at": "2026-12-10T21:40:36-05:00",
    "recorded_pack_hash": "f20824e55e5c8624a85cd786710d09715b79ddb5ccd039825bfad7e465c62f50"
   },
@@ -2602,8 +2738,8 @@
    "recipe_hash": "d2759b2a34e5992087d85f2b66e4f8283b4c91b1683349222f84e0dcd1c36025",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
-   "at": "2026-12-10T22:14:30-05:00"
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
+   "at": "2026-12-11T17:05:09-05:00"
   },
   "fig3d": {
    "panel": "Figure 3D",
@@ -2835,15 +2971,15 @@
    "recipe_hash": "83cb87cdf032bbd80a1ba038daff6023bad6f83ca7cef8fb11afa1431b3e45c2",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
    "at": "2026-12-10T20:37:49-05:00",
    "recorded_pack_hash": "68c3442af277766dc9d542f8730f990c95cb40d24b0b1f7fcf9648b3ea3dd0f5"
   },
   "fig3e": {
    "panel": "Figure 3E",
    "status": "ok",
-   "seconds": 3.1,
-   "peak_rss_mb": 153,
+   "seconds": 3.2,
+   "peak_rss_mb": 152,
    "pass": true,
    "checks": [
     {
@@ -2942,14 +3078,14 @@
    "recipe_hash": "c3af5502165db380b68a241956fdf7e4e3d9938ae216a7c1172a743f802c0d3f",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
-   "at": "2026-12-10T22:14:33-05:00"
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
+   "at": "2026-12-11T17:05:12-05:00"
   },
   "fig3f": {
    "panel": "Figure 3F",
    "status": "ok",
    "seconds": 3.1,
-   "peak_rss_mb": 179,
+   "peak_rss_mb": 178,
    "pass": true,
    "checks": [
     {
@@ -3062,8 +3198,8 @@
    "recipe_hash": "3a77b2281b62bc3cf330d7aaf071861c21a00b361b6792d6a7adf50dd162bada",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
-   "at": "2026-12-10T22:14:36-05:00"
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
+   "at": "2026-12-11T17:05:15-05:00"
   },
   "fig3g": {
    "panel": "Figure 3G",
@@ -3267,7 +3403,7 @@
    "recipe_hash": "fe59a4bae81e38abf522fb739f0d455c0fe01a563bf69d416f899a146dfb8cd1",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
    "at": "2026-12-10T20:37:49-05:00",
    "recorded_pack_hash": "68c3442af277766dc9d542f8730f990c95cb40d24b0b1f7fcf9648b3ea3dd0f5"
   },
@@ -3402,14 +3538,14 @@
    "recipe_hash": "a35bf2de3692a2ff4d3a6ce9d9cb8329edec0e4ac232e0c63cf049888ab0e9be",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
    "at": "2026-12-09T14:46:22-05:00",
    "recorded_pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e"
   },
   "fig4b": {
    "panel": "Figure 4B",
    "status": "ok",
-   "seconds": 8.2,
+   "seconds": 8.3,
    "peak_rss_mb": 752,
    "pass": true,
    "checks": [
@@ -3509,13 +3645,13 @@
    "recipe_hash": "110a89b1a861126a5182fed184ff04deabf7c966cd474ccc0228e7a6b344fff3",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
-   "at": "2026-12-10T22:14:44-05:00"
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
+   "at": "2026-12-11T17:05:24-05:00"
   },
   "fig4c": {
    "panel": "Figure 4C",
    "status": "ok",
-   "seconds": 3.7,
+   "seconds": 3.8,
    "peak_rss_mb": 160,
    "pass": true,
    "checks": [
@@ -3573,14 +3709,14 @@
    "recipe_hash": "58bb7633117026fb8e4d01f613e811cb5419c5c2d446f0ef97b60d003aa27ab5",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
-   "at": "2026-12-10T22:14:48-05:00"
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
+   "at": "2026-12-11T17:05:28-05:00"
   },
   "fig4di": {
    "panel": "Figure 4D(i)",
    "status": "ok",
    "seconds": 2.6,
-   "peak_rss_mb": 155,
+   "peak_rss_mb": 154,
    "pass": true,
    "checks": [
     {
@@ -3623,8 +3759,8 @@
    "recipe_hash": "4f36894f0d636b0411a793819eab26a77d417c8978b1a5541bd4d90ca5b95602",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
-   "at": "2026-12-10T22:14:51-05:00"
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
+   "at": "2026-12-11T17:05:30-05:00"
   },
   "fig4f": {
    "panel": "Figure 4F",
@@ -3673,8 +3809,8 @@
    "recipe_hash": "64417dbefc0255e1edadaca4b6e5b54a39d4096e2d31d162a336b77c4f36e3e2",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
-   "at": "2026-12-10T22:14:54-05:00"
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
+   "at": "2026-12-11T17:05:34-05:00"
   },
   "fig4g": {
    "panel": "Figure 4G",
@@ -3737,13 +3873,13 @@
    "recipe_hash": "8ffbf58f941150da2a37d8351adcf9b6d6530d259a55409387cfcde7a63db01b",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
-   "at": "2026-12-10T22:14:58-05:00"
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
+   "at": "2026-12-11T17:05:37-05:00"
   },
   "fig4h": {
    "panel": "Figure 4H",
    "status": "ok",
-   "seconds": 2.3,
+   "seconds": 2.2,
    "peak_rss_mb": 150,
    "pass": true,
    "checks": [
@@ -3815,13 +3951,13 @@
    "recipe_hash": "23c8b441051821a2a14826f443f3c4ab8e2a288b55f6e23df78f96e1dad189da",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
-   "at": "2026-12-10T22:15:00-05:00"
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
+   "at": "2026-12-11T17:05:40-05:00"
   },
   "fig4i": {
    "panel": "Figure 4I",
    "status": "ok",
-   "seconds": 3.4,
+   "seconds": 3.3,
    "peak_rss_mb": 151,
    "pass": true,
    "checks": [
@@ -3879,13 +4015,13 @@
    "recipe_hash": "f68194a021acb813cc3d1d8adcb40670a1533bbc4cf975743fd2bc86bc44a49c",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
-   "at": "2026-12-10T22:15:03-05:00"
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
+   "at": "2026-12-11T17:05:43-05:00"
   },
   "fig5a": {
    "panel": "Figure 5A",
    "status": "ok",
-   "seconds": 9.8,
+   "seconds": 9.7,
    "peak_rss_mb": 336,
    "pass": true,
    "checks": [
@@ -3971,14 +4107,14 @@
    "recipe_hash": "71a572282a086807835b822e27985af18272eb35c153e955e8c17b9ea799db51",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
-   "at": "2026-12-10T22:15:13-05:00"
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
+   "at": "2026-12-11T17:05:53-05:00"
   },
   "fig5bi": {
    "panel": "Figure 5B(i)",
    "status": "ok",
    "seconds": 2.7,
-   "peak_rss_mb": 171,
+   "peak_rss_mb": 172,
    "pass": true,
    "checks": [
     {
@@ -4049,13 +4185,13 @@
    "recipe_hash": "a5d89229e436bf37c7ec2d0df7b61bab513c7d48a7927a1deef4be6724e7dd9d",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
-   "at": "2026-12-10T22:15:16-05:00"
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
+   "at": "2026-12-11T17:05:55-05:00"
   },
   "fig5c": {
    "panel": "Figure 5C",
    "status": "ok",
-   "seconds": 2.8,
+   "seconds": 2.7,
    "peak_rss_mb": 158,
    "pass": true,
    "checks": [
@@ -4099,13 +4235,13 @@
    "recipe_hash": "c865b64b5ab218cd7c80c16dbce1f502d8caa84406d275de0ad880dd4f18260c",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
-   "at": "2026-12-10T22:15:19-05:00"
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
+   "at": "2026-12-11T17:05:58-05:00"
   },
   "fig5d": {
    "panel": "Figure 5D",
    "status": "ok",
-   "seconds": 2.4,
+   "seconds": 2.3,
    "peak_rss_mb": 146,
    "pass": true,
    "checks": [
@@ -4177,13 +4313,13 @@
    "recipe_hash": "e725047dca61e033fabfa9f4b95c0df7e1fd90b154d3fc9e9d44e8e758dfc06c",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
-   "at": "2026-12-10T22:15:21-05:00"
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
+   "at": "2026-12-11T17:06:01-05:00"
   },
   "fig6a": {
    "panel": "Figure 6A",
    "status": "ok",
-   "seconds": 4.9,
+   "seconds": 4.8,
    "peak_rss_mb": 254,
    "pass": true,
    "checks": [
@@ -4241,8 +4377,8 @@
    "recipe_hash": "aeeda15099f043d6bc57b245f6aefce1edd5ef3aa04eb39552ddd91cfc345358",
    "rp_env_overrides": [],
    "where": "ci",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
-   "at": "2026-12-10T22:15:26-05:00"
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
+   "at": "2026-12-11T17:06:05-05:00"
   },
   "fig6d": {
    "panel": "Figure 6D",
@@ -4376,7 +4512,7 @@
    "recipe_hash": "8b85ebf1d4658ccae0cb94c5948a4b3ba62fa273af0f9a78e2f04c039a072244",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
    "at": "2026-12-09T14:46:22-05:00",
    "recorded_pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e"
   },
@@ -4610,7 +4746,7 @@
    "recipe_hash": "ce7ec509b6ee85ab44d0008841d0e4665561b72325a4218e3154ea415055ae4e",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
    "at": "2026-12-09T14:46:22-05:00",
    "recorded_pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e"
   },
@@ -4788,7 +4924,7 @@
    "recipe_hash": "f5940cdc1d0d933effe5757f5d835ec70bdb0dfbf6fa9441d8ebcd2cf321e23d",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
    "at": "2026-12-09T14:46:22-05:00",
    "recorded_pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e"
   },
@@ -4910,7 +5046,7 @@
    "recipe_hash": "312b426e993a1dcc2ebf64fb3b4869c32697696f7fe23ad4c65c9ecda320664f",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
    "at": "2026-12-09T14:46:22-05:00",
    "recorded_pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e"
   },
@@ -5270,7 +5406,7 @@
    "recipe_hash": "e5f207207ca45437035dbd265599909de7d2723162cc168b349fb718ca6444fb",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
    "at": "2026-12-09T14:46:22-05:00",
    "recorded_pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e"
   },
@@ -5392,7 +5528,7 @@
    "recipe_hash": "1984afd369ecd2457de7b5b99d8116a8525d650473a1905326d183593410ad24",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
    "at": "2026-12-09T14:46:22-05:00",
    "recorded_pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e"
   },
@@ -5541,7 +5677,7 @@
    "recipe_hash": "3532c4e9800d0248fb2d6ef91ce8ed538f546fe80740a042ad424c161c2ed39f",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
    "at": "2026-12-09T14:46:22-05:00",
    "recorded_pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e"
   },
@@ -5649,7 +5785,7 @@
    "recipe_hash": "2dd81dd2341c3204307fd83fe37f42af3dae405ce9346845d52d4b279306a1ad",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
    "at": "2026-12-09T14:46:22-05:00",
    "recorded_pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e"
   },
@@ -5841,7 +5977,7 @@
    "recipe_hash": "9267678ec12866d560fb68e8357a3d1f677ed948f4539b0a47493f35d7702277",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
    "at": "2026-12-09T14:46:22-05:00",
    "recorded_pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e"
   },
@@ -5906,143 +6042,9 @@
    "recipe_hash": "fb411347fb25b25dee1dccdbf3ef4a5765ed514028febf8a55598452f44cd71b",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
+   "pack_hash": "f4b20a727f07fde914bc54c48c69c4cdf12506fe47b9160eb021eda2d7f560ca",
    "at": "2026-12-09T14:46:22-05:00",
    "recorded_pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e"
-  },
-  "fig3ai": {
-   "panel": "Figure 3A(i)",
-   "status": "ok",
-   "seconds": 61.8,
-   "peak_rss_mb": 17574,
-   "pass": true,
-   "checks": [
-    {
-     "metric": "n_msn_nuclei",
-     "expected": 218761,
-     "observed": 218761,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 3A(i) MSN UMAP matching Figure 1B and Figure 1D(iii) sum",
-     "kind": "figure",
-     "required": true,
-     "note": "All 218,761 human striatal MSNs scored by log1p(CP10K_CNR1) - log1p(CP10K_CRYM)."
-    },
-    {
-     "metric": "n_d1_matrix_msn",
-     "expected": 78223,
-     "observed": 78223,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 1D(iii) printed Total nuclei (#) for D1 matrix MSN",
-     "kind": "figure",
-     "required": true,
-     "note": "D1 matrix MSN lobe outlined with a dashed contour in Figure 3A(i)."
-    },
-    {
-     "metric": "n_d2_matrix_msn",
-     "expected": 78669,
-     "observed": 78669,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 1D(iii) printed Total nuclei (#) for D2 matrix MSN",
-     "kind": "figure",
-     "required": true,
-     "note": "D2 matrix MSN lobe outlined with a dashed contour in Figure 3A(i)."
-    },
-    {
-     "metric": "both_matrix_dorsal_gt_ventral",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 3A(i) red dorsal versus blue ventral matrix gradient (builder threshold)",
-     "kind": "figure",
-     "required": true,
-     "note": "Builder threshold verifying both D1 matrix and D2 matrix dorsal (Putamen+Caudate) mean CNR1-CRYM scores exceed ventral (NAc) means by > 0.25 log1p(CP10K) units."
-    },
-    {
-     "metric": "d1_matrix_dv_shift_gt_0p2",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 3A(i) D1 matrix dorsal vs ventral shift > 0.20 (builder threshold)",
-     "kind": "figure",
-     "required": true,
-     "note": "Builder threshold confirming strong positive dorsal-minus-ventral CNR1-CRYM shift (> 0.20 log1p CP10K) across D1 matrix MSNs (Putamen+Caudate minus NAc)."
-    },
-    {
-     "metric": "d2_matrix_dv_shift_gt_0p2",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 3A(i) D2 matrix dorsal vs ventral shift > 0.20 (builder threshold)",
-     "kind": "figure",
-     "required": true,
-     "note": "Builder threshold confirming strong positive dorsal-minus-ventral CNR1-CRYM shift (> 0.20 log1p CP10K) across D2 matrix MSNs (Putamen+Caudate minus NAc)."
-    },
-    {
-     "metric": "d2_tafa1_ventromedial_lt_neg0p25",
-     "expected": true,
-     "observed": true,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 3A(i) blue CRYM-high D2-TAFA1 cluster < -0.25 (builder threshold)",
-     "kind": "figure",
-     "required": true,
-     "note": "Builder threshold verifying strongly negative (ventromedial / CRYM-dominant, mean < -0.25) CNR1-CRYM score in ventral D2-TAFA1 MSNs."
-    },
-    {
-     "metric": "d1_tafa1_all_mean",
-     "expected": 0.2,
-     "observed": -0.3912,
-     "tolerance": {
-      "abs": 0.25
-     },
-     "ok": false,
-     "detail": "|-0.3912 - 0.2| = 0.5912 (allowed 0.25)",
-     "source": "Figure 3A(i), p. 6496 (400-DPI colorbar mean D1-TAFA1 ~+0.20; half pink)",
-     "kind": "discrepancy",
-     "required": false,
-     "note": "Printed Figure 3A(i) displays the D1-TAFA1 cluster blue on its left half and pink/red on its right half (400-DPI colorbar mean ~+0.20, 44% blue pixels), whereas deposited Atlas_MSN.rds scores D1-TAFA1 blue throughout (raw mean -0.3912 across 6,395 nuclei); cause is not identified."
-    }
-   ],
-   "figures": [
-    "fig3ai.pdf",
-    "fig3ai.png"
-   ],
-   "code_hashes": {
-    "recipes/_rds_reader.py": "a2cad41e7ea097b33f694a5f6f9c0c05108c068979a660b34da6cbc0377678c1",
-    "recipes/fig3ai.py": "f7d681e589e31366c92fce5885958ca30b7689f9a820de170b4bb448d930b6b2"
-   },
-   "recipe_hash": "b9f4ded4087dc82c5a4743eb19a36d874d75fd95365e7c8f1a6cc5f399485bc5",
-   "rp_env_overrides": [],
-   "where": "hpc",
-   "pack_hash": "01d9ace3e56f246c9527cd2ac7c6b3be11d632d6a17404ebde07b4dc7a44affa",
-   "at": "2026-12-10T22:15:39-05:00"
   }
  },
  "pass": true,
