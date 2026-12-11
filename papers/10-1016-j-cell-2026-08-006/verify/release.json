@@ -64,13 +64,51 @@
      "tag": "v0.1.0"
     }
    }
+  },
+  {
+   "version": "0.2.0",
+   "pack_hash": "c6ce393082c731de2c22725cf37d7d87677386e5ffca7974e067e885be53f0ea",
+   "built": "2026-12-11T17:38:03-05:00",
+   "rp_version": "0.1.0",
+   "zip": "runpapers-10-1016-j-cell-2026-08-006-v0.2.0.zip",
+   "zip_sha256": "93c0f2d3ee3a3d302382af51b01c7b44dd65186b1831823d7a64457947d1d229",
+   "zip_bytes": 46685319,
+   "figures_pdf": "runpapers-10-1016-j-cell-2026-08-006-v0.2.0-figures.pdf",
+   "figures_pdf_sha256": "2bee2d3271b7730b5a9065d4fa83be71a7cb8991fca38c6ac75e291fdcabf9ac",
+   "figures_pdf_pages": 10,
+   "figures_pdf_bytes": 15102324,
+   "questions": [
+    "In Data S4 (1-s2.0-S0092867426009335-mmc5.xlsx, sheet 'D2.matrix.MSN'), how many genes are significantly upregulated with age using the paper's threshold (padj < 1e-5, logCPM > 1, and log2FoldChange > 0)?",
+    "In Data S13 (1-s2.0-S0092867426009335-mmc14.xlsx, sheet 'Log2FC'), what is the human-versus-mouse species difference Log2FC of the Huntington's disease genetic modifier LIG1 in D2 matrix MSNs (column 26 of the 28 comparison columns, under 'Species differences (human vs mouse)')?",
+    "In Data S7 (1-s2.0-S0092867426009335-mmc8.xlsx), how many genes are significantly enriched in ventral nucleus accumbens relative to dorsal putamen (DESeq2_FDR < 0.05 and DESeq2_log2FC < -1) in BOTH 'D1 matrix MSN' and 'D2 matrix MSN' (total overlap across those two sheets, regardless of significance in other neuron types)?",
+    "In GSE327439_percell_repeat_sizing.csv.gz, among early-grade Huntington's disease caudate nuclei (disease_state == 'HD_Grade0/1' and tissue == 'Caudate') annotated as 'D1 matrix MSN' with a measured expanded allele (cag_repeats_mean_exp non-null), what percentage have cag_repeats_mean_exp >= 140?"
+   ],
+   "published": {
+    "zenodo-draft": {
+     "at": "2026-12-11T17:43:25-05:00",
+     "draft_id": 25107521,
+     "reserved_doi": "10.5281/zenodo.25107521",
+     "url": "https://zenodo.org/deposit/25107521",
+     "preview_file": "runpapers-10-1016-j-cell-2026-08-006-v0.2.0-figures.pdf",
+     "files": [
+      "runpapers-10-1016-j-cell-2026-08-006-v0.2.0-figures.pdf",
+      "runpapers-10-1016-j-cell-2026-08-006-v0.2.0.zip"
+     ],
+     "draft": true,
+     "warnings": [
+      "Zenodo draft 25107521 uploaded, but attaching community 'runpapers' failed: PUT https://zenodo.org/api/records/25107521/draft/review: HTTP 400 b'{\"status\": 400, \"message\": \"You cannot create a review for a new version of a published record.\"}'"
+     ]
+    }
+   }
   }
  ],
- "pack_hash": "eecea9544b376fdf52ffe031260ccb2f923e8d3d9a8261e1fb785a86b59c080e",
+ "pack_hash": "c6ce393082c731de2c22725cf37d7d87677386e5ffca7974e067e885be53f0ea",
  "zenodo": {
   "zenodo": {
    "deposition_id": 25025316,
-   "concept_doi": "10.5281/zenodo.25025315"
+   "concept_doi": "10.5281/zenodo.25025315",
+   "draft_id": 25107521,
+   "reserved_doi": "10.5281/zenodo.25107521"
   }
  }
 }
