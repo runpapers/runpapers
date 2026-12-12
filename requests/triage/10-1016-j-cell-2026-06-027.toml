@@ -1,0 +1,362 @@
+# Pre-build factual audit for Cohen, Halpern, Blosser, Che, Pan, and Zhuang, Cell 189(19), 6189-6207.e1-e10 (2026-09-17).
+
+doi = "10.1016/j.cell.2026.06.027"
+pmid = "42462710"
+title = "Whole-transcriptome-scale isoform-resolved spatial imaging of single cells in tissues"
+checked_at = "2026-12-12"
+feasible = true
+estimated_open_bytes = 13853438536
+needs_cluster = true
+needs_gpu = false
+
+[[sources]]
+name = "Zenodo record 20682863 (RT&T-AMP-MERFISH whole-transcriptome WT samples 1-4 and isoform-resolved ISO samples 5-7, 8 files totaling 13,661,261,454 bytes)"
+url = "https://zenodo.org/records/20682863"
+access = "open"
+terms = "CC-BY-4.0 (DOI 10.5281/zenodo.20682863, concept DOI 10.5281/zenodo.20682862, published 2026-06-13); unrestricted open download of README.md (5,500 B), cellxgene_ISO_labels.h5ad (391,932,072 B), binned_WT_ccf.h5ad (1,147,388,432 B), cellxgene_WT_labels.h5ad (1,516,760,966 B), raw_barcodes_ccf_isoform_samples.parquet (1,877,099,230 B), binned_ISO_ccf.h5ad (1,878,036,870 B), raw_barcodes_ccf_WT_samples.parquet (2,479,575,465 B), and cell_boundaries.parquet (4,370,462,919 B) with citation to Cohen et al., Cell 2026."
+terms_url = "https://creativecommons.org/licenses/by/4.0/"
+retrieved_at = "2026-12-12"
+
+[[sources]]
+name = "NCBI GEO GSE305735 mouse brain bulk RNA-seq gene FPKM (GSM9183702_gene_fpkm.xlsx, 5,256,616 bytes) and transcript FPKM/TPM (GSM9797113_transcript_fpkm.csv.gz, 4,766,465 bytes)"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE305nnn/GSE305735/suppl/"
+access = "open"
+terms = "NCBI GEO open public repository; unrestricted download of GSM9183702_gene_fpkm.xlsx (5,256,616 B) and GSM9797113_transcript_fpkm.csv.gz (4,766,465 B) totaling 10,023,081 bytes (14-week male C57BL/6J mouse brain bulk RNA-seq) with citation to Cohen et al., Cell 2026."
+terms_url = "https://www.ncbi.nlm.nih.gov/home/about/policies/"
+retrieved_at = "2026-12-12"
+
+[[sources]]
+name = "Cell open-access Supplemental Tables S1-S5 (mmc2.xlsx, mmc3.xlsx, mmc4.xlsx, mmc5.xlsx, mmc6.csv; 39,367,505 bytes) on Elsevier Open CDN"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0092867426007476-mmc2.xlsx"
+access = "open"
+terms = "CC-BY-4.0 (Cell open-access article PII S0092-8674(26)00747-6, Crossref VOR license CC-BY-4.0); five supplemental spreadsheets and CSV tables totaling 39,367,505 bytes (mmc2.xlsx 17,730,775 B codebooks, mmc3.xlsx 10,930,919 B probes, mmc4.xlsx 349,322 B Hotspot modules, mmc5.xlsx 10,270,210 B spatial DE across 13 cell types, mmc6.csv 86,279 B CellTalkDB ligand-receptor colocalization scores) plus supplemental PDF mmc1.pdf (21,002,338 B)."
+terms_url = "https://creativecommons.org/licenses/by/4.0/"
+retrieved_at = "2026-12-12"
+
+[[sources]]
+name = "Author upstream MERFISH decoding and segmentation repository (ZhuangLab/MERlin, wholetranscriptome branch, commit 0f96cc54bc2524217aa75d3a8a8652bde1267718)"
+url = "https://github.com/ZhuangLab/MERlin/tree/wholetranscriptome"
+access = "open"
+terms = "MIT License; hosts CuPy 90-bit MERFISH decoding and CellposeSegmentSAM 3D segmentation code only (downstream figure-plotting scripts are not included in this repository)."
+terms_url = "https://github.com/ZhuangLab/MERlin/blob/0f96cc54bc2524217aa75d3a8a8652bde1267718/license.md"
+retrieved_at = "2026-12-12"
+
+[[sources]]
+name = "Ensembl release 102 (Mus_musculus.GRCm38.102.gtf.gz, 33,443,321 bytes) and release 111 (Mus_musculus.GRCm39.111.gtf.gz, 32,079,103 bytes; protein_feature.txt.gz, 18,491,215 bytes) mouse gene and domain references"
+url = "https://ftp.ensembl.org/pub/release-102/gtf/mus_musculus/Mus_musculus.GRCm38.102.gtf.gz"
+access = "open"
+terms = "EMBL-EBI Ensembl open data terms (unrestricted reuse with attribution); release 102 GRCm38 GTF supplies the exact exon coordinates used for compressed-intron transcript architectures (Figures 5G-5H, 6A, 6D, 7A, 7C), release 111 GRCm39 GTF supplies TSL=1 isoform annotations, and Ensembl release 111 protein_feature.txt.gz / REST protein-feature endpoints provide coding protein-domain coordinates (e.g., Slc31a1 in Figure 7A)."
+terms_url = "https://www.ensembl.org/info/about/legal/disclaimer.html"
+retrieved_at = "2026-12-12"
+
+[[sources]]
+name = "Allen Mouse Brain Common Coordinate Framework v3 (annotation_25.nrrd, 4,035,363 bytes, and structure_graph_download/1.json, 637,735 bytes)"
+url = "https://download.alleninstitute.org/informatics-archive/current-release/mouse_ccf/annotation/ccf_2017/annotation_25.nrrd"
+access = "open"
+terms = "Allen Institute Terms of Use (unrestricted non-commercial and academic reuse with citation to Wang et al., Cell 2020); 25-um isotropic anatomical annotation volume and ontology tree for coronal region contours, choroid plexus, and hippocampal CA1/CA2/CA3/DG masks."
+terms_url = "https://alleninstitute.org/terms-of-use/"
+retrieved_at = "2026-12-12"
+
+[[sources]]
+name = "CellTalkDB curated mouse ligand-receptor pairs (ZJUFanLab/CellTalkDB commit 7276cd4e4dcdd3c5d3a719b962a4fd6a8bfc4b29 database/mouse_lr_pair.rds, 59,030 bytes; plain-text mirror mouse_lr_pair.txt, 251,069 bytes)"
+url = "https://raw.githubusercontent.com/ZJUFanLab/CellTalkDB/7276cd4e4dcdd3c5d3a719b962a4fd6a8bfc4b29/database/mouse_lr_pair.rds"
+access = "open"
+terms = "GNU GPL-3.0 (Shao et al., Brief. Bioinform. 2021, DOI 10.1093/bib/bbaa269); 2,033 curated mouse ligand-receptor pairs. Immutable GitHub commit stores mouse_lr_pair.rds (59,030 B), while the project backup server hosts mouse_lr_pair.txt (251,069 B, 2,033 pairs). Note that the paper's CC-BY-4.0 Table S5 (mmc6.csv) already supplies the ~1,500 imaged CellTalkDB pairs and colocalization scores."
+terms_url = "https://github.com/ZJUFanLab/CellTalkDB/blob/7276cd4e4dcdd3c5d3a719b962a4fd6a8bfc4b29/LICENSE"
+retrieved_at = "2026-12-12"
+
+[[sources]]
+name = "Static open mouse Gene Ontology BP/MF/CC libraries for offline Figures 4C-4E enrichment (<2,000 term size): MSigDB m5.go.v2025.1.Mm.symbols.gmt (6,927,896 bytes) and GO Consortium mgi.gaf.gz (14,020,707 bytes) + go-basic.obo (32,227,785 bytes)"
+url = "https://data.broadinstitute.org/gsea-msigdb/msigdb/release/2025.1.Mm/m5.go.v2025.1.Mm.symbols.gmt"
+access = "open"
+terms = "CC-BY-4.0 (Broad Institute MSigDB 2025.1.Mm and Gene Ontology Consortium / MGI); static offline mouse GO:BP, GO:MF, and GO:CC gene-set definitions (MSigDB M5 contains 10,780 mouse GO sets, all <2,000 genes; MGI GAF + go-basic.obo allows exact ontology propagation and <2,000-gene filtering without network calls)."
+terms_url = "https://creativecommons.org/licenses/by/4.0/"
+retrieved_at = "2026-12-12"
+
+[[sources]]
+name = "Allen Mouse Brain Atlas coronal ISH SectionImage downloads for the 9 reference genes in Figures 5G-5H (Crym, Gfap, Spon1, Gda, Gabrq, Tmem108, Rapgef5, Hs6st2, Cdk14; 672,302 bytes at downsample=4)"
+url = "https://api.brain-map.org/api/v2/section_image_download/73491845?downsample=4"
+access = "open"
+terms = "Allen Institute Terms of Use (Lein et al., Nature 2007); open coronal ISH SectionDataSets and posterior SectionImage downloads verified HTTP 200 for Crym (ds 73592526, img 73491845), Gfap (ds 79591671, img 79626805), Spon1 (ds 71836797, img 71663751), Gda (ds 74047444, img 73980515), Gabrq (ds 79591569, img 79609009), Tmem108 (ds 71358589, img 71154084), Rapgef5 (ds 70301084, img 69990148), Hs6st2 (ds 72129255, img 72060272), and Cdk14 (ds 71670684, img 71467959)."
+terms_url = "https://alleninstitute.org/terms-of-use/"
+retrieved_at = "2026-12-12"
+
+# --- Figure 1 (4 panels: 1A-1D; schematic and raw smFISH microscopy / un-deposited Big-FISH smFISH counts) ---
+
+[[panels]]
+figure = "Figure 1A"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Conceptual schematic workflow diagram illustrating RT&T-AMP reverse transcription, template switching, T7 in situ RNA amplification, and MERFISH readout."
+
+[[panels]]
+figure = "Figure 1B"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Raw wet-lab smFISH fluorescence micrographs of Sst in mouse brain slices across 30-, 5-, and 1-probe conditions with and without RT&T-AMP (raw microscopy images not deposited)."
+
+[[panels]]
+figure = "Figure 1C"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Raw wet-lab two-color smFISH fluorescence micrographs of Sst with 5 targeting, 1 targeting, and 5 non-targeting probes (raw microscopy images not deposited)."
+
+[[panels]]
+figure = "Figure 1D"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Bar plot of percent Sst-positive cells in isocortex across four smFISH conditions (n=3 brain slices each, quantified via Big-FISH colocalization and kneed thresholding); audited Zenodo 20682863, GEO GSE305735, ZhuangLab/MERlin, and mmc1-mmc6 and confirmed that per-cell smFISH counts are not deposited anywhere online."
+
+# --- Figure 2 (4 panels: 2A-2D; all reproducible from open Zenodo WT data, GEO GSE305735, and CCFv3) ---
+
+[[panels]]
+figure = "Figure 2A"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Single-FOV and single-cell decoded ~23,000-gene molecule maps (2A(iii, iv, v-left, vi-decoded)) from raw_barcodes_ccf_WT_samples.parquet and cell_boundaries.parquet (raw fluorescence micrographs in 2A(i, ii, v-right, vi-bits) excluded as un-deposited microscopy)."
+
+[[panels]]
+figure = "Figure 2B"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Replicate reproducibility log-log density scatter of RT&T-AMP-MERFISH counts across ~23,000 genes (r = 0.97) from raw_barcodes_ccf_WT_samples.parquet or cellxgene_WT_labels.h5ad."
+
+[[panels]]
+figure = "Figure 2C"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Log-log density correlation between RT&T-AMP-MERFISH gene counts and unamplified bulk RNA-seq FPKM (r = 0.83) from cellxgene_WT_labels.h5ad and GSE305735 GSM9183702_gene_fpkm.xlsx."
+
+[[panels]]
+figure = "Figure 2D"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "2x7 posterior coronal hemisphere spatial maps of 14 major cell-class marker genes (Slc17a6 through Sox10) overlaid on Allen CCFv3 contours from raw_barcodes_ccf_WT_samples.parquet and annotation_25.nrrd."
+
+# --- Figure 3 (6 panels: 3A-3F; all reproducible from open Zenodo binned WT data, Table S3, and CCFv3) ---
+
+[[panels]]
+figure = "Figure 3A"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Anterior-slice Hotspot pairwise spatial correlation matrix with hierarchical clustering and coarse (>=300 genes) and fine (>=30 genes) module bars from binned_WT_ccf.h5ad and Table S3 (mmc4.xlsx)."
+
+[[panels]]
+figure = "Figure 3B"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Four coarse anatomical Hotspot gene modules (Striatum, Cortex, Fiber tract, Ventricles) mapped onto an anterior coronal section with Allen CCFv3 outlines from binned_WT_ccf.h5ad, mmc4.xlsx, and annotation_25.nrrd."
+
+[[panels]]
+figure = "Figure 3C"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Five cortical-layer-enriched fine Hotspot gene modules mapped onto an anterior coronal section from binned_WT_ccf.h5ad, mmc4.xlsx, and annotation_25.nrrd."
+
+[[panels]]
+figure = "Figure 3D"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Five small-structure fine Hotspot gene modules (SSp-m4, CLA/EP, PIR, OT, VL) mapped onto an anterior coronal section from binned_WT_ccf.h5ad, mmc4.xlsx, and annotation_25.nrrd."
+
+[[panels]]
+figure = "Figure 3E"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Indusium griseum (IG, 34 genes) fine module spatial map with zoom inset and individual Scgn and Cabp7 spatial maps from binned_WT_ccf.h5ad, mmc4.xlsx, and annotation_25.nrrd."
+
+[[panels]]
+figure = "Figure 3F"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Rostral lateral septum (LSr, 207 genes) fine module spatial map paired with Glp1r, Rasd1, Trpc4, and Zic1-Zic5 anterior spatial maps from binned_WT_ccf.h5ad, mmc4.xlsx, and annotation_25.nrrd."
+
+# --- Figure 4 (8 panels: 4A-4H; all reproducible from open Zenodo WT labels/boundaries, Tables S4-S5, static GO, and CellTalkDB) ---
+
+[[panels]]
+figure = "Figure 4A"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "All-cell UMAP across 13 major cell classes and representative posterior coronal spatial cell-class map from cellxgene_WT_labels.h5ad."
+
+[[panels]]
+figure = "Figure 4B"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Neuronal-subtype UMAP across 32 legend groups (non-neuronal cells in gray) and representative posterior coronal spatial map from cellxgene_WT_labels.h5ad."
+
+[[panels]]
+figure = "Figure 4C"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Inhibitory_Pvalb isocortex versus non-cortical differential expression volcano plot (FDR < 0.05, |log2FC| > 0.25, clipped axes) and 12 enriched upregulated GO terms (<2,000 genes) from Table S4 (mmc5.xlsx) and static mouse GO annotations."
+
+[[panels]]
+figure = "Figure 4D"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Inhibitory_Vip isocortex versus non-cortical differential expression volcano plot and 10 enriched upregulated GO terms (<2,000 genes) from Table S4 (mmc5.xlsx) and static mouse GO annotations."
+
+[[panels]]
+figure = "Figure 4E"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Dense versus sparse vascular smooth muscle cell (SMC) polygon zoom insets, differential expression volcano plot, and enriched GO term bar charts from cellxgene_WT_labels.h5ad, cell_boundaries.parquet, and static mouse GO annotations."
+
+[[panels]]
+figure = "Figure 4F"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "2x10 grid of 20 imaged Notch1 ligand-receptor spatial colocalization maps on an anterior coronal slice from cellxgene_WT_labels.h5ad, Table S5 (mmc6.csv), and CellTalkDB."
+
+[[panels]]
+figure = "Figure 4G"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Ccn3-Notch1 anterior and posterior spatial colocalization maps and 22x22 cell-type interaction dot plot (>=5 ligand-positive neighbors within 100 um) from cellxgene_WT_labels.h5ad and Table S5 (mmc6.csv)."
+
+[[panels]]
+figure = "Figure 4H"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Dlk1-Notch1 anterior and posterior spatial colocalization maps and 22x22 cell-type interaction dot plot from cellxgene_WT_labels.h5ad and Table S5 (mmc6.csv)."
+
+# --- Figure 5 (8 panels: 5A-5H; all reproducible from open Zenodo ISO data, GEO GSE305735, Table S1, Ensembl GTF, and Allen ISH) ---
+
+[[panels]]
+figure = "Figure 5A"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Single-FOV ~10,000-isoform molecule map (5A(iii)) and Abl1-207/209/210 isoform map (5A(iv)) from raw_barcodes_ccf_isoform_samples.parquet (raw DAPI/poly-A micrographs in 5A(i-ii) excluded as un-deposited microscopy)."
+
+[[panels]]
+figure = "Figure 5B"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "ISO-experiment gene-level RT&T-AMP-MERFISH counts (~23,000 genes) versus unamplified bulk RNA-seq FPKM (r = 0.82) from cellxgene_ISO_labels.h5ad and GSE305735 GSM9183702_gene_fpkm.xlsx."
+
+[[panels]]
+figure = "Figure 5C"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Three-part isoform validation: replicate reproducibility across ~10,000 isoforms (r = 0.96), RT&T-AMP-MERFISH versus Salmon transcript TPM (r = 0.69), and Pearson correlation stratified by 6, 5, and 4 encoding probes from cellxgene_ISO_labels.h5ad, GSM9797113_transcript_fpkm.csv.gz, Table S1 (mmc2.xlsx), and Table S2 (mmc3.xlsx)."
+
+[[panels]]
+figure = "Figure 5D"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Histogram of targeted isoforms per gene across ~4,000 multi-isoform genes (excluding blank barcodes) from Table S1 (mmc2.xlsx ISO_Codebook_3)."
+
+[[panels]]
+figure = "Figure 5E"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Histogram of normalized Shannon entropy H / log2(N) across six-probe multi-isoform genes (pooled across three ISO slices) from cellxgene_ISO_labels.h5ad and Table S1 (mmc2.xlsx)."
+
+[[panels]]
+figure = "Figure 5F"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Histogram of distinct Hotspot spatial modules assigned per multi-isoform gene (>=2 Hotspot-passing isoforms and >=1 assigned module) from binned_ISO_ccf.h5ad and Table S1 (mmc2.xlsx)."
+
+[[panels]]
+figure = "Figure 5G"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Six-gene (Crym, Gfap, Spon1, Gda, Gabrq, Tmem108) six-probe dominant versus balanced isoform spatial maps paired with open Allen Mouse Brain Atlas coronal ISH reference images and Ensembl GRCm38.102 compressed-intron transcript schematics."
+
+[[panels]]
+figure = "Figure 5H"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Three-gene (Rapgef5, Hs6st2, Cdk14) four-probe-dominant versus six-probe isoform spatial maps paired with open Allen Mouse Brain Atlas coronal ISH reference images and Ensembl GRCm38.102 compressed-intron transcript schematics."
+
+# --- Figure 6 (4 panels: 6A-6D; all reproducible from open Zenodo ISO data, CCFv3, and Ensembl GRCm38.102) ---
+
+[[panels]]
+figure = "Figure 6A"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Posterior coronal spatial pixel enrichment maps (viridis with white CCFv3 outlines, per-gene shared Vmax at 99-99.5%) and Ensembl GRCm38.102 transcript architectures for Mef2c, Tcf7l2, Lmo7, Grb10, and Tcf4 isoforms from binned_ISO_ccf.h5ad, annotation_25.nrrd, and Mus_musculus.GRCm38.102.gtf.gz."
+
+[[panels]]
+figure = "Figure 6B"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "26-cell-type by 11-isoform log2 enrichment heatmap ([-5, +5], averaged across three ISO slices) for Figure 6A isoforms from cellxgene_ISO_labels.h5ad."
+
+[[panels]]
+figure = "Figure 6C"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "26-cell-type by 10-isoform log2 enrichment heatmap ([-5, +5], averaged across three ISO slices) for Gphn, Ntrk2, Abl1, Pcyt1b, and 5031439G07Rik isoforms from cellxgene_ISO_labels.h5ad."
+
+[[panels]]
+figure = "Figure 6D"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Posterior coronal spatial pixel enrichment maps and Ensembl GRCm38.102 transcript architectures for Figure 6C isoforms (Gphn, Ntrk2, Abl1, Pcyt1b, 5031439G07Rik) from binned_ISO_ccf.h5ad, annotation_25.nrrd, and Mus_musculus.GRCm38.102.gtf.gz."
+
+# --- Figure 7 (4 panels: 7A-7D; all reproducible from open Zenodo ISO data, CCFv3, and Ensembl GTF/protein features) ---
+
+[[panels]]
+figure = "Figure 7A"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Allen CCFv3 choroid plexus anatomical schematic, spatial pixel enrichment maps, and Ensembl transcript plus Slc31a1 protein-domain architectures for Lepr, Flrt2, Slc31a1, and Atp2b2 isoforms from binned_ISO_ccf.h5ad, annotation_25.nrrd, Mus_musculus.GRCm38.102.gtf.gz, and Ensembl protein-feature annotations."
+
+[[panels]]
+figure = "Figure 7B"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Mean +/- SD choroid plexus area-density enrichment bar plots across three ISO slices (DBSCAN plus alpha-shape choroid plexus boundary) from raw_barcodes_ccf_isoform_samples.parquet and cellxgene_ISO_labels.h5ad."
+
+[[panels]]
+figure = "Figure 7C"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Allen CCFv3 hippocampal CA1, CA2/3, and DG anatomical schematic, spatial pixel enrichment maps, and Ensembl GRCm38.102 transcript architectures for Tafa1, Cd34, Cadm3, and Ifitm10 isoforms from binned_ISO_ccf.h5ad, annotation_25.nrrd, and Mus_musculus.GRCm38.102.gtf.gz."
+
+[[panels]]
+figure = "Figure 7D"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Mean +/- SD hippocampal CA1, CA2/3, and DG area-density enrichment bar plots across three ISO slices (horizontal baseline at enrichment = 1.0) from raw_barcodes_ccf_isoform_samples.parquet, cellxgene_ISO_labels.h5ad, and annotation_25.nrrd."
