@@ -1,9 +1,4 @@
-"""`rp meeting "<topic>"`: assemble a multi-paper workspace built on pack `[profile]` metadata.
-
-Selects verified packs matching a topic or explicit paper IDs, computes shared vs paper-specific `[profile]`
-axes (`species`, `tissues`, `assays`, `cell_types`, `key_genes`) and combined `data_terms`, materializes
-isolated workspaces under `papers/<doi slug>/`, mirrors each paper's `SKILL.md` for progressive disclosure,
-and writes cross-paper scientific guardrails (`MEETING.md`, `AGENTS.md`)."""
+"""`rp meeting "<topic>"`: multi-paper workspace built on pack `[profile]` metadata."""
 import re
 import sys
 from pathlib import Path
@@ -22,8 +17,6 @@ def _slugify(text):
 
 
 def compute_overlap(entries):
-    """Compare `[profile]` fields and `data_terms` across selected pack entries."""
-    # Map normalized term -> (canonical display string, set of paper slugs containing it)
     shared = {}
     by_paper = {e["slug"]: {} for e in entries}
     for key in PROFILE_KEYS:
@@ -164,7 +157,6 @@ def build_meeting(
     quiet=False,
     **_ignored,
 ):
-    """Build a multi-paper meeting folder for `topic`. Returns `(target_path, manifest_dict)`."""
     if min_stage not in search.STAGE_RANK:
         raise SystemExit(f"unknown --min-stage {min_stage!r}; choose from {', '.join(verify.STAGES)}")
     min_rank = search.STAGE_RANK[min_stage]

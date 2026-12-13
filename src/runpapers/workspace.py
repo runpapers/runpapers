@@ -1,6 +1,4 @@
-"""`rp get`: turn a published pack into a working folder for the user's own agent (Claude Code, Codex,
-Antigravity, Gemini CLI, Cursor...). The folder carries the instructions in every form agents look for
-(AGENTS.md, CLAUDE.md, GEMINI.md, .claude/skills, .agents/skills), the recipes, and a link to the cached data."""
+"""`rp get`: materialize a published pack into a local agent workspace."""
 import hashlib
 import io
 import json
@@ -18,7 +16,6 @@ from .registry import PACK_FILE, Pack, Registry, find_root, read_json, sha256_fi
 
 WS_FILE = ".runpapers.json"
 DEFAULT_BASE = os.environ.get("RUNPAPERS_BASE", _SITE)
-# The test questions are the held-out exam for naive-user tests: never copied into a user's workspace.
 NOT_SHIPPED = ("evals/",)
 _PRESERVE_IN_WORKSPACE = {WS_FILE, "out", "analyses", "data", ".rp-incoming"}
 
@@ -28,7 +25,6 @@ def shipped(rel):
 
 
 def _clean_existing_workspace(target):
-    """Remove prior pack files/skill mirrors when refreshing an existing workspace while preserving outputs and analyses."""
     if not target.is_dir() or not (target / WS_FILE).is_file():
         return
     for item in list(target.iterdir()):
@@ -172,7 +168,6 @@ def _copy_pinned_from_github_release(repo, doi, ver, dest, *, expected_sha256, z
 
 
 def _match_index_paper(idx, kind, val):
-    """Find a published paper entry in `index.json` matching `doi` (including `preprint_doi` and `other_dois`), `pmid`, or `pmcid`."""
     papers = (idx or {}).get("papers") or []
     if kind == "doi":
         for p in papers:
@@ -194,7 +189,6 @@ def _match_index_paper(idx, kind, val):
 
 
 def get(ident, dest=None, source=None, fetch_data=False, rp_cmd=None, quiet=False, version=None, unreleased=False, **_ignored):
-    """Create the workspace (latest published version by default; pass `unreleased=True` for local draft packs)."""
     raw_ident = str(ident or "").strip()
     if "@" in raw_ident and not raw_ident.startswith(("http://", "https://")):
         base_ident, inline_ver = raw_ident.rsplit("@", 1)

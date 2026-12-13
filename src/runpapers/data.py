@@ -1,5 +1,4 @@
-"""Fetching a pack's data from its original repository into a local cache, with resume and checksum checks.
-Controlled-access data is never fetched automatically; the user gets the access instructions instead."""
+"""Pack data fetching, local cache management, and checksum verification."""
 import concurrent.futures
 import contextlib
 import hashlib
@@ -23,7 +22,6 @@ SMALL_FILE_MAX_BYTES = 25_000_000
 MAX_FETCH_WORKERS = 8
 _SLEEP = time.sleep
 
-# Keep user-agent classification in exact parity with deploy/cloudflare/worker.js (kindOf).
 _AGENTS_RE = re.compile(
     r"(Claude-User|Claude-Code|ChatGPT-User|Perplexity-User|Google-Agent|Gemini-CLI|"
     r"MistralAI-User|DuckAssistBot|codex|antigravity|cursor|runpapers)",
@@ -43,7 +41,6 @@ _SCRIPTS_RE = re.compile(
 
 
 def classify_ua(ua):
-    """Classify an HTTP User-Agent string as 'agent', 'crawler', 'script', or 'person'."""
     if not ua:
         return "script"
     if _AGENTS_RE.search(ua):
@@ -62,7 +59,6 @@ def _env_truthy(val):
 
 
 def request_headers(action=None, extra=None, env=None):
-    """Build HTTP headers for RunPapers requests: generic User-Agent plus non-identifying counting flags."""
     e = os.environ if env is None else env
     headers = {"User-Agent": UA}
     if action:
@@ -115,7 +111,6 @@ def sweep_dead_temp_dirs(base_dir):
 
 
 def probe_writable_mb(dir_path, min_mb=MIN_TMP_MB):
-    """Return True iff `dir_path` can allocate and write `min_mb` MiB without hitting quota or space errors."""
     probe_path = None
     chunk = b"\0" * (4 * 1024 * 1024)
     rem = max(1, int(min_mb)) * 1024 * 1024
@@ -153,7 +148,6 @@ def _default_tmp_candidate(env=None):
 
 
 def temp_parent(*, min_mb=MIN_TMP_MB, env=None, force_cache=False):
-    """Return `(parent_dir, used_cache_fallback)` with at least `min_mb` MiB writable space."""
     if not force_cache:
         cand = _default_tmp_candidate(env)
         if probe_writable_mb(cand, min_mb):
@@ -165,7 +159,6 @@ def temp_parent(*, min_mb=MIN_TMP_MB, env=None, force_cache=False):
 
 
 def mkdtemp(prefix="rp-", *, min_mb=MIN_TMP_MB, env=None, force_cache=False, with_status=False):
-    """Create a quota-safe temporary directory, falling back to `cache_root() / "tmp"` when `/tmp` is constrained."""
     parent, used_fb = temp_parent(min_mb=min_mb, env=env, force_cache=force_cache)
     full_prefix = f"{prefix.rstrip('-')}-{os.getpid()}-" if used_fb else prefix
     created = Path(tempfile.mkdtemp(prefix=full_prefix, dir=str(parent)))
@@ -173,7 +166,6 @@ def mkdtemp(prefix="rp-", *, min_mb=MIN_TMP_MB, env=None, force_cache=False, wit
 
 
 def cleanup_temp_dir(path, *, env=None):
-    """Remove a temporary directory created by `mkdtemp` and prune an empty `cache_root(env) / "tmp"` parent."""
     if path is None:
         return
     p = Path(path)
@@ -225,7 +217,6 @@ def _merge_or_replace_dir(legacy_dir, slug_dir):
 
 
 def migrate_legacy_dir(parent_dir, doi):
-    """Return `parent_dir / ids.doi_slug(doi)`, renaming legacy two-level `ids.doi_relpath(doi)` on first use."""
     base = Path(parent_dir)
     slug_dir = base / ids.doi_slug(doi)
     legacy_dir = base / ids.doi_relpath(doi)
@@ -238,7 +229,6 @@ def migrate_legacy_dir(parent_dir, doi):
 
 
 def migrate_usertest_dir(parent_dir, doi):
-    """Return `parent_dir / ids.doi_slug(doi)`, renaming legacy `usertest/<prefix>_<suffix>` on first use."""
     base = Path(parent_dir)
     slug_dir = base / ids.doi_slug(doi)
     rel = ids.doi_relpath(doi)
@@ -252,7 +242,6 @@ def migrate_usertest_dir(parent_dir, doi):
 
 
 def rewrite_legacy_verify_paths(pack):
-    """Rewrite legacy two-level or underscore folder paths inside `pack.dir / 'verify'` JSON records without touching DOIs or hashes."""
     from .registry import read_json, write_json
 
     v_dir = pack.dir / "verify"
@@ -302,7 +291,6 @@ def _digest(path, algo):
 
 
 def verified(path, entry):
-    """True when the file matches the entry's size and checksum (cached in <file>.ok while the file is unchanged)."""
     path = Path(path)
     if not path.is_file() or path.stat().st_size != int(entry.get("size", -1)):
         return False
@@ -393,7 +381,6 @@ def _fetch_one(e, dest, quiet=False, cancel=None, log_each=True, clean_part=Fals
 
 
 def fetch(pack, only=None, quiet=False, dest_dir=None, **_ignored):
-    """Make requested open data files (or all open files when only is None) present and verified. Returns {id: path} and notes."""
     if isinstance(only, str):
         only = None
     dd = Path(dest_dir) if dest_dir else data_dir(pack.doi)

@@ -34,7 +34,6 @@ def _current(rec, h):
 
 
 def fits_ci(pack, r):
-    """True when recipe `r` fits the free CI machine (4 CPUs, <= 14 GB RAM, no GPU, < 60 min)."""
     n = pack.recipe_needs(r) if not ("memory_gb" in r and "gpu" in r and "minutes" in r) else r
     return (not bool(n.get("gpu", False))
             and float(n.get("memory_gb", 8)) <= CI_LIMITS["memory_gb"]
@@ -52,7 +51,6 @@ def _measured_minutes(secs):
 
 
 def needs(pack, out_dirs=()):
-    """Per-recipe and total resource needs for `pack`; measured values from completed runs replace estimates."""
     h = pack.content_hash()
     l1 = record(pack, "l1") or {}
     l1_recs = (l1.get("recipes") or {}) if l1.get("pack_hash") == h else {}
@@ -143,7 +141,6 @@ def _all_recipes_pass(pack, rec_map, h):
 
 
 def _can_reuse_hpc_entry(pack, r, old_entry):
-    """True when `old_entry` is a passing `where == 'hpc'` record whose `recipe_hash` matches current `r` and has no env overrides."""
     if not isinstance(old_entry, dict):
         return False
     if old_entry.get("where") != "hpc" or not old_entry.get("pass") or old_entry.get("status", "ok") != "ok":
@@ -204,9 +201,6 @@ def run_l1(
     allow_local_fallback=False,
     disable_network="auto",
 ):
-    """L1 on the registry copy of a pack. Runs recipes that fit CI limits (or all recipes when `sandbox` is set on HPC)
-    and reuses valid HPC records whose `recipe_hash` matches the current recipe code, helpers, declared data checksums,
-    and targets."""
     if sandbox in ("apptainer", "local-isolated"):
         recipes.verify_code_audit(
             pack,
@@ -328,7 +322,6 @@ def _discover_run_dirs(pack, source_path):
 
 
 def _verify_record_provenance(pack, r, res, cur_ch, cur_rh, allow_env_override=False, env=None):
-    """Require runtime `code_hashes` in `result.json` matching `cur_ch`, plus optional `recipe_hash`/`pack_hash` and `RP_*` checks."""
     rid = r["id"]
     script_rel = Path(r["script"]).as_posix()
     cur_script_sha = cur_ch.get(script_rel)
@@ -388,7 +381,6 @@ def _verify_record_provenance(pack, r, res, cur_ch, cur_rh, allow_env_override=F
 
 
 def record_run(pack, source_path, where="hpc", keep_out=None, allow_env_override=False, env=None):
-    """Record external/HPC recipe outputs into verify/l1.json (bound to current pack_hash) and build/l1/<doi>/."""
     h = pack.content_hash()
     findings = list(spec.lint(pack))
     if spec.errors(findings):
@@ -525,7 +517,6 @@ def record_run(pack, source_path, where="hpc", keep_out=None, allow_env_override
 
 
 def record_review(pack, verdict, by, note="", figs=None):
-    """The critic's independent check of every reproduced panel against the published one."""
     if verdict not in ("pass", "revise"):
         raise SystemExit("verdict must be pass or revise")
     l1 = record(pack, "l1")
@@ -539,7 +530,6 @@ def record_review(pack, verdict, by, note="", figs=None):
 
 
 def record_signoff(pack, decision, by, note="", rejected=None):
-    """The human sign-off that grants 'reproduces' (L2). Needs a current passing critic review."""
     if decision not in ("approve", "reject"):
         raise SystemExit("decision must be approve or reject")
     h = pack.content_hash()
@@ -563,7 +553,6 @@ def family(agent):
 
 
 def status(pack):
-    """Badges, stage, components and the next step for one pack."""
     h = pack.content_hash()
     findings = list(spec.lint(pack))
     l1, rv, so = record(pack, "l1"), record(pack, "review"), record(pack, "signoff")
@@ -651,7 +640,6 @@ def tool_available(name):
 
 
 def resources(pack, l1_root=None):
-    """What running this pack costs, combining per-recipe needs with measured L1/HPC runs and usertest timings."""
     out_dirs = [Path(l1_root) / pack.slug] if l1_root else []
     nd = needs(pack, out_dirs=out_dirs)
     outputs_bytes = None

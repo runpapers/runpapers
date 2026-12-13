@@ -70,10 +70,10 @@ source = "repository, release, version"
 license = "..."
 access = "open"                         # controlled: never downloaded by RunPapers; give access_note instead
 
-[[recipes]]                             # one per reproducible main-figure panel
-id = "fig2f"                            # [a-z0-9_-]
+[[recipes]]                             # one per reproducible main-figure (or optional Figure S<N> supplemental) panel
+id = "fig2f"                            # [a-z0-9_-] (e.g. fig2f, figs2b)
 title = "..."
-panel = "Figure 2F"
+panel = "Figure 2F"                     # or "Figure S2B", "Figure S1"
 script = "recipes/fig2f.py"
 data = ["cells"]                        # exact [[data]] ids this recipe reads
 needs = { memory_gb = 6, gpu = false, minutes = 20 }   # builder estimate; measured values replace estimates after a run
@@ -157,11 +157,12 @@ collection = ["BICAN basal ganglia 2026"]
   `tags.unknown`, `tags.missing`).
 
 ## figures.toml and reproduced-figures PDF (outside the content hash)
-`papers/<DOI as a name>/figures.toml` records optional figure titles and every main-figure panel (or sub-panel) that is not reproduced from open data, with its reason:
+`papers/<DOI as a name>/figures.toml` records optional figure titles (`"1".."N"`, plus optional supplemental `"S1".."SM"`) and every main-figure (and included supplemental-figure) panel or sub-panel that is not reproduced from open data, with its reason:
 ```toml
 [titles]
 "1" = "Cross-species single-nucleus and spatial taxonomy"
 "4" = "Conserved cis-regulatory architecture"
+"S1" = "Supplemental validation assay"
 
 [[not_reproduced]]
 panels = "1A top artwork"
@@ -170,9 +171,14 @@ reason = "Schematic anatomical illustration"
 [[not_reproduced]]
 panels = "4A"
 reason = "Schematic experimental workflow"
+
+[[not_reproduced]]
+panels = "S1"
+reason = "Raw gel and smFISH micrographs not deposited"
 ```
 - Like `tags.toml`, `figures.toml` sits **outside `Pack.files()` and `Pack.content_hash()`**, so adding or refining it does not invalidate verification badges or require a new sign-off.
-- `rp lint` validates `figures.toml`: every referenced figure number must either exist in the pack's recipes or account for a wholly non-reproduced main figure via unqualified whole-panel `[[not_reproduced]]` entries (`figures.unknown_figure`; trailing figures after the last recipe figure must also be declared consecutively in `[titles]` or `[[figure]]`), every `[[not_reproduced]]` entry must carry a non-empty `reason` (`figures.reason`), and no unqualified whole panel may duplicate a reproduced recipe panel (`figures.overlap`; qualified sub-panel notes such as `"1A top artwork"` or `"the mouse columns of 6F"` are permitted on figures with reproduced recipes).
+- Canonical figure order everywhere (`figures.toml`, `rp figures` PDF and `--review` PDF, `rp gallery`, and `/papers/<DOI as a name>/`) lists all Main Figures (`1..N`) in ascending numeric order first, followed by any Supplemental Figures (`S1..SM`) in ascending numeric order.
+- `rp lint` validates `figures.toml`: `[titles]` keys match `^S?[1-9]\d*$` (and `[[figure]] number` accepts positive integers or `"1"` / `"S1"`), every referenced figure must either exist in the pack's recipes or account for a wholly non-reproduced figure via unqualified whole-panel `[[not_reproduced]]` entries (`figures.unknown_figure`; contiguous validation applies separately to `1..N` and `S1..SM`, and trailing wholly non-reproduced figures must also be declared in `[titles]` or `[[figure]]`), every `[[not_reproduced]]` entry must carry a non-empty `reason` (`figures.reason`), and no unqualified whole panel may duplicate a reproduced recipe panel (`figures.overlap`; qualified sub-panel notes such as `"1A top artwork"`, `"S3B Channel 1 raw polyT micrograph"`, or `"the mouse columns of 6F"` are permitted on figures with reproduced recipes).
 - `rp figures <DOI>` (and `rp release build <DOI>`) builds the deterministic, A4/US-Letter-printable PDF `runpapers-<DOI as a name>-v<version>-figures.pdf` from verified `build/l1/<DOI as a name>/` outputs on the current `content_hash()`, embedding subset brand fonts (`IBM Plex Sans` and `Source Serif 4`) and recording `figures_pdf`, `figures_pdf_sha256`, `figures_pdf_pages`, and `figures_pdf_bytes` in `verify/release.json` alongside the release `.zip`. The same PDF also sits inside the `.zip`, at the top of its folder next to `README.md`, so whoever opens the zip (or Zenodo's preview of it, which lists every file) finds it first.
 - Published whole-figure pages are included before each reproduced figure page **only** when `[paper] license` is `CC BY` or `CC0`; otherwise each figure page links to the paper/PMC figure. Public files never read images from `refs/`.
 - `rp figures <DOI> --review` writes a private side-by-side comparison copy `build/gallery/<DOI as a name>/review.pdf` placing each crop from `refs/<DOI as a name>/` next to its reproduced panel; `rp ops prepublish` blocks `review.pdf` and `refs/` images from ever being tracked or published.

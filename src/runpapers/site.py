@@ -2087,8 +2087,13 @@ def paper_md(card, base, install="uvx runpapers", results=None, repo="runpapers/
         [r.get("panel") or r.get("id") for r in (card.get("recipes") or [])]
     )
     n_tot_panels = card.get("total_main_panels_count")
+    md_figs = [
+        figures_mod.parse_recipe_panel(r.get("panel"), fallback_id=r["id"], index=i).get("figure")
+        for i, r in enumerate(card.get("recipes") or [])
+    ] + list(card.get("figure_numbers") or []) + list((card.get("not_reproduced") or {}).keys())
+    has_supp_md = any(figures_mod.is_supp_figure(f) for f in md_figs)
     if n_tot_panels and n_tot_panels >= n_panels:
-        panel_word = f"{n_panels} of {n_tot_panels} main-figure panels"
+        panel_word = f"{n_panels} of {n_tot_panels} {'figure' if has_supp_md else 'main-figure'} panels"
     else:
         panel_word = "1 published figure panel" if n_panels == 1 else f"{n_panels} published figure panels"
     u = _public_usage(card.get("usage"), is_new=_card_is_new(card))
@@ -2126,13 +2131,18 @@ def paper_md(card, base, install="uvx runpapers", results=None, repo="runpapers/
         for i, r in enumerate(card.get("recipes") or [])
     }
     not_repro_md = card.get("not_reproduced") or {}
-    for fk in sorted((k for k in not_repro_md if str(k).isdigit() and str(k) not in recipe_figs), key=lambda k: int(k)):
+    unrep_only_keys = [
+        k for k in not_repro_md
+        if figures_mod.normalize_figure_id(k) is not None and str(figures_mod.normalize_figure_id(k)) not in recipe_figs
+    ]
+    for fk in sorted(unrep_only_keys, key=figures_mod.figure_sort_key):
+        fk_norm = figures_mod.normalize_figure_id(fk)
         nr_parts = "; ".join(
             f"{_escape_md_comment(it['panels'])} ({_escape_md_comment(it['reason'])})"
             for it in (not_repro_md.get(fk) or [])
         )
         if nr_parts:
-            lines.append(f"- **Figure {fk} (not reproduced):** {nr_parts}")
+            lines.append(f"- **Figure {fk_norm} (not reproduced):** {nr_parts}")
     if card["recipes"]:
         lines.append(f"- **Totals across all panels:** {fmt_bytes(res.get('data_bytes', card.get('data_bytes', 0)))} unique data, "
                      f"{res.get('memory_gb', 0):g} GB peak RAM, {'GPU' if res.get('gpu') else 'CPU'}, {fmt_minutes(res.get('recipe_minutes', 0))}")
@@ -2558,7 +2568,14 @@ def _fig_match_words(pr):
 
 
 def _short_panel(panel):
-    return re.sub(r"^\s*fig(?:ure)?\.?\s*", "", str(panel or ""), flags=re.I).strip() or str(panel or "")
+    raw = str(panel or "")
+    m = re.match(r"^\s*(supp(?:l(?:ement(?:al|ary)?)?)?\.?\s+)?fig(?:ure)?\.?\s*(.+)$", raw, flags=re.I)
+    if not m:
+        return raw.strip() or raw
+    tail = m.group(2).strip()
+    if m.group(1) and tail and tail[0].isdigit():
+        return f"S{tail}"
+    return tail or raw
 
 
 def _needs_html(card, res):
@@ -2684,7 +2701,7 @@ def _figures_section_html(card, figs, results, rec_by_id):
         if key not in groups:
             groups[key] = []
             order.append(key)
-    order.sort(key=lambda k: (k == "other", int(k) if k.isdigit() else 0))
+    order.sort(key=lambda k: (1, (2, 0, k)) if k == "other" else (0, figures_mod.figure_sort_key(k)))
     out = []
     for key in order:
         cards_html = []
@@ -2703,8 +2720,9 @@ def _figures_section_html(card, figs, results, rec_by_id):
                 f'<figure class="fig" id="panel-{e(r["id"])}">{img}<figcaption><b>{e(_short_panel(r.get("panel") or r["id"]))}</b>'
                 f'{e(title)}<span class="fig-meta">{" · ".join(meta_bits)}</span></figcaption></figure>'
             )
-        if key.isdigit():
-            head = f'<h3><b>Figure {e(key)}</b>{e(titles.get(key, ""))}</h3>'
+        norm_key = figures_mod.normalize_figure_id(key)
+        if norm_key is not None:
+            head = f'<h3><b>Figure {e(norm_key)}</b>{e(titles.get(str(norm_key), titles.get(key, "")))}</h3>'
         else:
             head = '<h3><b>Other panels</b></h3>' if cards_html else ""
         nr_items = not_repro.get(key) or []
@@ -2830,27 +2848,61 @@ def paper_html(card, base, install, figs, results=None, repo="runpapers/runpaper
         [r.get("panel") or r.get("id") for r in (card.get("recipes") or [])]
     )
     n_tot_panels = card.get("total_main_panels_count")
-    fig_nums = card.get("figure_numbers") or sorted(
-        {int(k) for k in ((card.get("figure_titles") or {}).keys()) if str(k).isdigit()}
-    )
-    repro_fig_nums = card.get("reproduced_figure_numbers") or sorted({
-        figures_mod.parse_recipe_panel(r.get("panel"), fallback_id=r["id"], index=i)["figure"]
-        for i, r in enumerate(card.get("recipes") or [])
-    })
+    fig_nums = [
+        figures_mod.normalize_figure_id(f)
+        for f in (
+            card.get("figure_numbers")
+            or sorted(
+                {figures_mod.normalize_figure_id(k) for k in ((card.get("figure_titles") or {}).keys()) if figures_mod.normalize_figure_id(k) is not None},
+                key=figures_mod.figure_sort_key,
+            )
+        )
+        if figures_mod.normalize_figure_id(f) is not None
+    ]
+    repro_fig_nums = [
+        figures_mod.normalize_figure_id(f)
+        for f in (
+            card.get("reproduced_figure_numbers")
+            or sorted(
+                {
+                    figures_mod.parse_recipe_panel(r.get("panel"), fallback_id=r["id"], index=i)["figure"]
+                    for i, r in enumerate(card.get("recipes") or [])
+                },
+                key=figures_mod.figure_sort_key,
+            )
+        )
+        if figures_mod.normalize_figure_id(f) is not None
+    ]
+    if not fig_nums and repro_fig_nums:
+        fig_nums = list(repro_fig_nums)
+    n_supp_tot = sum(1 for f in fig_nums if figures_mod.is_supp_figure(f))
+    n_main_tot = len(fig_nums) - n_supp_tot
     if n_tot_panels and n_tot_panels >= n_panels:
         n_f_tot = len(fig_nums)
         n_f_rep = len(repro_fig_nums)
-        if n_f_tot and n_f_rep < n_f_tot:
+        if n_supp_tot:
+            if n_main_tot and n_f_rep < n_f_tot:
+                lead = f'{n_panels} of {n_tot_panels} figure panels ({n_f_rep} of {n_f_tot} main and supplemental figures)'
+            elif n_main_tot:
+                lead = f'{n_panels} of {n_tot_panels} panels from {n_main_tot} main and {n_supp_tot} supplemental {"figure" if n_supp_tot == 1 else "figures"}'
+            elif n_f_rep < n_f_tot:
+                lead = f'{n_panels} of {n_tot_panels} supplemental-figure panels ({n_f_rep} of {n_f_tot} supplemental figures)'
+            else:
+                lead = f'{n_panels} of {n_tot_panels} panels from {n_f_tot} supplemental {"figure" if n_f_tot == 1 else "figures"}'
+        elif n_f_tot and n_f_rep < n_f_tot:
             lead = f'{n_panels} of {n_tot_panels} main-figure panels ({n_f_rep} of {n_f_tot} main figures)'
         elif n_f_tot:
             lead = f'{n_panels} of {n_tot_panels} panels from {n_f_tot} main {"figure" if n_f_tot == 1 else "figures"}'
         else:
             lead = f'{n_panels} of {n_tot_panels} main-figure panels'
     else:
-        n_main = len(fig_nums) or None
         lead = f'{n_panels} {"panel" if n_panels == 1 else "panels"}'
-        if n_main:
-            lead += f' from {n_main} main {"figure" if n_main == 1 else "figures"}'
+        if n_supp_tot and n_main_tot:
+            lead += f' from {n_main_tot} main and {n_supp_tot} supplemental {"figure" if n_supp_tot == 1 else "figures"}'
+        elif n_supp_tot:
+            lead += f' from {n_supp_tot} supplemental {"figure" if n_supp_tot == 1 else "figures"}'
+        elif n_main_tot:
+            lead += f' from {n_main_tot} main {"figure" if n_main_tot == 1 else "figures"}'
     lead += ", each rebuilt from the original data."
     if n_req:
         lead += f" {n_ok} of {n_req} numbers checked match the paper"

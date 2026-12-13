@@ -41,7 +41,6 @@ def tokenize(text):
 
 
 def query_tokens(query):
-    """Whitespace tokens normalized for `search_text` matching (preserving DOI slashes and gene/assay hyphens)."""
     out = []
     for raw in (query or "").strip().split():
         tok = _ID_PREFIX_RX.sub("", raw.strip()).rstrip("/").strip(".,;:()[]{}\"'").lower()
@@ -79,7 +78,6 @@ def _as_list(val):
 
 
 def entry_tag_slugs(entry, voc=None):
-    """Return `{group: [slug, ...]}` for `entry`, falling back to `[profile]` only when `tags` is completely empty."""
     v = _default_vocab(voc)
     if isinstance(entry.get("tag_slugs"), dict) and set(entry["tag_slugs"]) >= set(vocab.GROUPS):
         return {g: list(entry["tag_slugs"].get(g) or []) for g in vocab.GROUPS}
@@ -108,7 +106,6 @@ def entry_tag_slugs(entry, voc=None):
 
 
 def build_search_text(entry, voc=None):
-    """Pre-lowercased searchable text covering metadata, IDs, `[profile]` genes/cell types, and `vocab` synonyms."""
     v = _default_vocab(voc)
     tags = vocab.normalize_tags(entry.get("tags"))
     prof = entry.get("profile") or {}
@@ -153,8 +150,6 @@ def build_search_text(entry, voc=None):
 
 @functools.lru_cache(maxsize=2048)
 def _term_rx(v):
-    # Short words/acronyms (<= 4 chars), pure numbers, and DOIs require whole-token boundaries on both sides;
-    # longer terms/phrases (>= 5 chars) require a left word boundary and allow word suffixes (plurals/possessives).
     if len(v) <= 4 or v.isdigit() or "/" in v:
         return re.compile(rf"(?<![a-z0-9]){re.escape(v)}(?![a-z0-9])")
     return re.compile(rf"(?<![a-z0-9]){re.escape(v)}")
@@ -195,7 +190,6 @@ def _profile_facet_ok(wanted_list, entry_vals, voc=None, exact_only=False):
 
 
 def _group_filter_ok(group, wanted_list, tag_slugs_map, voc):
-    """OR within `group`: true if `wanted_list` is empty or any wanted value's slug is in `tag_slugs_map[group]`."""
     wanted = _as_list(wanted_list)
     if not wanted:
         return True

@@ -22,7 +22,6 @@ VALID_EFFORTS = ("low", "medium", "high", "xhigh", "max")
 
 
 def validate_effort(effort):
-    """Validate and return a normalized effort level string from `VALID_EFFORTS`."""
     if effort is None:
         return None
     if not isinstance(effort, str):
@@ -34,11 +33,6 @@ def validate_effort(effort):
 
 
 def resolve_model_effort(agent, model=None, effort=None):
-    """Return `(clean_model, clean_effort)` for `agent`, validating effort levels.
-
-    For `claude`, `model` may carry a `:effort` or `@effort` suffix (e.g. `claude-sonnet-5-5:high` or
-    `claude-sonnet-5-5@high`); an explicit `effort` takes precedence when both are provided.
-    """
     raw_model = None if model is None else str(model).strip()
     if raw_model == "":
         raw_model = None
@@ -61,7 +55,6 @@ def resolve_model_effort(agent, model=None, effort=None):
 
 
 def parse_kv_flags(items, flag_name):
-    """Parse repeatable `agent=value` CLI flags into `{agent: value}`."""
     out = {}
     for raw in items or ():
         if not isinstance(raw, str) or "=" not in raw:
@@ -108,7 +101,6 @@ AGENTS = {
 
 
 def build_agent_cmd(agent, prompt, models=None, efforts=None):
-    """Build the subprocess command list for `agent` given `models` and `efforts` dicts."""
     if agent not in AGENTS:
         raise SystemExit(f"unknown agent {agent} (have {', '.join(AGENTS)})")
     clean_model, clean_effort = resolve_model_effort(agent, (models or {}).get(agent), (efforts or {}).get(agent))
@@ -125,7 +117,6 @@ def _is_within(child, parent):
 
 
 def load_extra_evals(extra_evals, *, pack=None, reg_root=None, existing_ids=()):
-    """Load and validate extra private held-out `[[question]]` entries from a TOML file path or list of dicts."""
     if extra_evals is None:
         return []
     if isinstance(extra_evals, (str, Path)):
@@ -218,7 +209,6 @@ def _find_result(root, rid):
 
 
 def agent_env(base_env=None, *, created_dirs=None):
-    """Sanitized environment for naive-user agent sessions, marked internal so runs never inflate public counts."""
     src = os.environ if base_env is None else base_env
     env = {
         k: v
@@ -258,21 +248,16 @@ def _private_redaction_tokens(priv_questions, raw_answers=None, *, include_numer
                 tokens.append(ra.strip())
             elif include_numeric and len(str(ra).strip()) >= 3:
                 tokens.append(str(ra).strip())
-    # Scrub longer strings first so substrings do not fragment longer secret prompts
     return sorted(set(tokens), key=len, reverse=True)
 
 
 def _redact_public_entries(pub_graded, priv_questions):
-    """When private held-out questions are active, persist only boolean `ok` flags per public question so raw agent
-    free-text answers or failure details can never exfiltrate private prompt phrases or numbers into `usertest.json`."""
     if not priv_questions:
         return dict(pub_graded)
     return {qid: {"ok": bool(entry["ok"])} for qid, entry in pub_graded.items()}
 
 
 def _scrub_private_traces(box_dir, priv_questions, raw_answers, pub_graded):
-    """Scrub private question IDs, prompts, expected answers, and raw agent answers (case-insensitively and including
-    JSON-escaped variants) from local `$RUNPAPERS_CACHE` box files."""
     if not box_dir.exists() or not priv_questions:
         return
     base_tokens = _private_redaction_tokens(priv_questions, raw_answers, include_numeric=True)
@@ -321,7 +306,6 @@ def run(
     extra_evals=None,
     extra_evals_path=None,
 ):
-    """Run each agent once; returns the list of run records (also appended to verify/usertest.json)."""
     models = dict(models or {})
     efforts = dict(efforts or {})
     for agent in agents:
@@ -346,7 +330,6 @@ def run(
         raise SystemExit("no recipe to test")
     ci_recs = [r for r in pack.recipes if fits_ci(pack, r)]
     rid = (ci_recs or pack.recipes)[0]["id"]
-    # Serve a fresh site build on a free local port (including this unreleased pack), pointing install at this source tree.
     tmp = data.mkdtemp(prefix="rp-site-")
     httpd = None
     serving = False

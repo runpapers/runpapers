@@ -17,7 +17,6 @@ SKIP_FILES = {".DS_Store", TAGS_FILE, FIGURES_FILE}
 
 
 def find_root(start=None):
-    """The registry root: $RUNPAPERS_HOME, else the nearest parent holding runpapers.toml."""
     env = os.environ.get("RUNPAPERS_HOME")
     if env:
         return Path(env).expanduser().resolve()
@@ -48,7 +47,6 @@ def _clean_num(x, default):
 
 
 def recipe_needs_from_meta(r, data_entries=()):
-    """Declared resource estimates for a recipe dict (0.2 `needs = {...}` or legacy 0.1 `max_*` fields)."""
     raw = r.get("needs") if isinstance(r.get("needs"), dict) else {}
     mem = _clean_num(raw.get("memory_gb", r.get("max_mem_gb", 8)), 8)
     mins = _clean_num(raw.get("minutes", r.get("max_minutes", 20)), 20)
@@ -66,8 +64,6 @@ def recipe_needs_from_meta(r, data_entries=()):
 
 
 class Pack:
-    """One paper's pack: pack.toml (+ targets.toml, evals/questions.toml, SKILL.md, recipes/)."""
-
     def __init__(self, path):
         self.dir = Path(path)
         self.meta = load_toml(self.dir / PACK_FILE)
@@ -118,7 +114,6 @@ class Pack:
 
     @property
     def slug(self):
-        """The DOI as a name (workspace folder, Hugging Face dataset, git tag, skill name): ids.doi_slug."""
         return ids.doi_slug(self.doi)
 
     @property
@@ -180,7 +175,6 @@ class Pack:
         return [t for t in self.targets if t.get("recipe") == rid]
 
     def files(self):
-        """Pack content files (relative, sorted): what the pack hash covers and what `rp get` copies."""
         out = []
         for root, dirs, files in os.walk(self.dir):
             rel_root = Path(root).relative_to(self.dir)
@@ -192,8 +186,6 @@ class Pack:
         return sorted(out)
 
     def content_hash(self):
-        """sha256 over (path, file sha256) of the pack's content. Every badge is bound to this hash, so any change
-        to recipes, targets, data, instructions or questions invalidates the badges until they are re-earned."""
         h = hashlib.sha256()
         for rel in self.files():
             h.update(rel.encode() + b"\0" + sha256_file(self.dir / rel).encode() + b"\n")
@@ -205,7 +197,6 @@ class Pack:
         return sum(int(d.get("size") or 0) for d in rows)
 
     def card(self):
-        """Compact machine-readable profile (index.json, MCP search, meeting organizers)."""
         p = self.paper
         return {
             "doi": self.doi, "pmid": p.get("pmid"), "pmcid": p.get("pmcid"),
@@ -259,7 +250,6 @@ class Registry:
         return out
 
     def planned(self):
-        """Papers listed in a collection, keyed by DOI, with their collection slug and normalized five-group tags."""
         voc = vocab.load(root=self.root)
         promoted_aliases = {ad for pk in self.packs() for ad in pk.alias_dois()}
         out = {}
@@ -280,7 +270,6 @@ class Registry:
         return out
 
     def resolve(self, ident):
-        """Any id (DOI, PMID, PMCID, URL, preprint DOI) -> canonical DOI, using packs then collections. None if unknown."""
         kind, val = ids.parse_id(ident)
         pack_alias_owners = {}
         for pk in self.packs():

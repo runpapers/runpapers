@@ -1,13 +1,4 @@
-"""Model Context Protocol (MCP) server for RunPapers (`rp mcp`).
-
-Implements JSON-RPC 2.0 over `stdio` using only the Python standard library so `uvx runpapers mcp` starts
-instantly with zero extra dependencies, plus an optional Streamable HTTP adapter when `runpapers[mcp]` is installed.
-
-Exposes:
-  - Tools: `search_papers`, `get_paper`, `get_skill` (Skills over MCP), `list_recipes`, `request_paper`
-  - Resources: `skill://runpapers/<DOI as a name>/SKILL.md` (+ `references/{path}` template)
-  - Prompts: `use_paper`
-"""
+"""Model Context Protocol (MCP) server for RunPapers (`rp mcp`)."""
 import json
 import sys
 import urllib.parse

@@ -40,8 +40,6 @@ def normalize_tags(raw):
 
 
 class Vocab:
-    """In-memory view of the five controlled vocabulary files."""
-
     def __init__(self, groups_map=None):
         self.groups = {g: list((groups_map or {}).get(g) or []) for g in GROUPS}
         self.by_label = {g: {} for g in GROUPS}
@@ -66,15 +64,11 @@ class Vocab:
                 for low in lower_set:
                     self._lookup[g].setdefault(low, t)
                     self._syn_slugs[g].setdefault(low, set()).add(slug)
-            # Prefer exact label / slug / scientific_name hits over shared synonyms (e.g. "NHP" shared by Macaque & Marmoset).
             for t in terms:
                 self._lookup[g][t["slug"].lower()] = t
                 self._lookup[g][t["label"].lower()] = t
                 if t.get("scientific_name"):
                     self._lookup[g][t["scientific_name"].lower()] = t
-            # Separate term-exclusive aliases (1 owner) from shared umbrella synonyms (>1 owners, e.g. "NHP", "STRd")
-            # so querying "marmoset" or "Callithrix" never hops through "NHP" to match Macaque-only papers,
-            # while querying "NHP" itself still expands to both Macaque and Marmoset.
             for slug, aset in term_aliases.items():
                 self._exclusive_aliases[g][slug] = {low for low in aset if len(self._syn_slugs[g][low]) == 1}
             for low, owners in self._syn_slugs[g].items():
@@ -95,7 +89,6 @@ class Vocab:
         return group in self.by_label and label in self.by_label[group]
 
     def resolve(self, group, value):
-        """Resolve a slug, case-insensitive label, scientific_name, or unique/first synonym to its term dict."""
         if group not in self._lookup or not isinstance(value, str):
             return None
         q = value.strip()
@@ -121,7 +114,6 @@ class Vocab:
         return t["label"] if t else None
 
     def matching_slugs(self, group, value):
-        """Return the set of canonical slugs in `group` matching `value` (exact slug/label/scientific_name first, else synonyms)."""
         if group not in self.groups or not isinstance(value, str):
             return set()
         q = value.strip()
@@ -140,7 +132,6 @@ class Vocab:
         return hits
 
     def tag_slugs(self, tags):
-        """Convert normalized 5-group `tags` into `{group: [slug, ...]}` preserving order without duplicates."""
         norm = normalize_tags(tags)
         out = {}
         for g in GROUPS:
@@ -153,7 +144,6 @@ class Vocab:
         return out
 
     def term_texts(self, group, value):
-        """All search strings (label, slug, scientific_name, synonyms) associated with `value` in `group`."""
         if not isinstance(value, str) or not value.strip():
             return []
         vals = [value.strip()]
@@ -167,7 +157,6 @@ class Vocab:
         return vals
 
     def suggest(self, group, bad_value):
-        """Return the closest canonical label in `group` (via synonym/slug/scientific_name or fuzzy match), or None."""
         if group not in self._lookup or not isinstance(bad_value, str):
             return None
         q = bad_value.strip()
@@ -182,7 +171,6 @@ class Vocab:
         return None
 
     def expand(self, text, group=None):
-        """Expand `text` to term-exclusive synonyms/scientific names/labels/slugs (or all member terms when `text` itself is a shared umbrella synonym)."""
         q = (text or "").strip().lower()
         if not q:
             return set()
@@ -210,7 +198,6 @@ class Vocab:
 
 
 def from_dict(raw):
-    """Hydrate a `Vocab` instance from an `index.json` or `search.json` `vocab` dictionary."""
     if not isinstance(raw, dict):
         return load()
     groups_map = {}
@@ -231,7 +218,6 @@ def from_dict(raw):
 
 
 def validate_dir(vdir):
-    """Load and validate `vocab/*.toml` from `vdir`. Returns `(Vocab, findings)`."""
     vdir = Path(vdir)
     findings = []
     add = lambda sev, code, msg: findings.append((sev, code, msg))

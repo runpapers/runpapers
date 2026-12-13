@@ -20,22 +20,72 @@ ALLOWED_FIGURE_KEYS = {"number", "title", "published", "published_data"}
 ALLOWED_NOT_REPRO_KEYS = {"panels", "reason", "figure"}
 FIGURE_EXTS_ORDER = (".pdf", ".svg", ".png", ".jpg", ".jpeg")
 
-_UNLETTERED_FIG_RX = re.compile(r"^\s*(?:fig(?:ure)?\.?\s*)?(\d+)\s*$", re.I)
+_FIG_ID_RX = re.compile(r"^([Ss])?([1-9]\d*)$")
+_FIG_PREF_RX = r"(?:(?:(supp(?:l(?:ement(?:al|ary)?)?)?\.?)\s+)?fig(?:ure)?\.?\s*)?"
+_UNLETTERED_FIG_RX = re.compile(rf"^\s*{_FIG_PREF_RX}([Ss]?[1-9]\d*)\s*$", re.I)
 _PANEL_RANGE_CHUNK_RX = re.compile(
-    r"^(?:fig(?:ure)?\.?\s*)?(\d+)?(\s*)([A-Za-z])\s*[-–]\s*(?:(?:fig(?:ure)?\.?\s*)?(\d+)\s*)?([A-Za-z])$",
+    rf"^(?:{_FIG_PREF_RX}([Ss]?[1-9]\d*))?(\s*)([A-Za-z])\s*[-–]\s*(?:{_FIG_PREF_RX}([Ss]?[1-9]\d*)\s*)?([A-Za-z])$",
     re.I,
 )
 _PANEL_ATOM_CHUNK_RX = re.compile(
-    r"^(?:fig(?:ure)?\.?\s*)?(\d+)?(\s*)([A-Za-z]{1,8})$",
+    rf"^(?:{_FIG_PREF_RX}([Ss]?[1-9]\d*))?(\s*)([A-Za-z]{{1,8}})$",
     re.I,
 )
-_FALLBACK_RID_RX = re.compile(r"^fig(?:ure)?[_-]?(\d+)([a-z]*)$", re.I)
+_FALLBACK_RID_RX = re.compile(r"^(?:(s(?:upp)?)[_-]?)?fig(?:ure)?[_-]?(s?[1-9]\d*)([a-z]*)$", re.I)
 _WHOLE_TOKEN_RX = re.compile(
-    r"^(?:fig(?:ure)?\.?\s*)?(\d+)?\s*([A-Za-z])(?:\s*[-–]\s*(?:(\d+)\s*)?([A-Za-z]))?$",
+    rf"^(?:{_FIG_PREF_RX}([Ss]?[1-9]\d*))?\s*([A-Za-z])(?:\s*[-–]\s*(?:{_FIG_PREF_RX}([Ss]?[1-9]\d*)\s*)?([A-Za-z]))?$",
     re.I,
 )
-_EMBEDDED_PANEL_RX = re.compile(r"\b(?:[Ff]ig(?:ure)?\.?\s*)?(\d{1,2})([A-Z])\b")
-_EMBEDDED_FIG_RX = re.compile(r"\b[Ff]ig(?:ure)?\.?\s*(\d{1,2})\b")
+_EMBEDDED_PANEL_RX = re.compile(
+    r"\b(?:(?:(supp(?:l(?:ement(?:al|ary)?)?)?\.?)\s+)?fig(?:ure)?\.?\s*)?([Ss]?[1-9]\d?)([A-Z])\b",
+    re.I,
+)
+_EMBEDDED_FIG_RX = re.compile(
+    r"\b(?:(?:(supp(?:l(?:ement(?:al|ary)?)?)?\.?)\s+)?fig(?:ure)?\.?\s*([Ss]?[1-9]\d?)|([Ss][1-9]\d?))\b",
+    re.I,
+)
+
+
+def normalize_figure_id(val):
+    if isinstance(val, bool) or val is None:
+        return None
+    if isinstance(val, int):
+        return val if val >= 1 else None
+    if isinstance(val, str):
+        m = _FIG_ID_RX.match(val.strip())
+        if m:
+            n = int(m.group(2))
+            return f"S{n}" if m.group(1) else n
+    return None
+
+
+def is_supp_figure(fig_id):
+    return isinstance(fig_id, str) and len(fig_id) >= 2 and fig_id[0] in ("S", "s") and fig_id[1:].isdigit()
+
+
+def figure_number_int(fig_id):
+    fid = normalize_figure_id(fig_id)
+    if isinstance(fid, int):
+        return False, fid
+    if isinstance(fid, str) and fid.startswith("S"):
+        return True, int(fid[1:])
+    return None, 0
+
+
+def figure_sort_key(fig_id):
+    fid = normalize_figure_id(fig_id)
+    if isinstance(fid, int):
+        return (0, fid, "")
+    if isinstance(fid, str):
+        return (1, int(fid[1:]), "")
+    return (2, 0, str(fig_id))
+
+
+def _prefixed_fig_id(supp_tok, fig_tok):
+    fid = normalize_figure_id(fig_tok)
+    if fid is None:
+        return None
+    return f"S{fid}" if (supp_tok and isinstance(fid, int)) else fid
 
 
 def is_open_figure_license(license_str):
@@ -63,7 +113,7 @@ def _parse_structured_recipe_panel(panel_str):
         return None
     mu = _UNLETTERED_FIG_RX.match(raw)
     if mu:
-        return {"figure": int(mu.group(1)), "letters": [], "label": ""}
+        return {"figure": _prefixed_fig_id(mu.group(1), mu.group(2)), "letters": [], "label": ""}
 
     chunks = [c.strip() for c in re.split(r"\s*(?:,|\band\b)\s*", raw, flags=re.I)]
     if not chunks or not all(chunks):
@@ -77,13 +127,13 @@ def _parse_structured_recipe_panel(panel_str):
             mr = _PANEL_RANGE_CHUNK_RX.match(ch_tok)
             if not mr:
                 return None
-            f1 = int(mr.group(1)) if mr.group(1) else fig_num
+            f1 = _prefixed_fig_id(mr.group(1), mr.group(2)) if mr.group(2) else fig_num
             if f1 is None or (fig_num is not None and f1 != fig_num):
                 return None
-            f2 = int(mr.group(4)) if mr.group(4) else f1
+            f2 = _prefixed_fig_id(mr.group(5), mr.group(6)) if mr.group(6) else f1
             if f2 != f1:
                 return None
-            c1, c2 = mr.group(3).upper(), mr.group(5).upper()
+            c1, c2 = mr.group(4).upper(), mr.group(7).upper()
             if ord(c1) > ord(c2):
                 return None
             fig_num = f1
@@ -95,12 +145,12 @@ def _parse_structured_recipe_panel(panel_str):
             ma = _PANEL_ATOM_CHUNK_RX.match(ch_tok)
             if not ma:
                 return None
-            f1 = int(ma.group(1)) if ma.group(1) else fig_num
+            f1 = _prefixed_fig_id(ma.group(1), ma.group(2)) if ma.group(2) else fig_num
             if f1 is None or (fig_num is not None and f1 != fig_num):
                 return None
-            has_fig = bool(ma.group(1))
-            has_space = bool(ma.group(2))
-            alpha_raw = ma.group(3)
+            has_fig = bool(ma.group(2))
+            has_space = bool(ma.group(3))
+            alpha_raw = ma.group(4)
             u = alpha_raw.upper()
             if len(u) >= 2:
                 is_consec = all(ord(u[i + 1]) - ord(u[i]) == 1 for i in range(len(u) - 1))
@@ -132,8 +182,8 @@ def parse_recipe_panel(panel_str, fallback_id="", index=0):
         mf = _FALLBACK_RID_RX.match(str(fallback_id or "").strip())
         if mf:
             if fig_num is None:
-                fig_num = int(mf.group(1))
-            tail = (mf.group(2) or "").upper()
+                fig_num = _prefixed_fig_id(mf.group(1), mf.group(2))
+            tail = (mf.group(3) or "").upper()
             if not letters and tail:
                 is_consec = len(tail) >= 2 and all(ord(tail[i + 1]) - ord(tail[i]) == 1 for i in range(len(tail) - 1))
                 letters = list(tail)
@@ -142,8 +192,13 @@ def parse_recipe_panel(panel_str, fallback_id="", index=0):
                 explicit_unlettered = True
 
     if fig_num is None:
-        nums = re.findall(r"\d+", raw or str(fallback_id or ""))
-        fig_num = int(nums[0]) if nums else 1
+        probe = raw or str(fallback_id or "")
+        ms = re.search(r"(?:^|(?<![A-Za-z])|fig(?:ure)?[_-]?)([Ss][1-9]\d*)", probe, re.I)
+        if ms:
+            fig_num = normalize_figure_id(ms.group(1))
+        else:
+            nums = re.findall(r"[1-9]\d*", probe)
+            fig_num = int(nums[0]) if nums else 1
 
     clean_letters = []
     for ch in letters:
@@ -171,36 +226,51 @@ def classify_not_reproduced_panels(panels_str, explicit_fig=None):
     if not raw:
         return {"ok": False, "error": "panels must be a non-empty string", "is_qualified": False, "figures": [], "whole_panels": []}
 
+    exp_norm = normalize_figure_id(explicit_fig)
     chunks = [c.strip() for c in re.split(r",|\band\b", raw, flags=re.I)]
     if all(chunks):
         whole = []
-        cur_fig = explicit_fig if (isinstance(explicit_fig, int) and not isinstance(explicit_fig, bool)) else None
+        cur_fig = exp_norm
         all_matched = True
         fig_conflict = False
         span_conflict = None
         for ch_tok in chunks:
             mt = _WHOLE_TOKEN_RX.match(ch_tok)
-            if not mt:
-                all_matched = False
-                break
-            tok_fig = int(mt.group(1)) if mt.group(1) else cur_fig
-            if tok_fig is None:
-                all_matched = False
-                break
-            end_fig = int(mt.group(3)) if mt.group(3) else None
-            if end_fig is not None and end_fig != tok_fig:
-                span_conflict = (tok_fig, end_fig)
-                break
-            if explicit_fig is not None and tok_fig != explicit_fig:
-                fig_conflict = True
-                break
-            cur_fig = tok_fig
-            c1 = mt.group(2).upper()
-            c2 = mt.group(4).upper() if mt.group(4) else None
-            span = _expand_letter_span(c1, c2) if c2 else [c1]
-            for letter in span:
-                if (tok_fig, letter) not in whole:
-                    whole.append((tok_fig, letter))
+            if mt:
+                tok_fig = _prefixed_fig_id(mt.group(1), mt.group(2)) if mt.group(2) else cur_fig
+                if tok_fig is None:
+                    all_matched = False
+                    break
+                end_fig = _prefixed_fig_id(mt.group(4), mt.group(5)) if mt.group(5) else None
+                if end_fig is not None and end_fig != tok_fig:
+                    span_conflict = (tok_fig, end_fig)
+                    break
+                if exp_norm is not None and tok_fig != exp_norm:
+                    fig_conflict = True
+                    break
+                cur_fig = tok_fig
+                c1 = mt.group(3).upper()
+                c2 = mt.group(6).upper() if mt.group(6) else None
+                span = _expand_letter_span(c1, c2) if c2 else [c1]
+                for letter in span:
+                    if (tok_fig, letter) not in whole:
+                        whole.append((tok_fig, letter))
+                continue
+            mu = _UNLETTERED_FIG_RX.match(ch_tok)
+            if mu:
+                tok_fig = _prefixed_fig_id(mu.group(1), mu.group(2))
+                if tok_fig is None:
+                    all_matched = False
+                    break
+                if exp_norm is not None and tok_fig != exp_norm:
+                    fig_conflict = True
+                    break
+                cur_fig = tok_fig
+                if (tok_fig, "") not in whole:
+                    whole.append((tok_fig, ""))
+                continue
+            all_matched = False
+            break
         if span_conflict is not None:
             return {
                 "ok": False,
@@ -212,13 +282,13 @@ def classify_not_reproduced_panels(panels_str, explicit_fig=None):
         if fig_conflict:
             return {
                 "ok": False,
-                "error": f"panels {raw!r} conflicts with figure = {explicit_fig}",
+                "error": f"panels {raw!r} conflicts with figure = {exp_norm}",
                 "is_qualified": False,
                 "figures": [],
                 "whole_panels": [],
             }
         if all_matched and whole:
-            figs = sorted({f for f, _ in whole})
+            figs = sorted({f for f, _ in whole}, key=figure_sort_key)
             return {
                 "ok": True,
                 "error": None,
@@ -229,30 +299,32 @@ def classify_not_reproduced_panels(panels_str, explicit_fig=None):
 
     figs_found = []
     for m in _EMBEDDED_PANEL_RX.finditer(raw):
-        fn = int(m.group(1))
-        if fn not in figs_found:
+        if not m.group(3).isupper():
+            continue
+        fn = _prefixed_fig_id(m.group(1), m.group(2))
+        if fn is not None and fn not in figs_found:
             figs_found.append(fn)
     if not figs_found:
         for m in _EMBEDDED_FIG_RX.finditer(raw):
-            fn = int(m.group(1))
-            if fn not in figs_found:
+            fn = _prefixed_fig_id(m.group(1), m.group(2)) if m.group(2) else normalize_figure_id(m.group(3))
+            if fn is not None and fn not in figs_found:
                 figs_found.append(fn)
-    if explicit_fig is not None and isinstance(explicit_fig, int) and not isinstance(explicit_fig, bool):
-        if figs_found and any(fn != explicit_fig for fn in figs_found):
+    if exp_norm is not None:
+        if figs_found and any(fn != exp_norm for fn in figs_found):
             return {
                 "ok": False,
-                "error": f"panels {raw!r} references Figure {figs_found[0]} but entry sets figure = {explicit_fig}",
+                "error": f"panels {raw!r} references Figure {figs_found[0]} but entry sets figure = {exp_norm}",
                 "is_qualified": True,
                 "figures": [],
                 "whole_panels": [],
             }
-        if explicit_fig not in figs_found:
-            figs_found.append(explicit_fig)
+        if exp_norm not in figs_found:
+            figs_found.append(exp_norm)
 
     if not figs_found:
         return {
             "ok": False,
-            "error": f"cannot determine figure number from panels = {raw!r}; write e.g. '4A' or '1A top artwork'",
+            "error": f"cannot determine figure number from panels = {raw!r}; write e.g. '4A', 'S2A', or '1A top artwork'",
             "is_qualified": True,
             "figures": [],
             "whole_panels": [],
@@ -262,7 +334,7 @@ def classify_not_reproduced_panels(panels_str, explicit_fig=None):
         "ok": True,
         "error": None,
         "is_qualified": True,
-        "figures": sorted(figs_found),
+        "figures": sorted(figs_found, key=figure_sort_key),
         "whole_panels": [],
     }
 
@@ -308,14 +380,18 @@ def count_panel_strings(panels):
 
 def _valid_figure_set(pack_figs, declared_figs, whole_nr_figs):
     valid = set(pack_figs)
-    max_pack_fig = max(pack_figs, default=0)
-    for fnum in whole_nr_figs:
-        if 1 <= fnum < max_pack_fig:
-            valid.add(fnum)
-    nxt = max_pack_fig + 1
-    while nxt in declared_figs and nxt in whole_nr_figs:
-        valid.add(nxt)
-        nxt += 1
+    for is_supp in (False, True):
+        mk = (lambda n: f"S{n}") if is_supp else (lambda n: n)
+        seq_pack = [figure_number_int(f)[1] for f in pack_figs if figure_number_int(f)[0] == is_supp]
+        max_p = max(seq_pack, default=0)
+        for f in whole_nr_figs:
+            s_flag, num = figure_number_int(f)
+            if s_flag == is_supp and 1 <= num < max_p:
+                valid.add(mk(num))
+        nxt = max_p + 1
+        while mk(nxt) in declared_figs and mk(nxt) in whole_nr_figs:
+            valid.add(mk(nxt))
+            nxt += 1
     return valid
 
 
@@ -339,16 +415,17 @@ def parse_figures_toml(pack):
     raw_titles = raw.get("titles")
     if isinstance(raw_titles, dict):
         for k, v in raw_titles.items():
-            if str(k).strip().isdigit() and int(str(k).strip()) >= 1 and isinstance(v, str) and v.strip():
-                titles[int(str(k).strip())] = " ".join(v.split())
+            fnum = normalize_figure_id(k) if isinstance(k, str) else None
+            if fnum is not None and isinstance(v, str) and v.strip():
+                titles[fnum] = " ".join(v.split())
 
     raw_figs = raw.get("figure")
     if isinstance(raw_figs, list):
         for entry in raw_figs:
             if not isinstance(entry, dict):
                 continue
-            num = entry.get("number")
-            if isinstance(num, int) and not isinstance(num, bool) and num >= 1:
+            num = normalize_figure_id(entry.get("number"))
+            if num is not None:
                 figure_blocks.add(num)
                 if isinstance(entry.get("title"), str) and entry["title"].strip():
                     titles[num] = " ".join(entry["title"].split())
@@ -364,7 +441,7 @@ def parse_figures_toml(pack):
                 continue
             p_str = " ".join(str(entry.get("panels") or "").split()).strip()
             r_str = " ".join(str(entry.get("reason") or "").split()).strip()
-            exp_fig = entry.get("figure") if isinstance(entry.get("figure"), int) and not isinstance(entry.get("figure"), bool) else None
+            exp_fig = normalize_figure_id(entry.get("figure"))
             if not p_str or not r_str:
                 continue
             cls = classify_not_reproduced_panels(p_str, explicit_fig=exp_fig)
@@ -405,7 +482,7 @@ def summarize_panel_inventory(pack):
 
     declared_figs = set(fig_meta["titles"]) | set(fig_meta["figure_blocks"])
     whole_nr_figs = set(fig_meta["whole_not_reproduced_by_fig"])
-    all_fnums = sorted(_valid_figure_set(pack_figs, declared_figs, whole_nr_figs))
+    all_fnums = sorted(_valid_figure_set(pack_figs, declared_figs, whole_nr_figs), key=figure_sort_key)
 
     total_repro = 0
     total_main = 0
@@ -414,7 +491,7 @@ def summarize_panel_inventory(pack):
         repro_letters = repro_letters_by_fig.get(fnum, set())
         has_unlettered = fnum in unlettered_figs
         n_repro_fig = len(repro_letters) + (1 if has_unlettered and not repro_letters else 0)
-        whole_unrepro = fig_meta["whole_not_reproduced_by_fig"].get(fnum, set())
+        whole_unrepro = {c for c in fig_meta["whole_not_reproduced_by_fig"].get(fnum, set()) if c}
         if has_figures:
             all_letters = repro_letters | whole_unrepro
             n_total_fig = len(all_letters) if all_letters else max(1, n_repro_fig)
@@ -431,7 +508,7 @@ def summarize_panel_inventory(pack):
 
     return {
         "figure_numbers": all_fnums,
-        "reproduced_figure_numbers": sorted(pack_figs),
+        "reproduced_figure_numbers": sorted(pack_figs, key=figure_sort_key),
         "reproduced_panels_count": total_repro,
         "total_main_panels_count": total_main,
         "per_figure": per_figure,
@@ -460,7 +537,7 @@ def lint_figures(pack, add, where=FIGURES_FILE):
         )
 
     pack_figs, reproduced_by_panel = _pack_figure_inventory(pack)
-    figs_disp = ", ".join(str(n) for n in sorted(pack_figs)) or "none"
+    figs_disp = ", ".join(str(n) for n in sorted(pack_figs, key=figure_sort_key)) or "none"
     open_lic = is_open_figure_license(pack.paper.get("license"))
     open_data_ids = {
         d.get("id") for d in (pack.data or []) if isinstance(d, dict) and d.get("access", "open") == "open" and d.get("id")
@@ -473,11 +550,12 @@ def lint_figures(pack, add, where=FIGURES_FILE):
             add("error", "figures.format", f"{where}: [titles] must be a TOML table mapping figure numbers to titles")
         else:
             for k, v in t_tbl.items():
-                ks = str(k).strip()
-                if not ks.isdigit() or int(ks) <= 0:
-                    add("error", "figures.format", f"{where}: [titles] key {k!r} must be a positive figure number string (e.g. '1')")
+                fnum = normalize_figure_id(k) if isinstance(k, str) else None
+                if fnum is None:
+                    add("error", "figures.format", f"{where}: [titles] key {k!r} must be a positive figure id string (e.g. '1' or 'S1')")
                     continue
-                fnum = int(ks)
+                if fnum in seen_title_figs:
+                    add("error", "figures.duplicate", f"{where}: duplicate title/entry for Figure {fnum}")
                 if not isinstance(v, str) or not v.strip():
                     add("error", "figures.title", f"{where}: [titles] entry for Figure {fnum} must be a non-empty string")
                 seen_title_figs.add(fnum)
@@ -492,9 +570,9 @@ def lint_figures(pack, add, where=FIGURES_FILE):
                 extra = sorted(set(entry) - ALLOWED_FIGURE_KEYS)
                 if extra:
                     add("error", "figures.format", f"{where}: [[figure]] #{idx} has unknown key(s) {', '.join(repr(x) for x in extra)}")
-                num = entry.get("number")
-                if isinstance(num, bool) or not isinstance(num, int) or num <= 0:
-                    add("error", "figures.format", f"{where}: [[figure]] #{idx} requires positive integer 'number'")
+                num = normalize_figure_id(entry.get("number"))
+                if num is None:
+                    add("error", "figures.format", f"{where}: [[figure]] #{idx} requires positive figure 'number' (e.g. 1 or 'S1')")
                     continue
                 if num in seen_fig_blocks or (num in seen_title_figs and "title" in entry):
                     add("error", "figures.duplicate", f"{where}: duplicate title/entry for Figure {num}")
@@ -532,15 +610,17 @@ def lint_figures(pack, add, where=FIGURES_FILE):
                 raw_panels = entry.get("panels")
                 raw_reason = entry.get("reason")
                 raw_fig = entry.get("figure")
-                if raw_fig is not None and (isinstance(raw_fig, bool) or not isinstance(raw_fig, int) or raw_fig <= 0):
-                    add("error", "figures.format", f"{where}: [[not_reproduced]] #{idx} 'figure' must be a positive integer")
-                    raw_fig = None
+                exp_fig = None
+                if raw_fig is not None:
+                    exp_fig = normalize_figure_id(raw_fig)
+                    if exp_fig is None:
+                        add("error", "figures.format", f"{where}: [[not_reproduced]] #{idx} 'figure' must be a positive figure id (e.g. 1 or 'S1')")
                 if not isinstance(raw_panels, str) or not raw_panels.strip():
                     add("error", "figures.panels", f"{where}: [[not_reproduced]] #{idx} requires a non-empty 'panels' string")
                     continue
                 if not isinstance(raw_reason, str) or not raw_reason.strip():
                     add("error", "figures.reason", f"{where}: [[not_reproduced]] #{idx} ({raw_panels.strip()!r}) requires a non-empty 'reason'")
-                cls = classify_not_reproduced_panels(raw_panels, explicit_fig=raw_fig)
+                cls = classify_not_reproduced_panels(raw_panels, explicit_fig=exp_fig)
                 if not cls["ok"]:
                     add("error", "figures.panels", f"{where}: [[not_reproduced]] #{idx}: {cls['error']}")
                     continue
@@ -551,14 +631,14 @@ def lint_figures(pack, add, where=FIGURES_FILE):
     declared_figs = seen_title_figs | seen_fig_blocks
     valid_figs = _valid_figure_set(pack_figs, declared_figs, whole_nr_figs)
 
-    for fnum in sorted(seen_title_figs):
+    for fnum in sorted(seen_title_figs, key=figure_sort_key):
         if fnum not in valid_figs:
             add(
                 "error",
                 "figures.unknown_figure",
                 f"{where}: Figure {fnum} in [titles] does not exist in pack recipes (have: {figs_disp}) and has no whole-panel [[not_reproduced]] entries",
             )
-    for num in sorted(seen_fig_blocks):
+    for num in sorted(seen_fig_blocks, key=figure_sort_key):
         if num not in valid_figs:
             add(
                 "error",
@@ -583,19 +663,22 @@ def lint_figures(pack, add, where=FIGURES_FILE):
                 )
         for fnum, ch in cls["whole_panels"]:
             owner = reproduced_by_panel.get((fnum, ch)) or reproduced_by_panel.get((fnum, ""))
+            if owner is None and ch == "":
+                owner = next((v for (fn, _), v in reproduced_by_panel.items() if fn == fnum), None)
+            p_tok = f"panel {fnum}{ch}" if ch else f"Figure {fnum}"
             if owner is not None:
                 owner_rid, owner_disp = owner
                 add(
                     "error",
                     "figures.overlap",
-                    f"{where}: panel {fnum}{ch} in [[not_reproduced]] is already reproduced by recipe "
-                    f"{owner_rid!r} ({owner_disp}); qualify sub-panels if only part was excluded (e.g. '{fnum}{ch} top artwork')",
+                    f"{where}: {p_tok} in [[not_reproduced]] is already reproduced by recipe "
+                    f"{owner_rid!r} ({owner_disp}); qualify sub-panels if only part was excluded (e.g. '{fnum}{ch or 'A'} top artwork')",
                 )
-            elif (fnum, ch) in seen_whole_unrepro:
+            elif (fnum, ch) in seen_whole_unrepro or (fnum, "") in seen_whole_unrepro or (ch == "" and any(fn == fnum for fn, _ in seen_whole_unrepro)):
                 add(
                     "error",
                     "figures.duplicate",
-                    f"{where}: panel {fnum}{ch} is listed more than once in [[not_reproduced]]",
+                    f"{where}: {p_tok} is listed more than once in [[not_reproduced]]",
                 )
             else:
                 seen_whole_unrepro[(fnum, ch)] = panels_clean
@@ -628,6 +711,29 @@ def _safe_contained_file(cand, allowed_dir, *, reject_symlinks_strict=False, con
     if rp.stat().st_size <= 0:
         return None
     return rp
+
+
+def match_ref_crops(refs_dir, rid, *, exts=FIGURE_EXTS_ORDER):
+    if refs_dir is None:
+        return []
+    base = Path(refs_dir)
+    if base.is_symlink() or not base.is_dir():
+        return []
+    rid_lo = str(rid or "").strip().lower()
+    if not rid_lo:
+        return []
+    matches = []
+    for p in sorted(base.iterdir()):
+        if exts is not None and p.suffix.lower() not in exts:
+            continue
+        stem_lo = p.stem.lower()
+        if stem_lo != rid_lo and not (stem_lo.startswith(rid_lo) and not stem_lo[len(rid_lo)].isalnum()):
+            continue
+        rp_ref = _safe_contained_file(p, base)
+        if rp_ref is not None:
+            matches.append(rp_ref)
+    matches.sort(key=lambda p: (0 if p.stem.lower() == f"{rid_lo}-published" else (1 if p.stem.lower() == rid_lo else 2), p.name))
+    return matches
 
 
 def _pick_recipe_figure_file(rdir, res_figures=None):
@@ -906,7 +1012,11 @@ def _resolve_open_published_figure(reg, pack, fig_num, fig_pub_spec, published_d
                 return cand
 
     if pub_base.is_dir():
-        stems = (f"figure-{fig_num}", f"figure{fig_num}", f"fig-{fig_num}", f"fig{fig_num}")
+        fl = str(fig_num).lower()
+        stems = list(dict.fromkeys((
+            f"figure-{fl}", f"figure{fl}", f"fig-{fl}", f"fig{fl}",
+            f"figure-{fig_num}", f"figure{fig_num}", f"fig-{fig_num}", f"fig{fig_num}",
+        )))
         for stem in stems:
             for ext in FIGURE_EXTS_ORDER:
                 raw_cand = pub_base / f"{stem}{ext}"
@@ -1009,14 +1119,8 @@ def build_manifest(
         runtime_txt = _format_runtime(where_val, secs_val, verify.fits_ci(pack, r))
 
         ref_crop_path = None
-        if review and refs_base is not None and not refs_base.is_symlink() and refs_base.is_dir():
-            matches = []
-            for p in sorted(refs_base.glob(f"{rid}*.*")):
-                if p.suffix.lower() not in FIGURE_EXTS_ORDER:
-                    continue
-                rp_ref = _safe_contained_file(p, refs_base)
-                if rp_ref is not None:
-                    matches.append(rp_ref)
+        if review:
+            matches = match_ref_crops(refs_base, rid, exts=FIGURE_EXTS_ORDER)
             if matches:
                 ref_crop_path = str(matches[0])
 
@@ -1100,7 +1204,7 @@ def build_manifest(
                 fig_match_summary = f"Matches {fig_req_ok} of {fig_req_tot} required {r_word} ({fig_opt_diff} known {d_word})"
 
         compare_url = (
-            f"https://pmc.ncbi.nlm.nih.gov/articles/{pmcid}/#fig{fnum}"
+            f"https://pmc.ncbi.nlm.nih.gov/articles/{pmcid}/#fig{str(fnum).lower()}"
             if pmcid
             else f"https://doi.org/{pack.doi}"
         )
@@ -1175,7 +1279,10 @@ def build_manifest(
         "pdf_date": pdf_date,
         "reproduced_panels_count": total_repro_panels,
         "total_main_panels_count": total_main_panels,
-        "panels_headline": f"{total_repro_panels} of {total_main_panels} main-figure panels reproduced",
+        "panels_headline": (
+            f"{total_repro_panels} of {total_main_panels} "
+            f"{'figure' if any(is_supp_figure(fn) for fn in inv['figure_numbers']) else 'main-figure'} panels reproduced"
+        ),
         "copy_prompt": (
             f"Use RunPapers to work with the data of DOI {pack.doi}: "
             f"reproduce a figure, then answer my question."

@@ -120,8 +120,7 @@ def l1_out(reg, pack):
 
 
 def gallery(reg, pack, refs_dir=None):
-    """build/gallery/<DOI as a name>/index.html: each panel's published image (private, if available) next to ours, with the
-    target table. This is what the critic and the PI look at before signing off."""
+    from . import figures as figures_mod
     refs = Path(refs_dir or os.environ.get("RUNPAPERS_REFS", reg.root / "refs")) / pack.slug
     out = reg.root / "build" / "gallery" / pack.slug
     out.mkdir(parents=True, exist_ok=True)
@@ -129,7 +128,11 @@ def gallery(reg, pack, refs_dir=None):
     e = lambda x: html.escape(str(x))
     items, panels = [], []
     l1_cur = l1 if l1.get("pack_hash") == pack.content_hash() else {}
-    for r in pack.recipes:
+    ordered_recipes = sorted(
+        ((figures_mod.parse_recipe_panel(r.get("panel"), fallback_id=r.get("id", ""), index=idx), r) for idx, r in enumerate(pack.recipes)),
+        key=lambda pair: (figures_mod.figure_sort_key(pair[0]["figure"]), pair[0]["sort_key"]),
+    )
+    for p_info, r in ordered_recipes:
         rid = r["id"]
         nd = pack.recipe_needs(r)
         hpc = not fits_ci(pack, r)
@@ -137,7 +140,7 @@ def gallery(reg, pack, refs_dir=None):
         res = read_json(rdir / "result.json") or ((l1_cur.get("recipes") or {}).get(rid) or {})
         ours = ([rdir / f for f in res["figures"] if (rdir / f).is_file()] if res.get("figures") and rdir.is_dir()
                 else (sorted(rdir.glob("*.png")) if res and rdir.is_dir() else []))
-        theirs = sorted(refs.glob(f"{rid}*.*")) if refs.is_dir() else []
+        theirs = figures_mod.match_ref_crops(refs, rid, exts=figures_mod.FIGURE_EXTS_ORDER)
         targets = pack.targets_for(rid)
         if res.get("checks"):
             checks = "".join(
@@ -162,10 +165,11 @@ def gallery(reg, pack, refs_dir=None):
         none_repro = "not run yet (HPC recipe)" if not res and hpc else "none"
         imgs = lambda ps, lab: "".join(f"<figure><figcaption>{lab}: {e(p.name)}</figcaption><img src='file://{e(str(p))}' alt='{e(lab)}: {e(p.name)}'></figure>" for p in ps) \
             or f"<figure><figcaption>{lab}</figcaption><p class='mut'>{'none (published images are kept privately in refs/ until the paper license allows showing them)' if lab == 'Published' else none_repro}</p></figure>"
-        items.append(f"<section><h2>{e(r.get('panel', ''))} · <code>{e(rid)}</code> {needs_pill} · {run_state}</h2>"
+        panel_lbl = r.get("panel") or p_info["panel_display"]
+        items.append(f"<section><h2>{e(panel_lbl)} · <code>{e(rid)}</code> {needs_pill} · {run_state}</h2>"
                      f"<p>{e(r.get('title', ''))}</p><div class='pair'>{imgs(theirs, 'Published')}{imgs(ours, 'Reproduced')}</div>"
                      f"<table><tr><th>Metric</th><th>Paper</th><th>Ours</th><th></th><th>Detail</th><th>Source</th></tr>{checks}</table></section>")
-        panels.append({"recipe": rid, "panel": r.get("panel"), "needs": nd, "where": where, "pass": res.get("pass"),
+        panels.append({"recipe": rid, "panel": panel_lbl, "needs": nd, "where": where, "pass": res.get("pass"),
                        "ours": [str(p) for p in ours], "published": [str(p) for p in theirs], "checks": res.get("checks", [])})
     page = f"""<!doctype html><meta charset=utf-8><title>Sign-off: {e(pack.title)}</title>
 <style>body{{font:15px/1.5 system-ui,sans-serif;max-width:1200px;margin:20px auto;padding:0 16px;color:#1d2230}}

@@ -11,7 +11,6 @@ EFETCH = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?"
 MAX_PER_GROUP = 6
 SKIP_GROUPS = ("collection",)
 SKIP_SLUGS = {("disease", "none")}
-# Synonyms that are right inside a curated record but too broad in an abstract.
 SKIP_SYNONYMS = {
     s.lower() for s in (
         "brain", "cortex", "spatial", "control", "normal", "healthy", "tau", "amyloid", "iPSC", "hESC",
@@ -41,9 +40,6 @@ _last_call = [0.0]
 
 
 def fetch_pubmed(pmid, timeout=30, tries=3):
-    """One PubMed record as plain fields: title, abstract, mesh (descriptor names), keywords; {} when PubMed has no
-    such record. Stays under NCBI's 3 requests a second and retries a busy or failed call; raises OSError when PubMed
-    can't be reached, so the paper is tagged again at the next sync instead of from its title alone."""
     url = EFETCH + urllib.parse.urlencode({"db": "pubmed", "id": str(pmid), "retmode": "xml"})
     req = urllib.request.Request(url, headers={"User-Agent": _ua()})
     err = None
@@ -80,7 +76,6 @@ def parse_pubmed_xml(raw):
 
 
 def _aliases(term):
-    """Strings that may assign `term` from free text, strictest first."""
     out = [term["label"]]
     if term.get("scientific_name"):
         out.append(term["scientific_name"])
@@ -92,17 +87,14 @@ def _aliases(term):
 
 
 def _found(alias, text):
-    # Acronyms (no lowercase letters, or short mixed-case like "STRd") must match case and stand alone.
     acronym = alias.upper() == alias or (len(alias) <= 4 and not alias.islower())
     pat = r"(?<![A-Za-z0-9])" + re.escape(alias) + r"(?![A-Za-z0-9])"
     if not acronym:
-        # Allow a plural or possessive ending on words ("Putamens", "Parkinson's disease").
         pat = r"(?<![A-Za-z0-9])" + re.escape(alias) + r"(?:s|es|'s)?(?![A-Za-z0-9])"
     return re.search(pat, text, 0 if acronym else re.I) is not None
 
 
 def suggest(record, voc=None):
-    """{group: [label, ...]} for a PubMed-style record (title, abstract, mesh, keywords). Empty groups are omitted."""
     voc = voc or vocab.load()
     record = record or {}
     mesh = [m for m in (record.get("mesh") or []) if m]
@@ -127,7 +119,6 @@ def suggest(record, voc=None):
 
 
 def tags_for(pmid=None, title="", abstract="", voc=None, fetch=fetch_pubmed):
-    """Tags for one paper: from its PubMed record when there is a PMID, else from the title and abstract given."""
     rec = fetch(pmid) if pmid else {}
     if not rec:
         rec = {"title": title or "", "abstract": abstract or ""}

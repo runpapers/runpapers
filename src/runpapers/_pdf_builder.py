@@ -1056,7 +1056,11 @@ def render_public_pdf(manifest: dict, out_pdf: Path, meta_out: Path):
                     else (
                         "Remaining panels of this figure not reproduced in this pack:"
                         if fp.get("spilled_from_panels")
-                        else "All main-figure panels of this figure are accounted for below:"
+                        else (
+                            "All panels of this figure are accounted for below:"
+                            if str(fp.get("heading") or "").startswith("Figure S")
+                            else "All main-figure panels of this figure are accounted for below:"
+                        )
                     )
                 )
                 c.drawString(MARGIN_X + 14.0, card_top - 31.0, card_sub)

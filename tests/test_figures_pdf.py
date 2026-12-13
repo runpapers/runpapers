@@ -2818,6 +2818,359 @@ class FiguresPdfTests(unittest.TestCase):
         ):
             self.assertIn(sentinel, full_rev_txt, f"missing sentinel {sentinel!r} in review PDF")
 
+    def test_19_supplemental_figures_s1_to_s9_parsing_lint_inventory_pdf_gallery_and_site(self):
+        """Supplemental Figures S1-S99 parse, lint, inventory, sort after Main Figures 1..N, pair 1:1 with
+        `refs/<slug>/<rid>-published.png` in `review.pdf` and `gallery/index.html`, and render cleanly on the website."""
+        # 1. `parse_recipe_panel` and `count_panel_strings` across supplemental and main-figure panel forms
+        panel_cases = (
+            ("Figure S2B", "custom", "S2", ["B"], "B", False, "Figure S2B"),
+            ("Figure S2A-C", "custom", "S2", ["A", "B", "C"], "A-C", False, "Figure S2A-C"),
+            ("Figure S2A–S2C", "custom", "S2", ["A", "B", "C"], "A-C", False, "Figure S2A-C"),
+            ("Fig. S8C, D", "custom", "S8", ["C", "D"], "C, D", False, "Figure S8C, D"),
+            ("Figure S8C and S8D", "custom", "S8", ["C", "D"], "C, D", False, "Figure S8C, D"),
+            ("Figure S8R, S", "custom", "S8", ["R", "S"], "R, S", False, "Figure S8R, S"),
+            ("Figure S3BC", "custom", "S3", ["B", "C"], "B-C", False, "Figure S3B-C"),
+            ("Supplementary Figure 2B", "custom", "S2", ["B"], "B", False, "Figure S2B"),
+            ("Supplemental Figure S4A-B", "custom", "S4", ["A", "B"], "A-B", False, "Figure S4A-B"),
+            ("Figure S1", "figs1", "S1", [], "", True, "Figure S1"),
+            ("", "figs2b", "S2", ["B"], "B", False, "Figure S2B"),
+            ("", "fig_s2b", "S2", ["B"], "B", False, "Figure S2B"),
+            ("", "figures2b", "S2", ["B"], "B", False, "Figure S2B"),
+            ("", "figs1", "S1", [], "", True, "Figure S1"),
+            ("", "fig_s1", "S1", [], "", True, "Figure S1"),
+            ("Figure 1S", "fig1s", 1, ["S"], "S", False, "Figure 1S"),
+            ("", "fig1s", 1, ["S"], "S", False, "Figure 1S"),
+        )
+        for raw_p, fb_id, exp_fig, exp_letters, exp_lbl, exp_unlet, exp_disp in panel_cases:
+            got = figures.parse_recipe_panel(raw_p, fallback_id=fb_id)
+            self.assertEqual(got["figure"], exp_fig, (raw_p, fb_id))
+            self.assertEqual(got["letters"], exp_letters, (raw_p, fb_id))
+            self.assertEqual(got["label"], exp_lbl, (raw_p, fb_id))
+            self.assertEqual(got["unlettered_whole"], exp_unlet, (raw_p, fb_id))
+            self.assertEqual(got["panel_display"], exp_disp, (raw_p, fb_id))
+
+        self.assertEqual(
+            figures.count_panel_strings(["Figure 2A-D", "Figure S1", "Figure S2B-C", "Fig. S8C, D"]),
+            4 + 1 + 2 + 2,
+        )
+        self.assertEqual(figures.count_panel_strings(["Figure 2A-S2B"]), 1)
+        self.assertEqual(figures.count_panel_strings(["Figure S2A-S3B"]), 1)
+        self.assertEqual(
+            figures.classify_not_reproduced_panels("S2A-B"),
+            {"ok": True, "error": None, "is_qualified": False, "figures": ["S2"], "whole_panels": [("S2", "A"), ("S2", "B")]},
+        )
+        self.assertEqual(
+            figures.classify_not_reproduced_panels("Channel 1 raw polyT micrograph", explicit_fig="S3"),
+            {"ok": True, "error": None, "is_qualified": True, "figures": ["S3"], "whole_panels": []},
+        )
+        self.assertEqual(figures.normalize_figure_id(1), 1)
+        self.assertEqual(figures.normalize_figure_id("1"), 1)
+        self.assertEqual(figures.normalize_figure_id("s9"), "S9")
+
+        # 2. Build a verified CC-BY-4.0 pack covering Main Figures 1-2 + Supplemental Figures S1-S9
+        #    (intentionally listing recipes out of order in `pack.toml` to verify canonical sort everywhere).
+        reg_root = self.tmp / "supp-reg"
+        (reg_root / "papers").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / "runpapers.toml", reg_root / "runpapers.toml")
+        shutil.copytree(ROOT / "vocab", reg_root / "vocab")
+        shutil.copytree(ROOT / "collections", reg_root / "collections")
+        shutil.copytree(ROOT / "brand", reg_root / "brand")
+        os.environ["RUNPAPERS_HOME"] = str(reg_root)
+
+        doi = "10.9999/supp.s1.s9.2026"
+        d_pk = reg_root / "papers" / ids.doi_slug(doi)
+        (d_pk / "recipes").mkdir(parents=True)
+        (d_pk / "evals").mkdir()
+        csv_b = b"sample,val\ns1,12\ns2,18\n"
+        cdir = data.data_dir(doi)
+        cdir.mkdir(parents=True, exist_ok=True)
+        (cdir / "counts.csv").write_bytes(csv_b)
+        png_hex = make_valid_png(320, 200, rgb=(48, 60, 128)).hex()
+
+        # Deliberately unsorted order in pack.toml: S9, S2, 2, S3..S8
+        recipe_defs = [
+            ("figs9a", "Figure S9A-D", "Hippocampal isoform controls"),
+            ("figs2b", "Figure S2B", "Transcript length distribution"),
+            ("figs2c", "Figure S2C", "Transcript GC content"),
+            ("fig2ab", "Figure 2A-B", "Whole-transcriptome replicate reproducibility"),
+            ("figs3a", "Figure S3A", "CCF registration landmarks"),
+            ("figs3b", "Figure S3B", "Nissl anatomical overlay"),
+            ("figs4ac", "Figure S4A-C", "Anterior Hotspot module robustness"),
+            ("figs5ad", "Figure S5A-D", "Single-cell reference integration"),
+            ("figs6ac", "Figure S6A-C", "Ligand-receptor permutation controls"),
+            ("figs7ac", "Figure S7A-C", "Posterior Hotspot isoform modules"),
+            ("figs8cd", "Fig. S8C, D", "Cortical IT pseudotime trajectories"),
+            ("figs8ab", "Figure S8A-B", "Cortical layer isoform gradients"),
+        ]
+        r_blocks, t_blocks = [], []
+        for idx_r, (rid, p_lbl, r_title) in enumerate(recipe_defs, 1):
+            rec_png_hex = make_valid_png(320, 200, rgb=(40 + idx_r * 6, 55 + idx_r * 4, 128)).hex()
+            (d_pk / "recipes" / f"{rid}.py").write_text(
+                textwrap.dedent(f"""\
+                    import json, os
+                    from pathlib import Path
+                    out = Path(os.environ["RP_OUT_DIR"])
+                    (out / "{rid}.png").write_bytes(bytes.fromhex("{rec_png_hex}"))
+                    (out / "metrics.json").write_text(json.dumps({{"val": {idx_r}}}))
+                """),
+                encoding="utf-8",
+            )
+            r_blocks.append(
+                f'[[recipes]]\nid = "{rid}"\ntitle = "{r_title}"\npanel = "{p_lbl}"\n'
+                f'script = "recipes/{rid}.py"\ndata = ["counts"]\nneeds = {{ memory_gb = 2, gpu = false, minutes = 1 }}\n'
+            )
+            t_blocks.append(
+                f'[[target]]\nrecipe = "{rid}"\nmetric = "val"\nexpected = {idx_r}\n'
+                f'tolerance = {{ exact = true }}\nsource = "{p_lbl}"\n'
+            )
+
+        (d_pk / "pack.toml").write_text(
+            textwrap.dedent(f"""\
+                spec = "runpapers/0.2"
+                [paper]
+                doi = "{doi}"
+                pmid = "42462710"
+                pmcid = "PMC12345678"
+                title = "Isoform-resolved spatial atlas with Supplemental Figures S1-S9"
+                first_author = "Limor Cohen"
+                senior_author = "Xiaowei Zhuang"
+                journal = "Cell"
+                year = 2026
+                license = "CC-BY-4.0"
+                [pack]
+                version = "0.1.0"
+                summary = "Tests main Figures 1-2 plus Supplemental Figures S1-S9 end to end."
+                license = "CC-BY-4.0"
+                maintainers = [{{ name = "RunPapers" }}]
+                [[data]]
+                id = "counts"
+                url = "https://example.org/counts.csv"
+                size = {len(csv_b)}
+                md5 = "{hashlib.md5(csv_b).hexdigest()}"
+                source = "Zenodo"
+                license = "CC-BY-4.0"
+            """)
+            + "".join(r_blocks),
+            encoding="utf-8",
+        )
+        (d_pk / "targets.toml").write_text("".join(t_blocks), encoding="utf-8")
+        (d_pk / "SKILL.md").write_text(
+            f"---\nname: {ids.skill_name(doi)}\ndescription: Test\n---\n# Test\n"
+            "## What this paper did and found\nSummary.\n## Data\ncounts.csv.\n## Recipes\nAll.\n"
+            "## Guardrails\nAnimals are replicates.\n## Answering new questions\nGroup by animal.\n",
+            encoding="utf-8",
+        )
+        (d_pk / "evals" / "questions.toml").write_text(
+            "".join(
+                f'[[question]]\nid = "q{i}"\nask = "Question {i}?"\nanswer = {i}\ntolerance = {{ exact = true }}\nsource = "p.{i}"\n'
+                for i in range(1, 4)
+            ),
+            encoding="utf-8",
+        )
+        (d_pk / "tags.toml").write_text(
+            'species = ["Mouse"]\ntissue_cell = ["Cerebral cortex"]\ndata_type = ["Spatial transcriptomics"]\n'
+            'disease = ["None (healthy donors)"]\n',
+            encoding="utf-8",
+        )
+
+        valid_supp_toml = textwrap.dedent("""\
+            [titles]
+            "1" = "RT&T-AMP chemistry overview"
+            "2" = "Whole-transcriptome MERFISH in mouse brain"
+            "S1" = "Unlettered gel and probe validation"
+            "s2" = "Bulk amplification length and GC bias"
+            "S4" = "Anterior Hotspot sensitivity"
+            "S5" = "Reference cell-type alignment"
+            "S6" = "Ligand-receptor colocalization controls"
+            "S7" = "Posterior Hotspot isoform modules"
+            "S8" = "Cortical layer isoform gradients"
+            "S9" = "Choroid plexus and hippocampal controls"
+
+            [[figure]]
+            number = "S3"
+            title = "CCF registration and Allen ISH correlation"
+
+            [[not_reproduced]]
+            panels = "1A-B"
+            reason = "Schematic and un-deposited smFISH micrographs"
+
+            [[not_reproduced]]
+            panels = "S1"
+            reason = "Unlettered wet-lab gel image; raw exposure not deposited"
+
+            [[not_reproduced]]
+            panels = "S2A"
+            reason = "Amplified bulk RNA-seq raw FASTQ files were not deposited"
+
+            [[not_reproduced]]
+            panels = "S3B Channel 1 raw polyT micrograph"
+            reason = "Raw polyT fluorescence micrograph not deposited"
+        """)
+        (d_pk / "figures.toml").write_text(valid_supp_toml, encoding="utf-8")
+
+        reg = Registry(reg_root)
+        pk = reg.pack(doi)
+        self.assertEqual(spec.lint(pk, expected_dir=pk.dir), [])
+
+        # Verify canonical order & exact panel counts:
+        # Reproduced: Fig 2 (2) + S2 (2) + S3 (2) + S4 (3) + S5 (4) + S6 (3) + S7 (3) + S8 (4) + S9 (4) = 27
+        # Not reproduced whole: Fig 1 (2: 1A-B) + S1 (1: unlettered S1) + S2 (1: S2A) = 4 -> total = 31
+        inv = figures.summarize_panel_inventory(pk)
+        expected_figs = [1, 2, "S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9"]
+        self.assertEqual(inv["figure_numbers"], expected_figs)
+        self.assertEqual(inv["reproduced_figure_numbers"], [2, "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9"])
+        self.assertEqual(inv["reproduced_panels_count"], 27)
+        self.assertEqual(inv["total_main_panels_count"], 31)
+        self.assertEqual(inv["per_figure"][1], {"reproduced": 0, "total": 2})
+        self.assertEqual(inv["per_figure"]["S1"], {"reproduced": 0, "total": 1})
+        self.assertEqual(inv["per_figure"]["S2"], {"reproduced": 2, "total": 3})
+        self.assertEqual(inv["per_figure"]["S3"], {"reproduced": 2, "total": 2})
+
+        # Trailing contiguous wholly non-reproduced `S10` passes when declared, and sorts AFTER `S9` (not after `S1`)
+        trailing_s10 = valid_supp_toml + (
+            '\n[[figure]]\nnumber = "S10"\ntitle = "Trailing histology validation"\n'
+            '[[not_reproduced]]\npanels = "S10A-B"\nreason = "Wet-lab histology"\n'
+        )
+        (d_pk / "figures.toml").write_text(trailing_s10, encoding="utf-8")
+        pk_s10 = reg.pack(doi)
+        self.assertEqual(spec.lint(pk_s10, expected_dir=pk_s10.dir), [])
+        inv_s10 = figures.summarize_panel_inventory(pk_s10)
+        self.assertEqual(inv_s10["figure_numbers"], [*expected_figs, "S10"])
+        self.assertEqual(inv_s10["total_main_panels_count"], 33)
+
+        # Negative lint cases for supplemental figures
+        bad_supp_cases = (
+            ('[titles]\n"S0" = "Zero"\n', "figures.format"),
+            ('[titles]\n"01" = "Leading zero"\n', "figures.format"),
+            ('[titles]\n"S01" = "Leading zero supp"\n', "figures.format"),
+            ('[titles]\n"s2" = "Lower"\n"S2" = "Upper"\n', "figures.duplicate"),
+            ('[[figure]]\nnumber = "S0"\ntitle = "Bad"\n', "figures.format"),
+            ('[[not_reproduced]]\npanels = "S10A-B"\nreason = "Undeclared trailing S10"\n', "figures.unknown_figure"),
+            ('[titles]\n"S12" = "Non-contiguous"\n[[not_reproduced]]\npanels = "S12A"\nreason = "Skipped S10-S11"\n', "figures.unknown_figure"),
+            ('[titles]\n"S1" = "Missing NR"\n', "figures.unknown_figure"),
+            ('[[not_reproduced]]\npanels = "S1 Channel 1 micrograph"\nreason = "Qualified on 0-recipe S1"\n', "figures.unknown_figure"),
+            ('[[not_reproduced]]\npanels = "S2B"\nreason = "Overlaps figs2b"\n', "figures.overlap"),
+            ('[[not_reproduced]]\npanels = "S3"\nreason = "Unlettered S3 overlaps lettered figs3a"\n', "figures.overlap"),
+            ('[[not_reproduced]]\npanels = "S2A"\nreason = "First"\n[[not_reproduced]]\npanels = "Figure S2A"\nreason = "Dup"\n', "figures.duplicate"),
+            ('[[not_reproduced]]\npanels = "2A-S2B"\nreason = "Cross-sequence span"\n', "figures.panels"),
+            ('[[not_reproduced]]\npanels = "S2A-S3B"\nreason = "Cross-supp-figure span"\n', "figures.panels"),
+            ('[[not_reproduced]]\npanels = "S2A"\nfigure = "S3"\nreason = "Conflicting explicit figure"\n', "figures.panels"),
+        )
+        for bad_toml, exp_code in bad_supp_cases:
+            with self.subTest(exp_code=exp_code, bad_toml=bad_toml[:36]):
+                (d_pk / "figures.toml").write_text(bad_toml, encoding="utf-8")
+                pk_bad = reg.pack(doi)
+                err_codes = [c for sev, c, _ in spec.lint(pk_bad, expected_dir=pk_bad.dir) if sev == "error"]
+                self.assertIn(exp_code, err_codes, (bad_toml, err_codes))
+
+        # Restore valid S1-S9 `figures.toml` and run full L1 verification
+        (d_pk / "figures.toml").write_text(valid_supp_toml, encoding="utf-8")
+        pk = reg.pack(doi)
+        l1_dir = ops.l1_out(reg, pk)
+        l1_res = verify.run_l1(pk, ci=False, quiet=True, keep_out=l1_dir)
+        self.assertTrue(l1_res["pass"], l1_res)
+
+        # Populate private `refs/<slug>/` including `figs2b-published.png` AND near-prefix decoys (`figs2bc-published.png`, `figs10a-published.png`)
+        refs_slug = reg.root / "refs" / pk.slug
+        refs_slug.mkdir(parents=True, exist_ok=True)
+        (refs_slug / "figs2b-published.png").write_bytes(make_valid_png(260, 180, (190, 40, 80)))
+        (refs_slug / "figs2bc-published.png").write_bytes(make_valid_png(260, 180, (40, 190, 80)))
+        (refs_slug / "figs1-published.png").write_bytes(make_valid_png(260, 180, (80, 40, 190)))
+        (refs_slug / "figs10a-published.png").write_bytes(make_valid_png(260, 180, (120, 120, 40)))
+        self.assertEqual(
+            [p.name for p in figures.match_ref_crops(refs_slug, "figs2b")],
+            ["figs2b-published.png"],
+        )
+        self.assertEqual(
+            [p.name for p in figures.match_ref_crops(refs_slug, "figs1")],
+            ["figs1-published.png"],
+        )
+
+        # Open-license published figure `build/published/<slug>/figs2.png` resolves case-insensitively on Linux
+        pub_slug = reg.root / "build" / "published" / pk.slug
+        pub_slug.mkdir(parents=True, exist_ok=True)
+        (pub_slug / "figs2.png").write_bytes(make_valid_png(440, 560, (90, 100, 140)))
+
+        # 3. Build public `figures.pdf` (twice for SHA-256 determinism) and private `review.pdf` + `ops.gallery`
+        pub_pdf_1 = self.tmp / "supp-pub-1.pdf"
+        pub_pdf_2 = self.tmp / "supp-pub-2.pdf"
+        res_1 = figures.build_pdf(reg, pk, out=pub_pdf_1)
+        res_2 = figures.build_pdf(reg, pk, out=pub_pdf_2)
+        self.assertEqual(res_1["sha256"], res_2["sha256"])
+
+        pub_info = inspect_pdf(pub_pdf_1)
+        # Cover (1) + Fig 1..2 (2) + Published Fig S2 (1) + Fig S1..S9 (9) + Closing (1) = 14 pages
+        self.assertEqual(pub_info["num_pages"], 14)
+        cover_norm = " ".join(pub_info["pages"][0]["text"].split())
+        self.assertIn("27 of 31 figure panels reproduced", cover_norm)
+        cov_positions = [cover_norm.index(f"Figure {fn}") for fn in expected_figs]
+        self.assertEqual(cov_positions, sorted(cov_positions))
+
+        figs1_txt = " ".join(pub_info["pages"][3]["text"].split())
+        self.assertIn("Figure S1", figs1_txt)
+        self.assertIn("All panels of this figure are accounted for below:", figs1_txt)
+        self.assertIn("https://pmc.ncbi.nlm.nih.gov/articles/PMC12345678/#figs1", pub_info["pages"][3]["uris"])
+        self.assertIn("Figure S2 (published in the paper)", pub_info["pages"][4]["text"])
+        self.assertIn("Compare with Figure S2 in the paper", pub_info["pages"][5]["text"])
+        self.assertIn("https://pmc.ncbi.nlm.nih.gov/articles/PMC12345678/#figs2", pub_info["pages"][5]["uris"])
+
+        # Verify `review.pdf` manifest & PDF pair `figs2b-published.png` 1:1 with `figs2b.png` in canonical order
+        rev_manifest = figures.build_manifest(reg, pk, review=True)
+        self.assertEqual([f["number"] for f in rev_manifest["figures"]], expected_figs)
+        rev_rids = [p["id"] for f in rev_manifest["figures"] for p in f["panels"]]
+        self.assertEqual(
+            rev_rids,
+            ["fig2ab", "figs2b", "figs2c", "figs3a", "figs3b", "figs4ac", "figs5ad", "figs6ac", "figs7ac", "figs8ab", "figs8cd", "figs9a"],
+        )
+        figs2b_panel = next(p for f in rev_manifest["figures"] for p in f["panels"] if p["id"] == "figs2b")
+        self.assertTrue(str(figs2b_panel["ref_crop_path"]).endswith("/figs2b-published.png"), figs2b_panel)
+
+        rev_res = figures.build_pdf(reg, pk, review=True)
+        rev_info = inspect_pdf(Path(rev_res["path"]))
+        rev_p2_txt = " ".join(rev_info["pages"][1]["text"].split())
+        self.assertLess(rev_p2_txt.index("Figure 2A-B (fig2ab)"), rev_p2_txt.index("Figure S2B (figs2b)"))
+        # Page 2 holds fig2ab (no ref crop -> 1 image) + figs2b (ref crop + l1 -> 2 images) = 3 distinct XObject images
+        self.assertEqual(rev_p2_txt.count("No published crop in refs/"), 1)
+        self.assertEqual(rev_info["pages"][1]["images"], 3)
+
+        gal_dir = ops.gallery(reg, pk)
+        gal_json = json.loads((gal_dir / "gallery.json").read_text(encoding="utf-8"))
+        self.assertEqual([p["recipe"] for p in gal_json["panels"]], rev_rids)
+        gal_s2b = next(p for p in gal_json["panels"] if p["recipe"] == "figs2b")
+        self.assertEqual([Path(x).name for x in gal_s2b["published"]], ["figs2b-published.png"])
+        self.assertEqual([Path(x).name for x in gal_s2b["ours"]], ["figs2b.png"])
+        gal_html = (gal_dir / "index.html").read_text(encoding="utf-8")
+        self.assertIn("figs2b-published.png", gal_html)
+        self.assertNotIn("figs2bc-published.png", gal_html)
+        self.assertLess(gal_html.index("<code>fig2ab</code>"), gal_html.index("<code>figs2b</code>"))
+        self.assertLess(gal_html.index("<code>figs8ab</code>"), gal_html.index("<code>figs8cd</code>"))
+        self.assertLess(gal_html.index("<code>figs8cd</code>"), gal_html.index("<code>figs9a</code>"))
+
+        # 4. Verify `site.build` renders Figure 1..2 then Figure S1..S9 in canonical order on HTML and Markdown
+        sdir = self.tmp / "supp-site"
+        site.build(reg, out=sdir, base_url="https://runpapers.com", include_unreleased=True)
+        p_html = (sdir / "papers" / pk.slug / "index.html").read_text(encoding="utf-8")
+        p_md = (sdir / "papers" / pk.slug / "index.md").read_text(encoding="utf-8")
+        papers_idx_html = (sdir / "papers" / "index.html").read_text(encoding="utf-8")
+
+        self.assertIn('<span class="panel-count"><b>27</b>figure panels</span>', papers_idx_html)
+        self.assertNotIn("Other panels", p_html)
+        self.assertIn(
+            "27 of 31 figure panels (9 of 11 main and supplemental figures), each rebuilt from the original data.",
+            p_html,
+        )
+        html_headings = [p_html.index(f"<h3><b>Figure {fn}</b>") for fn in expected_figs]
+        self.assertEqual(html_headings, sorted(html_headings))
+        self.assertIn("<b>Figure S2</b>Bulk amplification length and GC bias</h3>", p_html)
+        self.assertIn("<b>Figure S3</b>CCF registration and Allen ISH correlation</h3>", p_html)
+        self.assertIn("<b>S2B</b>Transcript length distribution", p_html)
+        self.assertIn("<b>S8C, D</b>Cortical IT pseudotime trajectories", p_html)
+
+        self.assertIn("reproduce 27 of 31 figure panels from the original public data", p_md)
+        pos_md_f1 = p_md.index("- **Figure 1 (not reproduced):** 1A-B (")
+        pos_md_s1 = p_md.index("- **Figure S1 (not reproduced):** S1 (")
+        self.assertLess(pos_md_f1, pos_md_s1)
+
 
 if __name__ == "__main__":
     unittest.main()
