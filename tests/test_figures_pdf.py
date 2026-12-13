@@ -2833,6 +2833,11 @@ class FiguresPdfTests(unittest.TestCase):
             ("Supplementary Figure 2B", "custom", "S2", ["B"], "B", False, "Figure S2B"),
             ("Supplemental Figure S4A-B", "custom", "S4", ["A", "B"], "A-B", False, "Figure S4A-B"),
             ("Figure S1", "figs1", "S1", [], "", True, "Figure S1"),
+            ("Supplementary Figure 2B (left)", "custom_id", "S2", ["B"], "B", False, "Figure S2B"),
+            ("Supplementary Figure 2B (left)", "fig2", "S2", ["B"], "B", False, "Figure S2B"),
+            ("Figure S3B(i-ii)", "figs3b_fov", "S3", ["B"], "B", False, "Figure S3B"),
+            ("Figure 2A(ii)", "fig2aii", 2, ["A", "I"], "A, I, I", False, "Figure 2A, I, I"),
+            ("Supplemental Figs. 8C, 8D", "custom", "S8", ["C", "D"], "C, D", False, "Figure S8C, D"),
             ("", "figs2b", "S2", ["B"], "B", False, "Figure S2B"),
             ("", "fig_s2b", "S2", ["B"], "B", False, "Figure S2B"),
             ("", "figures2b", "S2", ["B"], "B", False, "Figure S2B"),
@@ -2863,6 +2868,41 @@ class FiguresPdfTests(unittest.TestCase):
             figures.classify_not_reproduced_panels("Channel 1 raw polyT micrograph", explicit_fig="S3"),
             {"ok": True, "error": None, "is_qualified": True, "figures": ["S3"], "whole_panels": []},
         )
+        self.assertEqual(
+            figures.classify_not_reproduced_panels("Supplemental Fig. 8C and 8D insets"),
+            {"ok": True, "error": None, "is_qualified": True, "figures": ["S8"], "whole_panels": []},
+        )
+        self.assertEqual(
+            figures.classify_not_reproduced_panels("Supplemental Figs. 3C and 3D insets"),
+            {"ok": True, "error": None, "is_qualified": True, "figures": ["S3"], "whole_panels": []},
+        )
+        self.assertEqual(
+            figures.classify_not_reproduced_panels("S3B 3D rendering", explicit_fig="S3"),
+            {"ok": True, "error": None, "is_qualified": True, "figures": ["S3"], "whole_panels": []},
+        )
+        self.assertEqual(
+            figures.classify_not_reproduced_panels("3D rendering of S3B"),
+            {"ok": True, "error": None, "is_qualified": True, "figures": ["S3"], "whole_panels": []},
+        )
+        self.assertEqual(
+            figures.classify_not_reproduced_panels("3D rendering", explicit_fig="S3"),
+            {"ok": True, "error": None, "is_qualified": True, "figures": ["S3"], "whole_panels": []},
+        )
+        self.assertEqual(
+            figures.classify_not_reproduced_panels("4D(ii-iii)"),
+            {"ok": True, "error": None, "is_qualified": True, "figures": [4], "whole_panels": []},
+        )
+        self.assertEqual(
+            figures.classify_not_reproduced_panels("2D (left-side mFISH microscopy images)"),
+            {"ok": True, "error": None, "is_qualified": True, "figures": [2], "whole_panels": []},
+        )
+        self.assertEqual(
+            figures.classify_not_reproduced_panels("S1 left 40X gel micrograph"),
+            {"ok": True, "error": None, "is_qualified": True, "figures": ["S1"], "whole_panels": []},
+        )
+        mismatch_cls = figures.classify_not_reproduced_panels("S3B 5A rendering", explicit_fig="S3")
+        self.assertFalse(mismatch_cls["ok"])
+        self.assertIn("references Figure 5 but entry sets figure = S3", mismatch_cls["error"])
         self.assertEqual(figures.normalize_figure_id(1), 1)
         self.assertEqual(figures.normalize_figure_id("1"), 1)
         self.assertEqual(figures.normalize_figure_id("s9"), "S9")
@@ -3146,11 +3186,12 @@ class FiguresPdfTests(unittest.TestCase):
         self.assertLess(gal_html.index("<code>figs8ab</code>"), gal_html.index("<code>figs8cd</code>"))
         self.assertLess(gal_html.index("<code>figs8cd</code>"), gal_html.index("<code>figs9a</code>"))
 
-        # 4. Verify `site.build` renders Figure 1..2 then Figure S1..S9 in canonical order on HTML and Markdown
+        # 4. Verify `site.build` renders Figure 1..2 then Figure S1..S9 in canonical order on HTML, Markdown, and checks
         sdir = self.tmp / "supp-site"
         site.build(reg, out=sdir, base_url="https://runpapers.com", include_unreleased=True)
         p_html = (sdir / "papers" / pk.slug / "index.html").read_text(encoding="utf-8")
         p_md = (sdir / "papers" / pk.slug / "index.md").read_text(encoding="utf-8")
+        p_checks_html = (sdir / "papers" / pk.slug / "checks" / "index.html").read_text(encoding="utf-8")
         papers_idx_html = (sdir / "papers" / "index.html").read_text(encoding="utf-8")
 
         self.assertIn('<span class="panel-count"><b>27</b>figure panels</span>', papers_idx_html)
@@ -3159,17 +3200,50 @@ class FiguresPdfTests(unittest.TestCase):
             "27 of 31 figure panels (9 of 11 main and supplemental figures), each rebuilt from the original data.",
             p_html,
         )
+        # Starter copy-prompt keeps raw `pack.toml` order (`Figure S9A-D` first here) for exact `usertest.py` parity
+        self.assertIn("Then reproduce Figure S9A-D and show it to me", p_html)
+        self.assertIn("Then reproduce Figure S9A-D and show it to me", p_md)
+
         html_headings = [p_html.index(f"<h3><b>Figure {fn}</b>") for fn in expected_figs]
         self.assertEqual(html_headings, sorted(html_headings))
         self.assertIn("<b>Figure S2</b>Bulk amplification length and GC bias</h3>", p_html)
         self.assertIn("<b>Figure S3</b>CCF registration and Allen ISH correlation</h3>", p_html)
         self.assertIn("<b>S2B</b>Transcript length distribution", p_html)
         self.assertIn("<b>S8C, D</b>Cortical IT pseudotime trajectories", p_html)
+        # Within Figure S8, S8A-B renders ahead of S8C, D even though figs8cd preceded figs8ab in pack.toml
+        self.assertLess(p_html.index("<b>S8A-B</b>"), p_html.index("<b>S8C, D</b>"))
+        # Per-panel compute table (`rec_rows`) orders main before supplemental and S8A-B before S8C, D before S9A-D
+        rec_tbl_positions = [p_html.index(f"<tr><td>{rid}</td>") for rid in rev_rids]
+        self.assertEqual(rec_tbl_positions, sorted(rec_tbl_positions))
+
+        # Markdown twin `## Figures it reproduces` and `checks/index.html` follow identical canonical recipe order
+        md_rec_positions = [p_md.index(f"- `{rid}` (") for rid in rev_rids]
+        self.assertEqual(md_rec_positions, sorted(md_rec_positions))
+        chk_rec_positions = [p_checks_html.index(f'<section id="{rid}"') for rid in rev_rids]
+        self.assertEqual(chk_rec_positions, sorted(chk_rec_positions))
 
         self.assertIn("reproduce 27 of 31 figure panels from the original public data", p_md)
         pos_md_f1 = p_md.index("- **Figure 1 (not reproduced):** 1A-B (")
         pos_md_s1 = p_md.index("- **Figure S1 (not reproduced):** S1 (")
         self.assertLess(pos_md_f1, pos_md_s1)
+
+        # Suffixed recipe ID with qualified panel string (`panel = "Figure S3B(i-ii)"`, `id = "figs3b_fov"`) still triggers `figures.overlap` on `S3B`
+        (d_pk / "recipes" / "figs3b_fov.py").write_text("pass\n", encoding="utf-8")
+        (d_pk / "pack.toml").write_text(
+            (d_pk / "pack.toml").read_text(encoding="utf-8").replace(
+                'id = "figs3b"\ntitle = "Nissl anatomical overlay"\npanel = "Figure S3B"\nscript = "recipes/figs3b.py"',
+                'id = "figs3b_fov"\ntitle = "Nissl anatomical overlay"\npanel = "Figure S3B(i-ii)"\nscript = "recipes/figs3b_fov.py"',
+            ),
+            encoding="utf-8",
+        )
+        (d_pk / "targets.toml").write_text(
+            (d_pk / "targets.toml").read_text(encoding="utf-8").replace('recipe = "figs3b"', 'recipe = "figs3b_fov"'),
+            encoding="utf-8",
+        )
+        (d_pk / "figures.toml").write_text('[[not_reproduced]]\npanels = "S3B"\nreason = "Overlaps figs3b_fov"\n', encoding="utf-8")
+        pk_qual_ov = reg.pack(doi)
+        ov_codes = [c for sev, c, _ in spec.lint(pk_qual_ov, expected_dir=pk_qual_ov.dir) if sev == "error"]
+        self.assertIn("figures.overlap", ov_codes, ov_codes)
 
 
 if __name__ == "__main__":

@@ -2120,7 +2120,7 @@ def paper_md(card, base, install="uvx runpapers", results=None, repo="runpapers/
         "## Figures it reproduces", "",
         *_figures_pdf_md_lines(card),
     ]
-    for r in card["recipes"]:
+    for _, r in figures_mod.sort_recipes(card.get("recipes")):
         rr = _recipe_res(card, r)
         pr = (results or {}).get(r["id"])
         match_words = _plain_match_summary(pr)
@@ -2690,8 +2690,8 @@ def _figures_section_html(card, figs, results, rec_by_id):
         fname_by_rid.setdefault(rid, fname)
     groups = {}
     order = []
-    for i, r in enumerate(card.get("recipes") or []):
-        fnum = figures_mod.parse_recipe_panel(r.get("panel"), fallback_id=r["id"], index=i).get("figure")
+    for p_info, r in figures_mod.sort_recipes(card.get("recipes")):
+        fnum = p_info.get("figure")
         key = str(fnum) if fnum else "other"
         if key not in groups:
             groups[key] = []
@@ -2742,10 +2742,11 @@ def _figures_section_html(card, figs, results, rec_by_id):
 
 
 def checks_html(card, base, results, repo="runpapers/runpapers"):
+    from . import figures as figures_mod
     depth = len(ids.page_path(card["doi"]).split("/")) + 1
     n_ok, n_req, n_disc = _check_totals(results)
     blocks = []
-    for r in card.get("recipes") or []:
+    for _, r in figures_mod.sort_recipes(card.get("recipes")):
         pr = (results or {}).get(r["id"])
         if not pr or not pr.get("pass") or not pr.get("checks"):
             continue
@@ -2909,7 +2910,7 @@ def paper_html(card, base, install, figs, results=None, repo="runpapers/runpaper
         lead += f" ({n_disc} discrepancies within the paper itself are noted)." if n_disc else "."
 
     rec_rows = []
-    for r in card["recipes"]:
+    for _, r in figures_mod.sort_recipes(card.get("recipes")):
         rr = rec_by_id[r["id"]]
         mem_cell = f"{rr.get('memory_gb', 8):g} GB"
         rec_rows.append(

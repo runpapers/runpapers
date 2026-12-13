@@ -21,7 +21,7 @@ ALLOWED_NOT_REPRO_KEYS = {"panels", "reason", "figure"}
 FIGURE_EXTS_ORDER = (".pdf", ".svg", ".png", ".jpg", ".jpeg")
 
 _FIG_ID_RX = re.compile(r"^([Ss])?([1-9]\d*)$")
-_FIG_PREF_RX = r"(?:(?:(supp(?:l(?:ement(?:al|ary)?)?)?\.?)\s+)?fig(?:ure)?\.?\s*)?"
+_FIG_PREF_RX = r"(?:(?:(supp(?:l(?:ement(?:al|ary)?)?)?\.?)\s+)?(fig(?:ure)?s?\.?)\s*)?"
 _UNLETTERED_FIG_RX = re.compile(rf"^\s*{_FIG_PREF_RX}([Ss]?[1-9]\d*)\s*$", re.I)
 _PANEL_RANGE_CHUNK_RX = re.compile(
     rf"^(?:{_FIG_PREF_RX}([Ss]?[1-9]\d*))?(\s*)([A-Za-z])\s*[-–]\s*(?:{_FIG_PREF_RX}([Ss]?[1-9]\d*)\s*)?([A-Za-z])$",
@@ -31,17 +31,31 @@ _PANEL_ATOM_CHUNK_RX = re.compile(
     rf"^(?:{_FIG_PREF_RX}([Ss]?[1-9]\d*))?(\s*)([A-Za-z]{{1,8}})$",
     re.I,
 )
+_QUAL_RECIPE_PREF_RX = re.compile(
+    r"(?:^|\b)(?:(?P<supp>supp(?:l(?:ement(?:al|ary)?)?)?\.?)\s+)?(?P<fig>fig(?:ure)?s?\.?)\s*"
+    r"(?P<num>[Ss]?[1-9]\d*)(?P<ch>[A-Za-z])?(?![A-Za-z0-9])"
+    r"|(?:^|\b)(?P<snum>[Ss][1-9]\d*)(?P<sch>[A-Za-z])?(?![A-Za-z0-9])",
+    re.I,
+)
+_LEADING_MAIN_QUAL_RX = re.compile(r"^\s*([1-9]\d*)([A-Za-z])(?![A-Za-z0-9])")
 _FALLBACK_RID_RX = re.compile(r"^(?:(s(?:upp)?)[_-]?)?fig(?:ure)?[_-]?(s?[1-9]\d*)([a-z]*)$", re.I)
 _WHOLE_TOKEN_RX = re.compile(
     rf"^(?:{_FIG_PREF_RX}([Ss]?[1-9]\d*))?\s*([A-Za-z])(?:\s*[-–]\s*(?:{_FIG_PREF_RX}([Ss]?[1-9]\d*)\s*)?([A-Za-z]))?$",
     re.I,
 )
 _EMBEDDED_PANEL_RX = re.compile(
-    r"\b(?:(?:(supp(?:l(?:ement(?:al|ary)?)?)?\.?)\s+)?fig(?:ure)?\.?\s*)?([Ss]?[1-9]\d?)([A-Z])\b",
+    r"\b(?:(?:(?P<supp>supp(?:l(?:ement(?:al|ary)?)?)?\.?)\s+)?(?P<fig>fig(?:ure)?s?\.?)\s*)?"
+    r"(?P<num>[Ss]?[1-9]\d?)(?P<ch>[A-Z])\b",
     re.I,
 )
 _EMBEDDED_FIG_RX = re.compile(
-    r"\b(?:(?:(supp(?:l(?:ement(?:al|ary)?)?)?\.?)\s+)?fig(?:ure)?\.?\s*([Ss]?[1-9]\d?)|([Ss][1-9]\d?))\b",
+    r"\b(?:(?:(?P<supp>supp(?:l(?:ement(?:al|ary)?)?)?\.?)\s+)?(?P<fig>fig(?:ure)?s?\.?)\s*(?P<num>[Ss]?[1-9]\d?)(?![A-Za-z0-9])"
+    r"(?P<coord>(?:\s*(?:,|\band\b)\s*[Ss]?[1-9]\d?(?![A-Za-z0-9]))*)"
+    r"|(?P<snum>[Ss][1-9]\d?)(?![A-Za-z0-9]))",
+    re.I,
+)
+_COORD_CONNECTOR_RX = re.compile(
+    r"^(?:\([A-Za-z0-9ivxIVX,\s–-]+\))?\s*(?:,|\band\b|\bor\b|&|/|-|–)\s*$",
     re.I,
 )
 
@@ -113,13 +127,14 @@ def _parse_structured_recipe_panel(panel_str):
         return None
     mu = _UNLETTERED_FIG_RX.match(raw)
     if mu:
-        return {"figure": _prefixed_fig_id(mu.group(1), mu.group(2)), "letters": [], "label": ""}
+        return {"figure": _prefixed_fig_id(mu.group(1), mu.group(3)), "letters": [], "label": ""}
 
     chunks = [c.strip() for c in re.split(r"\s*(?:,|\band\b)\s*", raw, flags=re.I)]
     if not chunks or not all(chunks):
         return None
 
     fig_num = None
+    supp_carry = False
     letters = []
     label_parts = []
     for ch_tok in chunks:
@@ -127,13 +142,21 @@ def _parse_structured_recipe_panel(panel_str):
             mr = _PANEL_RANGE_CHUNK_RX.match(ch_tok)
             if not mr:
                 return None
-            f1 = _prefixed_fig_id(mr.group(1), mr.group(2)) if mr.group(2) else fig_num
+            if mr.group(1):
+                supp_carry = True
+            elif mr.group(2):
+                supp_carry = False
+            f1 = _prefixed_fig_id(mr.group(1) or (supp_carry and not mr.group(2)), mr.group(3)) if mr.group(3) else fig_num
             if f1 is None or (fig_num is not None and f1 != fig_num):
                 return None
-            f2 = _prefixed_fig_id(mr.group(5), mr.group(6)) if mr.group(6) else f1
+            if mr.group(6):
+                supp_carry = True
+            elif mr.group(7):
+                supp_carry = False
+            f2 = _prefixed_fig_id(mr.group(6) or (supp_carry and not mr.group(7)), mr.group(8)) if mr.group(8) else f1
             if f2 != f1:
                 return None
-            c1, c2 = mr.group(4).upper(), mr.group(7).upper()
+            c1, c2 = mr.group(5).upper(), mr.group(9).upper()
             if ord(c1) > ord(c2):
                 return None
             fig_num = f1
@@ -145,12 +168,16 @@ def _parse_structured_recipe_panel(panel_str):
             ma = _PANEL_ATOM_CHUNK_RX.match(ch_tok)
             if not ma:
                 return None
-            f1 = _prefixed_fig_id(ma.group(1), ma.group(2)) if ma.group(2) else fig_num
+            if ma.group(1):
+                supp_carry = True
+            elif ma.group(2):
+                supp_carry = False
+            f1 = _prefixed_fig_id(ma.group(1) or (supp_carry and not ma.group(2)), ma.group(3)) if ma.group(3) else fig_num
             if f1 is None or (fig_num is not None and f1 != fig_num):
                 return None
-            has_fig = bool(ma.group(2))
-            has_space = bool(ma.group(3))
-            alpha_raw = ma.group(4)
+            has_fig = bool(ma.group(3))
+            has_space = bool(ma.group(4))
+            alpha_raw = ma.group(5)
             u = alpha_raw.upper()
             if len(u) >= 2:
                 is_consec = all(ord(u[i + 1]) - ord(u[i]) == 1 for i in range(len(u) - 1))
@@ -177,12 +204,14 @@ def parse_recipe_panel(panel_str, fallback_id="", index=0):
     letters = list(parsed["letters"]) if parsed is not None else []
     label = parsed["label"] if parsed is not None else ""
     explicit_unlettered = bool(parsed is not None and not letters and raw)
+    rid_fig_only = False
 
     if fig_num is None or (not letters and not explicit_unlettered and fallback_id):
         mf = _FALLBACK_RID_RX.match(str(fallback_id or "").strip())
         if mf:
             if fig_num is None:
                 fig_num = _prefixed_fig_id(mf.group(1), mf.group(2))
+                rid_fig_only = fig_num is not None
             tail = (mf.group(3) or "").upper()
             if not letters and tail:
                 is_consec = len(tail) >= 2 and all(ord(tail[i + 1]) - ord(tail[i]) == 1 for i in range(len(tail) - 1))
@@ -190,6 +219,30 @@ def parse_recipe_panel(panel_str, fallback_id="", index=0):
                 label = tail if len(tail) == 1 else (f"{tail[0]}-{tail[-1]}" if is_consec else ", ".join(list(tail)))
             elif not letters and not raw:
                 explicit_unlettered = True
+
+    if parsed is None and raw and (fig_num is None or rid_fig_only or (not letters and not explicit_unlettered)):
+        mq = _QUAL_RECIPE_PREF_RX.search(raw)
+        if mq:
+            if mq.group("num"):
+                q_fig = _prefixed_fig_id(mq.group("supp"), mq.group("num"))
+                q_ch = (mq.group("ch") or "").upper()
+            else:
+                q_fig = normalize_figure_id(mq.group("snum"))
+                q_ch = (mq.group("sch") or "").upper()
+            if q_fig is not None and (fig_num is None or (rid_fig_only and is_supp_figure(q_fig))):
+                fig_num = q_fig
+            if q_ch and not letters and not explicit_unlettered:
+                letters = [q_ch]
+                label = q_ch
+        elif fig_num is None or (not letters and not explicit_unlettered):
+            mm = _LEADING_MAIN_QUAL_RX.match(raw)
+            if mm:
+                if fig_num is None:
+                    fig_num = int(mm.group(1))
+                if not letters and not explicit_unlettered:
+                    q_ch = mm.group(2).upper()
+                    letters = [q_ch]
+                    label = q_ch
 
     if fig_num is None:
         probe = raw or str(fallback_id or "")
@@ -221,6 +274,13 @@ def parse_recipe_panel(panel_str, fallback_id="", index=0):
     }
 
 
+def sort_recipes(recipes):
+    return sorted(
+        ((parse_recipe_panel(r.get("panel"), fallback_id=r.get("id", ""), index=i), r) for i, r in enumerate(recipes or ())),
+        key=lambda pair: (figure_sort_key(pair[0]["figure"]), pair[0]["sort_key"]),
+    )
+
+
 def classify_not_reproduced_panels(panels_str, explicit_fig=None):
     raw = " ".join(str(panels_str or "").split()).strip()
     if not raw:
@@ -231,17 +291,26 @@ def classify_not_reproduced_panels(panels_str, explicit_fig=None):
     if all(chunks):
         whole = []
         cur_fig = exp_norm
+        supp_carry = False
         all_matched = True
         fig_conflict = False
         span_conflict = None
         for ch_tok in chunks:
             mt = _WHOLE_TOKEN_RX.match(ch_tok)
             if mt:
-                tok_fig = _prefixed_fig_id(mt.group(1), mt.group(2)) if mt.group(2) else cur_fig
+                if mt.group(1):
+                    supp_carry = True
+                elif mt.group(2):
+                    supp_carry = False
+                tok_fig = _prefixed_fig_id(mt.group(1) or (supp_carry and not mt.group(2)), mt.group(3)) if mt.group(3) else cur_fig
                 if tok_fig is None:
                     all_matched = False
                     break
-                end_fig = _prefixed_fig_id(mt.group(4), mt.group(5)) if mt.group(5) else None
+                if mt.group(5):
+                    supp_carry = True
+                elif mt.group(6):
+                    supp_carry = False
+                end_fig = _prefixed_fig_id(mt.group(5) or (supp_carry and not mt.group(6)), mt.group(7)) if mt.group(7) else None
                 if end_fig is not None and end_fig != tok_fig:
                     span_conflict = (tok_fig, end_fig)
                     break
@@ -249,8 +318,8 @@ def classify_not_reproduced_panels(panels_str, explicit_fig=None):
                     fig_conflict = True
                     break
                 cur_fig = tok_fig
-                c1 = mt.group(3).upper()
-                c2 = mt.group(6).upper() if mt.group(6) else None
+                c1 = mt.group(4).upper()
+                c2 = mt.group(8).upper() if mt.group(8) else None
                 span = _expand_letter_span(c1, c2) if c2 else [c1]
                 for letter in span:
                     if (tok_fig, letter) not in whole:
@@ -258,7 +327,11 @@ def classify_not_reproduced_panels(panels_str, explicit_fig=None):
                 continue
             mu = _UNLETTERED_FIG_RX.match(ch_tok)
             if mu:
-                tok_fig = _prefixed_fig_id(mu.group(1), mu.group(2))
+                if mu.group(1):
+                    supp_carry = True
+                elif mu.group(2):
+                    supp_carry = False
+                tok_fig = _prefixed_fig_id(mu.group(1) or (supp_carry and not mu.group(2)), mu.group(3))
                 if tok_fig is None:
                     all_matched = False
                     break
@@ -297,23 +370,78 @@ def classify_not_reproduced_panels(panels_str, explicit_fig=None):
                 "whole_panels": whole,
             }
 
-    figs_found = []
+    panel_candidates = []
+    supp_carry = False
+    fig_carry = False
+    prev_end = None
     for m in _EMBEDDED_PANEL_RX.finditer(raw):
-        if not m.group(3).isupper():
+        ch = m.group("ch")
+        if not ch.isupper():
             continue
-        fn = _prefixed_fig_id(m.group(1), m.group(2))
-        if fn is not None and fn not in figs_found:
+        raw_num = m.group("num")
+        has_fig = bool(m.group("fig"))
+        has_supp = bool(m.group("supp"))
+        is_coord = prev_end is not None and bool(_COORD_CONNECTOR_RX.match(raw[prev_end:m.start()]))
+        eff_fig = has_fig or (fig_carry and is_coord)
+        has_sub_paren = raw[m.end():].startswith("(")
+        is_s_num = raw_num.upper().startswith("S")
+        if not eff_fig and not is_s_num and not has_sub_paren and ch == "X":
+            continue
+        if has_supp:
+            supp_carry = True
+            fig_carry = True
+        elif has_fig:
+            supp_carry = False
+            fig_carry = True
+        elif not is_coord:
+            supp_carry = False
+            fig_carry = False
+        if is_coord and panel_candidates and panel_candidates[-1][2] == prev_end:
+            panel_candidates[-1] = (panel_candidates[-1][0], False, panel_candidates[-1][2])
+        use_supp = has_supp or (supp_carry and not has_fig and is_coord)
+        fn = _prefixed_fig_id(use_supp, raw_num)
+        ambig_dim = (
+            not eff_fig and not is_s_num and not has_sub_paren and not is_coord
+            and raw_num in ("2", "3", "4") and ch == "D"
+        )
+        if fn is not None:
+            panel_candidates.append((fn, ambig_dim, m.end()))
+        prev_end = m.end()
+
+    emb_figs = []
+    for m in _EMBEDDED_FIG_RX.finditer(raw):
+        if m.group("num"):
+            has_supp = bool(m.group("supp"))
+            fn = _prefixed_fig_id(has_supp, m.group("num"))
+            if fn is not None and fn not in emb_figs:
+                emb_figs.append(fn)
+            if m.group("coord"):
+                for cm in re.finditer(r"[Ss]?[1-9]\d?", m.group("coord")):
+                    cfn = _prefixed_fig_id(has_supp, cm.group(0))
+                    if cfn is not None and cfn not in emb_figs:
+                        emb_figs.append(cfn)
+        else:
+            fn = normalize_figure_id(m.group("snum"))
+            if fn is not None and fn not in emb_figs:
+                emb_figs.append(fn)
+
+    has_definite = any(not amb for _, amb, _ in panel_candidates) or bool(emb_figs)
+    figs_found = []
+    for fn, amb, _ in panel_candidates:
+        if amb and (has_definite or (exp_norm is not None and exp_norm != fn)):
+            continue
+        if fn not in figs_found:
             figs_found.append(fn)
-    if not figs_found:
-        for m in _EMBEDDED_FIG_RX.finditer(raw):
-            fn = _prefixed_fig_id(m.group(1), m.group(2)) if m.group(2) else normalize_figure_id(m.group(3))
-            if fn is not None and fn not in figs_found:
-                figs_found.append(fn)
+    for fn in emb_figs:
+        if fn not in figs_found:
+            figs_found.append(fn)
+
     if exp_norm is not None:
-        if figs_found and any(fn != exp_norm for fn in figs_found):
+        bad_fn = next((fn for fn in figs_found if fn != exp_norm), None)
+        if bad_fn is not None:
             return {
                 "ok": False,
-                "error": f"panels {raw!r} references Figure {figs_found[0]} but entry sets figure = {exp_norm}",
+                "error": f"panels {raw!r} references Figure {bad_fn} but entry sets figure = {exp_norm}",
                 "is_qualified": True,
                 "figures": [],
                 "whole_panels": [],

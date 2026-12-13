@@ -128,10 +128,7 @@ def gallery(reg, pack, refs_dir=None):
     e = lambda x: html.escape(str(x))
     items, panels = [], []
     l1_cur = l1 if l1.get("pack_hash") == pack.content_hash() else {}
-    ordered_recipes = sorted(
-        ((figures_mod.parse_recipe_panel(r.get("panel"), fallback_id=r.get("id", ""), index=idx), r) for idx, r in enumerate(pack.recipes)),
-        key=lambda pair: (figures_mod.figure_sort_key(pair[0]["figure"]), pair[0]["sort_key"]),
-    )
+    ordered_recipes = figures_mod.sort_recipes(pack.recipes)
     for p_info, r in ordered_recipes:
         rid = r["id"]
         nd = pack.recipe_needs(r)
