@@ -1,0 +1,64 @@
+# Held-out scientific evaluation questions for 10.1016/j.cell.2026.06.027
+# Every answer was verified independently by two separate Python implementations
+# (anndata/openpyxl/scipy.spatial.cKDTree vs. raw h5py/stdlib XML/pure NumPy distance)
+# with 0.00e+00 discrepancy across all six items.
+
+[[question]]
+id = "q_wt_s4_sst_isocortex_up"
+ask = "In Table S4 (1-s2.0-S0092867426007476-mmc5.xlsx, sheet 'Inhibitory_Sst'), how many genes are significantly upregulated in the isocortex relative to non-cortical brain regions using the paper's threshold (pvals_adj < 0.05 and logfoldchanges > 0.25)?"
+answer = 67
+tolerance = { exact = true }
+kind = "number"
+level = "reproduce"
+source = "Dual-verified via pandas+openpyxl and stdlib zipfile+XML parsing of 1-s2.0-S0092867426007476-mmc5.xlsx (sheet Inhibitory_Sst; 67 genes with pvals_adj < 0.05 and logfoldchanges > 0.25)"
+public = true
+
+[[question]]
+id = "q_wt_s5_pdgfb_pdgfrb_coloc"
+ask = "In Table S5 (1-s2.0-S0092867426007476-mmc6.csv), what is the ligand-receptor spatial colocalization score for the vascular endothelial-mural signaling pair Pdgfb-Pdgfrb (ligand = 'Pdgfb', receptor = 'Pdgfrb')?"
+answer = 0.8492
+tolerance = { abs = 0.001 }
+kind = "number"
+level = "reproduce"
+source = "Dual-verified via pandas.read_csv and stdlib csv.DictReader (plus exact recomputation (5388 + 13176) / (5416 + 16445) = 0.84918348) on 1-s2.0-S0092867426007476-mmc6.csv"
+public = true
+
+[[question]]
+id = "q_wt_oligo_isocortex_pct"
+ask = "In cellxgene_WT_labels.h5ad, after decoding obs['annot'] via the one-based Allen CCFv3 structure-rank mapping (all 1,327 structures in structure_graph_1.json sorted ascending by official Allen structure ID) to identify all Isocortex (Allen structure ID 315) descendant cells, what percentage of Oligodendrocytes across Samples 1-4 reside inside the Isocortex?"
+answer = 20.42
+tolerance = { abs = 0.05 }
+kind = "number"
+level = "new"
+source = "Dual-verified via anndata backed='r' + DFS tree traversal and raw h5py + iterative stack traversal on cellxgene_WT_labels.h5ad and structure_graph_1.json (4,249 / 20,810 = 20.4181%)"
+public = true
+
+[[question]]
+id = "q_wt_pdyn_oprk1_str_d1_share_pct"
+ask = "In cellxgene_WT_labels.h5ad, following the paper's ligand-receptor interaction protocol (layers['logNormCounts'] > 0, per-sample 100-um Euclidean radius in (global_x, global_y) excluding self-pairs, keeping Oprk1+ receptor cells with at least 5 Pdyn+ ligand neighbors within 100 um, and excluding cells labeled 'Other' on either side), what percentage of all qualifying Pdyn-Oprk1 interacting cell pairs originate from a Striatum_D1 ligand-positive cell?"
+answer = 77.25
+tolerance = { abs = 0.1 }
+kind = "number"
+level = "new"
+source = "Dual-verified via scipy.spatial.cKDTree and independent brute-force pairwise NumPy squared-distance matrix on cellxgene_WT_labels.h5ad across Samples 1-4 (20,000 / 25,889 = 77.2529% across 1,409 qualifying Oprk1+ cells)"
+public = false
+
+[[question]]
+id = "q_iso_rtn4_203_oligo_log2_enr"
+ask = "In cellxgene_ISO_labels.h5ad (pooled raw counts in X across posterior isoform Samples 5, 6, and 7) paired with ISO_Codebook_3 in Table S1 (1-s2.0-S0092867426007476-mmc2.xlsx), what is the log2 cell-type enrichment of the Reticulon-4 isoform Rtn4-203 (ENSMUST00000102841) in Oligodendrocytes relative to the global mean across all 129,563 cells, computed as log2((mean_in_Oligodendrocytes + 1e-6) / (global_mean + 1e-6))?"
+answer = 1.1476
+tolerance = { abs = 0.01 }
+kind = "number"
+level = "new"
+source = "Dual-verified via anndata + openpyxl and raw h5py CSR column extraction + stdlib XML parsing on cellxgene_ISO_labels.h5ad and 1-s2.0-S0092867426007476-mmc2.xlsx (log2((0.020093 + 1e-6) / (0.009069 + 1e-6)) = 1.1476)"
+public = false
+
+[[question]]
+id = "q_wt_s4_astro_oligo_iso_up_overlap"
+ask = "In Table S4 (1-s2.0-S0092867426007476-mmc5.xlsx), how many genes are significantly upregulated in the isocortex relative to non-cortical regions (pvals_adj < 0.05 and logfoldchanges > 0.25) in BOTH Astrocytes and Oligodendrocytes simultaneously?"
+answer = 75
+tolerance = { exact = true }
+kind = "number"
+level = "new"
+source = "Dual-verified via pandas+openpyxl and stdlib zipfile+XML parsing of 1-s2.0-S0092867426007476-mmc5.xlsx (155 Astrocytes up intersect 984 Oligodendrocytes up = 75 shared cortical-enriched glial genes)"
+public = false

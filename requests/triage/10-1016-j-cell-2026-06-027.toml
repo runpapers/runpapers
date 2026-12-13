@@ -5,7 +5,7 @@ pmid = "42462710"
 title = "Whole-transcriptome-scale isoform-resolved spatial imaging of single cells in tissues"
 checked_at = "2026-12-12"
 feasible = true
-estimated_open_bytes = 13853438536
+estimated_open_bytes = 13795323108
 needs_cluster = true
 needs_gpu = false
 
@@ -42,10 +42,10 @@ terms_url = "https://github.com/ZhuangLab/MERlin/blob/0f96cc54bc2524217aa75d3a8a
 retrieved_at = "2026-12-12"
 
 [[sources]]
-name = "Ensembl release 102 (Mus_musculus.GRCm38.102.gtf.gz, 33,443,321 bytes) and release 111 (Mus_musculus.GRCm39.111.gtf.gz, 32,079,103 bytes; protein_feature.txt.gz, 18,491,215 bytes) mouse gene and domain references"
+name = "Ensembl release 102 (Mus_musculus.GRCm38.102.gtf.gz, 33,443,321 bytes) mouse transcript annotation reference"
 url = "https://ftp.ensembl.org/pub/release-102/gtf/mus_musculus/Mus_musculus.GRCm38.102.gtf.gz"
 access = "open"
-terms = "EMBL-EBI Ensembl open data terms (unrestricted reuse with attribution); release 102 GRCm38 GTF supplies the exact exon coordinates used for compressed-intron transcript architectures (Figures 5G-5H, 6A, 6D, 7A, 7C), release 111 GRCm39 GTF supplies TSL=1 isoform annotations, and Ensembl release 111 protein_feature.txt.gz / REST protein-feature endpoints provide coding protein-domain coordinates (e.g., Slc31a1 in Figure 7A)."
+terms = "EMBL-EBI Ensembl open data terms (unrestricted reuse with attribution); release 102 GRCm38 GTF supplies the exact exon coordinates used for compressed-intron transcript architectures (Figures 5G-5H, 6A, 6D, 7A, 7C). Static Slc31a1-201/202 protein-domain coordinates for Figure 7A (retrieved from Ensembl REST release 116, matching the identical 196-aa and 130-aa translations) are bundled directly in recipes/_slc31a1_domains.py rather than fetched from live REST endpoints."
 terms_url = "https://www.ensembl.org/info/about/legal/disclaimer.html"
 retrieved_at = "2026-12-12"
 
@@ -66,18 +66,18 @@ terms_url = "https://github.com/ZJUFanLab/CellTalkDB/blob/7276cd4e4dcdd3c5d3a719
 retrieved_at = "2026-12-12"
 
 [[sources]]
-name = "Static open mouse Gene Ontology BP/MF/CC libraries for offline Figures 4C-4E enrichment (<2,000 term size): MSigDB m5.go.v2025.1.Mm.symbols.gmt (6,927,896 bytes) and GO Consortium mgi.gaf.gz (14,020,707 bytes) + go-basic.obo (32,227,785 bytes)"
-url = "https://data.broadinstitute.org/gsea-msigdb/msigdb/release/2025.1.Mm/m5.go.v2025.1.Mm.symbols.gmt"
+name = "Immutable dated Gene Ontology Consortium mouse annotations (release 2026-03-25: mgi.gaf.gz, 13,713,738 bytes; go-basic.obo, 32,126,692 bytes) for offline Figures 4C-4E enrichment"
+url = "https://release.geneontology.org/2026-03-25/annotations/mgi.gaf.gz"
 access = "open"
-terms = "CC-BY-4.0 (Broad Institute MSigDB 2025.1.Mm and Gene Ontology Consortium / MGI); static offline mouse GO:BP, GO:MF, and GO:CC gene-set definitions (MSigDB M5 contains 10,780 mouse GO sets, all <2,000 genes; MGI GAF + go-basic.obo allows exact ontology propagation and <2,000-gene filtering without network calls)."
+terms = "CC-BY-4.0 (Gene Ontology Consortium / MGI permanent immutable dated release 2026-03-25); mgi.gaf.gz (13,713,738 B, sha256 f5dcfdb874a0ae18eda89464f62fd4415706557f623cb5c17fcf8a8d3566d80b) and go-basic.obo (32,126,692 B, sha256 a77e356737dab39a4f620dce35fc4d6eb531c4b6153af6cacaaa322b49b804bd) recover all 22/22 published GO terms in Figures 4C-4D offline via is_a + part_of + regulates true-path propagation."
 terms_url = "https://creativecommons.org/licenses/by/4.0/"
 retrieved_at = "2026-12-12"
 
 [[sources]]
-name = "Allen Mouse Brain Atlas coronal ISH SectionImage downloads for the 9 reference genes in Figures 5G-5H (Crym, Gfap, Spon1, Gda, Gabrq, Tmem108, Rapgef5, Hs6st2, Cdk14; 672,302 bytes at downsample=4)"
-url = "https://api.brain-map.org/api/v2/section_image_download/73491845?downsample=4"
+name = "Allen Mouse Brain Atlas coronal ISH SectionImage downloads for the 9 reference genes in Figures 5G-5H (Crym, Gfap, Spon1, Gda, Gabrq, Tmem108, Rapgef5, Hs6st2, Cdk14; 719,719 bytes at downsample=4)"
+url = "https://api.brain-map.org/api/v2/image_download/73492431?downsample=4"
 access = "open"
-terms = "Allen Institute Terms of Use (Lein et al., Nature 2007); open coronal ISH SectionDataSets and posterior SectionImage downloads verified HTTP 200 for Crym (ds 73592526, img 73491845), Gfap (ds 79591671, img 79626805), Spon1 (ds 71836797, img 71663751), Gda (ds 74047444, img 73980515), Gabrq (ds 79591569, img 79609009), Tmem108 (ds 71358589, img 71154084), Rapgef5 (ds 70301084, img 69990148), Hs6st2 (ds 72129255, img 72060272), and Cdk14 (ds 71670684, img 71467959)."
+terms = "Allen Institute Terms of Use (Lein et al., Nature 2007); exact 1:1 visually and NCC-matched posterior coronal right-hemisphere ISH SectionImages verified HTTP 200 for Crym (ds 73592526, img 73492431), Gfap (ds 79591671, img 79626787), Spon1 (ds 71836797, img 71663737), Gda (ds 74047444, img 73980497), Gabrq (ds 79591569, img 79608989), Tmem108 (ds 71358589, img 71154670), Rapgef5 (ds 70301084, img 69989532), Hs6st2 (ds 72129255, img 72060258), and Cdk14 (ds 71670684, img 71467939)."
 terms_url = "https://alleninstitute.org/terms-of-use/"
 retrieved_at = "2026-12-12"
 
@@ -338,7 +338,7 @@ figure = "Figure 7A"
 reproducible = true
 access = "open"
 needs = "cluster"
-note = "Allen CCFv3 choroid plexus anatomical schematic, spatial pixel enrichment maps, and Ensembl transcript plus Slc31a1 protein-domain architectures for Lepr, Flrt2, Slc31a1, and Atp2b2 isoforms from binned_ISO_ccf.h5ad, annotation_25.nrrd, Mus_musculus.GRCm38.102.gtf.gz, and Ensembl protein-feature annotations."
+note = "Allen CCFv3 choroid plexus anatomical schematic, spatial pixel enrichment maps, and Ensembl transcript plus bundled static Slc31a1 protein-domain architectures for Lepr, Flrt2, Slc31a1, and Atp2b2 isoforms from binned_ISO_ccf.h5ad, annotation_25.nrrd, and Mus_musculus.GRCm38.102.gtf.gz."
 
 [[panels]]
 figure = "Figure 7B"

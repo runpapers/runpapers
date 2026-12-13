@@ -1,0 +1,39 @@
+# Main-figure titles and non-reproduced panel inventory for Cohen, Halpern et al., Cell 2026
+# DOI: 10.1016/j.cell.2026.06.027
+
+[titles]
+"1" = "In situ RNA amplification by RT&T-AMP"
+"2" = "MERFISH imaging of ~23,000 genes with RT&T-AMP in mouse brain tissues"
+"3" = "Spatial hotspot analysis identifies gene modules associated with anatomical structures in the brain"
+"4" = "Brain-region- and cell-type-specific DE and LR analyses"
+"5" = "Isoform-resolved, single-cell spatial transcriptomics with RT&T-AMP-MERFISH"
+"6" = "Region- and cell-type-specific isoform usage patterns in the mouse brain"
+"7" = "Two brain structures exhibiting rich isoform specificity"
+
+[[not_reproduced]]
+panels = "1A"
+reason = "Conceptual schematic workflow diagram illustrating RT&T-AMP reverse transcription, template switching, T7 in situ RNA amplification, and MERFISH readout"
+
+[[not_reproduced]]
+panels = "1B"
+reason = "Wet-lab smFISH fluorescence microscopy images of Sst in mouse coronal brain sections across 30-, 5-, and 1-probe conditions with and without RT&T-AMP (raw micrographs not deposited)"
+
+[[not_reproduced]]
+panels = "1C"
+reason = "Wet-lab two-color smFISH fluorescence microscopy images of Sst using 5 targeting, 1 targeting, and 5 non-targeting probes (raw micrographs not deposited)"
+
+[[not_reproduced]]
+panels = "1D"
+reason = "Quantification of Sst-positive cell fractions in mouse isocortex across four smFISH probe conditions (n = 3 slices per condition); per-cell Big-FISH smFISH puncta counts were not deposited in Zenodo 20682863, GEO GSE305735, the supplemental tables, or the code repository"
+
+[[not_reproduced]]
+panels = "2A(i) and 2A(ii) DAPI and poly-A fluorescence micrographs"
+reason = "Raw two-color DAPI and poly-A fluorescence microscopy images of the coronal mouse brain section and zoomed field of view (raw microscopy images not deposited; decoded single-FOV and single-cell ~23,000-gene maps in 2A(iii), 2A(iv), 2A(v) left, and 2A(vi) decoded are reproduced by recipe fig2a)"
+
+[[not_reproduced]]
+panels = "2A(v) right and 2A(vi) raw per-bit fluorescence micrographs"
+reason = "Raw hybridization-round fluorescence microscopy bit images for the zoomed single cell and three example transcripts (raw microscopy images not deposited; decoded single-cell transcript positions and 90-bit codebook verification for Igsf11, Ewsr1, and Kcnab2 are reproduced by recipe fig2a)"
+
+[[not_reproduced]]
+panels = "5A(i) and 5A(ii) DAPI and poly-A fluorescence micrographs"
+reason = "Raw two-color DAPI and poly-A fluorescence microscopy images of the posterior coronal mouse brain section and zoomed field of view (raw microscopy images not deposited; decoded ~10,000-isoform FOV map 5A(iii) and Abl1-207/209/210 isoform map 5A(iv) are reproduced by recipe fig5a)"

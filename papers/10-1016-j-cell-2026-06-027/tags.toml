@@ -1,0 +1,8 @@
+# Five-group controlled tags for Cohen, Halpern et al., Cell 2026 (10.1016/j.cell.2026.06.027)
+# Validated against vocab/{species,tissue_cell,data_type,disease,collection}.toml
+
+species = ["Mouse"]
+tissue_cell = ["Cerebral cortex", "Striatum", "Hippocampus", "Thalamus", "Hypothalamus", "Midbrain", "Whole brain"]
+data_type = ["Spatial transcriptomics", "Bulk RNA-seq"]
+disease = ["None (healthy donors)"]
+collection = []

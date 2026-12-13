@@ -1,0 +1,652 @@
+# Verified pack.toml header and [[data]] manifest for 10.1016/j.cell.2026.06.027
+# All 30 byte sizes, MD5, and SHA-256 digests verified directly against downloaded source files.
+
+spec = "runpapers/0.2"
+
+[paper]
+doi = "10.1016/j.cell.2026.06.027"
+pmid = "42462710"
+title = "Whole-transcriptome-scale isoform-resolved spatial imaging of single cells in tissues"
+first_author = "Limor Cohen"
+senior_author = "Xiaowei Zhuang"
+journal = "Cell"
+year = 2026
+license = "CC-BY-4.0"
+
+[pack]
+version = "0.1.0"
+summary = "Whole-transcriptome (~23,000 genes) and isoform-resolved (~10,000 isoforms plus ~23,000 genes) RT&T-AMP-MERFISH spatial transcriptomics atlas of the adult mouse brain covering anatomical Hotspot gene modules, region- and density-dependent differential expression, Notch1 ligand-receptor interactions, and region- and cell-type-specific alternative splicing across cortex, choroid plexus, and hippocampus."
+license = "CC-BY-4.0"
+code_license = "MIT"
+maintainers = [{ name = "RunPapers maintainers", orcid = "" }]
+
+[profile]
+species = ["Mus musculus"]
+tissues = ["cerebral cortex", "striatum", "hippocampus", "thalamus", "hypothalamus", "midbrain", "choroid plexus", "whole brain"]
+assays = ["RT&T-AMP-MERFISH", "bulk RNA-seq"]
+cell_types = ["Cortex L2/3 IT", "Cortex L4/5 IT", "Cortex L5 IT", "Cortex L6 IT", "Cortex L6 CT", "Cortex L5 ET", "Cortex L5 NP", "Cortex 6b", "Inhibitory_Pvalb", "Inhibitory_Sst", "Inhibitory_Vip", "Inhibitory_Lamp5", "Striatum_D1", "Striatum_D2", "Hippocampus_CA1", "Hippocampus_CA2-CA3", "Hippocampus_DG", "Hippocampus_IG", "Thalamus", "Hypothalamus", "Midbrain", "Astrocytes", "Oligodendrocytes", "OPCs", "NFOLs", "Microglia", "Endothelial", "Pericytes", "SMCs", "VLMCs", "Ependymal", "Choroid Plexus"]
+key_genes = ["Sst", "Pvalb", "Vip", "Lamp5", "Slc17a7", "Slc32a1", "Scgn", "Cabp7", "Glp1r", "Acta2", "Rgs5", "Notch1", "Ccn3", "Dlk1", "Abl1", "Mef2c", "Tcf7l2", "Lmo7", "Grb10", "Tcf4", "Gphn", "Ntrk2", "Pcyt1b", "Lepr", "Flrt2", "Slc31a1", "Atp2b2", "Tafa1", "Cd34", "Cadm3", "Ifitm10"]
+
+# --- Zenodo 20682863 RT&T-AMP-MERFISH Datasets (CC-BY-4.0) ---
+
+[[data]]
+id = "cellxgene_wt_labels"
+title = "Whole-transcriptome RT&T-AMP-MERFISH single-cell count matrix and cell-type labels (Samples 1-4, 146,863 cells x 22,930 genes)"
+url = "https://zenodo.org/api/records/20682863/files/cellxgene_WT_labels.h5ad/content"
+filename = "cellxgene_WT_labels.h5ad"
+size = 1516760966
+md5 = "a2b4d35fcdb2bd031774420ba47f6d83"
+sha256 = "bef093d89f8632669040ba6687f21bb212f74e1163ed52fb151f32c064c591b2"
+source = "Zenodo record 20682863 (DOI 10.5281/zenodo.20682863, published 2026-06-13)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "cellxgene_iso_labels"
+title = "Isoform-resolved RT&T-AMP-MERFISH single-cell count matrix and cell-type labels (Samples 5-7, 129,563 cells x 32,684 features)"
+url = "https://zenodo.org/api/records/20682863/files/cellxgene_ISO_labels.h5ad/content"
+filename = "cellxgene_ISO_labels.h5ad"
+size = 391932072
+md5 = "d6e937c943cf7b5509884504c883c8cb"
+sha256 = "aced59054be25585a8d65026f078f41c688d5e8e9936e9b0f600a2d663a099d8"
+source = "Zenodo record 20682863 (DOI 10.5281/zenodo.20682863, published 2026-06-13)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "binned_wt_ccf"
+title = "Whole-transcriptome 25-um CCF-registered spatial count bins (anterior Samples 1-2, 70,722 bins x 22,930 genes)"
+url = "https://zenodo.org/api/records/20682863/files/binned_WT_ccf.h5ad/content"
+filename = "binned_WT_ccf.h5ad"
+size = 1147388432
+md5 = "6f00ab9dd70d890c92613455024d31c4"
+sha256 = "8db568469fba84d69bd64f6180bfb3e0386a310a7c2904db479639bfe60816ff"
+source = "Zenodo record 20682863 (DOI 10.5281/zenodo.20682863, published 2026-06-13)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "binned_iso_ccf"
+title = "Isoform-resolved 25-um CCF-registered spatial count bins (posterior Samples 5-7, 161,751 bins x 32,684 features)"
+url = "https://zenodo.org/api/records/20682863/files/binned_ISO_ccf.h5ad/content"
+filename = "binned_ISO_ccf.h5ad"
+size = 1878036870
+md5 = "57baa5315dfaaf160b354d3b327c9e5b"
+sha256 = "8cfa0a4ec696c6c96fb86c0bd32ea2e1cab00198f6ec6fdeebfd5c47803fe58e"
+source = "Zenodo record 20682863 (DOI 10.5281/zenodo.20682863, published 2026-06-13)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "raw_barcodes_wt"
+title = "Decoded whole-transcriptome RNA barcode coordinates (Samples 1-4, 473,232,595 transcripts)"
+url = "https://zenodo.org/api/records/20682863/files/raw_barcodes_ccf_WT_samples.parquet/content"
+filename = "raw_barcodes_ccf_WT_samples.parquet"
+size = 2479575465
+md5 = "6fea70ef098701d64244c393cd7c6cae"
+sha256 = "cbbb2e7c2f3fdba03f0bff64ca1abbf16c41c6a0e9b8625df1930dc5c673a355"
+source = "Zenodo record 20682863 (DOI 10.5281/zenodo.20682863, published 2026-06-13)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "raw_barcodes_iso"
+title = "Decoded isoform-resolved RNA barcode coordinates (Samples 5-7, 312,459,571 transcripts)"
+url = "https://zenodo.org/api/records/20682863/files/raw_barcodes_ccf_isoform_samples.parquet/content"
+filename = "raw_barcodes_ccf_isoform_samples.parquet"
+size = 1877099230
+md5 = "7bb1e0a69acd1dcc1ced8cf04e84b5fe"
+sha256 = "9afb783705f466386bede8441008a10a73dc5ee8868644443adda3de54298bfe"
+source = "Zenodo record 20682863 (DOI 10.5281/zenodo.20682863, published 2026-06-13)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "cell_boundaries"
+title = "CellposeSegmentSAM 3D cell segmentation polygons across Samples 1-7 (1,735,785 z-plane geometries)"
+url = "https://zenodo.org/api/records/20682863/files/cell_boundaries.parquet/content"
+filename = "cell_boundaries.parquet"
+size = 4370462919
+md5 = "06c0a1dc9ec162264df6ec789570f3fe"
+sha256 = "1610d700fb8a36c58972b93efbf866c00282dffc411d550997c11c665cb3dada"
+source = "Zenodo record 20682863 (DOI 10.5281/zenodo.20682863, published 2026-06-13)"
+license = "CC-BY-4.0"
+access = "open"
+
+# --- NCBI GEO GSE305735 Unamplified Mouse Brain Bulk RNA-seq ---
+
+[[data]]
+id = "geo_gene_fpkm"
+title = "Unamplified mouse brain bulk RNA-seq gene-level FPKM (GSM9183702)"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM9183nnn/GSM9183702/suppl/GSM9183702_gene_fpkm.xlsx"
+filename = "GSM9183702_gene_fpkm.xlsx"
+size = 5256616
+md5 = "c990a156691df7c2c647db7ece981c66"
+sha256 = "107e150d4eb962972930cafb924d940643ac423116b0c4b596df6896721a3be1"
+source = "NCBI GEO GSE305735 / GSM9183702 (14-week male C57BL/6J mouse brain bulk RNA-seq)"
+license = "NCBI GEO public data (cite Cohen et al., Cell 2026)"
+access = "open"
+
+[[data]]
+id = "geo_transcript_fpkm"
+title = "Unamplified mouse brain bulk RNA-seq Salmon transcript TPM and read counts (GSM9797113)"
+url = "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM9797nnn/GSM9797113/suppl/GSM9797113_transcript_fpkm.csv.gz"
+filename = "GSM9797113_transcript_fpkm.csv.gz"
+size = 4766465
+md5 = "a0cdeaa23b9226817cfd81caf1089bd5"
+sha256 = "6e8c4a55a72e7e6afb21e89f1cf748cf65b0bd92d490c2c9047df0f9762f7b50"
+source = "NCBI GEO GSE305735 / GSM9797113 (14-week male C57BL/6J mouse brain bulk RNA-seq)"
+license = "NCBI GEO public data (cite Cohen et al., Cell 2026)"
+access = "open"
+
+# --- Cell Open-Access Supplemental Tables S1-S5 (CC-BY-4.0) ---
+
+[[data]]
+id = "table_s1_codebooks"
+title = "Table S1 (mmc2.xlsx): WT and ISO 90-bit MERFISH codebooks (WT_Codebook_1-2, ISO_Codebook_1-3)"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0092867426007476-mmc2.xlsx"
+filename = "1-s2.0-S0092867426007476-mmc2.xlsx"
+size = 17730775
+md5 = "f8cf9f4ee23633e64c0d1f6c25541e03"
+sha256 = "aaa693c2ac70bc18633df5a254f0c04bd20947dfc684f303501313f4aedfd2a4"
+source = "Cell 189(19), 6189-6207.e1-e10 (2026-09-17), PII S0092867426007476, Elsevier Open CDN"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "table_s2_probes"
+title = "Table S2 (mmc3.xlsx): WT and ISO encoding probe sequences, readout sequences, and primers"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0092867426007476-mmc3.xlsx"
+filename = "1-s2.0-S0092867426007476-mmc3.xlsx"
+size = 10930919
+md5 = "dfef84e5aef933b385e75e9273d70bc9"
+sha256 = "11610c4b72c52ba7a573210e6078dbc6fa3ee7833e0a5b8f5aa6db1d47031ffa"
+source = "Cell 189(19), 6189-6207.e1-e10 (2026-09-17), PII S0092867426007476, Elsevier Open CDN"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "table_s3_modules"
+title = "Table S3 (mmc4.xlsx): Hotspot spatial module assignments (anterior min 30 genes; posterior min 100 transcripts)"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0092867426007476-mmc4.xlsx"
+filename = "1-s2.0-S0092867426007476-mmc4.xlsx"
+size = 349322
+md5 = "122f9c0e56f8154f8bfe9bba6d98ed32"
+sha256 = "4d2b2948b8b105113895b8ff19e4f84e0ea1c2336539b29775ab449ebd243d8b"
+source = "Cell 189(19), 6189-6207.e1-e10 (2026-09-17), PII S0092867426007476, Elsevier Open CDN"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "table_s4_de"
+title = "Table S4 (mmc5.xlsx): Isocortex versus non-cortical differential expression across 13 cell types (22,933 genes)"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0092867426007476-mmc5.xlsx"
+filename = "1-s2.0-S0092867426007476-mmc5.xlsx"
+size = 10270210
+md5 = "39a84643c927d01b3cc938064a18c5c3"
+sha256 = "cb474308805f8c943086550d59cfceea9d90b261207736b5de1a858c8f35e7ff"
+source = "Cell 189(19), 6189-6207.e1-e10 (2026-09-17), PII S0092867426007476, Elsevier Open CDN"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "table_s5_lr"
+title = "Table S5 (mmc6.csv): CellTalkDB ligand-receptor spatial colocalization scores across 1,454 imaged pairs"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0092867426007476-mmc6.csv"
+filename = "1-s2.0-S0092867426007476-mmc6.csv"
+size = 86279
+md5 = "aac0dfa85d4644262f2173ef3e0d5427"
+sha256 = "2cc3ef3d0b581c64d6735f0863afcba4844eb53caccbfb2329f6f54f916c3233"
+source = "Cell 189(19), 6189-6207.e1-e10 (2026-09-17), PII S0092867426007476, Elsevier Open CDN"
+license = "CC-BY-4.0"
+access = "open"
+
+# --- Ensembl GRCm38.102 Gene Structure & Slc31a1 Protein-Domain References ---
+
+[[data]]
+id = "ensembl_grcm38_102_gtf"
+title = "Ensembl release 102 mouse GRCm38 gene and exon annotation GTF"
+url = "https://ftp.ensembl.org/pub/release-102/gtf/mus_musculus/Mus_musculus.GRCm38.102.gtf.gz"
+filename = "Mus_musculus.GRCm38.102.gtf.gz"
+size = 33443321
+md5 = "845dcd105141f6135d7ea0008946fe6a"
+sha256 = "8321415404aaf788c7da79774488ff227ac006d09a57ce6c616573a510338f64"
+source = "EMBL-EBI Ensembl release 102 (Mus musculus GRCm38)"
+license = "EMBL-EBI Ensembl open data terms"
+access = "open"
+
+# --- Allen Mouse Brain Common Coordinate Framework v3 (CCFv3) ---
+
+[[data]]
+id = "allen_ccf_annotation_25"
+title = "Allen Mouse Brain CCFv3 25-um isotropic anatomical annotation volume"
+url = "https://download.alleninstitute.org/informatics-archive/current-release/mouse_ccf/annotation/ccf_2017/annotation_25.nrrd"
+filename = "annotation_25.nrrd"
+size = 4035363
+md5 = "5012b7fa0c0fd23dc455462e9b6298f4"
+sha256 = "c620cbcc562183e4dcd40250d440130501781f74b41de35b1c1bdabace290c42"
+source = "Allen Institute Mouse Brain CCFv3 (ccf_2017, Wang et al., Cell 2020)"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "allen_ccf_structure_graph"
+title = "Allen Mouse Brain CCFv3 ontology structure graph (1,327 anatomical structures)"
+url = "https://api.brain-map.org/api/v2/structure_graph_download/1.json"
+filename = "structure_graph_1.json"
+size = 637735
+md5 = "2edb440f2c6afd463f6261712ba5bb6f"
+sha256 = "b5f0d024d1df09ee18aef15093f55240f4a70b3924ee9689add612dadff80386"
+source = "Allen Institute Brain Map API v2 structure_graph_download/1.json"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+# --- Immutable Dated Gene Ontology Consortium Mouse Annotations (2026-03-25, CC-BY-4.0) ---
+
+[[data]]
+id = "go_mgi_gaf"
+title = "Gene Ontology Consortium MGI mouse gene-annotation file (immutable release 2026-03-25)"
+url = "https://release.geneontology.org/2026-03-25/annotations/mgi.gaf.gz"
+filename = "mgi_2026-03-25.gaf.gz"
+size = 13713738
+md5 = "d69642d77b0a7248f73ce4d678aa15b9"
+sha256 = "f5dcfdb874a0ae18eda89464f62fd4415706557f623cb5c17fcf8a8d3566d80b"
+source = "Gene Ontology Consortium immutable release 2026-03-25"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "go_basic_obo"
+title = "Gene Ontology basic ontology graph (immutable release 2026-03-25)"
+url = "https://release.geneontology.org/2026-03-25/ontology/go-basic.obo"
+filename = "go-basic_2026-03-25.obo"
+size = 32126692
+md5 = "edef6334993050e2f86347e23bf37f18"
+sha256 = "a77e356737dab39a4f620dce35fc4d6eb531c4b6153af6cacaaa322b49b804bd"
+source = "Gene Ontology Consortium immutable release 2026-03-25"
+license = "CC-BY-4.0"
+access = "open"
+
+# --- Allen Mouse Brain Atlas Coronal ISH Reference SectionImages (Figures 5G-5H) ---
+
+[[data]]
+id = "allen_ish_crym"
+title = "Allen Mouse Brain Atlas coronal ISH reference image for Crym (dataset 73592526, image 73492431)"
+url = "https://api.brain-map.org/api/v2/image_download/73492431?downsample=4"
+filename = "allen_ish_Crym_73492431_ds4.jpg"
+size = 90136
+md5 = "e64dc4dad3c7a24eb54a3d44f44b58f4"
+sha256 = "26ac8cd7c0144ca225cc1538bf6cb106a36d2c29f341f42ac2bcc71e09e2a865"
+source = "Allen Mouse Brain Atlas (Lein et al., Nature 2007)"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "allen_ish_gfap"
+title = "Allen Mouse Brain Atlas coronal ISH reference image for Gfap (dataset 79591671, image 79626787)"
+url = "https://api.brain-map.org/api/v2/image_download/79626787?downsample=4"
+filename = "allen_ish_Gfap_79626787_ds4.jpg"
+size = 66612
+md5 = "1caa8710033873a867da87c62330f939"
+sha256 = "5dfccf6049b31bcbf016beebec2f5948a4584b14e5a88bc543203db833152275"
+source = "Allen Mouse Brain Atlas (Lein et al., Nature 2007)"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "allen_ish_spon1"
+title = "Allen Mouse Brain Atlas coronal ISH reference image for Spon1 (dataset 71836797, image 71663737)"
+url = "https://api.brain-map.org/api/v2/image_download/71663737?downsample=4"
+filename = "allen_ish_Spon1_71663737_ds4.jpg"
+size = 92258
+md5 = "1e361fb490a03ab2ed44355b73ce2211"
+sha256 = "6e0ae2b6c307d4ba61bba4daa333ecb145d2d506cd92b079cea0b474fc37f34f"
+source = "Allen Mouse Brain Atlas (Lein et al., Nature 2007)"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "allen_ish_gda"
+title = "Allen Mouse Brain Atlas coronal ISH reference image for Gda (dataset 74047444, image 73980497)"
+url = "https://api.brain-map.org/api/v2/image_download/73980497?downsample=4"
+filename = "allen_ish_Gda_73980497_ds4.jpg"
+size = 71900
+md5 = "676a21ec7935c4c7c0785205c417b491"
+sha256 = "b6143e7689b8f19bd6136a65d08d88a8a899d192214fba16e0ed6df642806543"
+source = "Allen Mouse Brain Atlas (Lein et al., Nature 2007)"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "allen_ish_gabrq"
+title = "Allen Mouse Brain Atlas coronal ISH reference image for Gabrq (dataset 79591569, image 79608989)"
+url = "https://api.brain-map.org/api/v2/image_download/79608989?downsample=4"
+filename = "allen_ish_Gabrq_79608989_ds4.jpg"
+size = 55061
+md5 = "6e1c801607307f735af93fb4873db7b6"
+sha256 = "61f1759de9d8ddeec093cbff2a901578d67de6e7e4f7263e3ed2531446be2904"
+source = "Allen Mouse Brain Atlas (Lein et al., Nature 2007)"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "allen_ish_tmem108"
+title = "Allen Mouse Brain Atlas coronal ISH reference image for Tmem108 (dataset 71358589, image 71154670)"
+url = "https://api.brain-map.org/api/v2/image_download/71154670?downsample=4"
+filename = "allen_ish_Tmem108_71154670_ds4.jpg"
+size = 94089
+md5 = "16e7bff8d453dab00c1de00dd2c1934b"
+sha256 = "47023e42ec2f4c9195bfd42d55940e3356df78e05f56f33dfb21d2fd35da07ce"
+source = "Allen Mouse Brain Atlas (Lein et al., Nature 2007)"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "allen_ish_rapgef5"
+title = "Allen Mouse Brain Atlas coronal ISH reference image for Rapgef5 (dataset 70301084, image 69989532)"
+url = "https://api.brain-map.org/api/v2/image_download/69989532?downsample=4"
+filename = "allen_ish_Rapgef5_69989532_ds4.jpg"
+size = 83601
+md5 = "e009358b2879bfc81cb0f1ff01c08ee7"
+sha256 = "59a3bc4007ca385aa084ac5b48666860d383711f863f15b54646142914865645"
+source = "Allen Mouse Brain Atlas (Lein et al., Nature 2007)"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "allen_ish_hs6st2"
+title = "Allen Mouse Brain Atlas coronal ISH reference image for Hs6st2 (dataset 72129255, image 72060258)"
+url = "https://api.brain-map.org/api/v2/image_download/72060258?downsample=4"
+filename = "allen_ish_Hs6st2_72060258_ds4.jpg"
+size = 80364
+md5 = "962d704de6fbd1ffb6bf16c3c448f53f"
+sha256 = "ac7e181796a798786e7aab671b89ecd916737a2b90ce0bc3635817271c1ca175"
+source = "Allen Mouse Brain Atlas (Lein et al., Nature 2007)"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+[[data]]
+id = "allen_ish_cdk14"
+title = "Allen Mouse Brain Atlas coronal ISH reference image for Cdk14 (dataset 71670684, image 71467939)"
+url = "https://api.brain-map.org/api/v2/image_download/71467939?downsample=4"
+filename = "allen_ish_Cdk14_71467939_ds4.jpg"
+size = 85698
+md5 = "1c56194d3f1c1f2c197f9ffcca77bab9"
+sha256 = "d9bfe850c9a3d484691f4d075e56353f3b7a18a66b02bb941570a4bc7947ae81"
+source = "Allen Mouse Brain Atlas (Lein et al., Nature 2007)"
+license = "Allen Institute Terms of Use"
+access = "open"
+
+# --- Reproducible Main-Figure Recipes (34 panels: Figures 2A-7D) ---
+
+[[recipes]]
+id = "fig2a"
+title = "Decoded ~23,000-gene FOV and single-cell transcript maps with 90-bit codebook verification"
+panel = "Figure 2A"
+script = "recipes/fig2a.py"
+data = ["raw_barcodes_wt", "cell_boundaries"]
+needs = { memory_gb = 4, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig2b"
+title = "Whole-transcriptome RT&T-AMP-MERFISH replicate reproducibility across ~23,000 genes"
+panel = "Figure 2B"
+script = "recipes/fig2b.py"
+data = ["binned_wt_ccf"]
+needs = { memory_gb = 4, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig2c"
+title = "Whole-transcriptome RT&T-AMP-MERFISH counts versus unamplified bulk RNA-seq FPKM"
+panel = "Figure 2C"
+script = "recipes/fig2c.py"
+data = ["binned_wt_ccf", "geo_gene_fpkm"]
+needs = { memory_gb = 4, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig2d"
+title = "Anterior coronal spatial maps of 14 canonical cell-class marker genes on Allen CCFv3 contours"
+panel = "Figure 2D"
+script = "recipes/fig2d.py"
+data = ["raw_barcodes_wt", "allen_ccf_annotation_25", "allen_ccf_structure_graph"]
+needs = { memory_gb = 6, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig3a"
+title = "Anterior Hotspot pairwise spatial correlation matrix with coarse and fine gene modules"
+panel = "Figure 3A"
+script = "recipes/fig3a.py"
+data = ["binned_wt_ccf", "table_s3_modules"]
+needs = { memory_gb = 12, gpu = false, minutes = 10 }
+
+[[recipes]]
+id = "fig3b"
+title = "Four coarse anatomical Hotspot gene modules (Striatum, Cortex, Fiber tract, Ventricles)"
+panel = "Figure 3B"
+script = "recipes/fig3b.py"
+data = ["binned_wt_ccf", "table_s3_modules", "allen_ccf_annotation_25", "allen_ccf_structure_graph"]
+needs = { memory_gb = 8, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig3c"
+title = "Five cortical-layer-enriched fine Hotspot gene modules on anterior coronal section"
+panel = "Figure 3C"
+script = "recipes/fig3c.py"
+data = ["binned_wt_ccf", "table_s3_modules", "allen_ccf_annotation_25", "allen_ccf_structure_graph"]
+needs = { memory_gb = 6, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig3d"
+title = "Five small-structure fine Hotspot gene modules (SSp-m4, CLA/EP, PIR, OT, VL)"
+panel = "Figure 3D"
+script = "recipes/fig3d.py"
+data = ["binned_wt_ccf", "table_s3_modules", "allen_ccf_annotation_25", "allen_ccf_structure_graph"]
+needs = { memory_gb = 6, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig3e"
+title = "Indusium griseum (IG) 34-gene fine module with zoomed Scgn and Cabp7 spatial maps"
+panel = "Figure 3E"
+script = "recipes/fig3e.py"
+data = ["binned_wt_ccf", "table_s3_modules", "allen_ccf_annotation_25", "allen_ccf_structure_graph"]
+needs = { memory_gb = 6, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig3f"
+title = "Rostral lateral septum (LSr) fine module with Glp1r, Rasd1, Trpc4, and Zic1-Zic5 maps"
+panel = "Figure 3F"
+script = "recipes/fig3f.py"
+data = ["binned_wt_ccf", "table_s3_modules", "allen_ccf_annotation_25", "allen_ccf_structure_graph"]
+needs = { memory_gb = 6, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig4a"
+title = "All-cell de novo UMAP across 13 major cell classes and posterior coronal spatial map"
+panel = "Figure 4A"
+script = "recipes/fig4a.py"
+data = ["cellxgene_wt_labels"]
+needs = { memory_gb = 8, gpu = false, minutes = 15 }
+
+[[recipes]]
+id = "fig4b"
+title = "Neuronal-subtype de novo UMAP across 31 legend groups and posterior coronal spatial map"
+panel = "Figure 4B"
+script = "recipes/fig4b.py"
+data = ["cellxgene_wt_labels"]
+needs = { memory_gb = 6, gpu = false, minutes = 10 }
+
+[[recipes]]
+id = "fig4c"
+title = "Inhibitory_Pvalb isocortex versus non-cortical differential expression volcano and offline GO terms"
+panel = "Figure 4C"
+script = "recipes/fig4c.py"
+data = ["cellxgene_wt_labels", "allen_ccf_structure_graph", "go_mgi_gaf", "go_basic_obo"]
+needs = { memory_gb = 4, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig4d"
+title = "Inhibitory_Vip isocortex versus non-cortical differential expression volcano and offline GO terms"
+panel = "Figure 4D"
+script = "recipes/fig4d.py"
+data = ["cellxgene_wt_labels", "allen_ccf_structure_graph", "go_mgi_gaf", "go_basic_obo"]
+needs = { memory_gb = 4, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig4e"
+title = "Dense versus sparse vascular smooth muscle cell polygon zooms, DE volcano, and offline GO terms"
+panel = "Figure 4E"
+script = "recipes/fig4e.py"
+data = ["cellxgene_wt_labels", "cell_boundaries", "go_mgi_gaf", "go_basic_obo"]
+needs = { memory_gb = 8, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig4f"
+title = "Spatial colocalization maps of 20 Notch1 ligand-receptor pairs computed de novo"
+panel = "Figure 4F"
+script = "recipes/fig4f.py"
+data = ["cellxgene_wt_labels"]
+needs = { memory_gb = 4, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig4g"
+title = "Ccn3-Notch1 anterior and posterior spatial maps and 22x22 cell-type interaction dot plot"
+panel = "Figure 4G"
+script = "recipes/fig4g.py"
+data = ["cellxgene_wt_labels"]
+needs = { memory_gb = 4, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig4h"
+title = "Dlk1-Notch1 anterior and posterior spatial maps and 22x22 cell-type interaction dot plot"
+panel = "Figure 4H"
+script = "recipes/fig4h.py"
+data = ["cellxgene_wt_labels"]
+needs = { memory_gb = 4, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig5a"
+title = "Single-FOV ~10,000-isoform molecule map and Abl1-207/209/210 spatial inset"
+panel = "Figure 5A"
+script = "recipes/fig5a.py"
+data = ["raw_barcodes_iso", "cellxgene_iso_labels"]
+needs = { memory_gb = 2, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig5b"
+title = "Isoform-experiment gene-level MERFISH counts versus unamplified bulk RNA-seq FPKM"
+panel = "Figure 5B"
+script = "recipes/fig5b.py"
+data = ["binned_iso_ccf", "geo_gene_fpkm"]
+needs = { memory_gb = 6, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig5c"
+title = "Isoform replicate reproducibility, bulk Salmon TPM correlation, and probe-count stratification"
+panel = "Figure 5C"
+script = "recipes/fig5c.py"
+data = ["binned_iso_ccf", "geo_transcript_fpkm", "table_s1_codebooks", "table_s2_probes"]
+needs = { memory_gb = 6, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig5d"
+title = "Histogram of targeted isoforms per gene across non-blank ISO_Codebook_3 genes"
+panel = "Figure 5D"
+script = "recipes/fig5d.py"
+data = ["table_s1_codebooks"]
+needs = { memory_gb = 2, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig5e"
+title = "Normalized Shannon entropy histogram across six-probe multi-isoform genes"
+panel = "Figure 5E"
+script = "recipes/fig5e.py"
+data = ["binned_iso_ccf", "table_s1_codebooks", "table_s2_probes"]
+needs = { memory_gb = 6, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig5f"
+title = "Histogram of distinct Hotspot spatial modules per multi-isoform gene"
+panel = "Figure 5F"
+script = "recipes/fig5f.py"
+data = ["ensembl_grcm38_102_gtf", "table_s3_modules", "binned_iso_ccf"]
+needs = { memory_gb = 8, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig5g"
+title = "Six-gene six-probe dominant and balanced isoform spatial maps with Allen ISH and Ensembl schematics"
+panel = "Figure 5G"
+script = "recipes/fig5g.py"
+data = ["cellxgene_iso_labels", "ensembl_grcm38_102_gtf", "allen_ccf_annotation_25", "allen_ccf_structure_graph", "allen_ish_crym", "allen_ish_gfap", "allen_ish_spon1", "allen_ish_gda", "allen_ish_gabrq", "allen_ish_tmem108"]
+needs = { memory_gb = 4, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig5h"
+title = "Three-gene four-probe-dominant isoform spatial maps with Allen ISH and Ensembl schematics"
+panel = "Figure 5H"
+script = "recipes/fig5h.py"
+data = ["cellxgene_iso_labels", "ensembl_grcm38_102_gtf", "allen_ccf_annotation_25", "allen_ccf_structure_graph", "allen_ish_rapgef5", "allen_ish_hs6st2", "allen_ish_cdk14"]
+needs = { memory_gb = 4, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig6a"
+title = "Region-specific spatial isoform maps and Ensembl architectures (Mef2c, Tcf7l2, Lmo7, Grb10, Tcf4)"
+panel = "Figure 6A"
+script = "recipes/fig6a.py"
+data = ["binned_iso_ccf", "ensembl_grcm38_102_gtf", "allen_ccf_annotation_25", "allen_ccf_structure_graph"]
+needs = { memory_gb = 6, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig6b"
+title = "26-cell-type by 11-isoform pooled log2 enrichment heatmap for Figure 6A isoforms"
+panel = "Figure 6B"
+script = "recipes/fig6b.py"
+data = ["cellxgene_iso_labels", "table_s1_codebooks"]
+needs = { memory_gb = 4, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig6c"
+title = "26-cell-type by 10-isoform pooled log2 enrichment heatmap for broadly distributed genes"
+panel = "Figure 6C"
+script = "recipes/fig6c.py"
+data = ["cellxgene_iso_labels", "table_s1_codebooks"]
+needs = { memory_gb = 4, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig6d"
+title = "Cell-type-specific spatial isoform maps and architectures (Gphn, Ntrk2, Pcyt1b, Abl1, 5031439G07Rik)"
+panel = "Figure 6D"
+script = "recipes/fig6d.py"
+data = ["binned_iso_ccf", "ensembl_grcm38_102_gtf", "allen_ccf_annotation_25", "allen_ccf_structure_graph"]
+needs = { memory_gb = 6, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig7a"
+title = "Choroid plexus CCFv3 diagram, spatial isoform maps, and Slc31a1 protein-domain schematics"
+panel = "Figure 7A"
+script = "recipes/fig7a.py"
+data = ["binned_iso_ccf", "ensembl_grcm38_102_gtf", "allen_ccf_annotation_25", "allen_ccf_structure_graph"]
+needs = { memory_gb = 6, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig7b"
+title = "Choroid plexus regional area-density isoform enrichment bars across three ISO replicates"
+panel = "Figure 7B"
+script = "recipes/fig7b.py"
+data = ["cellxgene_iso_labels", "raw_barcodes_iso", "table_s1_codebooks"]
+needs = { memory_gb = 4, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig7c"
+title = "Hippocampal CA1/CA2-3/DG CCFv3 diagram, spatial isoform maps, and Ensembl architectures"
+panel = "Figure 7C"
+script = "recipes/fig7c.py"
+data = ["binned_iso_ccf", "ensembl_grcm38_102_gtf", "allen_ccf_annotation_25", "allen_ccf_structure_graph"]
+needs = { memory_gb = 6, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig7d"
+title = "Hippocampal CA1, CA2/3, and DG regional area-density isoform enrichment bars across three replicates"
+panel = "Figure 7D"
+script = "recipes/fig7d.py"
+data = ["cellxgene_iso_labels", "raw_barcodes_iso", "table_s1_codebooks"]
+needs = { memory_gb = 4, gpu = false, minutes = 5 }
