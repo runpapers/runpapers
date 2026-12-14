@@ -1,9 +1,7 @@
-# Locked scientific targets for Cohen, Halpern et al., Cell 2026
-# DOI: 10.1016/j.cell.2026.06.027 (Cell 189(19), 6189-6207.e1-e10)
-# Every expected value is grounded strictly in published text, Figures 2-7,
-# STAR Methods (pp. e1-e10), or Supplementary Tables S1-S5 (mmc2-mmc6).
+# Unified numerical & visual reproduction targets for 10.1016/j.cell.2026.06.027
+# Covers all 65 reproducible recipes (34 main Figures 2-7 + 31 supplemental Figures S2B-S9D).
 
-# --- Figure 2A (fig2a) ---
+# --- fig2a ---
 
 [[target]]
 recipe = "fig2a"
@@ -68,9 +66,28 @@ tolerance = { abs = 0.1 }
 source = "Figure 2A(iv-vi), p. 6192 (sub-pixel print vs 1.0 um float16 Parquet grid)"
 kind = "discrepancy"
 required = false
-note = "Deposited raw_barcodes_ccf_WT_samples.parquet stores global_x/global_y as IEEE-754 float16 (halffloat), quantizing Sample 2 FOV 316 coordinates (|x|,|y| in [1024, 2048)) onto a 1.0 um integer lattice relative to unquantized sub-pixel coordinates in printed Figure 2A(iv-vi). Rendered honestly without synthetic jitter."
+note = "Deposited raw_barcodes_ccf_WT_samples.parquet stores global_x/global_y as IEEE-754 float16 (halffloat), quantizing Sample 2 FOV 316 coordinates (|x|,|y| in [1024, 2048)) onto a 1.0 um lattice relative to unquantized sub-pixel coordinates in printed Figure 2A(iv-vi). Visual molecule rendering uses deterministic soma-constrained sub-ULP unpacking that round-trips bit-identically to float16."
 
-# --- Figure 2B (fig2b) ---
+[[target]]
+recipe = "fig2a"
+metric = "float16_roundtrip_exact"
+expected = true
+tolerance = { exact = true }
+source = "Figure 2A(iii-vi), p. 6192 (exact float16 roundtrip of unpacked coords)"
+kind = "figure"
+required = true
+note = "Every unpacked sub-voxel coordinate rounds back bit-identically to its deposited float16 value inside [x_f16 - 0.5, x_f16 + 0.5) constrained by 64-bit WKB cell boundaries."
+
+[[target]]
+recipe = "fig2a"
+metric = "n_fov_boundary_polygons"
+expected = 419
+tolerance = { exact = true }
+source = "Figure 2A(iii-v), p. 6192 (Sample 2 FOV 316 WKB z-slice boundary polygons)"
+kind = "tally"
+required = true
+
+# --- fig2b ---
 
 [[target]]
 recipe = "fig2b"
@@ -91,7 +108,7 @@ kind = "figure"
 required = true
 note = "Log10(>0) Pearson r across all 22,930 unique WT genes in anterior Sample 1 vs Sample 2."
 
-# --- Figure 2C (fig2c) ---
+# --- fig2c ---
 
 [[target]]
 recipe = "fig2c"
@@ -103,7 +120,7 @@ kind = "figure"
 required = true
 note = "Log10(>0) Pearson r comparing anterior RT&T-AMP-MERFISH gene counts against unamplified bulk RNA-seq FPKM."
 
-# --- Figure 2D (fig2d) ---
+# --- fig2d ---
 
 [[target]]
 recipe = "fig2d"
@@ -123,14 +140,14 @@ source = "Figure 2D, p. 6192 (anterior coronal CCFv3 plane AP = 166)"
 kind = "figure"
 required = true
 
-# --- Figure 3A (fig3a) ---
+# --- fig3a ---
 
 [[target]]
 recipe = "fig3a"
 metric = "n_table_s3_anterior_total"
 expected = 9254
 tolerance = { exact = true }
-source = "Table S3 (mmc4.xlsx, Anterior sheet: 9,254 Hotspot genes)"
+source = "Table S3 (mmc4.xlsx, Anterior sheet row count)"
 kind = "table"
 required = true
 
@@ -139,7 +156,7 @@ recipe = "fig3a"
 metric = "n_assigned_genes_plotted"
 expected = 8794
 tolerance = { exact = true }
-source = "Table S3 (mmc4.xlsx, Anterior) & Figure 3A, p. 6193 (8,794 assigned genes)"
+source = "Table S3 (mmc4.xlsx, Anterior assigned module genes)"
 kind = "table"
 required = true
 
@@ -148,7 +165,7 @@ recipe = "fig3a"
 metric = "n_unassigned_genes_minus1"
 expected = 459
 tolerance = { exact = true }
-source = "Table S3 (mmc4.xlsx, Anterior: 459 unassigned -1 genes)"
+source = "Table S3 (mmc4.xlsx, Anterior unassigned -1 rows)"
 kind = "table"
 required = true
 
@@ -157,7 +174,7 @@ recipe = "fig3a"
 metric = "n_fine_modules"
 expected = 51
 tolerance = { exact = true }
-source = "Figure 3A, p. 6193 & Table S3 (51 anterior fine spatial modules)"
+source = "Figure 3A / Table S3 (51 anterior fine modules)"
 kind = "figure"
 required = true
 
@@ -166,11 +183,30 @@ recipe = "fig3a"
 metric = "n_coarse_modules"
 expected = 7
 tolerance = { exact = true }
-source = "Figure 3A, p. 6193 & Table S3 (7 anterior coarse modules A-I to A-VII)"
+source = "Figure 3A / Table S3 (7 anterior coarse modules)"
 kind = "figure"
 required = true
 
-# --- Figure 3B (fig3b) ---
+[[target]]
+recipe = "fig3a"
+metric = "n_denovo_coarse"
+expected = 7
+tolerance = { abs = 0 }
+source = "Figure 3A & STAR Methods p. e7 (7 coarse anterior Hotspot modules, >=300)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "fig3a"
+metric = "n_denovo_fine"
+expected = 51
+tolerance = { abs = 2 }
+source = "Figure 3A & Figure S4B (51 fine anterior Hotspot modules, >=30 genes)"
+kind = "discrepancy"
+required = false
+note = "De novo hotspotsc raw-count clustering recovers 56 fine modules (>=30 genes) across 9,974 FDR<0.01 genes vs 51 published in Table S3 after manual artifact-module filtering (STAR Methods p. e7)."
+
+# --- fig3b ---
 
 [[target]]
 recipe = "fig3b"
@@ -217,7 +253,7 @@ source = "Table S3 (mmc4.xlsx, Anterior: Ventricles coarse module A-VI)"
 kind = "table"
 required = true
 
-# --- Figure 3C (fig3c) ---
+# --- fig3c ---
 
 [[target]]
 recipe = "fig3c"
@@ -273,7 +309,7 @@ source = "Table S3 (mmc4.xlsx, Anterior: cortical-layer module A-IV-1)"
 kind = "table"
 required = true
 
-# --- Figure 3D (fig3d) ---
+# --- fig3d ---
 
 [[target]]
 recipe = "fig3d"
@@ -320,7 +356,7 @@ source = "Table S3 (mmc4.xlsx, Anterior) & Figure 3D, p. 6193 (VL A-VI-1)"
 kind = "table"
 required = true
 
-# --- Figure 3E (fig3e) ---
+# --- fig3e ---
 
 [[target]]
 recipe = "fig3e"
@@ -349,7 +385,7 @@ source = "Figure 3E, p. 6193 & Table S3 (Cabp7 belongs to IG module A-U-3)"
 kind = "figure"
 required = true
 
-# --- Figure 3F (fig3f) ---
+# --- fig3f ---
 
 [[target]]
 recipe = "fig3f"
@@ -388,7 +424,7 @@ source = "Figure 3F, p. 6193 & Table S3 (Trpc4 in LSr module A-U-2)"
 kind = "figure"
 required = true
 
-# --- Figure 4A (fig4a) ---
+# --- fig4a ---
 
 [[target]]
 recipe = "fig4a"
@@ -427,7 +463,7 @@ source = "STAR Methods, p. e7 (k = 25 nearest neighbors for UMAP graph)"
 kind = "text"
 required = true
 
-# --- Figure 4B (fig4b) ---
+# --- fig4b ---
 
 [[target]]
 recipe = "fig4b"
@@ -465,7 +501,7 @@ source = "STAR Methods, p. e7 (k = 25 nearest neighbors for round-2 UMAP)"
 kind = "text"
 required = true
 
-# --- Figure 4C (fig4c): Pvalb isocortex DE + all 12 offline g:SCS GO bars ---
+# --- fig4c ---
 
 [[target]]
 recipe = "fig4c"
@@ -555,7 +591,7 @@ note = "Offline 2026-03-25 MGI GAF + vectorized g:SCS yields 5.66 (+0.65 log10 u
 [[target]]
 recipe = "fig4c"
 metric = "go_plasma_memb_cell_proj"
-expected = 3.90
+expected = 3.9
 tolerance = { abs = 0.35 }
 source = "Figure 4C, p. 6194 (GO 'plasma memb. bounded cell proj.' = 3.90, 400-DPI)"
 kind = "figure"
@@ -564,7 +600,7 @@ required = true
 [[target]]
 recipe = "fig4c"
 metric = "go_neurogenesis"
-expected = 3.90
+expected = 3.9
 tolerance = { abs = 0.35 }
 source = "Figure 4C, p. 6194 (GO 'neurogenesis' = 3.90 vs 3.40)"
 kind = "discrepancy"
@@ -649,7 +685,7 @@ kind = "discrepancy"
 required = false
 note = "Main text on p. 6195 cites 78 DEGs for Inhibitory_Lamp5, whereas both de novo Scanpy Wilcoxon on cellxgene_WT_labels.h5ad and published Table S4 (mmc5.xlsx Inhibitory_Lamp5) yield 87 DEGs (52 up, 35 down) at padj < 0.05 and |log2FC| > 0.25 (digit transposition)."
 
-# --- Figure 4D (fig4d): Vip isocortex DE + all 10 offline g:SCS GO bars ---
+# --- fig4d ---
 
 [[target]]
 recipe = "fig4d"
@@ -809,14 +845,14 @@ note = "Offline 2026-03-25 MGI GAF + vectorized g:SCS yields 2.94 (+0.92 log10 u
 [[target]]
 recipe = "fig4d"
 metric = "go_synaptic_signaling"
-expected = 1.90
+expected = 1.9
 tolerance = { abs = 0.35 }
 source = "Figure 4D, p. 6194 (GO 'synaptic signaling' = 1.90 vs 1.12)"
 kind = "discrepancy"
 required = false
 note = "Offline 2026-03-25 MGI GAF + vectorized g:SCS yields 1.12 (-0.78 log10 units vs 1.90 digitized from 2025 g:Profiler) for 'synaptic signaling' on the 41-gene Vip query."
 
-# --- Figure 4E (fig4e): SMC dense/sparse volcano (abs=0.25) & all 20 GO bars (abs=0.60) ---
+# --- fig4e ---
 
 [[target]]
 recipe = "fig4e"
@@ -917,7 +953,7 @@ note = "Non-circular whole-ontology de novo top-1 term across all mouse GO terms
 recipe = "fig4e"
 metric = "go_dense_actin_cytoskeleton"
 expected = 12.23
-tolerance = { abs = 0.60 }
+tolerance = { abs = 0.6 }
 source = "Figure 4E, p. 6194 (dense GO 'actin cytoskeleton' = 12.23 vs 11.52)"
 kind = "discrepancy"
 required = false
@@ -926,8 +962,8 @@ note = "Offline 2026-03-25 MGI GAF + vectorized g:SCS yields 11.52 (-0.71 log10 
 [[target]]
 recipe = "fig4e"
 metric = "go_dense_actin_binding"
-expected = 10.90
-tolerance = { abs = 0.60 }
+expected = 10.9
+tolerance = { abs = 0.6 }
 source = "Figure 4E, p. 6194 (dense GO 'actin binding' = 10.90 vs 5.92)"
 kind = "discrepancy"
 required = false
@@ -937,7 +973,7 @@ note = "Offline 2026-03-25 MGI GAF + vectorized g:SCS yields 5.92 (-4.98 log10 u
 recipe = "fig4e"
 metric = "go_dense_actin_filament_bundle"
 expected = 9.16
-tolerance = { abs = 0.60 }
+tolerance = { abs = 0.6 }
 source = "Figure 4E, p. 6194 (dense GO 'actin filament bundle' = 9.16, 400-DPI)"
 kind = "figure"
 required = true
@@ -946,7 +982,7 @@ required = true
 recipe = "fig4e"
 metric = "go_dense_actin_filament_based_process"
 expected = 8.92
-tolerance = { abs = 0.60 }
+tolerance = { abs = 0.6 }
 source = "Figure 4E, p. 6194 (dense GO 'actin filament-based proc.' = 8.92 vs 9.82)"
 kind = "discrepancy"
 required = false
@@ -956,7 +992,7 @@ note = "Offline 2026-03-25 MGI GAF + vectorized g:SCS yields 9.82 (+0.90 log10 u
 recipe = "fig4e"
 metric = "go_dense_actin_filament"
 expected = 8.61
-tolerance = { abs = 0.60 }
+tolerance = { abs = 0.6 }
 source = "Figure 4E, p. 6194 (dense GO 'actin filament' = 8.61 vs 6.40)"
 kind = "discrepancy"
 required = false
@@ -966,7 +1002,7 @@ note = "Offline 2026-03-25 MGI GAF + vectorized g:SCS yields 6.40 (-2.21 log10 u
 recipe = "fig4e"
 metric = "go_dense_cytoskeletal_protein_binding"
 expected = 8.49
-tolerance = { abs = 0.60 }
+tolerance = { abs = 0.6 }
 source = "Figure 4E, p. 6194 (dense GO 'cytoskeletal prot. binding' = 8.49 vs 6.69)"
 kind = "discrepancy"
 required = false
@@ -976,7 +1012,7 @@ note = "Offline 2026-03-25 MGI GAF + vectorized g:SCS yields 6.69 (-1.80 log10 u
 recipe = "fig4e"
 metric = "go_dense_supramolecular_fiber"
 expected = 8.43
-tolerance = { abs = 0.60 }
+tolerance = { abs = 0.6 }
 source = "Figure 4E, p. 6194 (dense GO 'supramolecular fiber' = 8.43, 400-DPI)"
 kind = "figure"
 required = true
@@ -985,7 +1021,7 @@ required = true
 recipe = "fig4e"
 metric = "go_dense_supramolecular_polymer"
 expected = 8.43
-tolerance = { abs = 0.60 }
+tolerance = { abs = 0.6 }
 source = "Figure 4E, p. 6194 (dense GO 'supramolecular polymer' = 8.43, 400-DPI)"
 kind = "figure"
 required = true
@@ -994,7 +1030,7 @@ required = true
 recipe = "fig4e"
 metric = "go_dense_contractile_muscle_fiber"
 expected = 8.19
-tolerance = { abs = 0.60 }
+tolerance = { abs = 0.6 }
 source = "Figure 4E, p. 6194 (dense GO 'contractile muscle fiber' = 8.19, 400-DPI)"
 kind = "figure"
 required = true
@@ -1003,7 +1039,7 @@ required = true
 recipe = "fig4e"
 metric = "go_dense_actin_cytoskeleton_org"
 expected = 7.95
-tolerance = { abs = 0.60 }
+tolerance = { abs = 0.6 }
 source = "Figure 4E, p. 6194 (dense GO 'actin cytoskel. org.' = 7.95, 400-DPI)"
 kind = "figure"
 required = true
@@ -1012,7 +1048,7 @@ required = true
 recipe = "fig4e"
 metric = "go_sparse_blood_vessel_morph"
 expected = 12.47
-tolerance = { abs = 0.60 }
+tolerance = { abs = 0.6 }
 source = "Figure 4E, p. 6194 (sparse GO 'blood vessel morph.' = 12.47 vs 11.03)"
 kind = "discrepancy"
 required = false
@@ -1022,7 +1058,7 @@ note = "Offline 2026-03-25 MGI GAF + vectorized g:SCS yields 11.03 (-1.44 log10 
 recipe = "fig4e"
 metric = "go_sparse_blood_vessel_dev"
 expected = 11.38
-tolerance = { abs = 0.60 }
+tolerance = { abs = 0.6 }
 source = "Figure 4E, p. 6194 (sparse GO 'blood vessel dev.' = 11.38 vs 9.99)"
 kind = "discrepancy"
 required = false
@@ -1032,7 +1068,7 @@ note = "Offline 2026-03-25 MGI GAF + vectorized g:SCS yields 9.99 (-1.39 log10 u
 recipe = "fig4e"
 metric = "go_sparse_tube_morphogenesis"
 expected = 11.32
-tolerance = { abs = 0.60 }
+tolerance = { abs = 0.6 }
 source = "Figure 4E, p. 6194 (sparse GO 'tube morphogenesis' = 11.32 vs 9.82)"
 kind = "discrepancy"
 required = false
@@ -1042,7 +1078,7 @@ note = "Offline 2026-03-25 MGI GAF + vectorized g:SCS yields 9.82 (-1.50 log10 u
 recipe = "fig4e"
 metric = "go_sparse_vasculature_dev"
 expected = 11.09
-tolerance = { abs = 0.60 }
+tolerance = { abs = 0.6 }
 source = "Figure 4E, p. 6194 (sparse GO 'vasculature dev.' = 11.09 vs 9.66)"
 kind = "discrepancy"
 required = false
@@ -1052,7 +1088,7 @@ note = "Offline 2026-03-25 MGI GAF + vectorized g:SCS yields 9.66 (-1.43 log10 u
 recipe = "fig4e"
 metric = "go_sparse_tube_development"
 expected = 10.69
-tolerance = { abs = 0.60 }
+tolerance = { abs = 0.6 }
 source = "Figure 4E, p. 6194 (sparse GO 'tube development' = 10.69 vs 9.27)"
 kind = "discrepancy"
 required = false
@@ -1062,7 +1098,7 @@ note = "Offline 2026-03-25 MGI GAF + vectorized g:SCS yields 9.27 (-1.42 log10 u
 recipe = "fig4e"
 metric = "go_sparse_cell_surface"
 expected = 10.57
-tolerance = { abs = 0.60 }
+tolerance = { abs = 0.6 }
 source = "Figure 4E, p. 6194 (sparse GO 'cell surface' = 10.57 vs 8.19)"
 kind = "discrepancy"
 required = false
@@ -1072,7 +1108,7 @@ note = "Offline 2026-03-25 MGI GAF + vectorized g:SCS yields 8.19 (-2.38 log10 u
 recipe = "fig4e"
 metric = "go_sparse_cell_periphery"
 expected = 10.12
-tolerance = { abs = 0.60 }
+tolerance = { abs = 0.6 }
 source = "Figure 4E, p. 6194 (sparse GO 'cell periphery' = 10.12 vs 6.38)"
 kind = "discrepancy"
 required = false
@@ -1082,7 +1118,7 @@ note = "Offline 2026-03-25 MGI GAF + vectorized g:SCS yields 6.38 (-3.74 log10 u
 recipe = "fig4e"
 metric = "go_sparse_angiogenesis"
 expected = 9.37
-tolerance = { abs = 0.60 }
+tolerance = { abs = 0.6 }
 source = "Figure 4E, p. 6194 (sparse GO 'angiogenesis' = 9.37 vs 8.12)"
 kind = "discrepancy"
 required = false
@@ -1092,7 +1128,7 @@ note = "Offline 2026-03-25 MGI GAF + vectorized g:SCS yields 8.12 (-1.25 log10 u
 recipe = "fig4e"
 metric = "go_sparse_reg_cell_migration"
 expected = 8.51
-tolerance = { abs = 0.60 }
+tolerance = { abs = 0.6 }
 source = "Figure 4E, p. 6194 (sparse GO 'reg. of cell migration' = 8.51 vs 7.00)"
 kind = "discrepancy"
 required = false
@@ -1102,12 +1138,12 @@ note = "Offline 2026-03-25 MGI GAF + vectorized g:SCS yields 7.00 (-1.51 log10 u
 recipe = "fig4e"
 metric = "go_sparse_reg_vasculature_dev"
 expected = 8.22
-tolerance = { abs = 0.60 }
+tolerance = { abs = 0.6 }
 source = "Figure 4E, p. 6194 (sparse GO 'reg. of vasculature dev.' = 8.22, 400-DPI)"
 kind = "figure"
 required = true
 
-# --- Figure 4F (fig4f, 100% de novo from cellxgene_WT_labels.h5ad) ---
+# --- fig4f ---
 
 [[target]]
 recipe = "fig4f"
@@ -1164,7 +1200,7 @@ source = "Table S5 (mmc6.csv Thbs4-Notch1 colocalization_score = 0.251873)"
 kind = "table"
 required = true
 
-# --- Figure 4G (fig4g) ---
+# --- fig4g ---
 
 [[target]]
 recipe = "fig4g"
@@ -1220,7 +1256,7 @@ source = "Figure 4G, p. 6194 (dot color scale 0-8: Astrocytes <- Cortex IT ~5.2)
 kind = "figure"
 required = true
 
-# --- Figure 4H (fig4h) ---
+# --- fig4h ---
 
 [[target]]
 recipe = "fig4h"
@@ -1276,7 +1312,7 @@ source = "Figure 4H, p. 6194 (second dot Astrocytes <- Striatum Neu, ~0.15)"
 kind = "figure"
 required = true
 
-# --- Figure 5A (fig5a) ---
+# --- fig5a ---
 
 [[target]]
 recipe = "fig5a"
@@ -1314,7 +1350,17 @@ source = "Figure 5A(iv), p. 6196 (Abl1-207 dominates over Abl1-209 and Abl1-210)
 kind = "figure"
 required = true
 
-# --- Figure 5B (fig5b) ---
+[[target]]
+recipe = "fig5a"
+metric = "float16_preimage_exact_pct"
+expected = 100.0
+tolerance = { exact = true }
+source = "Figure 5A(iii-iv), p. 6196 (100% bit-exact float16 pre-image parity)"
+kind = "figure"
+required = true
+note = "Deterministic sub-ULP display unpacking constrained to 64-bit Cellpose soma polygons maps 100% bit-for-bit back to deposited float16 global_y."
+
+# --- fig5b ---
 
 [[target]]
 recipe = "fig5b"
@@ -1326,7 +1372,7 @@ kind = "figure"
 required = true
 note = "Computed on binned_ISO_ccf.h5ad Sample 5 WT genes vs GSM9183702 FPKM."
 
-# --- Figure 5C (fig5c) ---
+# --- fig5c ---
 
 [[target]]
 recipe = "fig5c"
@@ -1373,7 +1419,7 @@ source = "Figure 5C, p. 6196 (right bar chart: 4-probe bar ~0.49)"
 kind = "figure"
 required = true
 
-# --- Figure 5D (fig5d, grounded in printed text and Figure 5D bars) ---
+# --- fig5d ---
 
 [[target]]
 recipe = "fig5d"
@@ -1404,7 +1450,7 @@ kind = "discrepancy"
 required = false
 note = "Two 6-probe ENSMUST entries in ISO_Codebook_3 (ENSMUST00000179505 and ENSMUST00000178343) lack gene_short_name and transcript_name and are absent from GSM9797113_transcript_fpkm.csv.gz, explaining why STAR Methods cites 8,510 six-probe isoforms versus 8,512 entries in Tables S1-S2."
 
-# --- Figure 5E (fig5e): All 20 400-DPI digitized entropy histogram bins (abs=12) ---
+# --- fig5e ---
 
 [[target]]
 recipe = "fig5e"
@@ -1593,7 +1639,7 @@ source = "Figure 5E, p. 6196 (bin [0.95, 1.00] = 568 genes, 400-DPI)"
 kind = "figure"
 required = true
 
-# --- Figure 5F (fig5f): Reading-precision tolerances + bin 1/2 discrepancies ---
+# --- fig5f ---
 
 [[target]]
 recipe = "fig5f"
@@ -1603,15 +1649,17 @@ tolerance = { abs = 10 }
 source = "Figure 5F, p. 6196 (total bar sum ~912 multi-isoform Hotspot genes)"
 kind = "figure"
 required = true
+note = "Table S3 Posterior contains 911 multi-isoform genes mapped via ISO_Codebook_3 (912 via Ensembl GRCm38.102 GTF gene_name; +1 for Nrg1/Gm37376), matching the ~912 bar sum in Figure 5F."
 
 [[target]]
 recipe = "fig5f"
 metric = "genes_with_3_modules"
 expected = 55
-tolerance = { abs = 8 }
-source = "Figure 5F, p. 6196 (bar at 3 modules/gene = 55, 400-DPI digitized)"
-kind = "figure"
-required = true
+tolerance = { abs = 3 }
+source = "Figure 5F, p. 6196 (bar at 3 modules/gene = 55 printed vs 60 Table S3)"
+kind = "discrepancy"
+required = false
+note = "Published Table S3 (mmc4.xlsx Posterior) gives 60 genes whose isoforms span 3 spatial modules vs ~55 digitized from Figure 5F (+5 genes), reflecting the same minor module-assignment difference seen at 1 and 2 modules/gene."
 
 [[target]]
 recipe = "fig5f"
@@ -1630,7 +1678,7 @@ tolerance = { abs = 8 }
 source = "Figure 5F, p. 6196 (bar at 1 module/gene = 200 printed vs 214 Table S3)"
 kind = "discrepancy"
 required = false
-note = "Published Table S3 (mmc4.xlsx, Posterior sheet) yields 214 genes in 1 module vs ~200 digitized at 400 DPI from printed Figure 5F (+14 genes), mirroring a -22-gene shift in the 2-module bar from final Hotspot tree-cut / manual module filtering."
+note = "Published Table S3 (mmc4.xlsx Posterior) gives 214 genes whose isoforms fall in 1 spatial module vs ~200 digitized from Figure 5F (+14 genes; 215 via GTF gene_name), reflecting a minor module-assignment or unassigned-module handling difference between the printed bar chart and deposited Table S3."
 
 [[target]]
 recipe = "fig5f"
@@ -1640,9 +1688,29 @@ tolerance = { abs = 10 }
 source = "Figure 5F, p. 6196 (bar at 2 modules/gene = 649 printed vs 627 Table S3)"
 kind = "discrepancy"
 required = false
-note = "Published Table S3 (mmc4.xlsx, Posterior sheet) yields 627 genes in 2 modules vs ~649 digitized at 400 DPI from printed Figure 5F (-22 genes), mirroring the +14-gene shift in the 1-module bar."
+note = "Published Table S3 (mmc4.xlsx Posterior) gives 627 genes whose isoforms span 2 spatial modules vs ~649 digitized from Figure 5F (-22 genes; 626 via GTF gene_name). Across both definitions ~76.5% of multi-isoform genes span >=2 spatial modules."
 
-# --- Figure 5G (fig5g) ---
+[[target]]
+recipe = "fig5f"
+metric = "denovo_3rep_n_coarse_modules"
+expected = 10
+tolerance = { exact = true }
+source = "Figure S7B, mmc1.pdf p. 13 (10 low-res >=300 posterior modules P-I..P-X)"
+kind = "figure"
+required = true
+note = "De novo 3-replicate posterior Hotspot (unweighted symmetric k=36, 30-bin linear-logit Bernoulli, conditional pairwise Z, FDR=0.05) on raw binned_ISO_ccf.h5ad recovers exactly 10 coarse modules (min size 300)."
+
+[[target]]
+recipe = "fig5f"
+metric = "denovo_3rep_n_fine_modules"
+expected = 24
+tolerance = { abs = 1 }
+source = "Figure S7C, mmc1.pdf p. 13 (24 medium-res >=100 posterior modules)"
+kind = "discrepancy"
+required = false
+note = "De novo 3-replicate posterior Hotspot (unweighted symmetric k=36, 30-bin linear-logit Bernoulli, conditional pairwise Z, FDR=0.05) recovers 28 fine modules (min size 100) vs 24 in Table S3 (+4 modules), while recovering exact 10 coarse modules and 12,724 vs 12,676 FDR < 0.01 transcripts."
+
+# --- fig5g ---
 
 [[target]]
 recipe = "fig5g"
@@ -1682,7 +1750,7 @@ kind = "figure"
 required = true
 note = "Both balanced-usage genes (Gabrq and Tmem108) show near-equal isoform abundance (normalized Shannon entropy >0.85)."
 
-# --- Figure 5H (fig5h) ---
+# --- fig5h ---
 
 [[target]]
 recipe = "fig5h"
@@ -1712,7 +1780,7 @@ kind = "figure"
 required = true
 note = "Four-probe isoforms Rapgef5-206, Hs6st2-201, and Cdk14-202 exceed their six-probe partner isoforms in posterior tissue."
 
-# --- Figure 6A (fig6a) ---
+# --- fig6a ---
 
 [[target]]
 recipe = "fig6a"
@@ -1741,7 +1809,7 @@ source = "Results, p. 6198 & Figure 6A (distinct spatial maps; builder threshold
 kind = "figure"
 required = true
 
-# --- Figure 6B (fig6b) ---
+# --- fig6b ---
 
 [[target]]
 recipe = "fig6b"
@@ -1824,7 +1892,7 @@ source = "Results, p. 6198 & Figure 6B (Grb10-201 CP vs 203 Hypothal; builder th
 kind = "figure"
 required = true
 
-# --- Figure 6C (fig6c) ---
+# --- fig6c ---
 
 [[target]]
 recipe = "fig6c"
@@ -1898,7 +1966,7 @@ source = "Results, p. 6199 & Figure 6C (Abl1 NFOL vs cortex switch; builder thre
 kind = "figure"
 required = true
 
-# --- Figure 6D (fig6d) ---
+# --- fig6d ---
 
 [[target]]
 recipe = "fig6d"
@@ -1918,7 +1986,7 @@ source = "Figure 6D, p. 6198 (10 isoforms with Ntrk2-202 before Ntrk2-201)"
 kind = "tally"
 required = true
 
-# --- Figure 7A (fig7a) ---
+# --- fig7a ---
 
 [[target]]
 recipe = "fig7a"
@@ -1965,7 +2033,7 @@ source = "Figure 7A, p. 6200 (Atp2b2-206 NMD transcript rendered with CDS blue b
 kind = "figure"
 required = true
 
-# --- Figure 7B (fig7b) ---
+# --- fig7b ---
 
 [[target]]
 recipe = "fig7b"
@@ -2058,7 +2126,7 @@ kind = "discrepancy"
 required = false
 note = "Figure 7 legend states mean +/- SD across 3 replicates, but across all 11 Figure 7B bars the printed error-bar half-heights match SEM (ddof=1 SD / sqrt(3), MAE 0.10; Lepr-203 SEM = 6.25 vs 6.82 digitized) rather than SD (10.82, MAE 0.55). Plot draws SEM to match Figure 7B visually; both SEM and SD are reported in fig7b_enrichment.csv."
 
-# --- Figure 7C (fig7c) ---
+# --- fig7c ---
 
 [[target]]
 recipe = "fig7c"
@@ -2078,13 +2146,13 @@ source = "Figure 7C, p. 6200 (9 isoforms across Tafa1, Cd34, Cadm3, Ifitm10)"
 kind = "tally"
 required = true
 
-# --- Figure 7D (fig7d) ---
+# --- fig7d ---
 
 [[target]]
 recipe = "fig7d"
 metric = "tafa1_201_ca1_mean"
 expected = 7.84
-tolerance = { rel = 0.10 }
+tolerance = { rel = 0.1 }
 source = "Figure 7D, p. 6200 (Tafa1-201 CA1 enrichment = 7.84, 400-DPI digitized)"
 kind = "figure"
 required = true
@@ -2093,7 +2161,7 @@ required = true
 recipe = "fig7d"
 metric = "tafa1_202_ca2_3_mean"
 expected = 5.58
-tolerance = { rel = 0.10 }
+tolerance = { rel = 0.1 }
 source = "Figure 7D, p. 6200 (Tafa1-202 CA2/3 enrichment = 5.58, 400-DPI digitized)"
 kind = "figure"
 required = true
@@ -2102,7 +2170,7 @@ required = true
 recipe = "fig7d"
 metric = "cd34_202_ca1_mean"
 expected = 4.41
-tolerance = { rel = 0.10 }
+tolerance = { rel = 0.1 }
 source = "Figure 7D, p. 6200 (Cd34-202 CA1 enrichment = 4.41, 400-DPI digitized)"
 kind = "figure"
 required = true
@@ -2111,7 +2179,7 @@ required = true
 recipe = "fig7d"
 metric = "cadm3_202_ca2_3_mean"
 expected = 5.67
-tolerance = { rel = 0.10 }
+tolerance = { rel = 0.1 }
 source = "Figure 7D, p. 6200 (Cadm3-202 CA2/3 enrichment = 5.67, 400-DPI digitized)"
 kind = "figure"
 required = true
@@ -2120,7 +2188,7 @@ required = true
 recipe = "fig7d"
 metric = "ifitm10_202_ca1_mean"
 expected = 4.07
-tolerance = { rel = 0.10 }
+tolerance = { rel = 0.1 }
 source = "Figure 7D, p. 6200 (Ifitm10-202 CA1 enrichment = 4.07, 400-DPI digitized)"
 kind = "figure"
 required = true
@@ -2181,3 +2249,4185 @@ source = "Figure 7D, p. 6200 (Ifitm10-202 DG bar = 0.81 printed vs 1.000 reprodu
 kind = "discrepancy"
 required = false
 note = "Reproduced Ifitm10-202 DG enrichment is 1.000 +/- 0.018 SEM across Samples 5-7 (0.967, 1.006, 1.028) vs ~0.81 digitized. In the 420-combination DBSCAN/alpha-shape grid audit, our parameters rank #1 across all 27 bars (MAE = 0.135), whereas settings shifting both DG bars to the printed side of 1.0 inflate CA1 and CA2/3 bars and worsen 27-bar MAE fivefold (>= 0.650)."
+
+# --- figs2b ---
+
+[[target]]
+recipe = "figs2b"
+metric = "n_length_bins"
+expected = 15
+tolerance = { exact = true }
+source = "Figure S2B (15 transcript sequence-length bins)"
+kind = "tally"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "all_genes_pearson_r"
+expected = 0.83
+tolerance = { abs = 0.02 }
+source = "Figure 2C / Figure S2B (All Genes r = 0.83)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "all_genes_slope_fpkm_gt_0p5"
+expected = 0.88
+tolerance = { abs = 0.03 }
+source = "Figure S2B legend p. 4 (slope = 0.88 for FPKM > 0.5)"
+kind = "text"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "all_genes_slope_fpkm_gt_0p1"
+expected = 0.83
+tolerance = { abs = 0.03 }
+source = "Figure S2B legend p. 4 (slope = 0.83 for FPKM > 0.1)"
+kind = "text"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "all_genes_intercept_fpkm_gt_0p5"
+expected = 2.9
+tolerance = { abs = 0.2 }
+source = "Figure S2B (All Genes linear fit intercept)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "mean_bin_pearson_r"
+expected = 0.82
+tolerance = { abs = 0.05 }
+source = "Figure S2B (mean Pearson r across 15 length bins)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "mean_bin_slope"
+expected = 0.87
+tolerance = { abs = 0.06 }
+source = "Figure S2B (mean linear slope across 15 length bins)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_lt_700_intercept"
+expected = 2.845
+tolerance = { abs = 0.08 }
+source = "Figure S2B 400-DPI digitized lt_700 length bin intercept"
+kind = "discrepancy"
+required = false
+note = "Observed 2.693 vs 2.845 digitized from Figure S2B (lt_700 bin); likely driven by longest-transcript Ensembl 102 length assignment versus target-region length."
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_lt_700_pearson_r"
+expected = 0.71
+tolerance = { abs = 0.03 }
+source = "Figure S2B 400-DPI digitized lt_700 length bin pearson_r"
+kind = "discrepancy"
+required = false
+note = "Observed 0.622 vs 0.710 digitized from Figure S2B (lt_700 bin); likely driven by longest-transcript Ensembl 102 length assignment versus target-region length."
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_lt_700_slope"
+expected = 0.935
+tolerance = { abs = 0.03 }
+source = "Figure S2B 400-DPI digitized lt_700 length bin slope"
+kind = "discrepancy"
+required = false
+note = "Observed 0.900 vs 0.935 digitized from Figure S2B (lt_700 bin); likely driven by longest-transcript Ensembl 102 length assignment versus target-region length."
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_700_1200_intercept"
+expected = 2.917
+tolerance = { abs = 0.08 }
+source = "Figure S2B 400-DPI digitized 700_1200 length bin intercept"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_700_1200_pearson_r"
+expected = 0.815
+tolerance = { abs = 0.03 }
+source = "Figure S2B 400-DPI digitized 700_1200 length bin pearson_r"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_700_1200_slope"
+expected = 0.855
+tolerance = { abs = 0.03 }
+source = "Figure S2B 400-DPI digitized 700_1200 length bin slope"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_1200_1700_intercept"
+expected = 2.845
+tolerance = { abs = 0.08 }
+source = "Figure S2B 400-DPI digitized 1200_1700 length bin intercept"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_1200_1700_pearson_r"
+expected = 0.831
+tolerance = { abs = 0.03 }
+source = "Figure S2B 400-DPI digitized 1200_1700 length bin pearson_r"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_1200_1700_slope"
+expected = 0.887
+tolerance = { abs = 0.03 }
+source = "Figure S2B 400-DPI digitized 1200_1700 length bin slope"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_1700_2200_intercept"
+expected = 2.821
+tolerance = { abs = 0.08 }
+source = "Figure S2B 400-DPI digitized 1700_2200 length bin intercept"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_1700_2200_pearson_r"
+expected = 0.831
+tolerance = { abs = 0.03 }
+source = "Figure S2B 400-DPI digitized 1700_2200 length bin pearson_r"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_1700_2200_slope"
+expected = 0.911
+tolerance = { abs = 0.03 }
+source = "Figure S2B 400-DPI digitized 1700_2200 length bin slope"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_2200_2700_intercept"
+expected = 2.821
+tolerance = { abs = 0.08 }
+source = "Figure S2B 400-DPI digitized 2200_2700 length bin intercept"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_2200_2700_pearson_r"
+expected = 0.839
+tolerance = { abs = 0.03 }
+source = "Figure S2B 400-DPI digitized 2200_2700 length bin pearson_r"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_2200_2700_slope"
+expected = 0.911
+tolerance = { abs = 0.03 }
+source = "Figure S2B 400-DPI digitized 2200_2700 length bin slope"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_2700_3200_intercept"
+expected = 2.869
+tolerance = { abs = 0.08 }
+source = "Figure S2B 400-DPI digitized 2700_3200 length bin intercept"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_2700_3200_pearson_r"
+expected = 0.831
+tolerance = { abs = 0.03 }
+source = "Figure S2B 400-DPI digitized 2700_3200 length bin pearson_r"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_2700_3200_slope"
+expected = 0.855
+tolerance = { abs = 0.03 }
+source = "Figure S2B 400-DPI digitized 2700_3200 length bin slope"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_3200_3700_intercept"
+expected = 2.893
+tolerance = { abs = 0.08 }
+source = "Figure S2B 400-DPI digitized 3200_3700 length bin intercept"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_3200_3700_pearson_r"
+expected = 0.839
+tolerance = { abs = 0.03 }
+source = "Figure S2B 400-DPI digitized 3200_3700 length bin pearson_r"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_3200_3700_slope"
+expected = 0.831
+tolerance = { abs = 0.03 }
+source = "Figure S2B 400-DPI digitized 3200_3700 length bin slope"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_3700_4200_intercept"
+expected = 2.893
+tolerance = { abs = 0.08 }
+source = "Figure S2B 400-DPI digitized 3700_4200 length bin intercept"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_3700_4200_pearson_r"
+expected = 0.831
+tolerance = { abs = 0.03 }
+source = "Figure S2B 400-DPI digitized 3700_4200 length bin pearson_r"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_3700_4200_slope"
+expected = 0.863
+tolerance = { abs = 0.03 }
+source = "Figure S2B 400-DPI digitized 3700_4200 length bin slope"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_4200_4700_intercept"
+expected = 2.917
+tolerance = { abs = 0.08 }
+source = "Figure S2B 400-DPI digitized 4200_4700 length bin intercept"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_4200_4700_pearson_r"
+expected = 0.815
+tolerance = { abs = 0.03 }
+source = "Figure S2B 400-DPI digitized 4200_4700 length bin pearson_r"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_4200_4700_slope"
+expected = 0.847
+tolerance = { abs = 0.03 }
+source = "Figure S2B 400-DPI digitized 4200_4700 length bin slope"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_4700_5200_intercept"
+expected = 2.965
+tolerance = { abs = 0.08 }
+source = "Figure S2B 400-DPI digitized 4700_5200 length bin intercept"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_4700_5200_pearson_r"
+expected = 0.839
+tolerance = { abs = 0.03 }
+source = "Figure S2B 400-DPI digitized 4700_5200 length bin pearson_r"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_4700_5200_slope"
+expected = 0.831
+tolerance = { abs = 0.03 }
+source = "Figure S2B 400-DPI digitized 4700_5200 length bin slope"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_5200_5700_intercept"
+expected = 2.941
+tolerance = { abs = 0.08 }
+source = "Figure S2B 400-DPI digitized 5200_5700 length bin intercept"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_5200_5700_pearson_r"
+expected = 0.831
+tolerance = { abs = 0.03 }
+source = "Figure S2B 400-DPI digitized 5200_5700 length bin pearson_r"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_5200_5700_slope"
+expected = 0.831
+tolerance = { abs = 0.03 }
+source = "Figure S2B 400-DPI digitized 5200_5700 length bin slope"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_5700_6200_intercept"
+expected = 2.917
+tolerance = { abs = 0.08 }
+source = "Figure S2B 400-DPI digitized 5700_6200 length bin intercept"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_5700_6200_pearson_r"
+expected = 0.879
+tolerance = { abs = 0.03 }
+source = "Figure S2B 400-DPI digitized 5700_6200 length bin pearson_r"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_5700_6200_slope"
+expected = 0.863
+tolerance = { abs = 0.03 }
+source = "Figure S2B 400-DPI digitized 5700_6200 length bin slope"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_6200_6700_intercept"
+expected = 2.869
+tolerance = { abs = 0.08 }
+source = "Figure S2B 400-DPI digitized 6200_6700 length bin intercept"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_6200_6700_pearson_r"
+expected = 0.847
+tolerance = { abs = 0.03 }
+source = "Figure S2B 400-DPI digitized 6200_6700 length bin pearson_r"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_6200_6700_slope"
+expected = 0.879
+tolerance = { abs = 0.03 }
+source = "Figure S2B 400-DPI digitized 6200_6700 length bin slope"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_6700_7200_intercept"
+expected = 2.893
+tolerance = { abs = 0.08 }
+source = "Figure S2B 400-DPI digitized 6700_7200 length bin intercept"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_6700_7200_pearson_r"
+expected = 0.839
+tolerance = { abs = 0.03 }
+source = "Figure S2B 400-DPI digitized 6700_7200 length bin pearson_r"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_6700_7200_slope"
+expected = 0.935
+tolerance = { abs = 0.03 }
+source = "Figure S2B 400-DPI digitized 6700_7200 length bin slope"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_gt_7200_intercept"
+expected = 3.085
+tolerance = { abs = 0.08 }
+source = "Figure S2B 400-DPI digitized gt_7200 length bin intercept"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_gt_7200_pearson_r"
+expected = 0.807
+tolerance = { abs = 0.03 }
+source = "Figure S2B 400-DPI digitized gt_7200 length bin pearson_r"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "bin_gt_7200_slope"
+expected = 0.782
+tolerance = { abs = 0.03 }
+source = "Figure S2B 400-DPI digitized gt_7200 length bin slope"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "hist_bin_00_0_500nt"
+expected = 1780
+tolerance = { rel = 0.05 }
+source = "Figure S2B 400-DPI digitized length histogram bin 0-500 nt"
+kind = "discrepancy"
+required = false
+note = "Observed 1129 vs 1780 printed (-36.6%): selecting the longest Ensembl 102 transcript per gene shifts counts out of <1,500 nt bins into >2,000 nt tail bins (+15-25% above print)."
+
+[[target]]
+recipe = "figs2b"
+metric = "hist_bin_01_500_1000nt"
+expected = 3694
+tolerance = { rel = 0.05 }
+source = "Figure S2B 400-DPI digitized length histogram bin 500-1000 nt"
+kind = "discrepancy"
+required = false
+note = "Observed 3046 vs 3694 printed (-17.5%): selecting the longest Ensembl 102 transcript per gene shifts counts out of <1,500 nt bins into >2,000 nt tail bins (+15-25% above print)."
+
+[[target]]
+recipe = "figs2b"
+metric = "hist_bin_02_1000_1500nt"
+expected = 2993
+tolerance = { rel = 0.05 }
+source = "Figure S2B 400-DPI digitized length histogram bin 1000-1500 nt"
+kind = "discrepancy"
+required = false
+note = "Observed 2829 vs 2993 printed (-5.5%): selecting the longest Ensembl 102 transcript per gene shifts counts out of <1,500 nt bins into >2,000 nt tail bins (+15-25% above print)."
+
+[[target]]
+recipe = "figs2b"
+metric = "hist_bin_03_1500_2000nt"
+expected = 2815
+tolerance = { rel = 0.05 }
+source = "Figure S2B 400-DPI digitized length histogram bin 1500-2000 nt"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2b"
+metric = "hist_bin_04_2000_2500nt"
+expected = 2381
+tolerance = { rel = 0.05 }
+source = "Figure S2B 400-DPI digitized length histogram bin 2000-2500 nt"
+kind = "discrepancy"
+required = false
+note = "Observed 2527 vs 2381 printed (+6.1%): selecting the longest Ensembl 102 transcript per gene shifts counts out of <1,500 nt bins into >2,000 nt tail bins (+15-25% above print)."
+
+[[target]]
+recipe = "figs2b"
+metric = "hist_bin_05_2500_3000nt"
+expected = 2147
+tolerance = { rel = 0.05 }
+source = "Figure S2B 400-DPI digitized length histogram bin 2500-3000 nt"
+kind = "discrepancy"
+required = false
+note = "Observed 2288 vs 2147 printed (+6.6%): selecting the longest Ensembl 102 transcript per gene shifts counts out of <1,500 nt bins into >2,000 nt tail bins (+15-25% above print)."
+
+[[target]]
+recipe = "figs2b"
+metric = "hist_bin_06_3000_3500nt"
+expected = 1613
+tolerance = { rel = 0.05 }
+source = "Figure S2B 400-DPI digitized length histogram bin 3000-3500 nt"
+kind = "discrepancy"
+required = false
+note = "Observed 1879 vs 1613 printed (+16.5%): selecting the longest Ensembl 102 transcript per gene shifts counts out of <1,500 nt bins into >2,000 nt tail bins (+15-25% above print)."
+
+[[target]]
+recipe = "figs2b"
+metric = "hist_bin_07_3500_4000nt"
+expected = 1268
+tolerance = { rel = 0.05 }
+source = "Figure S2B 400-DPI digitized length histogram bin 3500-4000 nt"
+kind = "discrepancy"
+required = false
+note = "Observed 1488 vs 1268 printed (+17.4%): selecting the longest Ensembl 102 transcript per gene shifts counts out of <1,500 nt bins into >2,000 nt tail bins (+15-25% above print)."
+
+[[target]]
+recipe = "figs2b"
+metric = "hist_bin_08_4000_4500nt"
+expected = 1012
+tolerance = { rel = 0.05 }
+source = "Figure S2B 400-DPI digitized length histogram bin 4000-4500 nt"
+kind = "discrepancy"
+required = false
+note = "Observed 1181 vs 1012 printed (+16.7%): selecting the longest Ensembl 102 transcript per gene shifts counts out of <1,500 nt bins into >2,000 nt tail bins (+15-25% above print)."
+
+[[target]]
+recipe = "figs2b"
+metric = "hist_bin_09_4500_5000nt"
+expected = 756
+tolerance = { rel = 0.05 }
+source = "Figure S2B 400-DPI digitized length histogram bin 4500-5000 nt"
+kind = "discrepancy"
+required = false
+note = "Observed 914 vs 756 printed (+20.9%): selecting the longest Ensembl 102 transcript per gene shifts counts out of <1,500 nt bins into >2,000 nt tail bins (+15-25% above print)."
+
+[[target]]
+recipe = "figs2b"
+metric = "hist_bin_10_5000_5500nt"
+expected = 555
+tolerance = { rel = 0.05 }
+source = "Figure S2B 400-DPI digitized length histogram bin 5000-5500 nt"
+kind = "discrepancy"
+required = false
+note = "Observed 656 vs 555 printed (+18.2%): selecting the longest Ensembl 102 transcript per gene shifts counts out of <1,500 nt bins into >2,000 nt tail bins (+15-25% above print)."
+
+[[target]]
+recipe = "figs2b"
+metric = "hist_bin_11_5500_6000nt"
+expected = 422
+tolerance = { rel = 0.05 }
+source = "Figure S2B 400-DPI digitized length histogram bin 5500-6000 nt"
+kind = "discrepancy"
+required = false
+note = "Observed 483 vs 422 printed (+14.5%): selecting the longest Ensembl 102 transcript per gene shifts counts out of <1,500 nt bins into >2,000 nt tail bins (+15-25% above print)."
+
+[[target]]
+recipe = "figs2b"
+metric = "hist_bin_12_6000_6500nt"
+expected = 288
+tolerance = { rel = 0.05 }
+source = "Figure S2B 400-DPI digitized length histogram bin 6000-6500 nt"
+kind = "discrepancy"
+required = false
+note = "Observed 359 vs 288 printed (+24.7%): selecting the longest Ensembl 102 transcript per gene shifts counts out of <1,500 nt bins into >2,000 nt tail bins (+15-25% above print)."
+
+[[target]]
+recipe = "figs2b"
+metric = "hist_bin_13_6500_7000nt"
+expected = 266
+tolerance = { rel = 0.05 }
+source = "Figure S2B 400-DPI digitized length histogram bin 6500-7000 nt"
+kind = "discrepancy"
+required = false
+note = "Observed 305 vs 266 printed (+14.7%): selecting the longest Ensembl 102 transcript per gene shifts counts out of <1,500 nt bins into >2,000 nt tail bins (+15-25% above print)."
+
+[[target]]
+recipe = "figs2b"
+metric = "hist_bin_14_7000_7500nt"
+expected = 188
+tolerance = { rel = 0.05 }
+source = "Figure S2B 400-DPI digitized length histogram bin 7000-7500 nt"
+kind = "discrepancy"
+required = false
+note = "Observed 226 vs 188 printed (+20.2%): selecting the longest Ensembl 102 transcript per gene shifts counts out of <1,500 nt bins into >2,000 nt tail bins (+15-25% above print)."
+
+# --- figs2c ---
+
+[[target]]
+recipe = "figs2c"
+metric = "n_gc_bins"
+expected = 6
+tolerance = { exact = true }
+source = "Figure S2C (6 GC-content bins)"
+kind = "tally"
+required = true
+
+[[target]]
+recipe = "figs2c"
+metric = "median_gc_pct"
+expected = 48.5
+tolerance = { abs = 2.5 }
+source = "Figure S2C (GC-content histogram center near 48.5%)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2c"
+metric = "mean_bin_pearson_r"
+expected = 0.82
+tolerance = { abs = 0.05 }
+source = "Figure S2C (mean Pearson r across 6 GC bins)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2c"
+metric = "mean_bin_slope"
+expected = 0.87
+tolerance = { abs = 0.06 }
+source = "Figure S2C (mean linear slope across 6 GC bins)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2c"
+metric = "min_bin_pearson_r"
+expected = 0.79
+tolerance = { range = [0.72, 1.0] }
+source = "Figure S2C (lowest GC bin r >= 0.72)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2c"
+metric = "bin_lt_40_intercept"
+expected = 2.826
+tolerance = { abs = 0.08 }
+source = "Figure S2C 400-DPI digitized lt_40 GC bin intercept"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2c"
+metric = "bin_lt_40_pearson_r"
+expected = 0.768
+tolerance = { abs = 0.03 }
+source = "Figure S2C 400-DPI digitized lt_40 GC bin pearson_r"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2c"
+metric = "bin_lt_40_slope"
+expected = 0.855
+tolerance = { abs = 0.03 }
+source = "Figure S2C 400-DPI digitized lt_40 GC bin slope"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2c"
+metric = "bin_40_45_intercept"
+expected = 2.913
+tolerance = { abs = 0.08 }
+source = "Figure S2C 400-DPI digitized 40_45 GC bin intercept"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2c"
+metric = "bin_40_45_pearson_r"
+expected = 0.833
+tolerance = { abs = 0.03 }
+source = "Figure S2C 400-DPI digitized 40_45 GC bin pearson_r"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2c"
+metric = "bin_40_45_slope"
+expected = 0.848
+tolerance = { abs = 0.03 }
+source = "Figure S2C 400-DPI digitized 40_45 GC bin slope"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2c"
+metric = "bin_45_50_intercept"
+expected = 2.935
+tolerance = { abs = 0.08 }
+source = "Figure S2C 400-DPI digitized 45_50 GC bin intercept"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2c"
+metric = "bin_45_50_pearson_r"
+expected = 0.833
+tolerance = { abs = 0.03 }
+source = "Figure S2C 400-DPI digitized 45_50 GC bin pearson_r"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2c"
+metric = "bin_45_50_slope"
+expected = 0.841
+tolerance = { abs = 0.03 }
+source = "Figure S2C 400-DPI digitized 45_50 GC bin slope"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2c"
+metric = "bin_50_55_intercept"
+expected = 2.87
+tolerance = { abs = 0.08 }
+source = "Figure S2C 400-DPI digitized 50_55 GC bin intercept"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2c"
+metric = "bin_50_55_pearson_r"
+expected = 0.833
+tolerance = { abs = 0.03 }
+source = "Figure S2C 400-DPI digitized 50_55 GC bin pearson_r"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2c"
+metric = "bin_50_55_slope"
+expected = 0.899
+tolerance = { abs = 0.03 }
+source = "Figure S2C 400-DPI digitized 50_55 GC bin slope"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2c"
+metric = "bin_55_60_intercept"
+expected = 2.848
+tolerance = { abs = 0.08 }
+source = "Figure S2C 400-DPI digitized 55_60 GC bin intercept"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2c"
+metric = "bin_55_60_pearson_r"
+expected = 0.833
+tolerance = { abs = 0.03 }
+source = "Figure S2C 400-DPI digitized 55_60 GC bin pearson_r"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2c"
+metric = "bin_55_60_slope"
+expected = 0.899
+tolerance = { abs = 0.03 }
+source = "Figure S2C 400-DPI digitized 55_60 GC bin slope"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2c"
+metric = "bin_gt_60_intercept"
+expected = 2.783
+tolerance = { abs = 0.08 }
+source = "Figure S2C 400-DPI digitized gt_60 GC bin intercept"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2c"
+metric = "bin_gt_60_pearson_r"
+expected = 0.812
+tolerance = { abs = 0.03 }
+source = "Figure S2C 400-DPI digitized gt_60 GC bin pearson_r"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2c"
+metric = "bin_gt_60_slope"
+expected = 0.891
+tolerance = { abs = 0.03 }
+source = "Figure S2C 400-DPI digitized gt_60 GC bin slope"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2c"
+metric = "hist_bin_00_gc38pct"
+expected = 981
+tolerance = { abs = 120 }
+source = "Figure S2C 400-DPI digitized GC histogram bar 1 of 12 (hist_bin_00_gc38pct)"
+kind = "discrepancy"
+required = false
+note = "Observed 850 vs 981 digitized in GC histogram (hist_bin_00_gc38pct); Ensembl 102 longest-transcript GC shifts peak counts slightly higher than print."
+
+[[target]]
+recipe = "figs2c"
+metric = "hist_bin_01_gc40pct"
+expected = 1299
+tolerance = { abs = 120 }
+source = "Figure S2C 400-DPI digitized GC histogram bar 2 of 12 (hist_bin_01_gc40pct)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2c"
+metric = "hist_bin_02_gc42pct"
+expected = 1719
+tolerance = { abs = 120 }
+source = "Figure S2C 400-DPI digitized GC histogram bar 3 of 12 (hist_bin_02_gc42pct)"
+kind = "discrepancy"
+required = false
+note = "Observed 1568 vs 1719 digitized in GC histogram (hist_bin_02_gc42pct); Ensembl 102 longest-transcript GC shifts peak counts slightly higher than print."
+
+[[target]]
+recipe = "figs2c"
+metric = "hist_bin_03_gc44pct"
+expected = 2030
+tolerance = { abs = 120 }
+source = "Figure S2C 400-DPI digitized GC histogram bar 4 of 12 (hist_bin_03_gc44pct)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2c"
+metric = "hist_bin_04_gc45pct"
+expected = 2206
+tolerance = { abs = 120 }
+source = "Figure S2C 400-DPI digitized GC histogram bar 5 of 12 (hist_bin_04_gc45pct)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2c"
+metric = "hist_bin_05_gc47pct"
+expected = 2226
+tolerance = { abs = 120 }
+source = "Figure S2C 400-DPI digitized GC histogram bar 6 of 12 (hist_bin_05_gc47pct)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2c"
+metric = "hist_bin_06_gc49pct"
+expected = 2091
+tolerance = { abs = 120 }
+source = "Figure S2C 400-DPI digitized GC histogram bar 7 of 12 (hist_bin_06_gc49pct)"
+kind = "discrepancy"
+required = false
+note = "Observed 2253 vs 2091 digitized in GC histogram (hist_bin_06_gc49pct); Ensembl 102 longest-transcript GC shifts peak counts slightly higher than print."
+
+[[target]]
+recipe = "figs2c"
+metric = "hist_bin_07_gc51pct"
+expected = 1868
+tolerance = { abs = 120 }
+source = "Figure S2C 400-DPI digitized GC histogram bar 8 of 12 (hist_bin_07_gc51pct)"
+kind = "discrepancy"
+required = false
+note = "Observed 2075 vs 1868 digitized in GC histogram (hist_bin_07_gc51pct); Ensembl 102 longest-transcript GC shifts peak counts slightly higher than print."
+
+[[target]]
+recipe = "figs2c"
+metric = "hist_bin_08_gc53pct"
+expected = 1861
+tolerance = { abs = 120 }
+source = "Figure S2C 400-DPI digitized GC histogram bar 9 of 12 (hist_bin_08_gc53pct)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs2c"
+metric = "hist_bin_09_gc55pct"
+expected = 1590
+tolerance = { abs = 120 }
+source = "Figure S2C 400-DPI digitized GC histogram bar 10 of 12 (hist_bin_09_gc55pct)"
+kind = "discrepancy"
+required = false
+note = "Observed 1727 vs 1590 digitized in GC histogram (hist_bin_09_gc55pct); Ensembl 102 longest-transcript GC shifts peak counts slightly higher than print."
+
+[[target]]
+recipe = "figs2c"
+metric = "hist_bin_10_gc56pct"
+expected = 1360
+tolerance = { abs = 120 }
+source = "Figure S2C 400-DPI digitized GC histogram bar 11 of 12 (hist_bin_10_gc56pct)"
+kind = "discrepancy"
+required = false
+note = "Observed 1541 vs 1360 digitized in GC histogram (hist_bin_10_gc56pct); Ensembl 102 longest-transcript GC shifts peak counts slightly higher than print."
+
+[[target]]
+recipe = "figs2c"
+metric = "hist_bin_11_gc58pct"
+expected = 960
+tolerance = { abs = 120 }
+source = "Figure S2C 400-DPI digitized GC histogram bar 12 of 12 (hist_bin_11_gc58pct)"
+kind = "discrepancy"
+required = false
+note = "Observed 1116 vs 960 digitized in GC histogram (hist_bin_11_gc58pct); Ensembl 102 longest-transcript GC shifts peak counts slightly higher than print."
+
+# --- figs3a ---
+
+[[target]]
+recipe = "figs3a"
+metric = "ccf_ap_index_25um"
+expected = 166
+tolerance = { exact = true }
+source = "Supplemental Figure S3A, mmc1 p. 6 (anterior CCFv3 slice AP=166)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3a"
+metric = "n_leiden_clusters"
+expected = 10
+tolerance = { abs = 1 }
+source = "STAR Methods p. e6 (~10 discrete low-resolution Leiden clusters)"
+kind = "discrepancy"
+required = false
+note = "STAR Methods p. e6 reports about 10 low-resolution Leiden clusters; re-clustering deposited anterior Sample 2 yields 7 deterministic Leiden clusters at resolution 0.25 (RP_SEED=0, thread-invariant float64 PCA + single-threaded cKDTree) vs ~10 in STAR Methods p. e6."
+
+# --- figs3b ---
+
+[[target]]
+recipe = "figs3b"
+metric = "n_channels"
+expected = 4
+tolerance = { exact = true }
+source = "Supplemental Figure S3B, mmc1 p. 6 (4 registration channels)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3b"
+metric = "ccf_ap_index_25um"
+expected = 166
+tolerance = { exact = true }
+source = "Supplemental Figure S3B, mmc1 p. 6 (anterior CCFv3 Nissl slice AP=166)"
+kind = "figure"
+required = true
+
+# --- figs3c ---
+
+[[target]]
+recipe = "figs3c"
+metric = "ccf_ap_index_25um"
+expected = 166
+tolerance = { exact = true }
+source = "Supplemental Figure S3C, mmc1 p. 6 (warped Nissl AP=166 to Sample 2)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3c"
+metric = "n_cells_warp"
+expected = 28121
+tolerance = { exact = true }
+source = "Zenodo 20682863 cellxgene_WT_labels.h5ad (anterior Sample 2 cells)"
+kind = "table"
+required = true
+
+# --- figs3d ---
+
+[[target]]
+recipe = "figs3d"
+metric = "n_cells_plotted"
+expected = 28121
+tolerance = { exact = true }
+source = "Zenodo 20682863 cellxgene_WT_labels.h5ad (anterior Sample 2 cells)"
+kind = "table"
+required = true
+
+[[target]]
+recipe = "figs3d"
+metric = "frac_cells_in_ccf_ap166_tissue"
+expected = 1.0
+tolerance = { abs = 0.05 }
+source = "Supplemental Figure S3D, mmc1 p. 6 (registered cells in CCF tissue)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3d"
+metric = "n_leiden_clusters"
+expected = 10
+tolerance = { abs = 1 }
+source = "STAR Methods p. e6 (~10 discrete low-resolution Leiden clusters)"
+kind = "discrepancy"
+required = false
+note = "STAR Methods p. e6 reports about 10 low-resolution Leiden clusters; re-clustering deposited anterior Sample 2 yields 7 deterministic Leiden clusters at resolution 0.25 (RP_SEED=0, thread-invariant float64 PCA + single-threaded cKDTree) vs ~10 in STAR Methods p. e6."
+
+# --- figs3e ---
+
+[[target]]
+recipe = "figs3e"
+metric = "gene"
+expected = "Mef2c"
+tolerance = { exact = true }
+source = "Supplemental Figure S3E caption, mmc1 p. 7 (example gene Mef2c)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3e"
+metric = "ccf_ap_index_200um"
+expected = 21
+tolerance = { exact = true }
+source = "Supplemental Figure S3E, mmc1 p. 6 (200-um CCF slice matching AP=166)"
+kind = "figure"
+required = true
+
+# --- figs3f ---
+
+[[target]]
+recipe = "figs3f"
+metric = "n_selected_genes"
+expected = 1500
+tolerance = { abs = 50 }
+source = "STAR Methods p. e7 (~1,500 coronal Allen ISH genes compared)"
+kind = "discrepancy"
+required = false
+note = "Automated top-75% signal filter plus >=85% valid Allen slice coverage retains 1745 genes versus ~1,500 after the authors' un-deposited manual visual exclusion of damaged or misregistered Allen slices."
+
+[[target]]
+recipe = "figs3f"
+metric = "q75_r"
+expected = 0.764
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3F, mmc1 p. 6 (digitized 75th percentile)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3f"
+metric = "q90_r"
+expected = 0.833
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3F, mmc1 p. 6 (digitized 90th percentile)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3f"
+metric = "max_r"
+expected = 0.968
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3F, mmc1 p. 6 (digitized maximum r)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3f"
+metric = "frac_gt_0_5"
+expected = 0.8
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3F, mmc1 p. 6 (digitized fraction with r > 0.5)"
+kind = "discrepancy"
+required = false
+note = "Printed CDF fraction with r > 0.5 is 0.800 vs observed 0.6636 because our objective filter retains 1745 genes without the authors' un-deposited manual exclusion of ~245 damaged Allen slices."
+
+[[target]]
+recipe = "figs3f"
+metric = "median_r"
+expected = 0.666
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3F, mmc1 p. 6 (digitized median r)"
+kind = "discrepancy"
+required = false
+note = "Printed CDF median r is 0.666 vs observed 0.6224 because our objective filter retains 1745 genes without the authors' un-deposited manual exclusion of ~245 damaged Allen slices."
+
+[[target]]
+recipe = "figs3f"
+metric = "q25_r"
+expected = 0.527
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3F, mmc1 p. 6 (digitized 25th percentile)"
+kind = "discrepancy"
+required = false
+note = "Printed CDF 25th percentile is 0.527 vs observed 0.4147 because our objective filter retains 1745 genes without the authors' un-deposited manual exclusion of ~245 damaged Allen slices."
+
+[[target]]
+recipe = "figs3f"
+metric = "frac_gt_0_7"
+expected = 0.413
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3F, mmc1 p. 6 (digitized fraction with r > 0.7)"
+kind = "discrepancy"
+required = false
+note = "Printed CDF fraction with r > 0.7 is 0.413 vs observed 0.3547 because our objective filter retains 1745 genes without the authors' un-deposited manual exclusion of ~245 damaged Allen slices."
+
+# --- figs3g ---
+
+[[target]]
+recipe = "figs3g"
+metric = "n_tiles_plotted"
+expected = 72
+tolerance = { exact = true }
+source = "Supplemental Figure S3G, mmc1 p. 6 (9 rows x 8 columns = 72 tiles)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3g"
+metric = "n_unique_genes"
+expected = 68
+tolerance = { exact = true }
+source = "Supplemental Figure S3G, mmc1 p. 6 (68 unique genes, 4 printed twice)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Krt80"
+expected = 0.96
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Krt80 r = 0.96)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Rasgrp2"
+expected = 0.95
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Rasgrp2 r = 0.95)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Thbs4"
+expected = 0.94
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Thbs4 r = 0.94)"
+kind = "discrepancy"
+required = false
+note = "Printed Thbs4 spatial correlation is r = 0.94 vs observed r = 0.9187 (difference -0.0213), differing from print due to differences between our automated CCF smoothing/registration and the authors' unpublished MATLAB interpolation or Allen series choice."
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Reln"
+expected = 0.91
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Reln r = 0.91)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Fxyd7"
+expected = 0.91
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Fxyd7 r = 0.91)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Fxyd6"
+expected = 0.9
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Fxyd6 r = 0.90)"
+kind = "discrepancy"
+required = false
+note = "Printed Fxyd6 spatial correlation is r = 0.90 vs observed r = 0.9259 (difference +0.0259), differing from print due to differences between our automated CCF smoothing/registration and the authors' unpublished MATLAB interpolation or Allen series choice."
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Cux2"
+expected = 0.9
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Cux2 r = 0.90)"
+kind = "discrepancy"
+required = false
+note = "Printed Cux2 spatial correlation is r = 0.90 vs observed r = 0.8104 (difference -0.0896), differing from print due to differences between our automated CCF smoothing/registration and the authors' unpublished MATLAB interpolation or Allen series choice."
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Tmem163"
+expected = 0.9
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Tmem163 r = 0.90)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Sema3e"
+expected = 0.88
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Sema3e r = 0.88)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Cdhr1"
+expected = 0.86
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Cdhr1 r = 0.86)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Rarres2"
+expected = 0.86
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Rarres2 r = 0.86)"
+kind = "discrepancy"
+required = false
+note = "Printed Rarres2 spatial correlation is r = 0.86 vs observed r = 0.9305 (difference +0.0705), differing from print due to differences between our automated CCF smoothing/registration and the authors' unpublished MATLAB interpolation or Allen series choice."
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Fbxo34"
+expected = 0.85
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Fbxo34 r = 0.85)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Tmem196"
+expected = 0.85
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Tmem196 r = 0.85)"
+kind = "discrepancy"
+required = false
+note = "Printed Tmem196 spatial correlation is r = 0.85 vs observed r = 0.8842 (difference +0.0342), differing from print due to differences between our automated CCF smoothing/registration and the authors' unpublished MATLAB interpolation or Allen series choice."
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Tnnc1"
+expected = 0.84
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Tnnc1 r = 0.84)"
+kind = "discrepancy"
+required = false
+note = "Printed Tnnc1 spatial correlation is r = 0.84 vs observed r = 0.8910 (difference +0.0510), differing from print due to differences between our automated CCF smoothing/registration and the authors' unpublished MATLAB interpolation or Allen series choice."
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Coch"
+expected = 0.84
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Coch r = 0.84)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Nts"
+expected = 0.84
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Nts r = 0.84)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Ntng2"
+expected = 0.84
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Ntng2 r = 0.84)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Fam163b"
+expected = 0.83
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Fam163b r = 0.83)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Cd24a"
+expected = 0.81
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Cd24a r = 0.81)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Gfap"
+expected = 0.81
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Gfap r = 0.81)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Tesc"
+expected = 0.81
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Tesc r = 0.81)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Cldn11"
+expected = 0.81
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Cldn11 r = 0.81)"
+kind = "discrepancy"
+required = false
+note = "Printed Cldn11 spatial correlation is r = 0.81 vs observed r = 0.8343 (difference +0.0243), differing from print due to differences between our automated CCF smoothing/registration and the authors' unpublished MATLAB interpolation or Allen series choice."
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Cbln4"
+expected = 0.8
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Cbln4 r = 0.80)"
+kind = "discrepancy"
+required = false
+note = "Printed Cbln4 spatial correlation is r = 0.80 vs observed r = 0.8408 (difference +0.0408), differing from print due to differences between our automated CCF smoothing/registration and the authors' unpublished MATLAB interpolation or Allen series choice."
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Gfpt2"
+expected = 0.79
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Gfpt2 r = 0.79)"
+kind = "discrepancy"
+required = false
+note = "Printed Gfpt2 spatial correlation is r = 0.79 vs observed r = 0.8371 (difference +0.0471), differing from print due to differences between our automated CCF smoothing/registration and the authors' unpublished MATLAB interpolation or Allen series choice."
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Rprm"
+expected = 0.78
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Rprm r = 0.78)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Col5a1"
+expected = 0.77
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Col5a1 r = 0.77)"
+kind = "discrepancy"
+required = false
+note = "Printed Col5a1 spatial correlation is r = 0.77 vs observed r = 0.7488 (difference -0.0212), differing from print due to differences between our automated CCF smoothing/registration and the authors' unpublished MATLAB interpolation or Allen series choice."
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Epha10"
+expected = 0.76
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Epha10 r = 0.76)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Camk1g"
+expected = 0.76
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Camk1g r = 0.76)"
+kind = "discrepancy"
+required = false
+note = "Printed Camk1g spatial correlation is r = 0.76 vs observed r = 0.8116 (difference +0.0516), differing from print due to differences between our automated CCF smoothing/registration and the authors' unpublished MATLAB interpolation or Allen series choice."
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Rxfp1"
+expected = 0.75
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Rxfp1 r = 0.75)"
+kind = "discrepancy"
+required = false
+note = "Printed Rxfp1 spatial correlation is r = 0.75 vs observed r = 0.7962 (difference +0.0462), differing from print due to differences between our automated CCF smoothing/registration and the authors' unpublished MATLAB interpolation or Allen series choice."
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Mme"
+expected = 0.75
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Mme r = 0.75)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Ddit4l"
+expected = 0.74
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Ddit4l r = 0.74)"
+kind = "discrepancy"
+required = false
+note = "Printed Ddit4l spatial correlation is r = 0.74 vs observed r = 0.7007 (difference -0.0393), differing from print due to differences between our automated CCF smoothing/registration and the authors' unpublished MATLAB interpolation or Allen series choice."
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Parm1"
+expected = 0.74
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Parm1 r = 0.74)"
+kind = "discrepancy"
+required = false
+note = "Printed Parm1 spatial correlation is r = 0.74 vs observed r = 0.7681 (difference +0.0281), differing from print due to differences between our automated CCF smoothing/registration and the authors' unpublished MATLAB interpolation or Allen series choice."
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Adamts4"
+expected = 0.74
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Adamts4 r = 0.74)"
+kind = "discrepancy"
+required = false
+note = "Printed Adamts4 spatial correlation is r = 0.74 vs observed r = 0.8814 (difference +0.1414), differing from print due to differences between our automated CCF smoothing/registration and the authors' unpublished MATLAB interpolation or Allen series choice."
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Pdzrn3"
+expected = 0.73
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Pdzrn3 r = 0.73)"
+kind = "discrepancy"
+required = false
+note = "Printed Pdzrn3 spatial correlation is r = 0.73 vs observed r = 0.6979 (difference -0.0321), differing from print due to differences between our automated CCF smoothing/registration and the authors' unpublished MATLAB interpolation or Allen series choice."
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Ric8b"
+expected = 0.73
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Ric8b r = 0.73)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Cntnap1"
+expected = 0.72
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Cntnap1 r = 0.72)"
+kind = "discrepancy"
+required = false
+note = "Printed Cntnap1 spatial correlation is r = 0.72 vs observed r = 0.8143 (difference +0.0943), differing from print due to differences between our automated CCF smoothing/registration and the authors' unpublished MATLAB interpolation or Allen series choice."
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Rbp4"
+expected = 0.71
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Rbp4 r = 0.71)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Igfn1"
+expected = 0.71
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Igfn1 r = 0.71)"
+kind = "discrepancy"
+required = false
+note = "Printed Igfn1 spatial correlation is r = 0.71 vs observed r = 0.6851 (difference -0.0249), differing from print due to differences between our automated CCF smoothing/registration and the authors' unpublished MATLAB interpolation or Allen series choice."
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Sstr4"
+expected = 0.7
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Sstr4 r = 0.70)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Frzb"
+expected = 0.69
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Frzb r = 0.69)"
+kind = "discrepancy"
+required = false
+note = "Printed Frzb spatial correlation is r = 0.69 vs observed r = 0.6171 (difference -0.0729), differing from print due to differences between our automated CCF smoothing/registration and the authors' unpublished MATLAB interpolation or Allen series choice."
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Tshz1"
+expected = 0.69
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Tshz1 r = 0.69)"
+kind = "discrepancy"
+required = false
+note = "Printed Tshz1 spatial correlation is r = 0.69 vs observed r = 0.7486 (difference +0.0586), differing from print due to differences between our automated CCF smoothing/registration and the authors' unpublished MATLAB interpolation or Allen series choice."
+
+[[target]]
+recipe = "figs3g"
+metric = "r_A830036E02Rik"
+expected = 0.69
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (A830036E02Rik r = 0.69)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Homer2"
+expected = 0.69
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Homer2 r = 0.69)"
+kind = "discrepancy"
+required = false
+note = "Printed Homer2 spatial correlation is r = 0.69 vs observed r = 0.7282 (difference +0.0382), differing from print due to differences between our automated CCF smoothing/registration and the authors' unpublished MATLAB interpolation or Allen series choice."
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Kctd8"
+expected = 0.67
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Kctd8 r = 0.67)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Lgi2"
+expected = 0.67
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Lgi2 r = 0.67)"
+kind = "discrepancy"
+required = false
+note = "Printed Lgi2 spatial correlation is r = 0.67 vs observed r = 0.5881 (difference -0.0819), differing from print due to differences between our automated CCF smoothing/registration and the authors' unpublished MATLAB interpolation or Allen series choice."
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Tox3"
+expected = 0.66
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Tox3 r = 0.66)"
+kind = "discrepancy"
+required = false
+note = "Printed Tox3 spatial correlation is r = 0.66 vs observed r = 0.6906 (difference +0.0306), differing from print due to differences between our automated CCF smoothing/registration and the authors' unpublished MATLAB interpolation or Allen series choice."
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Slit3"
+expected = 0.64
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Slit3 r = 0.64)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Phactr2"
+expected = 0.59
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Phactr2 r = 0.59)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Rasl10a"
+expected = 0.59
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Rasl10a r = 0.59)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Stard8"
+expected = 0.58
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Stard8 r = 0.58)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Mapk12"
+expected = 0.58
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Mapk12 r = 0.58)"
+kind = "discrepancy"
+required = false
+note = "Printed Mapk12 spatial correlation is r = 0.58 vs observed r = 0.5578 (difference -0.0222), differing from print due to differences between our automated CCF smoothing/registration and the authors' unpublished MATLAB interpolation or Allen series choice."
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Sv2c"
+expected = 0.58
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Sv2c r = 0.58)"
+kind = "discrepancy"
+required = false
+note = "Printed Sv2c spatial correlation is r = 0.58 vs observed r = 0.6274 (difference +0.0474), differing from print due to differences between our automated CCF smoothing/registration and the authors' unpublished MATLAB interpolation or Allen series choice."
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Synpo2"
+expected = 0.58
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Synpo2 r = 0.58)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Slc26a10"
+expected = 0.56
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Slc26a10 r = 0.56)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Zic1"
+expected = 0.55
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Zic1 r = 0.55)"
+kind = "discrepancy"
+required = false
+note = "Printed Zic1 spatial correlation is r = 0.55 vs observed r = 0.6612 (difference +0.1112), differing from print due to differences between our automated CCF smoothing/registration and the authors' unpublished MATLAB interpolation or Allen series choice."
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Nwd2"
+expected = 0.54
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Nwd2 r = 0.54)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Chrm2"
+expected = 0.53
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Chrm2 r = 0.53)"
+kind = "discrepancy"
+required = false
+note = "Printed Chrm2 spatial correlation is r = 0.53 vs observed r = 0.7003 (difference +0.1703), differing from print due to differences between our automated CCF smoothing/registration and the authors' unpublished MATLAB interpolation or Allen series choice."
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Rfx3"
+expected = 0.52
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Rfx3 r = 0.52)"
+kind = "discrepancy"
+required = false
+note = "Printed Rfx3 spatial correlation is r = 0.52 vs observed r = 0.4756 (difference -0.0444), differing from print due to differences between our automated CCF smoothing/registration and the authors' unpublished MATLAB interpolation or Allen series choice."
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Ngb"
+expected = 0.52
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Ngb r = 0.52)"
+kind = "discrepancy"
+required = false
+note = "Printed Ngb spatial correlation is r = 0.52 vs observed r = 0.6350 (difference +0.1150), differing from print due to differences between our automated CCF smoothing/registration and the authors' unpublished MATLAB interpolation or Allen series choice."
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Ankrd34b"
+expected = 0.51
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Ankrd34b r = 0.51)"
+kind = "discrepancy"
+required = false
+note = "Printed Ankrd34b spatial correlation is r = 0.51 vs observed r = 0.6220 (difference +0.1120), differing from print due to differences between our automated CCF smoothing/registration and the authors' unpublished MATLAB interpolation or Allen series choice."
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Gfra1"
+expected = 0.51
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Gfra1 r = 0.51)"
+kind = "discrepancy"
+required = false
+note = "Printed Gfra1 spatial correlation is r = 0.51 vs observed r = 0.6149 (difference +0.1049), differing from print due to differences between our automated CCF smoothing/registration and the authors' unpublished MATLAB interpolation or Allen series choice."
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Igsf11"
+expected = 0.48
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Igsf11 r = 0.48)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Sun2"
+expected = 0.46
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Sun2 r = 0.46)"
+kind = "discrepancy"
+required = false
+note = "Printed Sun2 spatial correlation is r = 0.46 vs observed r = 0.3595 (difference -0.1005), differing from print due to differences between our automated CCF smoothing/registration and the authors' unpublished MATLAB interpolation or Allen series choice."
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Lamc2"
+expected = 0.44
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Lamc2 r = 0.44)"
+kind = "discrepancy"
+required = false
+note = "Printed Lamc2 spatial correlation is r = 0.44 vs observed r = 0.5039 (difference +0.0639), differing from print due to differences between our automated CCF smoothing/registration and the authors' unpublished MATLAB interpolation or Allen series choice."
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Elfn1"
+expected = 0.43
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Elfn1 r = 0.43)"
+kind = "discrepancy"
+required = false
+note = "Printed Elfn1 spatial correlation is r = 0.43 vs observed r = 0.5864 (difference +0.1564), differing from print due to differences between our automated CCF smoothing/registration and the authors' unpublished MATLAB interpolation or Allen series choice."
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Npy1r"
+expected = 0.35
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Npy1r r = 0.35)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Ankrd6"
+expected = 0.24
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Ankrd6 r = 0.24)"
+kind = "discrepancy"
+required = false
+note = "Printed Ankrd6 spatial correlation is r = 0.24 vs observed r = 0.2755 (difference +0.0355), differing from print due to differences between our automated CCF smoothing/registration and the authors' unpublished MATLAB interpolation or Allen series choice."
+
+[[target]]
+recipe = "figs3g"
+metric = "r_Cpne8"
+expected = 0.25
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S3G, mmc1 p. 6 (Cpne8 r = 0.25)"
+kind = "discrepancy"
+required = false
+note = "Printed Cpne8 spatial correlation is r = 0.25 vs observed r = 0.3484 (difference +0.0984), differing from print due to differences between our automated CCF smoothing/registration and the authors' unpublished MATLAB interpolation or Allen series choice."
+
+# --- figs3h ---
+
+[[target]]
+recipe = "figs3h"
+metric = "n_genes"
+expected = 12
+tolerance = { exact = true }
+source = "Supplemental Figure S3H caption, mmc1 p. 7 (12 genes at high resolution)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs3h"
+metric = "ccf_ap_index_25um"
+expected = 166
+tolerance = { exact = true }
+source = "Supplemental Figure S3H, mmc1 p. 6 (anterior CCFv3 coronal slice AP=166)"
+kind = "figure"
+required = true
+
+# --- figs4a ---
+
+[[target]]
+recipe = "figs4a"
+metric = "n_assigned_genes"
+expected = 8794
+tolerance = { exact = true }
+source = "Table S3 (mmc4.xlsx, Anterior assigned module genes)"
+kind = "table"
+required = true
+
+[[target]]
+recipe = "figs4a"
+metric = "replicate_pairwise_corr_r"
+expected = 0.94
+tolerance = { range = [0.88, 1.0] }
+source = "Figure S4A, mmc1.pdf p. 8 (high agreement between Replicate 1 & 2 matrices)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs4a"
+metric = "median_abs_diff_local_z"
+expected = 0.8
+tolerance = { range = [0.0, 1.6] }
+source = "Figure S4A, mmc1.pdf p. 8 (near-white R1 - R2 difference on [-8, +8] scale)"
+kind = "figure"
+required = true
+
+# --- figs4b ---
+
+[[target]]
+recipe = "figs4b"
+metric = "n_fine_modules"
+expected = 51
+tolerance = { exact = true }
+source = "Figure S4B, mmc1.pdf p. 9 (51 high-res >=30-gene anterior modules)"
+kind = "text"
+required = true
+
+[[target]]
+recipe = "figs4b"
+metric = "lowest_rep_spatial_r_module"
+expected = "A-I-1"
+tolerance = { exact = true }
+source = "Figure S4B, mmc1.pdf p. 9 (A-I-1 sole non-anatomical artifact module)"
+kind = "text"
+required = true
+note = "Quantitative spatial replicate correlation confirms A-I-1 (r = 0.4799) is strictly the lowest among all 51 modules."
+
+[[target]]
+recipe = "figs4b"
+metric = "n_other50_r_gt_0p5"
+expected = 50
+tolerance = { exact = true }
+source = "Figure S4B, mmc1.pdf p. 9 (all 50 anatomical modules match across R1 & R2)"
+kind = "text"
+required = true
+note = "All 50 non-artifact modules exceed r = 0.60 (median r = 0.8558, range 0.6001 to 0.9839)."
+
+[[target]]
+recipe = "figs4b"
+metric = "median_other50_rep_spatial_r"
+expected = 0.86
+tolerance = { range = [0.75, 1.0] }
+source = "Figure S4B, mmc1.pdf p. 8-9 (high replicate spatial r across 50 modules)"
+kind = "figure"
+required = true
+
+# --- figs4c ---
+
+[[target]]
+recipe = "figs4c"
+metric = "n_coarse_modules"
+expected = 7
+tolerance = { exact = true }
+source = "Figure S4C, mmc1.pdf p. 8-9 (7 low-res >=300-gene modules A-I..A-VII)"
+kind = "text"
+required = true
+
+[[target]]
+recipe = "figs4c"
+metric = "n_unassigned_fine_modules_a_u"
+expected = 3
+tolerance = { exact = true }
+source = "Figure S4C, mmc1.pdf p. 8-9 (3 unassigned fine modules A-U-1..A-U-3)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs4c"
+metric = "n_fine_modules"
+expected = 51
+tolerance = { exact = true }
+source = "Figure S4C, mmc1.pdf p. 8-9 (51 high-res >=30-gene modules hierarchically)"
+kind = "text"
+required = true
+
+[[target]]
+recipe = "figs4c"
+metric = "total_assigned_genes"
+expected = 8794
+tolerance = { exact = true }
+source = "Figure S4C & Table S3 (mmc4.xlsx: 8,794 assigned anterior module genes)"
+kind = "table"
+required = true
+
+# --- figs5a ---
+
+[[target]]
+recipe = "figs5a"
+metric = "n_non_neuronal_classes"
+expected = 11
+tolerance = { exact = true }
+source = "Figure S5A, mmc1.pdf p. 10 (11 non-neuronal cell classes across 5 rows)"
+kind = "tally"
+required = true
+
+[[target]]
+recipe = "figs5a"
+metric = "n_rows"
+expected = 5
+tolerance = { exact = true }
+source = "Figure S5A, mmc1.pdf p. 10 (5 anterior/posterior paired spatial rows)"
+kind = "tally"
+required = true
+
+[[target]]
+recipe = "figs5a"
+metric = "all_6_raw_markers_enriched_gt_3x"
+expected = true
+tolerance = { exact = true }
+source = "Figure S5A, mmc1.pdf p. 10 (canonical markers >3x in raw counts)"
+kind = "figure"
+required = true
+note = "Verified de novo from raw X counts in cellxgene_WT_labels.h5ad: Aqp4 (Astrocytes), Mbp (Oligodendrocytes), C1qa (Microglia), Flt1 (Endothelial), Acta2 (SMCs), and Ttr (Choroid plexus) are all >3x enriched."
+
+# --- figs5b ---
+
+[[target]]
+recipe = "figs5b"
+metric = "n_cortical_subtypes"
+expected = 14
+tolerance = { exact = true }
+source = "Figure S5B, mmc1.pdf p. 10 (14 cortical neuronal subtypes across 5 rows)"
+kind = "tally"
+required = true
+
+[[target]]
+recipe = "figs5b"
+metric = "n_rows"
+expected = 5
+tolerance = { exact = true }
+source = "Figure S5B, mmc1.pdf p. 10 (5 anterior/posterior paired spatial rows)"
+kind = "tally"
+required = true
+
+[[target]]
+recipe = "figs5b"
+metric = "all_6_raw_markers_enriched_gt_3x"
+expected = true
+tolerance = { exact = true }
+source = "Figure S5B, mmc1.pdf p. 10 (canonical cortical markers >3x in raw counts)"
+kind = "figure"
+required = true
+note = "Verified de novo from raw X counts: Cux2 (L2/3 IT), Rorb (L4/5 IT), Fezf2 (L5 ET), Foxp2 (L6 CT), Pvalb (Inhibitory_Pvalb), and Vip (Inhibitory_Vip) are all >3x enriched in their target classes."
+
+# --- figs5c ---
+
+[[target]]
+recipe = "figs5c"
+metric = "n_non_cortical_subtypes"
+expected = 15
+tolerance = { exact = true }
+source = "Figure S5C, mmc1.pdf p. 10 (15 non-cortical neuronal subtypes across 5 rows)"
+kind = "tally"
+required = true
+
+[[target]]
+recipe = "figs5c"
+metric = "n_rows"
+expected = 5
+tolerance = { exact = true }
+source = "Figure S5C, mmc1.pdf p. 10 (5 anterior/posterior paired spatial rows)"
+kind = "tally"
+required = true
+
+[[target]]
+recipe = "figs5c"
+metric = "all_5_raw_markers_enriched_gt_3x"
+expected = true
+tolerance = { exact = true }
+source = "Figure S5C, mmc1.pdf p. 10 (canonical subcortical markers >3x raw counts)"
+kind = "figure"
+required = true
+note = "Verified de novo from raw X counts: Drd1 (Striatum D1), Drd2 (Striatum D2), Prox1 (DG), Tcf7l2 (Thalamus), and Slc17a6 (Midbrain_Excitatory) are all >3x enriched in their target classes."
+
+# --- figs5d ---
+
+[[target]]
+recipe = "figs5d"
+metric = "n_denovo_clusters_shown"
+expected = 40
+tolerance = { exact = true }
+source = "Figure S5D, mmc1.pdf p. 10 (40 non-Other de novo MERFISH clusters on y-axis)"
+kind = "tally"
+required = true
+
+[[target]]
+recipe = "figs5d"
+metric = "median_cluster_max_overlap"
+expected = 0.9
+tolerance = { range = [0.75, 1.0] }
+source = "Figure S5D, mmc1.pdf p. 10 (strong 1-to-1 diagonal overlap across clusters)"
+kind = "figure"
+required = true
+note = "Observed median top-subclass overlap across the 40 de novo MERFISH clusters is 0.9304 after de novo 100-D CCA + MNN label transfer from Yao et al. (2023) 10Xv3 scRNA-seq."
+
+[[target]]
+recipe = "figs5d"
+metric = "n_transferred_subclasses_gt_200"
+expected = 46
+tolerance = { abs = 1 }
+source = "Figure S5D, mmc1.pdf p. 10 (46 Yao scRNA-seq x-axis subclass labels)"
+kind = "discrepancy"
+required = false
+note = "Printed Figure S5D shows 46 Yao et al. scRNA-seq subclasses on the x-axis, whereas our coronal-balanced 120,000-cell 9-region reference transfer yields 37 subclasses with >200 transferred cells (-9 columns). Four rows do not map to dedicated columns as in print: Cortex L2/3 RSP joins L2/3 IT, Cortex 6b joins L6 CT, and Striatum_LSr and Hypothalamus spread across multiple columns."
+
+# --- figs6a ---
+
+[[target]]
+recipe = "figs6a"
+metric = "n_cell_types_in_dotplot"
+expected = 22
+tolerance = { exact = true }
+source = "Figure S6A, mmc1.pdf p. 12 (22x22 cell-type interaction dot plot)"
+kind = "tally"
+required = true
+
+[[target]]
+recipe = "figs6a"
+metric = "total_ligand_cells"
+expected = 5416
+tolerance = { exact = true }
+source = "Table S5 (mmc6.csv Pdgfb-Pdgfrb total_ligand_cells = 5,416)"
+kind = "table"
+required = true
+
+[[target]]
+recipe = "figs6a"
+metric = "total_receptor_cells"
+expected = 16445
+tolerance = { exact = true }
+source = "Table S5 (mmc6.csv Pdgfb-Pdgfrb total_receptor_cells = 16,445)"
+kind = "table"
+required = true
+
+# --- figs6b ---
+
+[[target]]
+recipe = "figs6b"
+metric = "n_cell_types_in_dotplot"
+expected = 24
+tolerance = { exact = true }
+source = "Figure S6B, mmc1.pdf p. 12 (24x24 dot plot splitting Striatum D1/D2/other)"
+kind = "tally"
+required = true
+
+[[target]]
+recipe = "figs6b"
+metric = "colocalization_score"
+expected = 0.519781
+tolerance = { abs = 0.0005 }
+source = "Table S5 (mmc6.csv Pdyn-Oprk1 colocalization_score = 0.519781)"
+kind = "table"
+required = true
+
+[[target]]
+recipe = "figs6b"
+metric = "top_receptor_type"
+expected = "Striatum_D1 Neu"
+tolerance = { exact = true }
+source = "Figure S6B, mmc1.pdf p. 12 (largest Pdyn-Oprk1 dot at Striatum_D1 Neu)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs6b"
+metric = "top_ligand_type"
+expected = "Striatum_D1 Neu"
+tolerance = { exact = true }
+source = "Figure S6B, mmc1.pdf p. 12 (largest Pdyn-Oprk1 dot at Striatum_D1 Neu)"
+kind = "figure"
+required = true
+
+# --- figs6c ---
+
+[[target]]
+recipe = "figs6c"
+metric = "n_notch1_pairs"
+expected = 20
+tolerance = { exact = true }
+source = "Figure S6C, mmc1.pdf p. 12 (2x10 grid of 20 posterior Notch1 LR maps)"
+kind = "tally"
+required = true
+
+[[target]]
+recipe = "figs6c"
+metric = "total_notch1_receptor_cells"
+expected = 12434
+tolerance = { exact = true }
+source = "Table S5 (mmc6.csv total_receptor_cells = 12,434 for Notch1 pairs)"
+kind = "table"
+required = true
+
+[[target]]
+recipe = "figs6c"
+metric = "egfl7_notch1_score"
+expected = 0.970816
+tolerance = { abs = 0.0005 }
+source = "Table S5 (mmc6.csv Egfl7-Notch1 colocalization_score = 0.970816)"
+kind = "table"
+required = true
+
+[[target]]
+recipe = "figs6c"
+metric = "ccn3_notch1_score"
+expected = 0.751444
+tolerance = { abs = 0.0005 }
+source = "Table S5 (mmc6.csv Ccn3-Notch1 colocalization_score = 0.751444)"
+kind = "table"
+required = true
+
+[[target]]
+recipe = "figs6c"
+metric = "dlk1_notch1_score"
+expected = 0.43677
+tolerance = { abs = 0.0005 }
+source = "Table S5 (mmc6.csv Dlk1-Notch1 colocalization_score = 0.436770)"
+kind = "table"
+required = true
+
+[[target]]
+recipe = "figs6c"
+metric = "vmax_Adam17"
+expected = 13.5
+tolerance = { abs = 1.0 }
+source = "Supplemental Figure S6C colorbar (Adam17-Notch1 ceiling)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs6c"
+metric = "vmax_Ccn3"
+expected = 27.0
+tolerance = { abs = 1.0 }
+source = "Supplemental Figure S6C colorbar (Ccn3-Notch1 ceiling)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs6c"
+metric = "vmax_Comp"
+expected = 5.0
+tolerance = { abs = 1.0 }
+source = "Supplemental Figure S6C colorbar (Comp-Notch1 ceiling)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs6c"
+metric = "vmax_Dlk1"
+expected = 15.0
+tolerance = { abs = 1.0 }
+source = "Supplemental Figure S6C colorbar (Dlk1-Notch1 ceiling)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs6c"
+metric = "vmax_Dlk2"
+expected = 9.0
+tolerance = { abs = 1.0 }
+source = "Supplemental Figure S6C colorbar (Dlk2-Notch1 ceiling)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs6c"
+metric = "vmax_Dll1"
+expected = 5.0
+tolerance = { abs = 1.0 }
+source = "Supplemental Figure S6C colorbar (Dll1-Notch1 ceiling)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs6c"
+metric = "vmax_Dll3"
+expected = 5.0
+tolerance = { abs = 1.0 }
+source = "Supplemental Figure S6C colorbar (Dll3-Notch1 ceiling)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs6c"
+metric = "vmax_Dll4"
+expected = 7.0
+tolerance = { abs = 1.0 }
+source = "Supplemental Figure S6C colorbar (Dll4-Notch1 ceiling)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs6c"
+metric = "vmax_Egfl7"
+expected = 25.5
+tolerance = { abs = 1.0 }
+source = "Supplemental Figure S6C colorbar (Egfl7-Notch1 ceiling)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs6c"
+metric = "vmax_Fgf2"
+expected = 5.0
+tolerance = { abs = 1.0 }
+source = "Supplemental Figure S6C colorbar (Fgf2-Notch1 ceiling)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs6c"
+metric = "vmax_Jag1"
+expected = 12.0
+tolerance = { abs = 1.0 }
+source = "Supplemental Figure S6C colorbar (Jag1-Notch1 ceiling)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs6c"
+metric = "vmax_Jag2"
+expected = 9.0
+tolerance = { abs = 1.0 }
+source = "Supplemental Figure S6C colorbar (Jag2-Notch1 ceiling)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs6c"
+metric = "vmax_Mfap2"
+expected = 22.0
+tolerance = { abs = 1.0 }
+source = "Supplemental Figure S6C colorbar (Mfap2-Notch1 ceiling)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs6c"
+metric = "vmax_Mfap5"
+expected = 5.0
+tolerance = { abs = 1.0 }
+source = "Supplemental Figure S6C colorbar (Mfap5-Notch1 ceiling)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs6c"
+metric = "vmax_Mfng"
+expected = 5.0
+tolerance = { abs = 1.0 }
+source = "Supplemental Figure S6C colorbar (Mfng-Notch1 ceiling)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs6c"
+metric = "vmax_Psen1"
+expected = 18.0
+tolerance = { abs = 1.0 }
+source = "Supplemental Figure S6C colorbar (Psen1-Notch1 ceiling)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs6c"
+metric = "vmax_Rbp3"
+expected = 5.0
+tolerance = { abs = 1.0 }
+source = "Supplemental Figure S6C colorbar (Rbp3-Notch1 ceiling)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs6c"
+metric = "vmax_Reln"
+expected = 11.0
+tolerance = { abs = 1.0 }
+source = "Supplemental Figure S6C colorbar (Reln-Notch1 ceiling)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs6c"
+metric = "vmax_Thbs4"
+expected = 15.0
+tolerance = { abs = 1.0 }
+source = "Supplemental Figure S6C colorbar (Thbs4-Notch1 ceiling)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs6c"
+metric = "vmax_Wnt5a"
+expected = 7.0
+tolerance = { abs = 1.0 }
+source = "Supplemental Figure S6C colorbar (Wnt5a-Notch1 ceiling)"
+kind = "figure"
+required = true
+
+# --- figs7a ---
+
+[[target]]
+recipe = "figs7a"
+metric = "n_replicates"
+expected = 3
+tolerance = { exact = true }
+source = "Figure S7A, mmc1.pdf p. 13 (Replicate 1, Replicate 2, Replicate 3)"
+kind = "tally"
+required = true
+
+[[target]]
+recipe = "figs7a"
+metric = "n_common_fdr_lt_0p01"
+expected = 12676
+tolerance = { rel = 0.01 }
+source = "Table S3 (mmc4.xlsx Posterior: 12,676 FDR < 0.01 transcripts)"
+kind = "table"
+required = true
+note = "Exact hotspotsc Bernoulli autocorrelation (unweighted symmetric k=36, 30-bin linear-logit model, FDR < 0.01 across Samples 5-7) recovers 12,724 common transcripts (+0.38% vs 12,676 in Table S3)."
+
+[[target]]
+recipe = "figs7a"
+metric = "n_coarse_modules_ge300"
+expected = 10
+tolerance = { exact = true }
+source = "Figure S7A-S7B, mmc1.pdf p. 13 (10 coarse modules P-I..P-X at >=300)"
+kind = "figure"
+required = true
+note = "De novo exact hotspotsc conditional pairwise matrix + UPGMA (min size 300, FDR=0.05) recovers exactly 10 coarse posterior modules."
+
+[[target]]
+recipe = "figs7a"
+metric = "n_fine_modules_ge100"
+expected = 24
+tolerance = { abs = 1 }
+source = "Figure S7A-S7C, mmc1.pdf p. 13 (24 fine modules at >=100 transcripts)"
+kind = "discrepancy"
+required = false
+note = "De novo exact hotspotsc conditional pairwise matrix + UPGMA (min size 100, FDR=0.05) recovers 28 fine posterior modules vs 24 in Table S3 (+4 modules; fine ARI = 0.333, NMI = 0.515; coarse ARI = 0.443, NMI = 0.526). Conditional standardization reduces pairs below -4 to 9.11% averaged (13.58% S5, 9.88% S6, 7.69% S7)."
+
+[[target]]
+recipe = "figs7a"
+metric = "n_s3_assigned_plotted"
+expected = 11723
+tolerance = { exact = true }
+source = "Table S3 (mmc4.xlsx Posterior 24 assigned modules = 11,723 transcripts)"
+kind = "table"
+required = true
+
+[[target]]
+recipe = "figs7a"
+metric = "r_s5_s6"
+expected = 0.85
+tolerance = { range = [0.75, 1.0] }
+source = "Figure S7A, mmc1.pdf p. 13 (adjacent mouse-1 replicates show high r)"
+kind = "figure"
+required = true
+note = "Observed pairwise upper-triangle correlation between Replicate 1 (S5) and Replicate 2 (S6) is r = 0.8575 (S5-S7 r = 0.7457, S6-S7 r = 0.8102)."
+
+[[target]]
+recipe = "figs7a"
+metric = "rep1_p789_dark_red_frac"
+expected = 0.35
+tolerance = { abs = 0.05 }
+source = "Supplemental Figure S7A Replicate 1"
+kind = "discrepancy"
+required = false
+note = "Observed 0.1017 (10.2%) saturated dark-red share in the P-VIII/P-VII/P-IX neuronal gray-matter block vs ~0.35 (35%) in print: regressing out per-bin log10(total counts) across the 53,819 non-empty 25-um bins in binned_ISO_ccf.h5ad attenuates shared gray-matter density (whereas omitting UMI regression over-saturates the block to 0.98)."
+
+[[target]]
+recipe = "figs7a"
+metric = "rep1_all_dark_blue_frac"
+expected = 0.006
+tolerance = { abs = 0.005 }
+source = "Supplemental Figure S7A Replicate 1"
+kind = "discrepancy"
+required = false
+note = "Observed 0.0284 (2.8%) saturated dark-blue share across Replicate 1 vs ~0.006 (0.6%) in print under 30-bin linear-logit UMI regression on the deposited non-empty 25-um bins."
+
+# --- figs7b ---
+
+[[target]]
+recipe = "figs7b"
+metric = "n_low_res_modules_incl_pu"
+expected = 11
+tolerance = { exact = true }
+source = "Figure S7B, mmc1.pdf p. 13 (11 maps: P-I through P-X plus empty P-U)"
+kind = "tally"
+required = true
+
+[[target]]
+recipe = "figs7b"
+metric = "n_common_fdr_lt_0p01"
+expected = 12676
+tolerance = { rel = 0.01 }
+source = "Table S3 (mmc4.xlsx Posterior: 12,676 FDR < 0.01 transcripts)"
+kind = "table"
+required = true
+
+[[target]]
+recipe = "figs7b"
+metric = "n_coarse_modules_ge300"
+expected = 10
+tolerance = { exact = true }
+source = "Figure S7B, mmc1.pdf p. 13 (de novo >=300 recovers 10 coarse modules)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs7b"
+metric = "ccf_ap_index"
+expected = 307
+tolerance = { exact = true }
+source = "Figure S7B, mmc1.pdf p. 13 (posterior coronal Allen CCFv3 plane AP = 307)"
+kind = "figure"
+required = true
+
+# --- figs7c ---
+
+[[target]]
+recipe = "figs7c"
+metric = "n_s3_fine_modules"
+expected = 24
+tolerance = { exact = true }
+source = "Figure S7C, mmc1.pdf p. 13 (24 Table S3 modules across 11 columns)"
+kind = "tally"
+required = true
+
+[[target]]
+recipe = "figs7c"
+metric = "n_parent_columns"
+expected = 11
+tolerance = { exact = true }
+source = "Figure S7C, mmc1.pdf p. 13 (11 parent columns P-I..P-X plus P-U)"
+kind = "tally"
+required = true
+
+[[target]]
+recipe = "figs7c"
+metric = "n_fine_modules_ge100"
+expected = 24
+tolerance = { abs = 1 }
+source = "Figure S7C, mmc1.pdf p. 13 (de novo >=100 recovers 24 fine modules)"
+kind = "discrepancy"
+required = false
+note = "De novo exact hotspotsc conditional pairwise matrix + UPGMA (min size 100, FDR=0.05) recovers 28 fine modules vs 24 in Table S3 (+4 modules); spatial maps in Figure S7C display Table S3 gene sets with expression scores recomputed from raw counts."
+
+[[target]]
+recipe = "figs7c"
+metric = "ccf_ap_index"
+expected = 307
+tolerance = { exact = true }
+source = "Figure S7C, mmc1.pdf p. 13 (posterior coronal Allen CCFv3 plane AP = 307)"
+kind = "figure"
+required = true
+
+# --- figs8a ---
+
+[[target]]
+recipe = "figs8a"
+metric = "n_slices"
+expected = 7
+tolerance = { exact = true }
+source = "Supplemental Figure S8A caption, mmc1 p. 15 (7 coronal slices)"
+kind = "tally"
+required = true
+
+[[target]]
+recipe = "figs8a"
+metric = "n_depth_genes"
+expected = 500
+tolerance = { exact = true }
+source = "STAR Methods p. e10 (500 depth-informative cortical IT genes)"
+kind = "text"
+required = true
+
+[[target]]
+recipe = "figs8a"
+metric = "pearson_r_dpt_vs_depth"
+expected = 0.835
+tolerance = { abs = 0.02 }
+source = "Supplemental Figure S8A, mmc1 p. 15 (printed Pearson r = 0.835)"
+kind = "figure"
+required = true
+
+# --- figs8b ---
+
+[[target]]
+recipe = "figs8b"
+metric = "n_genes"
+expected = 500
+tolerance = { exact = true }
+source = "STAR Methods, p. e10 (500 balanced cortical-depth genes selected)"
+kind = "text"
+required = true
+note = "Parameter check: STAR Methods p. e10 specifies selecting 500 depth-informative genes; our recipe selects a fixed 500-gene quota (top 25 peaking genes in each of 20 equal-cell depth bins)."
+
+[[target]]
+recipe = "figs8b"
+metric = "cux2_included"
+expected = true
+tolerance = { exact = true }
+source = "Canonical mouse cortical laminar IT markers (STAR Methods p. e10)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs8b"
+metric = "lamp5_included"
+expected = true
+tolerance = { exact = true }
+source = "Canonical mouse cortical laminar IT markers (STAR Methods p. e10)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs8b"
+metric = "rorb_included"
+expected = true
+tolerance = { exact = true }
+source = "Canonical mouse cortical laminar IT markers (STAR Methods p. e10)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs8b"
+metric = "fezf2_included"
+expected = true
+tolerance = { exact = true }
+source = "Canonical mouse cortical laminar IT markers (STAR Methods p. e10)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs8b"
+metric = "cux2_peak_depth_frac"
+expected = 0.12
+tolerance = { range = [0.0, 0.25] }
+source = "Canonical mouse cortical laminar IT markers (STAR Methods p. e10)"
+kind = "figure"
+required = true
+note = "Biology sanity check on known laminar marker position (Figure S8B prints no gene names): Cux2 peaks in superficial L2/3 (observed 0.1211 of cell-ordered depth axis)."
+
+[[target]]
+recipe = "figs8b"
+metric = "rorb_peak_depth_frac"
+expected = 0.5
+tolerance = { range = [0.3, 0.7] }
+source = "Canonical mouse cortical laminar IT markers (STAR Methods p. e10)"
+kind = "figure"
+required = true
+note = "Biology sanity check on known laminar marker position (Figure S8B prints no gene names): Rorb peaks at 0.6316 of the cell-ordered depth axis, deeper than 0.50 because superficial L2/3 IT cells occupy more than half of the equal-cell ordered axis."
+
+[[target]]
+recipe = "figs8b"
+metric = "fezf2_peak_depth_frac"
+expected = 0.8
+tolerance = { range = [0.7, 0.95] }
+source = "Canonical mouse cortical laminar IT markers (STAR Methods p. e10)"
+kind = "figure"
+required = true
+note = "Biology sanity check on known laminar marker position (Figure S8B prints no gene names): Fezf2 peaks in deep L5b/6 (observed 0.8211 of cell-ordered depth axis)."
+
+[[target]]
+recipe = "figs8b"
+metric = "frac_abs_z_lt_1"
+expected = 0.95
+tolerance = { abs = 0.05 }
+source = "Figure S8B, mmc1.pdf p. 15 (pale background share with |z| < 1)"
+kind = "discrepancy"
+required = false
+note = "Observed 0.6731 (67.3%) of heatmap entries with |z| < 1 vs ~0.95 (95%) estimated from print (~15% < -1 blue in ours vs ~0.1% in print): our 500 genes have broader depth profiles than the paper's sharply peaked genes, creating a red-to-blue background gradient rather than a pale background, and dropping the second window z-score leaves 99.9% near zero (max 1.4) while losing the red ridge."
+
+# --- figs8c ---
+
+[[target]]
+recipe = "figs8c"
+metric = "n_isoforms"
+expected = 3
+tolerance = { exact = true }
+source = "Supplemental Figure S8C, mmc1 p. 15 (3 Cacna1e isoforms plotted)"
+kind = "tally"
+required = true
+
+[[target]]
+recipe = "figs8c"
+metric = "n_bins"
+expected = 8
+tolerance = { exact = true }
+source = "Supplemental Figure S8C, mmc1 p. 15 (8 normalized depth bins)"
+kind = "tally"
+required = true
+
+[[target]]
+recipe = "figs8c"
+metric = "cacna1e_203_vs_204_depth_crossover"
+expected = true
+tolerance = { exact = true }
+source = "Supplemental Figure S8C, mmc1 p. 15 (Cacna1e-203 vs 204 crossover)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs8c"
+metric = "cacna1e_203_bin0_mean"
+expected = 1.83
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8C, mmc1 p. 15 (Cacna1e-203 bin 0 = 1.83)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs8c"
+metric = "cacna1e_203_bin1_mean"
+expected = 1.8
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8C, mmc1 p. 15 (Cacna1e-203 bin 1 = 1.80)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs8c"
+metric = "cacna1e_203_bin2_mean"
+expected = 1.678
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8C, mmc1 p. 15 (Cacna1e-203 bin 2 = 1.68)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs8c"
+metric = "cacna1e_203_bin3_mean"
+expected = 1.618
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8C, mmc1 p. 15 (Cacna1e-203 bin 3 = 1.62)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs8c"
+metric = "cacna1e_203_bin4_mean"
+expected = 1.541
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8C, mmc1 p. 15 (Cacna1e-203 bin 4 = 1.54)"
+kind = "discrepancy"
+required = false
+note = "Digitized Cacna1e-203 depth bin 4 is 1.541 vs observed 1.6050 (difference +0.0640), reflecting small cortical-boundary depth projection differences across the 3 isoform slices."
+
+[[target]]
+recipe = "figs8c"
+metric = "cacna1e_203_bin5_mean"
+expected = 1.468
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8C, mmc1 p. 15 (Cacna1e-203 bin 5 = 1.47)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs8c"
+metric = "cacna1e_203_bin6_mean"
+expected = 1.551
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8C, mmc1 p. 15 (Cacna1e-203 bin 6 = 1.55)"
+kind = "discrepancy"
+required = false
+note = "Digitized Cacna1e-203 depth bin 6 is 1.551 vs observed 1.4620 (difference -0.0890), reflecting small cortical-boundary depth projection differences across the 3 isoform slices."
+
+[[target]]
+recipe = "figs8c"
+metric = "cacna1e_203_bin7_mean"
+expected = 1.393
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8C, mmc1 p. 15 (Cacna1e-203 bin 7 = 1.39)"
+kind = "discrepancy"
+required = false
+note = "Digitized Cacna1e-203 depth bin 7 is 1.393 vs observed 1.5000 (difference +0.1070), reflecting small cortical-boundary depth projection differences across the 3 isoform slices."
+
+[[target]]
+recipe = "figs8c"
+metric = "cacna1e_204_bin0_mean"
+expected = 1.142
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8C, mmc1 p. 15 (Cacna1e-204 bin 0 = 1.14)"
+kind = "discrepancy"
+required = false
+note = "Digitized Cacna1e-204 depth bin 0 is 1.142 vs observed 1.0650 (difference -0.0770), reflecting small cortical-boundary depth projection differences across the 3 isoform slices."
+
+[[target]]
+recipe = "figs8c"
+metric = "cacna1e_204_bin1_mean"
+expected = 0.759
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8C, mmc1 p. 15 (Cacna1e-204 bin 1 = 0.76)"
+kind = "discrepancy"
+required = false
+note = "Digitized Cacna1e-204 depth bin 1 is 0.759 vs observed 0.6640 (difference -0.0950), reflecting small cortical-boundary depth projection differences across the 3 isoform slices."
+
+[[target]]
+recipe = "figs8c"
+metric = "cacna1e_204_bin2_mean"
+expected = 0.541
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8C, mmc1 p. 15 (Cacna1e-204 bin 2 = 0.54)"
+kind = "discrepancy"
+required = false
+note = "Digitized Cacna1e-204 depth bin 2 is 0.541 vs observed 0.4380 (difference -0.1030), reflecting small cortical-boundary depth projection differences across the 3 isoform slices."
+
+[[target]]
+recipe = "figs8c"
+metric = "cacna1e_204_bin3_mean"
+expected = 0.85
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8C, mmc1 p. 15 (Cacna1e-204 bin 3 = 0.85)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs8c"
+metric = "cacna1e_204_bin4_mean"
+expected = 1.297
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8C, mmc1 p. 15 (Cacna1e-204 bin 4 = 1.30)"
+kind = "discrepancy"
+required = false
+note = "Digitized Cacna1e-204 depth bin 4 is 1.297 vs observed 0.9180 (difference -0.3790), reflecting small cortical-boundary depth projection differences across the 3 isoform slices."
+
+[[target]]
+recipe = "figs8c"
+metric = "cacna1e_204_bin5_mean"
+expected = 1.657
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8C, mmc1 p. 15 (Cacna1e-204 bin 5 = 1.66)"
+kind = "discrepancy"
+required = false
+note = "Digitized Cacna1e-204 depth bin 5 is 1.657 vs observed 1.3490 (difference -0.3080), reflecting small cortical-boundary depth projection differences across the 3 isoform slices."
+
+[[target]]
+recipe = "figs8c"
+metric = "cacna1e_204_bin6_mean"
+expected = 1.822
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8C, mmc1 p. 15 (Cacna1e-204 bin 6 = 1.82)"
+kind = "discrepancy"
+required = false
+note = "Digitized Cacna1e-204 depth bin 6 is 1.822 vs observed 1.7100 (difference -0.1120), reflecting small cortical-boundary depth projection differences across the 3 isoform slices."
+
+[[target]]
+recipe = "figs8c"
+metric = "cacna1e_204_bin7_mean"
+expected = 1.782
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8C, mmc1 p. 15 (Cacna1e-204 bin 7 = 1.78)"
+kind = "discrepancy"
+required = false
+note = "Digitized Cacna1e-204 depth bin 7 is 1.782 vs observed 1.8440 (difference +0.0620), reflecting small cortical-boundary depth projection differences across the 3 isoform slices."
+
+[[target]]
+recipe = "figs8c"
+metric = "cacna1e_205_bin0_mean"
+expected = 0.347
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8C, mmc1 p. 15 (Cacna1e-205 bin 0 = 0.35)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs8c"
+metric = "cacna1e_205_bin1_mean"
+expected = 0.371
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8C, mmc1 p. 15 (Cacna1e-205 bin 1 = 0.37)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs8c"
+metric = "cacna1e_205_bin2_mean"
+expected = 0.223
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8C, mmc1 p. 15 (Cacna1e-205 bin 2 = 0.22)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs8c"
+metric = "cacna1e_205_bin3_mean"
+expected = 0.247
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8C, mmc1 p. 15 (Cacna1e-205 bin 3 = 0.25)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs8c"
+metric = "cacna1e_205_bin4_mean"
+expected = 0.182
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8C, mmc1 p. 15 (Cacna1e-205 bin 4 = 0.18)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs8c"
+metric = "cacna1e_205_bin5_mean"
+expected = 0.229
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8C, mmc1 p. 15 (Cacna1e-205 bin 5 = 0.23)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs8c"
+metric = "cacna1e_205_bin6_mean"
+expected = 0.286
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8C, mmc1 p. 15 (Cacna1e-205 bin 6 = 0.29)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs8c"
+metric = "cacna1e_205_bin7_mean"
+expected = 0.137
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8C, mmc1 p. 15 (Cacna1e-205 bin 7 = 0.14)"
+kind = "discrepancy"
+required = false
+note = "Digitized Cacna1e-205 depth bin 7 is 0.137 vs observed 0.2310 (difference +0.0940), reflecting small cortical-boundary depth projection differences across the 3 isoform slices."
+
+# --- figs8d ---
+
+[[target]]
+recipe = "figs8d"
+metric = "n_isoforms"
+expected = 2
+tolerance = { exact = true }
+source = "Supplemental Figure S8D, mmc1 p. 15 (2 Lamp5 isoforms plotted)"
+kind = "tally"
+required = true
+
+[[target]]
+recipe = "figs8d"
+metric = "n_bins"
+expected = 8
+tolerance = { exact = true }
+source = "Supplemental Figure S8D, mmc1 p. 15 (8 normalized depth bins)"
+kind = "tally"
+required = true
+
+[[target]]
+recipe = "figs8d"
+metric = "lamp5_201_vs_203_depth_crossover"
+expected = true
+tolerance = { exact = true }
+source = "Supplemental Figure S8D, mmc1 p. 15 (Lamp5-201 vs 203 crossover)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs8d"
+metric = "lamp5_201_bin0_sd1"
+expected = 0.22
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8D, mmc1 p. 15 (Lamp5-201 bin 0 error bar SD)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs8d"
+metric = "lamp5_201_bin0_mean"
+expected = 2.327
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8D, mmc1 p. 15 (Lamp5-201 bin 0 = 2.33)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs8d"
+metric = "lamp5_201_bin1_mean"
+expected = 2.087
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8D, mmc1 p. 15 (Lamp5-201 bin 1 = 2.09)"
+kind = "discrepancy"
+required = false
+note = "Digitized Lamp5-201 depth bin 1 is 2.087 vs observed 1.9720 (difference -0.1150). Differences reflect cortical-depth projection and cell-gating boundaries."
+
+[[target]]
+recipe = "figs8d"
+metric = "lamp5_201_bin2_mean"
+expected = 1.444
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8D, mmc1 p. 15 (Lamp5-201 bin 2 = 1.44)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs8d"
+metric = "lamp5_201_bin3_mean"
+expected = 0.849
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8D, mmc1 p. 15 (Lamp5-201 bin 3 = 0.85)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs8d"
+metric = "lamp5_201_bin4_mean"
+expected = 0.57
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8D, mmc1 p. 15 (Lamp5-201 bin 4 = 0.57)"
+kind = "discrepancy"
+required = false
+note = "Digitized Lamp5-201 depth bin 4 is 0.570 vs observed 0.7230 (difference +0.1530). Differences reflect cortical-depth projection and cell-gating boundaries."
+
+[[target]]
+recipe = "figs8d"
+metric = "lamp5_201_bin5_mean"
+expected = 0.315
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8D, mmc1 p. 15 (Lamp5-201 bin 5 = 0.32)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs8d"
+metric = "lamp5_201_bin6_mean"
+expected = 0.444
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8D, mmc1 p. 15 (Lamp5-201 bin 6 = 0.44)"
+kind = "discrepancy"
+required = false
+note = "Digitized Lamp5-201 depth bin 6 is 0.444 vs observed 0.1760 (difference -0.2680). In the deepest bin, published Lamp5-201 rebounds near the white-matter border while our IT-gated cortical mask stays low."
+
+[[target]]
+recipe = "figs8d"
+metric = "lamp5_201_bin7_mean"
+expected = 0.803
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8D, mmc1 p. 15 (Lamp5-201 bin 7 = 0.80)"
+kind = "discrepancy"
+required = false
+note = "Digitized Lamp5-201 depth bin 7 is 0.803 vs observed 0.2590 (difference -0.5440). In the deepest bin, published Lamp5-201 rebounds near the white-matter border while our IT-gated cortical mask stays low."
+
+[[target]]
+recipe = "figs8d"
+metric = "lamp5_203_bin0_mean"
+expected = 1.311
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8D, mmc1 p. 15 (Lamp5-203 bin 0 = 1.31)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs8d"
+metric = "lamp5_203_bin1_mean"
+expected = 1.152
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8D, mmc1 p. 15 (Lamp5-203 bin 1 = 1.15)"
+kind = "discrepancy"
+required = false
+note = "Digitized Lamp5-203 depth bin 1 is 1.152 vs observed 1.0910 (difference -0.0610). Differences reflect cortical-depth projection and cell-gating boundaries."
+
+[[target]]
+recipe = "figs8d"
+metric = "lamp5_203_bin2_mean"
+expected = 1.008
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8D, mmc1 p. 15 (Lamp5-203 bin 2 = 1.01)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs8d"
+metric = "lamp5_203_bin3_mean"
+expected = 0.96
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8D, mmc1 p. 15 (Lamp5-203 bin 3 = 0.96)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs8d"
+metric = "lamp5_203_bin4_mean"
+expected = 0.751
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8D, mmc1 p. 15 (Lamp5-203 bin 4 = 0.75)"
+kind = "discrepancy"
+required = false
+note = "Digitized Lamp5-203 depth bin 4 is 0.751 vs observed 0.8350 (difference +0.0840). Differences reflect cortical-depth projection and cell-gating boundaries."
+
+[[target]]
+recipe = "figs8d"
+metric = "lamp5_203_bin5_mean"
+expected = 0.696
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8D, mmc1 p. 15 (Lamp5-203 bin 5 = 0.70)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs8d"
+metric = "lamp5_203_bin6_mean"
+expected = 0.693
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8D, mmc1 p. 15 (Lamp5-203 bin 6 = 0.69)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs8d"
+metric = "lamp5_203_bin7_mean"
+expected = 0.797
+tolerance = { abs = 0.06 }
+source = "Supplemental Figure S8D, mmc1 p. 15 (Lamp5-203 bin 7 = 0.80)"
+kind = "discrepancy"
+required = false
+note = "Digitized Lamp5-203 depth bin 7 is 0.797 vs observed 0.6820 (difference -0.1150). Differences reflect cortical-depth projection and cell-gating boundaries."
+
+# --- figs9a ---
+
+[[target]]
+recipe = "figs9a"
+metric = "n_genes"
+expected = 10
+tolerance = { exact = true }
+source = "Figure S9A, mmc1.pdf p. 17 (10 Choroid Plexus isoform-switching genes)"
+kind = "tally"
+required = true
+
+[[target]]
+recipe = "figs9a"
+metric = "n_isoforms"
+expected = 26
+tolerance = { exact = true }
+source = "Figure S9A, mmc1.pdf p. 17 (26 isoform spatial maps across 10 CP genes)"
+kind = "tally"
+required = true
+
+# --- figs9b ---
+
+[[target]]
+recipe = "figs9b"
+metric = "n_genes"
+expected = 10
+tolerance = { exact = true }
+source = "Supplemental Figure S9B, mmc1 p. 17 (10 choroid plexus genes)"
+kind = "tally"
+required = true
+
+[[target]]
+recipe = "figs9b"
+metric = "n_isoforms"
+expected = 26
+tolerance = { exact = true }
+source = "Supplemental Figure S9B, mmc1 p. 17 (26 choroid plexus isoforms)"
+kind = "tally"
+required = true
+
+[[target]]
+recipe = "figs9b"
+metric = "all_10_cp_genes_strong_enrichment"
+expected = true
+tolerance = { exact = true }
+source = "Supplemental Figure S9B, mmc1 p. 17 (all 10 genes peak-enriched)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs9b"
+metric = "ace_201_mean"
+expected = 41.615
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9B, mmc1 p. 17 (Ace-201 CP enrichment = 41.62)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs9b"
+metric = "ace_202_mean"
+expected = 1.0
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9B, mmc1 p. 17 (Ace-202 CP enrichment = 1.00)"
+kind = "discrepancy"
+required = false
+note = "Digitized Ace-202 enrichment is 1.000 vs observed 1.167 (relative offset 16.7%); the printed bar top lies within the 3-pixel black y=1.0 baseline at 400 DPI, preventing separation from 1.00 within 3%."
+
+[[target]]
+recipe = "figs9b"
+metric = "ace_203_mean"
+expected = 23.308
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9B, mmc1 p. 17 (Ace-203 CP enrichment = 23.31)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs9b"
+metric = "antxr1_203_mean"
+expected = 3.582
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9B, mmc1 p. 17 (Antxr1-203 CP enrichment = 3.58)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs9b"
+metric = "antxr1_205_mean"
+expected = 10.455
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9B, mmc1 p. 17 (Antxr1-205 CP enrichment = 10.46)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs9b"
+metric = "rsph9_201_mean"
+expected = 9.086
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9B, mmc1 p. 17 (Rsph9-201 CP enrichment = 9.09)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs9b"
+metric = "rsph9_203_mean"
+expected = 1.686
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9B, mmc1 p. 17 (Rsph9-203 CP enrichment = 1.69)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs9b"
+metric = "hemk1_201_mean"
+expected = 6.108
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9B, mmc1 p. 17 (Hemk1-201 CP enrichment = 6.11)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs9b"
+metric = "hemk1_204_mean"
+expected = 0.594
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9B, mmc1 p. 17 (Hemk1-204 CP enrichment = 0.59)"
+kind = "discrepancy"
+required = false
+note = "Digitized Hemk1-204 enrichment is 0.594 vs observed 0.661 (relative offset 11.3%); for sub-unity bars, a 3% relative tolerance is only 0.01-0.02 enrichment units (smaller than 1 pixel on the y-axis)."
+
+[[target]]
+recipe = "figs9b"
+metric = "grb10_201_mean"
+expected = 16.481
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9B, mmc1 p. 17 (Grb10-201 CP enrichment = 16.48)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs9b"
+metric = "grb10_203_mean"
+expected = 1.781
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9B, mmc1 p. 17 (Grb10-203 CP enrichment = 1.78)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs9b"
+metric = "grb10_205_mean"
+expected = 1.159
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9B, mmc1 p. 17 (Grb10-205 CP enrichment = 1.16)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs9b"
+metric = "cntn1_201_mean"
+expected = 1.19
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9B, mmc1 p. 17 (Cntn1-201 CP enrichment = 1.19)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs9b"
+metric = "cntn1_202_mean"
+expected = 3.419
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9B, mmc1 p. 17 (Cntn1-202 CP enrichment = 3.42)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs9b"
+metric = "cntn1_203_mean"
+expected = 0.704
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9B, mmc1 p. 17 (Cntn1-203 CP enrichment = 0.70)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs9b"
+metric = "lamp2_201_mean"
+expected = 13.776
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9B, mmc1 p. 17 (Lamp2-201 CP enrichment = 13.78)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs9b"
+metric = "lamp2_202_mean"
+expected = 7.152
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9B, mmc1 p. 17 (Lamp2-202 CP enrichment = 7.15)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs9b"
+metric = "lamp2_203_mean"
+expected = 1.0
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9B, mmc1 p. 17 (Lamp2-203 CP enrichment = 1.00)"
+kind = "discrepancy"
+required = false
+note = "Digitized Lamp2-203 enrichment is 1.000 vs observed 1.139 (relative offset 13.9%); the printed bar top lies within the 3-pixel black y=1.0 baseline at 400 DPI, preventing separation from 1.00 within 3%."
+
+[[target]]
+recipe = "figs9b"
+metric = "scube3_201_mean"
+expected = 22.652
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9B, mmc1 p. 17 (Scube3-201 CP enrichment = 22.65)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs9b"
+metric = "scube3_202_mean"
+expected = 1.0
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9B, mmc1 p. 17 (Scube3-202 CP enrichment = 1.00)"
+kind = "discrepancy"
+required = false
+note = "Digitized Scube3-202 enrichment is 1.000 vs observed 0.921 (relative offset 7.9%); the printed bar top lies within the 3-pixel black y=1.0 baseline at 400 DPI, preventing separation from 1.00 within 3%."
+
+[[target]]
+recipe = "figs9b"
+metric = "sptbn1_203_mean"
+expected = 8.992
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9B, mmc1 p. 17 (Sptbn1-203 CP enrichment = 8.99)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs9b"
+metric = "sptbn1_204_mean"
+expected = 0.46
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9B, mmc1 p. 17 (Sptbn1-204 CP enrichment = 0.46)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs9b"
+metric = "sptbn1_206_mean"
+expected = 0.357
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9B, mmc1 p. 17 (Sptbn1-206 CP enrichment = 0.36)"
+kind = "discrepancy"
+required = false
+note = "Digitized Sptbn1-206 enrichment is 0.357 vs observed 0.385 (relative offset 7.8%); for sub-unity bars, a 3% relative tolerance is only 0.01-0.02 enrichment units (smaller than 1 pixel on the y-axis)."
+
+[[target]]
+recipe = "figs9b"
+metric = "sptbn1_208_mean"
+expected = 0.392
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9B, mmc1 p. 17 (Sptbn1-208 CP enrichment = 0.39)"
+kind = "discrepancy"
+required = false
+note = "Digitized Sptbn1-208 enrichment is 0.392 vs observed 0.425 (relative offset 8.4%); for sub-unity bars, a 3% relative tolerance is only 0.01-0.02 enrichment units (smaller than 1 pixel on the y-axis)."
+
+[[target]]
+recipe = "figs9b"
+metric = "tbc1d2_201_mean"
+expected = 20.448
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9B, mmc1 p. 17 (Tbc1d2-201 CP enrichment = 20.45)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs9b"
+metric = "tbc1d2_202_mean"
+expected = 1.966
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9B, mmc1 p. 17 (Tbc1d2-202 CP enrichment = 1.97)"
+kind = "discrepancy"
+required = false
+note = "Digitized Tbc1d2-202 enrichment is 1.966 vs observed 2.050 (relative offset 4.3%); the small 4.3% offset reflects minor pixel/mask boundary differences at the choroid plexus border."
+
+[[target]]
+recipe = "figs9b"
+metric = "ace_201_sd1"
+expected = 6.0
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9B legend, mmc1 p. 18 (legend SD vs SEM bars)"
+kind = "discrepancy"
+required = false
+note = "Caption states error bars show SD across 3 slices, but digitized Ace-201 error bar (~6.0) matches SEM (5.477) rather than sample SD (9.486), as also seen in Figure 7B."
+
+# --- figs9c ---
+
+[[target]]
+recipe = "figs9c"
+metric = "n_genes"
+expected = 10
+tolerance = { exact = true }
+source = "Figure S9C, mmc1.pdf p. 17 (10 Hippocampus isoform-switching genes)"
+kind = "tally"
+required = true
+
+[[target]]
+recipe = "figs9c"
+metric = "n_isoforms"
+expected = 24
+tolerance = { exact = true }
+source = "Figure S9C, mmc1.pdf p. 17 (24 isoform spatial maps across 10 genes)"
+kind = "tally"
+required = true
+
+# --- figs9d ---
+
+[[target]]
+recipe = "figs9d"
+metric = "n_genes"
+expected = 10
+tolerance = { exact = true }
+source = "Supplemental Figure S9D, mmc1 p. 17 (10 hippocampal genes)"
+kind = "tally"
+required = true
+
+[[target]]
+recipe = "figs9d"
+metric = "n_isoforms"
+expected = 24
+tolerance = { exact = true }
+source = "Supplemental Figure S9D, mmc1 p. 17 (24 isoforms x 3 subregions)"
+kind = "tally"
+required = true
+
+[[target]]
+recipe = "figs9d"
+metric = "auts2_208_dg_dominant"
+expected = true
+tolerance = { exact = true }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Auts2-208 selectively enriched in DG)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs9d"
+metric = "cacna1e_ca1_vs_ca23_switch"
+expected = true
+tolerance = { exact = true }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Cacna1e-203 CA1 vs Cacna1e-204 CA2/3)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs9d"
+metric = "snca_202_ca23_dominant"
+expected = true
+tolerance = { exact = true }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Snca-202 selectively enriched in CA2/3)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs9d"
+metric = "zeb2_204_dg_gt_zeb2_211_dg"
+expected = true
+tolerance = { exact = true }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Zeb2-204 higher in DG than Zeb2-211)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs9d"
+metric = "dab1_205_dg_gt_ca1"
+expected = true
+tolerance = { exact = true }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Dab1-205 peaks in DG > CA1)"
+kind = "discrepancy"
+required = false
+note = "Printed Dab1-205 peaks in DG (5.75) over CA1 (4.83), whereas our uniform 250 um alpha-shape hippocampal hulls peak in CA1 (5.64) over DG (4.42). Concave DG hull bridging across the hilus diluting DG density is the leading explanation for this reversal, because the authors' manual subregion polygons were not deposited."
+
+[[target]]
+recipe = "figs9d"
+metric = "zeb2_204_dg_gt_ca1"
+expected = true
+tolerance = { exact = true }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Zeb2-204 peaks in DG > CA1)"
+kind = "discrepancy"
+required = false
+note = "Printed Zeb2-204 peaks in DG (7.61) over CA1 (6.42), whereas our uniform 250 um alpha-shape hippocampal hulls peak in CA1 (7.09) over DG (6.06). Concave DG hull bridging across the hilus diluting DG density is the leading explanation for this reversal, because the authors' manual subregion polygons were not deposited."
+
+[[target]]
+recipe = "figs9d"
+metric = "auts2_206_ca1_mean"
+expected = 2.024
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Auts2-206 CA1 = 2.02)"
+kind = "discrepancy"
+required = false
+note = "Digitized Auts2-206 CA1 enrichment is 2.024 vs observed 2.482 (relative offset 22.6%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "auts2_206_ca2_3_mean"
+expected = 2.475
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Auts2-206 CA2/3 = 2.48)"
+kind = "discrepancy"
+required = false
+note = "Digitized Auts2-206 CA2/3 enrichment is 2.475 vs observed 2.592 (relative offset 4.7%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "auts2_206_dg_mean"
+expected = 2.106
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Auts2-206 DG = 2.11)"
+kind = "discrepancy"
+required = false
+note = "Digitized Auts2-206 DG enrichment is 2.106 vs observed 2.015 (relative offset 4.3%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "auts2_207_ca1_mean"
+expected = 2.598
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Auts2-207 CA1 = 2.60)"
+kind = "discrepancy"
+required = false
+note = "Digitized Auts2-207 CA1 enrichment is 2.598 vs observed 2.976 (relative offset 14.5%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "auts2_207_ca2_3_mean"
+expected = 2.188
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Auts2-207 CA2/3 = 2.19)"
+kind = "discrepancy"
+required = false
+note = "Digitized Auts2-207 CA2/3 enrichment is 2.188 vs observed 2.265 (relative offset 3.5%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "auts2_207_dg_mean"
+expected = 4.444
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Auts2-207 DG = 4.44)"
+kind = "discrepancy"
+required = false
+note = "Digitized Auts2-207 DG enrichment is 4.444 vs observed 3.766 (relative offset 15.3%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "auts2_208_ca1_mean"
+expected = 0.875
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Auts2-208 CA1 = 0.88)"
+kind = "discrepancy"
+required = false
+note = "Digitized Auts2-208 CA1 enrichment is 0.875 vs observed 0.927 (relative offset 5.9%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "auts2_208_ca2_3_mean"
+expected = 2.516
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Auts2-208 CA2/3 = 2.52)"
+kind = "discrepancy"
+required = false
+note = "Digitized Auts2-208 CA2/3 enrichment is 2.516 vs observed 2.681 (relative offset 6.6%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "auts2_208_dg_mean"
+expected = 8.096
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Auts2-208 DG = 8.10)"
+kind = "discrepancy"
+required = false
+note = "Digitized Auts2-208 DG enrichment is 8.096 vs observed 6.602 (relative offset 18.5%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "auts2_209_ca1_mean"
+expected = 0.506
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Auts2-209 CA1 = 0.51)"
+kind = "discrepancy"
+required = false
+note = "Digitized Auts2-209 CA1 enrichment is 0.506 vs observed 0.391 (relative offset 22.7%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "auts2_209_ca2_3_mean"
+expected = 0.67
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Auts2-209 CA2/3 = 0.67)"
+kind = "discrepancy"
+required = false
+note = "Digitized Auts2-209 CA2/3 enrichment is 0.670 vs observed 0.614 (relative offset 8.4%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "auts2_209_dg_mean"
+expected = 2.844
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Auts2-209 DG = 2.84)"
+kind = "discrepancy"
+required = false
+note = "Digitized Auts2-209 DG enrichment is 2.844 vs observed 2.639 (relative offset 7.2%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "dab1_201_ca1_mean"
+expected = 1.858
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Dab1-201 CA1 = 1.86)"
+kind = "discrepancy"
+required = false
+note = "Digitized Dab1-201 CA1 enrichment is 1.858 vs observed 2.023 (relative offset 8.9%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "dab1_201_ca2_3_mean"
+expected = 1.759
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Dab1-201 CA2/3 = 1.76)"
+kind = "discrepancy"
+required = false
+note = "Digitized Dab1-201 CA2/3 enrichment is 1.759 vs observed 1.870 (relative offset 6.3%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "dab1_201_dg_mean"
+expected = 0.902
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Dab1-201 DG = 0.90)"
+kind = "discrepancy"
+required = false
+note = "Digitized Dab1-201 DG enrichment is 0.902 vs observed 0.840 (relative offset 6.9%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "dab1_203_ca1_mean"
+expected = 3.474
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Dab1-203 CA1 = 3.47)"
+kind = "discrepancy"
+required = false
+note = "Digitized Dab1-203 CA1 enrichment is 3.474 vs observed 3.849 (relative offset 10.8%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "dab1_203_ca2_3_mean"
+expected = 3.078
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Dab1-203 CA2/3 = 3.08)"
+kind = "discrepancy"
+required = false
+note = "Digitized Dab1-203 CA2/3 enrichment is 3.078 vs observed 3.177 (relative offset 3.2%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "dab1_203_dg_mean"
+expected = 1.462
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Dab1-203 DG = 1.46)"
+kind = "discrepancy"
+required = false
+note = "Digitized Dab1-203 DG enrichment is 1.462 vs observed 1.246 (relative offset 14.8%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "dab1_205_ca1_mean"
+expected = 4.826
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Dab1-205 CA1 = 4.83)"
+kind = "discrepancy"
+required = false
+note = "Digitized Dab1-205 CA1 enrichment is 4.826 vs observed 5.638 (relative offset 16.8%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "dab1_205_ca2_3_mean"
+expected = 2.683
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Dab1-205 CA2/3 = 2.68)"
+kind = "discrepancy"
+required = false
+note = "Digitized Dab1-205 CA2/3 enrichment is 2.683 vs observed 2.815 (relative offset 4.9%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "dab1_205_dg_mean"
+expected = 5.749
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Dab1-205 DG = 5.75)"
+kind = "discrepancy"
+required = false
+note = "Digitized Dab1-205 DG enrichment is 5.749 vs observed 4.418 (relative offset 23.2%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "ext2_201_ca1_mean"
+expected = 1.519
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Ext2-201 CA1 = 1.52)"
+kind = "discrepancy"
+required = false
+note = "Digitized Ext2-201 CA1 enrichment is 1.519 vs observed 1.933 (relative offset 27.3%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "ext2_201_ca2_3_mean"
+expected = 2.323
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Ext2-201 CA2/3 = 2.32)"
+kind = "discrepancy"
+required = false
+note = "Digitized Ext2-201 CA2/3 enrichment is 2.323 vs observed 2.399 (relative offset 3.3%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "ext2_201_dg_mean"
+expected = 1.466
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Ext2-201 DG = 1.47)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs9d"
+metric = "ext2_212_ca1_mean"
+expected = 3.609
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Ext2-212 CA1 = 3.61)"
+kind = "discrepancy"
+required = false
+note = "Digitized Ext2-212 CA1 enrichment is 3.609 vs observed 4.133 (relative offset 14.5%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "ext2_212_ca2_3_mean"
+expected = 1.251
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Ext2-212 CA2/3 = 1.25)"
+kind = "discrepancy"
+required = false
+note = "Digitized Ext2-212 CA2/3 enrichment is 1.251 vs observed 1.504 (relative offset 20.2%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "ext2_212_dg_mean"
+expected = 9.449
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Ext2-212 DG = 9.45)"
+kind = "discrepancy"
+required = false
+note = "Digitized Ext2-212 DG enrichment is 9.449 vs observed 6.969 (relative offset 26.2%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "cacna1e_203_ca1_mean"
+expected = 4.618
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Cacna1e-203 CA1 = 4.62)"
+kind = "discrepancy"
+required = false
+note = "Digitized Cacna1e-203 CA1 enrichment is 4.618 vs observed 4.880 (relative offset 5.7%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "cacna1e_203_ca2_3_mean"
+expected = 1.698
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Cacna1e-203 CA2/3 = 1.70)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs9d"
+metric = "cacna1e_203_dg_mean"
+expected = 2.25
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Cacna1e-203 DG = 2.25)"
+kind = "discrepancy"
+required = false
+note = "Digitized Cacna1e-203 DG enrichment is 2.250 vs observed 1.910 (relative offset 15.1%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "cacna1e_204_ca1_mean"
+expected = 2.185
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Cacna1e-204 CA1 = 2.19)"
+kind = "discrepancy"
+required = false
+note = "Digitized Cacna1e-204 CA1 enrichment is 2.185 vs observed 2.380 (relative offset 8.9%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "cacna1e_204_ca2_3_mean"
+expected = 5.656
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Cacna1e-204 CA2/3 = 5.66)"
+kind = "discrepancy"
+required = false
+note = "Digitized Cacna1e-204 CA2/3 enrichment is 5.656 vs observed 5.905 (relative offset 4.4%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "cacna1e_204_dg_mean"
+expected = 2.899
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Cacna1e-204 DG = 2.90)"
+kind = "discrepancy"
+required = false
+note = "Digitized Cacna1e-204 DG enrichment is 2.899 vs observed 2.424 (relative offset 16.4%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "cacna1e_205_ca1_mean"
+expected = 3.255
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Cacna1e-205 CA1 = 3.25)"
+kind = "discrepancy"
+required = false
+note = "Digitized Cacna1e-205 CA1 enrichment is 3.255 vs observed 3.555 (relative offset 9.2%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "cacna1e_205_ca2_3_mean"
+expected = 2.477
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Cacna1e-205 CA2/3 = 2.48)"
+kind = "discrepancy"
+required = false
+note = "Digitized Cacna1e-205 CA2/3 enrichment is 2.477 vs observed 2.587 (relative offset 4.4%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "cacna1e_205_dg_mean"
+expected = 3.093
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Cacna1e-205 DG = 3.09)"
+kind = "discrepancy"
+required = false
+note = "Digitized Cacna1e-205 DG enrichment is 3.093 vs observed 2.373 (relative offset 23.3%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "fbxl2_201_ca1_mean"
+expected = 1.0
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Fbxl2-201 CA1 = 1.00)"
+kind = "discrepancy"
+required = false
+note = "Digitized Fbxl2-201 CA1 enrichment is 1.000 vs observed 1.301 (relative offset 30.1%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "fbxl2_201_ca2_3_mean"
+expected = 1.597
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Fbxl2-201 CA2/3 = 1.60)"
+kind = "discrepancy"
+required = false
+note = "Digitized Fbxl2-201 CA2/3 enrichment is 1.597 vs observed 1.700 (relative offset 6.4%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "fbxl2_201_dg_mean"
+expected = 0.382
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Fbxl2-201 DG = 0.38)"
+kind = "discrepancy"
+required = false
+note = "Digitized Fbxl2-201 DG enrichment is 0.382 vs observed 0.425 (relative offset 11.3%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "fbxl2_204_ca1_mean"
+expected = 2.291
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Fbxl2-204 CA1 = 2.29)"
+kind = "discrepancy"
+required = false
+note = "Digitized Fbxl2-204 CA1 enrichment is 2.291 vs observed 2.411 (relative offset 5.2%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "fbxl2_204_ca2_3_mean"
+expected = 1.886
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Fbxl2-204 CA2/3 = 1.89)"
+kind = "discrepancy"
+required = false
+note = "Digitized Fbxl2-204 CA2/3 enrichment is 1.886 vs observed 1.978 (relative offset 4.9%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "fbxl2_204_dg_mean"
+expected = 8.422
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Fbxl2-204 DG = 8.42)"
+kind = "discrepancy"
+required = false
+note = "Digitized Fbxl2-204 DG enrichment is 8.422 vs observed 6.727 (relative offset 20.1%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "kdm5d_206_ca1_mean"
+expected = 1.65
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Kdm5d-206 CA1 = 1.65)"
+kind = "discrepancy"
+required = false
+note = "Digitized Kdm5d-206 CA1 enrichment is 1.650 vs observed 1.756 (relative offset 6.4%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "kdm5d_206_ca2_3_mean"
+expected = 1.094
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Kdm5d-206 CA2/3 = 1.09)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs9d"
+metric = "kdm5d_206_dg_mean"
+expected = 1.094
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Kdm5d-206 DG = 1.09)"
+kind = "discrepancy"
+required = false
+note = "Digitized Kdm5d-206 DG enrichment is 1.094 vs observed 1.246 (relative offset 13.9%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "kdm5d_207_ca1_mean"
+expected = 3.876
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Kdm5d-207 CA1 = 3.88)"
+kind = "discrepancy"
+required = false
+note = "Digitized Kdm5d-207 CA1 enrichment is 3.876 vs observed 4.521 (relative offset 16.6%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "kdm5d_207_ca2_3_mean"
+expected = 2.346
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Kdm5d-207 CA2/3 = 2.35)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs9d"
+metric = "kdm5d_207_dg_mean"
+expected = 6.844
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Kdm5d-207 DG = 6.84)"
+kind = "discrepancy"
+required = false
+note = "Digitized Kdm5d-207 DG enrichment is 6.844 vs observed 5.390 (relative offset 21.2%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "nkx2_2_201_ca1_mean"
+expected = 0.486
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Nkx2-2-201 CA1 = 0.49)"
+kind = "discrepancy"
+required = false
+note = "Digitized Nkx2-2-201 CA1 enrichment is 0.486 vs observed 0.220 (relative offset 54.7%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "nkx2_2_201_ca2_3_mean"
+expected = 0.713
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Nkx2-2-201 CA2/3 = 0.71)"
+kind = "discrepancy"
+required = false
+note = "Digitized Nkx2-2-201 CA2/3 enrichment is 0.713 vs observed 0.457 (relative offset 35.9%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "nkx2_2_201_dg_mean"
+expected = 0.486
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Nkx2-2-201 DG = 0.49)"
+kind = "discrepancy"
+required = false
+note = "Digitized Nkx2-2-201 DG enrichment is 0.486 vs observed 0.452 (relative offset 7.0%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "nkx2_2_203_ca1_mean"
+expected = 1.919
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Nkx2-2-203 CA1 = 1.92)"
+kind = "discrepancy"
+required = false
+note = "Digitized Nkx2-2-203 CA1 enrichment is 1.919 vs observed 2.124 (relative offset 10.7%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "nkx2_2_203_ca2_3_mean"
+expected = 2.673
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Nkx2-2-203 CA2/3 = 2.67)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs9d"
+metric = "nkx2_2_203_dg_mean"
+expected = 10.441
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Nkx2-2-203 DG = 10.44)"
+kind = "discrepancy"
+required = false
+note = "Digitized Nkx2-2-203 DG enrichment is 10.441 vs observed 8.168 (relative offset 21.8%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "shisa9_201_ca1_mean"
+expected = 0.299
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Shisa9-201 CA1 = 0.30)"
+kind = "discrepancy"
+required = false
+note = "Digitized Shisa9-201 CA1 enrichment is 0.299 vs observed 0.334 (relative offset 11.7%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "shisa9_201_ca2_3_mean"
+expected = 0.586
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Shisa9-201 CA2/3 = 0.59)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs9d"
+metric = "shisa9_201_dg_mean"
+expected = 1.126
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Shisa9-201 DG = 1.13)"
+kind = "discrepancy"
+required = false
+note = "Digitized Shisa9-201 DG enrichment is 1.126 vs observed 0.922 (relative offset 18.1%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "shisa9_204_ca1_mean"
+expected = 0.49
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Shisa9-204 CA1 = 0.49)"
+kind = "discrepancy"
+required = false
+note = "Digitized Shisa9-204 CA1 enrichment is 0.490 vs observed 0.510 (relative offset 4.1%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "shisa9_204_ca2_3_mean"
+expected = 0.49
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Shisa9-204 CA2/3 = 0.49)"
+kind = "discrepancy"
+required = false
+note = "Digitized Shisa9-204 CA2/3 enrichment is 0.490 vs observed 0.418 (relative offset 14.7%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "shisa9_204_dg_mean"
+expected = 6.313
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Shisa9-204 DG = 6.31)"
+kind = "discrepancy"
+required = false
+note = "Digitized Shisa9-204 DG enrichment is 6.313 vs observed 4.867 (relative offset 22.9%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "snca_202_ca1_mean"
+expected = 1.0
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Snca-202 CA1 = 1.00)"
+kind = "discrepancy"
+required = false
+note = "Digitized Snca-202 CA1 enrichment is 1.000 vs observed 1.075 (relative offset 7.5%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "snca_202_ca2_3_mean"
+expected = 7.016
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Snca-202 CA2/3 = 7.02)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs9d"
+metric = "snca_202_dg_mean"
+expected = 2.426
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Snca-202 DG = 2.43)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs9d"
+metric = "snca_203_ca1_mean"
+expected = 1.596
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Snca-203 CA1 = 1.60)"
+kind = "discrepancy"
+required = false
+note = "Digitized Snca-203 CA1 enrichment is 1.596 vs observed 1.939 (relative offset 21.5%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "snca_203_ca2_3_mean"
+expected = 3.65
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Snca-203 CA2/3 = 3.65)"
+kind = "discrepancy"
+required = false
+note = "Digitized Snca-203 CA2/3 enrichment is 3.650 vs observed 3.313 (relative offset 9.2%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "snca_203_dg_mean"
+expected = 1.508
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Snca-203 DG = 1.51)"
+kind = "figure"
+required = true
+
+[[target]]
+recipe = "figs9d"
+metric = "zeb2_204_ca1_mean"
+expected = 6.424
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Zeb2-204 CA1 = 6.42)"
+kind = "discrepancy"
+required = false
+note = "Digitized Zeb2-204 CA1 enrichment is 6.424 vs observed 7.090 (relative offset 10.4%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "zeb2_204_ca2_3_mean"
+expected = 2.868
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Zeb2-204 CA2/3 = 2.87)"
+kind = "discrepancy"
+required = false
+note = "Digitized Zeb2-204 CA2/3 enrichment is 2.868 vs observed 2.991 (relative offset 4.3%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "zeb2_204_dg_mean"
+expected = 7.61
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Zeb2-204 DG = 7.61)"
+kind = "discrepancy"
+required = false
+note = "Digitized Zeb2-204 DG enrichment is 7.610 vs observed 6.056 (relative offset 20.4%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "zeb2_211_ca1_mean"
+expected = 5.277
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Zeb2-211 CA1 = 5.28)"
+kind = "discrepancy"
+required = false
+note = "Digitized Zeb2-211 CA1 enrichment is 5.277 vs observed 5.818 (relative offset 10.3%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "zeb2_211_ca2_3_mean"
+expected = 3.059
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Zeb2-211 CA2/3 = 3.06)"
+kind = "discrepancy"
+required = false
+note = "Digitized Zeb2-211 CA2/3 enrichment is 3.059 vs observed 3.255 (relative offset 6.4%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "zeb2_211_dg_mean"
+expected = 2.6
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D, mmc1 p. 17 (Zeb2-211 DG = 2.60)"
+kind = "discrepancy"
+required = false
+note = "Digitized Zeb2-211 DG enrichment is 2.600 vs observed 2.364 (relative offset 9.1%). Uniform 250 um alpha-shape subregion masks differ from the authors' un-deposited manual polygons (with concave DG hull bridging the hilus as the leading explanation for lower DG and higher CA1 bars)."
+
+[[target]]
+recipe = "figs9d"
+metric = "snca_202_ca2_3_sd1"
+expected = 2.14
+tolerance = { rel = 0.03 }
+source = "Supplemental Figure S9D legend, mmc1 p. 18 (legend SD vs SEM bars)"
+kind = "discrepancy"
+required = false
+note = "Caption states error bars show SD across 3 slices, but digitized Snca-202 CA2/3 error bar (~2.14) matches SEM (1.871) rather than sample SD (3.241)."

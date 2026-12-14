@@ -1,4 +1,5 @@
-# Main-figure titles and non-reproduced panel inventory for Cohen, Halpern et al., Cell 2026
+# Main and supplemental figure titles and non-reproduced panel inventory for
+# Cohen, Halpern, Blosser, Che, Pan, & Zhuang, Cell 189(19), 6189-6207.e1-e10 (2026)
 # DOI: 10.1016/j.cell.2026.06.027
 
 [titles]
@@ -9,6 +10,15 @@
 "5" = "Isoform-resolved, single-cell spatial transcriptomics with RT&T-AMP-MERFISH"
 "6" = "Region- and cell-type-specific isoform usage patterns in the mouse brain"
 "7" = "Two brain structures exhibiting rich isoform specificity"
+"S1" = "Workflow to generate cleavable, dye-labeled readout probes"
+"S2" = "RT&T-AMP does not introduce substantial amplification bias on transcript-body coverage or transcript expression level, length and GC content"
+"S3" = "Registration of RT&T-AMP-MERFISH images to the Allen CCF version 3 and comparison with Allen ISH data"
+"S4" = "Spatial Hotspot analysis of the two anterior slices"
+"S5" = "Spatial maps of major cell classes and neuronal subtypes derived from RT&T-AMP-MERFISH and the confusion matrix between de novo clustering results from RT&T-AMP-MERFISH data and label-transfer results from scRNA-seq data"
+"S6" = "Additional ligand-receptor interaction analysis"
+"S7" = "Spatial Hotspot analysis of posterior slice replicates including both ~23,000 genes and ~10,000 isoforms"
+"S8" = "Gradient analysis of cortical IT neurons and differential cortical-depth dependence of different isoforms of the same genes"
+"S9" = "Additional examples of genes with specific or differential isoform usage in the CP and hippocampus"
 
 [[not_reproduced]]
 panels = "1A"
@@ -37,3 +47,19 @@ reason = "Raw hybridization-round fluorescence microscopy bit images for the zoo
 [[not_reproduced]]
 panels = "5A(i) and 5A(ii) DAPI and poly-A fluorescence micrographs"
 reason = "Raw two-color DAPI and poly-A fluorescence microscopy images of the posterior coronal mouse brain section and zoomed field of view (raw microscopy images not deposited; decoded ~10,000-isoform FOV map 5A(iii) and Abl1-207/209/210 isoform map 5A(iv) are reproduced by recipe fig5a)"
+
+[[not_reproduced]]
+panels = "S1"
+reason = "Chemical synthesis schematic diagram illustrating conjugation of amine-modified readout oligonucleotides with DBCO-SS-NHS ester and azide-modified fluorescent dyes via click chemistry"
+
+[[not_reproduced]]
+panels = "S2A"
+reason = "Normalized transcript-body coverage profiles comparing unamplified versus in situ RT&T-AMP amplified bulk RNA-seq; NCBI BioProject PRJNA1307532, SRA SRP609664, and GEO GSE305735_RAW.tar contain only the two unamplified runs (SRR35026098 and SRR39066702), and neither the two amplified bulk libraries nor coverage tables were deposited"
+
+[[not_reproduced]]
+panels = "S3B Channel 1 raw polyT fluorescence micrograph"
+reason = "Raw stitched poly-T fluorescence microscopy mosaic for anterior Sample 2 was not deposited on Zenodo 20682863; recipe figs3b uses total decoded RNA barcode density (109,048,625 molecules at 25 um resolution) as an open-data structural proxy"
+
+[[not_reproduced]]
+panels = "S3C top raw polyT fluorescence registration overlay"
+reason = "Raw stitched poly-T fluorescence microscopy mosaic was not deposited on Zenodo 20682863; recipe figs3c overlays the total decoded RNA barcode density proxy (green) with warped Allen CCFv3 Nissl (magenta) and verifies 0.172 um held-out inverse-warp registration error"

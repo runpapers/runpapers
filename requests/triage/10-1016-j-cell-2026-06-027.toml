@@ -3,9 +3,9 @@
 doi = "10.1016/j.cell.2026.06.027"
 pmid = "42462710"
 title = "Whole-transcriptome-scale isoform-resolved spatial imaging of single cells in tissues"
-checked_at = "2026-12-12"
+checked_at = "2026-12-13"
 feasible = true
-estimated_open_bytes = 13795323108
+estimated_open_bytes = 93123523359
 needs_cluster = true
 needs_gpu = false
 
@@ -74,12 +74,44 @@ terms_url = "https://creativecommons.org/licenses/by/4.0/"
 retrieved_at = "2026-12-12"
 
 [[sources]]
-name = "Allen Mouse Brain Atlas coronal ISH SectionImage downloads for the 9 reference genes in Figures 5G-5H (Crym, Gfap, Spon1, Gda, Gabrq, Tmem108, Rapgef5, Hs6st2, Cdk14; 719,719 bytes at downsample=4)"
+name = "Allen Mouse Brain Atlas coronal ISH SectionImage downloads for Figures 5G-5H and Figure S3H (22 reference genes totaling 1,413,870 bytes at downsample=4)"
 url = "https://api.brain-map.org/api/v2/image_download/73492431?downsample=4"
 access = "open"
-terms = "Allen Institute Terms of Use (Lein et al., Nature 2007); exact 1:1 visually and NCC-matched posterior coronal right-hemisphere ISH SectionImages verified HTTP 200 for Crym (ds 73592526, img 73492431), Gfap (ds 79591671, img 79626787), Spon1 (ds 71836797, img 71663737), Gda (ds 74047444, img 73980497), Gabrq (ds 79591569, img 79608989), Tmem108 (ds 71358589, img 71154670), Rapgef5 (ds 70301084, img 69989532), Hs6st2 (ds 72129255, img 72060258), and Cdk14 (ds 71670684, img 71467939)."
+terms = "Allen Institute Terms of Use (Lein et al., Nature 2007); exact 1:1 visually and NCC-matched coronal right-hemisphere ISH SectionImages verified HTTP 200 for the 9 posterior reference genes in Figures 5G-5H (Crym, Gfap, Spon1, Gda, Gabrq, Tmem108, Rapgef5, Hs6st2, Cdk14; 719,719 B) plus 13 anterior reference genes in Figure S3H (Cd24a, Cntnap1, Col5a1, Fxyd7, Gfra1, Igsf11, Mef2c, Nts, Rarres2, Ric8b, Stard8, Tox3, Tshz1; 694,151 B)."
 terms_url = "https://alleninstitute.org/terms-of-use/"
-retrieved_at = "2026-12-12"
+retrieved_at = "2026-12-13"
+
+[[sources]]
+name = "Allen Mouse Brain Atlas coronal ISH 3D Grid Energy volumes (2,963 gene datasets totaling 1,049,239,824 bytes for Figures S3F-S3G)"
+url = "https://api.brain-map.org/grid_data/download/79567505?include=energy"
+access = "open"
+terms = "Allen Institute Terms of Use (Lein et al., Nature 2007); 2,963 open coronal 200-um 3D ISH energy .zip volumes matching the MERFISH gene panel across Figures S3F (2,963-gene correlation distribution) and S3G (68-gene spatially enriched correlation audit), verified via deterministic zip_sha256 archive-member checksums."
+terms_url = "https://alleninstitute.org/terms-of-use/"
+retrieved_at = "2026-12-13"
+
+[[sources]]
+name = "Yao et al. 2023 Allen Brain Cell Atlas WMB-10Xv3 single-cell RNA-seq reference (12 files totaling 78,083,395,204 bytes for Figure S5D)"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/WMB-10X/20230830/gene.csv"
+access = "open"
+terms = "Allen Institute Terms of Use (Yao et al., Nature 2023, DOI 10.1038/s41586-023-06812-z); unrestricted public AWS S3 mirror supplying gene.csv (2,297,493 B), cell_metadata_with_cluster_annotation.csv (1,386,403,753 B), and 10 raw WMB-10Xv3 .h5ad expression matrices across all 9 STAR Methods regions (Isocortex-1, Isocortex-2, MB, STR, HPF, HY, TH, PAL, OLF, CTXsp) for de novo CCA label transfer."
+terms_url = "https://alleninstitute.org/terms-of-use/"
+retrieved_at = "2026-12-13"
+
+[[sources]]
+name = "Ensembl release 102 mouse transcript FASTAs (Mus_musculus.GRCm38.cdna.all.fa.gz, 52,200,594 bytes; Mus_musculus.GRCm38.ncrna.fa.gz, 6,437,901 bytes)"
+url = "https://ftp.ensembl.org/pub/release-102/fasta/mus_musculus/cdna/Mus_musculus.GRCm38.cdna.all.fa.gz"
+access = "open"
+terms = "EMBL-EBI Ensembl open data terms (unrestricted reuse with attribution); release 102 cDNA and ncRNA FASTA files supply exact transcript lengths and GC contents for Figure S2C amplification bias evaluation."
+terms_url = "https://www.ensembl.org/info/about/legal/disclaimer.html"
+retrieved_at = "2026-12-13"
+
+[[sources]]
+name = "Allen Mouse Brain Reference Atlas 25-um Nissl template volume (ara_nissl_25.nrrd, 136,232,577 bytes)"
+url = "https://download.alleninstitute.org/informatics-archive/current-release/mouse_ccf/ara_nissl/ara_nissl_25.nrrd"
+access = "open"
+terms = "Allen Institute Terms of Use (Wang et al., Cell 2020); 25-um isotropic reference Nissl volume used for coronal CCFv3 registration overlays in Figures S3B and S3C."
+terms_url = "https://alleninstitute.org/terms-of-use/"
+retrieved_at = "2026-12-13"
 
 # --- Figure 1 (4 panels: 1A-1D; schematic and raw smFISH microscopy / un-deposited Big-FISH smFISH counts) ---
 
@@ -360,3 +392,236 @@ reproducible = true
 access = "open"
 needs = "cluster"
 note = "Mean +/- SD hippocampal CA1, CA2/3, and DG area-density enrichment bar plots across three ISO slices (horizontal baseline at enrichment = 1.0) from raw_barcodes_ccf_isoform_samples.parquet, cellxgene_ISO_labels.h5ad, and annotation_25.nrrd."
+
+# --- Supplemental Figures S1-S9 (31 open-reproducible panels S2B-S9D + 2 non-reproducible S1, S2A) ---
+
+[[panels]]
+figure = "Figure S1"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Chemical synthesis schematic diagram illustrating conjugation of amine-modified readout oligonucleotides with DBCO-SS-NHS ester and azide-modified fluorescent dyes via click chemistry."
+
+[[panels]]
+figure = "Figure S2A"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Normalized transcript-body coverage profiles comparing unamplified versus in situ RT&T-AMP amplified bulk RNA-seq; GEO GSE305735 and BioProject PRJNA1307532 contain only the two unamplified runs, and amplified bulk libraries were not deposited."
+
+[[panels]]
+figure = "Figure S2B"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "RT&T-AMP-MERFISH versus unamplified bulk RNA-seq correlation across expression deciles and probe counts from cellxgene_WT_labels.h5ad, GSM9183702_gene_fpkm.xlsx, and Tables S1-S2."
+
+[[panels]]
+figure = "Figure S2C"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "RT&T-AMP-MERFISH to bulk RNA-seq ratio across transcript length and GC content bins from cellxgene_WT_labels.h5ad, GSM9183702_gene_fpkm.xlsx, and Ensembl release 102 cDNA/ncRNA FASTAs."
+
+[[panels]]
+figure = "Figure S3A"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Anterior and posterior WT coronal slice spatial positions registered to Allen CCFv3 from binned_WT_ccf.h5ad, annotation_25.nrrd, and structure_graph_1.json."
+
+[[panels]]
+figure = "Figure S3B"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Registration landmark channels combining decoded total RNA barcode density proxy (raw poly-T micrograph not deposited), key gene expression channels, and Allen CCFv3 Nissl template."
+
+[[panels]]
+figure = "Figure S3C"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Inverse-warped Allen CCFv3 Nissl registration overlay on decoded RNA barcode density proxy and held-out landmark error check from raw_barcodes_ccf_WT_samples.parquet and ara_nissl_25.nrrd."
+
+[[panels]]
+figure = "Figure S3D"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Anterior coronal CCFv3 anatomical atlas segmentation overlay from binned_WT_ccf.h5ad, annotation_25.nrrd, and structure_graph_1.json."
+
+[[panels]]
+figure = "Figure S3E"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Pairwise spatial correlation between RT&T-AMP-MERFISH and Allen Brain Atlas coronal ISH 3D energy grid for exemplar gene Mef2c."
+
+[[panels]]
+figure = "Figure S3F"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Histogram of spatial correlation between RT&T-AMP-MERFISH and 2,963 Allen Brain Atlas coronal ISH 3D grid energy volumes."
+
+[[panels]]
+figure = "Figure S3G"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Spatial correlation distribution between RT&T-AMP-MERFISH and Allen ISH across 68 spatially enriched marker genes from 3D ISH grid energy volumes."
+
+[[panels]]
+figure = "Figure S3H"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Side-by-side comparison of RT&T-AMP-MERFISH spatial expression and matched Allen Mouse Brain Atlas coronal ISH SectionImages across 13 anterior marker genes."
+
+[[panels]]
+figure = "Figure S4A"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "De novo raw-count anterior Hotspot Bernoulli (k=36) pairwise spatial correlation matrices for Replicate 1, Replicate 2, and Replicate 1 minus Replicate 2 on [-8, +8] RdBu_r scale."
+
+[[panels]]
+figure = "Figure S4B"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Side-by-side Replicate 1 and Replicate 2 spatial expression maps for all 51 high-resolution (>=30 genes) anterior Hotspot modules verifying A-I-1 as the replicate-discordant artifact module."
+
+[[panels]]
+figure = "Figure S4C"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Hierarchical overview of all 7 coarse (>=300 genes) plus unassigned A-U and 51 fine (>=30 genes) anterior Hotspot spatial gene modules computed from raw counts."
+
+[[panels]]
+figure = "Figure S5A"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Anterior and posterior spatial maps of all 11 non-neuronal cell classes across five paired rows from cellxgene_WT_labels.h5ad."
+
+[[panels]]
+figure = "Figure S5B"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Anterior and posterior spatial maps of all 14 cortical neuronal subtypes across five paired rows from cellxgene_WT_labels.h5ad."
+
+[[panels]]
+figure = "Figure S5C"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Anterior and posterior spatial maps of all 15 non-cortical neuronal subtypes across five paired rows from cellxgene_WT_labels.h5ad."
+
+[[panels]]
+figure = "Figure S5D"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Confusion matrix comparing de novo MERFISH clustering (40 non-Other clusters) against de novo 100-D CCA + MNN anchor label transfer from Yao et al. 2023 WMB-10Xv3 scRNA-seq."
+
+[[panels]]
+figure = "Figure S6A"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Pdgfb-Pdgfrb anterior spatial colocalization map and 22x22 cell-type interaction dot plot computed de novo from raw counts in cellxgene_WT_labels.h5ad."
+
+[[panels]]
+figure = "Figure S6B"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Pdyn-Oprk1 anterior spatial colocalization map and 24x24 split-striatum cell-type interaction dot plot computed de novo from raw counts in cellxgene_WT_labels.h5ad."
+
+[[panels]]
+figure = "Figure S6C"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "2x10 grid of 20 imaged Notch1 ligand-receptor spatial colocalization maps on a posterior coronal slice computed de novo from raw counts in cellxgene_WT_labels.h5ad."
+
+[[panels]]
+figure = "Figure S7A"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Three-replicate posterior Hotspot raw-count spatial correlation heatmaps (~33,000 genes and isoforms) on [-8, +8] RdBu_r scale with contiguous 300 and 100 module color bars."
+
+[[panels]]
+figure = "Figure S7B"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Low-resolution (>=300 transcripts) posterior Hotspot spatial modules P-I through P-X plus unassigned P-U clipped to smooth Allen CCFv3 AP = 307 outlines."
+
+[[panels]]
+figure = "Figure S7C"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "All 24 medium-resolution (>=100 transcripts) posterior Hotspot spatial modules P-I-1 through P-U-2 arranged in 11 parent columns clipped to smooth Allen CCFv3 AP = 307 outlines."
+
+[[panels]]
+figure = "Figure S8A"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Cortical intratelencephalic (IT) neuron pseudospace / cortical-depth trajectory analysis and layer-marker spatial profiles from cellxgene_ISO_labels.h5ad and annotation_25.nrrd."
+
+[[panels]]
+figure = "Figure S8B"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Heatmap of isoform expression along normalized cortical depth across IT neurons from cellxgene_ISO_labels.h5ad and annotation_25.nrrd."
+
+[[panels]]
+figure = "Figure S8C"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Differential cortical-depth isoform expression profiles for exemplar multi-isoform genes across cortical IT neurons."
+
+[[panels]]
+figure = "Figure S8D"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Quantitative cortical-depth isoform switching profiles and Ensembl GRCm38.102 transcript schematics for additional exemplar genes."
+
+[[panels]]
+figure = "Figure S9A"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Additional choroid plexus isoform-specific spatial enrichment maps and Ensembl GRCm38.102 transcript architectures from binned_ISO_ccf.h5ad."
+
+[[panels]]
+figure = "Figure S9B"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Mean +/- SD choroid plexus area-density enrichment bar plots across three ISO slices for Figure S9A isoforms."
+
+[[panels]]
+figure = "Figure S9C"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Additional hippocampal CA1, CA2/3, and DG isoform-specific spatial enrichment maps and Ensembl GRCm38.102 transcript architectures from binned_ISO_ccf.h5ad."
+
+[[panels]]
+figure = "Figure S9D"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Mean +/- SD hippocampal CA1, CA2/3, and DG area-density enrichment bar plots across three ISO slices for Figure S9C isoforms."

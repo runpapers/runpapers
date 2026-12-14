@@ -39,32 +39,29 @@ from scipy.stats import norm
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _trackb_de_lr_iso import bh_adjust, data_path, get_dirs, read_xlsx_sheet, write_metrics
+from _trackb_supp_denovo import (
+    build_hotspot_weights_unweighted_sym,
+    compute_denovo_posterior_hotspot,
+    fit_bernoulli_model_linear_xhat,
+)
 
 
 def denovo_bernoulli_hotspot_iso_check(binned_iso_path: Path, sample_id: int = 5) -> dict[str, int]:
-    """Run vectorized Bernoulli Hotspot autocorrelation (k=36, FDR<0.01) on posterior ISO bins."""
+    """Run vectorized official hotspotsc Bernoulli autocorrelation (k=36, FDR<0.01) on posterior ISO bins."""
+    import h5py
+
     iso_b = ad.read_h5ad(binned_iso_path, backed="r")
     vnames = iso_b.var_names.astype(str).values
     iso_cols = np.where([v.startswith("ENSMUST") for v in vnames])[0]
     ms = (iso_b.obs["sample"].values == sample_id)
     xy = np.asarray(iso_b.obsm["spatial"][ms], dtype=np.float64)
     n_bins = int(ms.sum())
-
-    # Gaussian k=36 spatial weights (same formula as Hotspot)
-    tree = cKDTree(xy)
-    dists, nbrs = tree.query(xy, k=37)
-    dists, nbrs = dists[:, 1:], nbrs[:, 1:]
-    sigma = np.maximum(dists[:, 11], 1e-6)[:, None]
-    w = np.exp(-0.5 * (dists / sigma) ** 2)
-    w /= w.sum(axis=1, keepdims=True)
-    rows = np.repeat(np.arange(n_bins, dtype=np.int32), 36)
-    W = csr_matrix((w.ravel(), (rows, nbrs.ravel())), shape=(n_bins, n_bins))
-    w_sym_sq_sum = float(W.multiply(W).sum() + W.multiply(W.T).sum())
-
-    # Stream binary CSR for ISO columns directly via h5py (keeps peak RAM < 600 MB)
-    import h5py
-
     iso_b.file.close()
+
+    W_sym = build_hotspot_weights_unweighted_sym(xy, k=36)
+    sd_H = np.sqrt(max(2.0 * float(W_sym.multiply(W_sym).sum()), 1e-12))
+
+    # Stream binary CSR for ISO columns and per-bin total UMI counts directly via h5py
     row_idx = np.where(ms)[0]
     col_map = np.full(len(vnames), -1, dtype=np.int32)
     col_map[iso_cols] = np.arange(len(iso_cols), dtype=np.int32)
@@ -77,29 +74,27 @@ def denovo_bernoulli_hotspot_iso_check(binned_iso_path: Path, sample_id: int = 5
         p0, p1 = int(indptr[r0]), int(indptr[r1 + 1])
         raw_idx = ds_idx[p0:p1]
         raw_dat = ds_dat[p0:p1]
-        mapped = col_map[raw_idx]
-        keep_nz = (mapped >= 0) & (raw_dat > 0)
         sub_ip = indptr[r0 : r1 + 2] - p0
         row_ids = np.repeat(np.arange(n_bins, dtype=np.int32), np.diff(sub_ip))
+        bin_totals = np.zeros(n_bins, dtype=np.float64)
+        np.add.at(bin_totals, row_ids, raw_dat.astype(np.float64, copy=False))
+        mapped = col_map[raw_idx]
+        keep_nz = (mapped >= 0) & (raw_dat > 0)
         X_sp = csr_matrix(
             (np.ones(int(keep_nz.sum()), dtype=np.float32), (row_ids[keep_nz], mapped[keep_nz])),
             shape=(n_bins, len(iso_cols)),
             dtype=np.float32,
         )
 
-    p = np.asarray(X_sp.mean(axis=0)).ravel().astype(np.float64)
-    var = p * (1.0 - p)
-    valid = (p > 0.0) & (p < 1.0)
     z_scores = np.zeros(len(iso_cols), dtype=np.float64)
-    # Process in 1000-column blocks to keep RAM bounded
     X_csc = X_sp.tocsc()
     for c0 in range(0, len(iso_cols), 1000):
         c1 = min(len(iso_cols), c0 + 1000)
-        Xc = X_csc[:, c0:c1].toarray() - p[c0:c1]
-        WX = W.dot(Xc)
-        num = np.sum(Xc * WX, axis=0, dtype=np.float64)
-        denom = np.sqrt(np.maximum(var[c0:c1] ** 2 * w_sym_sq_sum, 1e-30))
-        z_scores[c0:c1] = np.where(valid[c0:c1], num / denom, 0.0)
+        B = X_csc[:, c0:c1].toarray().astype(np.float32, copy=False)
+        X_hat, valid = fit_bernoulli_model_linear_xhat(B, bin_totals, n_qbins=30)
+        WX = W_sym.dot(X_hat)
+        H = np.sum(X_hat * WX, axis=0, dtype=np.float64)
+        z_scores[c0:c1] = np.where(valid, H / sd_H, 0.0)
 
     pvals = norm.sf(z_scores)
     padj = bh_adjust(pvals)
@@ -196,9 +191,32 @@ def main() -> None:
     df_elig = pd.DataFrame(rows_gid)
     df_elig.to_csv(out_dir / "fig5f_modules_per_gene.csv", index=False)
 
-    # Cross-check de novo Bernoulli Hotspot autocorrelation on binned_ISO_ccf.h5ad Sample 5
+    # Cross-check de novo Bernoulli Hotspot autocorrelation on Sample 5 + full 3-replicate de novo posterior modules
     dn = denovo_bernoulli_hotspot_iso_check(data_path(data_dir, "binned_iso"), sample_id=5)
     s3_recall = len(s3_iso_ids & dn["sig_set"]) / max(len(s3_iso_ids), 1)
+
+    hs3 = compute_denovo_posterior_hotspot(
+        data_path(data_dir, "binned_iso"),
+        samples=(5, 6, 7),
+        k=36,
+        fdr_thresh=0.01,
+        min_coarse=300,
+        min_fine=100,
+        return_rep_matrices=False,
+    )
+    dn3_iso_pairs: list[tuple[str, str]] = []
+    dn3_iso_ids: set[str] = set()
+    for name, fid in zip(hs3["common_names"], hs3["fine_lbl"]):
+        s_name = str(name)
+        if s_name.startswith("ENSMUST"):
+            dn3_iso_ids.add(s_name)
+            m_str = hs3["fine_id_to_name"].get(int(fid), "-1")
+            dn3_iso_pairs.append((s_name, m_str))
+    dn3_tid_to_gid, _ = parse_gtf_transcript_to_gene(gtf_path, dn3_iso_ids)
+    dn3_dist_incl, dn3_dist_excl, dn3_rows = count_modules_by_grouping(dn3_iso_pairs, dn3_tid_to_gid)
+    pd.DataFrame(dn3_rows).to_csv(out_dir / "fig5f_denovo_3rep_modules_per_gene.csv", index=False)
+    dn3_n_elig = len(dn3_rows)
+    dn3_frac_multi = sum(v for k, v in dn3_dist_incl.items() if k >= 2) / max(dn3_n_elig, 1)
 
     # Plot Figure 5F (Ensembl gene_id grouping including -1.0 matches ISO_Codebook_3 1:1: {1:214, 2:627, 3:60, 4:9, 5:1})
     xs = [1, 2, 3, 4, 5]
@@ -239,6 +257,16 @@ def main() -> None:
         "counts_gtf_gene_name_excl_neg1": {str(k): int(dist_gn_excl.get(k, 0)) for k in xs},
         "denovo_hotspot_s5_fdr_lt_0p01": dn["n_iso_fdr_lt_0p01"],
         "denovo_hotspot_s5_recall_of_s3_isoforms": round(float(s3_recall), 4),
+        "denovo_3rep_n_coarse_modules": len(hs3["coarse_id_to_name"]),
+        "denovo_3rep_n_fine_modules": len(hs3["fine_id_to_name"]),
+        "denovo_3rep_n_eligible_genes": int(dn3_n_elig),
+        "denovo_3rep_genes_with_1_module": int(dn3_dist_incl.get(1, 0)),
+        "denovo_3rep_genes_with_2_modules": int(dn3_dist_incl.get(2, 0)),
+        "denovo_3rep_genes_with_3_modules": int(dn3_dist_incl.get(3, 0)),
+        "denovo_3rep_genes_with_4_modules": int(dn3_dist_incl.get(4, 0)),
+        "denovo_3rep_frac_multi_module": round(float(dn3_frac_multi), 4),
+        "denovo_3rep_counts_incl_neg1": {str(k): int(dn3_dist_incl.get(k, 0)) for k in xs},
+        "denovo_3rep_counts_excl_neg1": {str(k): int(dn3_dist_excl.get(k, 0)) for k in xs},
     }
     write_metrics(out_dir, metrics)
 
