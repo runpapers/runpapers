@@ -1,0 +1,149 @@
+{
+ "runs": [
+  {
+   "agent": "claude",
+   "family": "anthropic",
+   "model": "claude-sonnet-5-5",
+   "effort": "high",
+   "at": "2026-12-14T12:39:40-05:00",
+   "pack_hash": "7d05891df44762fb345086b6ddf791dabd04fd58bdb01a8fee3fb2d6eafa0db9",
+   "version": "0.1.0",
+   "recipe": "fig2a",
+   "recipe_pass": false,
+   "answers": {
+    "q_wt_s4_sst_isocortex_up": {
+     "ok": true,
+     "answer": 67.0,
+     "detail": "exact match"
+    },
+    "q_wt_s5_pdgfb_pdgfrb_coloc": {
+     "ok": true,
+     "answer": 0.849183,
+     "detail": "|0.849183 - 0.8492| = 1.7e-05 (allowed 0.001)"
+    },
+    "q_wt_oligo_isocortex_pct": {
+     "ok": true,
+     "answer": 20.4181,
+     "detail": "|20.4181 - 20.42| = 0.0019 (allowed 0.05)"
+    },
+    "q_wt_pdyn_oprk1_str_d1_share_pct": {
+     "ok": true,
+     "answer": 77.2529,
+     "detail": "|77.2529 - 77.25| = 0.0029 (allowed 0.1)"
+    },
+    "q_iso_rtn4_203_oligo_log2_enr": {
+     "ok": true,
+     "answer": 1.1476,
+     "detail": "|1.1476 - 1.1476| = 0 (allowed 0.01)"
+    },
+    "q_wt_s4_astro_oligo_iso_up_overlap": {
+     "ok": true,
+     "answer": 75.0,
+     "detail": "exact match"
+    }
+   },
+   "score": "6/6",
+   "public_evals_passed": "6/6",
+   "pass": false,
+   "seconds": 2700,
+   "error": "timeout",
+   "run_id": "usertest/10-1016-j-cell-2026-06-027/claude-20261214-115440"
+  },
+  {
+   "agent": "agy",
+   "family": "google",
+   "model": "gemini-4-neon-high",
+   "at": "2026-12-14T13:24:40-05:00",
+   "pack_hash": "7d05891df44762fb345086b6ddf791dabd04fd58bdb01a8fee3fb2d6eafa0db9",
+   "version": "0.1.0",
+   "recipe": "fig2a",
+   "recipe_pass": false,
+   "answers": {
+    "q_wt_s4_sst_isocortex_up": {
+     "ok": true,
+     "answer": 67.0,
+     "detail": "exact match"
+    },
+    "q_wt_s5_pdgfb_pdgfrb_coloc": {
+     "ok": true,
+     "answer": 0.8491834774255523,
+     "detail": "|0.8491834774255523 - 0.8492| = 1.652e-05 (allowed 0.001)"
+    },
+    "q_wt_oligo_isocortex_pct": {
+     "ok": true,
+     "answer": 20.418068,
+     "detail": "|20.418068 - 20.42| = 0.001932 (allowed 0.05)"
+    },
+    "q_wt_pdyn_oprk1_str_d1_share_pct": {
+     "ok": true,
+     "answer": 77.252887,
+     "detail": "|77.252887 - 77.25| = 0.002887 (allowed 0.1)"
+    },
+    "q_iso_rtn4_203_oligo_log2_enr": {
+     "ok": true,
+     "answer": 1.147585,
+     "detail": "|1.147585 - 1.1476| = 1.5e-05 (allowed 0.01)"
+    },
+    "q_wt_s4_astro_oligo_iso_up_overlap": {
+     "ok": true,
+     "answer": 75.0,
+     "detail": "exact match"
+    }
+   },
+   "score": "6/6",
+   "public_evals_passed": "6/6",
+   "pass": false,
+   "seconds": 2700,
+   "error": "timeout",
+   "run_id": "usertest/10-1016-j-cell-2026-06-027/agy-20261214-123940"
+  },
+  {
+   "agent": "codex",
+   "family": "openai",
+   "model": "default",
+   "at": "2026-12-14T13:24:44-05:00",
+   "pack_hash": "7d05891df44762fb345086b6ddf791dabd04fd58bdb01a8fee3fb2d6eafa0db9",
+   "version": "0.1.0",
+   "recipe": "fig2a",
+   "recipe_pass": false,
+   "answers": {
+    "q_wt_s4_sst_isocortex_up": {
+     "ok": false,
+     "answer": null,
+     "detail": "metric missing from metrics.json"
+    },
+    "q_wt_s5_pdgfb_pdgfrb_coloc": {
+     "ok": false,
+     "answer": null,
+     "detail": "metric missing from metrics.json"
+    },
+    "q_wt_oligo_isocortex_pct": {
+     "ok": false,
+     "answer": null,
+     "detail": "metric missing from metrics.json"
+    },
+    "q_wt_pdyn_oprk1_str_d1_share_pct": {
+     "ok": false,
+     "answer": null,
+     "detail": "metric missing from metrics.json"
+    },
+    "q_iso_rtn4_203_oligo_log2_enr": {
+     "ok": false,
+     "answer": null,
+     "detail": "metric missing from metrics.json"
+    },
+    "q_wt_s4_astro_oligo_iso_up_overlap": {
+     "ok": false,
+     "answer": null,
+     "detail": "metric missing from metrics.json"
+    }
+   },
+   "score": "0/6",
+   "public_evals_passed": "0/6",
+   "pass": false,
+   "seconds": 4,
+   "error": "exit 1",
+   "run_id": "usertest/10-1016-j-cell-2026-06-027/codex-20261214-132440"
+  }
+ ]
+}
