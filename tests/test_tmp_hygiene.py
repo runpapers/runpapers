@@ -175,8 +175,12 @@ class TestTmpHygiene(unittest.TestCase):
                     )
                 self.assertFalse((isolated_cache / "releases").exists())
                 self.assertTrue((out_dir / "papers" / "search.json").is_file())
+                self.assertEqual(list(out_dir.rglob("*.zip")), [])
+                self.assertEqual(list(out_dir.rglob("*.pdf")), [])
+                raw_pack_bytes = sum(p.stat().st_size for p in (REPO_ROOT / "papers").rglob("*") if p.is_file())
                 total_bytes = sum(p.stat().st_size for p in out_dir.rglob("*") if p.is_file())
-                self.assertLess(total_bytes, 8 * 1024 * 1024)
+                self.assertGreater(total_bytes, raw_pack_bytes)
+                self.assertLess(total_bytes, raw_pack_bytes + 8 * 1024 * 1024)
             finally:
                 if saved_cache is None:
                     os.environ.pop("RUNPAPERS_CACHE", None)
