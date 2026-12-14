@@ -2144,6 +2144,184 @@ class DataFetchConcurrency(Base):
                     if rec_entry.get("recipe_hash"):
                         self.assertEqual(recipes.recipe_hash(live_pk, r), rec_entry["recipe_hash"], (live_pk.doi, r["id"]))
 
+    def test_truncated_stream_range_resume_progress_retries_and_part_bounds(self):
+        import http.server
+        import socketserver
+        import threading
+        from unittest import mock
+        from runpapers import data
+
+        payload = bytes((i * 37 + 11) % 256 for i in range(4000))
+        payload_sha = hashlib.sha256(payload).hexdigest()
+        req_log = {}
+        lock = threading.Lock()
+
+        class ThreadedHTTPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
+            daemon_threads = True
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *_args):
+                pass
+
+            def do_GET(self):
+                name = self.path.lstrip("/")
+                rng = self.headers.get("Range")
+                with lock:
+                    req_log.setdefault(name, []).append(rng)
+                    call_n = len(req_log[name])
+
+                start = 0
+                if rng:
+                    if not rng.startswith("bytes=") or not rng.endswith("-"):
+                        self.send_response(416)
+                        self.end_headers()
+                        return
+                    start = int(rng[len("bytes="):-1])
+                    if start >= len(payload):
+                        self.send_response(416)
+                        self.end_headers()
+                        return
+
+                if name == "eof_once.bin" and call_n == 1:
+                    # Clean EOF without Content-Length or socket exception after 1,500 of 4,000 bytes
+                    self.send_response(200)
+                    self.send_header("Connection", "close")
+                    self.end_headers()
+                    self.wfile.write(payload[:1500])
+                    self.close_connection = True
+                    return
+
+                if name == "five_steps.bin" and call_n <= 4:
+                    # 4 drops that each advance .part by 20% (800 B), succeeding on request #5
+                    chunk = payload[start:start + 800]
+                    self.send_response(206 if rng else 200)
+                    if rng:
+                        self.send_header("Content-Range", f"bytes {start}-{len(payload) - 1}/{len(payload)}")
+                    self.send_header("Connection", "close")
+                    self.end_headers()
+                    self.wfile.write(chunk)
+                    self.close_connection = True
+                    return
+
+                if name == "stall_after_one.bin":
+                    # Request #1 advances 0 -> 1000 B; requests #2..#4 return 0 bytes (clean EOF stall)
+                    chunk = payload[:1000] if call_n == 1 else b""
+                    self.send_response(206 if rng else 200)
+                    self.send_header("Connection", "close")
+                    self.end_headers()
+                    if chunk:
+                        self.wfile.write(chunk)
+                    self.close_connection = True
+                    return
+
+                if name == "force_416_once.bin" and rng:
+                    self.send_response(416)
+                    self.end_headers()
+                    return
+
+                if name == "oversize.bin":
+                    extra_blob = payload + (b"X" * 500)
+                    self.send_response(200)
+                    self.send_header("Content-Length", str(len(extra_blob)))
+                    self.end_headers()
+                    self.wfile.write(extra_blob)
+                    return
+
+                rem = payload[start:]
+                if rng:
+                    self.send_response(206)
+                    self.send_header("Content-Range", f"bytes {start}-{len(payload) - 1}/{len(payload)}")
+                else:
+                    self.send_response(200)
+                self.send_header("Content-Length", str(len(rem)))
+                self.end_headers()
+                self.wfile.write(rem)
+
+        srv = ThreadedHTTPServer(("127.0.0.1", 0), Handler)
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        base_url = f"http://127.0.0.1:{srv.server_port}"
+
+        def entry_for(name):
+            return {"id": name.split(".")[0], "filename": name, "url": f"{base_url}/{name}", "size": len(payload), "sha256": payload_sha}
+
+        with mock.patch.object(data.time, "sleep", lambda _s: None):
+            # 1. Clean-EOF truncated stream leaves .part intact, sends Range: bytes=1500-, receives 206, and passes verified()
+            d_eof = self.tmp / "eof_once.bin"
+            data._fetch_one(entry_for("eof_once.bin"), d_eof, quiet=True)
+            self.assertEqual(req_log["eof_once.bin"], [None, "bytes=1500-"])
+            self.assertTrue(data.verified(d_eof, entry_for("eof_once.bin")))
+            self.assertFalse(d_eof.with_name("eof_once.bin.part").exists())
+            self.assertFalse(d_eof.with_name("eof_once.bin.bad").exists())
+
+            # Also verify via data.fetch() (small-file worker pool with clean_part=True)
+            req_log.pop("eof_once.bin", None)
+            fetch_dir = self.tmp / "pool-fetch"
+            class TruncPoolPack:
+                doi = DOI
+                data = [entry_for("eof_once.bin")]
+            paths_p, _ = data.fetch(TruncPoolPack, quiet=True, dest_dir=fetch_dir)
+            self.assertEqual(req_log["eof_once.bin"], [None, "bytes=1500-"])
+            self.assertTrue(data.verified(paths_p["eof_once"], entry_for("eof_once.bin")))
+            self.assertFalse((fetch_dir / "eof_once.bin.bad").exists())
+
+            # 2. 4 progressing drops (5 total requests, +20% each) complete cleanly past the 3-stall threshold
+            d_five = self.tmp / "five_steps.bin"
+            data._fetch_one(entry_for("five_steps.bin"), d_five, quiet=True)
+            self.assertEqual(
+                req_log["five_steps.bin"],
+                [None, "bytes=800-", "bytes=1600-", "bytes=2400-", "bytes=3200-"],
+            )
+            self.assertTrue(data.verified(d_five, entry_for("five_steps.bin")))
+
+            # 3. 1 progressing drop followed by 3 consecutive zero-progress drops aborts after 4 requests
+            d_stall = self.tmp / "stall_after_one.bin"
+            with self.assertRaises(SystemExit) as ctx_st:
+                data._fetch_one(entry_for("stall_after_one.bin"), d_stall, quiet=True)
+            self.assertIn("download failed for stall_after_one", str(ctx_st.exception))
+            self.assertEqual(req_log["stall_after_one.bin"], [None, "bytes=1000-", "bytes=1000-", "bytes=1000-"])
+            self.assertFalse(d_stall.exists())
+            self.assertFalse(d_stall.with_name("stall_after_one.bin.bad").exists())
+
+            # 4. Pre-existing .part with have == size (valid bytes) promotes directly with 0 HTTP requests (no HTTP 416)
+            d_full = self.tmp / "full_valid.bin"
+            d_full.with_name("full_valid.bin.part").write_bytes(payload)
+            data._fetch_one(entry_for("full_valid.bin"), d_full, quiet=True)
+            self.assertEqual(req_log.get("full_valid.bin", []), [])
+            self.assertTrue(data.verified(d_full, entry_for("full_valid.bin")))
+            self.assertFalse(d_full.with_name("full_valid.bin.part").exists())
+
+            # Corrupt pre-existing .part with have == size self-heals by re-downloading cleanly
+            d_full_bad = self.tmp / "full_corrupt.bin"
+            d_full_bad.with_name("full_corrupt.bin.part").write_bytes(b"Z" * len(payload))
+            data._fetch_one(entry_for("full_corrupt.bin"), d_full_bad, quiet=True)
+            self.assertEqual(req_log["full_corrupt.bin"], [None])
+            self.assertTrue(data.verified(d_full_bad, entry_for("full_corrupt.bin")))
+
+            # 5. Pre-existing .part with have > size unlinks oversize .part and fetches from byte 0 without HTTP 416
+            d_over_part = self.tmp / "over_part.bin"
+            d_over_part.with_name("over_part.bin.part").write_bytes(payload + b"extra-stale-bytes")
+            data._fetch_one(entry_for("over_part.bin"), d_over_part, quiet=True)
+            self.assertEqual(req_log["over_part.bin"], [None])
+            self.assertTrue(data.verified(d_over_part, entry_for("over_part.bin")))
+
+            # 6. Server returning HTTP 416 on partial .part unlinks .part and succeeds on clean full retry
+            d_416 = self.tmp / "force_416_once.bin"
+            d_416.with_name("force_416_once.bin.part").write_bytes(payload[:900])
+            data._fetch_one(entry_for("force_416_once.bin"), d_416, quiet=True)
+            self.assertEqual(req_log["force_416_once.bin"], ["bytes=900-", None])
+            self.assertTrue(data.verified(d_416, entry_for("force_416_once.bin")))
+
+            # 7. Server streaming more than expected size unlinks .part and fails cleanly
+            d_oversize = self.tmp / "oversize.bin"
+            with self.assertRaises(SystemExit) as ctx_ov:
+                data._fetch_one(entry_for("oversize.bin"), d_oversize, quiet=True)
+            self.assertIn("download failed for oversize", str(ctx_ov.exception))
+            self.assertEqual(len(req_log["oversize.bin"]), 3)
+            self.assertFalse(d_oversize.exists())
+            self.assertFalse(d_oversize.with_name("oversize.bin.part").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

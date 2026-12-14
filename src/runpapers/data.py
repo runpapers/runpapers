@@ -365,13 +365,31 @@ def filename(entry):
 
 
 def _download(url, dest, size, quiet=False):
+    dest = Path(dest)
     part = dest.with_name(dest.name + ".part")
     have = part.stat().st_size if part.exists() else 0
+    if size and have > size:
+        part.unlink(missing_ok=True)
+        have = 0
+    elif size and have == size:
+        os.replace(part, dest)
+        return
     extra = {"Range": f"bytes={have}-"} if have else None
     req = urllib.request.Request(url, headers=request_headers(extra=extra))
-    with urllib.request.urlopen(req, timeout=60) as r:
+    try:
+        resp_ctx = urllib.request.urlopen(req, timeout=60)
+    except urllib.error.HTTPError as ex:
+        if ex.code == 416:
+            part.unlink(missing_ok=True)
+        raise
+    with resp_ctx as r:
         if have and r.status != 206:  # server ignored the range: start over
             have = 0
+        elif have:
+            m_cr = re.match(r"bytes\s+(\d+)-", r.headers.get("Content-Range") or "", re.I)
+            if m_cr and int(m_cr.group(1)) != have:
+                part.unlink(missing_ok=True)
+                raise http.client.HTTPException(f"unexpected Content-Range for offset {have}")
         mode = "ab" if have else "wb"
         t0, last = time.time(), 0
         with open(part, mode) as f:
@@ -382,10 +400,17 @@ def _download(url, dest, size, quiet=False):
                     break
                 f.write(b)
                 got += len(b)
+                if size and got > size:
+                    break
                 if not quiet and time.time() - last > 2:
                     last = time.time()
                     rate = (got - have) / max(1e-6, last - t0) / 1e6
                     print(f"  {dest.name}: {got / 1e6:.0f}/{size / 1e6:.0f} MB ({rate:.1f} MB/s)", file=sys.stderr)
+    if size and got < size:
+        raise http.client.IncompleteRead(b"", size - got)
+    if size and got > size:
+        part.unlink(missing_ok=True)
+        raise http.client.HTTPException(f"download exceeded expected size ({got} > {size})")
     os.replace(part, dest)
 
 
@@ -399,15 +424,25 @@ def _bad_checksum(eid, dest):
 
 
 def _fetch_one(e, dest, quiet=False, cancel=None, log_each=True, clean_part=False):
+    dest = Path(dest)
     part, sz, done = dest.with_name(dest.name + ".part"), int(e.get("size") or 0), False
     stop = lambda: bool(cancel and cancel.is_set())
     if stop():
         return
     if clean_part:
         part.unlink(missing_ok=True)
+    elif sz and part.is_file() and part.stat().st_size == sz:
+        os.replace(part, dest)
+        if verified(dest, e):
+            return
+        dest.unlink(missing_ok=True)
     if not quiet and log_each:
         print(f"fetching {e['id']} ({sz / 1e6:.0f} MB) from {e.get('source', e['url'])}", file=sys.stderr)
-    for attempt in range(3):
+    best_have = part.stat().st_size if part.exists() else 0
+    if sz and best_have > sz:
+        best_have = 0
+    stalled = 0
+    for total_attempt in range(1, 13):
         if stop():
             break
         try:
@@ -415,15 +450,26 @@ def _fetch_one(e, dest, quiet=False, cancel=None, log_each=True, clean_part=Fals
             done = True
             break
         except (OSError, http.client.HTTPException) as ex:
+            is_416 = isinstance(ex, urllib.error.HTTPError) and ex.code == 416
             if isinstance(ex, urllib.error.HTTPError):
                 ex.close()
-            if clean_part or stop():
-                part.unlink(missing_ok=True)
             if stop():
+                part.unlink(missing_ok=True)
                 return
-            if attempt == 2:
+            new_have = part.stat().st_size if part.exists() else 0
+            if new_have > best_have:
+                best_have = new_have
+                stalled = 0
+            else:
+                if is_416 and not part.exists():
+                    best_have = 0
+                stalled += 1
+            if stalled >= 3 or total_attempt >= 12:
+                if clean_part:
+                    part.unlink(missing_ok=True)
                 raise SystemExit(f"download failed for {e['id']}: {ex}")
-            (cancel.wait if cancel and time.sleep is _SLEEP else time.sleep)(3 * (attempt + 1))
+            delay = 3 * max(1, min(stalled, 3))
+            (cancel.wait if cancel and time.sleep is _SLEEP else time.sleep)(delay)
     if not done:
         part.unlink(missing_ok=True)
         return
