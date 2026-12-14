@@ -1982,6 +1982,168 @@ class DataFetchConcurrency(Base):
         self.assertLess(time.monotonic() - t0, 1.5)
         self.assertEqual(list(d_int.glob("*.part")), [])
 
+    def test_zip_sha256_payload_verification_lint_and_recipe_hash(self):
+        import zipfile
+        from runpapers import data
+
+        members = {
+            "data_set.xml": b"<dataset><id>73818754</id></dataset>\n",
+            "energy.mhd": b"ObjectType = Image\nElementDataFile = energy.raw\n",
+            "grid/energy.raw": (b"\x01\x02\x03\x04" * 300_000),  # > 1 MiB to exercise chunked streaming
+        }
+        expected_h = hashlib.sha256()
+        for name in sorted(members):
+            payload = members[name]
+            expected_h.update(name.encode("utf-8") + b"\0" + str(len(payload)).encode("ascii") + b"\0" + payload)
+        want_zip_sha = expected_h.hexdigest()
+
+        def write_zip(dest, order, dt_map, *, compress=zipfile.ZIP_STORED, add_dir=False):
+            with zipfile.ZipFile(dest, "w", compression=compress) as zf:
+                if add_dir:
+                    d_info = zipfile.ZipInfo("grid/", date_time=(2026, 12, 13, 18, 50, 10))
+                    zf.writestr(d_info, b"")
+                for name in order:
+                    zi = zipfile.ZipInfo(name, date_time=dt_map[name])
+                    zi.compress_type = compress
+                    zf.writestr(zi, members[name])
+
+        zip_a = self.tmp / "allen_req1.zip"
+        zip_b = self.tmp / "allen_req2.zip"
+        write_zip(
+            zip_a,
+            ["grid/energy.raw", "data_set.xml", "energy.mhd"],
+            {
+                "grid/energy.raw": (2024, 1, 5, 9, 12, 0),
+                "data_set.xml": (2026, 12, 13, 18, 50, 2),
+                "energy.mhd": (2024, 1, 5, 9, 12, 0),
+            },
+        )
+        write_zip(
+            zip_b,
+            ["data_set.xml", "energy.mhd", "grid/energy.raw"],
+            {
+                "data_set.xml": (2026, 12, 13, 19, 14, 44),
+                "energy.mhd": (2025, 6, 10, 4, 0, 18),
+                "grid/energy.raw": (2025, 6, 10, 4, 0, 18),
+            },
+        )
+        self.assertEqual(zip_a.stat().st_size, zip_b.stat().st_size)
+        self.assertNotEqual(hashlib.sha256(zip_a.read_bytes()).hexdigest(), hashlib.sha256(zip_b.read_bytes()).hexdigest())
+        self.assertEqual(data.zip_payload_sha256(zip_a), want_zip_sha)
+        self.assertEqual(data.zip_payload_sha256(zip_b), want_zip_sha)
+
+        # Directory entries are ignored in member payload digest while size checks still guard outer archive bytes
+        zip_with_dir = self.tmp / "allen_with_dir.zip"
+        write_zip(
+            zip_with_dir,
+            ["data_set.xml", "energy.mhd", "grid/energy.raw"],
+            {k: (2026, 12, 13, 18, 0, 0) for k in members},
+            add_dir=True,
+        )
+        self.assertEqual(data.zip_payload_sha256(zip_with_dir), want_zip_sha)
+
+        entry_a = {"id": "ish_grid", "size": zip_a.stat().st_size, "zip_sha256": want_zip_sha}
+        entry_upper = {"id": "ish_grid", "size": zip_b.stat().st_size, "zip_sha256": want_zip_sha.upper()}
+        self.assertTrue(data.verified(zip_a, entry_a))
+        ok_rec = json.loads((self.tmp / "allen_req1.zip.ok").read_text())
+        self.assertEqual(ok_rec["zip_sha256"], want_zip_sha)
+        self.assertTrue(data.verified(zip_a, entry_a))  # hits .ok fast path
+        self.assertTrue(data.verified(zip_b, entry_upper))
+
+        # Precedence: sha256 > zip_sha256 > md5
+        outer_sha_a = hashlib.sha256(zip_a.read_bytes()).hexdigest()
+        self.assertFalse(data.verified(zip_b, {"size": zip_b.stat().st_size, "sha256": outer_sha_a, "zip_sha256": want_zip_sha}))
+        self.assertTrue(data.verified(zip_b, {"size": zip_b.stat().st_size, "zip_sha256": want_zip_sha, "md5": "0" * 32}))
+
+        # 1-byte member payload tamper (preserving exact outer size) fails verified()
+        zip_tampered = self.tmp / "allen_tampered.zip"
+        with zipfile.ZipFile(zip_tampered, "w", compression=zipfile.ZIP_STORED) as zf:
+            for name in ["data_set.xml", "energy.mhd", "grid/energy.raw"]:
+                payload = members[name]
+                if name == "data_set.xml":
+                    payload = payload[:-2] + b"9\n"
+                zf.writestr(zipfile.ZipInfo(name, date_time=(2026, 12, 13, 18, 50, 2)), payload)
+        self.assertEqual(zip_tampered.stat().st_size, zip_a.stat().st_size)
+        self.assertNotEqual(data.zip_payload_sha256(zip_tampered), want_zip_sha)
+        self.assertFalse(data.verified(zip_tampered, entry_a))
+
+        # Duplicate member names, non-ZIP garbage, and deflate-corrupted (zlib.error / BadZipFile) archives return "" and fail verified()
+        import warnings
+        zip_dup = self.tmp / "allen_dup.zip"
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", UserWarning)
+            with zipfile.ZipFile(zip_dup, "w") as zf:
+                zf.writestr("a.txt", b"one")
+                zf.writestr("a.txt", b"two")
+        self.assertEqual(data.zip_payload_sha256(zip_dup), "")
+        self.assertFalse(data.verified(zip_dup, {"size": zip_dup.stat().st_size, "zip_sha256": "a" * 64}))
+
+        bad_raw = self.tmp / "not_a_zip.zip"
+        bad_raw.write_bytes(b"not-a-zip" * 20)
+        self.assertEqual(data.zip_payload_sha256(bad_raw), "")
+        self.assertFalse(data.verified(bad_raw, {"size": bad_raw.stat().st_size, "zip_sha256": want_zip_sha}))
+
+        zip_deflate = self.tmp / "deflate.zip"
+        with zipfile.ZipFile(zip_deflate, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr("a.txt", b"hello world " * 100)
+        good_def_sha = data.zip_payload_sha256(zip_deflate)
+        self.assertEqual(len(good_def_sha), 64)
+        raw_def = bytearray(zip_deflate.read_bytes())
+        for pos in (35, 40):  # pos 35 triggers zlib.error; pos 40 triggers BadZipFile CRC-32 error
+            corrupted = bytearray(raw_def)
+            corrupted[pos] ^= 0xFF
+            p_cor = self.tmp / f"deflate_corrupt_{pos}.zip"
+            p_cor.write_bytes(bytes(corrupted))
+            self.assertEqual(data.zip_payload_sha256(p_cor), "")
+            self.assertFalse(data.verified(p_cor, {"size": p_cor.stat().st_size, "zip_sha256": good_def_sha}))
+
+        # spec.lint() validation for zip_sha256 and missing/malformed checksums
+        base_pack_toml = (self.dir / "pack.toml").read_text()
+        base_rh = recipes.recipe_hash(self.pack(), "fig1")
+
+        valid_zip_toml = base_pack_toml.replace(
+            f'md5 = "{hashlib.md5(CSV).hexdigest()}"',
+            f'zip_sha256 = "{want_zip_sha}"',
+        )
+        (self.dir / "pack.toml").write_text(valid_zip_toml)
+        pk_z1 = self.pack()
+        self.assertEqual([x for x in spec.lint(pk_z1, expected_dir=self.dir, vocab_dir=ROOT / "vocab") if x[0] == "error"], [])
+        rh_z1 = recipes.recipe_hash(pk_z1, "fig1")
+        self.assertNotEqual(rh_z1, base_rh)
+
+        # Case-insensitive normalization in recipe_hash, and sensitivity when zip_sha256 changes
+        (self.dir / "pack.toml").write_text(valid_zip_toml.replace(want_zip_sha, want_zip_sha.upper()))
+        self.assertEqual(recipes.recipe_hash(self.pack(), "fig1"), rh_z1)
+        alt_sha = ("0" if want_zip_sha[0] != "0" else "1") + want_zip_sha[1:]
+        (self.dir / "pack.toml").write_text(valid_zip_toml.replace(want_zip_sha, alt_sha))
+        self.assertNotEqual(recipes.recipe_hash(self.pack(), "fig1"), rh_z1)
+
+        for bad_line, exp_sub in (
+            ("", "md5, sha256, or zip_sha256 is required"),
+            ('zip_sha256 = ""', "md5, sha256, or zip_sha256 is required"),
+            ('zip_sha256 = "not64hex"', "zip_sha256 must be 64 hex chars"),
+            (f'zip_sha256 = "{"g" * 64}"', "zip_sha256 must be 64 hex chars"),
+            ("zip_sha256 = 12345", "zip_sha256 must be 64 hex chars"),
+            (f'md5 = "{hashlib.md5(CSV).hexdigest()}"\nzip_sha256 = "bad"', "zip_sha256 must be 64 hex chars"),
+        ):
+            (self.dir / "pack.toml").write_text(
+                base_pack_toml.replace(f'md5 = "{hashlib.md5(CSV).hexdigest()}"', bad_line)
+            )
+            errs = [msg for sev, code, msg in spec.lint(self.pack(), expected_dir=self.dir, vocab_dir=ROOT / "vocab") if sev == "error" and code == "data.checksum"]
+            self.assertTrue(any(exp_sub in m for m in errs), (bad_line, errs))
+
+        # Restore original pack.toml and verify bit-exact recipe_hash parity across test pack and all live repo packs
+        (self.dir / "pack.toml").write_text(base_pack_toml)
+        self.assertEqual(recipes.recipe_hash(self.pack(), "fig1"), base_rh)
+        live_reg = Registry(ROOT)
+        for live_pk in live_reg.packs():
+            l1_rec = verify.record(live_pk, "l1")
+            if l1_rec and l1_rec.get("pack_hash") == live_pk.content_hash():
+                for r in live_pk.recipes:
+                    rec_entry = (l1_rec.get("recipes") or {}).get(r["id"]) or {}
+                    if rec_entry.get("recipe_hash"):
+                        self.assertEqual(recipes.recipe_hash(live_pk, r), rec_entry["recipe_hash"], (live_pk.doi, r["id"]))
+
 
 if __name__ == "__main__":
     unittest.main()

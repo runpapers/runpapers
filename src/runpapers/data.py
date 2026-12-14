@@ -290,20 +290,71 @@ def _digest(path, algo):
     return h.hexdigest()
 
 
+def zip_payload_sha256(path):
+    import struct
+    import zipfile
+    import zlib
+
+    h = hashlib.sha256()
+    try:
+        with zipfile.ZipFile(path, "r") as zf:
+            seen = set()
+            reg = []
+            for info in zf.infolist():
+                if info.is_dir():
+                    continue
+                name = info.filename
+                if "\0" in name or name in seen or info.file_size < 0:
+                    return ""
+                seen.add(name)
+                reg.append(info)
+            reg.sort(key=lambda i: i.filename)
+            for info in reg:
+                h.update(info.filename.encode("utf-8") + b"\0" + str(info.file_size).encode("ascii") + b"\0")
+                n_read = 0
+                with zf.open(info, "r") as mf:
+                    while True:
+                        chunk = mf.read(1 << 20)
+                        if not chunk:
+                            break
+                        n_read += len(chunk)
+                        if n_read > info.file_size:
+                            return ""
+                        h.update(chunk)
+                if n_read != info.file_size:
+                    return ""
+    except (zipfile.BadZipFile, zipfile.LargeZipFile, zlib.error, struct.error, EOFError, OSError, RuntimeError, ValueError):
+        return ""
+    except Exception as ex:
+        if type(ex).__name__ == "LZMAError":
+            return ""
+        raise
+    return h.hexdigest()
+
+
 def verified(path, entry):
     path = Path(path)
     if not path.is_file() or path.stat().st_size != int(entry.get("size", -1)):
         return False
     st = path.stat()
     ok = path.with_name(path.name + ".ok")
-    algo, want = ("sha256", entry["sha256"]) if entry.get("sha256") else ("md5", entry.get("md5"))
+    if entry.get("sha256"):
+        algo, raw_want = "sha256", entry["sha256"]
+    elif entry.get("zip_sha256"):
+        algo, raw_want = "zip_sha256", entry["zip_sha256"]
+    else:
+        algo, raw_want = "md5", entry.get("md5")
+    want = raw_want.strip() if isinstance(raw_want, str) else ""
+    if not want:
+        return False
     try:
         rec = json.loads(ok.read_text())
-        if rec.get("mtime") == st.st_mtime and rec.get("size") == st.st_size and rec.get(algo) == want:
+        if isinstance(rec, dict) and rec.get("mtime") == st.st_mtime and rec.get("size") == st.st_size and rec.get(algo) == want:
             return True
     except (FileNotFoundError, json.JSONDecodeError):
         pass
-    if not want or _digest(path, algo) != want.lower():
+    actual = zip_payload_sha256(path) if algo == "zip_sha256" else _digest(path, algo)
+    if not actual or actual != want.lower():
         return False
     ok.write_text(json.dumps({"mtime": st.st_mtime, "size": st.st_size, algo: want}))
     return True

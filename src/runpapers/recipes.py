@@ -215,6 +215,9 @@ def _canonical_recipe_data(pack, r):
             rows.append([did, None, None])
         else:
             checksum = {"md5": str(d.get("md5") or ""), "sha256": str(d.get("sha256") or "")}
+            zsha = str(d.get("zip_sha256") or "").strip().lower()
+            if zsha:
+                checksum["zip_sha256"] = zsha
             rows.append([
                 did,
                 d.get("size"),

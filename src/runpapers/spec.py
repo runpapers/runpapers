@@ -409,8 +409,12 @@ def lint(pack, expected_dir=None, vocab_dir=None):
             continue
         if not isinstance(d.get("size"), int) or d["size"] <= 0:
             add("error", "data.size", f"{did}: size (bytes, integer) is required")
-        if not (d.get("md5") or d.get("sha256")):
-            add("error", "data.checksum", f"{did}: md5 or sha256 is required")
+        zsha = d.get("zip_sha256")
+        if not (d.get("md5") or d.get("sha256") or zsha):
+            add("error", "data.checksum", f"{did}: md5, sha256, or zip_sha256 is required")
+        if zsha is not None and (not isinstance(zsha, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", zsha)):
+            if zsha != "" or (d.get("md5") or d.get("sha256")):
+                add("error", "data.checksum", f"{did}: zip_sha256 must be 64 hex chars")
         if not d.get("source"):
             add("error", "data.source", f"{did}: say where the file comes from (repository, release)")
         if not d.get("license"):

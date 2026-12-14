@@ -65,7 +65,7 @@ id = "cells"
 title = "..."
 url = "https://..."                     # the ORIGINAL repository; https only
 size = 448741495                        # bytes
-md5 = "..."                             # or sha256
+md5 = "..."                             # or sha256 (or zip_sha256 for dynamic ZIPs)
 source = "repository, release, version"
 license = "..."
 access = "open"                         # controlled: never downloaded by RunPapers; give access_note instead
@@ -86,7 +86,7 @@ needs = { memory_gb = 6, gpu = false, minutes = 20 }   # builder estimate; measu
   totals (unique data bytes across recipes, peak `memory_gb`, whether any recipe needs a GPU, total `minutes`). Once
   a recipe has been run, measured `peak_rss_mb` and `seconds` replace the builder's estimates.
 - `rp run [<DOI>] <recipe>` downloads and checksum-verifies only `<recipe>`'s `data` files into the shared cache, then
-  runs `<recipe>`. `rp run --all` runs every recipe in the pack.
+  runs `<recipe>`. `rp run --all` runs every recipe in the pack. When an upstream API packages a `.zip` download on the fly with fixed byte `size` and member contents but stamps request-time `ZipInfo` timestamps (so outer `md5`/`sha256` vary per request), declare `zip_sha256` (64 hex chars) instead. `rp` verifies `size` plus the SHA-256 over sorted regular-file members (`<name>\0<uncompressed_len>\0<payload>`), rejecting duplicate names or corrupt archives.
 
 ## Recipes
 - Python with PEP 723 inline dependencies (`# /// script` block); run by `uv run --script` in a throwaway env.
