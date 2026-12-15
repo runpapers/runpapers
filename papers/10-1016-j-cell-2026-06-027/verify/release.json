@@ -1,0 +1,52 @@
+{
+ "releases": [
+  {
+   "version": "0.1.0",
+   "pack_hash": "7d05891df44762fb345086b6ddf791dabd04fd58bdb01a8fee3fb2d6eafa0db9",
+   "built": "2026-12-14T21:02:23-05:00",
+   "rp_version": "0.1.0",
+   "zip": "runpapers-10-1016-j-cell-2026-06-027-v0.1.0.zip",
+   "zip_sha256": "72d4845226897472048f2a5299772047697afbdeef1bc7a30ebc398013d81e3e",
+   "zip_bytes": 244250393,
+   "figures_pdf": "runpapers-10-1016-j-cell-2026-06-027-v0.1.0-figures.pdf",
+   "figures_pdf_sha256": "a1273e23a44ae97c3963a07d49aee05fa9481439ae1ebb7f24e74b88c7227988",
+   "figures_pdf_pages": 23,
+   "figures_pdf_bytes": 127974971,
+   "questions": [
+    "In Table S4 (1-s2.0-S0092867426007476-mmc5.xlsx, sheet 'Inhibitory_Sst'), how many genes are significantly upregulated in the isocortex relative to non-cortical brain regions using the paper's threshold (pvals_adj < 0.05 and logfoldchanges > 0.25)?",
+    "In Table S5 (1-s2.0-S0092867426007476-mmc6.csv), what is the ligand-receptor spatial colocalization score for the vascular endothelial-mural signaling pair Pdgfb-Pdgfrb (ligand = 'Pdgfb', receptor = 'Pdgfrb')?",
+    "In cellxgene_WT_labels.h5ad, after decoding obs['annot'] via the one-based Allen CCFv3 structure-rank mapping (all 1,327 structures in structure_graph_1.json sorted ascending by official Allen structure ID) to identify all Isocortex (Allen structure ID 315) descendant cells, what percentage of Oligodendrocytes across Samples 1-4 reside inside the Isocortex?"
+   ],
+   "published": {
+    "zenodo-draft": {
+     "at": "2026-12-14T21:08:01-05:00",
+     "draft_id": 25218818,
+     "reserved_doi": "10.5281/zenodo.25218818",
+     "url": "https://zenodo.org/deposit/25218818",
+     "preview_file": "runpapers-10-1016-j-cell-2026-06-027-v0.1.0-figures.pdf",
+     "files": [
+      "runpapers-10-1016-j-cell-2026-06-027-v0.1.0-figures.pdf",
+      "runpapers-10-1016-j-cell-2026-06-027-v0.1.0.zip"
+     ],
+     "draft": true,
+     "community": "runpapers"
+    },
+    "huggingface-preview": {
+     "at": "2026-12-14T21:10:01-05:00",
+     "repo": "RunPapers/10-1016-j-cell-2026-06-027",
+     "url": "https://huggingface.co/datasets/RunPapers/10-1016-j-cell-2026-06-027",
+     "figures_pdf": "runpapers-10-1016-j-cell-2026-06-027-v0.1.0-figures.pdf",
+     "private": true,
+     "commit": "https://huggingface.co/datasets/RunPapers/10-1016-j-cell-2026-06-027/commit/ab7d296806258ee094e36779f5ff7bc49a5ff39c"
+    }
+   }
+  }
+ ],
+ "pack_hash": "7d05891df44762fb345086b6ddf791dabd04fd58bdb01a8fee3fb2d6eafa0db9",
+ "zenodo": {
+  "zenodo": {
+   "draft_id": 25218818,
+   "reserved_doi": "10.5281/zenodo.25218818"
+  }
+ }
+}
