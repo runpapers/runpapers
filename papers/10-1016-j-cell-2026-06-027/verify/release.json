@@ -38,6 +38,15 @@
      "figures_pdf": "runpapers-10-1016-j-cell-2026-06-027-v0.1.0-figures.pdf",
      "private": true,
      "commit": "https://huggingface.co/datasets/RunPapers/10-1016-j-cell-2026-06-027/commit/ab7d296806258ee094e36779f5ff7bc49a5ff39c"
+    },
+    "zenodo": {
+     "at": "2026-12-14T23:00:26-05:00",
+     "deposition_id": 25218818,
+     "doi": "10.5281/zenodo.25218818",
+     "concept_doi": "10.5281/zenodo.25218817",
+     "url": "https://zenodo.org/record/25218818",
+     "preview_file": "runpapers-10-1016-j-cell-2026-06-027-v0.1.0-figures.pdf",
+     "draft": false
     }
    }
   }
@@ -45,8 +54,8 @@
  "pack_hash": "7d05891df44762fb345086b6ddf791dabd04fd58bdb01a8fee3fb2d6eafa0db9",
  "zenodo": {
   "zenodo": {
-   "draft_id": 25218818,
-   "reserved_doi": "10.5281/zenodo.25218818"
+   "deposition_id": 25218818,
+   "concept_doi": "10.5281/zenodo.25218817"
   }
  }
 }
