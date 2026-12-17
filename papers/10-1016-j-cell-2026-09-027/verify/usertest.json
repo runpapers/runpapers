@@ -1,0 +1,149 @@
+{
+ "runs": [
+  {
+   "agent": "claude",
+   "family": "anthropic",
+   "model": "claude-sonnet-5-5",
+   "effort": "high",
+   "at": "2026-12-17T10:24:23-05:00",
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "version": "0.1.0",
+   "recipe": "fig6hij",
+   "recipe_pass": true,
+   "answers": {
+    "q1_macaque_striosome_oligo_max_frac": {
+     "ok": true,
+     "answer": 0.326,
+     "detail": "|0.326 - 0.326| = 0 (allowed 0.01)"
+    },
+    "q2_marmoset_striosome_d1_max_frac": {
+     "ok": true,
+     "answer": 0.309,
+     "detail": "|0.309 - 0.309| = 0 (allowed 0.01)"
+    },
+    "q3_data_s1_drd1_encoding_probes": {
+     "ok": true,
+     "answer": 80.0,
+     "detail": "exact match"
+    },
+    "q4_hmba_strd_cholinergic_nuclei": {
+     "ok": true,
+     "answer": 1765.0,
+     "detail": "exact match"
+    },
+    "q5_data_s1_sema3e_encoding_probes": {
+     "ok": true,
+     "answer": 108.0,
+     "detail": "exact match"
+    },
+    "q6_macaque_striatal_pthlh_pvalb_count": {
+     "ok": true,
+     "answer": 21067.0,
+     "detail": "exact match"
+    }
+   },
+   "score": "6/6",
+   "public_evals_passed": "6/6",
+   "pass": true,
+   "seconds": 1045,
+   "error": null,
+   "run_id": "usertest/10-1016-j-cell-2026-09-027/claude-20261217-100658"
+  },
+  {
+   "agent": "agy",
+   "family": "google",
+   "model": "gemini-4-neon-high",
+   "at": "2026-12-17T10:28:13-05:00",
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "version": "0.1.0",
+   "recipe": "fig6hij",
+   "recipe_pass": true,
+   "answers": {
+    "q1_macaque_striosome_oligo_max_frac": {
+     "ok": true,
+     "answer": 0.326,
+     "detail": "|0.326 - 0.326| = 0 (allowed 0.01)"
+    },
+    "q2_marmoset_striosome_d1_max_frac": {
+     "ok": true,
+     "answer": 0.309,
+     "detail": "|0.309 - 0.309| = 0 (allowed 0.01)"
+    },
+    "q3_data_s1_drd1_encoding_probes": {
+     "ok": true,
+     "answer": 80.0,
+     "detail": "exact match"
+    },
+    "q4_hmba_strd_cholinergic_nuclei": {
+     "ok": true,
+     "answer": 1765.0,
+     "detail": "exact match"
+    },
+    "q5_data_s1_sema3e_encoding_probes": {
+     "ok": true,
+     "answer": 108.0,
+     "detail": "exact match"
+    },
+    "q6_macaque_striatal_pthlh_pvalb_count": {
+     "ok": true,
+     "answer": 21067.0,
+     "detail": "exact match"
+    }
+   },
+   "score": "6/6",
+   "public_evals_passed": "6/6",
+   "pass": true,
+   "seconds": 230,
+   "error": null,
+   "run_id": "usertest/10-1016-j-cell-2026-09-027/agy-20261217-102423"
+  },
+  {
+   "agent": "codex",
+   "family": "openai",
+   "model": "default",
+   "at": "2026-12-17T10:28:24-05:00",
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "version": "0.1.0",
+   "recipe": "fig6hij",
+   "recipe_pass": false,
+   "answers": {
+    "q1_macaque_striosome_oligo_max_frac": {
+     "ok": false,
+     "answer": null,
+     "detail": "metric missing from metrics.json"
+    },
+    "q2_marmoset_striosome_d1_max_frac": {
+     "ok": false,
+     "answer": null,
+     "detail": "metric missing from metrics.json"
+    },
+    "q3_data_s1_drd1_encoding_probes": {
+     "ok": false,
+     "answer": null,
+     "detail": "metric missing from metrics.json"
+    },
+    "q4_hmba_strd_cholinergic_nuclei": {
+     "ok": false,
+     "answer": null,
+     "detail": "metric missing from metrics.json"
+    },
+    "q5_data_s1_sema3e_encoding_probes": {
+     "ok": false,
+     "answer": null,
+     "detail": "metric missing from metrics.json"
+    },
+    "q6_macaque_striatal_pthlh_pvalb_count": {
+     "ok": false,
+     "answer": null,
+     "detail": "metric missing from metrics.json"
+    }
+   },
+   "score": "0/6",
+   "public_evals_passed": "0/6",
+   "pass": false,
+   "seconds": 12,
+   "error": "exit 1",
+   "run_id": "usertest/10-1016-j-cell-2026-09-027/codex-20261217-102813"
+  }
+ ]
+}
