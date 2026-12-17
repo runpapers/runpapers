@@ -384,6 +384,30 @@ license = "Allen Institute Terms of Use (noncommercial research, citation requir
 access = "open"
 
 [[data]]
+id = "macaque-merscope-ln-h5ad"
+title = "Allen HMBA macaque basal ganglia MERSCOPE batch-normalized log expression matrix (QM23.50.001)"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/expression_matrices/HMBA-BG-MERSCOPE-Macaque/20261101/MERSCOPE-QM23.50.001-BG-batch-normalized-ln.h5ad"
+filename = "MERSCOPE-QM23.50.001-BG-batch-normalized-ln.h5ad"
+size = 1877333944
+md5 = "fdcb72c5b5f0a4cca96282efbf416dc0"
+sha256 = "0be520d14325abe90a705bc4d833e9afee2e334506e32725cc50cd9d7b3ebd42"
+source = "Allen Brain Cell Atlas release 20261101 (HMBA-BG-MERSCOPE-Macaque; Hewitt et al., Cell 2026)"
+license = "Allen Institute Terms of Use (noncommercial research, citation required)"
+access = "open"
+
+[[data]]
+id = "marmoset-xenium-ln-h5ad"
+title = "Allen HMBA marmoset basal ganglia Xenium batch-normalized log expression matrix (CJ23.56.004)"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/expression_matrices/HMBA-BG-Xenium-Marmoset/20261101/Xenium-CJ23.56.004-BG-batch-normalized-ln.h5ad"
+filename = "Xenium-CJ23.56.004-BG-batch-normalized-ln.h5ad"
+size = 304447174
+md5 = "edcb54ac977ef0ca7fd9a11c154c01c1"
+sha256 = "a4f98cfbc3950fe7685288992fb6ab4f76e665a0fbbe036ffc4d559b4775d3a6"
+source = "Allen Brain Cell Atlas release 20261101 (HMBA-BG-Xenium-Marmoset; Hewitt et al., Cell 2026)"
+license = "Allen Institute Terms of Use (noncommercial research, citation required)"
+access = "open"
+
+[[data]]
 id = "wmb-merfish-cell-metadata"
 title = "Allen Whole Mouse Brain MERFISH (C57BL6J-638850) cell metadata with cluster annotations"
 url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/MERFISH-C57BL6J-638850/20241115/views/cell_metadata_with_cluster_annotation.csv"
@@ -690,8 +714,8 @@ id = "fig7def"
 title = "Human striatal dorsolateral-ventromedial (DL-VM) gradient curve, 4-species top-10 DL/VM correlation heatmaps, and NRGN/NNAT spatial maps"
 panel = "Figure 7D-F"
 script = "recipes/fig7def.py"
-data = ["dryad-stereoseq-d1-ap18", "dryad-stereoseq-d4-ap19", "dryad-stereoseq-d2-ap21", "mgi-mouse-human-orthologs", "allen-ccfv3-annotation-25", "allen-ccfv3-parcellation-membership", "wmb-merfish-cell-metadata", "wmb-merfish-imputed-log2-h5ad", "hmba-cross-species-snrna-log2-h5ad", "hmba-cell-to-cluster", "macaque-merscope-cell-metadata", "macaque-merscope-cell-anatomical-annotations", "macaque-merscope-slab-plane-coordinates", "macaque-merscope-mmc-results", "marmoset-xenium-cell-metadata", "marmoset-xenium-cell-anatomical-annotations", "marmoset-xenium-rotated-coordinates", "marmoset-xenium-mmc-results"]
-needs = { memory_gb = 22, gpu = false, minutes = 16 }
+data = ["dryad-stereoseq-d1-ap18", "dryad-stereoseq-d4-ap19", "dryad-stereoseq-d2-ap21", "mgi-mouse-human-orthologs", "allen-ccfv3-annotation-25", "allen-ccfv3-parcellation-membership", "wmb-merfish-cell-metadata", "wmb-merfish-imputed-log2-h5ad", "hmba-cross-species-snrna-log2-h5ad", "hmba-cell-to-cluster", "macaque-merscope-cell-metadata", "macaque-merscope-cell-anatomical-annotations", "macaque-merscope-slab-plane-coordinates", "macaque-merscope-mmc-results", "macaque-merscope-ln-h5ad", "marmoset-xenium-cell-metadata", "marmoset-xenium-cell-anatomical-annotations", "marmoset-xenium-rotated-coordinates", "marmoset-xenium-mmc-results", "marmoset-xenium-ln-h5ad"]
+needs = { memory_gb = 24, gpu = false, minutes = 20 }
 
 [[recipes]]
 id = "fig7ghi"
@@ -1018,8 +1042,8 @@ id = "figs19abc"
 title = "Three-donor Human Stereo-seq spatial modules (#1 AP18, #4 AP19, #2 AP21), five regional markers, and four-species CNR1/STRIT1/SYNPR/PDYN maps"
 panel = "Figure S19A-C"
 script = "recipes/figs19abc.py"
-data = ["dryad-stereoseq-d1-ap18", "dryad-stereoseq-d4-ap19", "dryad-stereoseq-d2-ap21", "mgi-mouse-human-orthologs", "allen-ccfv3-annotation-25", "allen-ccfv3-parcellation-membership", "wmb-merfish-cell-metadata", "wmb-merfish-imputed-log2-h5ad", "hmba-cross-species-snrna-log2-h5ad", "hmba-cell-to-cluster", "macaque-merscope-cell-metadata", "macaque-merscope-cell-anatomical-annotations", "macaque-merscope-slab-plane-coordinates", "macaque-merscope-mmc-results", "marmoset-xenium-cell-metadata", "marmoset-xenium-cell-anatomical-annotations", "marmoset-xenium-rotated-coordinates", "marmoset-xenium-mmc-results"]
-needs = { memory_gb = 22, gpu = false, minutes = 16 }
+data = ["dryad-stereoseq-d1-ap18", "dryad-stereoseq-d4-ap19", "dryad-stereoseq-d2-ap21", "mgi-mouse-human-orthologs", "allen-ccfv3-annotation-25", "allen-ccfv3-parcellation-membership", "wmb-merfish-cell-metadata", "wmb-merfish-imputed-log2-h5ad", "hmba-cross-species-snrna-log2-h5ad", "hmba-cell-to-cluster", "macaque-merscope-cell-metadata", "macaque-merscope-cell-anatomical-annotations", "macaque-merscope-slab-plane-coordinates", "macaque-merscope-mmc-results", "macaque-merscope-ln-h5ad", "marmoset-xenium-cell-metadata", "marmoset-xenium-cell-anatomical-annotations", "marmoset-xenium-rotated-coordinates", "marmoset-xenium-mmc-results", "marmoset-xenium-ln-h5ad"]
+needs = { memory_gb = 24, gpu = false, minutes = 20 }
 
 [[recipes]]
 id = "figs19defg"

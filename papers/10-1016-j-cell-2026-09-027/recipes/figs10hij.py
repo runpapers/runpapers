@@ -37,7 +37,17 @@ def main() -> None:
         ("J", "T cells", "T cell", "#835019", 1.4, 5.2),
     ]
     counts = render_immune_spatial_rows(row_specs, data_dir, out_dir / "figs10hij.png")
-    write_metrics(out_dir, {"cell_counts": counts})
+    bam_19 = counts["BAM"]["#4, AP19"]
+    bc_26 = counts["B cell"]["#4, AP26"]
+    tc_26 = counts["T cell"]["#4, AP26"]
+    write_metrics(
+        out_dir,
+        {
+            "cell_counts": counts,
+            "n_subtypes_shown": 3,
+            "bcell_and_bam_more_abundant_than_tcell": bool(bc_26 > tc_26 and bam_19 > tc_26 and tc_26 > 0),
+        },
+    )
 
 
 if __name__ == "__main__":

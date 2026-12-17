@@ -214,6 +214,11 @@ def main() -> None:
         tot_s = sum(counts_by_sec[s].values())
         pct_3f[s] = {c: 100.0 * counts_by_sec[s][c] / tot_s for c in ASTRO_BAR_ORDER_3F}
 
+    # Exact 4-section archived-only proportions (Zenodo final_filtered_adata_customCluster.h5ad)
+    tot_4sec = {c: sum(counts_by_sec[s][c] for s in FOUR_ZENODO_ORDER) for c in ASTRO_BAR_ORDER_3F}
+    sum_4sec = sum(tot_4sec.values())
+    pct_3f_4sec_all = {c: 100.0 * tot_4sec[c] / sum_4sec for c in ASTRO_BAR_ORDER_3F}
+
     # -----------------------------------------------------------------------
     # Render composite 300-DPI figure matching published Figures 3D, 3E, 3F
     # -----------------------------------------------------------------------
@@ -340,7 +345,20 @@ def main() -> None:
             "Ventricle_Astro_ABI3BP": float(hmat_3e[ASTRO_ROWS_3E.index("Ventricle_Astro"), FIG3E_GENES.index("ABI3BP")]),
             "ImAstro_DOCK8": float(hmat_3e[ASTRO_ROWS_3E.index("ImAstro"), FIG3E_GENES.index("DOCK8")]),
         },
+        "fig3e_colorbar_clamped_zscore": {
+            "WM_Astro_AQP1": float(np.clip(hmat_3e[ASTRO_ROWS_3E.index("WM_Astro"), FIG3E_GENES.index("AQP1")], -1.0, 1.0)),
+            "STR_Astro-1_CHI3L1": float(np.clip(hmat_3e[ASTRO_ROWS_3E.index("STR_Astro-1"), FIG3E_GENES.index("CHI3L1")], -1.0, 1.0)),
+            "STR_Astro-2_ADGRV1": float(np.clip(hmat_3e[ASTRO_ROWS_3E.index("STR_Astro-2"), FIG3E_GENES.index("ADGRV1")], -1.0, 1.0)),
+            "GP-TH_Astro_SLC6A11": float(np.clip(hmat_3e[ASTRO_ROWS_3E.index("GP-TH_Astro"), FIG3E_GENES.index("SLC6A11")], -1.0, 1.0)),
+            "Ventricle_Astro_ABI3BP": float(np.clip(hmat_3e[ASTRO_ROWS_3E.index("Ventricle_Astro"), FIG3E_GENES.index("ABI3BP")], -1.0, 1.0)),
+            "ImAstro_DOCK8": float(np.clip(hmat_3e[ASTRO_ROWS_3E.index("ImAstro"), FIG3E_GENES.index("DOCK8")], -1.0, 1.0)),
+        },
+        "fig3e_marker_peak_subtype": {
+            g: ASTRO_ROWS_3E[int(np.argmax(hmat_3e[:, FIG3E_GENES.index(g)]))]
+            for g in ["AQP1", "CHI3L1", "ADGRV1", "SLC6A11", "ABI3BP", "DOCK8"]
+        },
         "fig3f_pct_by_section": pct_3f,
+        "fig3f_4sec_archived_all_pct": pct_3f_4sec_all,
         "fig3f_counts_by_section": counts_by_sec,
         "fig3f_all_str_astro1_pct": pct_3f["ALL"]["STR_Astro-1"],
         "fig3f_all_str_astro2_pct": pct_3f["ALL"]["STR_Astro-2"],

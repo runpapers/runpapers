@@ -34,7 +34,7 @@ public = true
 
 [[question]]
 id = "q4_hmba_strd_cholinergic_nuclei"
-ask = "In the open Allen HMBA primate basal ganglia consensus taxonomy tables (hmba_cluster_annotation_term_set.csv, hmba_cluster_annotation_term.csv, hmba_cluster_to_cluster_annotation_membership.csv, and hmba_cell_to_cluster_membership.csv), how many total nuclei belong to the Group 'STRd Cholinergic GABA'?"
+ask = "In the open Allen HMBA primate basal ganglia consensus taxonomy tables (hmba_cluster_annotation_term_set.csv, hmba_cluster_annotation_term.csv, hmba_cluster_to_cluster_annotation_membership.csv, and hmba_cell_to_cluster_membership.csv), how many total nuclei across all three primates (human, macaque, and marmoset combined) belong to the Group 'STRd Cholinergic GABA'?"
 answer = 1765
 tolerance = { exact = true }
 kind = "number"

@@ -29,6 +29,15 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 
+# Printed Figure 2A abbreviated legend dot colors (published 2A legend retained pre-9/17/2025
+# GPe MEIS2-SOX6 / GPe SOX6-CTXND1 swap from cluster_cmap_final.npy and salmon-red OPC dot;
+# UMAP scatter and Figure S4A/2I use cluster_cmap_final_updated_9172025.npy).
+FIG2A_PRINTED_LEGEND_COLORS = {
+    "OPC": "#f45442",
+    "GPe MEIS2-SOX6 GABA": "#bd3b6bc6",
+    "GPe SOX6-CTXND1 GABA": "#469990",
+}
+
 LEGEND_LEFT = [
     ("Oligo OPALIN", "Oligo OPALIN"),
     ("Oligo PLEKHG1", "Oligo PLEKHG1"),
@@ -110,7 +119,7 @@ def main() -> None:
             if raw_key is None:
                 ax_leg.text(cx, cy, "⋮", ha="center", va="center", fontsize=14, fontweight="bold")
             else:
-                col = tc.CLUSTER_CMAP[raw_key]
+                col = FIG2A_PRINTED_LEGEND_COLORS.get(raw_key, tc.CLUSTER_CMAP[raw_key])
                 ax_leg.scatter([cx], [cy], s=140, color=col, edgecolors="none")
                 ax_leg.text(cx + 0.45, cy, disp, ha="left", va="center", fontsize=10.5)
 

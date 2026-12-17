@@ -177,12 +177,16 @@ def main() -> None:
         ax.set_aspect("equal")
         ax.axis("off")
 
-        # Zoom inset
+        # Zoom inset (match Figure 5G visual balance: subtle grey background, smaller cyan, vivid red on top)
         axz = fig.add_subplot(gs_g[2 + ci])
         in_box = (xy[:, 0] >= x0) & (xy[:, 0] <= x1) & (xy[:, 1] >= y0) & (xy[:, 1] <= y1)
+        axz.scatter(xy[in_box][::2, 0], xy[in_box][::2, 1], c="#eeeeee", s=0.12, linewidths=0, rasterized=True, zorder=1)
         for g_full, _, col in g_targets:
             m = in_box & in_nac & (grp == g_full)
-            axz.scatter(xy[m, 0], xy[m, 1], c=col, s=1.4, alpha=0.9, linewidths=0, rasterized=True, zorder=3)
+            sz_g = 0.80 if g_full == "STRd D1 Striosome MSN" else (1.0 if g_full == "STRd D1 Matrix MSN" else 1.45)
+            al_g = 0.72 if g_full == "STRd D1 Striosome MSN" else 0.92
+            zo_g = 2 if g_full == "STRd D1 Striosome MSN" else (3 if g_full == "STRd D1 Matrix MSN" else 4)
+            axz.scatter(xy[m, 0], xy[m, 1], c=col, s=sz_g, alpha=al_g, linewidths=0, rasterized=True, zorder=zo_g)
         plot_contours(axz, cnt, lw=0.75, color="k", xlim=(x0, x1), ylim=(y0, y1))
         axz.set_xlim(x0, x1)
         axz.set_ylim(y1, y0)

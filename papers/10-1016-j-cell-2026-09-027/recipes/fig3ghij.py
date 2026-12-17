@@ -76,11 +76,26 @@ def plot_astro_section_pair(
 
         if expr_by_sec is not None:
             vals = expr_by_sec[sec]
+            # Match author Astrocyte_clustering_resultFigures.ipynb Cell 62: p1-p99 normalization plotted in
+            # unsorted/shuffled cell order (never sorting high-on-top) with soft pastel coolwarm density.
             m_lo, m_hi = np.percentile(vals, [1, 99])
             en = np.clip((vals - m_lo) / max(m_hi - m_lo, 1e-9), 0.0, 1.0)
-            sz = 0.25 + en * 0.45
-            order = np.argsort(en, kind="mergesort")
-            ax.scatter(xy[order, 0], xy[order, 1], c=en[order], cmap="coolwarm", vmin=0.0, vmax=1.0, s=sz[order], linewidths=0, rasterized=True, zorder=2)
+            cval = 0.22 + 0.66 * en
+            sz = 0.22 + en * 0.28
+            perm = rng.permutation(len(xy))
+            ax.scatter(
+                xy[perm, 0],
+                xy[perm, 1],
+                c=cval[perm],
+                cmap="coolwarm",
+                vmin=0.0,
+                vmax=1.0,
+                s=sz[perm],
+                alpha=0.58,
+                linewidths=0,
+                rasterized=True,
+                zorder=2,
+            )
         elif highlight_subtype is None:
             perm = rng.permutation(len(xy))
             cols = np.array([ASTRO_CMAP[x] for x in st[perm]])
@@ -206,7 +221,11 @@ def main() -> None:
     fig.savefig(out_dir / "fig3ghij.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
 
-    # Quantitative enrichment metrics for WM_Astro->AQP1, STR_Astro-2->ADGRV1, GP-TH_Astro->SLC6A11
+    # Quantitative enrichment metrics & figure-verifiable regional enrichment checks
+    uniq_st = sorted(set(subtypes.tolist()))
+    aqp1_by_st = {s: float(lc_bug[subtypes == s, 0].mean()) for s in uniq_st}
+    adgrv1_by_st = {s: float(lc_bug[subtypes == s, 1].mean()) for s in uniq_st}
+    slc6a11_by_st = {s: float(lc_bug[subtypes == s, 2].mean()) for s in uniq_st}
     metrics = {
         "fig3g_ap18_n_astrocytes": int(len(st_by_sec["#3, AP18"])),
         "fig3g_ap34_n_astrocytes": int(len(st_by_sec["#1, AP34"])),
@@ -217,6 +236,12 @@ def main() -> None:
         "fig3i_other_astro_adgrv1_mean_z": float(lc_bug[subtypes != "STR_Astro-2", 1].mean()),
         "fig3j_gpth_astro_slc6a11_mean_z": float(lc_bug[subtypes == "GP-TH_Astro", 2].mean()),
         "fig3j_other_astro_slc6a11_mean_z": float(lc_bug[subtypes != "GP-TH_Astro", 2].mean()),
+        "fig3h_aqp1_top_subtype": max(aqp1_by_st, key=aqp1_by_st.get),
+        "fig3i_adgrv1_top_subtype": max(adgrv1_by_st, key=adgrv1_by_st.get),
+        "fig3j_slc6a11_top_subtype": max(slc6a11_by_st, key=slc6a11_by_st.get),
+        "fig3h_aqp1_enriched_in_wm_astro": bool(lc_bug[subtypes == "WM_Astro", 0].mean() > lc_bug[subtypes != "WM_Astro", 0].mean()),
+        "fig3i_adgrv1_enriched_in_str_astro2": bool(lc_bug[subtypes == "STR_Astro-2", 1].mean() > lc_bug[subtypes != "STR_Astro-2", 1].mean()),
+        "fig3j_slc6a11_enriched_in_gpth_astro": bool(lc_bug[subtypes == "GP-TH_Astro", 2].mean() > lc_bug[subtypes != "GP-TH_Astro", 2].mean()),
         "log_count_zscore_vs_true_log1p_corr": expr_true_corr,
     }
     write_metrics(out_dir, metrics)

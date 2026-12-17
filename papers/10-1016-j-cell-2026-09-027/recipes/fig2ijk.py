@@ -97,16 +97,23 @@ def main() -> None:
         pct_df[lbl] = 100.0 * vc / vc.sum()
     pct_df.to_csv(out_dir / "fig2i_gp_proportions.csv")
 
-    # Load spatial data for #4 AP26 and #1 AP34
+    # Load spatial data for #4 AP26 and #1 AP34 (including total_counts for low-count GPi Core QC in 2J)
     sec_data = {}
     for sk in ("d4_ap26", "d1_ap34"):
         info = tc.MERFISH_BY_KEY[sk]
-        d = tc.load_merfish_obs(data_dir, sk, ["Group"], need_spatial=True)
+        d = tc.load_merfish_obs(data_dir, sk, ["Group", "total_counts", "GlobalSpatialModule_annotation"], need_spatial=True)
         z_xy, z_cnt = tc.load_zenodo_csv_xy_and_contours(data_dir, sk)
         raw_xy = z_xy if z_xy is not None else d["X_spatial"]
         xy = tc.transform_xy(raw_xy, float(info["rot_deg"]), bool(info["reverse_coord"]))
         cnt = tc.transform_contours(z_cnt, float(info["rot_deg"]), bool(info["reverse_coord"])) if z_cnt is not None else {}
-        sec_data[sk] = {"xy": xy, "groups": d["Group"], "cnt": cnt, "info": info}
+        sec_data[sk] = {
+            "xy": xy,
+            "groups": d["Group"],
+            "total_counts": d["total_counts"].astype(np.float64),
+            "modules": d["GlobalSpatialModule_annotation"].astype(str),
+            "cnt": cnt,
+            "info": info,
+        }
 
     fig = plt.figure(figsize=(16.5, 5.2), dpi=300, facecolor="white")
 
@@ -158,7 +165,20 @@ def main() -> None:
         ax.scatter(xy[::6, 0], xy[::6, 1], c="#eeeeee", s=0.04, linewidths=0, rasterized=True, zorder=1)
         for g in j_groups:
             m = grps == g
-            ax.scatter(xy[m, 0], xy[m, 1], c=tc.CLUSTER_CMAP[g], s=2.2 if g == "GPi Shell" else 1.6, linewidths=0, rasterized=True, zorder=4 if g == "GPi Shell" else 3)
+            if g == "GPi Core":
+                # Exclude ultra-low-count misclassified background dots (median tc=24 outside GPi vs 763 inside GPi)
+                # and retain pallidal/adjacent GPi Core cells matching published Figure 2J (#1 AP34)
+                m = m & (sd["total_counts"] >= 100.0) & np.isin(sd["modules"], ["GPi", "GPe", "Surrounding layers", "BNST"])
+            ax.scatter(
+                xy[m, 0],
+                xy[m, 1],
+                c=tc.CLUSTER_CMAP[g],
+                s=1.8 if g == "GPi Shell" else 1.1,
+                alpha=0.88,
+                linewidths=0,
+                rasterized=True,
+                zorder=4 if g == "GPi Shell" else 3,
+            )
         tc.plot_contours(ax, sd["cnt"], lw=0.65, color="k", keys=CONTOUR_KEYS, zorder=6)
 
         bb = region_bbox_from_contours(sd["cnt"], "Gpi", pad_frac=0.22, min_pad=1000.0)
@@ -230,9 +250,13 @@ def main() -> None:
 
         xmin, ymin = xy.min(axis=0)
         xmax, ymax = xy.max(axis=0)
-        bb = region_bbox_from_contours(sd["cnt"], "Gpe", pad_frac=0.14, min_pad=800.0)
-        if bb is not None:
-            bb = (bb[0], max(bb[1], ymin), bb[2], min(bb[3], ymax))
+        if sk == "d1_ap34":
+            # Tight external globus pallidus box registered to Figure 2K published overview & zoom
+            bb = (-7200.0, -100.0, 4200.0, 18700.0)
+        else:
+            bb = region_bbox_from_contours(sd["cnt"], "Gpe", pad_frac=0.14, min_pad=800.0)
+            if bb is not None:
+                bb = (bb[0], max(bb[1], ymin), bb[2], min(bb[3], ymax))
         k_boxes[sk] = bb
         if bb is not None:
             rect = patches.Rectangle((bb[0], bb[1]), bb[2] - bb[0], bb[3] - bb[1], fill=False, edgecolor="k", ls="--", lw=1.6, zorder=8)

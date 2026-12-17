@@ -25,19 +25,19 @@ Key biological findings reproduced across Main Figures 1–7 and Supplemental Fi
 - **Regional specialization of oligodendrocytes, astrocytes, and immune-glial cells (Figures 3, S8–S10):** *Oligo OPALIN* dominates neuron-rich gray matter (`43.5%` of oligodendrocyte-lineage cells) while *Oligo PLEKHG1* enriches over fivefold in white matter (`17.5%` vs `3.2%` in putamen). Astrocytes split into six territory-locked molecular states (`WM_Astro`, `STR_Astro-1`, `STR_Astro-2`, `GP-TH_Astro`, `Ventricle_Astro`, and `ImAstro`), and immune-associated glia (`ImAstro`, `ImOligo`) concord strongly with human single-nucleus RNA-seq (`r = 0.694`).
 - **Pathway marker and axon-guidance polarization (Figures 4, S11):** Direct- vs indirect-pathway SPNs separate sharply by *DRD1*/*RELN*/*TAC1* versus *DRD2*/*PENK*/*CHRM3*, while human snRNA-seq reveals opposing pallidal axon-guidance expression (*SEMA3E* 8.4-fold higher in GPe; *SEMA5A* 2.8-fold higher in GPi).
 - **Unsupervised cellular communities and striosome borders across four species (Figures 5–6, S14–S18):** Local 150-µm neighborhood clustering recovers 14 anatomical spatial modules without manual drawing. Across human, rhesus macaque, common marmoset, and mouse, *Oligo OPALIN* and astrocytes form a conserved glial collar around the striosome-matrix boundary, while 74 astrocytic genes vary smoothly across that boundary in humans.
-- **Dorsolateral-to-ventromedial transcriptional gradients (Figures 7, S12–S13, S19):** Whole-transcriptome Stereo-seq reveals a continuous dorsolateral (DL, e.g., *CNR1*, *STRIT1*, *NRGN*) to ventromedial (VM, e.g., *SYNPR*, *PDYN*, *NNAT*) axis conserved across human, macaque, marmoset, and mouse striatum, with human DL-enriched genes strongly driven by oligodendrocytes (`53.1%`) compared with mouse (`6.9%`).
+- **Dorsolateral-to-ventromedial transcriptional gradients (Figures 7, S12–S13, S19):** Whole-transcriptome Stereo-seq reveals a continuous dorsolateral (DL, e.g., *CNR1*, *STRIT1*, *NRGN*) to ventromedial (VM, e.g., *SYNPR*, *PDYN*, *NNAT*) axis conserved across human, macaque, marmoset, and mouse striatum, with human DL-enriched genes strongly driven by oligodendrocytes (`58.70%` in published Figure S19F) compared with mouse (`23.87%` in published Figure S19G; see Guardrails below for open-data recomputations).
 
 ---
 
 ## Data
 
-All recipes read flat files directly from `$RP_DATA_DIR` (no subdirectories). The pack references **38 data files** across five public archives:
+All recipes read flat files directly from `$RP_DATA_DIR` (no subdirectories). The pack references **40 data files** across five public archives:
 
 1. **Dryad Digital Repository (`10.5061/dryad.gxd25483c`, `CC0-1.0` Public Domain, 10 files, `9.35 GB`):** Primary human MERFISH+ (`6` `.h5ad`) and Stereo-seq (`3` `.h5ad`) matrices plus `README.md`. Marked `access = "controlled"` in `pack.toml` because Dryad API v2 requires a **free ORCID-linked OAuth Bearer token** (see free download guide below).
 2. **Author Zenodo Archive (`10.5281/zenodo.23326670`, `MIT License`, `5.82 GB`):** Unauthenticated open ZIP (`BICAN_human_basal_ganglia_spatial_transcriptomics_manuscript_2025.zip`) holding analysis notebooks, 123-gene astrocyte subclustering `.h5ad` files (`astrocyte_subclustering.h5ad`, `final_filtered_adata_customCluster.h5ad`), four spatial-module CSVs (`3,250,780` cells), anatomical contour `.npy` polygons, and `cluster_cmap_final_updated_9172025.npy`. Recipes stream members directly from the ZIP using Python `zipfile` into `$TMPDIR` and clean up automatically.
 3. **Elsevier Open CDN (`Data S1`, `CC-BY-NC-ND-4.0`, `19.1 MB`):** `1-s2.0-S0092867426011293-mmc2.xls` (BIFF8 Excel workbook with sheets `Encoding_probe`, `Adaptor_probe`, `Readout_probe`, and `Codebook`).
 4. **MGI Ortholog Table (`15.1 MB`, open):** `HOM_MouseHumanSequence.rpt` for 1:1 mouse-human gene mapping.
-5. **Allen Brain Cell (ABC) Atlas (`Allen Institute Terms of Use`, open S3):** HMBA Primate Basal Ganglia snRNA-seq (`20261031`), HMBA Macaque MERSCOPE and Marmoset Xenium spatial CSVs (`20261101`), Whole Mouse Brain MERFISH + imputed + 10Xv3 (`20250531`), and Allen Mouse CCFv3 (`annotation_25.nrrd` + parcellation table).
+5. **Allen Brain Cell (ABC) Atlas (`Allen Institute Terms of Use`, open S3):** HMBA Primate Basal Ganglia snRNA-seq (`20261031`), HMBA Macaque MERSCOPE and Marmoset Xenium spatial CSVs and batch-normalized expression `.h5ad` matrices (`20261101`), Whole Mouse Brain MERFISH + imputed + 10Xv3 (`20250531`), and Allen Mouse CCFv3 (`annotation_25.nrrd` + parcellation table).
 
 ### Free Step-by-Step Dryad Download Guide (`10.5061/dryad.gxd25483c`)
 
@@ -71,7 +71,7 @@ ORCID registration, Dryad login, Dryad API account creation, and downloading thi
 
 ## Recipes
 
-This pack includes **68 deterministic pure-Python PEP 723 recipes** covering **172 reproducible panels** across Main Figures 1–7 and Supplemental Figures S1–S19 (`833` locked targets in `targets.toml`).
+This pack includes **68 deterministic pure-Python PEP 723 recipes** covering **172 reproducible panels** across Main Figures 1–7 and Supplemental Figures S1–S19 (`902` locked targets in `targets.toml`: `771` required figure/text checks and `131` documented upstream discrepancies).
 
 - **Quick laptop start (pure open S3 CSVs, `< 1.6 GB`, `<= 4 GB` RAM, `~2 min`):** `fig6hij` (Macaque striosome border, Figure 6H–J), `fig6klm` (Marmoset striosome border, Figure 6K–M), and `fig6nop` (Mouse striosome border, Figure 6N–P).
 - **Cluster recommended (`>= 16 GB` RAM or multi-GB Dryad/Zenodo/HMBA/WMB archives):** All other 65 recipes (all CPU-only, zero GPU required; peak measured memory `<= 32 GB`).
@@ -104,6 +104,8 @@ This pack includes **68 deterministic pure-Python PEP 723 recipes** covering **1
    - **Figure S6D legend permutation:** Published Figure S6D cyclically permutes four SPN legend labels (`STRv D2`, `STR D2 SMYD2-HTR7`, `STR D1D2`, `STRv D1 NUDAP`) relative to Figures 2F, S6C, S7B, and the author color palette.
    - **Figure 7B DEG percentage denominator & typos:** The reported `4.51%` divided `27,069` DEGs by `600,000` (cells) instead of `72,143` Stereo-seq features (`37.52%`); printed `ERG1`/`ERG4` correspond to `EGR1`/`EGR4`.
    - **Figures 6F, 6I, 6L, 6O, S17 heatmaps:** Colorbars labeled `"Z-scored cell type fraction"` actually render row-wise min-max `[0, 1]` scaling (true Z-scores span `-2.48` to `+2.45`).
+   - **Figure 2A legend swatch quirk:** Three printed legend dots in Figure 2A (`OPC`, `GPe MEIS2-SOX6 GABA`, `GPe SOX6-CTXND1 GABA`) differ slightly from the archived Zenodo `cluster_cmap_final_updated_9172025.npy` palette used on the spatial maps; `fig2a.py` preserves the archived map colors while matching the printed legend swatches.
+   - **Figure S19F–G human vs. mouse DL oligodendrocyte shares:** Published Figure S19F–G reports `58.70%` oligodendrocyte-dominant DL genes in human versus `23.87%` in mouse; open-data recomputation yields `53.06%` in human (using HMBA human snRNA-seq `nz_share` at `r > 0.3`) and `6.86%` in mouse (using `WMB-10Xv3` `STRd+STRv` class-mean shares at `r > 0.4`, because `WMB-10Xv3` dissociates far fewer oligodendrocytes than spatial imaging). The human-over-mouse direction (`53.1% >> 6.9%`) holds across all open estimators.
    - **Mouse imputed `.h5ad` non-zero trap:** Do not compute mouse cell-class shares from non-zero indicators in `C57BL6J-638850-imputed-log2.h5ad` (imputation makes nearly every cell non-zero); use `WMB-10Xv3-STR-log2.h5ad` and `WMB-10Xv3-PAL-log2.h5ad`.
 5. **Memory safety on large `.h5ad` matrices:** Stream large HDF5 matrices (`HMBA-10xMultiome-BG-Human-log2.h5ad` `15.6 GB`, `C57BL6J-638850-imputed-log2.h5ad` `50.2 GB`) in contiguous CSR row blocks via `h5py` rather than loading into RAM or using `anndata.read_h5ad(..., backed="r")` fancy indexing.
 
@@ -150,4 +152,16 @@ mm = pd.read_csv(
 )
 sub = mm[mm["cell_label"].isin(qc & in_str)]
 print(sub["Class"].value_counts().head(5))
+```
+
+Expected output:
+
+```text
+Class
+CN LGE GABA    471288
+Astro-Epen     136870
+OPC-Oligo      128802
+Vascular       109141
+CN MGE GABA     31610
+Name: count, dtype: int64
 ```

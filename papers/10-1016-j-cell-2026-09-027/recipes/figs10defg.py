@@ -146,7 +146,19 @@ def main() -> None:
         ("G", "Monocyte", "Monocyte", "#e6194B", 1.2, 4.5),
     ]
     counts = render_immune_spatial_rows(row_specs, data_dir, out_dir / "figs10defg.png")
-    write_metrics(out_dir, {"cell_counts": counts})
+    im_o = counts["ImOligo"]["#4, AP26"]
+    mic = counts["Microglia"]["#4, AP26"]
+    im_a = counts["ImAstro"]["#4, AP26"]
+    mon = counts["Monocyte"]["#4, AP26"]
+    write_metrics(
+        out_dir,
+        {
+            "cell_counts": counts,
+            "n_subtypes_shown": 4,
+            "imoligo_most_abundant_of_4": bool(im_o > im_a and im_o > mic and im_o > mon),
+            "monocyte_sparsest_of_4": bool(mon < mic and mon < im_a and mon < im_o and mon > 0),
+        },
+    )
 
 
 if __name__ == "__main__":

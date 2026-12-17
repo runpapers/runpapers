@@ -123,19 +123,27 @@ def main() -> None:
         ax.legend(frameon=False, loc="lower center", bbox_to_anchor=(0.5, 1.01), fontsize=9.5, handletextpad=0.3)
         fig.text(0.015 + col * 0.325, 0.90, spec["letter"], fontsize=15, fontweight="bold")
 
+        n_ol_in = int((m_ol & is_strio).sum())
+        n_ol_out = int((m_ol & ~is_strio).sum())
+        n_st_tot = int(m_st.sum())
+        n_mat_tot = int((in_b & ~is_strio).sum())
+        frac_in = n_ol_in / max(n_st_tot, 1)
+        frac_out = n_ol_out / max(n_mat_tot, 1)
         sec_metrics[key] = {
             "label": spec["title"],
             "zoom_total_cells": int(in_b.sum()),
             "zoom_oligo_opalin_cells": int(m_ol.sum()),
-            "zoom_oligo_opalin_in_striosome": int((m_ol & is_strio).sum()),
-            "zoom_oligo_opalin_outside_striosome": int((m_ol & ~is_strio).sum()),
-            "zoom_striosome_cells": int(m_st.sum()),
+            "zoom_oligo_opalin_in_striosome": n_ol_in,
+            "zoom_oligo_opalin_outside_striosome": n_ol_out,
+            "zoom_oligo_opalin_depleted_in_striosome": bool(frac_out > frac_in),
+            "zoom_striosome_cells": n_st_tot,
             "zoom_box_xywh": [round(float(bx), 1), round(float(by), 1), round(float(bw), 1), round(float(bh), 1)],
         }
 
     fig.savefig(out_dir / "figs17ghi.png", dpi=300)
     plt.close(fig)
-    save_metrics(out_dir, {"sections": sec_metrics})
+    all_dep = all(v["zoom_oligo_opalin_depleted_in_striosome"] for v in sec_metrics.values())
+    save_metrics(out_dir, {"sections": sec_metrics, "n_sections_shown": 3, "all_3_sections_oligo_opalin_enriched_outside_striosome": bool(all_dep)})
 
 
 if __name__ == "__main__":

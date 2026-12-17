@@ -287,6 +287,19 @@ def main() -> None:
                 axz.text(-0.18, 0.85, b_lbl, transform=axz.transAxes, fontsize=10, fontweight="bold", va="center")
             if row_i == 0 and col_i == 0:
                 add_scalebar(axz, x1 - 2700, y1 - 350, 2500.0, label="2.5 mm", lw=1.8, fontsize=7, text_dy=-180)
+            if row_i == 1 and col_i == 1:
+                # Two indicator arrows pointing to Oligo OPALIN-rich striatopallidal white-matter bundles in Putamen (Fig 3B)
+                for (ax_tip, ay_tip), (ax_tail, ay_tail) in [
+                    ((6750.0, 2950.0), (6350.0, 2050.0)),
+                    ((7550.0, 3250.0), (7250.0, 2350.0)),
+                ]:
+                    axz.annotate(
+                        "",
+                        xy=(ax_tip, ay_tip),
+                        xytext=(ax_tail, ay_tail),
+                        arrowprops=dict(arrowstyle="-|>", color="k", lw=1.6, mutation_scale=11),
+                        zorder=15,
+                    )
 
     # --- Panel C ---
     gs_c = gridspec.GridSpecFromSubplotSpec(2, 1, subplot_spec=gs[2], height_ratios=[1.0, 0.05], hspace=0.10)

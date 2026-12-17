@@ -341,9 +341,12 @@ def main() -> None:
             (0.04, p["is_vip"], VIP_COL, 10.0 if si < 2 else 14.0),
         ]):
             ax_z = fig.add_axes([0.05 + si * 0.235, y_bot, 0.215, 0.23])
-            ax_z.scatter(xy[in_b, 0], xy[in_b, 1], s=0.12, c="#e5e5e5", linewidths=0, rasterized=True)
+            bg_sz = 0.14 if si < 2 else 1.8
+            st_sz = 0.28 if si < 2 else 3.4
+            bg_col = "#e5e5e5" if si < 2 else "#dcdcdc"
+            ax_z.scatter(xy[in_b, 0], xy[in_b, 1], s=bg_sz, c=bg_col, linewidths=0, rasterized=True)
             m_st = in_b & p["is_strio"]
-            ax_z.scatter(xy[m_st, 0], xy[m_st, 1], s=0.25, c=STRIO_SHADE, alpha=0.35, linewidths=0, rasterized=True)
+            ax_z.scatter(xy[m_st, 0], xy[m_st, 1], s=st_sz, c=STRIO_SHADE, alpha=0.40 if si < 2 else 0.45, linewidths=0, rasterized=True)
             m_fg = in_b & mask_fg
             ax_z.scatter(xy[m_fg, 0], xy[m_fg, 1], s=sz_fg, c=col_fg, linewidths=0, rasterized=True)
             for c in p["scnts"]:
@@ -362,15 +365,22 @@ def main() -> None:
             ax_z.set_aspect("equal")
             ax_z.axis("off")
 
+        n_t_mat = int((in_b & p["is_tac3"] & ~p["is_strio"]).sum())
+        n_t_str = int((in_b & p["is_tac3"] & p["is_strio"]).sum())
+        n_v_mat = int((in_b & p["is_vip"] & ~p["is_strio"]).sum())
+        n_v_str = int((in_b & p["is_vip"] & p["is_strio"]).sum())
         sp_metrics[p["name"]] = {
             "n_tac3_total": int(p["is_tac3"].sum()),
             "n_tac3_in_zoom": int((in_b & p["is_tac3"]).sum()),
-            "n_tac3_zoom_in_matrix": int((in_b & p["is_tac3"] & ~p["is_strio"]).sum()),
-            "n_tac3_zoom_in_striosome": int((in_b & p["is_tac3"] & p["is_strio"]).sum()),
+            "n_tac3_zoom_in_matrix": n_t_mat,
+            "n_tac3_zoom_in_striosome": n_t_str,
+            "tac3_zoom_majority_matrix": bool(n_t_mat > n_t_str),
             "n_vip_total": int(p["is_vip"].sum()),
             "n_vip_in_zoom": int((in_b & p["is_vip"]).sum()),
-            "n_vip_zoom_in_striosome": int((in_b & p["is_vip"] & p["is_strio"]).sum()),
+            "n_vip_zoom_in_striosome": n_v_str,
+            "vip_zoom_majority_striosome": bool(n_v_str >= n_v_mat) if (n_v_str + n_v_mat) > 0 else False,
             "n_striosome_contours": int(len(p["scnts"])),
+            "has_striosome_contours": bool(len(p["scnts"]) > 0),
         }
 
     fig.savefig(out_dir / "fig6bcd.png", dpi=300)

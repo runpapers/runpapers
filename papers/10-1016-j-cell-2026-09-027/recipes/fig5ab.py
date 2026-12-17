@@ -129,7 +129,7 @@ def main() -> None:
         if nlist:
             cnts = np.bincount(g_int_all[nlist], minlength=len(uniq_g))
             feat[row_i] = cnts / float(len(nlist))
-    reducer = umap.UMAP(n_neighbors=15, min_dist=0.3, n_components=2, random_state=0, n_jobs=1)
+    reducer = umap.UMAP(n_neighbors=15, min_dist=0.1, n_components=2, random_state=0, n_jobs=1)
     umap_xy = reducer.fit_transform(feat)
     umap_mod = mod34[sub_idx]
 

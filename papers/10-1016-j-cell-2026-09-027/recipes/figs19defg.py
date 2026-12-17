@@ -95,20 +95,25 @@ def compute_mouse_cp_acb_imputed_10class_shares(
     X_sub: np.ndarray,
     var_syms: np.ndarray,
     classes: np.ndarray,
-) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Compute 10-class striatal (CP+ACB) expression-share matrices (linear sum & class-mean-normalized) directly on sec50 right CP+ACB."""
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Compute 10-class striatal (CP+ACB) expression-share matrices (log2 sum, linear sum, & class-mean-normalized) on sec50 right CP+ACB."""
     mapped = np.array([WMB_TO_10_CLASS.get(str(c), "") for c in classes], dtype=object)
-    # Linearize imputed log2(CPM+1) expression so high-expression cell types dominate per gene while preserving exact CP+ACB class geometry
-    X_lin = np.expm1(X_sub.astype(np.float64) * np.log(2.0))
+    X_log2 = X_sub.astype(np.float64)
+    X_lin = np.expm1(X_log2 * np.log(2.0))
 
     n_cls = len(MOUSE_CLASS_ORDER_10)
+    acc_log2 = np.zeros((n_cls, X_log2.shape[1]), dtype=np.float64)
     acc = np.zeros((n_cls, X_lin.shape[1]), dtype=np.float64)
     cnts = np.zeros(n_cls, dtype=np.float64)
     for i, cname in enumerate(MOUSE_CLASS_ORDER_10):
         m = mapped == cname
         cnts[i] = float(m.sum())
         if np.any(m):
+            acc_log2[i] = X_log2[m].sum(axis=0)
             acc[i] = X_lin[m].sum(axis=0)
+
+    l_sum = acc_log2.sum(axis=0, keepdims=True)
+    log2_sh = np.where(l_sum > 0, acc_log2 / np.where(l_sum > 0, l_sum, 1.0), 0.0)
 
     col_sum = acc.sum(axis=0, keepdims=True)
     raw_sh = np.where(col_sum > 0, acc / np.where(col_sum > 0, col_sum, 1.0), 0.0)
@@ -118,9 +123,10 @@ def compute_mouse_cp_acb_imputed_10class_shares(
     mean_sh = np.where(m_sum > 0, means / np.where(m_sum > 0, m_sum, 1.0), 0.0)
 
     # Collapse duplicate gene symbols deterministically by mean
+    df_log2 = pd.DataFrame(log2_sh, index=MOUSE_CLASS_ORDER_10, columns=var_syms).T.groupby(level=0).mean().T
     df_raw = pd.DataFrame(raw_sh, index=MOUSE_CLASS_ORDER_10, columns=var_syms).T.groupby(level=0).mean().T
     df_mean = pd.DataFrame(mean_sh, index=MOUSE_CLASS_ORDER_10, columns=var_syms).T.groupby(level=0).mean().T
-    return df_raw, df_mean
+    return df_log2, df_raw, df_mean
 
 
 def compute_mouse_10xv3_strdv_class_shares(data_dir: Path, genes: list[str], chunk_rows: int = 100_000) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -252,8 +258,8 @@ def main() -> None:
     pct_m_vm = 100.0 * n_m_vm / max(n_m_dl + n_m_vm, 1)
     pct_m_dl = 100.0 * n_m_dl / max(n_m_dl + n_m_vm, 1)
 
-    # Exact 10-class CP+ACB striatal expression shares (linearized imputed CP+ACB -> ~70% CN LGE GABA bottom, zero gray Other band)
-    m_cp_raw, m_cp_mean = compute_mouse_cp_acb_imputed_10class_shares(m_res["X_sub"], m_res["var_syms"], m_res["classes"])
+    # Exact 10-class CP+ACB striatal expression shares (log2 sum gives smooth ~72% CN LGE GABA base matching printed S19E)
+    m_cp_log2, m_cp_raw, m_cp_mean = compute_mouse_cp_acb_imputed_10class_shares(m_res["X_sub"], m_res["var_syms"], m_res["classes"])
 
     # Also cross-check true scRNA-seq STRd+STRv (excluding amygdala/LSX/PAL)
     m_vm_stream = m_corr[m_corr < -0.6].sort_values(ascending=False).index.tolist()
@@ -305,11 +311,11 @@ def main() -> None:
     )
 
     m_colors = [HMBA_CLASS_COLORS_12[c] for c in MOUSE_CLASS_ORDER_10]
-    vm_cols = [g for g in m_vm_stream if g in m_cp_raw.columns]
-    dl_cols = [g for g in m_dl_stream if g in m_cp_raw.columns]
+    vm_cols = [g for g in m_vm_stream if g in m_cp_log2.columns]
+    dl_cols = [g for g in m_dl_stream if g in m_cp_log2.columns]
 
     ax_e1 = fig.add_subplot(gs_top[0, 1])
-    ax_e1.stackplot(np.arange(len(vm_cols)), m_cp_raw[vm_cols].values, colors=m_colors, linewidth=0)
+    ax_e1.stackplot(np.arange(len(vm_cols)), m_cp_log2[vm_cols].values, colors=m_colors, linewidth=0)
     ax_e1.set_xlim(0, max(len(vm_cols) - 1, 1))
     ax_e1.set_ylim(0.0, 1.0)
     ax_e1.set_yticks([0.0, 0.3, 0.6, 0.9])
@@ -321,7 +327,7 @@ def main() -> None:
     ax_e1.text(-0.14, 1.18, "E", transform=ax_e1.transAxes, fontsize=17, fontweight="bold", va="top")
 
     ax_e2 = fig.add_subplot(gs_top[1, 1])
-    ax_e2.stackplot(np.arange(len(dl_cols)), m_cp_raw[dl_cols].values, colors=m_colors, linewidth=0)
+    ax_e2.stackplot(np.arange(len(dl_cols)), m_cp_log2[dl_cols].values, colors=m_colors, linewidth=0)
     ax_e2.set_xlim(0, max(len(dl_cols) - 1, 1))
     ax_e2.set_ylim(0.0, 1.0)
     ax_e2.set_yticks([0.0, 0.3, 0.6, 0.9])
@@ -384,9 +390,9 @@ def main() -> None:
             "mouse_vm_stream_n": len(vm_cols),
             "mouse_dl_stream_n": len(dl_cols),
             "mouse_s19e_classes_n": len(MOUSE_CLASS_ORDER_10),
-            "mouse_vm_cn_lge_gaba_mean_share": round(float(m_cp_raw.loc["CN LGE GABA", vm_cols].mean()), 4),
-            "mouse_dl_cn_lge_gaba_mean_share": round(float(m_cp_raw.loc["CN LGE GABA", dl_cols].mean()), 4),
-            "mouse_dl_opc_oligo_mean_share": round(float(m_cp_raw.loc["OPC-Oligo", dl_cols].mean()), 4),
+            "mouse_vm_cn_lge_gaba_mean_share": round(float(m_cp_log2.loc["CN LGE GABA", vm_cols].mean()), 4),
+            "mouse_dl_cn_lge_gaba_mean_share": round(float(m_cp_log2.loc["CN LGE GABA", dl_cols].mean()), 4),
+            "mouse_dl_opc_oligo_mean_share": round(float(m_cp_log2.loc["OPC-Oligo", dl_cols].mean()), 4),
             "human_dl_oligo_pct_r_gt_02": round(hs_oligo_02_pct, 2),
             "human_dl_n_r_gt_02": len(hs_dl02_valid),
             "human_dl_oligo_pct_r_gt_03": round(hs_oligo_03_pct, 2),

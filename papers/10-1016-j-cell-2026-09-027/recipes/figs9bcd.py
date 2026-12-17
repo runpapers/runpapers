@@ -242,10 +242,21 @@ def render_three_panel_box(
 
             m_lo, m_hi = np.percentile(vals, [1, 99])
             en = np.clip((vals - m_lo) / max(m_hi - m_lo, 1e-9), 0.0, 1.0)
-            sz = 0.14 + en * 0.28
-            order = np.argsort(en, kind="mergesort")
+            cval = 0.22 + 0.66 * en
+            sz = 0.14 + en * 0.22
+            perm_s = np.random.default_rng(i).permutation(len(xy))
             ax.scatter(
-                xy[order, 0], xy[order, 1], c=en[order], cmap="coolwarm", vmin=0.0, vmax=1.0, s=sz[order], linewidths=0, rasterized=True, zorder=2
+                xy[perm_s, 0],
+                xy[perm_s, 1],
+                c=cval[perm_s],
+                cmap="coolwarm",
+                vmin=0.0,
+                vmax=1.0,
+                s=sz[perm_s],
+                alpha=0.58,
+                linewidths=0,
+                rasterized=True,
+                zorder=2,
             )
             plot_contours(ax, cnt, lw=0.45, color="k")
             ax.set_xlim(xmin - 600, xmax + 600)
@@ -276,6 +287,7 @@ def render_three_panel_box(
             "mean_in_subtype_z": float(np.mean(in_z)),
             "mean_other_subtypes_z": float(np.mean(out_z)),
             "enrichment_delta_z": float(np.mean(in_z) - np.mean(out_z)),
+            "enriched_in_target_subtype": bool(np.mean(in_z) > np.mean(out_z)),
             "n_cells_6sec": int(sum(int(np.sum(st_by_sec[s] == st_key)) for s in SIX_SECTION_ORDER)),
         }
 

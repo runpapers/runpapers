@@ -91,8 +91,8 @@ def main() -> None:
     n_kept = len(keep_idx)
     n_kept_crop = int(in_tissue.sum())
 
-    # Deterministic whole-transcriptome top-2,000 HVG PCA + Euclidean UMAP (min_dist=0.5, single-threaded)
-    # across all 72,143 Stereo-seq genes on 50,000 in-tissue cells for a smooth dense manifold cloud.
+    # Deterministic whole-transcriptome top-2,000 HVG PCA + Euclidean UMAP following STAR Methods
+    # ("Clustering and annotation": n_neighbors=15, min_dist=0.1, single-threaded for cross-CPU determinism).
     crop_global_idx = keep_idx[in_tissue]
     n_umap = min(50000, n_kept_crop)
     u_local_sel = np.sort(rng.choice(n_kept_crop, size=n_umap, replace=False))
@@ -170,8 +170,8 @@ def main() -> None:
         X_pcs[:, :2] / np.maximum(X_pcs[:, :2].std(axis=0, keepdims=True), 1e-8) * 1e-4
     ).astype(np.float32)
     reducer = umap.UMAP(
-        n_neighbors=30,
-        min_dist=0.5,
+        n_neighbors=15,
+        min_dist=0.1,
         metric="euclidean",
         init=init_xy,
         random_state=0,
@@ -246,6 +246,25 @@ def main() -> None:
 
     tc.save_figure(out_dir, "fig1b", fig)
 
+    # Deterministic non-circular UMAP island/cluster separation geometry checks
+    from scipy.spatial import cKDTree
+    u_tree = cKDTree(emb)
+    _, u_nn = u_tree.query(emb, k=16, workers=1)
+    u_nbr_cls = u_cls[u_nn[:, 1:]]
+    u_same = (u_nbr_cls == u_cls[:, None]).mean(axis=1)
+    astro_m = u_cls == "Astro-Epen"
+    lge_m = u_cls == "CN LGE GABA"
+    oligo_m = u_cls == "OPC-Oligo"
+    astro_knn_purity = float(u_same[astro_m].mean()) if np.any(astro_m) else 0.0
+    lge_knn_purity = float(u_same[lge_m].mean()) if np.any(lge_m) else 0.0
+    oligo_knn_purity = float(u_same[oligo_m].mean()) if np.any(oligo_m) else 0.0
+    astro_c = emb[astro_m].mean(axis=0)
+    oligo_c = emb[oligo_m].mean(axis=0)
+    lge_c = emb[lge_m].mean(axis=0)
+    emb_span = float(np.hypot(*(emb.max(axis=0) - emb.min(axis=0))))
+    astro_to_oligo_norm = float(np.linalg.norm(astro_c - oligo_c)) / max(emb_span, 1e-8)
+    lge_to_oligo_norm = float(np.linalg.norm(lge_c - oligo_c)) / max(emb_span, 1e-8)
+
     vc = pd.Series(pred_cls).value_counts()
     metrics: dict[str, object] = {
         "n_cells_captured_total": int(n_total),
@@ -254,6 +273,16 @@ def main() -> None:
         "n_cells_clustered_millions": round(n_kept / 1e6, 4),
         "n_cells_cropped_in_tissue": n_kept_crop,
         "n_hvg_umap": 2000,
+        "umap_n_neighbors": 15,
+        "umap_min_dist": 0.1,
+        "umap_astro_epen_knn15_purity": round(astro_knn_purity, 4),
+        "umap_cn_lge_gaba_knn15_purity": round(lge_knn_purity, 4),
+        "umap_opc_oligo_knn15_purity": round(oligo_knn_purity, 4),
+        "umap_astro_to_oligo_centroid_norm_dist": round(astro_to_oligo_norm, 4),
+        "umap_lge_to_oligo_centroid_norm_dist": round(lge_to_oligo_norm, 4),
+        "umap_distinct_major_class_domains": bool(
+            (astro_knn_purity > 0.35) and (oligo_knn_purity > 0.60) and (astro_to_oligo_norm > 0.12)
+        ),
         "n_major_classes_shown": len(TEN_CLASSES),
         "n_shared_genes_for_mapping": len(shared_genes),
         "umap_embedding_l2_checksum": round(float(np.linalg.norm(emb.astype(np.float64))), 6),

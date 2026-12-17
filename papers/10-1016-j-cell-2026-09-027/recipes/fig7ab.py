@@ -288,7 +288,7 @@ def main() -> None:
 
     all_71 = TF_GENES + AXG_GENES + OTHER_GENES
     lfc_df, lfc_raw_df = compute_module_lfc_heatmap(p_d4, mods_d4, all_71)
-    class_fracs = compute_hmba_human_class_fractions(data_dir, all_71, class_order=CLASS_ORDER_10, mode="expr_share")
+    class_fracs = compute_hmba_human_class_fractions(data_dir, all_71, class_order=CLASS_ORDER_10, mode="nz_share")
 
     # Figure layout: Top = Panel A (#1 AP18 & #4 AP19 + legend), Bottom = Panel B (3 stacked blocks matching published 7B)
     fig = plt.figure(figsize=(14.5, 14.2), dpi=300)
@@ -430,6 +430,17 @@ def main() -> None:
             for g in ["TAC1", "SCG2", "CALY", "MBP", "PLP1", "GFAP", "FOXJ1", "DNAJB1", "HSPA6"]
             if g in class_fracs.columns
         },
+        "class_fraction_mode": "nz_share",
+        "tf_block_opc_oligo_mean_share": round(float(class_fracs.loc["OPC-Oligo", [g for g in TF_GENES if g in class_fracs.columns]].mean()), 4),
+        "tf_block_cn_lge_gaba_mean_share": round(float(class_fracs.loc["CN LGE GABA", [g for g in TF_GENES if g in class_fracs.columns]].mean()), 4),
+        "axg_block_opc_oligo_mean_share": round(float(class_fracs.loc["OPC-Oligo", [g for g in AXG_GENES if g in class_fracs.columns]].mean()), 4),
+        "axg_block_cn_lge_gaba_mean_share": round(float(class_fracs.loc["CN LGE GABA", [g for g in AXG_GENES if g in class_fracs.columns]].mean()), 4),
+        "other_block_opc_oligo_mean_share": round(float(class_fracs.loc["OPC-Oligo", [g for g in OTHER_GENES if g in class_fracs.columns]].mean()), 4),
+        "other_block_cn_lge_gaba_mean_share": round(float(class_fracs.loc["CN LGE GABA", [g for g in OTHER_GENES if g in class_fracs.columns]].mean()), 4),
+        "hsp_block_immune_mean_share": round(float(class_fracs.loc["Immune", [g for g in ["HSPA1A", "HSPA1B", "HSPH1", "HSPA6", "DNAJB1"] if g in class_fracs.columns]].mean()), 4),
+        "hsp_block_opc_oligo_mean_share": round(float(class_fracs.loc["OPC-Oligo", [g for g in ["HSPA1A", "HSPA1B", "HSPH1", "HSPA6", "DNAJB1"] if g in class_fracs.columns]].mean()), 4),
+        "wm_block_opc_oligo_mean_share": round(float(class_fracs.loc["OPC-Oligo", [g for g in ["SCD", "MOBP", "MBP", "PLP1"] if g in class_fracs.columns]].mean()), 4),
+        "ependymal_block_astro_epen_mean_share": round(float(class_fracs.loc["Astro-Epen", [g for g in ["CRLF1", "CAPS", "GJA1", "PLTP"] if g in class_fracs.columns]].mean()), 4),
     }
     save_metrics(out_dir, metrics)
 

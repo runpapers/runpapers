@@ -90,20 +90,31 @@ def load_stereo_section_all(h5_path: Path, rot_deg: float, genes: list[str], spl
 
 
 def draw_soft_coolwarm(ax, xy_s: np.ndarray, vals: np.ndarray, contours: list[np.ndarray], sp_name: str, inv_y: bool = False):
-    p2, p99 = float(np.percentile(vals, 2)), float(np.percentile(vals, 99))
-    norm = np.clip((vals - p2) / max(p99 - p2, 1e-8), 0.0, 1.0)
-    if sp_name == "Mouse":
-        cval = 0.20 + 0.80 * norm
-        order = np.argsort(norm)
-        sz = 0.8 + 1.3 * norm[order]
-    elif sp_name == "Human":
+    rng = np.random.default_rng(42)
+    if sp_name == "Human":
+        p2, p99 = float(np.percentile(vals, 2)), float(np.percentile(vals, 99))
+        norm = np.clip((vals - p2) / max(p99 - p2, 1e-8), 0.0, 1.0)
         cval = 0.14 + 0.86 * norm
         order = np.argsort(norm)
         sz = 0.07 + 0.62 * (norm[order] ** 1.35)
+        alpha = 0.88
+    elif sp_name == "Mouse":
+        p5, p995 = float(np.percentile(vals, 5)), float(np.percentile(vals, 99.5))
+        norm = np.clip((vals - p5) / max(p995 - p5, 1e-8), 0.0, 1.0)
+        cval = 0.28 + 0.62 * (norm ** 1.2)
+        order = rng.permutation(len(norm))
+        sz = 0.42 + 0.50 * norm[order]
+        alpha = 0.78
     else:
-        cval = 0.16 + 0.84 * (norm ** 1.35)
-        order = np.argsort(norm)
-        sz = 0.08 + 0.52 * (norm[order] ** 1.55)
+        p5, p995 = float(np.percentile(vals, 5)), float(np.percentile(vals, 99.5))
+        norm = np.clip((vals - p5) / max(p995 - p5, 1e-8), 0.0, 1.0)
+        cval = 0.24 + 0.72 * (norm ** 1.65)
+        low_i = rng.permutation(np.where(norm < 0.60)[0])
+        hi_i = np.where(norm >= 0.60)[0]
+        hi_i = hi_i[np.argsort(norm[hi_i])]
+        order = np.concatenate([low_i, hi_i])
+        sz = 0.07 + 0.34 * (norm[order] ** 1.5)
+        alpha = 0.76
 
     sc = ax.scatter(
         xy_s[order, 0],
@@ -114,7 +125,7 @@ def draw_soft_coolwarm(ax, xy_s: np.ndarray, vals: np.ndarray, contours: list[np
         vmin=0.0,
         vmax=1.0,
         linewidths=0,
-        alpha=0.88,
+        alpha=alpha,
         rasterized=True,
     )
     for c in contours:
@@ -339,10 +350,32 @@ def main() -> None:
     fig.savefig(out_dir / "figs19abc.png", dpi=300, bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
+    # Figure-verifiable S19B regional enrichment checks & S19C 4-species gradient polarity checks
+    _, _, mods_ap18, expr_ap18, _ = stereo_map["Donor1_AP18"]
+    _, _, mods_ap21, expr_ap21, _ = stereo_map["Donor2_AP21"]
+    s19b_putamen_pde10a = bool(expr_ap18["PDE10A"][mods_ap18 == "Putamen"].mean() > expr_ap18["PDE10A"][mods_ap18 == "White_matter"].mean())
+    s19b_caudate_pcp4 = bool(expr_ap18["PCP4"][mods_ap18 == "Caudate"].mean() > expr_ap18["PCP4"][mods_ap18 == "White_matter"].mean())
+    s19b_nac_peg10 = bool(expr_ap18["PEG10"][mods_ap18 == "NAC"].mean() > expr_ap18["PEG10"][mods_ap18 == "Putamen"].mean())
+    s19b_gpe_slc6a11 = bool(expr_ap21["SLC6A11"][mods_ap21 == "Gpe"].mean() > expr_ap21["SLC6A11"][mods_ap21 == "White_matter"].mean())
+    s19b_gpe_pvalb = bool(expr_ap21["PVALB"][mods_ap21 == "Gpe"].mean() > expr_ap21["PVALB"][mods_ap21 == "White_matter"].mean())
+    s19c_polarities_match = bool(
+        all(float(r["corr"].get(g, 0.0)) > 0 for g in ("CNR1", "STRIT1") for r in (mac_res, mar_res))
+        and all(float(r["corr"].get(g, 0.0)) < 0 for g in ("SYNPR", "PDYN") for r in (mac_res, mar_res))
+        and float(mouse_res["corr"].get(mm_map["CNR1"], 0.0)) > 0
+        and float(mouse_res["corr"].get(mm_map["STRIT1"], 0.0)) > 0
+        and float(mouse_res["corr"].get(mm_map["SYNPR"], 0.0)) < 0
+        and float(mouse_res["corr"].get(mm_map["PDYN"], 0.0)) < 0
+    )
+
     save_metrics(
         out_dir,
         {
             "recipe": "figs19abc",
+            "n_s19a_donors": 3,
+            "s19b_all_5_regional_markers_enriched": bool(
+                s19b_putamen_pde10a and s19b_caudate_pcp4 and s19b_nac_peg10 and s19b_gpe_slc6a11 and s19b_gpe_pvalb
+            ),
+            "s19c_dl_vm_polarities_conserved_3nonhuman": s19c_polarities_match,
             "human_module_counts": mod_counts_all,
             "macaque_section": mac_res["section"],
             "macaque_full_n_cells": mac_res["n_cells_full"],

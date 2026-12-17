@@ -134,23 +134,33 @@ def load_human_chip34_full_spatial_genes(data_dir: Path, genes: list[str], downs
 
 
 def plot_soft_coolwarm_spatial(ax, xy_s: np.ndarray, vals: np.ndarray, contours: list[np.ndarray], sp_name: str, inv_y: bool):
-    """Render soft light-blue coolwarm spatial expression map with black contours matching fig7f-published.png."""
-    p2, p99 = float(np.percentile(vals, 2)), float(np.percentile(vals, 99))
-    norm = np.clip((vals - p2) / max(p99 - p2, 1e-8), 0.0, 1.0)
-    if sp_name == "Mouse":
-        # Mouse imputed CP+ACB has lighter blue-to-red range matching published 7F/S19C
-        cval = 0.22 + 0.78 * norm
-        sz = 0.9 + 1.4 * norm
-        order = np.argsort(norm)
-    elif sp_name == "Human":
+    """Render soft lavender-blue coolwarm spatial expression map with black contours matching fig7f-published.png."""
+    rng = np.random.default_rng(42)
+    if sp_name == "Human":
+        p2, p99 = float(np.percentile(vals, 2)), float(np.percentile(vals, 99))
+        norm = np.clip((vals - p2) / max(p99 - p2, 1e-8), 0.0, 1.0)
         cval = 0.14 + 0.86 * norm
         order = np.argsort(norm)
         sz = 0.08 + 0.65 * (norm[order] ** 1.35)
+        alpha = 0.88
+    elif sp_name == "Mouse":
+        p5, p995 = float(np.percentile(vals, 5)), float(np.percentile(vals, 99.5))
+        norm = np.clip((vals - p5) / max(p995 - p5, 1e-8), 0.0, 1.0)
+        cval = 0.28 + 0.62 * (norm ** 1.2)
+        order = rng.permutation(len(norm))
+        sz = 0.45 + 0.55 * norm[order]
+        alpha = 0.78
     else:
-        # Macaque & Marmoset full sections: soft light-blue background with crisp pole-concentrated red puncta
-        cval = 0.16 + 0.84 * (norm ** 1.35)
-        order = np.argsort(norm)
-        sz = 0.08 + 0.55 * (norm[order] ** 1.55)
+        # Macaque & Marmoset kNN-imputed full sections: pale lavender-blue background with fine pole-concentrated red puncta
+        p5, p995 = float(np.percentile(vals, 5)), float(np.percentile(vals, 99.5))
+        norm = np.clip((vals - p5) / max(p995 - p5, 1e-8), 0.0, 1.0)
+        cval = 0.24 + 0.72 * (norm ** 1.65)
+        low_i = rng.permutation(np.where(norm < 0.60)[0])
+        hi_i = np.where(norm >= 0.60)[0]
+        hi_i = hi_i[np.argsort(norm[hi_i])]
+        order = np.concatenate([low_i, hi_i])
+        sz = 0.07 + 0.36 * (norm[order] ** 1.5)
+        alpha = 0.76
 
     sc = ax.scatter(
         xy_s[order, 0],
@@ -161,7 +171,7 @@ def plot_soft_coolwarm_spatial(ax, xy_s: np.ndarray, vals: np.ndarray, contours:
         vmin=0.0,
         vmax=1.0,
         linewidths=0,
-        alpha=0.88,
+        alpha=alpha,
         rasterized=True,
     )
     for cnt in contours:
