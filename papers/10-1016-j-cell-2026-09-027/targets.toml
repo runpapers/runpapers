@@ -1,0 +1,6883 @@
+# Locked quantitative targets from Berackey et al., Cell 189(23), 7428-7446 (2026).
+# All 833 targets across 68 recipes (Main Figures 1-7 and Supplemental Figures S1-S19).
+
+[[target]]
+recipe = "fig1b"
+metric = "n_cells_captured_total"
+kind = "figure"
+expected = 913599
+tolerance = { exact = true }
+source = "Figure 1B and Dryad Donor #4 AP19 Stereo-seq cell count"
+note = "Approximately 0.9 million cells captured on the single chip (913,599 exact cells)."
+
+[[target]]
+recipe = "fig1b"
+metric = "n_cells_clustered_millions"
+kind = "figure"
+expected = 0.29
+tolerance = { abs = 0.02 }
+source = "Figure 1B title (0.29 Million cells clustered)"
+
+[[target]]
+recipe = "fig1b"
+metric = "n_major_classes_shown"
+kind = "figure"
+expected = 10
+tolerance = { exact = true }
+source = "Figure 1B legend (10 major cell classes)"
+
+[[target]]
+recipe = "fig1g"
+metric = "n_cells_total_ap19"
+kind = "figure"
+expected = 641405
+tolerance = { exact = true }
+source = "Figure 1G and Figure S4A (641,405 cells in Donor #4 AP19)"
+
+[[target]]
+recipe = "fig1g"
+metric = "n_cells_millions"
+kind = "figure"
+expected = 0.64
+tolerance = { abs = 0.01 }
+source = "Figure 1G title (0.64 Million cells clustered)"
+
+[[target]]
+recipe = "fig1g"
+metric = "n_major_classes_shown"
+kind = "figure"
+expected = 10
+tolerance = { exact = true }
+source = "Figure 1G legend (10 major cell classes)"
+
+[[target]]
+recipe = "fig2a"
+metric = "n_cells_ap19"
+kind = "figure"
+expected = 641405
+tolerance = { exact = true }
+source = "Figure 2A and Figure S4A (641,405 cells)"
+
+[[target]]
+recipe = "fig2a"
+metric = "n_cell_types_in_taxonomy"
+kind = "figure"
+expected = 60
+tolerance = { exact = true }
+source = "Figure 2A title (60 transcriptomic cell types)"
+
+[[target]]
+recipe = "fig2a"
+metric = "n_cell_types_present_ap19"
+kind = "figure"
+expected = 58
+tolerance = { exact = true }
+source = "Figure S4A legend (58 types present; 58 and 59 not shown)"
+
+[[target]]
+recipe = "fig2b"
+metric = "n_subclasses"
+kind = "figure"
+expected = 36
+tolerance = { exact = true }
+source = "Figure 2B axis labels (36 subclasses)"
+
+[[target]]
+recipe = "fig2b"
+metric = "n_shared_genes"
+kind = "figure"
+expected = 673
+tolerance = { abs = 5 }
+source = "Figure 2B and Figure 1A (673-gene MERFISH+ panel)"
+
+[[target]]
+recipe = "fig2b"
+metric = "median_diagonal_r"
+kind = "figure"
+expected = 0.55
+tolerance = { range = [0.35, 0.75] }
+source = "Figure 2B heatmap diagonal (strong red concordance across matched subclasses)"
+
+[[target]]
+recipe = "fig2b"
+metric = "top1_diagonal_match_frac"
+kind = "figure"
+expected = 0.85
+tolerance = { range = [0.7, 1.0] }
+source = "Figure 2B heatmap diagonal dominance across 36 subclasses"
+
+[[target]]
+recipe = "fig2c"
+metric = "n_major_classes"
+kind = "figure"
+expected = 12
+tolerance = { exact = true }
+source = "Figure 2C legend (12 major cell classes)"
+
+[[target]]
+recipe = "fig2c"
+metric = "n_sections"
+kind = "figure"
+expected = 6
+tolerance = { exact = true }
+source = "Figure 2C x-axis (six MERFISH+ sections)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_all_opc_oligo"
+kind = "figure"
+expected = 55.2
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (ALL, OPC-Oligo)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_all_astro_epen"
+kind = "figure"
+expected = 14.9
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (ALL, Astro-Epen)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_all_cn_lge_gaba"
+kind = "figure"
+expected = 13.4
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (ALL, CN LGE GABA)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_all_vascular"
+kind = "figure"
+expected = 9.5
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (ALL, Vascular)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_all_immune"
+kind = "figure"
+expected = 3.5
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (ALL, Immune)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_all_cn_mge_gaba"
+kind = "figure"
+expected = 1.0
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (ALL, CN MGE GABA)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_all_cx_gaba"
+kind = "figure"
+expected = 0.5
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (ALL, Cx GABA)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_all_f_m_gaba"
+kind = "figure"
+expected = 0.5
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (ALL, F M GABA)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d3_ap18_opc_oligo"
+kind = "figure"
+expected = 48.3
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#3_AP18, OPC-Oligo)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d3_ap18_astro_epen"
+kind = "figure"
+expected = 19.9
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#3_AP18, Astro-Epen)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d3_ap18_cn_lge_gaba"
+kind = "figure"
+expected = 16.4
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#3_AP18, CN LGE GABA)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d3_ap18_vascular"
+kind = "figure"
+expected = 9.0
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#3_AP18, Vascular)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d3_ap18_immune"
+kind = "figure"
+expected = 3.5
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#3_AP18, Immune)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d3_ap18_cn_mge_gaba"
+kind = "figure"
+expected = 1.0
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#3_AP18, CN MGE GABA)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d3_ap18_cx_gaba"
+kind = "figure"
+expected = 0.5
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#3_AP18, Cx GABA)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d1_ap18_opc_oligo"
+kind = "figure"
+expected = 51.7
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#1_AP18, OPC-Oligo)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d1_ap18_astro_epen"
+kind = "figure"
+expected = 11.9
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#1_AP18, Astro-Epen)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d1_ap18_cn_lge_gaba"
+kind = "figure"
+expected = 20.4
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#1_AP18, CN LGE GABA)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d1_ap18_vascular"
+kind = "figure"
+expected = 9.5
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#1_AP18, Vascular)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d1_ap18_immune"
+kind = "figure"
+expected = 2.0
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#1_AP18, Immune)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d1_ap18_cn_mge_gaba"
+kind = "figure"
+expected = 1.5
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#1_AP18, CN MGE GABA)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d1_ap18_cx_gaba"
+kind = "figure"
+expected = 1.5
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#1_AP18, Cx GABA)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d4_ap19_opc_oligo"
+kind = "figure"
+expected = 49.3
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#4_AP19, OPC-Oligo)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d4_ap19_astro_epen"
+kind = "figure"
+expected = 15.4
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#4_AP19, Astro-Epen)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d4_ap19_cn_lge_gaba"
+kind = "figure"
+expected = 17.9
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#4_AP19, CN LGE GABA)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d4_ap19_vascular"
+kind = "figure"
+expected = 10.0
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#4_AP19, Vascular)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d4_ap19_immune"
+kind = "figure"
+expected = 3.0
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#4_AP19, Immune)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d4_ap19_cn_mge_gaba"
+kind = "figure"
+expected = 1.0
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#4_AP19, CN MGE GABA)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d4_ap26_opc_oligo"
+kind = "figure"
+expected = 62.7
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#4_AP26, OPC-Oligo)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d4_ap26_astro_epen"
+kind = "figure"
+expected = 11.9
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#4_AP26, Astro-Epen)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d4_ap26_cn_lge_gaba"
+kind = "figure"
+expected = 10.9
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#4_AP26, CN LGE GABA)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d4_ap26_vascular"
+kind = "figure"
+expected = 9.0
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#4_AP26, Vascular)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d4_ap26_immune"
+kind = "figure"
+expected = 2.5
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#4_AP26, Immune)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d4_ap26_cn_mge_gaba"
+kind = "figure"
+expected = 1.0
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#4_AP26, CN MGE GABA)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d4_ap26_cx_gaba"
+kind = "figure"
+expected = 0.5
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#4_AP26, Cx GABA)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d4_ap26_f_m_gaba"
+kind = "figure"
+expected = 0.5
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#4_AP26, F M GABA)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d3_ap34_opc_oligo"
+kind = "figure"
+expected = 50.2
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#3_AP34, OPC-Oligo)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d3_ap34_astro_epen"
+kind = "figure"
+expected = 22.4
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#3_AP34, Astro-Epen)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d3_ap34_cn_lge_gaba"
+kind = "figure"
+expected = 8.5
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#3_AP34, CN LGE GABA)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d3_ap34_vascular"
+kind = "figure"
+expected = 11.4
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#3_AP34, Vascular)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d3_ap34_immune"
+kind = "figure"
+expected = 3.5
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#3_AP34, Immune)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d3_ap34_cn_mge_gaba"
+kind = "figure"
+expected = 2.0
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#3_AP34, CN MGE GABA)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d3_ap34_f_m_gaba"
+kind = "figure"
+expected = 0.5
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#3_AP34, F M GABA)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d1_ap34_opc_oligo"
+kind = "figure"
+expected = 59.7
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#1_AP34, OPC-Oligo)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d1_ap34_astro_epen"
+kind = "figure"
+expected = 12.9
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#1_AP34, Astro-Epen)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d1_ap34_cn_lge_gaba"
+kind = "figure"
+expected = 9.5
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#1_AP34, CN LGE GABA)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d1_ap34_vascular"
+kind = "figure"
+expected = 9.5
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#1_AP34, Vascular)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d1_ap34_immune"
+kind = "figure"
+expected = 5.0
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#1_AP34, Immune)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d1_ap34_cn_mge_gaba"
+kind = "figure"
+expected = 1.0
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#1_AP34, CN MGE GABA)"
+
+[[target]]
+recipe = "fig2c"
+metric = "pct_d1_ap34_f_m_gaba"
+kind = "figure"
+expected = 0.5
+tolerance = { abs = 2.0 }
+source = "Figure 2C stacked bar (#1_AP34, F M GABA)"
+
+[[target]]
+recipe = "fig2de"
+metric = "n_sections_2d"
+kind = "figure"
+expected = 4
+tolerance = { exact = true }
+source = "Figure 2D (four A-P coronal sections)"
+
+[[target]]
+recipe = "fig2de"
+metric = "fig2d_d3_ap18_n_cells"
+kind = "figure"
+expected = 507450
+tolerance = { exact = true }
+source = "Figure 2D Donor #3 AP18 MERFISH+ cell count"
+
+[[target]]
+recipe = "fig2de"
+metric = "fig2d_d4_ap19_n_cells"
+kind = "figure"
+expected = 641405
+tolerance = { exact = true }
+source = "Figure 2D Donor #4 AP19 MERFISH+ cell count"
+
+[[target]]
+recipe = "fig2de"
+metric = "fig2d_d4_ap26_n_cells"
+kind = "figure"
+expected = 977764
+tolerance = { exact = true }
+source = "Figure 2D Donor #4 AP26 MERFISH+ cell count"
+
+[[target]]
+recipe = "fig2de"
+metric = "fig2d_d1_ap34_n_cells"
+kind = "figure"
+expected = 1124161
+tolerance = { exact = true }
+source = "Figure 2D Donor #1 AP34 MERFISH+ cell count"
+
+[[target]]
+recipe = "fig2de"
+metric = "fig2e_zoom_total_cells"
+kind = "figure"
+expected = 10000
+tolerance = { range = [5000, 100000] }
+source = "Figure 2E Donor #1 AP34 putamen zoom contains dense D1/D2 SPNs"
+
+[[target]]
+recipe = "fig2fg"
+metric = "n_spn_subtypes"
+kind = "figure"
+expected = 9
+tolerance = { exact = true }
+source = "Figure 2F legend (9 SPN subtypes)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "all_d2_canonical_pct"
+kind = "paper"
+expected = 54.0
+tolerance = { abs = 2.5 }
+source = "Results page 6 (D2 SPNs ~54% of SPNs)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "all_d1_canonical_pct"
+kind = "paper"
+expected = 27.0
+tolerance = { abs = 2.5 }
+source = "Results page 6 (D1 SPNs ~27% of SPNs)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_all_strd_d2_matrix"
+kind = "figure"
+expected = 22.8
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (ALL, STRd D2 Matrix)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_all_strd_d2_striosome"
+kind = "figure"
+expected = 23.3
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (ALL, STRd D2 Striosome)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_all_strd_d1_matrix"
+kind = "figure"
+expected = 10.4
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (ALL, STRd D1 Matrix)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_all_strd_d1_striosome"
+kind = "figure"
+expected = 8.4
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (ALL, STRd D1 Striosome)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_all_strv_d2"
+kind = "figure"
+expected = 7.4
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (ALL, STRv D2)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_all_str_d1d2"
+kind = "figure"
+expected = 6.9
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (ALL, STR D1D2)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_all_strv_d1"
+kind = "figure"
+expected = 5.9
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (ALL, STRv D1)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_all_strv_d1_nudap"
+kind = "figure"
+expected = 5.9
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (ALL, STRv D1 NUDAP)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_all_str_d2_smyd2"
+kind = "figure"
+expected = 5.9
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (ALL, STR D2 SMYD2)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d3_ap18_strd_d2_matrix"
+kind = "figure"
+expected = 16.8
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#3_AP18, STRd D2 Matrix)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d3_ap18_strd_d2_striosome"
+kind = "figure"
+expected = 24.8
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#3_AP18, STRd D2 Striosome)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d3_ap18_strd_d1_matrix"
+kind = "figure"
+expected = 6.4
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#3_AP18, STRd D1 Matrix)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d3_ap18_strd_d1_striosome"
+kind = "figure"
+expected = 15.3
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#3_AP18, STRd D1 Striosome)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d3_ap18_strv_d2"
+kind = "figure"
+expected = 10.4
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#3_AP18, STRv D2)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d3_ap18_str_d1d2"
+kind = "figure"
+expected = 6.4
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#3_AP18, STR D1D2)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d3_ap18_strv_d1"
+kind = "figure"
+expected = 8.9
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#3_AP18, STRv D1)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d3_ap18_strv_d1_nudap"
+kind = "figure"
+expected = 4.0
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#3_AP18, STRv D1 NUDAP)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d3_ap18_str_d2_smyd2"
+kind = "figure"
+expected = 5.0
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#3_AP18, STR D2 SMYD2)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d1_ap18_strd_d2_matrix"
+kind = "figure"
+expected = 22.8
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#1_AP18, STRd D2 Matrix)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d1_ap18_strd_d2_striosome"
+kind = "figure"
+expected = 24.8
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#1_AP18, STRd D2 Striosome)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d1_ap18_strd_d1_matrix"
+kind = "figure"
+expected = 6.9
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#1_AP18, STRd D1 Matrix)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d1_ap18_strd_d1_striosome"
+kind = "figure"
+expected = 7.9
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#1_AP18, STRd D1 Striosome)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d1_ap18_strv_d2"
+kind = "figure"
+expected = 8.9
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#1_AP18, STRv D2)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d1_ap18_str_d1d2"
+kind = "figure"
+expected = 7.9
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#1_AP18, STR D1D2)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d1_ap18_strv_d1"
+kind = "figure"
+expected = 7.4
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#1_AP18, STRv D1)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d1_ap18_strv_d1_nudap"
+kind = "figure"
+expected = 4.5
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#1_AP18, STRv D1 NUDAP)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d1_ap18_str_d2_smyd2"
+kind = "figure"
+expected = 7.4
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#1_AP18, STR D2 SMYD2)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d4_ap19_strd_d2_matrix"
+kind = "figure"
+expected = 13.9
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#4_AP19, STRd D2 Matrix)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d4_ap19_strd_d2_striosome"
+kind = "figure"
+expected = 20.3
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#4_AP19, STRd D2 Striosome)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d4_ap19_strd_d1_matrix"
+kind = "figure"
+expected = 5.9
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#4_AP19, STRd D1 Matrix)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d4_ap19_strd_d1_striosome"
+kind = "figure"
+expected = 9.4
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#4_AP19, STRd D1 Striosome)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d4_ap19_strv_d2"
+kind = "figure"
+expected = 13.9
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#4_AP19, STRv D2)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d4_ap19_str_d1d2"
+kind = "figure"
+expected = 5.9
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#4_AP19, STR D1D2)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d4_ap19_strv_d1"
+kind = "figure"
+expected = 13.9
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#4_AP19, STRv D1)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d4_ap19_strv_d1_nudap"
+kind = "figure"
+expected = 8.9
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#4_AP19, STRv D1 NUDAP)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d4_ap19_str_d2_smyd2"
+kind = "figure"
+expected = 4.5
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#4_AP19, STR D2 SMYD2)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d4_ap26_strd_d2_matrix"
+kind = "figure"
+expected = 27.7
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#4_AP26, STRd D2 Matrix)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d4_ap26_strd_d2_striosome"
+kind = "figure"
+expected = 25.7
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#4_AP26, STRd D2 Striosome)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d4_ap26_strd_d1_matrix"
+kind = "figure"
+expected = 14.9
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#4_AP26, STRd D1 Matrix)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d4_ap26_strd_d1_striosome"
+kind = "figure"
+expected = 7.4
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#4_AP26, STRd D1 Striosome)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d4_ap26_strv_d2"
+kind = "figure"
+expected = 2.0
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#4_AP26, STRv D2)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d4_ap26_str_d1d2"
+kind = "figure"
+expected = 6.4
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#4_AP26, STR D1D2)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d4_ap26_strv_d1"
+kind = "figure"
+expected = 1.5
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#4_AP26, STRv D1)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d4_ap26_strv_d1_nudap"
+kind = "figure"
+expected = 6.9
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#4_AP26, STRv D1 NUDAP)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d4_ap26_str_d2_smyd2"
+kind = "figure"
+expected = 5.4
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#4_AP26, STR D2 SMYD2)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d3_ap34_strd_d2_matrix"
+kind = "figure"
+expected = 33.7
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#3_AP34, STRd D2 Matrix)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d3_ap34_strd_d2_striosome"
+kind = "figure"
+expected = 14.4
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#3_AP34, STRd D2 Striosome)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d3_ap34_strd_d1_matrix"
+kind = "figure"
+expected = 19.8
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#3_AP34, STRd D1 Matrix)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d3_ap34_strd_d1_striosome"
+kind = "figure"
+expected = 4.5
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#3_AP34, STRd D1 Striosome)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d3_ap34_strv_d2"
+kind = "figure"
+expected = 2.5
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#3_AP34, STRv D2)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d3_ap34_str_d1d2"
+kind = "figure"
+expected = 5.0
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#3_AP34, STR D1D2)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d3_ap34_strv_d1"
+kind = "figure"
+expected = 1.5
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#3_AP34, STRv D1)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d3_ap34_strv_d1_nudap"
+kind = "figure"
+expected = 10.9
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#3_AP34, STRv D1 NUDAP)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d3_ap34_str_d2_smyd2"
+kind = "figure"
+expected = 6.4
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#3_AP34, STR D2 SMYD2)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d1_ap34_strd_d2_matrix"
+kind = "figure"
+expected = 29.7
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#1_AP34, STRd D2 Matrix)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d1_ap34_strd_d2_striosome"
+kind = "figure"
+expected = 24.8
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#1_AP34, STRd D2 Striosome)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d1_ap34_strd_d1_matrix"
+kind = "figure"
+expected = 15.8
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#1_AP34, STRd D1 Matrix)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d1_ap34_strd_d1_striosome"
+kind = "figure"
+expected = 6.4
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#1_AP34, STRd D1 Striosome)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d1_ap34_strv_d2"
+kind = "figure"
+expected = 2.0
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#1_AP34, STRv D2)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d1_ap34_str_d1d2"
+kind = "figure"
+expected = 7.9
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#1_AP34, STR D1D2)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d1_ap34_strv_d1"
+kind = "figure"
+expected = 2.0
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#1_AP34, STRv D1)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d1_ap34_strv_d1_nudap"
+kind = "figure"
+expected = 4.0
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#1_AP34, STRv D1 NUDAP)"
+
+[[target]]
+recipe = "fig2fg"
+metric = "pct_d1_ap34_str_d2_smyd2"
+kind = "figure"
+expected = 5.9
+tolerance = { abs = 2.0 }
+source = "Figure 2F stacked bar (#1_AP34, STR D2 SMYD2)"
+
+[[target]]
+recipe = "fig2ijk"
+metric = "n_gp_neuronal_subtypes"
+kind = "figure"
+expected = 6
+tolerance = { exact = true }
+source = "Figure 2I legend (6 GP neuronal subtypes)"
+
+[[target]]
+recipe = "fig2ijk"
+metric = "pct_all_gpe_meis2_sox6"
+kind = "figure"
+expected = 29.2
+tolerance = { abs = 2.0 }
+source = "Figure 2I stacked bar (ALL, GPe MEIS2-SOX6)"
+
+[[target]]
+recipe = "fig2ijk"
+metric = "pct_all_gpe_sox6_ctxnd1"
+kind = "figure"
+expected = 28.2
+tolerance = { abs = 2.0 }
+source = "Figure 2I stacked bar (ALL, GPe SOX6-CTXND1)"
+
+[[target]]
+recipe = "fig2ijk"
+metric = "pct_all_cn_lhx6_gbx1"
+kind = "figure"
+expected = 19.8
+tolerance = { abs = 2.0 }
+source = "Figure 2I stacked bar (ALL, CN LHX6-GBX1)"
+
+[[target]]
+recipe = "fig2ijk"
+metric = "pct_all_gpin_bf_chol"
+kind = "figure"
+expected = 13.9
+tolerance = { abs = 2.0 }
+source = "Figure 2I stacked bar (ALL, GPin-BF Chol)"
+
+[[target]]
+recipe = "fig2ijk"
+metric = "pct_all_gpi_core"
+kind = "figure"
+expected = 5.9
+tolerance = { abs = 2.0 }
+source = "Figure 2I stacked bar (ALL, GPi Core)"
+
+[[target]]
+recipe = "fig2ijk"
+metric = "pct_all_gpi_shell"
+kind = "figure"
+expected = 2.5
+tolerance = { abs = 2.0 }
+source = "Figure 2I stacked bar (ALL, GPi Shell)"
+
+[[target]]
+recipe = "fig2ijk"
+metric = "pct_d4_ap26_gpe_meis2_sox6"
+kind = "figure"
+expected = 27.2
+tolerance = { abs = 2.0 }
+source = "Figure 2I stacked bar (#4_AP26, GPe MEIS2-SOX6)"
+
+[[target]]
+recipe = "fig2ijk"
+metric = "pct_d4_ap26_gpe_sox6_ctxnd1"
+kind = "figure"
+expected = 27.7
+tolerance = { abs = 2.0 }
+source = "Figure 2I stacked bar (#4_AP26, GPe SOX6-CTXND1)"
+
+[[target]]
+recipe = "fig2ijk"
+metric = "pct_d4_ap26_cn_lhx6_gbx1"
+kind = "figure"
+expected = 24.8
+tolerance = { abs = 2.0 }
+source = "Figure 2I stacked bar (#4_AP26, CN LHX6-GBX1)"
+
+[[target]]
+recipe = "fig2ijk"
+metric = "pct_d4_ap26_gpin_bf_chol"
+kind = "figure"
+expected = 14.4
+tolerance = { abs = 2.0 }
+source = "Figure 2I stacked bar (#4_AP26, GPin-BF Chol)"
+
+[[target]]
+recipe = "fig2ijk"
+metric = "pct_d4_ap26_gpi_core"
+kind = "figure"
+expected = 1.5
+tolerance = { abs = 2.0 }
+source = "Figure 2I stacked bar (#4_AP26, GPi Core)"
+
+[[target]]
+recipe = "fig2ijk"
+metric = "pct_d4_ap26_gpi_shell"
+kind = "figure"
+expected = 3.5
+tolerance = { abs = 2.0 }
+source = "Figure 2I stacked bar (#4_AP26, GPi Shell)"
+
+[[target]]
+recipe = "fig2ijk"
+metric = "pct_d3_ap34_gpe_meis2_sox6"
+kind = "figure"
+expected = 32.2
+tolerance = { abs = 2.0 }
+source = "Figure 2I stacked bar (#3_AP34, GPe MEIS2-SOX6)"
+
+[[target]]
+recipe = "fig2ijk"
+metric = "pct_d3_ap34_gpe_sox6_ctxnd1"
+kind = "figure"
+expected = 20.3
+tolerance = { abs = 2.0 }
+source = "Figure 2I stacked bar (#3_AP34, GPe SOX6-CTXND1)"
+
+[[target]]
+recipe = "fig2ijk"
+metric = "pct_d3_ap34_cn_lhx6_gbx1"
+kind = "figure"
+expected = 23.8
+tolerance = { abs = 2.0 }
+source = "Figure 2I stacked bar (#3_AP34, CN LHX6-GBX1)"
+
+[[target]]
+recipe = "fig2ijk"
+metric = "pct_d3_ap34_gpin_bf_chol"
+kind = "figure"
+expected = 12.4
+tolerance = { abs = 2.0 }
+source = "Figure 2I stacked bar (#3_AP34, GPin-BF Chol)"
+
+[[target]]
+recipe = "fig2ijk"
+metric = "pct_d3_ap34_gpi_core"
+kind = "figure"
+expected = 8.4
+tolerance = { abs = 2.0 }
+source = "Figure 2I stacked bar (#3_AP34, GPi Core)"
+
+[[target]]
+recipe = "fig2ijk"
+metric = "pct_d3_ap34_gpi_shell"
+kind = "figure"
+expected = 1.5
+tolerance = { abs = 2.0 }
+source = "Figure 2I stacked bar (#3_AP34, GPi Shell)"
+
+[[target]]
+recipe = "fig2ijk"
+metric = "pct_d1_ap34_gpe_meis2_sox6"
+kind = "figure"
+expected = 27.2
+tolerance = { abs = 2.0 }
+source = "Figure 2I stacked bar (#1_AP34, GPe MEIS2-SOX6)"
+
+[[target]]
+recipe = "fig2ijk"
+metric = "pct_d1_ap34_gpe_sox6_ctxnd1"
+kind = "figure"
+expected = 28.7
+tolerance = { abs = 2.0 }
+source = "Figure 2I stacked bar (#1_AP34, GPe SOX6-CTXND1)"
+
+[[target]]
+recipe = "fig2ijk"
+metric = "pct_d1_ap34_cn_lhx6_gbx1"
+kind = "figure"
+expected = 17.8
+tolerance = { abs = 2.0 }
+source = "Figure 2I stacked bar (#1_AP34, CN LHX6-GBX1)"
+
+[[target]]
+recipe = "fig2ijk"
+metric = "pct_d1_ap34_gpin_bf_chol"
+kind = "figure"
+expected = 8.9
+tolerance = { abs = 2.0 }
+source = "Figure 2I stacked bar (#1_AP34, GPin-BF Chol)"
+
+[[target]]
+recipe = "fig2ijk"
+metric = "pct_d1_ap34_gpi_core"
+kind = "figure"
+expected = 12.4
+tolerance = { abs = 2.0 }
+source = "Figure 2I stacked bar (#1_AP34, GPi Core)"
+
+[[target]]
+recipe = "fig2ijk"
+metric = "pct_d1_ap34_gpi_shell"
+kind = "figure"
+expected = 3.5
+tolerance = { abs = 2.0 }
+source = "Figure 2I stacked bar (#1_AP34, GPi Shell)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_non_neuronal_pct__all__opc_oligo"
+kind = "figure"
+expected = 66.4
+tolerance = { abs = 1.5 }
+source = "Figure 3A left (ALL, OPC-Oligo %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_non_neuronal_pct__all__astro_epen"
+kind = "figure"
+expected = 17.7
+tolerance = { abs = 1.5 }
+source = "Figure 3A left (ALL, Astro-Epen %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_non_neuronal_pct__all__vascular"
+kind = "figure"
+expected = 11.6
+tolerance = { abs = 1.5 }
+source = "Figure 3A left (ALL, Vascular %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_non_neuronal_pct__all__immune"
+kind = "figure"
+expected = 3.4
+tolerance = { abs = 1.5 }
+source = "Figure 3A left (ALL, Immune %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_non_neuronal_pct__3_ap18__opc_oligo"
+kind = "figure"
+expected = 59.9
+tolerance = { abs = 1.5 }
+source = "Figure 3A left (#3 AP18, OPC-Oligo %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_non_neuronal_pct__3_ap18__astro_epen"
+kind = "figure"
+expected = 24.6
+tolerance = { abs = 1.5 }
+source = "Figure 3A left (#3 AP18, Astro-Epen %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_non_neuronal_pct__3_ap18__vascular"
+kind = "figure"
+expected = 10.8
+tolerance = { abs = 1.5 }
+source = "Figure 3A left (#3 AP18, Vascular %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_non_neuronal_pct__3_ap18__immune"
+kind = "figure"
+expected = 3.4
+tolerance = { abs = 1.5 }
+source = "Figure 3A left (#3 AP18, Immune %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_non_neuronal_pct__1_ap18__opc_oligo"
+kind = "figure"
+expected = 68.5
+tolerance = { abs = 1.5 }
+source = "Figure 3A left (#1 AP18, OPC-Oligo %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_non_neuronal_pct__1_ap18__astro_epen"
+kind = "figure"
+expected = 15.5
+tolerance = { abs = 1.5 }
+source = "Figure 3A left (#1 AP18, Astro-Epen %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_non_neuronal_pct__1_ap18__vascular"
+kind = "figure"
+expected = 12.5
+tolerance = { abs = 1.5 }
+source = "Figure 3A left (#1 AP18, Vascular %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_non_neuronal_pct__1_ap18__immune"
+kind = "figure"
+expected = 2.2
+tolerance = { abs = 1.5 }
+source = "Figure 3A left (#1 AP18, Immune %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_non_neuronal_pct__4_ap19__opc_oligo"
+kind = "figure"
+expected = 62.9
+tolerance = { abs = 1.5 }
+source = "Figure 3A left (#4 AP19, OPC-Oligo %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_non_neuronal_pct__4_ap19__astro_epen"
+kind = "figure"
+expected = 19.8
+tolerance = { abs = 1.5 }
+source = "Figure 3A left (#4 AP19, Astro-Epen %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_non_neuronal_pct__4_ap19__vascular"
+kind = "figure"
+expected = 12.9
+tolerance = { abs = 1.5 }
+source = "Figure 3A left (#4 AP19, Vascular %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_non_neuronal_pct__4_ap19__immune"
+kind = "figure"
+expected = 3.0
+tolerance = { abs = 1.5 }
+source = "Figure 3A left (#4 AP19, Immune %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_non_neuronal_pct__4_ap26__opc_oligo"
+kind = "figure"
+expected = 72.8
+tolerance = { abs = 1.5 }
+source = "Figure 3A left (#4 AP26, OPC-Oligo %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_non_neuronal_pct__4_ap26__astro_epen"
+kind = "figure"
+expected = 13.8
+tolerance = { abs = 1.5 }
+source = "Figure 3A left (#4 AP26, Astro-Epen %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_non_neuronal_pct__4_ap26__vascular"
+kind = "figure"
+expected = 10.3
+tolerance = { abs = 1.5 }
+source = "Figure 3A left (#4 AP26, Vascular %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_non_neuronal_pct__4_ap26__immune"
+kind = "figure"
+expected = 2.2
+tolerance = { abs = 1.5 }
+source = "Figure 3A left (#4 AP26, Immune %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_non_neuronal_pct__3_ap34__opc_oligo"
+kind = "figure"
+expected = 57.3
+tolerance = { abs = 1.5 }
+source = "Figure 3A left (#3 AP34, OPC-Oligo %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_non_neuronal_pct__3_ap34__astro_epen"
+kind = "figure"
+expected = 25.0
+tolerance = { abs = 1.5 }
+source = "Figure 3A left (#3 AP34, Astro-Epen %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_non_neuronal_pct__3_ap34__vascular"
+kind = "figure"
+expected = 12.9
+tolerance = { abs = 1.5 }
+source = "Figure 3A left (#3 AP34, Vascular %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_non_neuronal_pct__3_ap34__immune"
+kind = "figure"
+expected = 3.4
+tolerance = { abs = 1.5 }
+source = "Figure 3A left (#3 AP34, Immune %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_non_neuronal_pct__1_ap34__opc_oligo"
+kind = "figure"
+expected = 68.1
+tolerance = { abs = 1.5 }
+source = "Figure 3A left (#1 AP34, OPC-Oligo %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_non_neuronal_pct__1_ap34__astro_epen"
+kind = "figure"
+expected = 14.2
+tolerance = { abs = 1.5 }
+source = "Figure 3A left (#1 AP34, Astro-Epen %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_non_neuronal_pct__1_ap34__vascular"
+kind = "figure"
+expected = 10.8
+tolerance = { abs = 1.5 }
+source = "Figure 3A left (#1 AP34, Vascular %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_non_neuronal_pct__1_ap34__immune"
+kind = "figure"
+expected = 5.2
+tolerance = { abs = 1.5 }
+source = "Figure 3A left (#1 AP34, Immune %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_opc_oligo_pct__all__oligo_opalin"
+kind = "figure"
+expected = 43.1
+tolerance = { abs = 1.5 }
+source = "Figure 3A right (ALL, Oligo OPALIN %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_opc_oligo_pct__all__imoligo"
+kind = "figure"
+expected = 37.9
+tolerance = { abs = 1.5 }
+source = "Figure 3A right (ALL, ImOligo %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_opc_oligo_pct__all__oligo_plekhg1"
+kind = "figure"
+expected = 10.8
+tolerance = { abs = 1.5 }
+source = "Figure 3A right (ALL, Oligo PLEKHG1 %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_opc_oligo_pct__all__opc"
+kind = "figure"
+expected = 4.7
+tolerance = { abs = 1.5 }
+source = "Figure 3A right (ALL, OPC %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_opc_oligo_pct__all__cop"
+kind = "figure"
+expected = 2.2
+tolerance = { abs = 1.5 }
+source = "Figure 3A right (ALL, COP %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_opc_oligo_pct__3_ap18__oligo_opalin"
+kind = "figure"
+expected = 37.9
+tolerance = { abs = 1.5 }
+source = "Figure 3A right (#3 AP18, Oligo OPALIN %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_opc_oligo_pct__3_ap18__imoligo"
+kind = "figure"
+expected = 40.1
+tolerance = { abs = 1.5 }
+source = "Figure 3A right (#3 AP18, ImOligo %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_opc_oligo_pct__3_ap18__oligo_plekhg1"
+kind = "figure"
+expected = 10.3
+tolerance = { abs = 1.5 }
+source = "Figure 3A right (#3 AP18, Oligo PLEKHG1 %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_opc_oligo_pct__3_ap18__opc"
+kind = "figure"
+expected = 6.9
+tolerance = { abs = 1.5 }
+source = "Figure 3A right (#3 AP18, OPC %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_opc_oligo_pct__3_ap18__cop"
+kind = "figure"
+expected = 4.3
+tolerance = { abs = 1.5 }
+source = "Figure 3A right (#3 AP18, COP %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_opc_oligo_pct__1_ap18__oligo_opalin"
+kind = "figure"
+expected = 36.2
+tolerance = { abs = 1.5 }
+source = "Figure 3A right (#1 AP18, Oligo OPALIN %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_opc_oligo_pct__1_ap18__imoligo"
+kind = "figure"
+expected = 40.1
+tolerance = { abs = 1.5 }
+source = "Figure 3A right (#1 AP18, ImOligo %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_opc_oligo_pct__1_ap18__oligo_plekhg1"
+kind = "figure"
+expected = 13.8
+tolerance = { abs = 1.5 }
+source = "Figure 3A right (#1 AP18, Oligo PLEKHG1 %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_opc_oligo_pct__1_ap18__opc"
+kind = "figure"
+expected = 5.2
+tolerance = { abs = 1.5 }
+source = "Figure 3A right (#1 AP18, OPC %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_opc_oligo_pct__1_ap18__cop"
+kind = "figure"
+expected = 3.4
+tolerance = { abs = 1.5 }
+source = "Figure 3A right (#1 AP18, COP %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_opc_oligo_pct__4_ap19__oligo_opalin"
+kind = "figure"
+expected = 56.0
+tolerance = { abs = 1.5 }
+source = "Figure 3A right (#4 AP19, Oligo OPALIN %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_opc_oligo_pct__4_ap19__imoligo"
+kind = "figure"
+expected = 30.2
+tolerance = { abs = 1.5 }
+source = "Figure 3A right (#4 AP19, ImOligo %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_opc_oligo_pct__4_ap19__oligo_plekhg1"
+kind = "figure"
+expected = 8.2
+tolerance = { abs = 1.5 }
+source = "Figure 3A right (#4 AP19, Oligo PLEKHG1 %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_opc_oligo_pct__4_ap19__opc"
+kind = "figure"
+expected = 4.3
+tolerance = { abs = 1.5 }
+source = "Figure 3A right (#4 AP19, OPC %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_opc_oligo_pct__4_ap19__cop"
+kind = "figure"
+expected = 0.4
+tolerance = { abs = 1.5 }
+source = "Figure 3A right (#4 AP19, COP %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_opc_oligo_pct__4_ap26__oligo_opalin"
+kind = "figure"
+expected = 56.0
+tolerance = { abs = 1.5 }
+source = "Figure 3A right (#4 AP26, Oligo OPALIN %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_opc_oligo_pct__4_ap26__imoligo"
+kind = "figure"
+expected = 30.6
+tolerance = { abs = 1.5 }
+source = "Figure 3A right (#4 AP26, ImOligo %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_opc_oligo_pct__4_ap26__oligo_plekhg1"
+kind = "figure"
+expected = 9.1
+tolerance = { abs = 1.5 }
+source = "Figure 3A right (#4 AP26, Oligo PLEKHG1 %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_opc_oligo_pct__4_ap26__opc"
+kind = "figure"
+expected = 2.6
+tolerance = { abs = 1.5 }
+source = "Figure 3A right (#4 AP26, OPC %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_opc_oligo_pct__4_ap26__cop"
+kind = "figure"
+expected = 0.9
+tolerance = { abs = 1.5 }
+source = "Figure 3A right (#4 AP26, COP %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_opc_oligo_pct__3_ap34__oligo_opalin"
+kind = "figure"
+expected = 25.4
+tolerance = { abs = 1.5 }
+source = "Figure 3A right (#3 AP34, Oligo OPALIN %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_opc_oligo_pct__3_ap34__imoligo"
+kind = "figure"
+expected = 55.2
+tolerance = { abs = 1.5 }
+source = "Figure 3A right (#3 AP34, ImOligo %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_opc_oligo_pct__3_ap34__oligo_plekhg1"
+kind = "figure"
+expected = 7.8
+tolerance = { abs = 1.5 }
+source = "Figure 3A right (#3 AP34, Oligo PLEKHG1 %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_opc_oligo_pct__3_ap34__opc"
+kind = "figure"
+expected = 7.3
+tolerance = { abs = 1.5 }
+source = "Figure 3A right (#3 AP34, OPC %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_opc_oligo_pct__3_ap34__cop"
+kind = "figure"
+expected = 3.0
+tolerance = { abs = 1.5 }
+source = "Figure 3A right (#3 AP34, COP %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_opc_oligo_pct__1_ap34__oligo_opalin"
+kind = "figure"
+expected = 39.7
+tolerance = { abs = 1.5 }
+source = "Figure 3A right (#1 AP34, Oligo OPALIN %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_opc_oligo_pct__1_ap34__imoligo"
+kind = "figure"
+expected = 38.4
+tolerance = { abs = 1.5 }
+source = "Figure 3A right (#1 AP34, ImOligo %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_opc_oligo_pct__1_ap34__oligo_plekhg1"
+kind = "figure"
+expected = 14.2
+tolerance = { abs = 1.5 }
+source = "Figure 3A right (#1 AP34, Oligo PLEKHG1 %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_opc_oligo_pct__1_ap34__opc"
+kind = "figure"
+expected = 4.7
+tolerance = { abs = 1.5 }
+source = "Figure 3A right (#1 AP34, OPC %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3a_opc_oligo_pct__1_ap34__cop"
+kind = "figure"
+expected = 2.2
+tolerance = { abs = 1.5 }
+source = "Figure 3A right (#1 AP34, COP %)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3c_opalin_zscore_4sec__opalin"
+kind = "figure"
+expected = 0.25
+tolerance = { range = [0.1, 0.5] }
+source = "Figure 3C (OPALIN z-score in Oligo OPALIN)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3c_plekhg1_zscore_4sec__opalin"
+kind = "figure"
+expected = -0.5
+tolerance = { range = [-2.0, -0.25] }
+source = "Figure 3C (OPALIN z-score in Oligo PLEKHG1)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3c_plekhg1_zscore_4sec__mobp"
+kind = "figure"
+expected = 0.45
+tolerance = { range = [0.2, 1.5] }
+source = "Figure 3C (MOBP z-score in Oligo PLEKHG1)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3c_top10_opalin_higher_count"
+kind = "figure"
+expected = 10
+tolerance = { exact = true }
+source = "Figure 3C (all 10 OPALIN markers enriched in Oligo OPALIN)"
+
+[[target]]
+recipe = "fig3abc"
+metric = "fig3c_bottom10_plekhg1_higher_count"
+kind = "figure"
+expected = 10
+tolerance = { exact = true }
+source = "Figure 3C (all 10 PLEKHG1 markers enriched in Oligo PLEKHG1)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3d_n_subtypes"
+kind = "figure"
+expected = 6
+tolerance = { exact = true }
+source = "Figure 3D (6 astrocyte subtypes)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3e_n_genes"
+kind = "figure"
+expected = 46
+tolerance = { exact = true }
+source = "Figure 3E (46 marker genes on x-axis)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3e_subtype_top_marker_zscore__wm_astro_aqp1"
+kind = "figure"
+expected = 0.9
+tolerance = { range = [0.4, 2.5] }
+source = "Figure 3E (WM_Astro AQP1 enriched)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3e_subtype_top_marker_zscore__str_astro_2_adgrv1"
+kind = "figure"
+expected = 1.0
+tolerance = { range = [0.5, 2.5] }
+source = "Figure 3E (STR_Astro-2 ADGRV1 enriched)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3e_subtype_top_marker_zscore__gp_th_astro_slc6a11"
+kind = "figure"
+expected = 1.2
+tolerance = { range = [0.6, 2.5] }
+source = "Figure 3E (GP-TH_Astro SLC6A11 enriched)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3e_subtype_top_marker_zscore__ventricle_astro_abi3bp"
+kind = "figure"
+expected = 1.5
+tolerance = { range = [0.8, 3.0] }
+source = "Figure 3E (Ventricle_Astro ABI3BP enriched)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3e_subtype_top_marker_zscore__imastro_dock8"
+kind = "figure"
+expected = 1.8
+tolerance = { range = [1.0, 3.5] }
+source = "Figure 3E (ImAstro DOCK8 enriched)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3e_subtype_top_marker_zscore__str_astro_1_chi3l1"
+kind = "figure"
+expected = 0.5
+tolerance = { range = [0.2, 1.5] }
+source = "Figure 3E (STR_Astro-1 CHI3L1 enriched)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3d_zenodo_log_count_min"
+kind = "discrepancy"
+expected = 0.0
+tolerance = { abs = 0.01 }
+source = "Figure 3D (archived astrocyte layers['log_count'] non-negativity)"
+required = false
+note = "In-place sc.pp.scale after uncopied assignment overwrote archived layers['log_count'] with z-scores (min -4.15); true log1p in astrocyte_subclustering.h5ad has min 0.0 and r=1.000 correlation."
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__all__str_astro_1"
+kind = "discrepancy"
+expected = 25.9
+tolerance = { abs = 1.5 }
+source = "Figure 3F (ALL, STR_Astro-1 %)"
+required = false
+note = "Observed 19.91% vs 300-DPI digitized 25.9%; archived astrocyte subclustering covers 4 original sections so #1 AP18 and #3 AP34 are PCA-kNN projected."
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__all__str_astro_2"
+kind = "discrepancy"
+expected = 24.1
+tolerance = { abs = 1.5 }
+source = "Figure 3F (ALL, STR_Astro-2 %)"
+required = false
+note = "Observed 29.93% vs 300-DPI digitized 24.1%; archived astrocyte subclustering covers 4 original sections so #1 AP18 and #3 AP34 are PCA-kNN projected."
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__all__wm_astro"
+kind = "discrepancy"
+expected = 17.7
+tolerance = { abs = 1.5 }
+source = "Figure 3F (ALL, WM_Astro %)"
+required = false
+note = "Observed 19.97% vs 300-DPI digitized 17.7%; archived astrocyte subclustering covers 4 original sections so #1 AP18 and #3 AP34 are PCA-kNN projected."
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__all__gp_th_astro"
+kind = "figure"
+expected = 16.8
+tolerance = { abs = 1.5 }
+source = "Figure 3F (ALL, GP-TH_Astro %)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__all__imastro"
+kind = "figure"
+expected = 12.5
+tolerance = { abs = 1.5 }
+source = "Figure 3F (ALL, ImAstro %)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__all__ventricle_astro"
+kind = "figure"
+expected = 2.6
+tolerance = { abs = 1.5 }
+source = "Figure 3F (ALL, Ventricle_Astro %)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__3_ap18__str_astro_1"
+kind = "figure"
+expected = 21.6
+tolerance = { abs = 1.5 }
+source = "Figure 3F (#3 AP18, STR_Astro-1 %)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__3_ap18__str_astro_2"
+kind = "figure"
+expected = 43.1
+tolerance = { abs = 1.5 }
+source = "Figure 3F (#3 AP18, STR_Astro-2 %)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__3_ap18__wm_astro"
+kind = "figure"
+expected = 14.7
+tolerance = { abs = 1.5 }
+source = "Figure 3F (#3 AP18, WM_Astro %)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__3_ap18__gp_th_astro"
+kind = "figure"
+expected = 7.8
+tolerance = { abs = 1.5 }
+source = "Figure 3F (#3 AP18, GP-TH_Astro %)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__3_ap18__imastro"
+kind = "figure"
+expected = 11.2
+tolerance = { abs = 1.5 }
+source = "Figure 3F (#3 AP18, ImAstro %)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__3_ap18__ventricle_astro"
+kind = "figure"
+expected = 0.9
+tolerance = { abs = 1.5 }
+source = "Figure 3F (#3 AP18, Ventricle_Astro %)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__1_ap18__str_astro_1"
+kind = "discrepancy"
+expected = 27.2
+tolerance = { abs = 1.5 }
+source = "Figure 3F (#1 AP18, STR_Astro-1 %)"
+required = false
+note = "Observed 10.29% vs 300-DPI digitized 27.2%; archived astrocyte subclustering covers 4 original sections so #1 AP18 and #3 AP34 are PCA-kNN projected."
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__1_ap18__str_astro_2"
+kind = "discrepancy"
+expected = 50.0
+tolerance = { abs = 1.5 }
+source = "Figure 3F (#1 AP18, STR_Astro-2 %)"
+required = false
+note = "Observed 63.97% vs 300-DPI digitized 50.0%; archived astrocyte subclustering covers 4 original sections so #1 AP18 and #3 AP34 are PCA-kNN projected."
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__1_ap18__wm_astro"
+kind = "discrepancy"
+expected = 6.0
+tolerance = { abs = 1.5 }
+source = "Figure 3F (#1 AP18, WM_Astro %)"
+required = false
+note = "Observed 8.74% vs 300-DPI digitized 6.0%; archived astrocyte subclustering covers 4 original sections so #1 AP18 and #3 AP34 are PCA-kNN projected."
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__1_ap18__gp_th_astro"
+kind = "discrepancy"
+expected = 6.5
+tolerance = { abs = 1.5 }
+source = "Figure 3F (#1 AP18, GP-TH_Astro %)"
+required = false
+note = "Observed 4.13% vs 300-DPI digitized 6.5%; archived astrocyte subclustering covers 4 original sections so #1 AP18 and #3 AP34 are PCA-kNN projected."
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__1_ap18__imastro"
+kind = "discrepancy"
+expected = 8.6
+tolerance = { abs = 1.5 }
+source = "Figure 3F (#1 AP18, ImAstro %)"
+required = false
+note = "Observed 12.58% vs 300-DPI digitized 8.6%; archived astrocyte subclustering covers 4 original sections so #1 AP18 and #3 AP34 are PCA-kNN projected."
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__1_ap18__ventricle_astro"
+kind = "figure"
+expected = 1.3
+tolerance = { abs = 1.5 }
+source = "Figure 3F (#1 AP18, Ventricle_Astro %)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__4_ap19__str_astro_1"
+kind = "figure"
+expected = 29.3
+tolerance = { abs = 1.5 }
+source = "Figure 3F (#4 AP19, STR_Astro-1 %)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__4_ap19__str_astro_2"
+kind = "figure"
+expected = 20.7
+tolerance = { abs = 1.5 }
+source = "Figure 3F (#4 AP19, STR_Astro-2 %)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__4_ap19__wm_astro"
+kind = "figure"
+expected = 21.1
+tolerance = { abs = 1.5 }
+source = "Figure 3F (#4 AP19, WM_Astro %)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__4_ap19__gp_th_astro"
+kind = "figure"
+expected = 8.2
+tolerance = { abs = 1.5 }
+source = "Figure 3F (#4 AP19, GP-TH_Astro %)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__4_ap19__imastro"
+kind = "figure"
+expected = 13.4
+tolerance = { abs = 1.5 }
+source = "Figure 3F (#4 AP19, ImAstro %)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__4_ap19__ventricle_astro"
+kind = "figure"
+expected = 6.9
+tolerance = { abs = 1.5 }
+source = "Figure 3F (#4 AP19, Ventricle_Astro %)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__4_ap26__str_astro_1"
+kind = "figure"
+expected = 27.2
+tolerance = { abs = 1.5 }
+source = "Figure 3F (#4 AP26, STR_Astro-1 %)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__4_ap26__str_astro_2"
+kind = "figure"
+expected = 14.2
+tolerance = { abs = 1.5 }
+source = "Figure 3F (#4 AP26, STR_Astro-2 %)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__4_ap26__wm_astro"
+kind = "figure"
+expected = 24.6
+tolerance = { abs = 1.5 }
+source = "Figure 3F (#4 AP26, WM_Astro %)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__4_ap26__gp_th_astro"
+kind = "figure"
+expected = 14.7
+tolerance = { abs = 1.5 }
+source = "Figure 3F (#4 AP26, GP-TH_Astro %)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__4_ap26__imastro"
+kind = "figure"
+expected = 17.2
+tolerance = { abs = 1.5 }
+source = "Figure 3F (#4 AP26, ImAstro %)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__4_ap26__ventricle_astro"
+kind = "figure"
+expected = 1.3
+tolerance = { abs = 1.5 }
+source = "Figure 3F (#4 AP26, Ventricle_Astro %)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__3_ap34__str_astro_1"
+kind = "discrepancy"
+expected = 39.2
+tolerance = { abs = 1.5 }
+source = "Figure 3F (#3 AP34, STR_Astro-1 %)"
+required = false
+note = "Observed 24.28% vs 300-DPI digitized 39.2%; archived astrocyte subclustering covers 4 original sections so #1 AP18 and #3 AP34 are PCA-kNN projected."
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__3_ap34__str_astro_2"
+kind = "discrepancy"
+expected = 9.1
+tolerance = { abs = 1.5 }
+source = "Figure 3F (#3 AP34, STR_Astro-2 %)"
+required = false
+note = "Observed 17.40% vs 300-DPI digitized 9.1%; archived astrocyte subclustering covers 4 original sections so #1 AP18 and #3 AP34 are PCA-kNN projected."
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__3_ap34__wm_astro"
+kind = "discrepancy"
+expected = 16.8
+tolerance = { abs = 1.5 }
+source = "Figure 3F (#3 AP34, WM_Astro %)"
+required = false
+note = "Observed 27.70% vs 300-DPI digitized 16.8%; archived astrocyte subclustering covers 4 original sections so #1 AP18 and #3 AP34 are PCA-kNN projected."
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__3_ap34__gp_th_astro"
+kind = "figure"
+expected = 21.6
+tolerance = { abs = 1.5 }
+source = "Figure 3F (#3 AP34, GP-TH_Astro %)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__3_ap34__imastro"
+kind = "figure"
+expected = 9.5
+tolerance = { abs = 1.5 }
+source = "Figure 3F (#3 AP34, ImAstro %)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__3_ap34__ventricle_astro"
+kind = "discrepancy"
+expected = 3.4
+tolerance = { abs = 1.5 }
+source = "Figure 3F (#3 AP34, Ventricle_Astro %)"
+required = false
+note = "Observed 0.24% vs 300-DPI digitized 3.4%; archived astrocyte subclustering covers 4 original sections so #1 AP18 and #3 AP34 are PCA-kNN projected."
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__1_ap34__str_astro_1"
+kind = "figure"
+expected = 9.9
+tolerance = { abs = 1.5 }
+source = "Figure 3F (#1 AP34, STR_Astro-1 %)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__1_ap34__str_astro_2"
+kind = "figure"
+expected = 25.9
+tolerance = { abs = 1.5 }
+source = "Figure 3F (#1 AP34, STR_Astro-2 %)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__1_ap34__wm_astro"
+kind = "figure"
+expected = 19.0
+tolerance = { abs = 1.5 }
+source = "Figure 3F (#1 AP34, WM_Astro %)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__1_ap34__gp_th_astro"
+kind = "figure"
+expected = 29.3
+tolerance = { abs = 1.5 }
+source = "Figure 3F (#1 AP34, GP-TH_Astro %)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__1_ap34__imastro"
+kind = "figure"
+expected = 14.7
+tolerance = { abs = 1.5 }
+source = "Figure 3F (#1 AP34, ImAstro %)"
+
+[[target]]
+recipe = "fig3def"
+metric = "fig3f_pct_by_section__1_ap34__ventricle_astro"
+kind = "figure"
+expected = 0.9
+tolerance = { abs = 1.5 }
+source = "Figure 3F (#1 AP34, Ventricle_Astro %)"
+
+[[target]]
+recipe = "fig3ghij"
+metric = "fig3h_wm_astro_aqp1_mean_z"
+kind = "figure"
+expected = 0.9
+tolerance = { range = [0.5, 2.0] }
+source = "Figure 3H (AQP1 enriched in WM_Astro)"
+
+[[target]]
+recipe = "fig3ghij"
+metric = "fig3h_other_astro_aqp1_mean_z"
+kind = "figure"
+expected = -0.2
+tolerance = { range = [-1.0, 0.0] }
+source = "Figure 3H (AQP1 low outside WM_Astro)"
+
+[[target]]
+recipe = "fig3ghij"
+metric = "fig3i_str_astro2_adgrv1_mean_z"
+kind = "figure"
+expected = 1.1
+tolerance = { range = [0.6, 2.0] }
+source = "Figure 3I (ADGRV1 enriched in STR_Astro-2)"
+
+[[target]]
+recipe = "fig3ghij"
+metric = "fig3i_other_astro_adgrv1_mean_z"
+kind = "figure"
+expected = -0.4
+tolerance = { range = [-1.0, 0.0] }
+source = "Figure 3I (ADGRV1 low outside STR_Astro-2)"
+
+[[target]]
+recipe = "fig3ghij"
+metric = "fig3j_gpth_astro_slc6a11_mean_z"
+kind = "figure"
+expected = 1.4
+tolerance = { range = [0.8, 2.5] }
+source = "Figure 3J (SLC6A11 enriched in GP-TH_Astro)"
+
+[[target]]
+recipe = "fig3ghij"
+metric = "fig3j_other_astro_slc6a11_mean_z"
+kind = "figure"
+expected = -0.3
+tolerance = { range = [-1.0, 0.0] }
+source = "Figure 3J (SLC6A11 low outside GP-TH_Astro)"
+
+[[target]]
+recipe = "fig3ghij"
+metric = "log_count_zscore_vs_true_log1p_corr__1_ap34_aqp1_r"
+kind = "figure"
+expected = 1.0
+tolerance = { abs = 0.001 }
+source = "Figure 3H (z-scored vs true log1p rank parity)"
+
+[[target]]
+recipe = "fig4e"
+metric = "n_genes_ranked_neuronal"
+kind = "figure"
+expected = 193
+tolerance = { abs = 10 }
+source = "Figure 4E (x-axis neuronal gene count ~193)"
+
+[[target]]
+recipe = "fig4e"
+metric = "positive_labeled_lfc__drd1"
+kind = "figure"
+expected = 1.4
+tolerance = { abs = 0.15 }
+source = "Figure 4E (DRD1 D1-D2 log fold change)"
+
+[[target]]
+recipe = "fig4e"
+metric = "positive_labeled_lfc__reln"
+kind = "figure"
+expected = 1.32
+tolerance = { abs = 0.15 }
+source = "Figure 4E (RELN D1-D2 log fold change)"
+
+[[target]]
+recipe = "fig4e"
+metric = "positive_labeled_lfc__cnr1"
+kind = "figure"
+expected = 0.89
+tolerance = { abs = 0.15 }
+source = "Figure 4E (CNR1 D1-D2 log fold change)"
+
+[[target]]
+recipe = "fig4e"
+metric = "positive_labeled_lfc__galnt18"
+kind = "figure"
+expected = 0.58
+tolerance = { abs = 0.15 }
+source = "Figure 4E (GALNT18 D1-D2 log fold change)"
+
+[[target]]
+recipe = "fig4e"
+metric = "positive_labeled_lfc__ntrk3"
+kind = "figure"
+expected = 0.37
+tolerance = { abs = 0.15 }
+source = "Figure 4E (NTRK3 D1-D2 log fold change)"
+
+[[target]]
+recipe = "fig4e"
+metric = "positive_labeled_lfc__grm1"
+kind = "figure"
+expected = 0.35
+tolerance = { abs = 0.15 }
+source = "Figure 4E (GRM1 D1-D2 log fold change)"
+
+[[target]]
+recipe = "fig4e"
+metric = "positive_labeled_lfc__adam23"
+kind = "figure"
+expected = 0.34
+tolerance = { abs = 0.15 }
+source = "Figure 4E (ADAM23 D1-D2 log fold change)"
+
+[[target]]
+recipe = "fig4e"
+metric = "positive_labeled_lfc__slit2"
+kind = "figure"
+expected = 0.33
+tolerance = { abs = 0.15 }
+source = "Figure 4E (SLIT2 D1-D2 log fold change)"
+
+[[target]]
+recipe = "fig4e"
+metric = "negative_labeled_lfc__drd2"
+kind = "figure"
+expected = -1.68
+tolerance = { abs = 0.15 }
+source = "Figure 4E (DRD2 D1-D2 log fold change)"
+
+[[target]]
+recipe = "fig4e"
+metric = "negative_labeled_lfc__penk"
+kind = "figure"
+expected = -1.43
+tolerance = { abs = 0.15 }
+source = "Figure 4E (PENK D1-D2 log fold change)"
+
+[[target]]
+recipe = "fig4e"
+metric = "negative_labeled_lfc__grik3"
+kind = "figure"
+expected = -1.17
+tolerance = { abs = 0.15 }
+source = "Figure 4E (GRIK3 D1-D2 log fold change)"
+
+[[target]]
+recipe = "fig4e"
+metric = "negative_labeled_lfc__nos1"
+kind = "figure"
+expected = -0.84
+tolerance = { abs = 0.15 }
+source = "Figure 4E (NOS1 D1-D2 log fold change)"
+
+[[target]]
+recipe = "fig4e"
+metric = "negative_labeled_lfc__oprd1"
+kind = "figure"
+expected = -0.66
+tolerance = { abs = 0.15 }
+source = "Figure 4E (OPRD1 D1-D2 log fold change)"
+
+[[target]]
+recipe = "fig4e"
+metric = "negative_labeled_lfc__chrm3"
+kind = "figure"
+expected = -0.33
+tolerance = { abs = 0.15 }
+source = "Figure 4E (CHRM3 D1-D2 log fold change)"
+
+[[target]]
+recipe = "fig4jkm"
+metric = "fig4jk_means_ln_cp10k1__gpe_neurons__sema3e_mean"
+kind = "figure"
+expected = 0.52
+tolerance = { abs = 0.06 }
+source = "Figure 4J (GPe Neurons SEMA3E snRNA-seq mean)"
+
+[[target]]
+recipe = "fig4jkm"
+metric = "fig4jk_means_ln_cp10k1__gpi_neurons__sema3e_mean"
+kind = "figure"
+expected = 0.078
+tolerance = { abs = 0.06 }
+source = "Figure 4J (GPi Neurons SEMA3E snRNA-seq mean)"
+
+[[target]]
+recipe = "fig4jkm"
+metric = "fig4jk_means_ln_cp10k1__strd_d1_matrix__sema3e_mean"
+kind = "figure"
+expected = 0.053
+tolerance = { abs = 0.06 }
+source = "Figure 4J (STRd D1 Matrix SEMA3E snRNA-seq mean)"
+
+[[target]]
+recipe = "fig4jkm"
+metric = "fig4jk_means_ln_cp10k1__strd_d2_matrix__sema3e_mean"
+kind = "figure"
+expected = 0.028
+tolerance = { abs = 0.06 }
+source = "Figure 4J (STRd D2 Matrix SEMA3E snRNA-seq mean)"
+
+[[target]]
+recipe = "fig4jkm"
+metric = "fig4jk_means_ln_cp10k1__gpe_neurons__sema5a_mean"
+kind = "figure"
+expected = 0.425
+tolerance = { abs = 0.06 }
+source = "Figure 4K (GPe Neurons SEMA5A snRNA-seq mean)"
+
+[[target]]
+recipe = "fig4jkm"
+metric = "fig4jk_means_ln_cp10k1__gpi_neurons__sema5a_mean"
+kind = "figure"
+expected = 1.163
+tolerance = { abs = 0.06 }
+source = "Figure 4K (GPi Neurons SEMA5A snRNA-seq mean)"
+
+[[target]]
+recipe = "fig4jkm"
+metric = "fig4jk_means_ln_cp10k1__strd_d1_matrix__sema5a_mean"
+kind = "figure"
+expected = 0.266
+tolerance = { abs = 0.06 }
+source = "Figure 4K (STRd D1 Matrix SEMA5A snRNA-seq mean)"
+
+[[target]]
+recipe = "fig4jkm"
+metric = "fig4jk_means_ln_cp10k1__strd_d2_matrix__sema5a_mean"
+kind = "figure"
+expected = 0.147
+tolerance = { abs = 0.06 }
+source = "Figure 4K (STRd D2 Matrix SEMA5A snRNA-seq mean)"
+
+[[target]]
+recipe = "fig4jkm"
+metric = "fig4m_quantiles_ln_cp10k1__strd_d2_matrix__penk_median"
+kind = "figure"
+expected = 1.4
+tolerance = { abs = 0.2 }
+source = "Figure 4M (D2 Matrix SPN PENK median)"
+
+[[target]]
+recipe = "fig4jkm"
+metric = "fig4m_quantiles_ln_cp10k1__strd_d1_matrix__penk_median"
+kind = "figure"
+expected = 0.0
+tolerance = { abs = 0.1 }
+source = "Figure 4M (D1 Matrix SPN PENK median)"
+
+[[target]]
+recipe = "fig4jkm"
+metric = "fig4m_quantiles_ln_cp10k1__strd_d1_matrix__tac1_median"
+kind = "figure"
+expected = 0.85
+tolerance = { abs = 0.2 }
+source = "Figure 4M (D1 Matrix SPN TAC1 median)"
+
+[[target]]
+recipe = "fig4jkm"
+metric = "fig4m_quantiles_ln_cp10k1__strd_d2_matrix__tac1_median"
+kind = "figure"
+expected = 0.0
+tolerance = { abs = 0.1 }
+source = "Figure 4M (D2 Matrix SPN TAC1 median)"
+
+[[target]]
+recipe = "fig5ab"
+metric = "n_spatial_modules"
+kind = "figure"
+expected = 14
+tolerance = { exact = true }
+source = "Figure 5B (14 MERFISH+ global spatial modules)"
+
+[[target]]
+recipe = "fig5ab"
+metric = "n_sections_fig5b"
+kind = "figure"
+expected = 4
+tolerance = { exact = true }
+source = "Figure 5B (4 human MERFISH+ sections)"
+
+[[target]]
+recipe = "fig5ab"
+metric = "fig5a_ap34_n_cells"
+kind = "figure"
+expected = 1124161
+tolerance = { exact = true }
+source = "Figure 5A (#1 AP34 cell count in Dryad matrix)"
+
+[[target]]
+recipe = "fig5c"
+metric = "n_modules"
+kind = "figure"
+expected = 13
+tolerance = { exact = true }
+source = "Figure 5C (13 spatial module columns)"
+
+[[target]]
+recipe = "fig5c"
+metric = "n_cell_types"
+kind = "figure"
+expected = 57
+tolerance = { exact = true }
+source = "Figure 5C (57 basal ganglia cell-type rows)"
+
+[[target]]
+recipe = "fig5c"
+metric = "key_enrichments__gpi_core_gpi__sig_score"
+kind = "figure"
+expected = 2.5
+tolerance = { range = [2.0, 4.5] }
+source = "Figure 5C (GPi Core strong enrichment in GPi)"
+
+[[target]]
+recipe = "fig5c"
+metric = "key_enrichments__gpi_shell_gpi__sig_score"
+kind = "figure"
+expected = 2.5
+tolerance = { range = [2.0, 4.5] }
+source = "Figure 5C (GPi Shell strong enrichment in GPi)"
+
+[[target]]
+recipe = "fig5c"
+metric = "key_enrichments__strv_d1_nac_core__sig_score"
+kind = "figure"
+expected = 2.2
+tolerance = { range = [1.5, 3.5] }
+source = "Figure 5C (STRv D1 strong enrichment in NAc_core)"
+
+[[target]]
+recipe = "fig5c"
+metric = "key_enrichments__ependymal_ependymal_zone__sig_score"
+kind = "figure"
+expected = 2.5
+tolerance = { range = [2.0, 5.0] }
+source = "Figure 5C (Ependymal strong enrichment in Ependymal_zone)"
+
+[[target]]
+recipe = "fig5c"
+metric = "key_enrichments__str_pthlh_pvalb_caudate__sig_score"
+kind = "figure"
+expected = 1.2
+tolerance = { range = [0.8, 2.0] }
+source = "Figure 5C (STR PTHLH-PVALB enriched in Caudate)"
+
+[[target]]
+recipe = "fig5c"
+metric = "key_enrichments__strd_chol_putamen__sig_score"
+kind = "figure"
+expected = 1.2
+tolerance = { range = [0.8, 2.0] }
+source = "Figure 5C (STRd Chol enriched in Putamen)"
+
+[[target]]
+recipe = "fig5de"
+metric = "fig5d_pthlh_4sec_zenodo__oe_ca_mean"
+kind = "figure"
+expected = 1.479
+tolerance = { abs = 0.05 }
+source = "Figure 5D (STR-PTHLH-PVALB Caudate bar, 4-sec O/E)"
+
+[[target]]
+recipe = "fig5de"
+metric = "fig5d_pthlh_4sec_zenodo__oe_pu_mean"
+kind = "figure"
+expected = 0.738
+tolerance = { abs = 0.05 }
+source = "Figure 5D (STR-PTHLH-PVALB Putamen bar, 4-sec O/E)"
+
+[[target]]
+recipe = "fig5de"
+metric = "fig5d_pthlh_4sec_zenodo__oe_ranksums_p"
+kind = "figure"
+expected = 0.021
+tolerance = { abs = 0.002 }
+source = "Figure 5D (Wilcoxon rank-sum p = 0.021)"
+
+[[target]]
+recipe = "fig5de"
+metric = "fig5e_chol_4sec_zenodo__oe_ca_mean"
+kind = "figure"
+expected = 0.496
+tolerance = { abs = 0.05 }
+source = "Figure 5E (STRd Chol Caudate bar, 4-sec O/E)"
+
+[[target]]
+recipe = "fig5de"
+metric = "fig5e_chol_4sec_zenodo__oe_pu_mean"
+kind = "figure"
+expected = 1.25
+tolerance = { abs = 0.05 }
+source = "Figure 5E (STRd Chol Putamen bar, 4-sec O/E)"
+
+[[target]]
+recipe = "fig5de"
+metric = "fig5e_chol_4sec_zenodo__oe_ranksums_p"
+kind = "figure"
+expected = 0.021
+tolerance = { abs = 0.002 }
+source = "Figure 5E (Wilcoxon rank-sum p = 0.021)"
+
+[[target]]
+recipe = "fig5de"
+metric = "fig5d_pthlh_4sec_zenodo__or_ca_mean"
+kind = "discrepancy"
+expected = 1.479
+tolerance = { abs = 0.05 }
+source = "Figure 5D (true 2x2 odds ratio vs printed 'Odds ratio' y-axis)"
+required = false
+note = "Printed y-axis is labeled 'Odds ratio' but plots O/E (1.504); true 2x2 dorsal-striatum odds ratio is 2.034 (ranksums p=0.021)."
+
+[[target]]
+recipe = "fig5de"
+metric = "fig5e_chol_4sec_zenodo__or_pu_mean"
+kind = "discrepancy"
+expected = 1.25
+tolerance = { abs = 0.05 }
+source = "Figure 5E (true 2x2 odds ratio vs printed 'Odds ratio' y-axis)"
+required = false
+note = "Printed y-axis is labeled 'Odds ratio' but plots O/E (1.263); true 2x2 dorsal-striatum odds ratio is 2.710 (ranksums p=0.021)."
+
+[[target]]
+recipe = "fig5de"
+metric = "fig5e_chol_5sec_dryad__oe_ranksums_p"
+kind = "discrepancy"
+expected = 0.021
+tolerance = { abs = 0.005 }
+source = "Figure 5E (5-section Dryad STRd Chol O/E rank-sum p-value)"
+required = false
+note = "Adding 5th Caudate+Putamen section #1 AP18 (#3 AP34 lacks Caudate) reverses STRd Chol (Ca 1.256 > Pu 0.602), making 5-section O/E non-significant (p=0.1172)."
+
+[[target]]
+recipe = "fig5fgh"
+metric = "fig5f_spn_proportions_6sec_pct__putamen__strd_d2_matrix"
+kind = "figure"
+expected = 29.7
+tolerance = { abs = 1.5 }
+source = "Figure 5F (Pu, STRd D2 Matrix %)"
+
+[[target]]
+recipe = "fig5fgh"
+metric = "fig5f_spn_proportions_6sec_pct__putamen__strd_d2_striosome"
+kind = "figure"
+expected = 28.2
+tolerance = { abs = 1.5 }
+source = "Figure 5F (Pu, STRd D2 Striosome %)"
+
+[[target]]
+recipe = "fig5fgh"
+metric = "fig5f_spn_proportions_6sec_pct__putamen__strd_d1_matrix"
+kind = "figure"
+expected = 12.4
+tolerance = { abs = 1.5 }
+source = "Figure 5F (Pu, STRd D1 Matrix %)"
+
+[[target]]
+recipe = "fig5fgh"
+metric = "fig5f_spn_proportions_6sec_pct__putamen__strd_d1_striosome"
+kind = "figure"
+expected = 8.5
+tolerance = { abs = 1.5 }
+source = "Figure 5F (Pu, STRd D1 Striosome %)"
+
+[[target]]
+recipe = "fig5fgh"
+metric = "fig5f_spn_proportions_6sec_pct__putamen__str_d1d2"
+kind = "figure"
+expected = 6.7
+tolerance = { abs = 1.5 }
+source = "Figure 5F (Pu, STR D1D2 %)"
+
+[[target]]
+recipe = "fig5fgh"
+metric = "fig5f_spn_proportions_6sec_pct__putamen__str_d2_smyd2"
+kind = "figure"
+expected = 6.1
+tolerance = { abs = 1.5 }
+source = "Figure 5F (Pu, STR D2 SMYD2 %)"
+
+[[target]]
+recipe = "fig5fgh"
+metric = "fig5f_spn_proportions_6sec_pct__putamen__strv_d2"
+kind = "figure"
+expected = 2.7
+tolerance = { abs = 1.5 }
+source = "Figure 5F (Pu, STRv D2 %)"
+
+[[target]]
+recipe = "fig5fgh"
+metric = "fig5f_spn_proportions_6sec_pct__putamen__strv_d1_nudap"
+kind = "figure"
+expected = 2.7
+tolerance = { abs = 1.5 }
+source = "Figure 5F (Pu, STRv D1 NUDAP %)"
+
+[[target]]
+recipe = "fig5fgh"
+metric = "fig5f_spn_proportions_6sec_pct__putamen__strv_d1"
+kind = "figure"
+expected = 1.5
+tolerance = { abs = 1.5 }
+source = "Figure 5F (Pu, STRv D1 %)"
+
+[[target]]
+recipe = "fig5fgh"
+metric = "fig5f_spn_proportions_6sec_pct__caudate__strd_d2_matrix"
+kind = "figure"
+expected = 30.6
+tolerance = { abs = 1.5 }
+source = "Figure 5F (Ca, STRd D2 Matrix %)"
+
+[[target]]
+recipe = "fig5fgh"
+metric = "fig5f_spn_proportions_6sec_pct__caudate__strd_d2_striosome"
+kind = "figure"
+expected = 23.9
+tolerance = { abs = 1.5 }
+source = "Figure 5F (Ca, STRd D2 Striosome %)"
+
+[[target]]
+recipe = "fig5fgh"
+metric = "fig5f_spn_proportions_6sec_pct__caudate__strd_d1_matrix"
+kind = "figure"
+expected = 17.3
+tolerance = { abs = 1.5 }
+source = "Figure 5F (Ca, STRd D1 Matrix %)"
+
+[[target]]
+recipe = "fig5fgh"
+metric = "fig5f_spn_proportions_6sec_pct__caudate__strd_d1_striosome"
+kind = "figure"
+expected = 9.1
+tolerance = { abs = 1.5 }
+source = "Figure 5F (Ca, STRd D1 Striosome %)"
+
+[[target]]
+recipe = "fig5fgh"
+metric = "fig5f_spn_proportions_6sec_pct__caudate__str_d1d2"
+kind = "figure"
+expected = 7.3
+tolerance = { abs = 1.5 }
+source = "Figure 5F (Ca, STR D1D2 %)"
+
+[[target]]
+recipe = "fig5fgh"
+metric = "fig5f_spn_proportions_6sec_pct__caudate__str_d2_smyd2"
+kind = "figure"
+expected = 4.2
+tolerance = { abs = 1.5 }
+source = "Figure 5F (Ca, STR D2 SMYD2 %)"
+
+[[target]]
+recipe = "fig5fgh"
+metric = "fig5f_spn_proportions_6sec_pct__caudate__strv_d2"
+kind = "figure"
+expected = 1.8
+tolerance = { abs = 1.5 }
+source = "Figure 5F (Ca, STRv D2 %)"
+
+[[target]]
+recipe = "fig5fgh"
+metric = "fig5f_spn_proportions_6sec_pct__caudate__strv_d1_nudap"
+kind = "figure"
+expected = 2.1
+tolerance = { abs = 1.5 }
+source = "Figure 5F (Ca, STRv D1 NUDAP %)"
+
+[[target]]
+recipe = "fig5fgh"
+metric = "fig5f_spn_proportions_6sec_pct__caudate__strv_d1"
+kind = "figure"
+expected = 2.1
+tolerance = { abs = 1.5 }
+source = "Figure 5F (Ca, STRv D1 %)"
+
+[[target]]
+recipe = "fig5fgh"
+metric = "fig5f_spn_proportions_6sec_pct__nac_shell__strd_d2_matrix"
+kind = "figure"
+expected = 7.9
+tolerance = { abs = 1.5 }
+source = "Figure 5F (NAc shell, STRd D2 Matrix %)"
+
+[[target]]
+recipe = "fig5fgh"
+metric = "fig5f_spn_proportions_6sec_pct__nac_shell__strd_d2_striosome"
+kind = "figure"
+expected = 17.9
+tolerance = { abs = 1.5 }
+source = "Figure 5F (NAc shell, STRd D2 Striosome %)"
+
+[[target]]
+recipe = "fig5fgh"
+metric = "fig5f_spn_proportions_6sec_pct__nac_shell__strd_d1_matrix"
+kind = "figure"
+expected = 0.9
+tolerance = { abs = 1.5 }
+source = "Figure 5F (NAc shell, STRd D1 Matrix %)"
+
+[[target]]
+recipe = "fig5fgh"
+metric = "fig5f_spn_proportions_6sec_pct__nac_shell__strd_d1_striosome"
+kind = "figure"
+expected = 10.9
+tolerance = { abs = 1.5 }
+source = "Figure 5F (NAc shell, STRd D1 Striosome %)"
+
+[[target]]
+recipe = "fig5fgh"
+metric = "fig5f_spn_proportions_6sec_pct__nac_shell__str_d1d2"
+kind = "figure"
+expected = 6.1
+tolerance = { abs = 1.5 }
+source = "Figure 5F (NAc shell, STR D1D2 %)"
+
+[[target]]
+recipe = "fig5fgh"
+metric = "fig5f_spn_proportions_6sec_pct__nac_shell__str_d2_smyd2"
+kind = "figure"
+expected = 4.8
+tolerance = { abs = 1.5 }
+source = "Figure 5F (NAc shell, STR D2 SMYD2 %)"
+
+[[target]]
+recipe = "fig5fgh"
+metric = "fig5f_spn_proportions_6sec_pct__nac_shell__strv_d2"
+kind = "figure"
+expected = 23.3
+tolerance = { abs = 1.5 }
+source = "Figure 5F (NAc shell, STRv D2 %)"
+
+[[target]]
+recipe = "fig5fgh"
+metric = "fig5f_spn_proportions_6sec_pct__nac_shell__strv_d1_nudap"
+kind = "figure"
+expected = 4.8
+tolerance = { abs = 1.5 }
+source = "Figure 5F (NAc shell, STRv D1 NUDAP %)"
+
+[[target]]
+recipe = "fig5fgh"
+metric = "fig5f_spn_proportions_6sec_pct__nac_shell__strv_d1"
+kind = "figure"
+expected = 21.8
+tolerance = { abs = 1.5 }
+source = "Figure 5F (NAc shell, STRv D1 %)"
+
+[[target]]
+recipe = "fig5fgh"
+metric = "fig5f_spn_proportions_6sec_pct__nac_core__strd_d2_matrix"
+kind = "figure"
+expected = 0.9
+tolerance = { abs = 1.5 }
+source = "Figure 5F (NAc core, STRd D2 Matrix %)"
+
+[[target]]
+recipe = "fig5fgh"
+metric = "fig5f_spn_proportions_6sec_pct__nac_core__strd_d2_striosome"
+kind = "figure"
+expected = 3.9
+tolerance = { abs = 1.5 }
+source = "Figure 5F (NAc core, STRd D2 Striosome %)"
+
+[[target]]
+recipe = "fig5fgh"
+metric = "fig5f_spn_proportions_6sec_pct__nac_core__strd_d1_striosome"
+kind = "figure"
+expected = 1.2
+tolerance = { abs = 1.5 }
+source = "Figure 5F (NAc core, STRd D1 Striosome %)"
+
+[[target]]
+recipe = "fig5fgh"
+metric = "fig5f_spn_proportions_6sec_pct__nac_core__str_d1d2"
+kind = "figure"
+expected = 4.5
+tolerance = { abs = 1.5 }
+source = "Figure 5F (NAc core, STR D1D2 %)"
+
+[[target]]
+recipe = "fig5fgh"
+metric = "fig5f_spn_proportions_6sec_pct__nac_core__str_d2_smyd2"
+kind = "figure"
+expected = 1.5
+tolerance = { abs = 1.5 }
+source = "Figure 5F (NAc core, STR D2 SMYD2 %)"
+
+[[target]]
+recipe = "fig5fgh"
+metric = "fig5f_spn_proportions_6sec_pct__nac_core__strv_d2"
+kind = "figure"
+expected = 36.7
+tolerance = { abs = 1.5 }
+source = "Figure 5F (NAc core, STRv D2 %)"
+
+[[target]]
+recipe = "fig5fgh"
+metric = "fig5f_spn_proportions_6sec_pct__nac_core__strv_d1_nudap"
+kind = "figure"
+expected = 7.3
+tolerance = { abs = 1.5 }
+source = "Figure 5F (NAc core, STRv D1 NUDAP %)"
+
+[[target]]
+recipe = "fig5fgh"
+metric = "fig5f_spn_proportions_6sec_pct__nac_core__strv_d1"
+kind = "figure"
+expected = 43.0
+tolerance = { abs = 1.5 }
+source = "Figure 5F (NAc core, STRv D1 %)"
+
+[[target]]
+recipe = "fig6a"
+metric = "enrichment_table_human_str_tac3_matrix_or"
+kind = "figure"
+expected = 4.5
+tolerance = { range = [2.5, 10.0] }
+source = "Figure 6A, p. 7438"
+note = "Human STR TAC3-PLPP4 GABA is strongly enriched in Matrix (CMH common odds ratio in [2.5, 10.0]; dark red dot near top of 0-5 enrichment scale)."
+
+[[target]]
+recipe = "fig6a"
+metric = "enrichment_table_macaque_str_tac3_matrix_or"
+kind = "figure"
+expected = 4.0
+tolerance = { range = [2.5, 10.0] }
+source = "Figure 6A, p. 7438"
+note = "Macaque STR TAC3-PLPP4 GABA is strongly enriched in Matrix across MERSCOPE sections (CMH common odds ratio in [2.5, 10.0])."
+
+[[target]]
+recipe = "fig6a"
+metric = "enrichment_table_marmoset_str_tac3_matrix_or"
+kind = "figure"
+expected = 2.5
+tolerance = { range = [1.5, 5.0] }
+source = "Figure 6A, p. 7438"
+note = "Marmoset STR TAC3-PLPP4 GABA is enriched in Matrix across Xenium sections (CMH common odds ratio in [1.5, 5.0])."
+
+[[target]]
+recipe = "fig6a"
+metric = "enrichment_table_mouse_str_tac3_matrix_or"
+kind = "figure"
+expected = 3.0
+tolerance = { range = [1.5, 6.0] }
+source = "Figure 6A, p. 7438"
+note = "Mouse 055 STR Lhx8 Gaba (TAC3 homolog) is enriched in Matrix across WMB MERFISH sections (CMH common odds ratio in [1.5, 6.0])."
+
+[[target]]
+recipe = "fig6a"
+metric = "enrichment_table_human_vip_striosome_or"
+kind = "figure"
+expected = 2.0
+tolerance = { range = [1.5, 4.0] }
+source = "Figure 6A, p. 7438"
+note = "Human VIP GABA interneurons are enriched in Striosomes (CMH common odds ratio in [1.5, 4.0], FDR < 1e-10)."
+
+[[target]]
+recipe = "fig6a"
+metric = "enrichment_table_macaque_vip_striosome_or"
+kind = "figure"
+expected = 3.5
+tolerance = { range = [2.0, 6.0] }
+source = "Figure 6A, p. 7438"
+note = "Macaque VIP GABA interneurons are strongly enriched in Striosomes (CMH common odds ratio in [2.0, 6.0])."
+
+[[target]]
+recipe = "fig6a"
+metric = "enrichment_table_human_lamp5_cxcl14_striosome_or"
+kind = "figure"
+expected = 1.7
+tolerance = { range = [1.3, 3.0] }
+source = "Figure 6A, p. 7438"
+note = "Human LAMP5-CXCL14 GABA interneurons are enriched in Striosomes (CMH common odds ratio in [1.3, 3.0])."
+
+[[target]]
+recipe = "fig6a"
+metric = "enrichment_table_human_strd_d1_matrix_matrix_or"
+kind = "figure"
+expected = 5.0
+tolerance = { range = [4.0, 15.0] }
+source = "Figure 6A, p. 7438"
+note = "Human STRd D1 Matrix SPNs saturate the top of the Matrix enrichment scale (CMH OR in [4.0, 15.0])."
+
+[[target]]
+recipe = "fig6a"
+metric = "enrichment_table_human_strd_d1_striosome_striosome_or"
+kind = "figure"
+expected = 3.0
+tolerance = { range = [2.0, 6.0] }
+source = "Figure 6A, p. 7438"
+note = "Human STRd D1 Striosome SPNs are strongly enriched in Striosomes (CMH OR in [2.0, 6.0])."
+
+[[target]]
+recipe = "fig6bcd"
+metric = "species_human_n_tac3_zoom_in_matrix"
+kind = "figure"
+expected = 200
+tolerance = { range = [100, 400] }
+source = "Figure 6C (Human zoom), p. 7438"
+note = "Human Putamen zoom contains abundant STR TAC3-PLPP4 GABA interneurons predominantly outside striosome contours (>90% Matrix)."
+
+[[target]]
+recipe = "fig6bcd"
+metric = "species_macaque_n_tac3_zoom_in_matrix"
+kind = "figure"
+expected = 350
+tolerance = { range = [150, 700] }
+source = "Figure 6C (Macaque zoom), p. 7438"
+note = "Macaque anterior zoom contains abundant STR TAC3-PLPP4 GABA interneurons predominantly in Matrix (>90%)."
+
+[[target]]
+recipe = "fig6bcd"
+metric = "species_marmoset_n_tac3_zoom_in_matrix"
+kind = "figure"
+expected = 80
+tolerance = { range = [40, 200] }
+source = "Figure 6C (Marmoset zoom), p. 7438"
+note = "Marmoset anterior zoom contains dozens of STR TAC3-PLPP4 GABA interneurons predominantly in Matrix (>90%)."
+
+[[target]]
+recipe = "fig6bcd"
+metric = "species_human_n_vip_zoom_in_striosome"
+kind = "figure"
+expected = 25
+tolerance = { range = [10, 60] }
+source = "Figure 6D (Human zoom), p. 7438"
+note = "Human Putamen zoom shows green VIP GABA interneurons enriched inside striosome contours."
+
+[[target]]
+recipe = "fig6bcd"
+metric = "species_mouse_n_striosome_contours"
+kind = "figure"
+expected = 12
+tolerance = { range = [6, 25] }
+source = "Figure 6B (Mouse sec50 right hemisphere), p. 7438"
+note = "Mouse right hemisphere C57BL6J-638850.50 resolves discrete interior dorsal-striatum striosome contours (6 to 25)."
+
+[[target]]
+recipe = "fig6efg"
+metric = "rows_ap26_oligo_opalin_peak_bin_um"
+kind = "figure"
+expected = -100
+tolerance = { abs = 50 }
+source = "Figure 6F heatmap, p. 7438"
+note = "Human Oligo OPALIN peaks on the immediate outer (matrix) side of the striosome border (-100 to -50 um)."
+
+[[target]]
+recipe = "fig6efg"
+metric = "rows_ap26_astro_1_peak_bin_um"
+kind = "figure"
+expected = -50
+tolerance = { abs = 50 }
+source = "Figure 6F heatmap, p. 7438"
+note = "Human Astro-1 subcluster peaks right at the outer border (-100 to 0 um)."
+
+[[target]]
+recipe = "fig6efg"
+metric = "rows_ap26_astro_2_peak_bin_um"
+kind = "figure"
+expected = 150
+tolerance = { abs = 100 }
+source = "Figure 6F heatmap, p. 7438"
+note = "Human Astro-2 subcluster peaks inside the inner striosome border zone (+50 to +250 um)."
+
+[[target]]
+recipe = "fig6efg"
+metric = "rows_ap26_astro_0_peak_bin_um"
+kind = "figure"
+expected = 450
+tolerance = { abs = 100 }
+source = "Figure 6F heatmap, p. 7438"
+note = "Human Astro-0 subcluster peaks toward the deep striosome core (+350 to +500 um)."
+
+[[target]]
+recipe = "fig6efg"
+metric = "fig6f_true_zscore_max"
+kind = "discrepancy"
+expected = 1.0
+tolerance = { abs = 0.05 }
+source = "Figure 6F colorbar ('Z-scored cell type fraction', 0-1), p. 7438"
+required = false
+note = "Author code computes per-row min-max [0,1] normalization while labeling the colorbar 'Z-scored cell type fraction'; true per-row Z-scores span -2.14 to +2.30."
+
+[[target]]
+recipe = "fig6hij"
+metric = "rows_oligo_opalin_peak_bin_um"
+kind = "figure"
+expected = -30
+tolerance = { abs = 30 }
+source = "Figure 6I heatmap, p. 7438"
+note = "Macaque Oligo OPALIN peaks at the outer striosome border (-60 to 0 um)."
+
+[[target]]
+recipe = "fig6hij"
+metric = "rows_astrocyte_peak_bin_um"
+kind = "figure"
+expected = 0
+tolerance = { abs = 30 }
+source = "Figure 6I heatmap, p. 7438"
+note = "Macaque Astrocyte peaks right across the striosome border (-30 to +30 um)."
+
+[[target]]
+recipe = "fig6hij"
+metric = "rows_strd_d1_matrix_peak_bin_um"
+kind = "figure"
+expected = -150
+tolerance = { abs = 30 }
+source = "Figure 6I heatmap, p. 7438"
+note = "Macaque STRd D1 Matrix peaks in deep matrix (-150 to -120 um)."
+
+[[target]]
+recipe = "fig6hij"
+metric = "rows_strd_d1_striosome_peak_bin_um"
+kind = "figure"
+expected = 150
+tolerance = { abs = 30 }
+source = "Figure 6I heatmap, p. 7438"
+note = "Macaque STRd D1 Striosome peaks in deep striosome (+120 to +150 um)."
+
+[[target]]
+recipe = "fig6hij"
+metric = "fig6i_true_zscore_max"
+kind = "discrepancy"
+expected = 1.0
+tolerance = { abs = 0.05 }
+source = "Figure 6I colorbar ('Z-scored cell type fraction', 0-1), p. 7438"
+required = false
+note = "Figure 6I displays per-row min-max [0,1] scaling under a 'Z-scored' label; true per-row Z-scores span -2.42 to +1.93."
+
+[[target]]
+recipe = "fig6klm"
+metric = "rows_oligo_opalin_peak_bin_um"
+kind = "figure"
+expected = -30
+tolerance = { abs = 30 }
+source = "Figure 6L heatmap, p. 7438"
+note = "Marmoset Oligo OPALIN peaks at the outer striosome border (-60 to 0 um)."
+
+[[target]]
+recipe = "fig6klm"
+metric = "rows_strd_d1_matrix_peak_bin_um"
+kind = "figure"
+expected = -120
+tolerance = { abs = 30 }
+source = "Figure 6L heatmap, p. 7438"
+note = "Marmoset STRd D1 Matrix peaks in outer matrix (-120 to -90 um)."
+
+[[target]]
+recipe = "fig6klm"
+metric = "rows_strd_d1_striosome_peak_bin_um"
+kind = "figure"
+expected = 120
+tolerance = { abs = 30 }
+source = "Figure 6L heatmap, p. 7438"
+note = "Marmoset STRd D1 Striosome peaks in striosome core (+90 to +120 um)."
+
+[[target]]
+recipe = "fig6klm"
+metric = "fig6l_true_zscore_max"
+kind = "discrepancy"
+expected = 1.0
+tolerance = { abs = 0.05 }
+source = "Figure 6L colorbar ('Z-scored cell type fraction', 0-1), p. 7438"
+required = false
+note = "Figure 6L displays per-row min-max [0,1] scaling under a 'Z-scored' label; true per-row Z-scores span -1.83 to +2.04."
+
+[[target]]
+recipe = "fig6nop"
+metric = "sec50_striosome_contours_total"
+kind = "figure"
+expected = 22
+tolerance = { abs = 4 }
+source = "Figure 6N (Mouse sec50 interior striosomes), p. 7438"
+note = "Interior striosome contour count on C57BL6J-638850.50 matches the 22 interior contours identified in the published analysis."
+
+[[target]]
+recipe = "fig6nop"
+metric = "rows_1163_astro_te_nn_3_peak_bin_um"
+kind = "figure"
+expected = -30
+tolerance = { abs = 30 }
+source = "Figure 6O heatmap, p. 7438"
+note = "Mouse 1163 Astro-TE NN_3 (Astrocyte homolog) peaks at the striosome border (-60 to 0 um)."
+
+[[target]]
+recipe = "fig6nop"
+metric = "rows_1184_mol_nn_4_peak_bin_um"
+kind = "figure"
+expected = 0
+tolerance = { abs = 30 }
+source = "Figure 6O heatmap, p. 7438"
+note = "Mouse 1184 MOL NN_4 (Oligo OPALIN homolog) peaks right at the striosome border (-30 to +30 um)."
+
+[[target]]
+recipe = "fig6nop"
+metric = "rows_0277_str_d2_gaba_4_b_peak_bin_um"
+kind = "figure"
+expected = -120
+tolerance = { abs = 30 }
+source = "Figure 6O heatmap, p. 7438"
+note = "Mouse 0277 STR D2 Gaba_4_B* (Matrix D2 SPN split) peaks in matrix (-150 to -90 um)."
+
+[[target]]
+recipe = "fig6nop"
+metric = "rows_0277_str_d2_gaba_4_a_peak_bin_um"
+kind = "figure"
+expected = 90
+tolerance = { abs = 30 }
+source = "Figure 6O heatmap, p. 7438"
+note = "Mouse 0277 STR D2 Gaba_4_A* (Striosome D2 SPN split) peaks in striosome core (+60 to +90 um)."
+
+[[target]]
+recipe = "fig6nop"
+metric = "fig6o_true_zscore_max"
+kind = "discrepancy"
+expected = 1.0
+tolerance = { abs = 0.05 }
+source = "Figure 6O colorbar ('Z-scored cell type fraction', 0-1), p. 7438"
+required = false
+note = "Figure 6O displays per-row min-max [0,1] scaling under a 'Z-scored' label; true per-row Z-scores span -2.48 to +2.45."
+
+[[target]]
+recipe = "fig7ab"
+metric = "donor1_ap18_n_cells"
+kind = "figure"
+expected = 1457666
+tolerance = { exact = true }
+source = "Figure 7A; Dryad Donor1_AP18_Stereoseq_adata.h5ad"
+
+[[target]]
+recipe = "fig7ab"
+metric = "donor4_ap19_n_cells"
+kind = "figure"
+expected = 913599
+tolerance = { exact = true }
+source = "Figure 7A; Dryad Donor3_AP19_Stereoseq_adata.h5ad (Donor #4 AP19)"
+
+[[target]]
+recipe = "fig7ab"
+metric = "n_vars_stereoseq"
+kind = "figure"
+expected = 72143
+tolerance = { exact = true }
+source = "Figure 7B; Dryad Stereo-seq feature table"
+
+[[target]]
+recipe = "fig7ab"
+metric = "n_genes_total"
+kind = "figure"
+expected = 71
+tolerance = { exact = true }
+source = "Figure 7B (28 TF, 19 axonal guidance, 24 other genes)"
+
+[[target]]
+recipe = "fig7ab"
+metric = "key_marker_peak_module.ZNF385B"
+kind = "figure"
+expected = "Putamen"
+tolerance = { exact = true }
+source = "Figure 7B (Putamen-enriched transcription factor)"
+
+[[target]]
+recipe = "fig7ab"
+metric = "key_marker_peak_module.ROBO2"
+kind = "figure"
+expected = "Putamen"
+tolerance = { exact = true }
+source = "Figure 7B (Putamen-enriched axonal guidance marker)"
+
+[[target]]
+recipe = "fig7ab"
+metric = "key_marker_peak_module.TAC1"
+kind = "figure"
+expected = "Caudate"
+tolerance = { exact = true }
+source = "Figure 7B (Caudate-enriched neuropeptide marker)"
+
+[[target]]
+recipe = "fig7ab"
+metric = "key_marker_peak_module.EGR1"
+kind = "figure"
+expected = "Caudate"
+tolerance = { exact = true }
+source = "Figure 7B (Caudate-enriched immediate-early TF; printed ERG1)"
+
+[[target]]
+recipe = "fig7ab"
+metric = "key_marker_peak_module.SCG2"
+kind = "figure"
+expected = "NAc_shell"
+tolerance = { exact = true }
+source = "Figure 7B (NAc shell marker)"
+
+[[target]]
+recipe = "fig7ab"
+metric = "key_marker_peak_module.CALY"
+kind = "discrepancy"
+expected = "NAc_shell"
+tolerance = { exact = true }
+source = "Figure 7B (NAc shell marker)"
+required = false
+note = "In unmasked Dryad Donor3_AP19_Stereoseq_adata.h5ad (missing unreleased chip5_tissueMask.npy), CALY is strongly enriched in both NAc_shell (0.4474) and NAc_core (0.4832), with NAc_core higher by 0.036."
+
+[[target]]
+recipe = "fig7ab"
+metric = "key_marker_peak_module.DNAJB1"
+kind = "figure"
+expected = "NAc_core"
+tolerance = { exact = true }
+source = "Figure 7B (NAc core heat-shock marker)"
+
+[[target]]
+recipe = "fig7ab"
+metric = "key_marker_peak_module.HSPA6"
+kind = "figure"
+expected = "NAc_core"
+tolerance = { exact = true }
+source = "Figure 7B (NAc core heat-shock marker)"
+
+[[target]]
+recipe = "fig7ab"
+metric = "key_marker_peak_module.FOXJ1"
+kind = "figure"
+expected = "ependymal_zone"
+tolerance = { exact = true }
+source = "Figure 7B (Ependymal zone transcription factor)"
+
+[[target]]
+recipe = "fig7ab"
+metric = "key_marker_peak_module.MBP"
+kind = "figure"
+expected = "White_matter"
+tolerance = { exact = true }
+source = "Figure 7B (White matter oligodendrocyte marker)"
+
+[[target]]
+recipe = "fig7ab"
+metric = "key_marker_dominant_class.MBP"
+kind = "figure"
+expected = "OPC-Oligo"
+tolerance = { exact = true }
+source = "Figure 7B bottom barplot (MBP oligodendrocyte dominance)"
+
+[[target]]
+recipe = "fig7ab"
+metric = "key_marker_dominant_class.TAC1"
+kind = "figure"
+expected = "CN LGE GABA"
+tolerance = { exact = true }
+source = "Figure 7B bottom barplot (TAC1 SPN dominance)"
+
+[[target]]
+recipe = "fig7ab"
+metric = "deg_fraction_true_pct"
+kind = "discrepancy"
+expected = 4.51
+tolerance = { abs = 0.2 }
+source = "Main text p. 7439 (published 4.51% divided 27,069 by 600,000 cells not 72,143)"
+required = false
+
+[[target]]
+recipe = "fig7c"
+metric = "gene_stats.Donor1_AP18.ZNF385B.peak_module"
+kind = "figure"
+expected = "Putamen"
+tolerance = { exact = true }
+source = "Figure 7C (#1 AP18 ZNF385B Putamen enrichment)"
+
+[[target]]
+recipe = "fig7c"
+metric = "gene_stats.Donor1_AP18.ROBO2.peak_module"
+kind = "figure"
+expected = "Putamen"
+tolerance = { exact = true }
+source = "Figure 7C (#1 AP18 ROBO2 Putamen enrichment)"
+
+[[target]]
+recipe = "fig7c"
+metric = "gene_stats.Donor1_AP18.TAC1.peak_module"
+kind = "figure"
+expected = "Caudate"
+tolerance = { exact = true }
+source = "Figure 7C (#1 AP18 TAC1 Caudate enrichment)"
+
+[[target]]
+recipe = "fig7c"
+metric = "gene_stats.Donor1_AP18.EGR1.peak_module"
+kind = "figure"
+expected = "Caudate"
+tolerance = { exact = true }
+source = "Figure 7C (#1 AP18 EGR1 Caudate enrichment)"
+
+[[target]]
+recipe = "fig7c"
+metric = "gene_stats.Donor1_AP18.SCG2.peak_module"
+kind = "figure"
+expected = "NAC"
+tolerance = { exact = true }
+source = "Figure 7C (#1 AP18 SCG2 NAc enrichment)"
+
+[[target]]
+recipe = "fig7c"
+metric = "gene_stats.Donor1_AP18.CALY.peak_module"
+kind = "figure"
+expected = "NAC"
+tolerance = { exact = true }
+source = "Figure 7C (#1 AP18 CALY NAc enrichment)"
+
+[[target]]
+recipe = "fig7c"
+metric = "gene_stats.Donor4_AP19.DNAJB1.peak_module"
+kind = "figure"
+expected = "NAc_core"
+tolerance = { exact = true }
+source = "Figure 7C (#4 AP19 DNAJB1 NAc core enrichment)"
+
+[[target]]
+recipe = "fig7c"
+metric = "gene_stats.Donor4_AP19.HSPA6.peak_module"
+kind = "figure"
+expected = "NAc_core"
+tolerance = { exact = true }
+source = "Figure 7C (#4 AP19 HSPA6 NAc core enrichment)"
+
+[[target]]
+recipe = "fig7def"
+metric = "top10_dl_correlations.MBP.Human"
+kind = "figure"
+expected = 0.81
+tolerance = { abs = 0.08 }
+source = "Figure 7D-E (Human MBP dorsolateral correlation)"
+
+[[target]]
+recipe = "fig7def"
+metric = "top10_dl_correlations.NRGN.Human"
+kind = "figure"
+expected = 0.83
+tolerance = { abs = 0.08 }
+source = "Figure 7D-E (Human NRGN dorsolateral correlation)"
+
+[[target]]
+recipe = "fig7def"
+metric = "top10_dl_correlations.PDE10A.Human"
+kind = "figure"
+expected = 0.8
+tolerance = { abs = 0.08 }
+source = "Figure 7D-E (Human PDE10A dorsolateral correlation)"
+
+[[target]]
+recipe = "fig7def"
+metric = "top10_vm_correlations.NNAT.Human"
+kind = "figure"
+expected = -0.89
+tolerance = { abs = 0.08 }
+source = "Figure 7D-E (Human NNAT ventromedial correlation)"
+
+[[target]]
+recipe = "fig7def"
+metric = "top10_vm_correlations.CRYM.Human"
+kind = "figure"
+expected = -0.87
+tolerance = { abs = 0.1 }
+source = "Figure 7D-E (Human CRYM ventromedial correlation)"
+
+[[target]]
+recipe = "fig7def"
+metric = "top10_vm_correlations.SYNPR.Human"
+kind = "figure"
+expected = -0.86
+tolerance = { abs = 0.08 }
+source = "Figure 7D-E (Human SYNPR ventromedial correlation)"
+
+[[target]]
+recipe = "fig7def"
+metric = "top10_dl_correlations.NRGN.Mouse"
+kind = "figure"
+expected = 0.83
+tolerance = { abs = 0.1 }
+source = "Figure 7E-F (Mouse Nrgn dorsolateral correlation)"
+
+[[target]]
+recipe = "fig7def"
+metric = "top10_dl_correlations.MBP.Mouse"
+kind = "figure"
+expected = 0.65
+tolerance = { abs = 0.15 }
+source = "Figure 7E (Mouse Mbp dorsolateral correlation)"
+
+[[target]]
+recipe = "fig7def"
+metric = "top10_vm_correlations.NNAT.Mouse"
+kind = "figure"
+expected = -0.9
+tolerance = { abs = 0.1 }
+source = "Figure 7E-F (Mouse Nnat ventromedial correlation)"
+
+[[target]]
+recipe = "fig7def"
+metric = "top10_vm_correlations.CRYM.Mouse"
+kind = "figure"
+expected = -0.85
+tolerance = { abs = 0.12 }
+source = "Figure 7E (Mouse Crym ventromedial correlation)"
+
+[[target]]
+recipe = "fig7def"
+metric = "top10_dl_correlations.NRGN.Marmoset"
+kind = "figure"
+expected = 0.8
+tolerance = { abs = 0.15 }
+source = "Figure 7E-F (Marmoset NRGN dorsolateral correlation)"
+
+[[target]]
+recipe = "fig7def"
+metric = "top10_vm_correlations.NNAT.Macaque"
+kind = "figure"
+expected = -0.85
+tolerance = { abs = 0.15 }
+source = "Figure 7E-F (Macaque NNAT ventromedial correlation)"
+
+[[target]]
+recipe = "fig7def"
+metric = "top10_vm_correlations.NNAT.Marmoset"
+kind = "figure"
+expected = -0.8
+tolerance = { abs = 0.15 }
+source = "Figure 7E-F (Marmoset NNAT ventromedial correlation)"
+
+[[target]]
+recipe = "fig7def"
+metric = "human_mouse_top50_dl_vm_pearson_r"
+kind = "discrepancy"
+expected = 0.6687
+tolerance = { abs = 0.05 }
+source = "Author mouse_gradient_figure notebook (3-section mean vs chip34 single-chip)"
+required = false
+
+[[target]]
+recipe = "fig7ghi"
+metric = "human_vm_pct"
+kind = "figure"
+expected = 97.27
+tolerance = { abs = 1.5 }
+source = "Figure 7G (Human VM-enriched gradient gene percentage)"
+
+[[target]]
+recipe = "fig7ghi"
+metric = "human_dl_pct"
+kind = "figure"
+expected = 2.73
+tolerance = { abs = 1.5 }
+source = "Figure 7G (Human DL-enriched gradient gene percentage)"
+
+[[target]]
+recipe = "fig7ghi"
+metric = "vm_cn_lge_gaba_mean_share"
+kind = "figure"
+expected = 0.68
+tolerance = { abs = 0.12 }
+source = "Figure 7H (CN LGE GABA dominant class share of VM gradient genes)"
+
+[[target]]
+recipe = "fig7ghi"
+metric = "dl_opc_oligo_mean_share"
+kind = "figure"
+expected = 0.42
+tolerance = { abs = 0.12 }
+source = "Figure 7I (OPC-Oligo elevated class share of DL gradient genes)"
+
+[[target]]
+recipe = "figs1ab"
+metric = "n_merfish_samples"
+kind = "figure"
+expected = 6
+tolerance = { exact = true }
+source = "Figure S1A-B x-axis (6 MERFISH+ samples)"
+
+[[target]]
+recipe = "figs1ab"
+metric = "total_merfish_cells"
+kind = "paper"
+expected = 4691940
+tolerance = { exact = true }
+source = "Dryad 6 MERFISH+ sections total cell count"
+note = "Figure 1A schematic prints 4,699,742 while the 6 deposited Dryad files sum to 4,691,940 cells."
+
+[[target]]
+recipe = "figs1ab"
+metric = "d3_ap18_total_count_max"
+kind = "figure"
+expected = 2500.0
+tolerance = { abs = 300.0 }
+source = "Figure S1A violin upper tip (#3, AP18)"
+
+[[target]]
+recipe = "figs1ab"
+metric = "d4_ap19_total_count_max"
+kind = "figure"
+expected = 4350.0
+tolerance = { abs = 300.0 }
+source = "Figure S1A violin upper tip (#4, AP19)"
+
+[[target]]
+recipe = "figs1ab"
+metric = "d1_ap18_total_count_max"
+kind = "figure"
+expected = 4000.0
+tolerance = { abs = 300.0 }
+source = "Figure S1A violin upper tip (#1, AP18)"
+
+[[target]]
+recipe = "figs1ab"
+metric = "d4_ap26_total_count_max"
+kind = "figure"
+expected = 5200.0
+tolerance = { abs = 300.0 }
+source = "Figure S1A violin upper tip (#4, AP26)"
+
+[[target]]
+recipe = "figs1ab"
+metric = "d1_ap34_total_count_max"
+kind = "figure"
+expected = 5450.0
+tolerance = { abs = 300.0 }
+source = "Figure S1A violin upper tip (#1, AP34)"
+
+[[target]]
+recipe = "figs1efg"
+metric = "n_stereoseq_samples"
+kind = "figure"
+expected = 3
+tolerance = { exact = true }
+source = "Figure S1E-G x-axis (3 Stereo-seq samples)"
+
+[[target]]
+recipe = "figs1efg"
+metric = "total_stereoseq_cells"
+kind = "figure"
+expected = 3281615
+tolerance = { exact = true }
+source = "Figure 1A and Figure S1E-G (3,281,615 Stereo-seq cells)"
+
+[[target]]
+recipe = "figs1efg"
+metric = "d4_ap19_umi_max"
+kind = "figure"
+expected = 1200.0
+tolerance = { abs = 60.0 }
+source = "Figure S1E violin upper tip (#4, AP19)"
+
+[[target]]
+recipe = "figs1efg"
+metric = "d1_ap18_umi_max"
+kind = "figure"
+expected = 950.0
+tolerance = { abs = 60.0 }
+source = "Figure S1E violin upper tip (#1, AP18)"
+
+[[target]]
+recipe = "figs1efg"
+metric = "d2_ap21_umi_max"
+kind = "figure"
+expected = 900.0
+tolerance = { abs = 60.0 }
+source = "Figure S1E violin upper tip (#2, AP21)"
+
+[[target]]
+recipe = "figs1efg"
+metric = "d4_ap19_mito_pct_max"
+kind = "figure"
+expected = 30.0
+tolerance = { abs = 2.0 }
+source = "Figure S1G violin upper tip (#4, AP19)"
+
+[[target]]
+recipe = "figs1efg"
+metric = "d1_ap18_mito_pct_max"
+kind = "figure"
+expected = 35.0
+tolerance = { abs = 2.0 }
+source = "Figure S1G violin upper tip (#1, AP18)"
+
+[[target]]
+recipe = "figs1efg"
+metric = "d2_ap21_mito_pct_max"
+kind = "figure"
+expected = 30.0
+tolerance = { abs = 2.0 }
+source = "Figure S1G violin upper tip (#2, AP21)"
+
+[[target]]
+recipe = "figs2a"
+metric = "n_classes_compared"
+kind = "figure"
+expected = 6
+tolerance = { exact = true }
+source = "Figure S2A (six major cell classes compared)"
+
+[[target]]
+recipe = "figs2a"
+metric = "merfish_n_cells"
+kind = "figure"
+expected = 641405
+tolerance = { exact = true }
+source = "Figure S2A Donor #4 AP19 MERFISH+ cell count"
+
+[[target]]
+recipe = "figs2bcd"
+metric = "s2b_n_common_genes"
+kind = "figure"
+expected = 672
+tolerance = { exact = true }
+source = "Figure S2B shared genes between MERFISH+ and Stereo-seq"
+
+[[target]]
+recipe = "figs2bcd"
+metric = "s2b_stereoseq_vs_merfish_log_pearson_r"
+kind = "figure"
+expected = 0.71
+tolerance = { abs = 0.015 }
+source = "Figure S2B printed correlation coefficient (0.71)"
+
+[[target]]
+recipe = "figs2bcd"
+metric = "s2c_ap19_vs_ap34_linear_r"
+kind = "figure"
+expected = 0.95
+tolerance = { abs = 0.015 }
+source = "Figure S2C left printed correlation coefficient (0.95)"
+
+[[target]]
+recipe = "figs2bcd"
+metric = "s2c_ap19_vs_ap26_linear_r"
+kind = "discrepancy"
+expected = 0.96
+tolerance = { abs = 0.015 }
+source = "Figure S2C middle printed correlation coefficient (0.96)"
+required = false
+note = "Author notebook computed linear r on pre-QC raw h5ad (0.96); post-QC Dryad h5ad yields 0.9817."
+
+[[target]]
+recipe = "figs2bcd"
+metric = "s2c_ap19_vs_ap18_linear_r"
+kind = "discrepancy"
+expected = 0.9
+tolerance = { abs = 0.015 }
+source = "Figure S2C right printed correlation coefficient (0.90)"
+required = false
+note = "Author notebook computed linear r on pre-QC raw h5ad (0.90); post-QC Dryad h5ad yields 0.9202."
+
+[[target]]
+recipe = "figs2bcd"
+metric = "s2d_d2ap21_vs_d1ap18_linear_r"
+kind = "figure"
+expected = 0.92
+tolerance = { abs = 0.015 }
+source = "Figure S2D left printed correlation coefficient (0.92)"
+note = "Published Figure S2D mislabels Donor #2 AP21 (chip11) as '#3, AP18'; exact chip11 data reproduces 0.92."
+
+[[target]]
+recipe = "figs2bcd"
+metric = "s2d_d2ap21_vs_d4ap19_linear_r"
+kind = "figure"
+expected = 0.8
+tolerance = { abs = 0.015 }
+source = "Figure S2D middle printed correlation coefficient (0.80)"
+note = "Published Figure S2D mislabels Donor #2 AP21 (chip11) as '#3, AP18'; exact chip11 data reproduces 0.80."
+
+[[target]]
+recipe = "figs2bcd"
+metric = "s2d_d1ap18_vs_d4ap19_linear_r"
+kind = "figure"
+expected = 0.95
+tolerance = { abs = 0.015 }
+source = "Figure S2D right printed correlation coefficient (0.95)"
+
+[[target]]
+recipe = "figs3ab"
+metric = "n_classes"
+kind = "figure"
+expected = 12
+tolerance = { exact = true }
+source = "Figure S3B legend (12 major cell classes)"
+
+[[target]]
+recipe = "figs3ab"
+metric = "n_shared_genes"
+kind = "figure"
+expected = 672
+tolerance = { abs = 5 }
+source = "Figure S3A-B shared gene panel"
+
+[[target]]
+recipe = "figs3ab"
+metric = "cross_modality_knn15_mixing_frac"
+kind = "figure"
+expected = 0.25
+tolerance = { range = [0.05, 0.7] }
+source = "Figure S3A cross-modality overlap in integrated UMAP"
+
+[[target]]
+recipe = "figs3cde"
+metric = "n_classes"
+kind = "figure"
+expected = 12
+tolerance = { exact = true }
+source = "Figure S3C-E axis labels (12 major cell classes)"
+
+[[target]]
+recipe = "figs3cde"
+metric = "s3d_merfish_vs_snrna_median_diag_r"
+kind = "figure"
+expected = 0.55
+tolerance = { range = [0.35, 0.75] }
+source = "Figure S3D strong diagonal concordance (MERFISH+ vs snRNA-seq)"
+
+[[target]]
+recipe = "figs3cde"
+metric = "s3d_merfish_vs_snrna_diag_minus_offdiag"
+kind = "figure"
+expected = 0.25
+tolerance = { range = [0.1, 0.6] }
+source = "Figure S3D diagonal specificity over off-diagonal pairs"
+
+[[target]]
+recipe = "figs3cde"
+metric = "s3c_merfish_vs_stereoseq_mean_diag_r"
+kind = "figure"
+expected = 0.45
+tolerance = { range = [0.2, 0.75] }
+source = "Figure S3C modest diagonal similarity (MERFISH+ vs Stereo-seq)"
+
+[[target]]
+recipe = "figs4ab"
+metric = "figs4a_n_cells"
+kind = "figure"
+expected = 641405
+tolerance = { exact = true }
+source = "Figure S4A title (641,405 cells)"
+
+[[target]]
+recipe = "figs4ab"
+metric = "figs4a_n_cell_types_total"
+kind = "figure"
+expected = 60
+tolerance = { exact = true }
+source = "Figure S4A legend (60 cell types numbered 0-59)"
+
+[[target]]
+recipe = "figs4ab"
+metric = "figs4a_n_cell_types_present"
+kind = "figure"
+expected = 58
+tolerance = { exact = true }
+source = "Figure S4A legend (types 58 and 59 marked not shown)"
+
+[[target]]
+recipe = "figs4ab"
+metric = "figs4b_n_subclasses"
+kind = "figure"
+expected = 36
+tolerance = { exact = true }
+source = "Figure S4B axis labels (36 subclasses)"
+
+[[target]]
+recipe = "figs4c"
+metric = "n_groups"
+kind = "figure"
+expected = 60
+tolerance = { exact = true }
+source = "Figure S4C x-axis (60 cell types at Group level)"
+
+[[target]]
+recipe = "figs4c"
+metric = "n_genes_plotted"
+kind = "figure"
+expected = 150
+tolerance = { abs = 3 }
+source = "Figure S4C legend (150 differentially expressed genes)"
+note = "Figure S4C caption rounds to 150 genes while the printed y-axis contains 153 unique panel genes from CXCL14 through BCL11B and CD96."
+
+[[target]]
+recipe = "figs4c"
+metric = "colorbar_vmax"
+kind = "figure"
+expected = 2.5
+tolerance = { exact = true }
+source = "Figure S4C colorbar upper limit (2.5)"
+
+[[target]]
+recipe = "figs5ab"
+metric = "n_neuronal_groups"
+kind = "figure"
+expected = 43
+tolerance = { exact = true }
+source = "Figure S5A x-axis (43 neuronal cell types)"
+
+[[target]]
+recipe = "figs5ab"
+metric = "box1_n_groups"
+kind = "figure"
+expected = 11
+tolerance = { exact = true }
+source = "Figure S5B box (1) (11 SPN/LGE groups)"
+
+[[target]]
+recipe = "figs5ab"
+metric = "box2_n_groups"
+kind = "figure"
+expected = 10
+tolerance = { exact = true }
+source = "Figure S5B box (2) (10 GP/midbrain/forebrain groups)"
+
+[[target]]
+recipe = "figs5ab"
+metric = "colorbar_vmax"
+kind = "figure"
+expected = 5.0
+tolerance = { exact = true }
+source = "Figure S5B colorbar upper limit (5)"
+
+[[target]]
+recipe = "figs5cd"
+metric = "s5c_merfish_n_cells"
+kind = "figure"
+expected = 641405
+tolerance = { exact = true }
+source = "Figure S5C Donor #4 AP19 MERFISH+ cell count"
+
+[[target]]
+recipe = "figs5cd"
+metric = "s5c_stereoseq_n_cells"
+kind = "figure"
+expected = 913599
+tolerance = { exact = true }
+source = "Figure S5C Donor #4 AP19 Stereo-seq cell count"
+
+[[target]]
+recipe = "figs5cd"
+metric = "s5d_merfish_n_cells"
+kind = "figure"
+expected = 1124161
+tolerance = { exact = true }
+source = "Figure S5D Donor #1 AP34 MERFISH+ cell count"
+
+[[target]]
+recipe = "figs5cd"
+metric = "s5d_stereoseq_n_cells"
+kind = "figure"
+expected = 910350
+tolerance = { exact = true }
+source = "Figure S5D Donor #2 AP21 Stereo-seq cell count"
+
+[[target]]
+recipe = "figs6abd"
+metric = "n_sections"
+kind = "figure"
+expected = 6
+tolerance = { exact = true }
+source = "Figure S6A-D (six human MERFISH+ sections)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "n_subregions"
+kind = "figure"
+expected = 6
+tolerance = { exact = true }
+source = "Figure S6A and S6D (six anatomical subregions)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_putamen_all_opc_oligo"
+kind = "figure"
+expected = 35.2
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (Putamen, OPC-Oligo)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_putamen_all_cn_lge_gaba"
+kind = "figure"
+expected = 26.8
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (Putamen, CN LGE GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_putamen_all_vascular"
+kind = "figure"
+expected = 14.8
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (Putamen, Vascular)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_putamen_all_astro_epen"
+kind = "figure"
+expected = 15.2
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (Putamen, Astro-Epen)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_putamen_all_cn_mge_gaba"
+kind = "figure"
+expected = 2.0
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (Putamen, CN MGE GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_putamen_all_immune"
+kind = "figure"
+expected = 2.4
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (Putamen, Immune)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_putamen_all_f_m_gaba"
+kind = "figure"
+expected = 0.4
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (Putamen, F M GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_putamen_all_m_dopa"
+kind = "figure"
+expected = 0.4
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (Putamen, M Dopa)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_caudate_all_opc_oligo"
+kind = "figure"
+expected = 32.4
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (Caudate, OPC-Oligo)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_caudate_all_cn_lge_gaba"
+kind = "figure"
+expected = 28.4
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (Caudate, CN LGE GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_caudate_all_vascular"
+kind = "figure"
+expected = 14.8
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (Caudate, Vascular)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_caudate_all_astro_epen"
+kind = "figure"
+expected = 16.4
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (Caudate, Astro-Epen)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_caudate_all_cn_mge_gaba"
+kind = "figure"
+expected = 2.0
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (Caudate, CN MGE GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_caudate_all_immune"
+kind = "figure"
+expected = 2.4
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (Caudate, Immune)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_caudate_all_cn_cge_gaba"
+kind = "figure"
+expected = 0.4
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (Caudate, CN CGE GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_caudate_all_m_dopa"
+kind = "figure"
+expected = 0.4
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (Caudate, M Dopa)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_nac_all_opc_oligo"
+kind = "figure"
+expected = 24.8
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (NAc, OPC-Oligo)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_nac_all_cn_lge_gaba"
+kind = "figure"
+expected = 33.2
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (NAc, CN LGE GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_nac_all_vascular"
+kind = "figure"
+expected = 12.4
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (NAc, Vascular)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_nac_all_astro_epen"
+kind = "figure"
+expected = 21.6
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (NAc, Astro-Epen)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_nac_all_cn_mge_gaba"
+kind = "figure"
+expected = 2.4
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (NAc, CN MGE GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_nac_all_immune"
+kind = "figure"
+expected = 2.0
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (NAc, Immune)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_nac_all_cn_gaba_glut"
+kind = "figure"
+expected = 0.4
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (NAc, CN GABA-Glut)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_gpe_all_opc_oligo"
+kind = "figure"
+expected = 66.0
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (GPe, OPC-Oligo)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_gpe_all_cn_lge_gaba"
+kind = "figure"
+expected = 0.8
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (GPe, CN LGE GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_gpe_all_vascular"
+kind = "figure"
+expected = 8.8
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (GPe, Vascular)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_gpe_all_astro_epen"
+kind = "figure"
+expected = 17.2
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (GPe, Astro-Epen)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_gpe_all_cn_mge_gaba"
+kind = "figure"
+expected = 0.4
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (GPe, CN MGE GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_gpe_all_immune"
+kind = "figure"
+expected = 3.2
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (GPe, Immune)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_gpe_all_f_m_gaba"
+kind = "figure"
+expected = 1.6
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (GPe, F M GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_gpe_all_m_dopa"
+kind = "figure"
+expected = 0.4
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (GPe, M Dopa)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_gpi_all_opc_oligo"
+kind = "figure"
+expected = 60.8
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (GPi, OPC-Oligo)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_gpi_all_vascular"
+kind = "figure"
+expected = 10.8
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (GPi, Vascular)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_gpi_all_astro_epen"
+kind = "figure"
+expected = 20.4
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (GPi, Astro-Epen)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_gpi_all_immune"
+kind = "figure"
+expected = 4.0
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (GPi, Immune)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_gpi_all_f_m_gaba"
+kind = "figure"
+expected = 0.8
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (GPi, F M GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_gpi_all_cn_gaba_glut"
+kind = "figure"
+expected = 0.4
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (GPi, CN GABA-Glut)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_gpi_all_m_dopa"
+kind = "figure"
+expected = 0.4
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (GPi, M Dopa)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_white_matter_all_opc_oligo"
+kind = "figure"
+expected = 75.2
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (White_matter, OPC-Oligo)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_white_matter_all_cn_lge_gaba"
+kind = "figure"
+expected = 1.6
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (White_matter, CN LGE GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_white_matter_all_vascular"
+kind = "figure"
+expected = 5.2
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (White_matter, Vascular)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_white_matter_all_astro_epen"
+kind = "figure"
+expected = 10.8
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (White_matter, Astro-Epen)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_white_matter_all_cn_mge_gaba"
+kind = "figure"
+expected = 0.4
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (White_matter, CN MGE GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_white_matter_all_immune"
+kind = "figure"
+expected = 4.0
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (White_matter, Immune)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_white_matter_all_f_m_gaba"
+kind = "figure"
+expected = 0.4
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (White_matter, F M GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6a_white_matter_all_m_dopa"
+kind = "figure"
+expected = 0.4
+tolerance = { abs = 2.5 }
+source = "Figure S6A ALL bar (White_matter, M Dopa)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_all_cn_lge_gaba"
+kind = "figure"
+expected = 81.9
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (ALL, CN LGE GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_all_cn_mge_gaba"
+kind = "figure"
+expected = 7.6
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (ALL, CN MGE GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_all_cx_gaba"
+kind = "figure"
+expected = 4.6
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (ALL, Cx GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_all_f_m_gaba"
+kind = "figure"
+expected = 3.4
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (ALL, F M GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_all_cn_cge_gaba"
+kind = "figure"
+expected = 1.7
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (ALL, CN CGE GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_all_m_dopa"
+kind = "figure"
+expected = 0.4
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (ALL, M Dopa)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d3_ap18_cn_lge_gaba"
+kind = "figure"
+expected = 86.1
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#3_AP18, CN LGE GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d3_ap18_cn_mge_gaba"
+kind = "figure"
+expected = 6.8
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#3_AP18, CN MGE GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d3_ap18_cx_gaba"
+kind = "figure"
+expected = 3.4
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#3_AP18, Cx GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d3_ap18_f_m_gaba"
+kind = "figure"
+expected = 1.7
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#3_AP18, F M GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d3_ap18_cn_cge_gaba"
+kind = "figure"
+expected = 1.3
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#3_AP18, CN CGE GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d3_ap18_m_dopa"
+kind = "figure"
+expected = 0.4
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#3_AP18, M Dopa)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d1_ap18_cn_lge_gaba"
+kind = "figure"
+expected = 84.0
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#1_AP18, CN LGE GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d1_ap18_cn_mge_gaba"
+kind = "figure"
+expected = 6.3
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#1_AP18, CN MGE GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d1_ap18_cx_gaba"
+kind = "figure"
+expected = 6.8
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#1_AP18, Cx GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d1_ap18_f_m_gaba"
+kind = "figure"
+expected = 1.3
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#1_AP18, F M GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d1_ap18_cn_cge_gaba"
+kind = "figure"
+expected = 0.8
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#1_AP18, CN CGE GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d1_ap18_m_dopa"
+kind = "figure"
+expected = 0.4
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#1_AP18, M Dopa)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d4_ap19_cn_lge_gaba"
+kind = "figure"
+expected = 86.9
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#4_AP19, CN LGE GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d4_ap19_cn_mge_gaba"
+kind = "figure"
+expected = 6.8
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#4_AP19, CN MGE GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d4_ap19_cx_gaba"
+kind = "figure"
+expected = 3.4
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#4_AP19, Cx GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d4_ap19_f_m_gaba"
+kind = "figure"
+expected = 0.4
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#4_AP19, F M GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d4_ap19_cn_cge_gaba"
+kind = "figure"
+expected = 1.3
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#4_AP19, CN CGE GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d4_ap26_cn_lge_gaba"
+kind = "figure"
+expected = 78.9
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#4_AP26, CN LGE GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d4_ap26_cn_mge_gaba"
+kind = "figure"
+expected = 7.2
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#4_AP26, CN MGE GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d4_ap26_cx_gaba"
+kind = "figure"
+expected = 5.1
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#4_AP26, Cx GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d4_ap26_f_m_gaba"
+kind = "figure"
+expected = 5.9
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#4_AP26, F M GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d4_ap26_cn_cge_gaba"
+kind = "figure"
+expected = 0.8
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#4_AP26, CN CGE GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d4_ap26_f_m_glut"
+kind = "figure"
+expected = 0.8
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#4_AP26, F M Glut)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d4_ap26_m_dopa"
+kind = "figure"
+expected = 0.4
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#4_AP26, M Dopa)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d3_ap34_cn_lge_gaba"
+kind = "figure"
+expected = 71.7
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#3_AP34, CN LGE GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d3_ap34_cn_mge_gaba"
+kind = "figure"
+expected = 14.8
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#3_AP34, CN MGE GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d3_ap34_cx_gaba"
+kind = "figure"
+expected = 2.5
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#3_AP34, Cx GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d3_ap34_f_m_gaba"
+kind = "figure"
+expected = 5.9
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#3_AP34, F M GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d3_ap34_cn_cge_gaba"
+kind = "figure"
+expected = 3.4
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#3_AP34, CN CGE GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d3_ap34_f_m_glut"
+kind = "figure"
+expected = 0.8
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#3_AP34, F M Glut)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d3_ap34_m_dopa"
+kind = "figure"
+expected = 0.4
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#3_AP34, M Dopa)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d1_ap34_cn_lge_gaba"
+kind = "figure"
+expected = 78.9
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#1_AP34, CN LGE GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d1_ap34_cn_mge_gaba"
+kind = "figure"
+expected = 7.2
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#1_AP34, CN MGE GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d1_ap34_cx_gaba"
+kind = "figure"
+expected = 4.6
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#1_AP34, Cx GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d1_ap34_f_m_gaba"
+kind = "figure"
+expected = 5.5
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#1_AP34, F M GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d1_ap34_cn_cge_gaba"
+kind = "figure"
+expected = 2.5
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#1_AP34, CN CGE GABA)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d1_ap34_f_m_glut"
+kind = "figure"
+expected = 0.4
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#1_AP34, F M Glut)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6b_d1_ap34_m_dopa"
+kind = "figure"
+expected = 0.4
+tolerance = { abs = 2.0 }
+source = "Figure S6B neuronal bar (#1_AP34, M Dopa)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_putamen_all_strd_d2_matrix"
+kind = "figure"
+expected = 28.8
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (Putamen, STRd D2 Matrix SPN)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_putamen_all_strd_d2_striosome"
+kind = "figure"
+expected = 28.8
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (Putamen, STRd D2 Striosome SPN)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_putamen_all_strd_d1_matrix"
+kind = "figure"
+expected = 12.4
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (Putamen, STRd D1 Matrix SPN)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_putamen_all_strd_d1_striosome"
+kind = "figure"
+expected = 8.4
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (Putamen, STRd D1 Striosome SPN)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_putamen_all_strv_d1_nudap"
+kind = "discrepancy"
+expected = 6.4
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (Putamen, STRv D1 NUDAP eSPN)"
+required = false
+note = "Published Figure S6D legend cyclically permutes 4 SPN labels vs Figures 2F/S6C/S7B: mint bar (6.4%) is STR D1D2 eSPN (6.7%), while true purple STRv D1 NUDAP eSPN is 2.9%."
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_putamen_all_str_d1d2"
+kind = "figure"
+expected = 6.0
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (Putamen, STR D1D2 eSPN)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_putamen_all_str_d2_smyd2"
+kind = "discrepancy"
+expected = 3.2
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (Putamen, STR D2 SMYD2-HTR7 SPN)"
+required = false
+note = "Published Figure S6D legend cyclically permutes 4 SPN labels vs Figures 2F/S6C/S7B: olive bar (3.2%) is STRv D2 SPN (2.9%), while true magenta STR D2 SMYD2-HTR7 SPN is 6.0%."
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_putamen_all_strv_d2"
+kind = "figure"
+expected = 2.8
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (Putamen, STRv D2 SPN)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_putamen_all_strv_d1"
+kind = "figure"
+expected = 1.6
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (Putamen, STRv D1 SPN)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_caudate_all_strd_d2_matrix"
+kind = "figure"
+expected = 30.0
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (Caudate, STRd D2 Matrix SPN)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_caudate_all_strd_d2_striosome"
+kind = "figure"
+expected = 24.0
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (Caudate, STRd D2 Striosome SPN)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_caudate_all_strd_d1_matrix"
+kind = "figure"
+expected = 16.8
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (Caudate, STRd D1 Matrix SPN)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_caudate_all_strd_d1_striosome"
+kind = "figure"
+expected = 9.6
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (Caudate, STRd D1 Striosome SPN)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_caudate_all_strv_d1_nudap"
+kind = "discrepancy"
+expected = 7.2
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (Caudate, STRv D1 NUDAP eSPN)"
+required = false
+note = "Published Figure S6D legend cyclically permutes 4 SPN labels vs Figures 2F/S6C/S7B: mint bar (7.2%) is STR D1D2 eSPN (7.5%), while true purple STRv D1 NUDAP eSPN is 2.3%."
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_caudate_all_str_d1d2"
+kind = "discrepancy"
+expected = 4.0
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (Caudate, STR D1D2 eSPN)"
+required = false
+note = "Published Figure S6D legend cyclically permutes 4 SPN labels vs Figures 2F/S6C/S7B: magenta bar (4.0%) is STR D2 SMYD2-HTR7 SPN (4.3%), while true mint STR D1D2 eSPN is 7.5%."
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_caudate_all_str_d2_smyd2"
+kind = "figure"
+expected = 2.0
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (Caudate, STR D2 SMYD2-HTR7 SPN)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_caudate_all_strv_d2"
+kind = "figure"
+expected = 2.4
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (Caudate, STRv D2 SPN)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_caudate_all_strv_d1"
+kind = "figure"
+expected = 2.4
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (Caudate, STRv D1 SPN)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_nac_all_strd_d2_matrix"
+kind = "figure"
+expected = 7.6
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (NAc, STRd D2 Matrix SPN)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_nac_all_strd_d2_striosome"
+kind = "figure"
+expected = 16.8
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (NAc, STRd D2 Striosome SPN)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_nac_all_strd_d1_matrix"
+kind = "figure"
+expected = 0.8
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (NAc, STRd D1 Matrix SPN)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_nac_all_strd_d1_striosome"
+kind = "figure"
+expected = 10.0
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (NAc, STRd D1 Striosome SPN)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_nac_all_strv_d1_nudap"
+kind = "figure"
+expected = 5.6
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (NAc, STRv D1 NUDAP eSPN)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_nac_all_str_d1d2"
+kind = "figure"
+expected = 4.0
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (NAc, STR D1D2 eSPN)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_nac_all_str_d2_smyd2"
+kind = "discrepancy"
+expected = 23.2
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (NAc, STR D2 SMYD2-HTR7 SPN)"
+required = false
+note = "Published Figure S6D legend cyclically permutes 4 SPN labels vs Figures 2F/S6C/S7B: olive bar (23.2%) is STRv D2 SPN (24.5%), while true magenta STR D2 SMYD2-HTR7 SPN is 4.4%."
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_nac_all_strv_d2"
+kind = "discrepancy"
+expected = 5.6
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (NAc, STRv D2 SPN)"
+required = false
+note = "Published Figure S6D legend cyclically permutes 4 SPN labels vs Figures 2F/S6C/S7B: purple bar (5.6%) is STRv D1 NUDAP eSPN (5.2%), while true olive STRv D2 SPN is 24.5%."
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_nac_all_strv_d1"
+kind = "figure"
+expected = 23.2
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (NAc, STRv D1 SPN)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_gpe_all_strd_d2_matrix"
+kind = "figure"
+expected = 6.4
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (GPe, STRd D2 Matrix SPN)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_gpe_all_strd_d2_striosome"
+kind = "figure"
+expected = 7.2
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (GPe, STRd D2 Striosome SPN)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_gpe_all_strd_d1_matrix"
+kind = "figure"
+expected = 4.4
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (GPe, STRd D1 Matrix SPN)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_gpe_all_strd_d1_striosome"
+kind = "figure"
+expected = 8.0
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (GPe, STRd D1 Striosome SPN)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_gpe_all_strv_d1_nudap"
+kind = "discrepancy"
+expected = 12.0
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (GPe, STRv D1 NUDAP eSPN)"
+required = false
+note = "Published Figure S6D legend cyclically permutes 4 SPN labels vs Figures 2F/S6C/S7B: mint bar (12.0%) is STR D1D2 eSPN (12.0%), while true purple STRv D1 NUDAP eSPN is 32.2%."
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_gpe_all_str_d1d2"
+kind = "figure"
+expected = 14.0
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (GPe, STR D1D2 eSPN)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_gpe_all_str_d2_smyd2"
+kind = "discrepancy"
+expected = 6.8
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (GPe, STR D2 SMYD2-HTR7 SPN)"
+required = false
+note = "Published Figure S6D legend cyclically permutes 4 SPN labels vs Figures 2F/S6C/S7B: olive bar (6.8%) is STRv D2 SPN (6.9%), while true magenta STR D2 SMYD2-HTR7 SPN is 14.4%."
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_gpe_all_strv_d2"
+kind = "discrepancy"
+expected = 30.8
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (GPe, STRv D2 SPN)"
+required = false
+note = "Published Figure S6D legend cyclically permutes 4 SPN labels vs Figures 2F/S6C/S7B: purple bar (30.8%) is STRv D1 NUDAP eSPN (32.2%), while true olive STRv D2 SPN is 6.9%."
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_gpe_all_strv_d1"
+kind = "figure"
+expected = 8.8
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (GPe, STRv D1 SPN)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_gpi_all_strd_d2_matrix"
+kind = "figure"
+expected = 5.6
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (GPi, STRd D2 Matrix SPN)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_gpi_all_strd_d2_striosome"
+kind = "figure"
+expected = 4.8
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (GPi, STRd D2 Striosome SPN)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_gpi_all_strd_d1_matrix"
+kind = "figure"
+expected = 5.6
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (GPi, STRd D1 Matrix SPN)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_gpi_all_strd_d1_striosome"
+kind = "figure"
+expected = 1.6
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (GPi, STRd D1 Striosome SPN)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_gpi_all_strv_d1_nudap"
+kind = "discrepancy"
+expected = 14.0
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (GPi, STRv D1 NUDAP eSPN)"
+required = false
+note = "Published Figure S6D legend cyclically permutes 4 SPN labels vs Figures 2F/S6C/S7B: mint bar (14.0%) is STR D1D2 eSPN (14.3%), while true purple STRv D1 NUDAP eSPN is 41.2%."
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_gpi_all_str_d1d2"
+kind = "discrepancy"
+expected = 10.4
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (GPi, STR D1D2 eSPN)"
+required = false
+note = "Published Figure S6D legend cyclically permutes 4 SPN labels vs Figures 2F/S6C/S7B: magenta bar (10.4%) is STR D2 SMYD2-HTR7 SPN (11.0%), while true mint STR D1D2 eSPN is 14.3%."
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_gpi_all_str_d2_smyd2"
+kind = "discrepancy"
+expected = 8.0
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (GPi, STR D2 SMYD2-HTR7 SPN)"
+required = false
+note = "Published Figure S6D legend cyclically permutes 4 SPN labels vs Figures 2F/S6C/S7B: olive bar (8.0%) is STRv D2 SPN (7.8%), while true magenta STR D2 SMYD2-HTR7 SPN is 11.0%."
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_gpi_all_strv_d2"
+kind = "discrepancy"
+expected = 40.0
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (GPi, STRv D2 SPN)"
+required = false
+note = "Published Figure S6D legend cyclically permutes 4 SPN labels vs Figures 2F/S6C/S7B: purple bar (40.0%) is STRv D1 NUDAP eSPN (41.2%), while true olive STRv D2 SPN is 7.8%."
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_gpi_all_strv_d1"
+kind = "figure"
+expected = 8.4
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (GPi, STRv D1 SPN)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_white_matter_all_strd_d2_matrix"
+kind = "figure"
+expected = 8.0
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (White_matter, STRd D2 Matrix SPN)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_white_matter_all_strd_d2_striosome"
+kind = "figure"
+expected = 13.6
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (White_matter, STRd D2 Striosome SPN)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_white_matter_all_strd_d1_matrix"
+kind = "figure"
+expected = 4.0
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (White_matter, STRd D1 Matrix SPN)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_white_matter_all_strd_d1_striosome"
+kind = "figure"
+expected = 6.8
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (White_matter, STRd D1 Striosome SPN)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_white_matter_all_strv_d1_nudap"
+kind = "discrepancy"
+expected = 12.0
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (White_matter, STRv D1 NUDAP eSPN)"
+required = false
+note = "Published Figure S6D legend cyclically permutes 4 SPN labels vs Figures 2F/S6C/S7B: mint bar (12.0%) is STR D1D2 eSPN (11.7%), while true purple STRv D1 NUDAP eSPN is 26.3%."
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_white_matter_all_str_d1d2"
+kind = "figure"
+expected = 12.8
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (White_matter, STR D1D2 eSPN)"
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_white_matter_all_str_d2_smyd2"
+kind = "discrepancy"
+expected = 8.8
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (White_matter, STR D2 SMYD2-HTR7 SPN)"
+required = false
+note = "Published Figure S6D legend cyclically permutes 4 SPN labels vs Figures 2F/S6C/S7B: olive bar (8.8%) is STRv D2 SPN (9.4%), while true magenta STR D2 SMYD2-HTR7 SPN is 12.9%."
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_white_matter_all_strv_d2"
+kind = "discrepancy"
+expected = 25.2
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (White_matter, STRv D2 SPN)"
+required = false
+note = "Published Figure S6D legend cyclically permutes 4 SPN labels vs Figures 2F/S6C/S7B: purple bar (25.2%) is STRv D1 NUDAP eSPN (26.3%), while true olive STRv D2 SPN is 9.4%."
+
+[[target]]
+recipe = "figs6abd"
+metric = "s6d_white_matter_all_strv_d1"
+kind = "figure"
+expected = 7.2
+tolerance = { abs = 2.5 }
+source = "Figure S6D ALL bar (White_matter, STRv D1 SPN)"
+
+[[target]]
+recipe = "figs6c"
+metric = "n_sections"
+kind = "figure"
+expected = 6
+tolerance = { exact = true }
+source = "Figure S6C (six MERFISH+ sections across A-P axis)"
+
+[[target]]
+recipe = "figs6c"
+metric = "d4_ap19_d2_to_d1_ratio"
+kind = "figure"
+expected = 1.6
+tolerance = { range = [1.2, 2.5] }
+source = "Figure S6C D2+ SPNs outnumber D1+ SPNs in Donor #4 AP19"
+
+[[target]]
+recipe = "figs6c"
+metric = "d1_ap34_d2_to_d1_ratio"
+kind = "figure"
+expected = 2.2
+tolerance = { range = [1.5, 3.0] }
+source = "Figure S6C D2+ SPNs outnumber D1+ SPNs in Donor #1 AP34"
+
+[[target]]
+recipe = "figs7bcde"
+metric = "s7b_striatal_linear_pearson_r"
+kind = "figure"
+expected = 0.67
+tolerance = { abs = 0.05 }
+source = "Figure S7B printed correlation (0.67)"
+
+[[target]]
+recipe = "figs7bcde"
+metric = "s7c_n_genes"
+kind = "figure"
+expected = 53
+tolerance = { exact = true }
+source = "Figure S7C y-axis (53 SPN marker genes)"
+
+[[target]]
+recipe = "figs7bcde"
+metric = "s7c_n_spn_subtypes"
+kind = "figure"
+expected = 9
+tolerance = { exact = true }
+source = "Figure S7C columns (9 SPN subtypes)"
+
+[[target]]
+recipe = "figs7bcde"
+metric = "s7e_n_genes"
+kind = "figure"
+expected = 29
+tolerance = { exact = true }
+source = "Figure S7E x-axis (29 GP marker genes)"
+
+[[target]]
+recipe = "figs7bcde"
+metric = "s7e_n_gp_subtypes"
+kind = "figure"
+expected = 6
+tolerance = { exact = true }
+source = "Figure S7E rows (6 GP neuronal subtypes)"
+
+[[target]]
+recipe = "figs7bcde"
+metric = "s7d_snrna_grik1_eccentric_median"
+kind = "figure"
+expected = 1.7
+tolerance = { range = [1.0, 2.5] }
+source = "Figure S7D top GRIK1 enriched in STR Eccentric SPN"
+
+[[target]]
+recipe = "figs7bcde"
+metric = "s7e_gfra1_gpi_core_z"
+kind = "figure"
+expected = 1.5
+tolerance = { range = [0.8, 2.5] }
+source = "Figure S7E GFRA1 selectively enriched in GPi Core"
+
+[[target]]
+recipe = "figs7bcde"
+metric = "s7e_cbln1_gpi_shell_z"
+kind = "figure"
+expected = 1.5
+tolerance = { range = [0.8, 2.5] }
+source = "Figure S7E CBLN1 selectively enriched in GPi Shell"
+
+[[target]]
+recipe = "figs7bcde"
+metric = "s7e_chrna2_gpe_sox6_z"
+kind = "figure"
+expected = 1.0
+tolerance = { range = [0.4, 2.5] }
+source = "Figure S7E CHRNA2 enriched in GPe SOX6-CTXND1"
+
+[[target]]
+recipe = "figs7fgh"
+metric = "s7g_d3_ap34_gpi_core_count"
+kind = "figure"
+expected = 420
+tolerance = { exact = true }
+source = "Figure S7G Donor #3 AP34 GPi Core neuron count"
+
+[[target]]
+recipe = "figs7fgh"
+metric = "s7g_d3_ap34_gpi_shell_count"
+kind = "figure"
+expected = 64
+tolerance = { exact = true }
+source = "Figure S7G Donor #3 AP34 GPi Shell neuron count"
+
+[[target]]
+recipe = "figs7fgh"
+metric = "s7h_d3_ap34_gpe_meis2_sox6_count"
+kind = "figure"
+expected = 1643
+tolerance = { exact = true }
+source = "Figure S7H Donor #3 AP34 GPe MEIS2-SOX6 neuron count"
+
+[[target]]
+recipe = "figs7fgh"
+metric = "s7h_d3_ap34_gpe_sox6_ctxnd1_count"
+kind = "figure"
+expected = 996
+tolerance = { exact = true }
+source = "Figure S7H Donor #3 AP34 GPe SOX6-CTXND1 neuron count"
+
+[[target]]
+recipe = "figs7fgh"
+metric = "s7h_d3_ap34_cn_lhx6_gbx1_count"
+kind = "figure"
+expected = 1205
+tolerance = { exact = true }
+source = "Figure S7H Donor #3 AP34 CN LHX6-GBX1 neuron count"
+
+[[target]]
+recipe = "figs8abc"
+metric = "figs8a_all_by_region__putamen__vascular"
+kind = "figure"
+expected = 21.8
+tolerance = { abs = 2.0 }
+source = "Figure S8A (Putamen ALL Vascular > Astro-Epen)"
+
+[[target]]
+recipe = "figs8abc"
+metric = "figs8a_all_by_region__white_matter__opc_oligo"
+kind = "figure"
+expected = 80.0
+tolerance = { abs = 3.0 }
+source = "Figure S8A (White matter ALL OPC-Oligo ~80%)"
+
+[[target]]
+recipe = "figs8abc"
+metric = "figs8b_wm_plekhg1_pct"
+kind = "figure"
+expected = 17.5
+tolerance = { abs = 2.5 }
+source = "Figure S8B (White matter ALL Oligo PLEKHG1 %)"
+
+[[target]]
+recipe = "figs8abc"
+metric = "figs8b_putamen_plekhg1_pct"
+kind = "figure"
+expected = 3.2
+tolerance = { abs = 2.0 }
+source = "Figure S8B (Putamen ALL Oligo PLEKHG1 %)"
+
+[[target]]
+recipe = "figs8abc"
+metric = "figs8b_gpi_bottom_subtype"
+kind = "figure"
+expected = "ImOligo"
+tolerance = { exact = true }
+source = "Figure S8B (GPi bottom stack is ImOligo)"
+
+[[target]]
+recipe = "figs8abc"
+metric = "figs8b_wm_bottom_subtype"
+kind = "figure"
+expected = "ImOligo"
+tolerance = { exact = true }
+source = "Figure S8B (White matter bottom stack is ImOligo)"
+
+[[target]]
+recipe = "figs8abc"
+metric = "figs8b_putamen_bottom_subtype"
+kind = "figure"
+expected = "Oligo OPALIN"
+tolerance = { exact = true }
+source = "Figure S8B (Putamen bottom stack is Oligo OPALIN)"
+
+[[target]]
+recipe = "figs8abc"
+metric = "figs8c_all_by_class__vascular__endo"
+kind = "figure"
+expected = 54.0
+tolerance = { abs = 3.0 }
+source = "Figure S8C (Vascular ALL Endo ~54%)"
+
+[[target]]
+recipe = "figs8abc"
+metric = "figs8c_all_by_class__astro_epen__astrocyte"
+kind = "figure"
+expected = 74.0
+tolerance = { abs = 3.0 }
+source = "Figure S8C (Astro-Epen ALL Astrocyte ~74%)"
+
+[[target]]
+recipe = "figs8abc"
+metric = "figs8c_all_by_class__immune__microglia"
+kind = "figure"
+expected = 60.0
+tolerance = { abs = 3.0 }
+source = "Figure S8C (Immune ALL Microglia ~60%)"
+
+[[target]]
+recipe = "figs8def"
+metric = "n_sections"
+kind = "figure"
+expected = 6
+tolerance = { exact = true }
+source = "Figure S8D-F (6 human MERFISH+ sections)"
+
+[[target]]
+recipe = "figs8def"
+metric = "ependymal_ap19_share_pct"
+kind = "figure"
+expected = 70.0
+tolerance = { range = [55.0, 95.0] }
+source = "Figure S8E (Ependymal concentrated in #4 AP19)"
+
+[[target]]
+recipe = "figs9a"
+metric = "zoom_boxes__zoom_1__plekhg1_share_pct"
+kind = "figure"
+expected = 5.0
+tolerance = { range = [0.0, 15.0] }
+source = "Figure S9A (Inset 1 Caudate GM depleted of PLEKHG1)"
+
+[[target]]
+recipe = "figs9a"
+metric = "zoom_boxes__zoom_2__plekhg1_share_pct"
+kind = "figure"
+expected = 70.0
+tolerance = { range = [45.0, 95.0] }
+source = "Figure S9A (Inset 2 WM enriched for Oligo PLEKHG1)"
+
+[[target]]
+recipe = "figs9a"
+metric = "zoom_boxes__zoom_3__plekhg1_share_pct"
+kind = "figure"
+expected = 5.0
+tolerance = { range = [0.0, 15.0] }
+source = "Figure S9A (Inset 3 Putamen GM depleted of PLEKHG1)"
+
+[[target]]
+recipe = "figs9a"
+metric = "zoom_boxes__zoom_4__plekhg1_share_pct"
+kind = "figure"
+expected = 35.0
+tolerance = { range = [15.0, 75.0] }
+source = "Figure S9A (Inset 4 WM/IC enriched for PLEKHG1)"
+
+[[target]]
+recipe = "figs9bcd"
+metric = "panels__figs9b_wm_astro_cpamd8__enrichment_delta_z"
+kind = "figure"
+expected = 1.2
+tolerance = { range = [0.5, 2.5] }
+source = "Figure S9B (CPAMD8 enriched in WM_Astro)"
+
+[[target]]
+recipe = "figs9bcd"
+metric = "panels__figs9c_str_astro_2_adamts17__enrichment_delta_z"
+kind = "figure"
+expected = 0.9
+tolerance = { range = [0.4, 2.0] }
+source = "Figure S9C (ADAMTS17 enriched in STR_Astro-2)"
+
+[[target]]
+recipe = "figs9bcd"
+metric = "panels__figs9d_gp_th_astro_ptch1__enrichment_delta_z"
+kind = "figure"
+expected = 1.0
+tolerance = { range = [0.4, 2.5] }
+source = "Figure S9D (PTCH1 enriched in GP-TH_Astro)"
+
+[[target]]
+recipe = "figs9efg"
+metric = "panels__figs9e_str_astro_1_sds__enrichment_delta_z"
+kind = "figure"
+expected = 0.6
+tolerance = { range = [0.2, 2.0] }
+source = "Figure S9E (SDS enriched in STR_Astro-1)"
+
+[[target]]
+recipe = "figs9efg"
+metric = "panels__figs9f_vascular_astro_abi3bp__enrichment_delta_z"
+kind = "figure"
+expected = 1.8
+tolerance = { range = [0.8, 3.5] }
+source = "Figure S9F (ABI3BP enriched in Ventricle/Vascular_Astro)"
+
+[[target]]
+recipe = "figs9efg"
+metric = "panels__figs9g_imastro_dock8__enrichment_delta_z"
+kind = "figure"
+expected = 2.0
+tolerance = { range = [1.0, 4.0] }
+source = "Figure S9G (DOCK8 enriched in ImAstro)"
+
+[[target]]
+recipe = "figs9efg"
+metric = "s9f_source_label_in_zenodo"
+kind = "discrepancy"
+expected = "Ventricle_Astro"
+tolerance = { exact = true }
+source = "Figure S9F (printed header 'Vascular_Astro' vs Figure 3D 'Ventricle_Astro')"
+required = false
+note = "Archived obs['Astro_subtype'] stores 'Vascular_Astro' for the Ventricle_Astro cluster, causing published Figure S9F to print 'Vascular_Astro'."
+
+[[target]]
+recipe = "figs10a"
+metric = "n_subtypes"
+kind = "figure"
+expected = 7
+tolerance = { exact = true }
+source = "Figure S10A (7 immune and immune-related glial subtypes)"
+
+[[target]]
+recipe = "figs10a"
+metric = "n_genes"
+kind = "figure"
+expected = 51
+tolerance = { exact = true }
+source = "Figure S10A (51 marker genes on y-axis)"
+
+[[target]]
+recipe = "figs10a"
+metric = "overall_matrix_pearson_r"
+kind = "figure"
+expected = 0.7
+tolerance = { range = [0.6, 1.0] }
+source = "Figure S10A (overall MERFISH+ vs snRNA-seq z-score concordance)"
+
+[[target]]
+recipe = "figs10a"
+metric = "merfish_vs_snrna_pearson_r_by_subtype__imastro"
+kind = "figure"
+expected = 0.8
+tolerance = { range = [0.6, 1.0] }
+source = "Figure S10A (ImAstro MERFISH+ vs snRNA-seq r)"
+
+[[target]]
+recipe = "figs10a"
+metric = "merfish_vs_snrna_pearson_r_by_subtype__imoligo"
+kind = "figure"
+expected = 0.78
+tolerance = { range = [0.6, 1.0] }
+source = "Figure S10A (ImOligo MERFISH+ vs snRNA-seq r)"
+
+[[target]]
+recipe = "figs10a"
+metric = "merfish_vs_snrna_pearson_r_by_subtype__microglia"
+kind = "figure"
+expected = 0.68
+tolerance = { range = [0.6, 1.0] }
+source = "Figure S10A (Microglia MERFISH+ vs snRNA-seq r)"
+
+[[target]]
+recipe = "figs10a"
+metric = "merfish_vs_snrna_pearson_r_by_subtype__t_cell"
+kind = "figure"
+expected = 0.85
+tolerance = { range = [0.6, 1.0] }
+source = "Figure S10A (T cell MERFISH+ vs snRNA-seq r)"
+
+[[target]]
+recipe = "figs10a"
+metric = "merfish_vs_snrna_pearson_r_by_subtype__bam"
+kind = "figure"
+expected = 0.75
+tolerance = { range = [0.6, 1.0] }
+source = "Figure S10A (BAM MERFISH+ vs snRNA-seq r)"
+
+[[target]]
+recipe = "figs10defg"
+metric = "cell_counts__imoligo__4_ap26"
+kind = "figure"
+expected = 190000
+tolerance = { range = [100000, 300000] }
+source = "Figure S10D (ImOligo abundant in #4 AP26)"
+
+[[target]]
+recipe = "figs10defg"
+metric = "cell_counts__microglia__4_ap26"
+kind = "figure"
+expected = 16000
+tolerance = { range = [8000, 30000] }
+source = "Figure S10E (Microglia distributed in #4 AP26)"
+
+[[target]]
+recipe = "figs10defg"
+metric = "cell_counts__imastro__4_ap26"
+kind = "figure"
+expected = 23000
+tolerance = { range = [10000, 40000] }
+source = "Figure S10F (ImAstro distributed in #4 AP26)"
+
+[[target]]
+recipe = "figs10defg"
+metric = "cell_counts__monocyte__4_ap26"
+kind = "figure"
+expected = 1000
+tolerance = { range = [200, 3000] }
+source = "Figure S10G (Monocyte sparse in #4 AP26)"
+
+[[target]]
+recipe = "figs10hij"
+metric = "cell_counts__bam__4_ap19"
+kind = "figure"
+expected = 2500
+tolerance = { range = [1000, 5000] }
+source = "Figure S10H (BAM border-associated cells in #4 AP19)"
+
+[[target]]
+recipe = "figs10hij"
+metric = "cell_counts__b_cell__4_ap26"
+kind = "figure"
+expected = 2700
+tolerance = { range = [1000, 6000] }
+source = "Figure S10I (B cell enrichment in #4 AP26)"
+
+[[target]]
+recipe = "figs10hij"
+metric = "cell_counts__t_cell__4_ap26"
+kind = "figure"
+expected = 130
+tolerance = { range = [50, 500] }
+source = "Figure S10J (T cell sparse presence in #4 AP26)"
+
+[[target]]
+recipe = "figs11cd"
+metric = "figs11c_calb1_stats__strd_d1_matrix_spn__snrna_seq__median"
+kind = "figure"
+expected = 0.55
+tolerance = { abs = 0.15 }
+source = "Figure S11C (STRd D1 Matrix SPN CALB1 snRNA-seq median)"
+
+[[target]]
+recipe = "figs11cd"
+metric = "figs11c_calb1_stats__strd_d2_matrix_spn__snrna_seq__median"
+kind = "figure"
+expected = 0.6
+tolerance = { abs = 0.15 }
+source = "Figure S11C (STRd D2 Matrix SPN CALB1 snRNA-seq median)"
+
+[[target]]
+recipe = "figs11cd"
+metric = "figs11c_calb1_stats__strd_d1_striosome_spn__snrna_seq__median"
+kind = "figure"
+expected = 0.42
+tolerance = { abs = 0.15 }
+source = "Figure S11C (STRd D1 Striosome SPN CALB1 snRNA-seq median)"
+
+[[target]]
+recipe = "figs11cd"
+metric = "figs11c_calb1_stats__strd_d2_striosome_spn__snrna_seq__median"
+kind = "figure"
+expected = 0.5
+tolerance = { abs = 0.15 }
+source = "Figure S11C (STRd D2 Striosome SPN CALB1 snRNA-seq median)"
+
+[[target]]
+recipe = "figs11cd"
+metric = "figs11c_calb1_stats__strv_d1_spn__snrna_seq__median"
+kind = "figure"
+expected = 0.65
+tolerance = { abs = 0.15 }
+source = "Figure S11C (STRv D1 SPN CALB1 snRNA-seq median)"
+
+[[target]]
+recipe = "figs11cd"
+metric = "figs11c_calb1_stats__strv_d2_spn__snrna_seq__median"
+kind = "figure"
+expected = 0.72
+tolerance = { abs = 0.15 }
+source = "Figure S11C (STRv D2 SPN CALB1 snRNA-seq median)"
+
+[[target]]
+recipe = "figs11cd"
+metric = "figs11c_calb1_stats__strv_d1_nudap_espn__snrna_seq__median"
+kind = "figure"
+expected = 0.0
+tolerance = { abs = 0.1 }
+source = "Figure S11C (STRv D1 NUDAP eSPN CALB1 snRNA-seq median)"
+
+[[target]]
+recipe = "figs11ef"
+metric = "figs11e_pvalb_stats__gpe_sox6_ctxnd1_gaba__snrna_seq__median"
+kind = "figure"
+expected = 0.15
+tolerance = { abs = 0.12 }
+source = "Figure S11E (GPe SOX6-CTXND1 GABA PVALB snRNA-seq median)"
+
+[[target]]
+recipe = "figs11ef"
+metric = "figs11e_pvalb_stats__gpi_core_gaba__snrna_seq__median"
+kind = "figure"
+expected = 0.1
+tolerance = { abs = 0.1 }
+source = "Figure S11E (GPi Core GABA PVALB snRNA-seq median)"
+
+[[target]]
+recipe = "figs11ef"
+metric = "figs11e_pvalb_stats__gpe_meis2_sox6_gaba__snrna_seq__median"
+kind = "figure"
+expected = 0.0
+tolerance = { abs = 0.1 }
+source = "Figure S11E (GPe MEIS2-SOX6 GABA PVALB snRNA-seq median)"
+
+[[target]]
+recipe = "figs11ef"
+metric = "figs11e_pvalb_stats__gpe_ndb_si_lhx6_lhx8_gbx1_gaba__snrna_seq__median"
+kind = "figure"
+expected = 0.0
+tolerance = { abs = 0.1 }
+source = "Figure S11E (GPe-NDB-SI LHX6-LHX8-GBX1 PVALB median)"
+
+[[target]]
+recipe = "figs11ef"
+metric = "figs11e_pvalb_stats__gpi_shell_gaba_glut__snrna_seq__median"
+kind = "figure"
+expected = 0.0
+tolerance = { abs = 0.1 }
+source = "Figure S11E (GPi Shell GABA-Glut PVALB snRNA-seq median)"
+
+[[target]]
+recipe = "figs12ab"
+metric = "sec50_total_cells"
+kind = "figure"
+expected = 92826
+tolerance = { exact = true }
+source = "Figure S12A (WMB MERFISH C57BL6J-638850.50 cell count)"
+
+[[target]]
+recipe = "figs12ab"
+metric = "top_homolog_matches.STRd D1 Matrix SPN.top_mouse_supertype"
+kind = "figure"
+expected = "0267 STR D1 Gaba_3"
+tolerance = { exact = true }
+source = "Figure S12B (Human STRd D1 Matrix SPN top mouse homolog)"
+
+[[target]]
+recipe = "figs12ab"
+metric = "top_homolog_matches.STRd D1 Striosome SPN.top_mouse_supertype"
+kind = "figure"
+expected = "0268 STR D1 Gaba_4"
+tolerance = { exact = true }
+source = "Figure S12B (Human STRd D1 Striosome SPN top mouse homolog)"
+
+[[target]]
+recipe = "figs12ab"
+metric = "top_homolog_matches.STRd D2 Matrix SPN.top_mouse_supertype"
+kind = "figure"
+expected = "0277 STR D2 Gaba_4_B*"
+tolerance = { exact = true }
+source = "Figure S12B (Human STRd D2 Matrix SPN top mouse homolog)"
+
+[[target]]
+recipe = "figs12ab"
+metric = "top_homolog_matches.GPi Shell GABA-Glut.top_mouse_supertype"
+kind = "figure"
+expected = "0504 GPi Tbr1 Cngb3 Gaba-Glut_1"
+tolerance = { exact = true }
+source = "Figure S12B (Human GPi Shell GABA-Glut top mouse homolog)"
+
+[[target]]
+recipe = "figs12ab"
+metric = "n_mouse_supertypes"
+kind = "discrepancy"
+expected = 163
+tolerance = { exact = true }
+source = "Figure S12B (195 WMB 10Xv3 STR+PAL supertypes vs 163 MERFISH-filtered list)"
+required = false
+
+[[target]]
+recipe = "figs12cdef"
+metric = "n_mouse_spn_cells"
+kind = "figure"
+expected = 98180
+tolerance = { exact = true }
+source = "Figure S12C-F; WMB 10Xv3 27 SPN supertypes"
+
+[[target]]
+recipe = "figs12cdef"
+metric = "panels.C.top1_mouse_supertype"
+kind = "figure"
+expected = "0266 STR D1 Gaba_2"
+tolerance = { exact = true }
+source = "Figure S12C (STRd D1 Striosome SPN rank-1 mouse homolog)"
+
+[[target]]
+recipe = "figs12cdef"
+metric = "panels.C.top1_r"
+kind = "figure"
+expected = 0.5551
+tolerance = { abs = 0.005 }
+source = "Figure S12C (STRd D1 Striosome SPN vs 0266 STR D1 Gaba_2)"
+
+[[target]]
+recipe = "figs12cdef"
+metric = "panels.C.top2_mouse_supertype"
+kind = "figure"
+expected = "0268 STR D1 Gaba_4"
+tolerance = { exact = true }
+source = "Figure S12C (STRd D1 Striosome SPN rank-2 mouse homolog)"
+
+[[target]]
+recipe = "figs12cdef"
+metric = "panels.C.top2_r"
+kind = "figure"
+expected = 0.5544
+tolerance = { abs = 0.005 }
+source = "Figure S12C (STRd D1 Striosome SPN vs 0268 STR D1 Gaba_4)"
+
+[[target]]
+recipe = "figs12cdef"
+metric = "panels.D.top1_mouse_supertype"
+kind = "figure"
+expected = "0267 STR D1 Gaba_3"
+tolerance = { exact = true }
+source = "Figure S12D (STRd D1 Matrix SPN rank-1 mouse homolog)"
+
+[[target]]
+recipe = "figs12cdef"
+metric = "panels.D.top1_r"
+kind = "figure"
+expected = 0.6694
+tolerance = { abs = 0.005 }
+source = "Figure S12D (STRd D1 Matrix SPN vs 0267 STR D1 Gaba_3)"
+
+[[target]]
+recipe = "figs12cdef"
+metric = "panels.D.top2_r"
+kind = "figure"
+expected = 0.4174
+tolerance = { abs = 0.005 }
+source = "Figure S12D (STRd D1 Matrix SPN vs 0268 STR D1 Gaba_4)"
+
+[[target]]
+recipe = "figs12cdef"
+metric = "panels.E.top1_mouse_supertype"
+kind = "figure"
+expected = "0275 STR D2 Gaba_2"
+tolerance = { exact = true }
+source = "Figure S12E (STRd D2 Striosome SPN rank-1 mouse homolog)"
+
+[[target]]
+recipe = "figs12cdef"
+metric = "panels.E.top1_r"
+kind = "figure"
+expected = 0.5945
+tolerance = { abs = 0.01 }
+source = "Figure S12E (STRd D2 Striosome SPN vs 0275 STR D2 Gaba_2)"
+
+[[target]]
+recipe = "figs12cdef"
+metric = "panels.E.top2_mouse_supertype"
+kind = "figure"
+expected = "0277 STR D2 Gaba_4_A*"
+tolerance = { exact = true }
+source = "Figure S12E (STRd D2 Striosome SPN rank-2 mouse homolog)"
+
+[[target]]
+recipe = "figs12cdef"
+metric = "panels.E.top2_r"
+kind = "figure"
+expected = 0.5213
+tolerance = { abs = 0.02 }
+source = "Figure S12E (STRd D2 Striosome SPN vs 0277 STR D2 Gaba_4_A*)"
+
+[[target]]
+recipe = "figs12cdef"
+metric = "panels.F.top1_mouse_supertype"
+kind = "figure"
+expected = "0277 STR D2 Gaba_4_B*"
+tolerance = { exact = true }
+source = "Figure S12F (STRd D2 Matrix SPN rank-1 mouse homolog)"
+
+[[target]]
+recipe = "figs12cdef"
+metric = "panels.F.top1_r"
+kind = "figure"
+expected = 0.6362
+tolerance = { abs = 0.005 }
+source = "Figure S12F (STRd D2 Matrix SPN vs 0277 STR D2 Gaba_4_B*)"
+
+[[target]]
+recipe = "figs12cdef"
+metric = "panels.F.top2_mouse_supertype"
+kind = "figure"
+expected = "0277 STR D2 Gaba_4_A*"
+tolerance = { exact = true }
+source = "Figure S12F (STRd D2 Matrix SPN rank-2 mouse homolog)"
+
+[[target]]
+recipe = "figs12cdef"
+metric = "panels.F.top2_r"
+kind = "figure"
+expected = 0.6173
+tolerance = { abs = 0.005 }
+source = "Figure S12F (STRd D2 Matrix SPN vs 0277 STR D2 Gaba_4_A*)"
+
+[[target]]
+recipe = "figs12gh"
+metric = "human_ap19_total_cells"
+kind = "figure"
+expected = 641405
+tolerance = { exact = true }
+source = "Figure S12G; Dryad Donor4_AP19_MERFSIH_adata.h5ad"
+
+[[target]]
+recipe = "figs12gh"
+metric = "human_ap19_n_contours"
+kind = "figure"
+expected = 9
+tolerance = { exact = true }
+source = "Figure S12G; Zenodo AP19a spatialModule_Contourcoord.npy"
+
+[[target]]
+recipe = "figs12gh"
+metric = "mouse_sec50_spn_total_cells"
+kind = "figure"
+expected = 25746
+tolerance = { exact = true }
+source = "Figure S12H; WMB MERFISH C57BL6J-638850.50 27 SPN supertypes"
+
+[[target]]
+recipe = "figs13d"
+metric = "n_genes_plotted_expressed"
+kind = "figure"
+expected = 225
+tolerance = { abs = 5 }
+source = "Figure S13D (x-axis gene rank extent ~225 genes)"
+
+[[target]]
+recipe = "figs13d"
+metric = "marker_diff_target4k.DRD1"
+kind = "figure"
+expected = 2.1
+tolerance = { abs = 0.25 }
+source = "Figure S13D (DRD1 D1-vs-D2 Matrix SPN log-expression difference)"
+
+[[target]]
+recipe = "figs13d"
+metric = "marker_diff_target4k.RELN"
+kind = "figure"
+expected = 1.75
+tolerance = { abs = 0.25 }
+source = "Figure S13D (RELN D1-vs-D2 Matrix SPN log-expression difference)"
+
+[[target]]
+recipe = "figs13d"
+metric = "marker_diff_target4k.EBF1"
+kind = "figure"
+expected = 0.85
+tolerance = { abs = 0.2 }
+source = "Figure S13D (EBF1 D1-vs-D2 Matrix SPN log-expression difference)"
+
+[[target]]
+recipe = "figs13d"
+metric = "marker_diff_target4k.BAIAP3"
+kind = "figure"
+expected = 0.57
+tolerance = { abs = 0.15 }
+source = "Figure S13D (BAIAP3 D1-vs-D2 Matrix SPN log-expression difference)"
+
+[[target]]
+recipe = "figs13d"
+metric = "marker_diff_target4k.DRD2"
+kind = "figure"
+expected = -2.5
+tolerance = { abs = 0.25 }
+source = "Figure S13D (DRD2 D1-vs-D2 Matrix SPN log-expression difference)"
+
+[[target]]
+recipe = "figs13d"
+metric = "marker_diff_target4k.GRIK3"
+kind = "figure"
+expected = -2.25
+tolerance = { abs = 0.25 }
+source = "Figure S13D (GRIK3 D1-vs-D2 Matrix SPN log-expression difference)"
+
+[[target]]
+recipe = "figs13d"
+metric = "marker_diff_target4k.OPRD1"
+kind = "figure"
+expected = -1.88
+tolerance = { abs = 0.2 }
+source = "Figure S13D (OPRD1 D1-vs-D2 Matrix SPN log-expression difference)"
+
+[[target]]
+recipe = "figs13d"
+metric = "marker_diff_target4k.PENK"
+kind = "figure"
+expected = -1.25
+tolerance = { abs = 0.2 }
+source = "Figure S13D (PENK D1-vs-D2 Matrix SPN log-expression difference)"
+
+[[target]]
+recipe = "figs13d"
+metric = "marker_diff_target4k.CHRM3"
+kind = "figure"
+expected = -0.5
+tolerance = { abs = 0.15 }
+source = "Figure S13D (CHRM3 D1-vs-D2 Matrix SPN log-expression difference)"
+
+[[target]]
+recipe = "figs13d"
+metric = "s13fhj_custom_mouse_merfish_audit.s13hj_30_labeled_genes_missing_from_wmb_merfish"
+kind = "figure"
+expected = 24
+tolerance = { exact = true }
+source = "Figure S13H, S13J audit against public Allen WMB MERFISH 550-gene panel"
+
+[[target]]
+recipe = "figs14abc"
+metric = "r_human_caudate_vs_human_putamen"
+kind = "figure"
+expected = 0.85
+tolerance = { range = [0.7, 1.0] }
+source = "Figure S14C 15x15 heatmap, Document S1"
+note = "Human Caudate and Human Putamen cell-type compositions are strongly correlated (r in [0.70, 1.0]; dark red tile)."
+
+[[target]]
+recipe = "figs14abc"
+metric = "r_macaque_caudate_vs_marmoset_caudate"
+kind = "figure"
+expected = 0.65
+tolerance = { range = [0.45, 0.9] }
+source = "Figure S14C 15x15 heatmap, Document S1"
+note = "Macaque Caudate and Marmoset Caudate compositions form a high-correlation NHP striatal block (r in [0.45, 0.90])."
+
+[[target]]
+recipe = "figs14abc"
+metric = "r_macaque_putamen_vs_marmoset_putamen"
+kind = "figure"
+expected = 0.6
+tolerance = { range = [0.4, 0.85] }
+source = "Figure S14C 15x15 heatmap, Document S1"
+note = "Macaque Putamen and Marmoset Putamen compositions are strongly correlated (r in [0.40, 0.85])."
+
+[[target]]
+recipe = "figs14abc"
+metric = "r_human_nhp_mean_strd"
+kind = "figure"
+expected = 0.05
+tolerance = { range = [-0.25, 0.25] }
+source = "Figure S14C 15x15 heatmap, Document S1"
+note = "Human vs NHP dorsal striatum composition correlation is much lower than Macaque vs Marmoset due to human glial expansion (mean r in [-0.25, 0.25])."
+
+[[target]]
+recipe = "figs14defg"
+metric = "bars_strd_d1_striosome_spn_macaque_mean_pct"
+kind = "figure"
+expected = 4.79
+tolerance = { abs = 0.5 }
+source = "Figure S14D (300-DPI digitized), Document S1"
+note = "Macaque STRd D1 Striosome SPN proportion in dorsal striatum (4.76% vs 4.79% digitized)."
+
+[[target]]
+recipe = "figs14defg"
+metric = "bars_strd_d2_striosome_spn_macaque_mean_pct"
+kind = "figure"
+expected = 4.47
+tolerance = { abs = 0.5 }
+source = "Figure S14D (300-DPI digitized), Document S1"
+note = "Macaque STRd D2 Striosome SPN proportion in dorsal striatum (4.45% vs 4.47% digitized)."
+
+[[target]]
+recipe = "figs14defg"
+metric = "bars_strd_d2_striosome_spn_marmoset_mean_pct"
+kind = "figure"
+expected = 3.73
+tolerance = { abs = 0.7 }
+source = "Figure S14D (300-DPI digitized), Document S1"
+note = "Marmoset STRd D2 Striosome SPN proportion in dorsal striatum (3.15% vs 3.73% digitized)."
+
+[[target]]
+recipe = "figs14defg"
+metric = "bars_strd_d1_striosome_spn_marmoset_mean_pct"
+kind = "figure"
+expected = 9.17
+tolerance = { abs = 1.1 }
+source = "Figure S14D (300-DPI digitized), Document S1"
+note = "Marmoset STRd D1 Striosome SPN proportion in dorsal striatum (8.22% vs 9.17% digitized)."
+
+[[target]]
+recipe = "figs14defg"
+metric = "bars_strd_d1_matrix_spn_macaque_mean_pct"
+kind = "figure"
+expected = 11.87
+tolerance = { abs = 1.1 }
+source = "Figure S14E (300-DPI digitized), Document S1"
+note = "Macaque STRd D1 Matrix SPN proportion in dorsal striatum (10.89% vs 11.87% digitized)."
+
+[[target]]
+recipe = "figs14defg"
+metric = "bars_strd_d2_matrix_spn_macaque_mean_pct"
+kind = "figure"
+expected = 12.16
+tolerance = { abs = 1.1 }
+source = "Figure S14E (300-DPI digitized), Document S1"
+note = "Macaque STRd D2 Matrix SPN proportion in dorsal striatum (11.28% vs 12.16% digitized)."
+
+[[target]]
+recipe = "figs14defg"
+metric = "bars_strd_d1_striosome_spn_human_mean_pct"
+kind = "discrepancy"
+expected = 4.0
+tolerance = { abs = 0.5 }
+source = "Figure S14D (300-DPI digitized), Document S1"
+required = false
+note = "Published Dryad MERFISH+ re-annotation yields 2.58% (vs 4.00% printed) for Human STRd D1 Striosome SPN while preserving the exact Marmoset > Macaque > Human ordering."
+
+[[target]]
+recipe = "figs14defg"
+metric = "bars_strd_d2_striosome_spn_human_mean_pct"
+kind = "discrepancy"
+expected = 8.47
+tolerance = { abs = 0.5 }
+source = "Figure S14D (300-DPI digitized), Document S1"
+required = false
+note = "Published Dryad MERFISH+ re-annotation yields 7.33% (vs 8.47% printed) for Human STRd D2 Striosome SPN while preserving the exact Human > Macaque > Marmoset ordering."
+
+[[target]]
+recipe = "figs14defg"
+metric = "bars_strd_d1_matrix_spn_human_mean_pct"
+kind = "discrepancy"
+expected = 3.13
+tolerance = { abs = 0.5 }
+source = "Figure S14E (300-DPI digitized), Document S1"
+required = false
+note = "Published Dryad MERFISH+ re-annotation yields 4.05% (vs 3.13% printed) for Human STRd D1 Matrix SPN while preserving the exact Marmoset > Macaque > Human ordering."
+
+[[target]]
+recipe = "figs14defg"
+metric = "bars_strd_d2_matrix_spn_human_mean_pct"
+kind = "discrepancy"
+expected = 7.15
+tolerance = { abs = 0.5 }
+source = "Figure S14E (300-DPI digitized), Document S1"
+required = false
+note = "Published Dryad MERFISH+ re-annotation yields 8.36% (vs 7.15% printed) for Human STRd D2 Matrix SPN while preserving the exact Marmoset > Macaque > Human ordering."
+
+[[target]]
+recipe = "figs14defg"
+metric = "bars_strd_d1_matrix_spn_marmoset_mean_pct"
+kind = "discrepancy"
+expected = 20.46
+tolerance = { abs = 1.1 }
+source = "Figure S14E (300-DPI digitized), Document S1"
+required = false
+note = "ABC Atlas 20261101 Marmoset dorsal-striatum filter yields 18.20% (vs 20.46% printed) for STRd D1 Matrix SPN due to section/mask differences between manuscript and ABC Atlas release."
+
+[[target]]
+recipe = "figs14defg"
+metric = "bars_strd_d2_matrix_spn_marmoset_mean_pct"
+kind = "discrepancy"
+expected = 19.82
+tolerance = { abs = 1.1 }
+source = "Figure S14E (300-DPI digitized), Document S1"
+required = false
+note = "ABC Atlas 20261101 Marmoset dorsal-striatum filter yields 17.84% (vs 19.82% printed) for STRd D2 Matrix SPN due to section/mask differences between manuscript and ABC Atlas release."
+
+[[target]]
+recipe = "figs15ab"
+metric = "n_sections"
+kind = "figure"
+expected = 6
+tolerance = { exact = true }
+source = "Figure S15B (six human MERFISH+ sections), Document S1"
+note = "All six human MERFISH+ coronal sections (#3 AP18, #1 AP18, #4 AP19, #4 AP26, #3 AP34, #1 AP34) are mapped into Striosome and Matrix modules."
+
+[[target]]
+recipe = "figs15ab"
+metric = "ap19_d1_matrix_in_matrix_frac"
+kind = "figure"
+expected = 0.85
+tolerance = { range = [0.75, 1.0] }
+source = "Figure S15A (SPN compartment purity), Document S1"
+note = "STRd D1 Matrix SPNs in Donor #4 AP19 segregate strongly into the Matrix compartment (fraction in [0.75, 1.0])."
+
+[[target]]
+recipe = "figs15ab"
+metric = "sections_d4_ap19_striosome_frac_of_strd"
+kind = "figure"
+expected = 0.24
+tolerance = { abs = 0.05 }
+source = "Figure S15B (#4 AP19 compartment map), Document S1"
+note = "Striosome compartment accounts for ~24% of dorsal striatum cells in Donor #4 AP19."
+
+[[target]]
+recipe = "figs15ab"
+metric = "sections_d4_ap26_striosome_frac_of_strd"
+kind = "figure"
+expected = 0.24
+tolerance = { abs = 0.05 }
+source = "Figure S15B (#4 AP26 compartment map), Document S1"
+note = "Striosome compartment accounts for ~23-24% of dorsal striatum cells in Donor #4 AP26."
+
+[[target]]
+recipe = "figs15ab"
+metric = "sections_d3_ap18_striosome_frac_of_strd"
+kind = "figure"
+expected = 0.25
+tolerance = { abs = 0.05 }
+source = "Figure S15B (#3 AP18 compartment map), Document S1"
+note = "Striosome compartment accounts for ~25-26% of dorsal striatum cells in Donor #3 AP18."
+
+[[target]]
+recipe = "figs15fgh"
+metric = "sst_matrix_over_striosome_ratio"
+kind = "figure"
+expected = 2.0
+tolerance = { range = [1.3, 3.5] }
+source = "Figure S15G (SST Matrix > Striosome), Document S1"
+note = "SST transcript density is consistently higher in Matrix than Striosome across all 6 human MERFISH+ sections (ratio 1.72x)."
+
+[[target]]
+recipe = "figs15fgh"
+metric = "calb1_matrix_over_striosome_ratio"
+kind = "figure"
+expected = 1.5
+tolerance = { range = [1.2, 3.0] }
+source = "Figure S15G (CALB1 Matrix > Striosome), Document S1"
+note = "CALB1 transcript density is consistently higher in Matrix than Striosome across all 6 human MERFISH+ sections (ratio 1.66x)."
+
+[[target]]
+recipe = "figs15fgh"
+metric = "s15h_ap34_putamen_kirrel3_mat_over_strio"
+kind = "figure"
+expected = 2.0
+tolerance = { range = [1.4, 4.0] }
+source = "Figure S15H (KIRREL3 Matrix enrichment), Document S1"
+note = "Cell-level Dryad proxy in Donor #1 AP34 Putamen recovers strong Matrix enrichment of KIRREL3 (2.02x)."
+
+[[target]]
+recipe = "figs15fgh"
+metric = "s15h_ap34_putamen_th_strio_over_mat"
+kind = "figure"
+expected = 3.5
+tolerance = { range = [1.8, 6.0] }
+source = "Figure S15H (TH Striosome enrichment), Document S1"
+note = "Cell-level Dryad proxy in Donor #1 AP34 Putamen recovers strong Striosome enrichment of TH (3.57x)."
+
+[[target]]
+recipe = "figs15fgh"
+metric = "sst_matrix_kcounts_per_mm2"
+kind = "discrepancy"
+expected = 2.269
+tolerance = { abs = 0.25 }
+source = "Figure S15G (300-DPI digitized), Document S1"
+required = false
+note = "Dryad cell-segmented X_raw counts give 0.624 kcounts/mm2 (vs 2.269 printed) because printed Figure S15G sums all subcellular MERFISH+ spots including neuropil transcripts from unreleased BIL 10.35077/g.1187."
+
+[[target]]
+recipe = "figs15fgh"
+metric = "sst_striosome_kcounts_per_mm2"
+kind = "discrepancy"
+expected = 0.895
+tolerance = { abs = 0.15 }
+source = "Figure S15G (300-DPI digitized), Document S1"
+required = false
+note = "Dryad cell-segmented X_raw counts give 0.362 kcounts/mm2 (vs 0.895 printed) because extracellular/neuropil subcellular spot arrays from BIL 10.35077/g.1187 are unreleased."
+
+[[target]]
+recipe = "figs15fgh"
+metric = "calb1_matrix_kcounts_per_mm2"
+kind = "discrepancy"
+expected = 1.119
+tolerance = { abs = 0.15 }
+source = "Figure S15G (300-DPI digitized), Document S1"
+required = false
+note = "Dryad cell-segmented X_raw counts give 0.265 kcounts/mm2 (vs 1.119 printed) because total subcellular spot tables from BIL 10.35077/g.1187 are unreleased."
+
+[[target]]
+recipe = "figs15fgh"
+metric = "calb1_striosome_kcounts_per_mm2"
+kind = "discrepancy"
+expected = 0.799
+tolerance = { abs = 0.15 }
+source = "Figure S15G (300-DPI digitized), Document S1"
+required = false
+note = "Dryad cell-segmented X_raw counts give 0.160 kcounts/mm2 (vs 0.799 printed) because total subcellular spot tables from BIL 10.35077/g.1187 are unreleased."
+
+[[target]]
+recipe = "figs16abcd"
+metric = "all_pct_str_fs_pthlh_pvalb_gaba"
+kind = "figure"
+expected = 35.3
+tolerance = { abs = 1.0 }
+source = "Figure S16D (ALL bar, 300-DPI digitized), Document S1"
+note = "Pooled human striatal STR FS PTHLH-PVALB GABA share (35.24% vs 35.3% digitized)."
+
+[[target]]
+recipe = "figs16abcd"
+metric = "all_pct_str_sst_chodl_gaba"
+kind = "figure"
+expected = 17.3
+tolerance = { abs = 1.0 }
+source = "Figure S16D (ALL bar, 300-DPI digitized), Document S1"
+note = "Pooled human striatal STR SST-CHODL GABA share (17.50% vs 17.3% digitized)."
+
+[[target]]
+recipe = "figs16abcd"
+metric = "all_pct_str_tac3_plpp4_gaba"
+kind = "figure"
+expected = 15.3
+tolerance = { abs = 1.0 }
+source = "Figure S16D (ALL bar, 300-DPI digitized), Document S1"
+note = "Pooled human striatal STR TAC3-PLPP4 GABA share (15.60% vs 15.3% digitized)."
+
+[[target]]
+recipe = "figs16abcd"
+metric = "all_pct_gpin_bf_cholinergic_gaba"
+kind = "figure"
+expected = 6.3
+tolerance = { abs = 1.0 }
+source = "Figure S16D (ALL bar, 300-DPI digitized), Document S1"
+note = "Pooled human striatal GPin-BF Cholinergic GABA share (5.97% vs 6.3% digitized)."
+
+[[target]]
+recipe = "figs16abcd"
+metric = "all_pct_str_bf_tac3_plpp4_lhx8_gaba"
+kind = "figure"
+expected = 5.7
+tolerance = { abs = 1.0 }
+source = "Figure S16D (ALL bar, 300-DPI digitized), Document S1"
+note = "Pooled human striatal STR-BF TAC3-PLPP4-LHX8 GABA share (5.86% vs 5.7% digitized)."
+
+[[target]]
+recipe = "figs16abcd"
+metric = "all_pct_vip_gaba"
+kind = "figure"
+expected = 5.7
+tolerance = { abs = 1.0 }
+source = "Figure S16D (ALL bar, 300-DPI digitized), Document S1"
+note = "Pooled human striatal VIP GABA share (5.88% vs 5.7% digitized)."
+
+[[target]]
+recipe = "figs16abcd"
+metric = "all_pct_str_lypd6_rspo2_gaba"
+kind = "figure"
+expected = 3.7
+tolerance = { abs = 1.0 }
+source = "Figure S16D (ALL bar, 300-DPI digitized), Document S1"
+note = "Pooled human striatal STR LYPD6-RSPO2 GABA share (3.54% vs 3.7% digitized)."
+
+[[target]]
+recipe = "figs16abcd"
+metric = "all_pct_lamp5_cxcl14_gaba"
+kind = "figure"
+expected = 3.3
+tolerance = { abs = 1.0 }
+source = "Figure S16D (ALL bar, 300-DPI digitized), Document S1"
+note = "Pooled human striatal LAMP5-CXCL14 GABA share (3.47% vs 3.3% digitized)."
+
+[[target]]
+recipe = "figs16abcd"
+metric = "all_pct_strd_cholinergic_gaba"
+kind = "figure"
+expected = 3.3
+tolerance = { abs = 1.0 }
+source = "Figure S16D (ALL bar, 300-DPI digitized), Document S1"
+note = "Pooled human striatal STRd Cholinergic GABA share (3.23% vs 3.3% digitized)."
+
+[[target]]
+recipe = "figs16abcd"
+metric = "all_pct_str_sst_rspo2_gaba"
+kind = "figure"
+expected = 2.7
+tolerance = { abs = 1.0 }
+source = "Figure S16D (ALL bar, 300-DPI digitized), Document S1"
+note = "Pooled human striatal STR SST-RSPO2 GABA share (2.72% vs 2.7% digitized)."
+
+[[target]]
+recipe = "figs16efg"
+metric = "r_human_vs_macaque_linear"
+kind = "figure"
+expected = 0.88
+tolerance = { abs = 0.02 }
+source = "Figure S16F (printed 'correlation: 0.88'), Document S1"
+note = "Linear Pearson correlation across 13 striatal interneuron types between Human and Macaque (0.8715 vs 0.88 printed)."
+
+[[target]]
+recipe = "figs16efg"
+metric = "r_human_vs_marmoset_linear"
+kind = "figure"
+expected = 0.93
+tolerance = { abs = 0.02 }
+source = "Figure S16G (printed 'correlation: 0.93'), Document S1"
+note = "Linear Pearson correlation across 13 striatal interneuron types between Human and Marmoset (0.9181 vs 0.93 printed)."
+
+[[target]]
+recipe = "figs16efg"
+metric = "macaque_pct_str_fs_pthlh_pvalb_gaba"
+kind = "figure"
+expected = 35.6
+tolerance = { abs = 1.5 }
+source = "Figure S16E (Macaque bar, 300-DPI digitized), Document S1"
+note = "Macaque striatal STR FS PTHLH-PVALB GABA share (35.61%)."
+
+[[target]]
+recipe = "figs16efg"
+metric = "marmoset_pct_str_fs_pthlh_pvalb_gaba"
+kind = "figure"
+expected = 36.2
+tolerance = { abs = 1.5 }
+source = "Figure S16E (Marmoset bar, 300-DPI digitized), Document S1"
+note = "Marmoset striatal STR FS PTHLH-PVALB GABA share (36.22%)."
+
+[[target]]
+recipe = "figs16hijkl"
+metric = "s16h_pthlh_vs_054_prox1_lhx6_r"
+kind = "figure"
+expected = 0.6
+tolerance = { range = [0.45, 0.8] }
+source = "Figure S16H (12x6 heatmap), Document S1"
+note = "Human STR FS PTHLH-PVALB GABA maps cleanly to Mouse 054 STR Prox1 Lhx6 Gaba (direct log2 HVG Pearson r = 0.617, dark red tile)."
+
+[[target]]
+recipe = "figs16hijkl"
+metric = "s16h_sst_chodl_vs_056_sst_chodl_r"
+kind = "figure"
+expected = 0.6
+tolerance = { range = [0.45, 0.8] }
+source = "Figure S16H (12x6 heatmap), Document S1"
+note = "Human STR SST-CHODL GABA maps cleanly to Mouse 056 Sst Chodl Gaba (direct log2 HVG Pearson r = 0.708, dark red tile)."
+
+[[target]]
+recipe = "figs16hijkl"
+metric = "s16h_strd_chol_vs_058_chol_r"
+kind = "figure"
+expected = 0.6
+tolerance = { range = [0.45, 0.8] }
+source = "Figure S16H (12x6 heatmap), Document S1"
+note = "Human STRd Cholinergic GABA maps cleanly to Mouse 058 PAL-STR Gaba-Chol (direct log2 HVG Pearson r = 0.597, dark red tile)."
+
+[[target]]
+recipe = "figs16hijkl"
+metric = "s16h_lamp5_cxcl14_vs_049_lamp5_r"
+kind = "figure"
+expected = 0.55
+tolerance = { range = [0.4, 0.75] }
+source = "Figure S16H (12x6 heatmap), Document S1"
+note = "Human LAMP5-CXCL14 GABA maps cleanly to Mouse 049 Lamp5 Gaba (direct log2 HVG Pearson r = 0.588, red tile)."
+
+[[target]]
+recipe = "figs16hijkl"
+metric = "s16h_tac3_vs_055_str_lhx8_r"
+kind = "figure"
+expected = 0.48
+tolerance = { range = [0.38, 0.68] }
+source = "Figure S16H (12x6 heatmap), Document S1"
+note = "Human STR TAC3-PLPP4 GABA maps cleanly to Mouse 055 STR Lhx8 Gaba (direct log2 HVG Pearson r = 0.469, warm red-orange tile)."
+
+[[target]]
+recipe = "figs16hijkl"
+metric = "merged_pct_human_tac3"
+kind = "figure"
+expected = 25.0
+tolerance = { abs = 5.0 }
+source = "Main text p. 7439 ('20%-30% in primates')"
+note = "Human merged TAC3 interneuron share falls inside the 20-30% primate range (21.45%)."
+
+[[target]]
+recipe = "figs16hijkl"
+metric = "merged_pct_macaque_tac3"
+kind = "figure"
+expected = 25.0
+tolerance = { abs = 5.0 }
+source = "Main text p. 7439 ('20%-30% in primates')"
+note = "Macaque merged TAC3 interneuron share falls inside the 20-30% primate range (26.01%)."
+
+[[target]]
+recipe = "figs16hijkl"
+metric = "merged_pct_marmoset_tac3"
+kind = "figure"
+expected = 25.0
+tolerance = { abs = 5.0 }
+source = "Main text p. 7439 ('20%-30% in primates')"
+note = "Marmoset merged TAC3 interneuron share falls inside the 20-30% primate range (27.29%)."
+
+[[target]]
+recipe = "figs16hijkl"
+metric = "r_merged_human_vs_macaque"
+kind = "figure"
+expected = 0.91
+tolerance = { abs = 0.02 }
+source = "Figure S16J (printed 'correlation: 0.91'), Document S1"
+note = "Merged interneuron family correlation between Human and Macaque (0.9021 vs 0.91 printed)."
+
+[[target]]
+recipe = "figs16hijkl"
+metric = "r_merged_human_vs_marmoset"
+kind = "figure"
+expected = 0.97
+tolerance = { abs = 0.02 }
+source = "Figure S16K (printed 'correlation: 0.97'), Document S1"
+note = "Merged interneuron family correlation between Human and Marmoset (0.9583 vs 0.97 printed)."
+
+[[target]]
+recipe = "figs16hijkl"
+metric = "r_merged_human_vs_mouse_log10"
+kind = "figure"
+expected = 0.89
+tolerance = { abs = 0.02 }
+source = "Figure S16L (printed 'correlation: 0.89', log-log axes), Document S1"
+note = "Log10-scale Pearson correlation across shared interneuron families between Human and CCFv3 dorsal Caudoputamen (CP=672) Mouse (0.8922 vs 0.89 printed)."
+
+[[target]]
+recipe = "figs16hijkl"
+metric = "merged_pct_mouse_tac3"
+kind = "discrepancy"
+expected = 9.0
+tolerance = { abs = 1.5 }
+source = "Main text p. 7439 ('~9% in mouse')"
+required = false
+note = "CCFv3 dorsal Caudoputamen (CP=672, classes 06/07/08) WMB MERFISH gives 15.02% for Mouse 055 STR Lhx8 Gaba (still strongly depleted relative to 21-27% in primates, vs ~9% printed)."
+
+[[target]]
+recipe = "figs16hijkl"
+metric = "r_merged_human_vs_mouse"
+kind = "discrepancy"
+expected = 0.89
+tolerance = { abs = 0.02 }
+source = "Figure S16L (printed 'correlation: 0.89'), Document S1"
+required = false
+note = "Linear-scale Pearson correlation on CCFv3 CP=672 Mouse is 0.9704 (vs 0.89 printed), whereas log10-scale Pearson correlation matches at 0.8922; TAC3 lies cleanly below the identity line."
+
+[[target]]
+recipe = "figs17abcdef"
+metric = "sections_d4_ap26_rows_oligo_opalin_peak_bin_um"
+kind = "figure"
+expected = -100
+tolerance = { abs = 50 }
+source = "Figure S17F heatmap (#4 AP26), Document S1"
+note = "Oligo OPALIN peaks on the outer border (-150 to -50 um) in Donor #4 AP26."
+
+[[target]]
+recipe = "figs17abcdef"
+metric = "sections_d4_ap26_rows_astrocyte_peak_bin_um"
+kind = "figure"
+expected = 150
+tolerance = { abs = 100 }
+source = "Figure S17F heatmap (#4 AP26), Document S1"
+note = "Astrocyte peaks inside the striosome (+50 to +250 um) in Donor #4 AP26."
+
+[[target]]
+recipe = "figs17abcdef"
+metric = "sections_d3_ap18_rows_strd_d1_striosome_spn_peak_bin_um"
+kind = "figure"
+expected = 400
+tolerance = { abs = 150 }
+source = "Figure S17D heatmap (#3 AP18), Document S1"
+note = "STRd D1 Striosome SPN peaks deep inside striosomes (+250 to +500 um) in Donor #3 AP18."
+
+[[target]]
+recipe = "figs17abcdef"
+metric = "sections_d3_ap18_rows_astrocyte_peak_bin_um"
+kind = "figure"
+expected = 450
+tolerance = { abs = 150 }
+source = "Figure S17D heatmap (#3 AP18), Document S1"
+note = "Astrocyte fraction peaks inside striosomes (+300 to +500 um) in Donor #3 AP18."
+
+[[target]]
+recipe = "figs17abcdef"
+metric = "sections_d4_ap19_rows_strd_d2_striosome_spn_peak_bin_um"
+kind = "figure"
+expected = 350
+tolerance = { abs = 150 }
+source = "Figure S17E heatmap (#4 AP19), Document S1"
+note = "STRd D2 Striosome SPN peaks deep inside striosomes (+200 to +500 um) in Donor #4 AP19."
+
+[[target]]
+recipe = "figs17abcdef"
+metric = "sections_d4_ap26_true_zscore_max"
+kind = "discrepancy"
+expected = 1.0
+tolerance = { abs = 0.05 }
+source = "Figure S17F colorbar ('Z-scored cell type fraction', 0-1), Document S1"
+required = false
+note = "Figures S17D-F display per-row min-max [0,1] scaling under a 'Z-scored' label; true per-row Z-scores span -1.86 to +2.30 on #4 AP26."
+
+[[target]]
+recipe = "figs17ghi"
+metric = "sections_d3_ap18_zoom_oligo_opalin_outside_striosome"
+kind = "figure"
+expected = 10000
+tolerance = { range = [5000, 20000] }
+source = "Figure S17G (#3 AP18 zoom), Document S1"
+note = "Oligo OPALIN cells in the #3 AP18 zoom box concentrate heavily outside striosome contours (9,564 outside vs 573 inside)."
+
+[[target]]
+recipe = "figs17ghi"
+metric = "sections_d4_ap19_zoom_oligo_opalin_outside_striosome"
+kind = "figure"
+expected = 30000
+tolerance = { range = [15000, 50000] }
+source = "Figure S17H (#4 AP19 zoom), Document S1"
+note = "Oligo OPALIN cells in the #4 AP19 zoom box concentrate heavily outside striosome contours (32,216 outside vs 2,887 inside)."
+
+[[target]]
+recipe = "figs17ghi"
+metric = "sections_d4_ap26_zoom_oligo_opalin_outside_striosome"
+kind = "figure"
+expected = 40000
+tolerance = { range = [20000, 70000] }
+source = "Figure S17I (#4 AP26 zoom), Document S1"
+note = "Oligo OPALIN cells in the #4 AP26 zoom box are heavily concentrated outside striosome contours (43,497 outside vs 5,722 inside)."
+
+[[target]]
+recipe = "figs18a"
+metric = "n_significant_astrocyte_gradient_genes"
+kind = "figure"
+expected = 74
+tolerance = { exact = true }
+source = "Figure S18A x-axis (74 astrocytic gradient genes), Document S1"
+note = "Wilcoxon astrocyte DEG filter + 10,000-permutation LOWESS R2 test (BH FDR < 0.05) recovers exactly 74 significant astrocytic gradient genes."
+
+[[target]]
+recipe = "figs18a"
+metric = "n_striosome_enriched_genes"
+kind = "figure"
+expected = 41
+tolerance = { abs = 3 }
+source = "Figure S18A left cluster (41 striosome-enriched genes), Document S1"
+note = "Left striosome-enriched astrocytic gradient cluster contains 41 genes."
+
+[[target]]
+recipe = "figs18a"
+metric = "n_matrix_enriched_genes"
+kind = "figure"
+expected = 33
+tolerance = { abs = 3 }
+source = "Figure S18A right cluster (33 matrix-enriched genes), Document S1"
+note = "Right matrix-enriched astrocytic gradient cluster contains 33 genes."
+
+[[target]]
+recipe = "figs18a"
+metric = "aqp4_in_matrix_cluster"
+kind = "figure"
+expected = true
+tolerance = { exact = true }
+source = "Figure S18A right cluster (AQP4), Document S1"
+note = "Canonical astrocytic water-channel gene AQP4 segregates into the matrix-enriched border cluster."
+
+[[target]]
+recipe = "figs18a"
+metric = "n_overlap_with_published_74"
+kind = "discrepancy"
+expected = 74
+tolerance = { exact = true }
+source = "Figure S18A gene list (74 printed symbols), Document S1"
+required = false
+note = "71/74 significant genes match the published 74-gene panel exactly (Jaccard = 0.922); the 3 borderline gene replacements stem from the documented 7.28% Donor4_AP26 cell-type re-annotation between the 2025 Zenodo CSV and 2026 Dryad h5ad."
+
+[[target]]
+recipe = "figs18bcdefg"
+metric = "ap34_curves_astro_0_matrix_peak_y"
+kind = "figure"
+expected = 2.96
+tolerance = { abs = 0.25 }
+source = "Figure S18G (#1 AP34 Astro-0, 300-DPI digitized), Document S1"
+note = "Donor #1 AP34 Astro-0 matrix-side KDE peak (2.94 vs 2.96 digitized cell counts/mm)."
+
+[[target]]
+recipe = "figs18bcdefg"
+metric = "ap34_curves_astro_1_matrix_peak_y"
+kind = "figure"
+expected = 3.9
+tolerance = { abs = 0.25 }
+source = "Figure S18G (#1 AP34 Astro-1, 300-DPI digitized), Document S1"
+note = "Donor #1 AP34 Astro-1 matrix-side KDE peak (3.88 vs 3.90 digitized cell counts/mm)."
+
+[[target]]
+recipe = "figs18bcdefg"
+metric = "ap34_curves_astro_2_matrix_peak_y"
+kind = "figure"
+expected = 3.18
+tolerance = { abs = 0.25 }
+source = "Figure S18G (#1 AP34 Astro-2, 300-DPI digitized), Document S1"
+note = "Donor #1 AP34 Astro-2 matrix-side KDE peak (3.15 vs 3.18 digitized cell counts/mm)."
+
+[[target]]
+recipe = "figs18bcdefg"
+metric = "ap34_curves_astro_3_matrix_peak_y"
+kind = "figure"
+expected = 1.72
+tolerance = { abs = 0.25 }
+source = "Figure S18G (#1 AP34 Astro-3, 300-DPI digitized), Document S1"
+note = "Donor #1 AP34 Astro-3 matrix-side KDE peak (1.72 vs 1.72 digitized cell counts/mm)."
+
+[[target]]
+recipe = "figs18bcdefg"
+metric = "ap34_curves_astro_3_striosome_peak_y"
+kind = "figure"
+expected = 2.24
+tolerance = { abs = 0.25 }
+source = "Figure S18G (#1 AP34 Astro-3, 300-DPI digitized), Document S1"
+note = "Donor #1 AP34 Astro-3 striosome-side KDE peak (2.21 vs 2.24 digitized cell counts/mm)."
+
+[[target]]
+recipe = "figs18bcdefg"
+metric = "ap34_curves_astro_3_striosome_peak_x_um"
+kind = "figure"
+expected = 145.0
+tolerance = { abs = 25.0 }
+source = "Figure S18G (#1 AP34 Astro-3 peak position), Document S1"
+note = "Donor #1 AP34 Astro-3 peaks deep inside striosomes (+152 um vs +145 um digitized)."
+
+[[target]]
+recipe = "figs18bcdefg"
+metric = "ap26_curves_astro_0_matrix_peak_y"
+kind = "figure"
+expected = 2.94
+tolerance = { abs = 0.25 }
+source = "Figure S18D (#4 AP26 Astro-0, 300-DPI digitized), Document S1"
+note = "Donor #4 AP26 Astro-0 matrix-side KDE peak (2.90 vs 2.94 digitized cell counts/mm)."
+
+[[target]]
+recipe = "figs18bcdefg"
+metric = "ap26_curves_astro_1_matrix_peak_y"
+kind = "figure"
+expected = 4.15
+tolerance = { abs = 0.25 }
+source = "Figure S18D (#4 AP26 Astro-1, 300-DPI digitized), Document S1"
+note = "Donor #4 AP26 Astro-1 matrix-side KDE peak (4.02 vs 4.15 digitized cell counts/mm)."
+
+[[target]]
+recipe = "figs18bcdefg"
+metric = "ap26_curves_astro_3_matrix_peak_y"
+kind = "figure"
+expected = 3.08
+tolerance = { abs = 0.25 }
+source = "Figure S18D (#4 AP26 Astro-3, 300-DPI digitized), Document S1"
+note = "Donor #4 AP26 Astro-3 matrix-side KDE peak (3.00 vs 3.08 digitized cell counts/mm)."
+
+[[target]]
+recipe = "figs18bcdefg"
+metric = "ap26_curves_astro_3_striosome_peak_y"
+kind = "figure"
+expected = 2.01
+tolerance = { abs = 0.25 }
+source = "Figure S18D (#4 AP26 Astro-3, 300-DPI digitized), Document S1"
+note = "Donor #4 AP26 Astro-3 striosome-side KDE peak (2.02 vs 2.01 digitized cell counts/mm)."
+
+[[target]]
+recipe = "figs18bcdefg"
+metric = "ap26_curves_astro_2_matrix_peak_y"
+kind = "discrepancy"
+expected = 3.64
+tolerance = { abs = 0.25 }
+source = "Figure S18D (#4 AP26 Astro-2, 300-DPI digitized), Document S1"
+required = false
+note = "Donor #4 AP26 Astro-2 matrix-side KDE peak is 3.21 (vs 3.64 printed), attributable to the 7.28% Donor4_AP26 re-annotation between the 2025 Zenodo CSV and 2026 Dryad h5ad (Donor #1 AP34 with 0% label drift matches all 4 subclusters to <= 0.03)."
+
+[[target]]
+recipe = "figs19abc"
+metric = "human_module_counts.Donor2_AP21.Gpe"
+kind = "figure"
+expected = 72521
+tolerance = { exact = true }
+source = "Figure S19A; Dryad Donor2_AP21_Stereoseq_adata.h5ad GPe module"
+
+[[target]]
+recipe = "figs19abc"
+metric = "s19c_correlations.CNR1.Mouse"
+kind = "figure"
+expected = 0.9
+tolerance = { abs = 0.1 }
+source = "Figure S19C (Mouse Cnr1 dorsolateral gradient correlation)"
+
+[[target]]
+recipe = "figs19abc"
+metric = "s19c_correlations.STRIT1.Mouse"
+kind = "figure"
+expected = 0.88
+tolerance = { abs = 0.1 }
+source = "Figure S19C (Mouse Strit1 dorsolateral gradient correlation)"
+
+[[target]]
+recipe = "figs19abc"
+metric = "s19c_correlations.PDYN.Mouse"
+kind = "figure"
+expected = -0.7
+tolerance = { abs = 0.12 }
+source = "Figure S19C (Mouse Pdyn ventromedial gradient correlation)"
+
+[[target]]
+recipe = "figs19abc"
+metric = "s19c_correlations.CNR1.Marmoset"
+kind = "discrepancy"
+expected = 0.85
+tolerance = { abs = 0.12 }
+source = "Figure S19C (Marmoset CNR1 dorsolateral gradient correlation)"
+required = false
+note = "Published Figure S19C displays spatial expression maps without printed correlation numbers; across the complete rotated Marmoset section CJ23.56.004.CX.42.20.07, CNR1 maintains a strong positive dorsolateral gradient (r = 0.7007) below the 0.85 +/- 0.12 pre-rotation estimate."
+
+[[target]]
+recipe = "figs19defg"
+metric = "mouse_vm_pct"
+kind = "figure"
+expected = 73.31
+tolerance = { abs = 4.0 }
+source = "Figure S19D (Mouse VM-enriched gradient gene percentage)"
+
+[[target]]
+recipe = "figs19defg"
+metric = "mouse_dl_pct"
+kind = "figure"
+expected = 26.69
+tolerance = { abs = 4.0 }
+source = "Figure S19D (Mouse DL-enriched gradient gene percentage)"
+
+[[target]]
+recipe = "figs19defg"
+metric = "human_dl_oligo_pct_r_gt_03"
+kind = "figure"
+expected = 58.7
+tolerance = { abs = 8.0 }
+source = "Figure S19F (Human DL-enriched genes dominated by oligodendrocytes)"
+
+[[target]]
+recipe = "figs19defg"
+metric = "mouse_dl_oligo_pct_r_gt_04"
+kind = "discrepancy"
+expected = 23.87
+tolerance = { abs = 8.0 }
+source = "Figure S19G (Mouse STRd+STRv 6.86% / CP+ACB 2.45% vs pub 23.87%)"
+required = false

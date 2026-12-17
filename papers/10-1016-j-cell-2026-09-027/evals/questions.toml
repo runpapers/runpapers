@@ -1,0 +1,63 @@
+# Held-out evaluation questions for Berackey et al., Cell 2026 (DOI: 10.1016/j.cell.2026.09.027)
+# All 6 questions use lightweight open data only, were verified twice independently (diff = 0.00e+00),
+# and have zero overlap with targets.toml or numbers printed in SKILL.md.
+
+[[question]]
+id = "q1_macaque_striosome_oligo_max_frac"
+ask = "Using the Figure 6H-J macaque MERSCOPE striosome-matrix border recipe (fig6hij on planes QM23.50.001.CX.43.Plane.09 and QM23.50.001.CX.45.Plane.03 across signed-distance bins from -150 to +150 um in 30-um steps), what is the maximum raw cell proportion (fraction between 0 and 1, rounded to three decimal places) of Oligo OPALIN across the 11 distance bins?"
+answer = 0.326
+tolerance = { abs = 0.01 }
+kind = "number"
+level = "reproduce"
+source = "Double-verified via fig6hij recipe execution on local workstation and independent HPC clean-room run against open ABC Atlas 20261101 macaque MERSCOPE CSVs: rows_oligo_opalin_raw_frac_max = 0.32587 in both runs (diff = 0.00e+00)."
+public = true
+
+[[question]]
+id = "q2_marmoset_striosome_d1_max_frac"
+ask = "Using the Figure 6K-M marmoset Xenium striosome-matrix border recipe (fig6klm on sections CJ23.56.004.CX.42.20.07 and CJ23.56.004.CX.43.06.06 across signed-distance bins from -120 to +120 um in 30-um steps), what is the maximum raw cell proportion (fraction between 0 and 1, rounded to three decimal places) of STRd D1 Striosome SPN across the 9 distance bins?"
+answer = 0.309
+tolerance = { abs = 0.01 }
+kind = "number"
+level = "reproduce"
+source = "Double-verified via fig6klm recipe execution on local workstation and independent HPC clean-room run against open ABC Atlas 20261101 marmoset Xenium CSVs: rows_strd_d1_striosome_raw_frac_max = 0.30854 in both runs (diff = 0.00e+00)."
+public = true
+
+[[question]]
+id = "q3_data_s1_drd1_encoding_probes"
+ask = "In supplemental Data S1 (1-s2.0-S0092867426011293-mmc2.xls, sheet Encoding_probe), how many MERFISH+ encoding probes target the dopamine receptor gene DRD1 (parsing the target gene symbol from the final '__'-delimited token before '_exons_pb_' in probe_name)?"
+answer = 80
+tolerance = { exact = true }
+kind = "number"
+level = "new"
+source = "Double-verified on 1-s2.0-S0092867426011293-mmc2.xls (Encoding_probe sheet): direct xlrd workbook iteration -> 80; independent pandas read_excel + regex extraction -> 80 (diff = 0.00e+00)."
+public = true
+
+[[question]]
+id = "q4_hmba_strd_cholinergic_nuclei"
+ask = "In the open Allen HMBA primate basal ganglia consensus taxonomy tables (hmba_cluster_annotation_term_set.csv, hmba_cluster_annotation_term.csv, hmba_cluster_to_cluster_annotation_membership.csv, and hmba_cell_to_cluster_membership.csv), how many total nuclei belong to the Group 'STRd Cholinergic GABA'?"
+answer = 1765
+tolerance = { exact = true }
+kind = "number"
+level = "new"
+source = "Double-verified on open ABC Atlas 20261031 HMBA taxonomy CSVs (10 clusters under Group 'STRd Cholinergic GABA'): pandas table joins -> 1,765; independent stdlib csv.DictReader traversal -> 1,765 (diff = 0.00e+00)."
+public = true
+
+[[question]]
+id = "q5_data_s1_sema3e_encoding_probes"
+ask = "In supplemental Data S1 (1-s2.0-S0092867426011293-mmc2.xls, sheet Encoding_probe), how many MERFISH+ encoding probes target the axon-guidance gene SEMA3E (parsing the target gene symbol from the final '__'-delimited token before '_exons_pb_' in probe_name)?"
+answer = 108
+tolerance = { exact = true }
+kind = "number"
+level = "new"
+source = "Double-verified on 1-s2.0-S0092867426011293-mmc2.xls (Encoding_probe sheet): direct xlrd workbook iteration -> 108; independent pandas read_excel + regex extraction -> 108 (diff = 0.00e+00)."
+public = false
+
+[[question]]
+id = "q6_macaque_striatal_pthlh_pvalb_count"
+ask = "In the open rhesus macaque MERSCOPE spatial atlas (macaque_merscope_cell_metadata.csv filtered to abc_atlas_visualization == True, joined on cell_label with macaque_merscope_cell_anatomical_annotations.csv filtered to STR == True and macaque_merscope_mmc_results.csv), how many striatal cells are assigned to Group 'STR FS PTHLH-PVALB GABA'?"
+answer = 21067
+tolerance = { exact = true }
+kind = "number"
+level = "new"
+source = "Double-verified on open ABC Atlas 20261101 macaque MERSCOPE CSVs: pandas set intersection -> 21,067; independent stdlib csv.DictReader traversal -> 21,067 (diff = 0.00e+00)."
+public = false

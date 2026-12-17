@@ -1,0 +1,1661 @@
+# Factual triage manifest for Berackey, Tan, Wu, ..., Bintu, and Xu, Cell 189(23), 7428-7446.e1-e11 (2026-11-12).
+
+doi = "10.1016/j.cell.2026.09.027"
+pmid = "43020025"
+preprint_doi = "10.64898/2025.12.02.691876"
+title = "Multiscale spatial atlas of human basal ganglia cell types and communities"
+checked_at = "2026-12-16"
+collection = "bican-2026"
+feasible = true
+estimated_open_bytes = 96241153552
+needs_cluster = true
+needs_gpu = false
+
+[[sources]]
+name = "Zenodo record 23326670 (author analysis notebooks and processed intermediate files, 5,816,032,554 bytes)"
+url = "https://zenodo.org/records/23326670"
+access = "open"
+terms = "MIT License (DOI 10.5281/zenodo.23326670, concept DOI 10.5281/zenodo.23326669, published 2026-10-19); unauthenticated HTTPS download of BICAN_human_basal_ganglia_spatial_transcriptomics_manuscript_2025.zip (5,816,032,554 B, md5 97ab0d5e79746807f3c3d155835900a4) linked from Dryad relatedWorks as the software deposit, containing all 7 analysis and figure-making notebook directories plus processed intermediate files (123-gene astrocyte subclustering AnnData files astrocyte_subclustering.h5ad and final_filtered_adata_customCluster.h5ad, 4 spatial-module CSV tables across 3,250,780 cells, anatomical contour coordinate NPY files, and cluster colormaps)."
+terms_url = "https://opensource.org/licenses/MIT"
+retrieved_at = "2026-12-16"
+
+[[sources]]
+name = "Dryad dataset 10.5061/dryad.gxd25483c (version 3 / 468881: 6 human MERFISH+ and 3 human Stereo-seq AnnData files plus README.md, 9,345,528,265 bytes)"
+url = "https://datadryad.org/dataset/doi:10.5061/dryad.gxd25483c"
+access = "controlled"
+terms = "CC0-1.0 Public Domain Dedication (DOI 10.5061/dryad.gxd25483c, version 3 / 468881, published 2026-10-13, 10 files totaling 9,345,528,265 B with verified SHA-256 digests). Marked controlled in pack.toml because Dryad REST API v2.1.0 (/api/v2/files/<id>/download) requires a free ORCID-linked Dryad OAuth bearer token (HTTP 401 without one), rate-limits to about 3 downloads per window, and redirects to signed Amazon S3 links, while web streams sit behind AWS WAF. Step-by-step free ORCID registration, free Dryad API account setup, and verified download instructions are documented in SKILL.md and references/dryad-download-guide.md."
+terms_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+retrieved_at = "2026-12-16"
+
+[[sources]]
+name = "Cell open-access Supplemental Information on Elsevier Open CDN (Document S1 mmc1.pdf, Data S1 mmc2.xls, Video S1 mmc3.mp4; 44,928,373 bytes total)"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0092867426011293-mmc2.xls"
+access = "open"
+terms = "Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC-BY-NC-ND-4.0; verified via Crossref VOR license and PDF p. 2 for PII S0092-8674(26)01129-3). Unauthenticated HTTPS downloads verified: mmc1.pdf Document S1 (11,495,358 B, md5 8b7345b1a49ecf769972ccb88384ac10, sha256 8adc83978f334996ff3b7d5822342d0f976465162c9eac8146902540e7e71924), mmc2.xls Data S1 with sheets Encoding_probe, Adaptor_probe, Readout_probe, and Codebook (19,135,488 B, md5 66d4425f669c8ebd4968068ebd9a906a, sha256 f56524e928fbfca346ae80fbed0d1ea50c77d508402a16c9fbb4501da0afcfc4), and mmc3.mp4 Video S1 (14,297,527 B, md5 8fd0b1eab971e516af3babc5a36f4921, sha256 29dcf312df6efbbf9aa76c2bf4f0161e7b1bbbeeb087035e46dfa3c4ee8d9482)."
+terms_url = "https://creativecommons.org/licenses/by-nc-nd/4.0/"
+retrieved_at = "2026-12-16"
+
+[[sources]]
+name = "Author GitHub repository (BBerackey/BICAN_human_basal_ganglia_spatial_transcriptomics_manuscript_2025, commit 2d2f6cfc)"
+url = "https://github.com/BBerackey/BICAN_human_basal_ganglia_spatial_transcriptomics_manuscript_2025"
+access = "open"
+terms = "No LICENSE file present in the GitHub repository as of commit 2d2f6cfc85c386a3b7ac35521583c66fe770baa3 (pushed 2026-10-12); use the MIT-licensed Zenodo record 23326670 software archive as the canonical licensed source for methodological reference, with all pack recipes written clean-room in pure Python."
+terms_url = "https://github.com/BBerackey/BICAN_human_basal_ganglia_spatial_transcriptomics_manuscript_2025"
+retrieved_at = "2026-12-16"
+
+[[sources]]
+name = "Brain Image Library (BIL) raw MERFISH+ imaging, confocal IF, and smFISH archive (DOI 10.35077/g.1187)"
+url = "https://doi.org/10.35077/g.1187"
+access = "missing"
+terms = "DOI 10.35077/g.1187 returns HTTP 404 Not Found on DataCite (api.datacite.org/dois/10.35077/g.1187) and HTTP 404 ('GET failure, no entry found') on api.brainimagelibrary.org/retrieve?doi=10.35077/g.1187, while api.brainimagelibrary.org/web/view?bildid=g.1187 returns HTTP 500 as of 2026-12-16. Raw imaging TIFFs, confocal IF z-stacks, smFISH images, and raw FOV spot NPZ files are not yet publicly released."
+terms_url = "https://www.brainimagelibrary.org/terms.html"
+retrieved_at = "2026-12-16"
+
+[[sources]]
+name = "NeMO Archive Stereo-seq collection (dat-4wbh9vd)"
+url = "https://assets.nemoarchive.org/dat-4wbh9vd"
+access = "missing"
+terms = "Landing page resolves HTTP 200 (Dynamic collection under parent nemo:col-n6b0x7w, Access: open, License: 'No license listed') but explicitly reports 'No download URLs listed for this collection' and 'No storage breakdown available' as of 2026-12-16. Raw Stereo-seq FASTQ, BAM, and CID mask files are not posted; processed Stereo-seq AnnData matrices are hosted on Dryad 10.5061/dryad.gxd25483c."
+terms_url = "https://nemoarchive.org/resources/data-download"
+retrieved_at = "2026-12-16"
+
+[[sources]]
+name = "Allen Brain Cell (ABC) Atlas HMBA Primate Basal Ganglia Consensus snRNA-seq (Johansen et al., Cell 2026, DOI 10.1016/j.cell.2026.10.012; 32,638,778,471 bytes)"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/releases/20261031/manifest.json"
+access = "open"
+terms = "Allen Institute Terms of Use (noncommercial research use, citation required). Unauthenticated AWS S3 downloads verified via 20261031 manifest: HMBA-10xMultiome-BG-Human-log2.h5ad (15,647,020,882 B, md5 b1fe2c1ac718ef7802327b264670abf1), HMBA-10xMultiome-BG-Cross-Species-log2.h5ad (15,833,210,094 B, md5 095b9a64cfbc6c5ed1f5e20130e1d23c), HMBA-10xMultiome-BG/20250630/cell_metadata.csv (598,421,027 B, md5 c95c636be5b7568a34042ce4f1626c12), HMBA-10xMultiome-BG-Cross-Species/20261031/cell_metadata.csv (448,741,495 B, md5 d5dc817f93ebb9c3b465114e8c4eb227), and HMBA-BG-taxonomy/20261031/ CSVs (111,384,973 B)."
+terms_url = "https://alleninstitute.org/terms-of-use/"
+retrieved_at = "2026-12-16"
+
+[[sources]]
+name = "Allen Brain Cell (ABC) Atlas HMBA Macaque MERSCOPE and Marmoset Xenium Basal Ganglia Spatial (Hewitt et al., Cell 2026, DOI 10.1016/j.cell.2026.10.023; 4,499,963,815 bytes)"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/releases/20261101/manifest.json"
+access = "open"
+terms = "Allen Institute Terms of Use (noncommercial research use, citation required). Unauthenticated AWS S3 downloads verified via 20261101 manifest: Macaque MERSCOPE-QM23.50.001-BG-batch-normalized-ln.h5ad (1,877,333,944 B, md5 fdcb72c5b5f0a4cca96282efbf416dc0) plus cell_metadata, mmc_results, cell_anatomical_annotations, and gene CSVs (1,513,899,432 B); Marmoset Xenium-CJ23.56.004-BG-batch-normalized-ln.h5ad (304,447,174 B, md5 edcb54ac977ef0ca7fd9a11c154c01c1) plus cell_metadata, mmc_results, cell_anatomical_annotations, rotated_coordinates, and gene CSVs (804,283,265 B)."
+terms_url = "https://alleninstitute.org/terms-of-use/"
+retrieved_at = "2026-12-16"
+
+[[sources]]
+name = "Allen Brain Cell (ABC) Atlas Whole Mouse Brain MERFISH C57BL6J-638850 (sections 39-50 and imputed) plus Allen Mouse CCFv3 (Yao et al. 2023; Zhang et al. 2023; Wang et al. 2020; 53,240,648,932 bytes)"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/releases/20250531/manifest.json"
+access = "open"
+terms = "Allen Institute Terms of Use (noncommercial research use, citation required). Verified via 20250531 manifest: C57BL6J-638850-imputed-log2.h5ad (50,206,825,799 B, md5 e3410aa08c9edb8abefad79765316e54), imputed gene.csv (638,675 B, md5 32f6749d2d172690e225629c70cb7aae), 11 coronal log2 sections C57BL6J-638850.39-50 excluding absent .41 (2,006,785,731 B), cell_metadata_with_cluster_annotation.csv (1,018,613,800 B, md5 b4cddf29d092d5cb29f73af1cc156f7a), WMB-taxonomy/20231215 CSVs (3,069,595 B), and Allen CCFv3 annotation_25.nrrd (4,035,363 B) plus parcellation CSV (679,969 B)."
+terms_url = "https://alleninstitute.org/terms-of-use/"
+retrieved_at = "2026-12-16"
+
+[[sources]]
+name = "Mouse Genome Informatics (MGI) Mouse-Human Ortholog Table (HOM_MouseHumanSequence.rpt, 15,098,934 bytes)"
+url = "https://www.informatics.jax.org/downloads/reports/HOM_MouseHumanSequence.rpt"
+access = "open"
+terms = "MGI open research data terms (citation to Mouse Genome Database / The Jackson Laboratory; free public download without registration). Verified HTTP 200: 15,098,934 B, md5 f471a8cd9809b4167b9f4bc2937c9ac2, sha256 6682da058a9459a6236a65dd0c99d1f7ac02fa04d1ea0f68f6b2875f6e34457b (Last-Modified 2026-12-14)."
+terms_url = "https://www.informatics.jax.org/mgihome/other/copyright.shtml"
+retrieved_at = "2026-12-16"
+
+[[sources]]
+name = "Han et al. 2025 Neuron Mouse Whole-Brain Stereo-seq (DOI 10.1016/j.neuron.2025.02.015, PMID 40132589) on CAS Brain Science Data Center (BSDC dataset 1888062851995131906, DOI 10.12412/BSDC.1699433096.20001)"
+url = "https://www.braindatacenter.cn/datacenter/web/#/dataSet/details?id=1888062851995131906"
+access = "controlled"
+terms = "CC-BY-NC-ND-4.0 (BSDC license code 1: datacenter_dataset_license_BY-NC-ND; CSTR 33145.11.BSDC.1699432473.1712760331765706754; version 2, 2025-02-08; 344 files totaling 335,273,771,935 B including 123 mouse1 and 72 mouse2 Stereo-seq sections, stereoseq.celltypeTransfer.2mice.all.tsv.gz 44,238,270 B, section_id_used_in_paper.tsv 1,998 B, and md5sum.txt 43,285 B). Marked controlled because BSDC dataJurisdiction = 3 (Conditional Sharing) gates all /resource/ downloads behind user registration and login (unauthenticated GET returns code 50006 login required). Companion CNGB CNSA FTP (ftp.cngb.org/pub/CNSA/data5/CNP0003837/) hosts raw sequencing FASTQs only (69-167 GB per lane), not the processed annotated coronal Stereo-seq tables needed for Figure S19H-M."
+terms_url = "https://creativecommons.org/licenses/by-nc-nd/4.0/"
+retrieved_at = "2026-12-16"
+
+[[panels]]
+figure = "Figure 1A"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Study design schematic showing donor cohort summary, brain slab sampling, and adjacent-section Stereo-seq and MERFISH+ workflows."
+
+[[panels]]
+figure = "Figure 1B"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Stereo-seq spatial cell-type map and 10-class UMAP for Donor 4 AP19 (from Dryad Donor3_AP19_Stereoseq_adata.h5ad, which holds Donor_2724_anterior AP19)."
+
+[[panels]]
+figure = "Figure 1C"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "High-magnification Stereo-seq raw transcript/DNB spot-level view requiring un-released raw Stereo-seq spot/CID files (NeMO dat-4wbh9vd lists no download URLs)."
+
+[[panels]]
+figure = "Figure 1D"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Progressive Stereo-seq raw transcript magnification requiring un-released raw Stereo-seq spot-level files."
+
+[[panels]]
+figure = "Figure 1E"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Progressive Stereo-seq raw transcript magnification requiring un-released raw Stereo-seq spot-level files."
+
+[[panels]]
+figure = "Figure 1F"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Single-cell Stereo-seq raw transcript magnification requiring un-released raw Stereo-seq spot-level files."
+
+[[panels]]
+figure = "Figure 1G"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "MERFISH+ spatial cell-type map and 10-class UMAP for adjacent Donor 4 AP19 section from Dryad Donor4_AP19_MERFSIH_adata.h5ad."
+
+[[panels]]
+figure = "Figure 1H"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Subcellular MERFISH+ individual decoded transcript magnification (DRD1, DRD2, PENK, CCK, SST, CHAT, MBP); requires un-released BIL 10.35077/g.1187 raw FOV spot NPZ files."
+
+[[panels]]
+figure = "Figure 1I"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Subcellular MERFISH+ individual decoded transcript magnification requiring un-released BIL 10.35077/g.1187 raw FOV spot NPZ files."
+
+[[panels]]
+figure = "Figure 1J"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Subcellular MERFISH+ individual decoded transcript magnification requiring un-released BIL 10.35077/g.1187 raw FOV spot NPZ files."
+
+[[panels]]
+figure = "Figure 1K"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Single-cell MERFISH+ individual decoded transcript magnification requiring un-released BIL 10.35077/g.1187 raw FOV spot NPZ files."
+
+[[panels]]
+figure = "Figure 2A"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "UMAP of MERFISH+ single-cell data showing 60 transcriptionally defined cell types from Zenodo 23326670 (final_filtered_adata_customCluster.h5ad) and Dryad MERFISH+ AnnData."
+
+[[panels]]
+figure = "Figure 2B"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Pearson correlation matrix comparing MERFISH+-defined cell types against Allen HMBA consensus human snRNA-seq clusters (Johansen et al. 2026, ABC Atlas 20261031)."
+
+[[panels]]
+figure = "Figure 2C"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Fractional composition of 12 major cell classes across all 6 MERFISH+ sections and individual anterior-posterior levels (Dryad 6 MERFISH+ AnnData files; Zenodo 23326670 covers 4 module CSVs)."
+
+[[panels]]
+figure = "Figure 2D"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Spatial maps of 60 MERFISH+-mapped cell types across 4 representative anterior-posterior levels (AP18, AP19, AP26, AP34) from Zenodo 23326670 module CSVs and Dryad MERFISH+ AnnData."
+
+[[panels]]
+figure = "Figure 2E"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Enlarged spatial view of D1 and D2 SPN subtypes within posterior section Donor 1 AP34 from Zenodo 23326670 and Dryad Donor1_AP34_MERFSIH_adata.h5ad."
+
+[[panels]]
+figure = "Figure 2F"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Fractional composition of SPN subtypes across all 6 MERFISH+ sections and individual anterior-posterior levels from Dryad MERFISH+ AnnData (and Zenodo 23326670 subset)."
+
+[[panels]]
+figure = "Figure 2G"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Spatial maps of STR D1D2 eSPN, STRv D1 NUDAP eSPN, and STR D2 SMYD2-HTR7 SPN in Donor 4 AP19 and Donor 1 AP34 from Zenodo 23326670 and Dryad."
+
+[[panels]]
+figure = "Figure 2H"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Multiscale raw-transcript spatial maps of PDYN, DRD1, DRD2, and GRIK1 with single-cell subcellular zooms in Donor 1 AP34; cell-level overview is in Dryad/Zenodo, but subcellular single-molecule insets (1-4) require un-released BIL 10.35077/g.1187 spot NPZs."
+
+[[panels]]
+figure = "Figure 2I"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Fractional composition of 6 globus pallidus neuronal subtypes across combined and individual posterior MERFISH+ sections (AP26, AP34) from Dryad MERFISH+ AnnData."
+
+[[panels]]
+figure = "Figure 2J"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Spatial distributions of GPi Core and GPi Shell neurons with zoomed insets in Donor 4 AP26 and Donor 1 AP34 from Zenodo 23326670 contours/CSVs and Dryad."
+
+[[panels]]
+figure = "Figure 2K"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Spatial distributions of GPe SOX6-CTXND1 and CN LHX6-GBX1 neurons with zoomed insets in Donor 4 AP26 and Donor 1 AP34 from Zenodo 23326670 contours/CSVs and Dryad."
+
+[[panels]]
+figure = "Figure 3A"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Fractional composition of major non-neuronal classes and 5 OPC-Oligo subtypes across all 6 MERFISH+ sections and individual anterior-posterior levels from Dryad MERFISH+ AnnData."
+
+[[panels]]
+figure = "Figure 3B"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Spatial distributions of Oligo OPALIN and Oligo PLEKHG1 with zoomed insets of internal capsule, striatopallidal bundles, and GPe from Zenodo 23326670 and Dryad."
+
+[[panels]]
+figure = "Figure 3C"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Differentially expressed gene heatmap (log1p Z score) distinguishing Oligo OPALIN and Oligo PLEKHG1 from Zenodo 23326670 and Dryad MERFISH+ AnnData."
+
+[[panels]]
+figure = "Figure 3D"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "UMAP of 6 Harmony-integrated astrocyte subtypes with marker expression (AQP4, AQP1, SLC6A11, CHI3L1, ADGRV1) from open Zenodo 23326670 astrocyte_subclustering.h5ad."
+
+[[panels]]
+figure = "Figure 3E"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Heatmap of differentially expressed genes across the 6 astrocyte subtypes (log1p Z score) from open Zenodo 23326670 astrocyte_subclustering.h5ad."
+
+[[panels]]
+figure = "Figure 3F"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Fractional composition of 6 astrocyte subtypes across combined and individual anterior-posterior levels from open Zenodo 23326670 astrocyte_subclustering.h5ad."
+
+[[panels]]
+figure = "Figure 3G"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Spatial distributions of the 6 astrocyte subtypes in anterior (Donor 3 AP18) and posterior (Donor 1 AP34) sections from Zenodo 23326670 astrocyte_subclustering.h5ad."
+
+[[panels]]
+figure = "Figure 3H"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Spatial map of white-matter-enriched WM_Astro and AQP1 expression from Zenodo 23326670 astrocyte_subclustering.h5ad."
+
+[[panels]]
+figure = "Figure 3I"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Spatial map of striatum-enriched STR_Astro-2 and ADGRV1 expression from Zenodo 23326670 astrocyte_subclustering.h5ad."
+
+[[panels]]
+figure = "Figure 3J"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Spatial map of globus pallidus-enriched GP-TH_Astro and SLC6A11 expression from Zenodo 23326670 astrocyte_subclustering.h5ad."
+
+[[panels]]
+figure = "Figure 4A"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Single-cell subcellular MERFISH+ images showing nuclear, somatic, and extrasomatic transcripts with DAPI nuclei across 9 neuronal types; requires un-released BIL 10.35077/g.1187 raw FOV spot NPZs and DAPI masks."
+
+[[panels]]
+figure = "Figure 4B"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Box plot of 3D Delaunay soma volumes (um3) from DBSCAN somatic transcripts across neuronal types; check Zenodo 23326670 unpacked archive for precomputed volume pickles, otherwise requires un-released BIL 10.35077/g.1187 raw spot NPZs."
+
+[[panels]]
+figure = "Figure 4C"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Confocal immunofluorescence micrographs of 6 neuronal cell types (raw microscopy images not publicly released; BIL 10.35077/g.1187 returns 404)."
+
+[[panels]]
+figure = "Figure 4D"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Scatter comparison of transcript-density versus confocal immunofluorescence somatic volumes (r = 0.93); confocal IF volumetric measurements are not deposited in Dryad or BIL."
+
+[[panels]]
+figure = "Figure 4E"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Differential gene expression between STRd D1 Matrix and STRd D2 Matrix SPNs measured by MERFISH+ from Zenodo 23326670 and Dryad MERFISH+ AnnData."
+
+[[panels]]
+figure = "Figure 4F"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Spatial maps of extrasomatic transcripts (RELN, EBF1, SLIT2, DRD2, PENK, CHRM3); check Zenodo 23326670 unpacked archive for per-FOV extrasomatic summary tables, otherwise requires un-released BIL 10.35077/g.1187 raw spot NPZs."
+
+[[panels]]
+figure = "Figure 4G"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Spatial dot-product projection-score maps of extrasomatic transcripts with D1/D2 matrix SPN profiles in Donor 1 AP34; check Zenodo 23326670 unpacked archive for FOV extrasomatic tables, otherwise requires BIL 10.35077/g.1187 raw spot NPZs."
+
+[[panels]]
+figure = "Figure 4H"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Spatial distribution of neurite-associated extrasomatic SEMA3E transcripts in GPe/GPi; depends on Zenodo 23326670 FOV intermediates or un-released BIL 10.35077/g.1187 spot NPZs."
+
+[[panels]]
+figure = "Figure 4I"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Spatial distribution of neurite-associated extrasomatic SEMA5A transcripts in GPe/GPi; depends on Zenodo 23326670 FOV intermediates or un-released BIL 10.35077/g.1187 spot NPZs."
+
+[[panels]]
+figure = "Figure 4J"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Log1p-normalized nuclear SEMA3E transcript counts across GPe/GPi and SPN populations from open Allen HMBA human snRNA-seq (Johansen et al. 2026, ABC Atlas 20261031)."
+
+[[panels]]
+figure = "Figure 4K"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Log1p-normalized nuclear SEMA5A transcript counts across GPe/GPi and SPN populations from open Allen HMBA human snRNA-seq (Johansen et al. 2026, ABC Atlas 20261031)."
+
+[[panels]]
+figure = "Figure 4L"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Confocal immunofluorescence micrographs showing PENK in GPe and Substance P in GPi (raw microscopy images not released; BIL 10.35077/g.1187 returns 404)."
+
+[[panels]]
+figure = "Figure 4M"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "snRNA-seq quantification of PENK and TAC1 expression in D1/D2 matrix SPNs and GPi/GPe neurons from open Allen HMBA human snRNA-seq (Johansen et al. 2026, ABC Atlas 20261031)."
+
+[[panels]]
+figure = "Figure 5A"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Posterior section spatial cell types, inferred 14 cellular community modules, and community UMAP from open Zenodo 23326670 module CSVs and Dryad MERFISH+ AnnData."
+
+[[panels]]
+figure = "Figure 5B"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Spatial community modules across 4 anterior-posterior levels from Zenodo 23326670 and Dryad (bottom row reference plates from Allen Human Brain Atlas Ding et al. 2016 noted as external anatomical reference images)."
+
+[[panels]]
+figure = "Figure 5C"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Heatmap of cell-type enrichment across the 14 cellular community modules from Zenodo 23326670 module CSVs and Dryad MERFISH+ AnnData."
+
+[[panels]]
+figure = "Figure 5D"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Spatial distributions and caudate versus putamen odds ratios (Wilcoxon rank-sum p = 0.021 across 6 MERFISH+ sections) for STR FS PTHLH-PVALB interneurons from Dryad 6 MERFISH+ AnnData (and Zenodo 23326670)."
+
+[[panels]]
+figure = "Figure 5E"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Spatial distributions and caudate versus putamen odds ratios (Wilcoxon rank-sum p = 0.021 across 6 MERFISH+ sections) for STRd Cholinergic interneurons from Dryad 6 MERFISH+ AnnData (and Zenodo 23326670)."
+
+[[panels]]
+figure = "Figure 5F"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Fractional composition of SPN subtypes across putamen, caudate, NAc core, and NAc shell from Zenodo 23326670 module CSVs and Dryad MERFISH+ AnnData."
+
+[[panels]]
+figure = "Figure 5G"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Spatial distributions of D1 SPN subtypes in NAc shell and core for Donor 3 AP18 and Donor 4 AP19 from Zenodo 23326670 and Dryad."
+
+[[panels]]
+figure = "Figure 5H"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Spatial expression of TH (NAc shell) and KIRREL3 (NAc core) in human Stereo-seq / MERFISH+ (note TH is absent from the 673-gene MERFISH+ panel and comes from Stereo-seq or smFISH; verified from Data S1 codebook)."
+
+[[panels]]
+figure = "Figure 6A"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Cross-species striosome and matrix Cochran-Mantel-Haenszel enrichment dot plot across human (Zenodo 23326670 / Dryad), macaque and marmoset (ABC Atlas 20261101), and mouse (ABC Atlas MERFISH C57BL6J-638850)."
+
+[[panels]]
+figure = "Figure 6B"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Cross-species spatial distributions of STR TAC3-PLPP4 and VIP interneurons across human, macaque, marmoset, and mouse from Zenodo 23326670 and ABC Atlas."
+
+[[panels]]
+figure = "Figure 6C"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Zoomed cross-species striosome-contour views of matrix-confined STR TAC3-PLPP4 interneurons from Zenodo 23326670 and ABC Atlas."
+
+[[panels]]
+figure = "Figure 6D"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Zoomed cross-species striosome-contour views of VIP interneurons from Zenodo 23326670 and ABC Atlas."
+
+[[panels]]
+figure = "Figure 6E"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Human signed distance map relative to nearest striosome boundary (-200 to +500 um) from Zenodo 23326670 module CSVs and contour coordinates."
+
+[[panels]]
+figure = "Figure 6F"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Human cell-type fractional distributions across 50-um signed distance bins relative to striosome boundaries from Zenodo 23326670 and Dryad."
+
+[[panels]]
+figure = "Figure 6G"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Human enlarged striosome border view showing border-enriched Oligo OPALIN (left) and 4 border-stratified astrocyte subclusters (right) from Zenodo 23326670 and Dryad."
+
+[[panels]]
+figure = "Figure 6H"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Macaque signed distance map relative to nearest striosome boundary from open ABC Atlas HMBA-BG-MERSCOPE-Macaque (20261101)."
+
+[[panels]]
+figure = "Figure 6I"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Macaque cell-type fractional distributions across 50-um signed distance bins relative to striosome boundaries from open ABC Atlas HMBA-BG-MERSCOPE-Macaque."
+
+[[panels]]
+figure = "Figure 6J"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Macaque enlarged striosome border view of Oligo OPALIN and astrocytes from open ABC Atlas HMBA-BG-MERSCOPE-Macaque."
+
+[[panels]]
+figure = "Figure 6K"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Marmoset signed distance map relative to nearest striosome boundary from open ABC Atlas HMBA-BG-Xenium-Marmoset (20261101)."
+
+[[panels]]
+figure = "Figure 6L"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Marmoset cell-type fractional distributions across 50-um signed distance bins relative to striosome boundaries from open ABC Atlas HMBA-BG-Xenium-Marmoset."
+
+[[panels]]
+figure = "Figure 6M"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Marmoset enlarged striosome border view of Oligo OPALIN and astrocytes from open ABC Atlas HMBA-BG-Xenium-Marmoset."
+
+[[panels]]
+figure = "Figure 6N"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Mouse signed distance map relative to nearest striosome boundary from open ABC Atlas MERFISH C57BL6J-638850 (sections 46, 49, 50)."
+
+[[panels]]
+figure = "Figure 6O"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Mouse cell-type fractional distributions across 50-um signed distance bins relative to striosome boundaries from open ABC Atlas MERFISH C57BL6J-638850."
+
+[[panels]]
+figure = "Figure 6P"
+reproducible = true
+access = "open"
+needs = "laptop"
+note = "Mouse enlarged striosome border view of homologous 1184 MOL NN_4 oligodendrocytes and 1163 Astro-TE NN_3 astrocytes from open ABC Atlas MERFISH C57BL6J-638850."
+
+[[panels]]
+figure = "Figure 7A"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Whole-transcriptome Stereo-seq spatial modules in Donor 1 AP18 and Donor 4 AP19 from Dryad Stereo-seq AnnData (Donor1_AP18_Stereoseq_adata.h5ad and Donor3_AP19_Stereoseq_adata.h5ad)."
+
+[[panels]]
+figure = "Figure 7B"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Heatmap of Stereo-seq module-enriched marker genes and corresponding cell-type contributions from Dryad Stereo-seq AnnData and Allen HMBA snRNA-seq."
+
+[[panels]]
+figure = "Figure 7C"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Spatial expression maps of representative Stereo-seq module-enriched markers (ZNF385B, ROBO2, TAC1, EGR1, SCG2, CALY, HSPA6, DNAJB1) from Dryad Stereo-seq AnnData."
+
+[[panels]]
+figure = "Figure 7D"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Ranked correlation of human Stereo-seq gene expression along the dorsolateral-ventromedial (DL-VM) striatal axis from Dryad Stereo-seq AnnData (and Zenodo 23326670 binned expression CSVs)."
+
+[[panels]]
+figure = "Figure 7E"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Cross-species heatmap of top 10 DL-enriched and top 10 VM-enriched gene correlations across human Stereo-seq (Dryad) and imputed macaque, marmoset, and mouse spatial atlases (ABC Atlas + MGI orthologs)."
+
+[[panels]]
+figure = "Figure 7F"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Cross-species spatial expression maps for two representative DL-VM gradient genes across human, macaque, marmoset, and mouse from Dryad and ABC Atlas."
+
+[[panels]]
+figure = "Figure 7G"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Donut/fraction plot of DL-enriched (2.73%) versus VM-enriched (97.27%) human striatal gradient genes from Dryad Stereo-seq AnnData (and Zenodo 23326670 intermediates)."
+
+[[panels]]
+figure = "Figure 7H"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Cell-class expression fractions for VM-enriched human gradient genes mapped onto open Allen HMBA human snRNA-seq (ABC Atlas 20261031) and Zenodo 23326670 gradient lists."
+
+[[panels]]
+figure = "Figure 7I"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Cell-class expression fractions for DL-enriched human gradient genes mapped onto open Allen HMBA human snRNA-seq (ABC Atlas 20261031) and Zenodo 23326670 gradient lists."
+
+[[panels]]
+figure = "Figure S1A"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Violin plot of total transcript counts per cell across all 6 human MERFISH+ samples from Dryad MERFISH+ AnnData."
+
+[[panels]]
+figure = "Figure S1B"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Violin plot of detected gene counts per cell across all 6 human MERFISH+ samples from Dryad MERFISH+ AnnData."
+
+[[panels]]
+figure = "Figure S1C"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Exact versus error-corrected decoded transcript counts per gene across 6 MERFISH+ samples; requires raw decoding outputs (BIL 10.35077/g.1187 returns 404) unless cached in Zenodo 23326670."
+
+[[panels]]
+figure = "Figure S1D"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Real versus blank-control barcode transcript counts across 769 MERFISH+ codebook words; Dryad MERFISH+ AnnData stores only the 673 real genes (blank counts require raw decoding tables)."
+
+[[panels]]
+figure = "Figure S1E"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Violin plot of total UMI counts per cell across all 3 human Stereo-seq samples from Dryad Stereo-seq AnnData."
+
+[[panels]]
+figure = "Figure S1F"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Violin plot of detected gene counts per cell across all 3 human Stereo-seq samples from Dryad Stereo-seq AnnData."
+
+[[panels]]
+figure = "Figure S1G"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Violin plot of mitochondrial transcript percentage per cell across all 3 human Stereo-seq samples from Dryad Stereo-seq AnnData."
+
+[[panels]]
+figure = "Figure S2A"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Side-by-side spatial maps of 6 major cell classes across adjacent MERFISH+ and Stereo-seq sections from Dryad AnnData."
+
+[[panels]]
+figure = "Figure S2B"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Cross-platform Pearson correlation (r = 0.71) of 673 target genes between MERFISH+ and Stereo-seq from Dryad AnnData."
+
+[[panels]]
+figure = "Figure S2C"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Intra-platform MERFISH+ gene-expression reproducibility correlations across independent donor/AP experiments from Dryad MERFISH+ AnnData."
+
+[[panels]]
+figure = "Figure S2D"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Intra-platform Stereo-seq gene-expression reproducibility correlations across the 3 Stereo-seq samples from Dryad Stereo-seq AnnData."
+
+[[panels]]
+figure = "Figure S3A"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "scVI integrated UMAP of MERFISH+ and Stereo-seq colored by assay modality from Dryad AnnData."
+
+[[panels]]
+figure = "Figure S3B"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "scVI integrated UMAP of MERFISH+ and Stereo-seq colored by major cell classes from Dryad AnnData."
+
+[[panels]]
+figure = "Figure S3C"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Pearson correlation matrix across major cell classes between MERFISH+ and Stereo-seq from Dryad AnnData."
+
+[[panels]]
+figure = "Figure S3D"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Pearson correlation matrix across major cell classes between MERFISH+ and Allen HMBA human snRNA-seq from Zenodo 23326670 / Dryad and ABC Atlas."
+
+[[panels]]
+figure = "Figure S3E"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Pearson correlation matrix across major cell classes between Stereo-seq and Allen HMBA human snRNA-seq from Dryad and ABC Atlas."
+
+[[panels]]
+figure = "Figure S4A"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Enlarged UMAP from Figure 2A showing all 60 annotated MERFISH+ cell types from Zenodo 23326670 final_filtered_adata_customCluster.h5ad."
+
+[[panels]]
+figure = "Figure S4B"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Enlarged correlation matrix from Figure 2B comparing MERFISH+ cell types to Allen HMBA human snRNA-seq clusters."
+
+[[panels]]
+figure = "Figure S4C"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Dot plot of 150 differentially expressed marker genes across the 60 MERFISH+ cell types from Zenodo 23326670 and Dryad."
+
+[[panels]]
+figure = "Figure S5A"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Dot plot of differentially expressed marker genes across neuronal Group cell types in MERFISH+ from Zenodo 23326670 and Dryad."
+
+[[panels]]
+figure = "Figure S5B"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Zoomed marker-gene dot plots for SPN subtypes (1) and GPe subtypes (2) from Zenodo 23326670 and Dryad."
+
+[[panels]]
+figure = "Figure S5C"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Paired MERFISH+ and Stereo-seq spatial expression maps for SPN marker genes highlighted in Figure S5B(1) from Dryad AnnData."
+
+[[panels]]
+figure = "Figure S5D"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Paired MERFISH+ and Stereo-seq spatial expression maps for GPe marker genes highlighted in Figure S5B(2) from Dryad AnnData."
+
+[[panels]]
+figure = "Figure S6A"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Broad cell-class proportions across Putamen, Caudate, NAc, GPe, GPi, and Internal Capsule from Dryad 6 MERFISH+ AnnData."
+
+[[panels]]
+figure = "Figure S6B"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Relative proportions of LGE-, CGE-, and MGE-derived GABAergic neuron subclasses across combined and individual MERFISH+ sections from Dryad."
+
+[[panels]]
+figure = "Figure S6C"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Spatial distributions of D1+ and D2+ SPNs across all 6 MERFISH+ sections from Dryad."
+
+[[panels]]
+figure = "Figure S6D"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "SPN subtype proportions across Putamen, Caudate, NAc, GPe, GPi, and Internal Capsule from Dryad MERFISH+ AnnData."
+
+[[panels]]
+figure = "Figure S7A"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Correlation between standard somatic MERFISH+ SPN subtype proportions and nuclear-only transcript MERFISH+ proportions (r = 0.97); depends on whether nuclear-only counts are included in Zenodo 23326670, otherwise requires BIL 10.35077/g.1187 raw spot assignments."
+
+[[panels]]
+figure = "Figure S7B"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Correlation between Allen HMBA snRNA-seq SPN proportions and nuclear-only MERFISH+ proportions (r = 0.67); requires nuclear-only MERFISH+ counts (check Zenodo 23326670 unpacked archive)."
+
+[[panels]]
+figure = "Figure S7C"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Heatmap of top marker genes for each SPN subtype from Zenodo 23326670 and Dryad MERFISH+ AnnData."
+
+[[panels]]
+figure = "Figure S7D"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Marker-gene expression profiles across STR D1 SPNs, STR D2 SPNs, and STR D1D2 eSPNs highlighting GRIK1 from Zenodo 23326670 and Dryad."
+
+[[panels]]
+figure = "Figure S7E"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Heatmap of top marker genes distinguishing the 6 GPi and GPe neuronal subtypes from Zenodo 23326670 and Dryad."
+
+[[panels]]
+figure = "Figure S7F"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Spatial maps of GP marker genes (RAB3B, CHRNA2, GFRA1, CBLN1) across all 3 posterior MERFISH+ sections (Donor 4 AP26, Donor 3 AP34, Donor 1 AP34) from Dryad."
+
+[[panels]]
+figure = "Figure S7G"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Spatial distributions of GPi Core and GPi Shell neurons in replicate posterior section Donor 3 AP34 from Dryad Donor3_AP34_MERFSIH_adata.h5ad."
+
+[[panels]]
+figure = "Figure S7H"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Spatial distributions of GPe MEIS2-SOX6, GPe SOX6-CTXND1, and CN LHX6-GBX1 neurons in replicate posterior section Donor 3 AP34 from Dryad Donor3_AP34_MERFSIH_adata.h5ad."
+
+[[panels]]
+figure = "Figure S8A"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Proportions of broad non-neuronal classes across major anatomical regions from Dryad 6 MERFISH+ AnnData."
+
+[[panels]]
+figure = "Figure S8B"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Proportions of oligodendrocyte subtypes across major anatomical regions from Dryad 6 MERFISH+ AnnData."
+
+[[panels]]
+figure = "Figure S8C"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Relative proportions of Astro-Epen, vascular, and immune subtypes across combined and individual MERFISH+ sections from Dryad."
+
+[[panels]]
+figure = "Figure S8D"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Spatial distributions of COPs and OPCs across all 6 MERFISH+ sections from Dryad."
+
+[[panels]]
+figure = "Figure S8E"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Spatial distributions of astrocytes and ependymal cells across all 6 MERFISH+ sections from Dryad."
+
+[[panels]]
+figure = "Figure S8F"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Spatial distributions of endothelial cells, SMCs, pericytes, and VLMCs across all 6 MERFISH+ sections from Dryad."
+
+[[panels]]
+figure = "Figure S9A"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Spatial maps of Oligo OPALIN and Oligo PLEKHG1 across all 6 MERFISH+ sections with zoomed insets from Dryad."
+
+[[panels]]
+figure = "Figure S9B"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Spatial maps of WM_Astro and CPAMD8 expression across all 6 MERFISH+ sections from Zenodo 23326670 astrocyte_subclustering.h5ad and Dryad."
+
+[[panels]]
+figure = "Figure S9C"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Spatial maps of STR_Astro_2 and ADAMTS17 expression across all 6 MERFISH+ sections from Zenodo 23326670 astrocyte_subclustering.h5ad and Dryad."
+
+[[panels]]
+figure = "Figure S9D"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Spatial maps of GP-TH_Astro and PTCH1 expression across all 6 MERFISH+ sections from Zenodo 23326670 astrocyte_subclustering.h5ad and Dryad."
+
+[[panels]]
+figure = "Figure S9E"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Spatial maps of STR_Astro_1 and SDS expression across all 6 MERFISH+ sections from Zenodo 23326670 astrocyte_subclustering.h5ad and Dryad."
+
+[[panels]]
+figure = "Figure S9F"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Spatial maps of Ventricle_Astro (panel header typo Vascular_Astro in print) and ABI3BP expression across all 6 MERFISH+ sections from Zenodo 23326670 astrocyte_subclustering.h5ad and Dryad."
+
+[[panels]]
+figure = "Figure S9G"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Spatial maps of ImAstro and DOCK8 expression across all 6 MERFISH+ sections from Zenodo 23326670 astrocyte_subclustering.h5ad and Dryad."
+
+[[panels]]
+figure = "Figure S10A"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Heatmap of top differentially expressed immune-cell genes (including ImOligo and ImAstro) comparing MERFISH+ and Allen HMBA human snRNA-seq."
+
+[[panels]]
+figure = "Figure S10B"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Gene-expression correlation between standard somatic MERFISH+ and nuclear-only MERFISH+ immune cells; requires nuclear-only MERFISH+ counts (check Zenodo 23326670 unpacked archive)."
+
+[[panels]]
+figure = "Figure S10C"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Relative abundance correlation (r = 0.99) between somatic and nuclear-only MERFISH+ immune cells; requires nuclear-only MERFISH+ counts (check Zenodo 23326670 unpacked archive)."
+
+[[panels]]
+figure = "Figure S10D"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Spatial distributions of ImOligo in Donor 4 AP19 and Donor 4 AP26 with zoomed insets from Dryad (and Zenodo 23326670)."
+
+[[panels]]
+figure = "Figure S10E"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Spatial distributions of Microglia in Donor 4 AP19 and Donor 4 AP26 with zoomed insets from Dryad (and Zenodo 23326670)."
+
+[[panels]]
+figure = "Figure S10F"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Spatial distributions of ImAstro in Donor 4 AP19 and Donor 4 AP26 with zoomed insets from Dryad (and Zenodo 23326670)."
+
+[[panels]]
+figure = "Figure S10G"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Spatial distributions of Monocytes in Donor 4 AP19 and Donor 4 AP26 with zoomed insets from Dryad (and Zenodo 23326670)."
+
+[[panels]]
+figure = "Figure S10H"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Spatial distributions of BAMs in Donor 4 AP19 and Donor 4 AP26 with zoomed insets from Dryad (and Zenodo 23326670)."
+
+[[panels]]
+figure = "Figure S10I"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Spatial distributions of B cells in Donor 4 AP19 and Donor 4 AP26 with zoomed insets from Dryad (and Zenodo 23326670)."
+
+[[panels]]
+figure = "Figure S10J"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Spatial distributions of T cells in Donor 4 AP19 and Donor 4 AP26 with zoomed insets from Dryad (and Zenodo 23326670)."
+
+[[panels]]
+figure = "Figure S11A"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Confocal immunofluorescence micrographs for CALB1 with DAPI and cell segmentation masks (raw microscopy not deposited; BIL 10.35077/g.1187 returns 404)."
+
+[[panels]]
+figure = "Figure S11B"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Confocal immunofluorescence micrographs for PVALB with DAPI and cell segmentation masks (raw microscopy not deposited; BIL 10.35077/g.1187 returns 404)."
+
+[[panels]]
+figure = "Figure S11C"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Quantification of CALB1 expression across 9 SPN subtypes in MERFISH+ from Zenodo 23326670 and Dryad."
+
+[[panels]]
+figure = "Figure S11D"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Spatial maps of CALB1 expression in Donor 4 AP26 and Donor 1 AP34 from Dryad MERFISH+ AnnData (and Zenodo 23326670)."
+
+[[panels]]
+figure = "Figure S11E"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Quantification of PVALB expression across GPe and GPi neuronal subtypes in MERFISH+ from Zenodo 23326670 and Dryad."
+
+[[panels]]
+figure = "Figure S11F"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Spatial maps of PVALB expression in Donor 4 AP26 and Donor 1 AP34 from Dryad MERFISH+ AnnData (and Zenodo 23326670)."
+
+[[panels]]
+figure = "Figure S12A"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Mouse coronal CCFv3 reference section alongside ABC Atlas WMB MERFISH C57BL6J-638850 annotated parcellation highlighting basal ganglia ROI."
+
+[[panels]]
+figure = "Figure S12B"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Human-mouse cell-type expression correlation matrix mapping HMBA human Groups to WMB mouse supertypes using ABC Atlas and MGI HOM_MouseHumanSequence.rpt."
+
+[[panels]]
+figure = "Figure S12C"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Cross-species marker-gene correlation and expression profile for STRd D1 Striosome SPN homologs from ABC Atlas and MGI orthologs."
+
+[[panels]]
+figure = "Figure S12D"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Cross-species marker-gene correlation and expression profile for STRd D1 Matrix SPN homologs from ABC Atlas and MGI orthologs."
+
+[[panels]]
+figure = "Figure S12E"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Cross-species marker-gene correlation and expression profile for STRd D2 Striosome SPN homologs from ABC Atlas and MGI orthologs."
+
+[[panels]]
+figure = "Figure S12F"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Cross-species marker-gene correlation and expression profile for STRd D2 Matrix SPN homologs from ABC Atlas and MGI orthologs."
+
+[[panels]]
+figure = "Figure S12G"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Spatial map of human STRd D1/D2 SPNs in Donor 4 AP19 from Zenodo 23326670 and Dryad."
+
+[[panels]]
+figure = "Figure S12H"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Spatial map of orthologous mouse STRd D1/D2 SPNs (including subclustered 0277 STR D2 Gaba_4_A* and _B*) from open ABC Atlas MERFISH C57BL6J-638850."
+
+[[panels]]
+figure = "Figure S13A"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Mouse neuronal soma volumes (um3) from transcript-density segmentation; requires raw spot coordinates or precomputed mouse volume tables not in Dryad/BIL."
+
+[[panels]]
+figure = "Figure S13B"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Histogram comparing human versus mouse neuronal soma volume distributions (std 1,696.81 vs 157.95 um3); depends on Zenodo 23326670 unpacked tables or un-released BIL 10.35077/g.1187 spot NPZs."
+
+[[panels]]
+figure = "Figure S13C"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Scatter plot of mean human versus mouse neuronal soma volumes (r = 0.65); depends on Zenodo 23326670 unpacked tables or un-released BIL 10.35077/g.1187 spot NPZs."
+
+[[panels]]
+figure = "Figure S13D"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Differential gene expression between D1 and D2 SPNs in replicate posterior human MERFISH+ sample Donor 3 AP34 from Dryad Donor3_AP34_MERFSIH_adata.h5ad."
+
+[[panels]]
+figure = "Figure S13E"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Replicate human extrasomatic projection correlation analysis in Donor 3 AP34; depends on Zenodo 23326670 unpacked FOV intermediates or un-released BIL 10.35077/g.1187 spot NPZs."
+
+[[panels]]
+figure = "Figure S13F"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Custom mouse basal ganglia MERFISH+ differential expression curve (24 of 30 labeled S13H/J genes absent from open Allen WMB 550-gene MERFISH panel; custom mouse MERFISH+ matrices not deposited)."
+
+[[panels]]
+figure = "Figure S13G"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Spatial extrasomatic projection correlation in custom C57BL/6J mouse MERFISH+ dataset (not publicly deposited; BIL 10.35077/g.1187 returns 404)."
+
+[[panels]]
+figure = "Figure S13H"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Custom mouse basal ganglia MERFISH+ differential expression curve (24 of 30 labeled S13H/J genes absent from open Allen WMB 550-gene MERFISH panel; custom mouse MERFISH+ matrices not deposited)."
+
+[[panels]]
+figure = "Figure S13I"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Spatial expression maps of top GPe/GPi-enriched genes in custom C57BL/6J mouse MERFISH+ dataset (not publicly deposited)."
+
+[[panels]]
+figure = "Figure S13J"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Custom mouse basal ganglia MERFISH+ differential expression curve (24 of 30 labeled S13H/J genes absent from open Allen WMB 550-gene MERFISH panel; custom mouse MERFISH+ matrices not deposited)."
+
+[[panels]]
+figure = "Figure S13K"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Second replicate custom C57BL/6J mouse MERFISH+ GPe/GPi spatial maps (not publicly deposited)."
+
+[[panels]]
+figure = "Figure S13L"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Raw smFISH fluorescence microscopy of NEFL transcripts in human putamen, GPe, and GPi (not publicly deposited; BIL 10.35077/g.1187 returns 404)."
+
+[[panels]]
+figure = "Figure S13M"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Quantification of human NEFL smFISH transcript density across putamen, GPe, and GPi (smFISH spot counts not publicly deposited)."
+
+[[panels]]
+figure = "Figure S13N"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Raw smFISH fluorescence microscopy of NEFH transcripts in human putamen, GPe, and GPi (not publicly deposited)."
+
+[[panels]]
+figure = "Figure S13O"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Quantification of human NEFH smFISH transcript density across putamen, GPe, and GPi (smFISH spot counts not publicly deposited)."
+
+[[panels]]
+figure = "Figure S14A"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Cellular community spatial modules across all 6 human MERFISH+ sections from Dryad MERFISH+ AnnData (4 of 6 also in Zenodo 23326670 module CSVs)."
+
+[[panels]]
+figure = "Figure S14B"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Cross-primate cellular community spatial modules across human (Zenodo 23326670), macaque, and marmoset (ABC Atlas 20261101)."
+
+[[panels]]
+figure = "Figure S14C"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Cross-primate cell-type composition Pearson correlation matrix across caudate and putamen modules from Zenodo 23326670 and ABC Atlas 20261101."
+
+[[panels]]
+figure = "Figure S14D"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Cross-primate relative proportions of STRd D1 Striosome and STRd D2 Striosome SPNs across human, macaque, and marmoset from Zenodo 23326670 / Dryad and ABC Atlas 20261101."
+
+[[panels]]
+figure = "Figure S14E"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Cross-primate relative proportions of STRd D1 Matrix and STRd D2 Matrix SPNs across human, macaque, and marmoset from Zenodo 23326670 / Dryad and ABC Atlas 20261101."
+
+[[panels]]
+figure = "Figure S14F"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Cross-primate spatial map of STRd D2 Striosome SPN across human, macaque, and marmoset from Zenodo 23326670 and ABC Atlas 20261101."
+
+[[panels]]
+figure = "Figure S14G"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Cross-primate spatial map of STRd D1 Matrix SPN across human, macaque, and marmoset from Zenodo 23326670 and ABC Atlas 20261101."
+
+[[panels]]
+figure = "Figure S15A"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "UMAP of SPN-restricted cellular community clustering delineating striosome versus matrix compartments from Zenodo 23326670 and Dryad."
+
+[[panels]]
+figure = "Figure S15B"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Spatial maps of striosome and matrix compartments across all 6 human MERFISH+ sections from Dryad (4 of 6 also in Zenodo 23326670)."
+
+[[panels]]
+figure = "Figure S15C"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Confocal immunofluorescence images of CALB1 and DARPP-32 in human caudate (raw microscopy images not publicly deposited; BIL 10.35077/g.1187 returns 404)."
+
+[[panels]]
+figure = "Figure S15D"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Confocal immunofluorescence images of CALB1 and SST in human striatal matrix (raw microscopy images not publicly deposited)."
+
+[[panels]]
+figure = "Figure S15E"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Bar plot of background-normalized SST, CALB1, and DARPP-32 immunofluorescence intensity in matrix versus striosome (IF pixel quantifications not deposited)."
+
+[[panels]]
+figure = "Figure S15F"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "MERFISH+ spatial maps of CALB1 and SST expression with zoomed insets from Zenodo 23326670 and Dryad."
+
+[[panels]]
+figure = "Figure S15G"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Bar plot of MERFISH+ SST and CALB1 transcript density in matrix versus striosome compartments from Zenodo 23326670 and Dryad."
+
+[[panels]]
+figure = "Figure S15H"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Spatial map comparing striosome/matrix compartments with TH and KIRREL3 expression (note TH is measured in Stereo-seq/smFISH and absent from 673-gene MERFISH+ panel)."
+
+[[panels]]
+figure = "Figure S15I"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Raw smFISH fluorescence spatial maps of TH, KIRREL3, STXBP6, and BACH2 in human basal ganglia (smFISH data not deposited; BIL 10.35077/g.1187 returns 404)."
+
+[[panels]]
+figure = "Figure S15J"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Bar plot of smFISH transcript density for TH, BACH2, KIRREL3, and STXBP6 in striosome versus matrix (smFISH spot counts not deposited)."
+
+[[panels]]
+figure = "Figure S16A"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Spatial distributions of STR TAC3-PLPP4 GABA and VIP GABA interneurons across all 6 human MERFISH+ sections with striosome outlines from Dryad (4 of 6 in Zenodo 23326670)."
+
+[[panels]]
+figure = "Figure S16B"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Enlarged striosome-boundary views of matrix-confined STR TAC3-PLPP4 interneurons from Zenodo 23326670 and Dryad."
+
+[[panels]]
+figure = "Figure S16C"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Enlarged striosome-boundary views of striosome-enriched VIP interneurons from Zenodo 23326670 and Dryad."
+
+[[panels]]
+figure = "Figure S16D"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Relative proportions of TAC3-PLPP4 and other GABAergic interneurons across all 6 human MERFISH+ sections from Dryad."
+
+[[panels]]
+figure = "Figure S16E"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Cross-primate comparison of striatal interneuron subtype abundance across human, macaque, and marmoset from Zenodo 23326670 / Dryad and ABC Atlas 20261101."
+
+[[panels]]
+figure = "Figure S16F"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Human versus macaque MGE/CGE striatal interneuron subtype proportion correlation from Zenodo 23326670 / Dryad and ABC Atlas 20261101."
+
+[[panels]]
+figure = "Figure S16G"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Human versus marmoset MGE/CGE striatal interneuron subtype proportion correlation from Zenodo 23326670 / Dryad and ABC Atlas 20261101."
+
+[[panels]]
+figure = "Figure S16H"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Human versus mouse homologous striatal interneuron gene-expression correlation matrix from ABC Atlas and MGI orthologs."
+
+[[panels]]
+figure = "Figure S16I"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Four-species striatal interneuron relative abundance comparison across human, macaque, marmoset, and mouse from Zenodo 23326670 / Dryad and ABC Atlas."
+
+[[panels]]
+figure = "Figure S16J"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Human versus macaque merged MGE/CGE interneuron proportion correlation from Zenodo 23326670 / Dryad and ABC Atlas."
+
+[[panels]]
+figure = "Figure S16K"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Human versus marmoset merged MGE/CGE interneuron proportion correlation from Zenodo 23326670 / Dryad and ABC Atlas."
+
+[[panels]]
+figure = "Figure S16L"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Human versus mouse merged MGE/CGE interneuron proportion correlation from Zenodo 23326670 / Dryad and ABC Atlas MERFISH C57BL6J-638850."
+
+[[panels]]
+figure = "Figure S17A"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Signed distance map relative to nearest striosome boundary in Donor 3 AP18 from Zenodo 23326670 and Dryad."
+
+[[panels]]
+figure = "Figure S17B"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Signed distance map relative to nearest striosome boundary in Donor 4 AP19 from Zenodo 23326670 and Dryad."
+
+[[panels]]
+figure = "Figure S17C"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Signed distance map relative to nearest striosome boundary in Donor 4 AP26 from Zenodo 23326670 and Dryad."
+
+[[panels]]
+figure = "Figure S17D"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Cell-type abundance versus striosome-boundary distance curve for Donor 3 AP18 from Zenodo 23326670 and Dryad."
+
+[[panels]]
+figure = "Figure S17E"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Cell-type abundance versus striosome-boundary distance curve for Donor 4 AP19 from Zenodo 23326670 and Dryad."
+
+[[panels]]
+figure = "Figure S17F"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Cell-type abundance versus striosome-boundary distance curve for Donor 4 AP26 from Zenodo 23326670 and Dryad."
+
+[[panels]]
+figure = "Figure S17G"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Magnified striosome border spatial distribution of Oligo OPALIN in Donor 3 AP18 from Zenodo 23326670 and Dryad."
+
+[[panels]]
+figure = "Figure S17H"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Magnified striosome border spatial distribution of Oligo OPALIN in Donor 4 AP19 from Zenodo 23326670 and Dryad."
+
+[[panels]]
+figure = "Figure S17I"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Magnified striosome border spatial distribution of Oligo OPALIN in Donor 4 AP26 from Zenodo 23326670 and Dryad."
+
+[[panels]]
+figure = "Figure S18A"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Heatmap of distance-correlated astrocytic gene expression from -500 um matrix to +500 um striosome interior from Zenodo 23326670 astrocyte_subclustering.h5ad and module CSVs."
+
+[[panels]]
+figure = "Figure S18B"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "UMAP of 4 striosome-border-stratified astrocyte subclusters in Donor 4 AP26 from Zenodo 23326670 and Dryad."
+
+[[panels]]
+figure = "Figure S18C"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Spatial map and zoom-in of border-stratified astrocyte subclusters in Donor 4 AP26 from Zenodo 23326670 and Dryad."
+
+[[panels]]
+figure = "Figure S18D"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Distance-based counts of border-stratified astrocyte subclusters in Donor 4 AP26 from Zenodo 23326670 and Dryad."
+
+[[panels]]
+figure = "Figure S18E"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "UMAP of 4 striosome-border-stratified astrocyte subclusters in Donor 1 AP34 from Zenodo 23326670 and Dryad."
+
+[[panels]]
+figure = "Figure S18F"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Spatial map and zoom-in of border-stratified astrocyte subclusters in Donor 1 AP34 from Zenodo 23326670 and Dryad."
+
+[[panels]]
+figure = "Figure S18G"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Distance-based counts of border-stratified astrocyte subclusters in Donor 1 AP34 from Zenodo 23326670 and Dryad."
+
+[[panels]]
+figure = "Figure S19A"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Whole-transcriptome Stereo-seq spatial modules in additional sample Donor 2 AP21 (including GPe) from Dryad Donor2_AP21_Stereoseq_adata.h5ad."
+
+[[panels]]
+figure = "Figure S19B"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Stereo-seq spatial expression maps of region-enriched markers (PDE10A, PCP4, PEG10, SLC6A11, PVALB) from Dryad Stereo-seq AnnData."
+
+[[panels]]
+figure = "Figure S19C"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Four-species spatial maps of DL-enriched (CNR1, STRIT1) and VM-enriched (SYNPR, PDYN) gradient genes across human Stereo-seq (Dryad) and macaque, marmoset, and mouse spatial atlases (ABC Atlas)."
+
+[[panels]]
+figure = "Figure S19D"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Donut plot of DL-enriched (26.69%) versus VM-enriched (73.31%) mouse striatal gradient genes from open ABC Atlas imputed mouse MERFISH C57BL6J-638850."
+
+[[panels]]
+figure = "Figure S19E"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Mouse cell-class expression fraction plots for VM-enriched and DL-enriched striatal gradient genes from open ABC Atlas WMB reference."
+
+[[panels]]
+figure = "Figure S19F"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Donut plot of oligodendrocyte (58.70%) versus non-oligodendrocyte (41.30%) human DL-enriched genes from Zenodo 23326670 / Dryad and Allen HMBA snRNA-seq."
+
+[[panels]]
+figure = "Figure S19G"
+reproducible = true
+access = "controlled"
+needs = "cluster"
+note = "Donut plot of oligodendrocyte (23.87%) versus non-oligodendrocyte (76.13%) mouse DL-enriched genes from open ABC Atlas imputed mouse MERFISH."
+
+[[panels]]
+figure = "Figure S19H"
+reproducible = false
+access = "controlled"
+needs = "not_reproducible"
+note = "Spatial map of major cell classes in mouse Stereo-seq (Han et al., Neuron 2025); processed coronal tables on CAS Brain Science Data Center dataset 1888062851995131906 require registered login (CC-BY-NC-ND-4.0, Conditional Sharing)."
+
+[[panels]]
+figure = "Figure S19I"
+reproducible = false
+access = "controlled"
+needs = "not_reproducible"
+note = "Mouse Stereo-seq CCFv3 brain-region annotation map (LCNU-CP, LCNU-ACB, etc.) from login-gated BSDC dataset 1888062851995131906 (Han et al. 2025)."
+
+[[panels]]
+figure = "Figure S19J"
+reproducible = false
+access = "controlled"
+needs = "not_reproducible"
+note = "Mouse Stereo-seq binned distance maps along DL-VM and VL-DM axes from login-gated BSDC dataset 1888062851995131906 (Han et al. 2025)."
+
+[[panels]]
+figure = "Figure S19K"
+reproducible = false
+access = "controlled"
+needs = "not_reproducible"
+note = "Ranked mouse Stereo-seq gene correlations along the DL-VM axis from login-gated BSDC dataset 1888062851995131906 (Han et al. 2025)."
+
+[[panels]]
+figure = "Figure S19L"
+reproducible = false
+access = "controlled"
+needs = "not_reproducible"
+note = "Comparison heatmap of top 10 DL-enriched and top 10 VM-enriched human genes across human Stereo-seq (Dryad), mouse Stereo-seq (BSDC 1888062851995131906), and imputed mouse MERFISH (ABC Atlas)."
+
+[[panels]]
+figure = "Figure S19M"
+reproducible = false
+access = "controlled"
+needs = "not_reproducible"
+note = "Mouse Stereo-seq cell-class expression fractions for DL- and VM-enriched genes from login-gated BSDC dataset 1888062851995131906 (Han et al. 2025)."

@@ -1,0 +1,181 @@
+# Figure titles and non-reproduced panel/sub-element inventory for 10.1016/j.cell.2026.09.027.
+
+[titles]
+"1" = "Multi-centimeter, subcellular-resolution spatial transcriptomic mapping of the human basal ganglia using Stereo-seq and MERFISH+"
+"2" = "Spatial organization of major neuronal cell types across the human basal ganglia"
+"3" = "Spatial organization of major non-neuronal cell types across the human basal ganglia"
+"4" = "Subcellular MERFISH+ transcript localization reveals cell-type-specific somatic morphology and projection signatures in the human basal ganglia"
+"5" = "Cellular community architecture reveals mesoscale anatomical organization and regional specialization across the human basal ganglia"
+"6" = "Conserved and divergent striosome-matrix cellular organization across human, nonhuman primate, and mouse basal ganglia"
+"7" = "Whole-transcriptome Stereo-seq reveals regional modules and a conserved dorsolateral-ventromedial expression gradient across mammals"
+"S1" = "Quality-control metrics for MERFISH+ and Stereo-seq datasets across human basal ganglia samples"
+"S2" = "Comparative spatial maps of major cell types of adjacent coronal sections of human basal ganglia for MERFISH+ and Stereo-seq"
+"S3" = "Integration of MERFISH+ and Stereo-seq datasets"
+"S4" = "Enlarged views of Main Figure 2A-B, and graphical representation of top differentially expressed genes across the 60 transcriptomic cell types identified by MERFISH+"
+"S5" = "Cross-platform validation of cell-type marker genes between MERFISH+ and Stereo-seq datasets"
+"S6" = "Regional distributions and relative abundance of major neuronal cell types across anterior-posterior coronal sections of the human basal ganglia"
+"S7" = "Independent validation of D1/D2 eccentric SPNs (STR D1D2 eSPNs), and spatial organization of GPi and GPe neuronal subtypes along with their corresponding marker genes across human basal ganglia samples"
+"S8" = "Spatial distributions of non-neuronal cell types in the human basal ganglia"
+"S9" = "Spatial maps of oligodendrocyte and astrocyte sub-types in the human basal ganglia"
+"S10" = "Validation for the identification of ImAstro and ImOligo"
+"S11" = "Immunofluorescence validation of transcript-derived somatic volume estimation"
+"S12" = "Cross-species transcriptomic and spatial mapping between human and mouse striatal spiny projection neuron subtypes"
+"S13" = "Cellular soma volume comparison and extra-somatic axonal projection transcript analysis in human and mouse basal ganglia"
+"S14" = "Cross-species cellular community organization of primate basal ganglia"
+"S15" = "Validation of striosome and matrix compartment identification in the human striatum"
+"S16" = "Cross-species conservation and divergence of striatal interneuron organization"
+"S17" = "Reproducibility of the cell type organization relative to the striosome-matrix border across independent MERFISH+ samples"
+"S18" = "Astrocyte subclusters stratified by gene-expression gradients across striosome-matrix boundaries"
+"S19" = "Whole-transcriptome Stereo-seq spatial modules, conserved gradient genes, and oligodendrocyte contribution across species"
+
+[[not_reproduced]]
+panels = "1A"
+reason = "Study workflow schematic and donor summary table (non-computational illustration)."
+
+[[not_reproduced]]
+panels = "1C-F"
+reason = "Progressive Stereo-seq bin-1 raw transcript and ssDNA nuclear segmentation mask zooms; raw bin-1 matrices and ssDNA mask TIFFs are not yet released on NeMO Archive (dat-4wbh9vd lists zero download URLs)."
+
+[[not_reproduced]]
+panels = "1H-K"
+reason = "Progressive MERFISH+ single-molecule decoded transcript and DAPI nuclear mask zooms; raw decoded spot arrays (*--spots.npz) and segmentation files are not yet released on Brain Image Library (10.35077/g.1187 returns HTTP 404)."
+
+[[not_reproduced]]
+panels = "2H"
+reason = "Multiscale MERFISH+ raw decoded transcript spatial overlay (PDYN, DRD1, DRD2, GRIK1) and single-cell zooms; raw decoded spot arrays (*--spots.npz) are not yet released on Brain Image Library (10.35077/g.1187 returns HTTP 404)."
+
+[[not_reproduced]]
+panels = "S1C-D"
+reason = "Per-barcode exact versus error-corrected decoding counts and real (673) versus blank (96) control barcode counts; raw decoding summaries and blank barcodes were omitted from the deposited Dryad matrices and Brain Image Library (10.35077/g.1187) returns HTTP 404."
+
+[[not_reproduced]]
+panels = "S7A"
+reason = "Correlation between somatic-dilated and nuclear-segmented MERFISH+ SPN proportions; only nuclear-segmented counts were deposited on Dryad, and somatic re-segmentation requires unreleased Brain Image Library raw spot arrays."
+
+[[not_reproduced]]
+panels = "S7D somatic count panel"
+reason = "Bottom boxen-plot row showing somatic-dilated MERFISH+ counts; only nuclear-segmented counts were deposited on Dryad (the Allen snRNA-seq and MERFISH+ nuclear-count rows of Figure S7D are reproduced)."
+
+[[not_reproduced]]
+panels = "4A"
+reason = "Single-cell nuclear, somatic, and putative cellular-process decoded MERFISH+ transcript maps across 9 neuronal cell types; requires unreleased Brain Image Library (10.35077/g.1187) raw spot and soma-mask files"
+
+[[not_reproduced]]
+panels = "4B"
+reason = "Boxplot of 25 neuronal cell-type 3D soma volumes (1,237-7,359 um^3); requires unreleased Brain Image Library (10.35077/g.1187) 3D Cellpose soma-segmentation *_info.npz files, whereas Dryad stores nuclear volumes only"
+
+[[not_reproduced]]
+panels = "4C"
+reason = "Confocal immunofluorescence micrographs of 6 neuronal cell types stained with CALB1, PVALB, SST, and CHAT antibodies (non-computational wet-lab microscopy)"
+
+[[not_reproduced]]
+panels = "4D"
+reason = "Scatter plot comparing antibody-staining confocal versus MERFISH+ soma volumes (r = 0.93) across 6 neuronal types; requires un-deposited confocal volume table and unreleased Brain Image Library (10.35077/g.1187) 3D soma meshes"
+
+[[not_reproduced]]
+panels = "4F"
+reason = "Spatial maps of extrasomatic transcripts for D1 matrix SPN-enriched genes (RELN, EBF1, SLIT2) and D2 matrix SPN-enriched genes (DRD2, PENK, CHRM3) in #1, AP34; requires unreleased Brain Image Library (10.35077/g.1187) raw FOV-level extrasomatic spot files (icell == 0)"
+
+[[not_reproduced]]
+panels = "4G"
+reason = "Spatial correlation maps of extrasomatic transcript distributions with D1 matrix SPN and D2 matrix SPN gene expression profiles in #1, AP34; requires unreleased Brain Image Library (10.35077/g.1187) raw FOV-level extrasomatic spot files (icell == 0)"
+
+[[not_reproduced]]
+panels = "4H"
+reason = "Spatial distribution map of neurite-associated SEMA3E extrasomatic transcripts in #1, AP34; requires unreleased Brain Image Library (10.35077/g.1187) raw FOV-level extrasomatic spot files (icell == 0)"
+
+[[not_reproduced]]
+panels = "4I"
+reason = "Spatial distribution map of neurite-associated SEMA5A extrasomatic transcripts in #1, AP34; requires unreleased Brain Image Library (10.35077/g.1187) raw FOV-level extrasomatic spot files (icell == 0)"
+
+[[not_reproduced]]
+panels = "4L"
+reason = "Confocal immunofluorescence micrographs showing PENK-positive projections enriched in GPe and substance P (SP)-positive projections enriched in GPi with individual fluorescence channels (non-computational wet-lab microscopy)"
+
+[[not_reproduced]]
+panels = "5B bottom row (Allen Human Brain Atlas plates)"
+reason = "Hand-drawn anatomical reference plates adapted from the Allen Human Brain Atlas (the fig5ab recipe reproduces the top row of 14 MERFISH+ global spatial modules across all four sections)"
+
+[[not_reproduced]]
+panels = "5H raw subcellular transcript spots"
+reason = "Published panel renders raw subcellular KIRREL3 and TH transcript spots from unreleased Brain Image Library (10.35077/g.1187) raw spot files; the fig5fgh recipe renders a documented cell-level Dryad MERFISH+ expression proxy in the same sections and NAc zoom windows"
+
+[[not_reproduced]]
+panels = "S10B"
+reason = "7x7 gene-expression correlation matrix comparing nuclear-restricted versus somatic MERFISH+ segmentations across 7 immune and immune-glial subtypes; requires un-deposited nuclear-restricted re-segmentation counts"
+
+[[not_reproduced]]
+panels = "S10C"
+reason = "Cell-proportion scatter plot (r = 0.99) comparing nuclear-restricted versus somatic MERFISH+ segmentations across 7 immune and immune-glial subtypes; requires un-deposited nuclear-restricted re-segmentation counts"
+
+[[not_reproduced]]
+panels = "S11A"
+reason = "Confocal immunofluorescence micrographs of CALB1 (green) and DAPI-stained nuclei (cyan) with cell segmentation masks for selected cells (non-computational wet-lab microscopy)"
+
+[[not_reproduced]]
+panels = "S11B"
+reason = "Confocal immunofluorescence micrographs of PVALB (magenta) and DAPI-stained nuclei (cyan) with cell segmentation masks for selected cells (non-computational wet-lab microscopy)"
+
+[[not_reproduced]]
+panels = "S15C"
+reason = "Confocal immunofluorescence micrographs of human dorsal striatum stained for SST, CALB1, and DARPP32; raw microscopy images are not deposited in Dryad or Zenodo."
+
+[[not_reproduced]]
+panels = "S15D"
+reason = "High-magnification confocal immunofluorescence zoom crops paired with Figure S15C; raw microscopy image stacks are not publicly deposited."
+
+[[not_reproduced]]
+panels = "S15E"
+reason = "Signal-to-background ratio barplot quantified from the Figure S15C-D confocal immunofluorescence micrographs; per-ROI pixel-intensity source table is not deposited in Dryad, Zenodo, or the manuscript supplements."
+
+[[not_reproduced]]
+panels = "S15H (raw subcellular transcript spots)"
+reason = "Raw subcellular MERFISH+ transcript spot coordinates (TH and KIRREL3 .npz arrays) are hosted under Brain Image Library DOI 10.35077/g.1187, which returned HTTP 404 at packaging time; recipe figs15fgh reproduces Figure S15H as an explicit cell-level Dryad MERFISH+ proxy in Donor #1 AP34 Putamen recovering the same Matrix vs Striosome polarity (KIRREL3 2.02x Matrix, TH 3.57x Striosome)."
+
+[[not_reproduced]]
+panels = "S15I"
+reason = "Validation single-molecule fluorescence in situ hybridization (smFISH) micrographs for TH/KIRREL3 and BACH2/STXBP6 in human dorsal striatum; raw smFISH microscopy images are not publicly deposited."
+
+[[not_reproduced]]
+panels = "S15J"
+reason = "Validation smFISH transcript-density barplot quantified from the Figure S15I micrographs; raw smFISH spot-count source table is not deposited in Dryad, Zenodo, or the manuscript supplements."
+
+[[not_reproduced]]
+panels = "7A #4 AP19 outer white-matter mask crop"
+reason = "The authors applied an unreleased binary tissue mask (chip5_tissueMask.npy) that trimmed outer white-matter spots on Donor #4 AP19 (810,556 of 913,599 Dryad cells); recipe plots all 913,599 public Dryad cells with exact module contours"
+
+[[not_reproduced]]
+panels = "7B left-side anatomical icons and cell-type source substitution"
+reason = "Dryad Stereo-seq matrices omit per-cell MapMyCells Class_name labels; recipe computes the exact 10-class expression-share bars from the public Allen HMBA Human Basal Ganglia snRNA-seq atlas (1.68 million nuclei) and corrects the published ERG1/ERG4 gene symbol typos to EGR1/EGR4"
+
+[[not_reproduced]]
+panels = "S13A–C"
+reason = "Mouse somatic cell volume measurements were derived from an in-house custom mouse MERFISH+ segmentation dataset (not deposited in Dryad or Zenodo; Allen WMB MERFISH metadata lacks 3D soma volume)"
+
+[[not_reproduced]]
+panels = "S13E"
+reason = "Extra-somatic transcript correlation maps across 8,501 fields of view require raw per-spot MERFISH+ transcript files (Conv_zscan__*--spots.npz, >500 GB) not released in Dryad or Zenodo"
+
+[[not_reproduced]]
+panels = "S13F"
+reason = "Mouse D1 versus D2 spiny projection neuron differential expression curve (~990 genes) was computed from an un-deposited in-house custom ~1,000-gene mouse MERFISH+ dataset described in STAR Methods, not the public 550-gene Allen WMB MERFISH release"
+
+[[not_reproduced]]
+panels = "S13G, S13I, S13K"
+reason = "Mouse extra-somatic transcript correlation map (S13G) and GPe/GPi differential spatial expression maps from the primary (S13I) and replicate (S13K) mouse MERFISH+ datasets require un-deposited in-house custom mouse MERFISH+ matrices and raw per-spot files"
+
+[[not_reproduced]]
+panels = "S13H, S13J"
+reason = "Mouse axonal-guidance differential expression curves (~312 genes across two replicate sections) used an un-deposited in-house custom mouse MERFISH+ axonal-guidance panel; quantitative audit confirms 24 of 30 labeled genes (including Nefh, Nefl, Kif1a, Kif5a, Kif5c, App, Slit1, Cntn2, Sema3f) are absent from the public 550-gene Allen WMB MERFISH atlas"
+
+[[not_reproduced]]
+panels = "S13L, S13N"
+reason = "Human putamen and globus pallidus NEFL (S13L) and NEFH (S13N) single-molecule FISH (smFISH) fluorescence micrographs are wet-lab microscopy images not deposited as raw image stacks"
+
+[[not_reproduced]]
+panels = "S13M, S13O"
+reason = "Human putamen, GPe, and GPi NEFL (S13M) and NEFH (S13O) smFISH transcript-density barplots rely on un-deposited microscopy spot-count quantification tables"
+
+[[not_reproduced]]
+panels = "S19H–M"
+reason = "Mouse whole-brain Stereo-seq validation panels depend on the external Han et al. (2025, Neuron 10.1016/j.neuron.2025.02.015) CAS Brain Science Data Center archive (accession 1888062851995131906), which requires interactive login and account approval and is excluded from unattended public execution"

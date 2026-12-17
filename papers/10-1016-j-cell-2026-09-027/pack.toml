@@ -1,0 +1,1030 @@
+spec = "runpapers/0.2"
+
+[paper]
+doi = "10.1016/j.cell.2026.09.027"
+pmid = "43020025"
+preprint_doi = "10.64898/2025.12.02.691876"
+title = "Multiscale spatial atlas of human basal ganglia cell types and communities"
+first_author = "Bereket Tesfay Berackey"
+senior_author = "Xiangmin Xu"
+journal = "Cell"
+year = 2026
+license = "CC-BY-NC-ND-4.0"
+
+[pack]
+version = "0.1.0"
+summary = "Multiscale spatial transcriptomics atlas of the human basal ganglia combining 4.69 million MERFISH+ cells (673 genes, 6 sections) and 3.28 million whole-transcriptome Stereo-seq cells (3 sections) across 4 healthy donors, integrated with primate and mouse spatial and single-nucleus references across Main Figures 1-7 and Supplemental Figures S1-S19."
+license = "CC-BY-4.0"
+code_license = "MIT"
+maintainers = [{ name = "RunPapers maintainers", orcid = "" }]
+
+[profile]
+species = ["Homo sapiens", "Macaca mulatta", "Callithrix jacchus", "Mus musculus"]
+tissues = ["basal ganglia", "striatum", "caudate nucleus", "putamen", "nucleus accumbens", "globus pallidus", "internal capsule", "thalamus", "bed nucleus of the stria terminalis"]
+assays = ["MERFISH+ spatial transcriptomics", "Stereo-seq spatial transcriptomics", "10x Genomics Multiome snRNA-seq", "MERSCOPE spatial transcriptomics", "Xenium spatial transcriptomics", "10x Genomics scRNA-seq"]
+cell_types = ["STRd D1 Matrix SPN", "STRd D2 Matrix SPN", "STRd D1 Striosome SPN", "STRd D2 Striosome SPN", "STRv D1 SPN", "STRv D2 SPN", "STR D1D2 eSPN", "STR D2 SMYD2-HTR7 SPN", "STRv D1 NUDAP eSPN", "GPe MEIS2-SOX6 GABA", "GPe SOX6-CTXND1 GABA", "GPi Core GABA", "GPi Shell GABA-Glut", "STR PTHLH-PVALB GABA", "STRd Cholinergic GABA", "Oligo OPALIN", "Oligo PLEKHG1", "WM_Astro", "STR_Astro-1", "STR_Astro-2", "GP-TH_Astro", "Ventricle_Astro", "ImAstro", "ImOligo", "Microglia"]
+key_genes = ["DRD1", "DRD2", "PENK", "TAC1", "CALB1", "PVALB", "PDYN", "CNR1", "STRIT1", "SYNPR", "SEMA3E", "SEMA5A", "OPALIN", "PLEKHG1", "AQP1", "ADGRV1", "SLC6A11", "ABI3BP", "DOCK8", "KIRREL3", "TH", "ZNF385B", "EGR1", "ROBO2", "SCG2", "NRGN", "NNAT", "FOXJ1"]
+
+# --- Dryad 10.5061/dryad.gxd25483c (CC0-1.0, free ORCID + Dryad API download) ---
+
+[[data]]
+id = "dryad-merfish-d1-ap18"
+title = "Donor 1 (Case 1311) anterior AP18 human basal ganglia MERFISH+ AnnData (845,287 cells x 673 genes)"
+url = "https://datadryad.org/api/v2/files/5006074/download"
+filename = "Donor1_AP18_MERFSIH_adata.h5ad"
+size = 1023810019
+md5 = "f368c911b59e67f59c4d4f1093a23ddf"
+sha256 = "464eecc5a18d453b63f5b7b2663960b97c95f0369643576b8ee343ab5209ee36"
+source = "Dryad Digital Repository dataset doi:10.5061/dryad.gxd25483c (version 3 / 468881; Berackey et al., Cell 2026)"
+license = "CC0-1.0"
+access = "controlled"
+access_note = "CC0-1.0 public-domain dataset on Dryad (doi:10.5061/dryad.gxd25483c, version 3 / 468881); marked controlled because Dryad REST API v2 requires a free ORCID-linked OAuth bearer token (HTTP 401 without one) and rate-limits to ~3 downloads per window. Free step-by-step download: (1) register/sign in with a free ORCID iD at https://orcid.org/register and log in at https://datadryad.org (Login -> Sign in with ORCID); (2) create a free API account under My account -> API accounts -> Create a Dryad API account to obtain your Application ID (client_id) and Secret (client_secret); (3) exchange them at POST https://datadryad.org/oauth/token (grant_type=client_credentials) for a 10-hour Bearer token; (4) download https://datadryad.org/api/v2/files/<FILE_ID>/download with Authorization: Bearer <TOKEN> (or click Download Dataset while logged in at https://datadryad.org/dataset/doi:10.5061/dryad.gxd25483c), save into $RP_DATA_DIR under the exact flat filename (preserving Dryad's MERFSIH and Donor3_AP19_Stereoseq spellings), and verify the SHA-256 digest. Complete copy-paste script with rate-limit backoff in SKILL.md and references/dryad-download-guide.md."
+
+[[data]]
+id = "dryad-merfish-d1-ap34"
+title = "Donor 1 (Case 1311) posterior AP34 human basal ganglia MERFISH+ AnnData (1,124,161 cells x 673 genes)"
+url = "https://datadryad.org/api/v2/files/5006078/download"
+filename = "Donor1_AP34_MERFSIH_adata.h5ad"
+size = 1522951859
+md5 = "340763d95ec5538432b10d32263cc340"
+sha256 = "53b1e015ab71026bab2a60ba6aac7fa26e29498a0e1f0ad89daa215c6a0b49eb"
+source = "Dryad Digital Repository dataset doi:10.5061/dryad.gxd25483c (version 3 / 468881; Berackey et al., Cell 2026)"
+license = "CC0-1.0"
+access = "controlled"
+access_note = "CC0-1.0 public-domain dataset on Dryad (doi:10.5061/dryad.gxd25483c, version 3 / 468881); marked controlled because Dryad REST API v2 requires a free ORCID-linked OAuth bearer token (HTTP 401 without one) and rate-limits to ~3 downloads per window. Free step-by-step download: (1) register/sign in with a free ORCID iD at https://orcid.org/register and log in at https://datadryad.org (Login -> Sign in with ORCID); (2) create a free API account under My account -> API accounts -> Create a Dryad API account to obtain your Application ID (client_id) and Secret (client_secret); (3) exchange them at POST https://datadryad.org/oauth/token (grant_type=client_credentials) for a 10-hour Bearer token; (4) download https://datadryad.org/api/v2/files/<FILE_ID>/download with Authorization: Bearer <TOKEN> (or click Download Dataset while logged in at https://datadryad.org/dataset/doi:10.5061/dryad.gxd25483c), save into $RP_DATA_DIR under the exact flat filename (preserving Dryad's MERFSIH and Donor3_AP19_Stereoseq spellings), and verify the SHA-256 digest. Complete copy-paste script with rate-limit backoff in SKILL.md and references/dryad-download-guide.md."
+
+[[data]]
+id = "dryad-merfish-d3-ap18"
+title = "Donor 3 (Case 3924) anterior AP18 human basal ganglia MERFISH+ AnnData (507,450 cells x 673 genes; internal obs AP_level swapped to 34a)"
+url = "https://datadryad.org/api/v2/files/5006076/download"
+filename = "Donor3_AP18_MERFSIH_adata.h5ad"
+size = 588631318
+md5 = "779002a2946131834c4c4c4b0b21bdac"
+sha256 = "5e1bce65cb542b302195eb67216a9a26307a501ed57a32bed26873b1b247f4a7"
+source = "Dryad Digital Repository dataset doi:10.5061/dryad.gxd25483c (version 3 / 468881; Berackey et al., Cell 2026)"
+license = "CC0-1.0"
+access = "controlled"
+access_note = "CC0-1.0 public-domain dataset on Dryad (doi:10.5061/dryad.gxd25483c, version 3 / 468881); marked controlled because Dryad REST API v2 requires a free ORCID-linked OAuth bearer token (HTTP 401 without one) and rate-limits to ~3 downloads per window. Free step-by-step download: (1) register/sign in with a free ORCID iD at https://orcid.org/register and log in at https://datadryad.org (Login -> Sign in with ORCID); (2) create a free API account under My account -> API accounts -> Create a Dryad API account to obtain your Application ID (client_id) and Secret (client_secret); (3) exchange them at POST https://datadryad.org/oauth/token (grant_type=client_credentials) for a 10-hour Bearer token; (4) download https://datadryad.org/api/v2/files/<FILE_ID>/download with Authorization: Bearer <TOKEN> (or click Download Dataset while logged in at https://datadryad.org/dataset/doi:10.5061/dryad.gxd25483c), save into $RP_DATA_DIR under the exact flat filename (preserving Dryad's MERFSIH and Donor3_AP19_Stereoseq spellings), and verify the SHA-256 digest. Complete copy-paste script with rate-limit backoff in SKILL.md and references/dryad-download-guide.md."
+
+[[data]]
+id = "dryad-merfish-d3-ap34"
+title = "Donor 3 (Case 3924) posterior AP34 human basal ganglia MERFISH+ AnnData (595,873 cells x 673 genes; internal obs AP_level swapped to 18a)"
+url = "https://datadryad.org/api/v2/files/5006081/download"
+filename = "Donor3_AP34_MERFSIH_adata.h5ad"
+size = 1014056081
+md5 = "794e0f85dd3e0f0c9f102bfb90d56d12"
+sha256 = "ca5308a088b672df676e06e46e367f82e15852cb3c3e1be816f895f969807903"
+source = "Dryad Digital Repository dataset doi:10.5061/dryad.gxd25483c (version 3 / 468881; Berackey et al., Cell 2026)"
+license = "CC0-1.0"
+access = "controlled"
+access_note = "CC0-1.0 public-domain dataset on Dryad (doi:10.5061/dryad.gxd25483c, version 3 / 468881); marked controlled because Dryad REST API v2 requires a free ORCID-linked OAuth bearer token (HTTP 401 without one) and rate-limits to ~3 downloads per window. Free step-by-step download: (1) register/sign in with a free ORCID iD at https://orcid.org/register and log in at https://datadryad.org (Login -> Sign in with ORCID); (2) create a free API account under My account -> API accounts -> Create a Dryad API account to obtain your Application ID (client_id) and Secret (client_secret); (3) exchange them at POST https://datadryad.org/oauth/token (grant_type=client_credentials) for a 10-hour Bearer token; (4) download https://datadryad.org/api/v2/files/<FILE_ID>/download with Authorization: Bearer <TOKEN> (or click Download Dataset while logged in at https://datadryad.org/dataset/doi:10.5061/dryad.gxd25483c), save into $RP_DATA_DIR under the exact flat filename (preserving Dryad's MERFSIH and Donor3_AP19_Stereoseq spellings), and verify the SHA-256 digest. Complete copy-paste script with rate-limit backoff in SKILL.md and references/dryad-download-guide.md."
+
+[[data]]
+id = "dryad-merfish-d4-ap19"
+title = "Donor 4 (Case 2724) anterior AP19 human basal ganglia MERFISH+ AnnData (641,405 cells x 673 genes, float32 X)"
+url = "https://datadryad.org/api/v2/files/5006080/download"
+filename = "Donor4_AP19_MERFSIH_adata.h5ad"
+size = 649978613
+md5 = "6cbab247b98a9327f94f308f64310f37"
+sha256 = "52c541ed988748129846219728a41948c29b47becc6c1b17347048144691a431"
+source = "Dryad Digital Repository dataset doi:10.5061/dryad.gxd25483c (version 3 / 468881; Berackey et al., Cell 2026)"
+license = "CC0-1.0"
+access = "controlled"
+access_note = "CC0-1.0 public-domain dataset on Dryad (doi:10.5061/dryad.gxd25483c, version 3 / 468881); marked controlled because Dryad REST API v2 requires a free ORCID-linked OAuth bearer token (HTTP 401 without one) and rate-limits to ~3 downloads per window. Free step-by-step download: (1) register/sign in with a free ORCID iD at https://orcid.org/register and log in at https://datadryad.org (Login -> Sign in with ORCID); (2) create a free API account under My account -> API accounts -> Create a Dryad API account to obtain your Application ID (client_id) and Secret (client_secret); (3) exchange them at POST https://datadryad.org/oauth/token (grant_type=client_credentials) for a 10-hour Bearer token; (4) download https://datadryad.org/api/v2/files/<FILE_ID>/download with Authorization: Bearer <TOKEN> (or click Download Dataset while logged in at https://datadryad.org/dataset/doi:10.5061/dryad.gxd25483c), save into $RP_DATA_DIR under the exact flat filename (preserving Dryad's MERFSIH and Donor3_AP19_Stereoseq spellings), and verify the SHA-256 digest. Complete copy-paste script with rate-limit backoff in SKILL.md and references/dryad-download-guide.md."
+
+[[data]]
+id = "dryad-merfish-d4-ap26"
+title = "Donor 4 (Case 2724) posterior AP26 human basal ganglia MERFISH+ AnnData (977,764 cells x 673 genes)"
+url = "https://datadryad.org/api/v2/files/5006082/download"
+filename = "Donor4_AP26_MERFSIH_adata.h5ad"
+size = 1390975832
+md5 = "2a871935bf100364c1011b6906470d4c"
+sha256 = "8f6f3e8cfaed67f4e904bfb7f6e6e4f894a45a5d1b98ba9c574ad6db1e28d9dd"
+source = "Dryad Digital Repository dataset doi:10.5061/dryad.gxd25483c (version 3 / 468881; Berackey et al., Cell 2026)"
+license = "CC0-1.0"
+access = "controlled"
+access_note = "CC0-1.0 public-domain dataset on Dryad (doi:10.5061/dryad.gxd25483c, version 3 / 468881); marked controlled because Dryad REST API v2 requires a free ORCID-linked OAuth bearer token (HTTP 401 without one) and rate-limits to ~3 downloads per window. Free step-by-step download: (1) register/sign in with a free ORCID iD at https://orcid.org/register and log in at https://datadryad.org (Login -> Sign in with ORCID); (2) create a free API account under My account -> API accounts -> Create a Dryad API account to obtain your Application ID (client_id) and Secret (client_secret); (3) exchange them at POST https://datadryad.org/oauth/token (grant_type=client_credentials) for a 10-hour Bearer token; (4) download https://datadryad.org/api/v2/files/<FILE_ID>/download with Authorization: Bearer <TOKEN> (or click Download Dataset while logged in at https://datadryad.org/dataset/doi:10.5061/dryad.gxd25483c), save into $RP_DATA_DIR under the exact flat filename (preserving Dryad's MERFSIH and Donor3_AP19_Stereoseq spellings), and verify the SHA-256 digest. Complete copy-paste script with rate-limit backoff in SKILL.md and references/dryad-download-guide.md."
+
+[[data]]
+id = "dryad-stereoseq-d1-ap18"
+title = "Donor 1 (Case 1311) anterior AP18 human basal ganglia Stereo-seq AnnData (1,457,666 cells x 72,143 features)"
+url = "https://datadryad.org/api/v2/files/5006075/download"
+filename = "Donor1_AP18_Stereoseq_adata.h5ad"
+size = 1290169249
+md5 = "a45160126546886e1dee9499ac776762"
+sha256 = "d931f4a8dd55399045490de1787fe1e3f797f33b9bc9cba60aec226bf92d2953"
+source = "Dryad Digital Repository dataset doi:10.5061/dryad.gxd25483c (version 3 / 468881; Berackey et al., Cell 2026)"
+license = "CC0-1.0"
+access = "controlled"
+access_note = "CC0-1.0 public-domain dataset on Dryad (doi:10.5061/dryad.gxd25483c, version 3 / 468881); marked controlled because Dryad REST API v2 requires a free ORCID-linked OAuth bearer token (HTTP 401 without one) and rate-limits to ~3 downloads per window. Free step-by-step download: (1) register/sign in with a free ORCID iD at https://orcid.org/register and log in at https://datadryad.org (Login -> Sign in with ORCID); (2) create a free API account under My account -> API accounts -> Create a Dryad API account to obtain your Application ID (client_id) and Secret (client_secret); (3) exchange them at POST https://datadryad.org/oauth/token (grant_type=client_credentials) for a 10-hour Bearer token; (4) download https://datadryad.org/api/v2/files/<FILE_ID>/download with Authorization: Bearer <TOKEN> (or click Download Dataset while logged in at https://datadryad.org/dataset/doi:10.5061/dryad.gxd25483c), save into $RP_DATA_DIR under the exact flat filename (preserving Dryad's MERFSIH and Donor3_AP19_Stereoseq spellings), and verify the SHA-256 digest. Complete copy-paste script with rate-limit backoff in SKILL.md and references/dryad-download-guide.md."
+
+[[data]]
+id = "dryad-stereoseq-d2-ap21"
+title = "Donor 2 (Case 5129) anterior AP21 human basal ganglia Stereo-seq AnnData (910,350 cells x 72,143 features)"
+url = "https://datadryad.org/api/v2/files/5006077/download"
+filename = "Donor2_AP21_Stereoseq_adata.h5ad"
+size = 820955878
+md5 = "5569cb04c1b981a7a622f9323655d181"
+sha256 = "8e334cbd3a880f3bfff148b68cfba464b63f904098f355f6ac6cd84b6468f74f"
+source = "Dryad Digital Repository dataset doi:10.5061/dryad.gxd25483c (version 3 / 468881; Berackey et al., Cell 2026)"
+license = "CC0-1.0"
+access = "controlled"
+access_note = "CC0-1.0 public-domain dataset on Dryad (doi:10.5061/dryad.gxd25483c, version 3 / 468881); marked controlled because Dryad REST API v2 requires a free ORCID-linked OAuth bearer token (HTTP 401 without one) and rate-limits to ~3 downloads per window. Free step-by-step download: (1) register/sign in with a free ORCID iD at https://orcid.org/register and log in at https://datadryad.org (Login -> Sign in with ORCID); (2) create a free API account under My account -> API accounts -> Create a Dryad API account to obtain your Application ID (client_id) and Secret (client_secret); (3) exchange them at POST https://datadryad.org/oauth/token (grant_type=client_credentials) for a 10-hour Bearer token; (4) download https://datadryad.org/api/v2/files/<FILE_ID>/download with Authorization: Bearer <TOKEN> (or click Download Dataset while logged in at https://datadryad.org/dataset/doi:10.5061/dryad.gxd25483c), save into $RP_DATA_DIR under the exact flat filename (preserving Dryad's MERFSIH and Donor3_AP19_Stereoseq spellings), and verify the SHA-256 digest. Complete copy-paste script with rate-limit backoff in SKILL.md and references/dryad-download-guide.md."
+
+[[data]]
+id = "dryad-stereoseq-d4-ap19"
+title = "Donor 4 (Case 2724) anterior AP19 human basal ganglia Stereo-seq AnnData (913,599 cells x 72,143 features; Dryad filename Donor3_AP19)"
+url = "https://datadryad.org/api/v2/files/5006079/download"
+filename = "Donor3_AP19_Stereoseq_adata.h5ad"
+size = 1043994172
+md5 = "f6064c1fad69444a929d8a50d80f357d"
+sha256 = "a9367a3c9e79426e5be800a4daa47518cf1b6991d03a0b6dc6c9a775a188867b"
+source = "Dryad Digital Repository dataset doi:10.5061/dryad.gxd25483c (version 3 / 468881; Berackey et al., Cell 2026)"
+license = "CC0-1.0"
+access = "controlled"
+access_note = "CC0-1.0 public-domain dataset on Dryad (doi:10.5061/dryad.gxd25483c, version 3 / 468881); marked controlled because Dryad REST API v2 requires a free ORCID-linked OAuth bearer token (HTTP 401 without one) and rate-limits to ~3 downloads per window. Free step-by-step download: (1) register/sign in with a free ORCID iD at https://orcid.org/register and log in at https://datadryad.org (Login -> Sign in with ORCID); (2) create a free API account under My account -> API accounts -> Create a Dryad API account to obtain your Application ID (client_id) and Secret (client_secret); (3) exchange them at POST https://datadryad.org/oauth/token (grant_type=client_credentials) for a 10-hour Bearer token; (4) download https://datadryad.org/api/v2/files/<FILE_ID>/download with Authorization: Bearer <TOKEN> (or click Download Dataset while logged in at https://datadryad.org/dataset/doi:10.5061/dryad.gxd25483c), save into $RP_DATA_DIR under the exact flat filename (preserving Dryad's MERFSIH and Donor3_AP19_Stereoseq spellings), and verify the SHA-256 digest. Complete copy-paste script with rate-limit backoff in SKILL.md and references/dryad-download-guide.md."
+
+[[data]]
+id = "dryad-readme"
+title = "Dryad dataset schema README for Berackey et al. human basal ganglia MERFISH+ and Stereo-seq matrices"
+url = "https://datadryad.org/api/v2/files/5006086/download"
+filename = "README.md"
+size = 5244
+md5 = "a70c655b7b097066a820cc97c914643b"
+sha256 = "e4cfa36841c57a091398609826e8cecd2e4562b6040a5e96fb7753c4e36c781d"
+source = "Dryad Digital Repository dataset doi:10.5061/dryad.gxd25483c (version 3 / 468881; Berackey et al., Cell 2026)"
+license = "CC0-1.0"
+access = "controlled"
+access_note = "CC0-1.0 public-domain dataset on Dryad (doi:10.5061/dryad.gxd25483c, version 3 / 468881); marked controlled because Dryad REST API v2 requires a free ORCID-linked OAuth bearer token (HTTP 401 without one) and rate-limits to ~3 downloads per window. Free step-by-step download: (1) register/sign in with a free ORCID iD at https://orcid.org/register and log in at https://datadryad.org (Login -> Sign in with ORCID); (2) create a free API account under My account -> API accounts -> Create a Dryad API account to obtain your Application ID (client_id) and Secret (client_secret); (3) exchange them at POST https://datadryad.org/oauth/token (grant_type=client_credentials) for a 10-hour Bearer token; (4) download https://datadryad.org/api/v2/files/<FILE_ID>/download with Authorization: Bearer <TOKEN> (or click Download Dataset while logged in at https://datadryad.org/dataset/doi:10.5061/dryad.gxd25483c), save into $RP_DATA_DIR under the exact flat filename (preserving Dryad's MERFSIH and Donor3_AP19_Stereoseq spellings), and verify the SHA-256 digest. Complete copy-paste script with rate-limit backoff in SKILL.md and references/dryad-download-guide.md."
+
+# --- Open Repositories (Zenodo MIT, Elsevier Open CDN, MGI, Allen ABC Atlas S3) ---
+
+[[data]]
+id = "author-zenodo-23326670-zip"
+title = "Author Zenodo archive (10.5281/zenodo.23326670): analysis notebooks, astrocyte subclustering AnnData, 4-section spatial-module CSVs, contours, and palettes"
+url = "https://zenodo.org/api/records/23326670/files/BICAN_human_basal_ganglia_spatial_transcriptomics_manuscript_2025.zip/content"
+filename = "BICAN_human_basal_ganglia_spatial_transcriptomics_manuscript_2025.zip"
+size = 5816032554
+md5 = "97ab0d5e79746807f3c3d155835900a4"
+source = "Zenodo record 23326670 (DOI 10.5281/zenodo.23326670, published 2026-10-19; Berackey et al., Cell 2026)"
+license = "MIT"
+access = "open"
+
+[[data]]
+id = "supp-data-s1-xls"
+title = "Data S1 (mmc2.xls): MERFISH+ encoding probes, adaptor probes, readout probes, and 673-gene plus 96-blank codebook"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0092867426011293-mmc2.xls"
+filename = "1-s2.0-S0092867426011293-mmc2.xls"
+size = 19135488
+md5 = "66d4425f669c8ebd4968068ebd9a906a"
+sha256 = "f56524e928fbfca346ae80fbed0d1ea50c77d508402a16c9fbb4501da0afcfc4"
+source = "Cell 189(23), 7428-7446 (2026-11-12), PII S0092867426011293, Elsevier Open CDN"
+license = "CC-BY-NC-ND-4.0"
+access = "open"
+
+[[data]]
+id = "mgi-mouse-human-orthologs"
+title = "Mouse Genome Informatics (MGI) mouse-human homology and ortholog mapping table"
+url = "https://www.informatics.jax.org/downloads/reports/HOM_MouseHumanSequence.rpt"
+filename = "HOM_MouseHumanSequence.rpt"
+size = 15098934
+md5 = "f471a8cd9809b4167b9f4bc2937c9ac2"
+sha256 = "6682da058a9459a6236a65dd0c99d1f7ac02fa04d1ea0f68f6b2875f6e34457b"
+source = "Mouse Genome Informatics (MGI), The Jackson Laboratory (snapshot 2026-12-14)"
+license = "MGI open research data terms (cite Mouse Genome Database)"
+access = "open"
+
+[[data]]
+id = "hmba-human-snrna-log2-h5ad"
+title = "Allen HMBA human basal ganglia 10x Multiome snRNA-seq log2(CPM+1) matrix"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/expression_matrices/HMBA-10xMultiome-BG/20250630/HMBA-10xMultiome-BG-Human-log2.h5ad"
+filename = "HMBA-10xMultiome-BG-Human-log2.h5ad"
+size = 15647020882
+md5 = "b1fe2c1ac718ef7802327b264670abf1"
+source = "Allen Brain Cell Atlas release 20261031 (HMBA-10xMultiome-BG/20250630; Johansen et al., Cell 2026)"
+license = "Allen Institute Terms of Use (noncommercial research, citation required)"
+access = "open"
+
+[[data]]
+id = "hmba-cross-species-snrna-log2-h5ad"
+title = "Allen HMBA primate cross-species basal ganglia 10x Multiome snRNA-seq log2(CPM+1) matrix"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/expression_matrices/HMBA-10xMultiome-BG-Cross-Species/20261031/HMBA-10xMultiome-BG-Cross-Species-log2.h5ad"
+filename = "HMBA-10xMultiome-BG-Cross-Species-log2.h5ad"
+size = 15833210094
+md5 = "095b9a64cfbc6c5ed1f5e20130e1d23c"
+sha256 = "d5549a4402b13fc21e7d199e5e525a874f4aacdf2382f44361f63d7b1b2c2e18"
+source = "Allen Brain Cell Atlas release 20261031 (HMBA-10xMultiome-BG-Cross-Species; Johansen et al., Cell 2026)"
+license = "Allen Institute Terms of Use (noncommercial research, citation required)"
+access = "open"
+
+[[data]]
+id = "hmba-human-cell-metadata"
+title = "Allen HMBA human basal ganglia 10x Multiome cell metadata table"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-10xMultiome-BG/20250630/cell_metadata.csv"
+filename = "hmba_human_cell_metadata.csv"
+size = 598421027
+md5 = "c95c636be5b7568a34042ce4f1626c12"
+source = "Allen Brain Cell Atlas release 20261031 (HMBA-10xMultiome-BG/20250630)"
+license = "Allen Institute Terms of Use (noncommercial research, citation required)"
+access = "open"
+
+[[data]]
+id = "hmba-cell-to-cluster"
+title = "Allen HMBA consensus basal ganglia taxonomy cell-to-cluster membership table"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-BG-taxonomy/20261031/cell_to_cluster_membership.csv"
+filename = "hmba_cell_to_cluster_membership.csv"
+size = 110529161
+md5 = "3620bd471aa8d70448cb4ff79e42285c"
+sha256 = "5be7352100c6e88f7beced1c02423daf966ac395aad1bc0348589ad882670c6b"
+source = "Allen Brain Cell Atlas release 20261031 (HMBA-BG-taxonomy)"
+license = "Allen Institute Terms of Use (noncommercial research, citation required)"
+access = "open"
+
+[[data]]
+id = "hmba-cluster-annotation-term"
+title = "Allen HMBA consensus basal ganglia taxonomy annotation terms"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-BG-taxonomy/20261031/cluster_annotation_term.csv"
+filename = "hmba_cluster_annotation_term.csv"
+size = 206520
+md5 = "e745bf6aacd66da64761610e27ff74a3"
+sha256 = "4874a2e4e9fee552692048f40c4851b6d9cdf233339461fc49978ef3edf076e9"
+source = "Allen Brain Cell Atlas release 20261031 (HMBA-BG-taxonomy)"
+license = "Allen Institute Terms of Use (noncommercial research, citation required)"
+access = "open"
+
+[[data]]
+id = "hmba-cluster-annotation-term-set"
+title = "Allen HMBA consensus basal ganglia taxonomy annotation term sets"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-BG-taxonomy/20261031/cluster_annotation_term_set.csv"
+filename = "hmba_cluster_annotation_term_set.csv"
+size = 223
+md5 = "8bb57bd233afbced2229fdeb803e41a9"
+source = "Allen Brain Cell Atlas release 20261031 (HMBA-BG-taxonomy)"
+license = "Allen Institute Terms of Use (noncommercial research, citation required)"
+access = "open"
+
+[[data]]
+id = "hmba-cluster-to-term"
+title = "Allen HMBA consensus basal ganglia cluster-to-annotation term membership table"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-BG-taxonomy/20261031/cluster_to_cluster_annotation_membership.csv"
+filename = "hmba_cluster_to_cluster_annotation_membership.csv"
+size = 569375
+md5 = "8e8ed27a867312b0786d6dd880a6c99e"
+sha256 = "4145d1394b197eacb0a2fa2af5474555474036c91a7b097136fc266a5103a901"
+source = "Allen Brain Cell Atlas release 20261031 (HMBA-BG-taxonomy)"
+license = "Allen Institute Terms of Use (noncommercial research, citation required)"
+access = "open"
+
+[[data]]
+id = "hmba-annotation-lookup"
+title = "Allen HMBA basal ganglia consensus taxonomy lookup table and canonical color palette"
+url = "https://allen-hmba-releases.s3.us-west-2.amazonaws.com/Hewitt_Turner_Cell2026/HMBA-BG-annotation-lookup-20260528/annotation_lookup_table_final.csv"
+filename = "annotation_lookup_table_final.csv"
+size = 6573
+md5 = "4a3df14eff1ca7e5906f3a7470a32186"
+sha256 = "fe1239f6874b468ea380b39ceb607b38e1393f2fc9de03a91ff393dcd511d5a7"
+source = "Allen HMBA release Hewitt_Turner_Cell2026/HMBA-BG-annotation-lookup-20260528"
+license = "Allen Institute Terms of Use (noncommercial research, citation required)"
+access = "open"
+
+[[data]]
+id = "macaque-merscope-cell-metadata"
+title = "Allen HMBA macaque basal ganglia MERSCOPE cell metadata"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-BG-MERSCOPE-Macaque/20261101/cell_metadata.csv"
+filename = "macaque_merscope_cell_metadata.csv"
+size = 725084143
+md5 = "44fc4a84d2fe6961d337b8f2d40e6fd1"
+sha256 = "bf5a03ef9e6d58159b804c012da59cbb05aa711ade1c69c18032e4c963457873"
+source = "Allen Brain Cell Atlas release 20261101 (HMBA-BG-MERSCOPE-Macaque; Hewitt et al., Cell 2026)"
+license = "Allen Institute Terms of Use (noncommercial research, citation required)"
+access = "open"
+
+[[data]]
+id = "macaque-merscope-mmc-results"
+title = "Allen HMBA macaque basal ganglia MERSCOPE MapMyCells taxonomy assignments"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-BG-MERSCOPE-Macaque/20261101/mmc_results.csv"
+filename = "macaque_merscope_mmc_results.csv"
+size = 513883099
+md5 = "3f69e17c8e1a85c91d46098bddeb6425"
+sha256 = "a8f30768a970a40fcb101e1920f4cdf1af7e2ca859551c596f77b5b1c502a069"
+source = "Allen Brain Cell Atlas release 20261101 (HMBA-BG-MERSCOPE-Macaque; Hewitt et al., Cell 2026)"
+license = "Allen Institute Terms of Use (noncommercial research, citation required)"
+access = "open"
+
+[[data]]
+id = "macaque-merscope-cell-anatomical-annotations"
+title = "Allen HMBA macaque basal ganglia MERSCOPE anatomical subregion annotations"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-BG-MERSCOPE-Macaque/20261101/cell_anatomical_annotations.csv"
+filename = "macaque_merscope_cell_anatomical_annotations.csv"
+size = 274879587
+md5 = "b39a006e38e28243ac911e49faa7acbe"
+sha256 = "1dea2b8f7eff52956720adb43bcce32d9e420ed82b78abb2f3507bb91dc52b4d"
+source = "Allen Brain Cell Atlas release 20261101 (HMBA-BG-MERSCOPE-Macaque; Hewitt et al., Cell 2026)"
+license = "Allen Institute Terms of Use (noncommercial research, citation required)"
+access = "open"
+
+[[data]]
+id = "macaque-merscope-slab-plane-coordinates"
+title = "Allen HMBA macaque basal ganglia MERSCOPE slab-plane 2D coordinates"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-BG-MERSCOPE-Macaque/20261101/slab_plane_coordinates.csv"
+filename = "macaque_merscope_slab_plane_coordinates.csv"
+size = 438159839
+md5 = "2e8d330bf2c61701d9dca9bea9424e89"
+sha256 = "6a3e677d09a781d86810ff2e76b6ea357f5d4151d0bcec8277e4227f0b04eece"
+source = "Allen Brain Cell Atlas release 20261101 (HMBA-BG-MERSCOPE-Macaque; Hewitt et al., Cell 2026)"
+license = "Allen Institute Terms of Use (noncommercial research, citation required)"
+access = "open"
+
+[[data]]
+id = "marmoset-xenium-cell-metadata"
+title = "Allen HMBA marmoset basal ganglia Xenium cell metadata"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-BG-Xenium-Marmoset/20261101/cell_metadata.csv"
+filename = "marmoset_xenium_cell_metadata.csv"
+size = 377866647
+md5 = "14ac4cbb5c6c162a0701800165fec30a"
+sha256 = "25b7a2b0d4e56b235eec26decdc4ab029d89125887a2a81bc5d2c88d438e6c97"
+source = "Allen Brain Cell Atlas release 20261101 (HMBA-BG-Xenium-Marmoset; Hewitt et al., Cell 2026)"
+license = "Allen Institute Terms of Use (noncommercial research, citation required)"
+access = "open"
+
+[[data]]
+id = "marmoset-xenium-mmc-results"
+title = "Allen HMBA marmoset basal ganglia Xenium MapMyCells taxonomy assignments"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-BG-Xenium-Marmoset/20261101/mmc_results.csv"
+filename = "marmoset_xenium_mmc_results.csv"
+size = 215449792
+md5 = "37751335034ff06283193a6740eca3a6"
+sha256 = "24855ebb78b47d72acc540d25365ba2981e17a439bc930ea24438219b5d33c80"
+source = "Allen Brain Cell Atlas release 20261101 (HMBA-BG-Xenium-Marmoset; Hewitt et al., Cell 2026)"
+license = "Allen Institute Terms of Use (noncommercial research, citation required)"
+access = "open"
+
+[[data]]
+id = "marmoset-xenium-cell-anatomical-annotations"
+title = "Allen HMBA marmoset basal ganglia Xenium anatomical subregion annotations"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-BG-Xenium-Marmoset/20261101/cell_anatomical_annotations.csv"
+filename = "marmoset_xenium_cell_anatomical_annotations.csv"
+size = 116341195
+md5 = "7329a993f5fb86d173241951acc70f46"
+sha256 = "e96d17e4203df34aea9d41cffd401073dc8395eda19df6a556a2536467072792"
+source = "Allen Brain Cell Atlas release 20261101 (HMBA-BG-Xenium-Marmoset; Hewitt et al., Cell 2026)"
+license = "Allen Institute Terms of Use (noncommercial research, citation required)"
+access = "open"
+
+[[data]]
+id = "marmoset-xenium-rotated-coordinates"
+title = "Allen HMBA marmoset basal ganglia Xenium rotated coronal 2D coordinates"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/HMBA-BG-Xenium-Marmoset/20261101/rotated_coordinates.csv"
+filename = "marmoset_xenium_rotated_coordinates.csv"
+size = 94588351
+md5 = "1523b4add5a07fa1203ae82f871f8718"
+sha256 = "7de60d94bb6ca1c4f3d90d303a7515f7e6007e5654bad8c1fba07044387140b8"
+source = "Allen Brain Cell Atlas release 20261101 (HMBA-BG-Xenium-Marmoset; Hewitt et al., Cell 2026)"
+license = "Allen Institute Terms of Use (noncommercial research, citation required)"
+access = "open"
+
+[[data]]
+id = "wmb-merfish-cell-metadata"
+title = "Allen Whole Mouse Brain MERFISH (C57BL6J-638850) cell metadata with cluster annotations"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/MERFISH-C57BL6J-638850/20241115/views/cell_metadata_with_cluster_annotation.csv"
+filename = "wmb_merfish_cell_metadata_with_cluster_annotation.csv"
+size = 1018613800
+md5 = "b4cddf29d092d5cb29f73af1cc156f7a"
+source = "Allen Brain Cell Atlas release 20250531 (MERFISH-C57BL6J-638850/20241115; Zhang et al., Nature 2023)"
+license = "Allen Institute Terms of Use (noncommercial research, citation required)"
+access = "open"
+
+[[data]]
+id = "wmb-merfish-sec50-log2"
+title = "Allen Whole Mouse Brain MERFISH coronal section 50 log2(CPM+1) matrix (C57BL6J-638850.50)"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/expression_matrices/MERFISH-C57BL6J-638850-sections/20240330/C57BL6J-638850.50-log2.h5ad"
+filename = "C57BL6J-638850.50-log2.h5ad"
+size = 198320116
+md5 = "7072fad9d0c5891a23a5782f10fdb867"
+source = "Allen Brain Cell Atlas release 20250531 (MERFISH-C57BL6J-638850-sections/20240330)"
+license = "Allen Institute Terms of Use (noncommercial research, citation required)"
+access = "open"
+
+[[data]]
+id = "wmb-merfish-imputed-log2-h5ad"
+title = "Allen Whole Mouse Brain MERFISH (C57BL6J-638850) whole-transcriptome imputed log2(CPM+1) matrix"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/expression_matrices/MERFISH-C57BL6J-638850-imputed/20240831/C57BL6J-638850-imputed-log2.h5ad"
+filename = "C57BL6J-638850-imputed-log2.h5ad"
+size = 50206825799
+md5 = "e3410aa08c9edb8abefad79765316e54"
+source = "Allen Brain Cell Atlas release 20250531 (MERFISH-C57BL6J-638850-imputed/20240831)"
+license = "Allen Institute Terms of Use (noncommercial research, citation required)"
+access = "open"
+
+[[data]]
+id = "wmb-10xv3-str-log2-h5ad"
+title = "Allen Whole Mouse Brain 10Xv3 striatum (STR) scRNA-seq log2(CPM+1) matrix"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/expression_matrices/WMB-10Xv3/20230630/WMB-10Xv3-STR-log2.h5ad"
+filename = "WMB-10Xv3-STR-log2.h5ad"
+size = 11915297204
+md5 = "4a10e4e97cdf9934af2592ef0a849ee1"
+source = "Allen Brain Cell Atlas release 20250531 (WMB-10Xv3/20230630; Yao et al., Nature 2023)"
+license = "Allen Institute Terms of Use (noncommercial research, citation required)"
+access = "open"
+
+[[data]]
+id = "wmb-10xv3-pal-log2-h5ad"
+title = "Allen Whole Mouse Brain 10Xv3 pallidum (PAL) scRNA-seq log2(CPM+1) matrix"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/expression_matrices/WMB-10Xv3/20230630/WMB-10Xv3-PAL-log2.h5ad"
+filename = "WMB-10Xv3-PAL-log2.h5ad"
+size = 4067049816
+md5 = "cd72cfda54013e7d7fa2bbf46688a437"
+source = "Allen Brain Cell Atlas release 20250531 (WMB-10Xv3/20230630; Yao et al., Nature 2023)"
+license = "Allen Institute Terms of Use (noncommercial research, citation required)"
+access = "open"
+
+[[data]]
+id = "wmb-10xv3-cell-metadata"
+title = "Allen Whole Mouse Brain 10X scRNA-seq cell metadata table"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/WMB-10X/20241115/cell_metadata.csv"
+filename = "wmb_10xv3_cell_metadata.csv"
+size = 1008037855
+md5 = "1ec09a9960c1e378475469723f71fa7f"
+source = "Allen Brain Cell Atlas release 20250531 (WMB-10X/20241115; Yao et al., Nature 2023)"
+license = "Allen Institute Terms of Use (noncommercial research, citation required)"
+access = "open"
+
+[[data]]
+id = "wmb-cluster-to-term"
+title = "Allen Whole Mouse Brain taxonomy cluster-to-annotation term membership table"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/WMB-taxonomy/20231215/cluster_to_cluster_annotation_membership.csv"
+filename = "wmb_cluster_to_cluster_annotation_membership.csv"
+size = 2208190
+md5 = "9257eef8bc89e05467eaeeb0dad5d625"
+source = "Allen Brain Cell Atlas release 20250531 (WMB-taxonomy/20231215; Yao et al., Nature 2023)"
+license = "Allen Institute Terms of Use (noncommercial research, citation required)"
+access = "open"
+
+[[data]]
+id = "allen-ccfv3-annotation-25"
+title = "Allen Mouse Brain Common Coordinate Framework v3 (CCFv3) 25-um anatomical annotation volume"
+url = "https://download.alleninstitute.org/informatics-archive/current-release/mouse_ccf/annotation/ccf_2017/annotation_25.nrrd"
+filename = "annotation_25.nrrd"
+size = 4035363
+md5 = "5012b7fa0c0fd23dc455462e9b6298f4"
+sha256 = "c620cbcc562183e4dcd40250d440130501781f74b41de35b1c1bdabace290c42"
+source = "Allen Mouse Brain CCFv3 (2017/2020 release; Wang et al., Cell 2020)"
+license = "Allen Institute Terms of Use (noncommercial research, citation required)"
+access = "open"
+
+[[data]]
+id = "allen-ccfv3-parcellation-membership"
+title = "Allen Mouse CCFv3 parcellation-to-anatomical-term membership table"
+url = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/Allen-CCF-2020/20230630/parcellation_to_parcellation_term_membership.csv"
+filename = "ccf_parcellation_to_term_membership.csv"
+size = 679969
+md5 = "957b7da082cc94b9307d4e225e401f5a"
+source = "Allen Brain Cell Atlas release 20250531 (Allen-CCF-2020/20230630)"
+license = "Allen Institute Terms of Use (noncommercial research, citation required)"
+access = "open"
+
+# --- Recipes (68 recipes covering Main Figures 1-7 and Supplemental Figures S1-S19) ---
+
+[[recipes]]
+id = "fig1b"
+title = "Donor #4 AP19 Stereo-seq major-class spatial map and UMAP"
+panel = "Figure 1B"
+script = "recipes/fig1b.py"
+data = ["dryad-stereoseq-d4-ap19", "dryad-merfish-d4-ap19", "hmba-human-snrna-log2-h5ad", "hmba-human-cell-metadata", "hmba-cell-to-cluster", "hmba-cluster-to-term", "author-zenodo-23326670-zip"]
+needs = { memory_gb = 16, gpu = false, minutes = 14 }
+
+[[recipes]]
+id = "fig1g"
+title = "Donor #4 AP19 MERFISH+ major-class spatial map and UMAP"
+panel = "Figure 1G"
+script = "recipes/fig1g.py"
+data = ["dryad-merfish-d4-ap19"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "fig2a"
+title = "UMAP of 60 transcriptomic human basal ganglia cell types (Donor #4 AP19)"
+panel = "Figure 2A"
+script = "recipes/fig2a.py"
+data = ["dryad-merfish-d4-ap19"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "fig2b"
+title = "36x36 Subclass Pearson correlation matrix between MERFISH+ and Allen snRNA-seq"
+panel = "Figure 2B"
+script = "recipes/fig2b.py"
+data = ["dryad-merfish-d3-ap18", "dryad-merfish-d1-ap18", "dryad-merfish-d4-ap19", "dryad-merfish-d4-ap26", "dryad-merfish-d3-ap34", "dryad-merfish-d1-ap34", "hmba-human-snrna-log2-h5ad", "hmba-human-cell-metadata", "hmba-cell-to-cluster", "hmba-cluster-to-term"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "fig2c"
+title = "Fractional composition of 12 major cell classes across six MERFISH+ sections"
+panel = "Figure 2C"
+script = "recipes/fig2c.py"
+data = ["dryad-merfish-d3-ap18", "dryad-merfish-d1-ap18", "dryad-merfish-d4-ap19", "dryad-merfish-d4-ap26", "dryad-merfish-d3-ap34", "dryad-merfish-d1-ap34"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "fig2de"
+title = "60-cell-type spatial maps across four A-P sections and Donor #1 AP34 putamen SPN zoom"
+panel = "Figure 2D-E"
+script = "recipes/fig2de.py"
+data = ["dryad-merfish-d3-ap18", "dryad-merfish-d4-ap19", "dryad-merfish-d4-ap26", "dryad-merfish-d1-ap34", "author-zenodo-23326670-zip"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "fig2fg"
+title = "SPN subtype proportions across six sections and eSPN/SMYD2 spatial distributions"
+panel = "Figure 2F-G"
+script = "recipes/fig2fg.py"
+data = ["dryad-merfish-d3-ap18", "dryad-merfish-d1-ap18", "dryad-merfish-d4-ap19", "dryad-merfish-d4-ap26", "dryad-merfish-d3-ap34", "dryad-merfish-d1-ap34", "author-zenodo-23326670-zip"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "fig2ijk"
+title = "Globus pallidus neuronal subtype proportions and GPi/GPe spatial maps with zooms"
+panel = "Figure 2I-K"
+script = "recipes/fig2ijk.py"
+data = ["dryad-merfish-d3-ap18", "dryad-merfish-d1-ap18", "dryad-merfish-d4-ap19", "dryad-merfish-d4-ap26", "dryad-merfish-d3-ap34", "dryad-merfish-d1-ap34", "author-zenodo-23326670-zip"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "fig3abc"
+title = "Non-neuronal class and OPC-Oligo subtype proportions, Oligo OPALIN vs PLEKHG1 spatial map, and 20-gene DEG heatmap"
+panel = "Figure 3A-C"
+script = "recipes/fig3abc.py"
+data = ["dryad-merfish-d3-ap18", "dryad-merfish-d1-ap18", "dryad-merfish-d4-ap19", "dryad-merfish-d4-ap26", "dryad-merfish-d3-ap34", "dryad-merfish-d1-ap34", "author-zenodo-23326670-zip"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "fig3def"
+title = "Astrocyte subtype UMAP with marker insets, 6x46 marker z-score heatmap, and 6-section subtype proportions"
+panel = "Figure 3D-F"
+script = "recipes/fig3def.py"
+data = ["dryad-merfish-d1-ap18", "dryad-merfish-d3-ap34", "author-zenodo-23326670-zip"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "fig3ghij"
+title = "Spatial maps of six astrocyte subtypes and regional markers (AQP1, ADGRV1, SLC6A11) in anterior and posterior sections"
+panel = "Figure 3G-J"
+script = "recipes/fig3ghij.py"
+data = ["author-zenodo-23326670-zip"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "fig4e"
+title = "Ranked differential expression between STRd D1 Matrix and STRd D2 Matrix neurons in #1, AP34"
+panel = "Figure 4E"
+script = "recipes/fig4e.py"
+data = ["dryad-merfish-d1-ap34"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "fig4jkm"
+title = "Human snRNA-seq expression of SEMA3E, SEMA5A, PENK, and TAC1 across pallidal and striatal projection neurons"
+panel = "Figure 4J, 4K, 4M"
+script = "recipes/fig4jkm.py"
+data = ["hmba-human-snrna-log2-h5ad", "hmba-cell-to-cluster", "hmba-cluster-annotation-term", "hmba-cluster-annotation-term-set", "hmba-cluster-to-term"]
+needs = { memory_gb = 16, gpu = false, minutes = 16 }
+
+[[recipes]]
+id = "fig5ab"
+title = "Spatial neighborhood clustering schematic on #1, AP34 and 14 MERFISH+ global spatial modules across four sections"
+panel = "Figure 5A-B"
+script = "recipes/fig5ab.py"
+data = ["dryad-merfish-d3-ap18", "dryad-merfish-d4-ap19", "dryad-merfish-d4-ap26", "dryad-merfish-d1-ap34", "author-zenodo-23326670-zip"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "fig5c"
+title = "Cell-type enrichment heatmap across 13 global spatial modules using 1,000 within-sample permutations"
+panel = "Figure 5C"
+script = "recipes/fig5c.py"
+data = ["dryad-merfish-d3-ap18", "dryad-merfish-d4-ap19", "dryad-merfish-d4-ap26", "dryad-merfish-d1-ap34"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "fig5de"
+title = "Caudate versus putamen spatial distributions and enrichment ratios for STR-PTHLH-PVALB and STRd Chol interneurons"
+panel = "Figure 5D-E"
+script = "recipes/fig5de.py"
+data = ["dryad-merfish-d3-ap18", "dryad-merfish-d1-ap18", "dryad-merfish-d4-ap19", "dryad-merfish-d4-ap26", "dryad-merfish-d3-ap34", "dryad-merfish-d1-ap34", "author-zenodo-23326670-zip"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "fig5fgh"
+title = "Striatal SPN proportions across dorsal and ventral subregions, NAc D1/D2 architecture, and KIRREL3/TH proxy maps"
+panel = "Figure 5F-H"
+script = "recipes/fig5fgh.py"
+data = ["dryad-merfish-d3-ap18", "dryad-merfish-d1-ap18", "dryad-merfish-d4-ap19", "dryad-merfish-d4-ap26", "dryad-merfish-d3-ap34", "dryad-merfish-d1-ap34", "author-zenodo-23326670-zip"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "fig6a"
+title = "Four-species striosome versus matrix neuronal enrichment dot plot across 13 populations"
+panel = "Figure 6A"
+script = "recipes/fig6a.py"
+data = ["dryad-merfish-d1-ap18", "dryad-merfish-d1-ap34", "dryad-merfish-d3-ap18", "dryad-merfish-d3-ap34", "dryad-merfish-d4-ap19", "dryad-merfish-d4-ap26", "macaque-merscope-cell-anatomical-annotations", "macaque-merscope-cell-metadata", "macaque-merscope-mmc-results", "macaque-merscope-slab-plane-coordinates", "marmoset-xenium-cell-anatomical-annotations", "marmoset-xenium-cell-metadata", "marmoset-xenium-mmc-results", "marmoset-xenium-rotated-coordinates", "wmb-merfish-cell-metadata"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "fig6bcd"
+title = "Four-species spatial distributions and zooms of STR TAC3-PLPP4 and VIP interneurons over striosomes"
+panel = "Figure 6B-D"
+script = "recipes/fig6bcd.py"
+data = ["author-zenodo-23326670-zip", "dryad-merfish-d4-ap19", "macaque-merscope-cell-anatomical-annotations", "macaque-merscope-cell-metadata", "macaque-merscope-mmc-results", "macaque-merscope-slab-plane-coordinates", "marmoset-xenium-cell-anatomical-annotations", "marmoset-xenium-cell-metadata", "marmoset-xenium-mmc-results", "marmoset-xenium-rotated-coordinates", "wmb-merfish-cell-metadata"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "fig6efg"
+title = "Human striosome-matrix border signed-distance maps, 12-row border heatmap, and Putamen glial zooms"
+panel = "Figure 6E-G"
+script = "recipes/fig6efg.py"
+data = ["author-zenodo-23326670-zip", "dryad-merfish-d1-ap34", "dryad-merfish-d4-ap19", "dryad-merfish-d4-ap26"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "fig6hij"
+title = "Macaque striosome-matrix border signed-distance maps, 9-row border heatmap, and glial border zooms"
+panel = "Figure 6H-J"
+script = "recipes/fig6hij.py"
+data = ["macaque-merscope-cell-anatomical-annotations", "macaque-merscope-cell-metadata", "macaque-merscope-mmc-results", "macaque-merscope-slab-plane-coordinates"]
+needs = { memory_gb = 4, gpu = false, minutes = 10 }
+
+[[recipes]]
+id = "fig6klm"
+title = "Marmoset striosome-matrix border signed-distance maps, 7-row border heatmap, and glial border zooms"
+panel = "Figure 6K-M"
+script = "recipes/fig6klm.py"
+data = ["marmoset-xenium-cell-anatomical-annotations", "marmoset-xenium-cell-metadata", "marmoset-xenium-mmc-results", "marmoset-xenium-rotated-coordinates"]
+needs = { memory_gb = 4, gpu = false, minutes = 10 }
+
+[[recipes]]
+id = "fig6nop"
+title = "Mouse striosome-matrix border signed-distance maps, 7-row border heatmap, and glial border zooms"
+panel = "Figure 6N-P"
+script = "recipes/fig6nop.py"
+data = ["wmb-merfish-cell-metadata"]
+needs = { memory_gb = 4, gpu = false, minutes = 10 }
+
+[[recipes]]
+id = "fig7ab"
+title = "Human Stereo-seq spatial modules (#1 AP18 and #4 AP19), 71-gene regional DEG heatmap, and 10-class expression-share bars"
+panel = "Figure 7A-B"
+script = "recipes/fig7ab.py"
+data = ["dryad-stereoseq-d1-ap18", "dryad-stereoseq-d4-ap19", "hmba-human-snrna-log2-h5ad", "hmba-cell-to-cluster", "hmba-cluster-to-term"]
+needs = { memory_gb = 20, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "fig7c"
+title = "Spatially smoothed Stereo-seq expression maps of eight regional marker genes across Human #1 AP18 and #4 AP19"
+panel = "Figure 7C"
+script = "recipes/fig7c.py"
+data = ["dryad-stereoseq-d1-ap18", "dryad-stereoseq-d4-ap19"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "fig7def"
+title = "Human striatal dorsolateral-ventromedial (DL-VM) gradient curve, 4-species top-10 DL/VM correlation heatmaps, and NRGN/NNAT spatial maps"
+panel = "Figure 7D-F"
+script = "recipes/fig7def.py"
+data = ["dryad-stereoseq-d1-ap18", "dryad-stereoseq-d4-ap19", "dryad-stereoseq-d2-ap21", "mgi-mouse-human-orthologs", "allen-ccfv3-annotation-25", "allen-ccfv3-parcellation-membership", "wmb-merfish-cell-metadata", "wmb-merfish-imputed-log2-h5ad", "hmba-cross-species-snrna-log2-h5ad", "hmba-cell-to-cluster", "macaque-merscope-cell-metadata", "macaque-merscope-cell-anatomical-annotations", "macaque-merscope-slab-plane-coordinates", "macaque-merscope-mmc-results", "marmoset-xenium-cell-metadata", "marmoset-xenium-cell-anatomical-annotations", "marmoset-xenium-rotated-coordinates", "marmoset-xenium-mmc-results"]
+needs = { memory_gb = 22, gpu = false, minutes = 16 }
+
+[[recipes]]
+id = "fig7ghi"
+title = "Human DL-VM gradient gene polarity donut and 12-class cell-type composition streamplots"
+panel = "Figure 7G-I"
+script = "recipes/fig7ghi.py"
+data = ["dryad-stereoseq-d1-ap18", "dryad-stereoseq-d4-ap19", "dryad-stereoseq-d2-ap21", "hmba-human-snrna-log2-h5ad", "hmba-cell-to-cluster", "hmba-cluster-to-term"]
+needs = { memory_gb = 20, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "figs1ab"
+title = "MERFISH+ per-cell total transcript count and detected gene count QC violins"
+panel = "Figure S1A-B"
+script = "recipes/figs1ab.py"
+data = ["dryad-merfish-d3-ap18", "dryad-merfish-d1-ap18", "dryad-merfish-d4-ap19", "dryad-merfish-d4-ap26", "dryad-merfish-d3-ap34", "dryad-merfish-d1-ap34"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "figs1efg"
+title = "Stereo-seq per-cell UMI count, gene count, and mitochondrial percentage QC violins"
+panel = "Figure S1E-G"
+script = "recipes/figs1efg.py"
+data = ["dryad-stereoseq-d4-ap19", "dryad-stereoseq-d1-ap18", "dryad-stereoseq-d2-ap21"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "figs2a"
+title = "Comparative spatial maps of six major cell classes in adjacent MERFISH+ and Stereo-seq sections"
+panel = "Figure S2A"
+script = "recipes/figs2a.py"
+data = ["dryad-merfish-d4-ap19", "dryad-stereoseq-d4-ap19", "author-zenodo-23326670-zip", "hmba-human-snrna-log2-h5ad", "hmba-human-cell-metadata", "hmba-cell-to-cluster", "hmba-cluster-to-term"]
+needs = { memory_gb = 16, gpu = false, minutes = 16 }
+
+[[recipes]]
+id = "figs2bcd"
+title = "Cross-platform and inter-experiment gene-expression correlations for MERFISH+ and Stereo-seq"
+panel = "Figure S2B-D"
+script = "recipes/figs2bcd.py"
+data = ["dryad-merfish-d4-ap19", "dryad-merfish-d1-ap34", "dryad-merfish-d4-ap26", "dryad-merfish-d3-ap18", "dryad-stereoseq-d4-ap19", "dryad-stereoseq-d1-ap18", "dryad-stereoseq-d2-ap21"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "figs3ab"
+title = "Jointly integrated UMAP of MERFISH+ and Stereo-seq colored by modality and 12 major classes"
+panel = "Figure S3A-B"
+script = "recipes/figs3ab.py"
+data = ["dryad-merfish-d4-ap19", "dryad-stereoseq-d4-ap19", "hmba-human-snrna-log2-h5ad", "hmba-human-cell-metadata", "hmba-cell-to-cluster", "hmba-cluster-to-term"]
+needs = { memory_gb = 16, gpu = false, minutes = 24 }
+
+[[recipes]]
+id = "figs3cde"
+title = "Three 12x12 class-level Pearson correlation matrices across MERFISH+, Stereo-seq, and snRNA-seq"
+panel = "Figure S3C-E"
+script = "recipes/figs3cde.py"
+data = ["dryad-merfish-d3-ap18", "dryad-merfish-d1-ap18", "dryad-merfish-d4-ap19", "dryad-merfish-d4-ap26", "dryad-merfish-d3-ap34", "dryad-merfish-d1-ap34", "dryad-stereoseq-d4-ap19", "hmba-human-snrna-log2-h5ad", "hmba-human-cell-metadata", "hmba-cell-to-cluster", "hmba-cluster-to-term"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "figs4ab"
+title = "Enlarged 60-cell-type UMAP (641,405 cells) and 36x36 subclass correlation matrix"
+panel = "Figure S4A-B"
+script = "recipes/figs4ab.py"
+data = ["dryad-merfish-d3-ap18", "dryad-merfish-d1-ap18", "dryad-merfish-d4-ap19", "dryad-merfish-d4-ap26", "dryad-merfish-d3-ap34", "dryad-merfish-d1-ap34", "hmba-human-snrna-log2-h5ad", "hmba-human-cell-metadata", "hmba-cell-to-cluster", "hmba-cluster-to-term"]
+needs = { memory_gb = 16, gpu = false, minutes = 24 }
+
+[[recipes]]
+id = "figs4c"
+title = "150-gene differentially expressed marker dot plot across 60 MERFISH+ cell types"
+panel = "Figure S4C"
+script = "recipes/figs4c.py"
+data = ["dryad-merfish-d3-ap18", "dryad-merfish-d1-ap18", "dryad-merfish-d4-ap19", "dryad-merfish-d4-ap26", "dryad-merfish-d3-ap34", "dryad-merfish-d1-ap34"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "figs5ab"
+title = "Neuronal group-level marker dot plot with SPN and globus pallidus zoom insets"
+panel = "Figure S5A-B"
+script = "recipes/figs5ab.py"
+data = ["dryad-merfish-d3-ap18", "dryad-merfish-d1-ap18", "dryad-merfish-d4-ap19", "dryad-merfish-d4-ap26", "dryad-merfish-d3-ap34", "dryad-merfish-d1-ap34"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "figs5cd"
+title = "Cross-platform MERFISH+ and Stereo-seq spatial expression of SPN and GPe marker genes"
+panel = "Figure S5C-D"
+script = "recipes/figs5cd.py"
+data = ["dryad-merfish-d4-ap19", "dryad-merfish-d1-ap34", "dryad-stereoseq-d4-ap19", "dryad-stereoseq-d2-ap21", "author-zenodo-23326670-zip"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "figs6abd"
+title = "Subregion proportions of major cell classes, neuronal classes, and SPN subtypes"
+panel = "Figure S6A, S6B, S6D"
+script = "recipes/figs6abd.py"
+data = ["dryad-merfish-d3-ap18", "dryad-merfish-d1-ap18", "dryad-merfish-d4-ap19", "dryad-merfish-d4-ap26", "dryad-merfish-d3-ap34", "dryad-merfish-d1-ap34"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "figs6c"
+title = "Spatial distributions of D1+ and D2+ SPNs across all six human MERFISH+ sections"
+panel = "Figure S6C"
+script = "recipes/figs6c.py"
+data = ["dryad-merfish-d3-ap18", "dryad-merfish-d1-ap18", "dryad-merfish-d4-ap19", "dryad-merfish-d4-ap26", "dryad-merfish-d3-ap34", "dryad-merfish-d1-ap34", "author-zenodo-23326670-zip"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "figs7bcde"
+title = "SPN proportion correlation with snRNA-seq, SPN and GP marker heatmaps, and SPN marker boxen plots"
+panel = "Figure S7B-E"
+script = "recipes/figs7bcde.py"
+data = ["dryad-merfish-d3-ap18", "dryad-merfish-d1-ap18", "dryad-merfish-d4-ap19", "dryad-merfish-d4-ap26", "dryad-merfish-d3-ap34", "dryad-merfish-d1-ap34", "hmba-human-snrna-log2-h5ad", "hmba-human-cell-metadata", "hmba-cell-to-cluster", "hmba-cluster-to-term"]
+needs = { memory_gb = 16, gpu = false, minutes = 16 }
+
+[[recipes]]
+id = "figs7fgh"
+title = "Globus pallidus marker spatial maps across three posterior sections and Donor #3 AP34 GPi/GPe zooms"
+panel = "Figure S7F-H"
+script = "recipes/figs7fgh.py"
+data = ["dryad-merfish-d4-ap26", "dryad-merfish-d3-ap34", "dryad-merfish-d1-ap34", "author-zenodo-23326670-zip"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "figs8abc"
+title = "Regional non-neuronal class, OPC-Oligo subtype, and vascular/astro-epen/immune subtype proportions across six sections"
+panel = "Figure S8A-C"
+script = "recipes/figs8abc.py"
+data = ["dryad-merfish-d3-ap18", "dryad-merfish-d1-ap18", "dryad-merfish-d4-ap19", "dryad-merfish-d4-ap26", "dryad-merfish-d3-ap34", "dryad-merfish-d1-ap34"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "figs8def"
+title = "Spatial maps of COP, OPC, Astrocyte, Ependymal, Endo, SMC, Pericyte, and VLMC across all six human sections"
+panel = "Figure S8D-F"
+script = "recipes/figs8def.py"
+data = ["dryad-merfish-d3-ap18", "dryad-merfish-d1-ap18", "dryad-merfish-d4-ap19", "dryad-merfish-d4-ap26", "dryad-merfish-d3-ap34", "dryad-merfish-d1-ap34", "author-zenodo-23326670-zip"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "figs9a"
+title = "Spatial distribution of Oligo OPALIN and Oligo PLEKHG1 across all six human sections with six magnified insets"
+panel = "Figure S9A"
+script = "recipes/figs9a.py"
+data = ["dryad-merfish-d3-ap18", "dryad-merfish-d1-ap18", "dryad-merfish-d4-ap19", "dryad-merfish-d4-ap26", "dryad-merfish-d3-ap34", "dryad-merfish-d1-ap34", "author-zenodo-23326670-zip"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "figs9bcd"
+title = "Six-section spatial maps of WM_Astro (CPAMD8), STR_Astro-2 (ADAMTS17), and GP-TH_Astro (PTCH1)"
+panel = "Figure S9B-D"
+script = "recipes/figs9bcd.py"
+data = ["dryad-merfish-d1-ap18", "dryad-merfish-d3-ap34", "author-zenodo-23326670-zip"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "figs9efg"
+title = "Six-section spatial maps of STR_Astro-1 (SDS), Ventricle/Vascular_Astro (ABI3BP), and ImAstro (DOCK8)"
+panel = "Figure S9E-G"
+script = "recipes/figs9efg.py"
+data = ["dryad-merfish-d1-ap18", "dryad-merfish-d3-ap34", "author-zenodo-23326670-zip"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "figs10a"
+title = "Paired MERFISH+ versus human snRNA-seq log1p z-score marker heatmap across seven immune and immune-related glial subtypes"
+panel = "Figure S10A"
+script = "recipes/figs10a.py"
+data = ["dryad-merfish-d3-ap18", "dryad-merfish-d1-ap18", "dryad-merfish-d4-ap19", "dryad-merfish-d4-ap26", "dryad-merfish-d3-ap34", "dryad-merfish-d1-ap34", "hmba-human-snrna-log2-h5ad", "hmba-cell-to-cluster", "hmba-cluster-annotation-term", "hmba-cluster-annotation-term-set", "hmba-cluster-to-term"]
+needs = { memory_gb = 16, gpu = false, minutes = 14 }
+
+[[recipes]]
+id = "figs10defg"
+title = "Spatial maps and 3 mm insets of ImOligo, Microglia, ImAstro, and Monocyte in #4, AP19 and #4, AP26"
+panel = "Figure S10D-G"
+script = "recipes/figs10defg.py"
+data = ["author-zenodo-23326670-zip"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "figs10hij"
+title = "Spatial maps and 3 mm insets of BAM, B cell, and T cell in #4, AP19 and #4, AP26"
+panel = "Figure S10H-J"
+script = "recipes/figs10hij.py"
+data = ["author-zenodo-23326670-zip"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "figs11cd"
+title = "CALB1 expression across nine striatal SPN subtypes (MERFISH+ vs snRNA-seq) and spatial maps in #4, AP26 and #1, AP34"
+panel = "Figure S11C-D"
+script = "recipes/figs11cd.py"
+data = ["dryad-merfish-d3-ap18", "dryad-merfish-d1-ap18", "dryad-merfish-d4-ap19", "dryad-merfish-d4-ap26", "dryad-merfish-d3-ap34", "dryad-merfish-d1-ap34", "author-zenodo-23326670-zip", "hmba-human-snrna-log2-h5ad", "hmba-cell-to-cluster", "hmba-cluster-annotation-term", "hmba-cluster-annotation-term-set", "hmba-cluster-to-term"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "figs11ef"
+title = "PVALB expression across GPe and GPi neuron subtypes (MERFISH+ vs snRNA-seq) and spatial maps in #4, AP26 and #1, AP34"
+panel = "Figure S11E-F"
+script = "recipes/figs11ef.py"
+data = ["dryad-merfish-d3-ap18", "dryad-merfish-d1-ap18", "dryad-merfish-d4-ap19", "dryad-merfish-d4-ap26", "dryad-merfish-d3-ap34", "dryad-merfish-d1-ap34", "author-zenodo-23326670-zip", "hmba-human-snrna-log2-h5ad", "hmba-cell-to-cluster", "hmba-cluster-annotation-term", "hmba-cluster-annotation-term-set", "hmba-cluster-to-term"]
+needs = { memory_gb = 16, gpu = false, minutes = 18 }
+
+[[recipes]]
+id = "figs12ab"
+title = "Mouse CCFv3 and WMB MERFISH section C57BL6J-638850.50 anatomy and 61x195 Human-Mouse basal ganglia correlation matrix"
+panel = "Figure S12A-B"
+script = "recipes/figs12ab.py"
+data = ["allen-ccfv3-annotation-25", "allen-ccfv3-parcellation-membership", "wmb-merfish-cell-metadata", "mgi-mouse-human-orthologs", "hmba-annotation-lookup", "hmba-human-snrna-log2-h5ad", "hmba-cell-to-cluster", "hmba-cluster-to-term", "wmb-10xv3-str-log2-h5ad", "wmb-10xv3-pal-log2-h5ad", "wmb-10xv3-cell-metadata", "wmb-cluster-to-term"]
+needs = { memory_gb = 26, gpu = false, minutes = 24 }
+
+[[recipes]]
+id = "figs12cdef"
+title = "Conserved marker gene heatmaps mapping four human dorsal striatal SPN subtypes to 27 mouse SPN supertypes"
+panel = "Figure S12C-F"
+script = "recipes/figs12cdef.py"
+data = ["mgi-mouse-human-orthologs", "hmba-human-snrna-log2-h5ad", "hmba-cell-to-cluster", "hmba-cluster-to-term", "wmb-10xv3-str-log2-h5ad", "wmb-10xv3-pal-log2-h5ad", "wmb-10xv3-cell-metadata", "wmb-cluster-to-term"]
+needs = { memory_gb = 20, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "figs12gh"
+title = "Spatial maps of four homologous dorsal striatal SPN subtypes in Human #4 AP19 MERFISH+ and Mouse C57BL6J-638850.50"
+panel = "Figure S12G-H"
+script = "recipes/figs12gh.py"
+data = ["dryad-merfish-d4-ap19", "author-zenodo-23326670-zip", "wmb-merfish-cell-metadata"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "figs13d"
+title = "Human #3 AP34 D1 versus D2 Matrix SPN differential expression curve and quantitative public-panel audit of S13F/H/J"
+panel = "Figure S13D"
+script = "recipes/figs13d.py"
+data = ["dryad-merfish-d3-ap34", "wmb-merfish-sec50-log2"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "figs14abc"
+title = "Primate mesoscale spatial modules across six human sections, conserved anterior modules, and 15x15 correlation matrix"
+panel = "Figure S14A-C"
+script = "recipes/figs14abc.py"
+data = ["author-zenodo-23326670-zip", "dryad-merfish-d1-ap18", "dryad-merfish-d1-ap34", "dryad-merfish-d3-ap18", "dryad-merfish-d3-ap34", "dryad-merfish-d4-ap19", "dryad-merfish-d4-ap26", "macaque-merscope-cell-anatomical-annotations", "macaque-merscope-cell-metadata", "macaque-merscope-mmc-results", "macaque-merscope-slab-plane-coordinates", "marmoset-xenium-cell-anatomical-annotations", "marmoset-xenium-cell-metadata", "marmoset-xenium-mmc-results", "marmoset-xenium-rotated-coordinates"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "figs14defg"
+title = "Cross-primate dorsal-striatum SPN proportion comparisons and spatial distribution maps"
+panel = "Figure S14D-G"
+script = "recipes/figs14defg.py"
+data = ["author-zenodo-23326670-zip", "dryad-merfish-d1-ap18", "dryad-merfish-d1-ap34", "dryad-merfish-d3-ap18", "dryad-merfish-d3-ap34", "dryad-merfish-d4-ap19", "dryad-merfish-d4-ap26", "macaque-merscope-cell-anatomical-annotations", "macaque-merscope-cell-metadata", "macaque-merscope-mmc-results", "macaque-merscope-slab-plane-coordinates", "marmoset-xenium-cell-anatomical-annotations", "marmoset-xenium-cell-metadata", "marmoset-xenium-mmc-results", "marmoset-xenium-rotated-coordinates"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "figs15ab"
+title = "SPN cellular community UMAP and striosome-matrix compartment maps across six human sections"
+panel = "Figure S15A-B"
+script = "recipes/figs15ab.py"
+data = ["author-zenodo-23326670-zip", "dryad-merfish-d1-ap18", "dryad-merfish-d1-ap34", "dryad-merfish-d3-ap18", "dryad-merfish-d3-ap34", "dryad-merfish-d4-ap19", "dryad-merfish-d4-ap26"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "figs15fgh"
+title = "Human MERFISH+ SST and CALB1 spatial maps, 6-section transcript densities, and Putamen TH/KIRREL3 proxy"
+panel = "Figure S15F-H"
+script = "recipes/figs15fgh.py"
+data = ["author-zenodo-23326670-zip", "dryad-merfish-d1-ap18", "dryad-merfish-d1-ap34", "dryad-merfish-d3-ap18", "dryad-merfish-d3-ap34", "dryad-merfish-d4-ap19", "dryad-merfish-d4-ap26"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "figs16abcd"
+title = "Six-section human TAC3 and VIP interneuron spatial maps, zooms, and 13-subtype composition bars"
+panel = "Figure S16A-D"
+script = "recipes/figs16abcd.py"
+data = ["author-zenodo-23326670-zip", "dryad-merfish-d1-ap18", "dryad-merfish-d1-ap34", "dryad-merfish-d3-ap18", "dryad-merfish-d3-ap34", "dryad-merfish-d4-ap19", "dryad-merfish-d4-ap26"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "figs16efg"
+title = "Cross-primate 13-subtype striatal interneuron stacked bars and proportion scatter correlations"
+panel = "Figure S16E-G"
+script = "recipes/figs16efg.py"
+data = ["dryad-merfish-d1-ap18", "dryad-merfish-d1-ap34", "dryad-merfish-d3-ap18", "dryad-merfish-d3-ap34", "dryad-merfish-d4-ap19", "dryad-merfish-d4-ap26", "macaque-merscope-cell-anatomical-annotations", "macaque-merscope-cell-metadata", "macaque-merscope-mmc-results", "macaque-merscope-slab-plane-coordinates", "marmoset-xenium-cell-anatomical-annotations", "marmoset-xenium-cell-metadata", "marmoset-xenium-mmc-results"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "figs16hijkl"
+title = "Human-mouse interneuron expression correlation matrix, 4-species merged bars, and scatter correlations"
+panel = "Figure S16H-L"
+script = "recipes/figs16hijkl.py"
+data = ["allen-ccfv3-annotation-25", "dryad-merfish-d1-ap18", "dryad-merfish-d1-ap34", "dryad-merfish-d3-ap18", "dryad-merfish-d3-ap34", "dryad-merfish-d4-ap19", "dryad-merfish-d4-ap26", "hmba-cell-to-cluster", "hmba-cluster-to-term", "hmba-human-snrna-log2-h5ad", "macaque-merscope-cell-anatomical-annotations", "macaque-merscope-cell-metadata", "macaque-merscope-mmc-results", "macaque-merscope-slab-plane-coordinates", "marmoset-xenium-cell-anatomical-annotations", "marmoset-xenium-cell-metadata", "marmoset-xenium-mmc-results", "mgi-mouse-human-orthologs", "wmb-10xv3-cell-metadata", "wmb-10xv3-str-log2-h5ad", "wmb-cluster-to-term", "wmb-merfish-cell-metadata"]
+needs = { memory_gb = 16, gpu = false, minutes = 16 }
+
+[[recipes]]
+id = "figs17abcdef"
+title = "Human striosome-matrix border signed-distance maps and heatmaps across three replicate sections"
+panel = "Figure S17A-F"
+script = "recipes/figs17abcdef.py"
+data = ["author-zenodo-23326670-zip", "dryad-merfish-d3-ap18", "dryad-merfish-d4-ap19", "dryad-merfish-d4-ap26"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "figs17ghi"
+title = "High-magnification 1.5 mm Oligo OPALIN border zooms across three human replicate sections"
+panel = "Figure S17G-I"
+script = "recipes/figs17ghi.py"
+data = ["author-zenodo-23326670-zip", "dryad-merfish-d3-ap18", "dryad-merfish-d4-ap19", "dryad-merfish-d4-ap26"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "figs18a"
+title = "74-gene human astrocytic expression gradient heatmap across the striosome-matrix border"
+panel = "Figure S18A"
+script = "recipes/figs18a.py"
+data = ["author-zenodo-23326670-zip", "dryad-merfish-d4-ap26"]
+needs = { memory_gb = 18, gpu = false, minutes = 24 }
+
+[[recipes]]
+id = "figs18bcdefg"
+title = "Border-stratified astrocyte subclusters (Astro-0..3) UMAP, spatial zooms, and KDE density curves"
+panel = "Figure S18B-G"
+script = "recipes/figs18bcdefg.py"
+data = ["author-zenodo-23326670-zip", "dryad-merfish-d1-ap34", "dryad-merfish-d4-ap26"]
+needs = { memory_gb = 16, gpu = false, minutes = 12 }
+
+[[recipes]]
+id = "figs19abc"
+title = "Three-donor Human Stereo-seq spatial modules (#1 AP18, #4 AP19, #2 AP21), five regional markers, and four-species CNR1/STRIT1/SYNPR/PDYN maps"
+panel = "Figure S19A-C"
+script = "recipes/figs19abc.py"
+data = ["dryad-stereoseq-d1-ap18", "dryad-stereoseq-d4-ap19", "dryad-stereoseq-d2-ap21", "mgi-mouse-human-orthologs", "allen-ccfv3-annotation-25", "allen-ccfv3-parcellation-membership", "wmb-merfish-cell-metadata", "wmb-merfish-imputed-log2-h5ad", "hmba-cross-species-snrna-log2-h5ad", "hmba-cell-to-cluster", "macaque-merscope-cell-metadata", "macaque-merscope-cell-anatomical-annotations", "macaque-merscope-slab-plane-coordinates", "macaque-merscope-mmc-results", "marmoset-xenium-cell-metadata", "marmoset-xenium-cell-anatomical-annotations", "marmoset-xenium-rotated-coordinates", "marmoset-xenium-mmc-results"]
+needs = { memory_gb = 22, gpu = false, minutes = 16 }
+
+[[recipes]]
+id = "figs19defg"
+title = "Mouse DL-VM gradient gene polarity donut, mouse cell-class streamplots, and human versus mouse oligodendrocyte contribution to DL gradient genes"
+panel = "Figure S19D-G"
+script = "recipes/figs19defg.py"
+data = ["dryad-stereoseq-d1-ap18", "dryad-stereoseq-d4-ap19", "dryad-stereoseq-d2-ap21", "hmba-human-snrna-log2-h5ad", "hmba-cell-to-cluster", "hmba-cluster-to-term", "allen-ccfv3-annotation-25", "allen-ccfv3-parcellation-membership", "wmb-merfish-cell-metadata", "wmb-merfish-imputed-log2-h5ad", "wmb-10xv3-str-log2-h5ad", "wmb-10xv3-cell-metadata", "wmb-cluster-to-term"]
+needs = { memory_gb = 22, gpu = false, minutes = 18 }

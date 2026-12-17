@@ -163,9 +163,9 @@ journal = "Cell"
 year = 2026
 oa_status = "hybrid"
 [paper.tags]
-species = ["Human", "Mouse"]
-tissue_cell = ["Caudate nucleus", "Putamen", "Nucleus accumbens", "Globus pallidus", "Thalamus"]
-data_type = ["Spatial transcriptomics"]
+species = ["Human", "Macaque", "Marmoset", "Mouse"]
+tissue_cell = ["Basal ganglia", "Striatum", "Caudate nucleus", "Putamen", "Nucleus accumbens", "Globus pallidus", "Thalamus"]
+data_type = ["Spatial transcriptomics", "Single-nucleus RNA-seq", "Single-cell RNA-seq", "Neuropathology and histology"]
 disease = ["None (healthy donors)"]
 collection = ["BICAN basal ganglia 2026"]
 
