@@ -1,8 +1,8 @@
 {
  "level": "L1",
- "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
+ "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
  "version": "0.1.0",
- "at": "2026-12-17T01:22:44-05:00",
+ "at": "2026-12-17T02:16:46-05:00",
  "rp_version": "0.1.0",
  "platform": "Linux x86_64 py3.13.18",
  "lint": [],
@@ -95,8 +95,9 @@
    "recipe_hash": "5631c3b8aa40fdc09b44a7de9a1c5b3fc74f6aa81be244fad3e40b5526a29195",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:44-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:44-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "fig1g": {
    "panel": "Figure 1G",
@@ -158,8 +159,9 @@
    "recipe_hash": "64ec6cbc5e24639580d95d48d7544410e7f0a205861dd1c2522d709f9a07df2d",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:44-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:44-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "fig2a": {
    "panel": "Figure 2A",
@@ -221,8 +223,9 @@
    "recipe_hash": "facc49f968e88cbc1ad4f3199994b49988e8e3d19291da472dabeedabe2ac82d",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:44-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:44-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "fig2b": {
    "panel": "Figure 2B",
@@ -298,8 +301,9 @@
    "recipe_hash": "63223bbc114f8e71446060d08364db338418dd79891113f4adf6b35d8e42e4e7",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:44-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:44-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "fig2c": {
    "panel": "Figure 2C",
@@ -1047,8 +1051,9 @@
    "recipe_hash": "a31796b2d10758f779e0096b9c435581bc2a3ea713eb77fbac25815b4c9d5231",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:44-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:44-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "fig2de": {
    "panel": "Figure 2D-E",
@@ -1110,8 +1115,9 @@
    "recipe_hash": "968afd98200c7e77c9df57835dec860baf4c594005a90a7498495afd49b1f9b5",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:44-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:44-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "fig2fg": {
    "panel": "Figure 2F-G",
@@ -2055,8 +2061,9 @@
    "recipe_hash": "a31b9c362f92eddf4cf74ed2bfc8599419245411046ecf1852d6d2a0b6840af4",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:44-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:44-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "fig2ijk": {
    "panel": "Figure 2I-K",
@@ -2426,8 +2433,9 @@
    "recipe_hash": "c4ef3ef43fa9c1e7df9d5b54539eef6b47827ed67215f202e6169f99f680adcb",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:44-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:44-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "fig3abc": {
    "panel": "Figure 3A-C",
@@ -3399,8 +3407,9 @@
    "recipe_hash": "c95b0cbad722d3bd50994357600abb653a4294b65f94b40fd64438ea56a5f485",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:44-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:44-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "fig3def": {
    "panel": "Figure 3D-F",
@@ -4190,8 +4199,9 @@
    "recipe_hash": "795973468ecf7e58793e8c969d8d438ec0474740508040f189de87f442eb3d7d",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:44-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:44-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "fig3ghij": {
    "panel": "Figure 3G-J",
@@ -4309,8 +4319,9 @@
    "recipe_hash": "37dc6bf6b0ab78ef8e58ab18c55478b8f5c0c79d4998227c59c77754c5f292f7",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:44-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:44-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "fig4e": {
    "panel": "Figure 4E",
@@ -4540,8 +4551,9 @@
    "recipe_hash": "a14e4e302c606d83514afb9b775ecdbfe38f605e497a9668e37435408e2fcdd6",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:44-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:44-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "fig4jkm": {
    "panel": "Figure 4J, 4K, 4M",
@@ -4729,8 +4741,9 @@
    "recipe_hash": "8d3f521e848791e2fcda7d65a54eaf4380354b440892e0a184d1479c4bcdc750",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:44-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:44-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "fig5ab": {
    "panel": "Figure 5A-B",
@@ -4778,8 +4791,9 @@
    "recipe_hash": "76c5a9b27ff8e99c8cafd7df9739e67b9ba7826ec1e83529250c6e400ae649c4",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:44-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:44-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "fig5c": {
    "panel": "Figure 5C",
@@ -4911,8 +4925,9 @@
    "recipe_hash": "eab996b0bd1dca6c5c993720d546d2d62cd54ef16b8388b57cd72e10c51caa24",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:44-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:44-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "fig5de": {
    "panel": "Figure 5D-E",
@@ -5058,8 +5073,9 @@
    "recipe_hash": "9b0bf9111c6d788673a67549e06d7abbb19382e3b76b9ef1b767a9e6a66f0ccb",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:44-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:44-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "fig5fgh": {
    "panel": "Figure 5F-H",
@@ -5569,8 +5585,9 @@
    "recipe_hash": "890821e34be2cdefbf85f5c8f972848541c1c0b315b9a7d29651151680d83e07",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:44-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:44-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "fig6a": {
    "panel": "Figure 6A",
@@ -5716,8 +5733,9 @@
    "recipe_hash": "30f7b93d762d4e7a501be2a3f11acf1eeb5c820c2047541c3d3f938b1ee83068",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:44-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:44-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "fig6bcd": {
    "panel": "Figure 6B-D",
@@ -5807,8 +5825,9 @@
    "recipe_hash": "aee31a642fd8dcd7f784bf4a3b8c6c5426a40566aad4ee738a0330ceacb10a1f",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:44-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:44-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "fig6efg": {
    "panel": "Figure 6E-G",
@@ -5898,8 +5917,9 @@
    "recipe_hash": "79b4b58b430c5b800d573f5234822c46b84c12e6627925af7b7f5b172a35cd83",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:45-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:45-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "fig6hij": {
    "panel": "Figure 6H-J",
@@ -5989,8 +6009,9 @@
    "recipe_hash": "11d0cbfbf033badd03ef51be2726fe64d27753afa36e412d73146d998c611f10",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:45-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:45-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "fig6klm": {
    "panel": "Figure 6K-M",
@@ -6066,8 +6087,9 @@
    "recipe_hash": "ffcdc748ad6a597f8e348cb9243b8f14a9ad5c124287190ba2f26a2f18ef023d",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:45-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:45-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "fig6nop": {
    "panel": "Figure 6N-P",
@@ -6171,323 +6193,9 @@
    "recipe_hash": "360b1b8aff0c458df754142dd2a009d67f1372ec46bde2b7f72e1926139abc70",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:45-05:00"
-  },
-  "fig7ab": {
-   "panel": "Figure 7A-B",
-   "status": "ok",
-   "seconds": 208.3,
-   "peak_rss_mb": 15826,
-   "pass": true,
-   "checks": [
-    {
-     "metric": "n_genes_total",
-     "expected": 71,
-     "observed": 71,
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7B (28 TF, 19 axonal guidance, 24 other genes)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "key_marker_peak_module.ZNF385B",
-     "expected": "Putamen",
-     "observed": "Putamen",
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7B (Putamen-enriched transcription factor)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "key_marker_peak_module.ROBO2",
-     "expected": "Putamen",
-     "observed": "Putamen",
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7B (Putamen-enriched axonal guidance marker)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "key_marker_peak_module.TAC1",
-     "expected": "Caudate",
-     "observed": "Caudate",
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7B (Caudate-enriched neuropeptide marker)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "key_marker_peak_module.EGR1",
-     "expected": "Caudate",
-     "observed": "Caudate",
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7B (Caudate-enriched immediate-early TF; printed ERG1)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "key_marker_peak_module.SCG2",
-     "expected": "NAc_shell",
-     "observed": "NAc_shell",
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7B (NAc shell marker)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "key_marker_peak_module.CALY",
-     "expected": "NAc_shell",
-     "observed": "NAc_core",
-     "tolerance": {
-      "exact": true
-     },
-     "ok": false,
-     "detail": "'NAc_core' != 'NAc_shell'",
-     "source": "Figure 7B (NAc shell marker)",
-     "kind": "discrepancy",
-     "required": false,
-     "note": "In unmasked Dryad Donor3_AP19_Stereoseq_adata.h5ad (missing unreleased chip5_tissueMask.npy), CALY is strongly enriched in both NAc_shell (0.4474) and NAc_core (0.4832), with NAc_core higher by 0.036."
-    },
-    {
-     "metric": "key_marker_peak_module.DNAJB1",
-     "expected": "NAc_core",
-     "observed": "NAc_core",
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7B (NAc core heat-shock marker)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "key_marker_peak_module.HSPA6",
-     "expected": "NAc_core",
-     "observed": "NAc_core",
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7B (NAc core heat-shock marker)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "key_marker_peak_module.FOXJ1",
-     "expected": "ependymal_zone",
-     "observed": "ependymal_zone",
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7B (Ependymal zone transcription factor)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "key_marker_peak_module.MBP",
-     "expected": "White_matter",
-     "observed": "White_matter",
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7B (White matter oligodendrocyte marker)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "key_marker_dominant_class.MBP",
-     "expected": "OPC-Oligo",
-     "observed": "OPC-Oligo",
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7B bottom barplot (MBP oligodendrocyte dominance)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "key_marker_dominant_class.TAC1",
-     "expected": "CN LGE GABA",
-     "observed": "CN LGE GABA",
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7B bottom barplot (TAC1 SPN dominance)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "deg_fraction_true_pct",
-     "expected": 4.51,
-     "observed": 37.52,
-     "tolerance": {
-      "abs": 0.2
-     },
-     "ok": false,
-     "detail": "|37.52 - 4.51| = 33.01 (allowed 0.2)",
-     "source": "Main text p. 7439 (published 4.51% divided 27,069 by 600,000 cells not 72,143)",
-     "kind": "discrepancy",
-     "required": false,
-     "note": "Main text p. 7439 reports 4.51% (27,069 / 600,000 cells), whereas dividing 27,069 regional DEGs by 72,143 Stereo-seq genes gives 37.52%."
-    },
-    {
-     "metric": "class_fraction_mode",
-     "expected": "nz_share",
-     "observed": "nz_share",
-     "tolerance": {
-      "exact": true
-     },
-     "ok": true,
-     "detail": "exact match",
-     "source": "Figure 7B & 7I (unified expressing-cell class-share estimator)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "ependymal_block_astro_epen_mean_share",
-     "expected": 0.45,
-     "observed": 0.4639,
-     "tolerance": {
-      "abs": 0.08
-     },
-     "ok": true,
-     "detail": "|0.4639 - 0.45| = 0.0139 (allowed 0.08)",
-     "source": "Figure 7B Ependymal block (Astro-Epen dominant bar ~0.45)",
-     "kind": "figure",
-     "required": true,
-     "note": ""
-    },
-    {
-     "metric": "wm_block_opc_oligo_mean_share",
-     "expected": 0.78,
-     "observed": 0.5515,
-     "tolerance": {
-      "abs": 0.1
-     },
-     "ok": false,
-     "detail": "|0.5515 - 0.78| = 0.2285 (allowed 0.1)",
-     "source": "Figure 7B White_matter block (OPC-Oligo dominant bar ~0.78)",
-     "kind": "discrepancy",
-     "required": false,
-     "note": "HMBA Human snRNA-seq captures ~18% OPC-Oligo nuclei vs ~45% in situ Stereo-seq cells, lowering mean WM-block OPC-Oligo nz_share from ~0.78 to 0.55 while preserving OPC-Oligo dominance."
-    },
-    {
-     "metric": "tf_block_opc_oligo_mean_share",
-     "expected": 0.44,
-     "observed": 0.1715,
-     "tolerance": {
-      "abs": 0.08
-     },
-     "ok": false,
-     "detail": "|0.1715 - 0.44| = 0.2685 (allowed 0.08)",
-     "source": "Figure 7B TF striatal block (OPC-Oligo share ~0.44 in print)",
-     "kind": "discrepancy",
-     "required": false,
-     "note": "Dryad Stereo-seq lacks per-cell Class_name labels; substituting HMBA Human snRNA-seq (~18% OPC-Oligo vs ~45% in Stereo-seq) shifts striatal TF-block OPC-Oligo nz_share from ~0.44 to 0.17."
-    },
-    {
-     "metric": "tf_block_cn_lge_gaba_mean_share",
-     "expected": 0.34,
-     "observed": 0.488,
-     "tolerance": {
-      "abs": 0.08
-     },
-     "ok": false,
-     "detail": "|0.488 - 0.34| = 0.148 (allowed 0.08)",
-     "source": "Figure 7B TF striatal block (CN LGE GABA share ~0.34 in print)",
-     "kind": "discrepancy",
-     "required": false,
-     "note": "Dryad Stereo-seq lacks per-cell Class_name labels; substituting HMBA Human snRNA-seq (~55% CN LGE GABA vs ~35% in Stereo-seq) shifts striatal TF-block CN LGE GABA nz_share from ~0.34 to 0.49."
-    },
-    {
-     "metric": "axg_block_opc_oligo_mean_share",
-     "expected": 0.45,
-     "observed": 0.1679,
-     "tolerance": {
-      "abs": 0.08
-     },
-     "ok": false,
-     "detail": "|0.1679 - 0.45| = 0.2821 (allowed 0.08)",
-     "source": "Figure 7B AxG striatal block (OPC-Oligo share ~0.45 in print)",
-     "kind": "discrepancy",
-     "required": false,
-     "note": "Dryad Stereo-seq lacks per-cell Class_name labels; substituting HMBA Human snRNA-seq (~18% OPC-Oligo vs ~45% in Stereo-seq) shifts striatal AxG-block OPC-Oligo nz_share from ~0.45 to 0.17."
-    },
-    {
-     "metric": "other_block_opc_oligo_mean_share",
-     "expected": 0.4,
-     "observed": 0.1651,
-     "tolerance": {
-      "abs": 0.08
-     },
-     "ok": false,
-     "detail": "|0.1651 - 0.4| = 0.2349 (allowed 0.08)",
-     "source": "Figure 7B Other striatal block (OPC-Oligo share ~0.40 in print)",
-     "kind": "discrepancy",
-     "required": false,
-     "note": "Dryad Stereo-seq lacks per-cell Class_name labels; substituting HMBA Human snRNA-seq (~18% OPC-Oligo vs ~45% in Stereo-seq) shifts striatal Other-block OPC-Oligo nz_share from ~0.40 to 0.17."
-    }
-   ],
-   "figures": [
-    "fig7ab.png"
-   ],
-   "code_hashes": {
-    "recipes/_spatial_common.py": "25563bc9270d3e25dc00faa903dc08cba9d1e0f479c62a5f2e0f5e20ecb422f3",
-    "recipes/fig7ab.py": "c6ccd53eac8c1b1b3700fe447e7d507421bb8f5941a06736d5acbfd833f9256e"
-   },
-   "recipe_hash": "e3ebd94faf23723a931c49c9164a2607c3684668f23585d1df4f54f9172228b5",
-   "rp_env_overrides": [],
-   "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:45-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:45-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "fig7c": {
    "panel": "Figure 7C",
@@ -6619,8 +6327,9 @@
    "recipe_hash": "6d7d08c1f64a8d30cdda8d4b3afee2715126cb80c1adc9788dd7fa5b873d0d4a",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:45-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:45-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "fig7def": {
    "panel": "Figure 7D-F",
@@ -7775,8 +7484,9 @@
    "recipe_hash": "24f7986c5de5856c8405cc9915b89836f624e1e92fb19a2cac6176f69f11adcf",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:45-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:45-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "fig7ghi": {
    "panel": "Figure 7G-I",
@@ -7852,8 +7562,9 @@
    "recipe_hash": "7c6e83ceffac8bf89c2fd97000d0c1462ab80ae0edcf7e009c6622f99507aa82",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:45-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:45-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs1ab": {
    "panel": "Figure S1A-B",
@@ -7971,8 +7682,9 @@
    "recipe_hash": "5a0b06d645b2ae0e51a8c14e654c39f7f4133b4aa16e72b52292509a3840de9b",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:45-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:45-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs1efg": {
    "panel": "Figure S1E-G",
@@ -8104,8 +7816,9 @@
    "recipe_hash": "05d3b71f6910550d8f15b31f4f02359b5b5752fdbcfe8c57448f1115f7456519",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:45-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:45-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs2a": {
    "panel": "Figure S2A",
@@ -8153,8 +7866,9 @@
    "recipe_hash": "eaf7ae4ec35ec57206e90c8e3f4b331c3402f5982ea9c2b90241a2f3b2865d2a",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:45-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:45-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs2bcd": {
    "panel": "Figure S2B-D",
@@ -8286,8 +8000,9 @@
    "recipe_hash": "dffd46e2879396c55c12c637864bf9d3eeb50fad969fee6f957242d4aa2f542c",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:45-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:45-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs3ab": {
    "panel": "Figure S3A-B",
@@ -8349,8 +8064,9 @@
    "recipe_hash": "0c388aa5e9b2365ddc52cb633b1eda3622034ff73d53ff37f2bd44660bf92eb4",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:45-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:45-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs3cde": {
    "panel": "Figure S3C-E",
@@ -8426,8 +8142,9 @@
    "recipe_hash": "bdf503404b085c23852449cf19f5a4ee87fd573feccb31ae90b73ff40b15eb2a",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:45-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:45-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs4ab": {
    "panel": "Figure S4A-B",
@@ -8504,8 +8221,9 @@
    "recipe_hash": "544880dd82d72f4cb98a863805f30391bbc76b75468b6a45a0e03d528e218f23",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:45-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:45-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs4c": {
    "panel": "Figure S4C",
@@ -8567,8 +8285,9 @@
    "recipe_hash": "748c0adbb6494bd9b4178132b2f99e9969b70b6f2eed79ae75a10dc045cba8d1",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:45-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:45-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs5ab": {
    "panel": "Figure S5A-B",
@@ -8644,8 +8363,9 @@
    "recipe_hash": "7af700c7784fc6692c650acccc3b01c495e340bcb11eb7b3b81fa661b2796581",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:45-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:45-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs5cd": {
    "panel": "Figure S5C-D",
@@ -8679,8 +8399,9 @@
    "recipe_hash": "b8f8a93987e0fb4085d1971d47136a21eca6618effe11f411b14a44b4b57d912",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:46-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:46-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs6abd": {
    "panel": "Figure S6A, S6B, S6D",
@@ -10744,8 +10465,9 @@
    "recipe_hash": "e277763eda697b0207bdc2b5943c9985d78e20d11b7cb6d73ee1af8e4f91ff76",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:46-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:46-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs6c": {
    "panel": "Figure S6C",
@@ -10807,8 +10529,9 @@
    "recipe_hash": "3e7736d0cab069fc78992a228e864c6ba189c7a7937c7aa934b0f6c3be3166da",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:46-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:46-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs7bcde": {
    "panel": "Figure S7B-E",
@@ -10954,8 +10677,9 @@
    "recipe_hash": "1c616a780be9a2decfb4ace98e1ac8f078bb561e2f2afb6aa09ff7c9c593b7c3",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:46-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:46-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs7fgh": {
    "panel": "Figure S7F-H",
@@ -11045,8 +10769,9 @@
    "recipe_hash": "491f61717897ebcc35aa0989b0b1e63a376e3850c0ca82188d44fa0e64426919",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:46-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:46-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs8abc": {
    "panel": "Figure S8A-C",
@@ -11206,8 +10931,9 @@
    "recipe_hash": "cc06c44cda24aade162f7cf53f64cf8dc54da355c4c4abac8618246d1d3dafb8",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:46-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:46-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs8def": {
    "panel": "Figure S8D-F",
@@ -11255,8 +10981,9 @@
    "recipe_hash": "1aca0725873749370e093bdc1bc06d2299425a81160ac3c03356f55c4a4c4569",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:46-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:46-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs9a": {
    "panel": "Figure S9A",
@@ -11332,8 +11059,9 @@
    "recipe_hash": "20ba9c2d781e94b6ca4497ab9c3f53f01cdbbeecabf62341cbce5a2fc56c55fd",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:46-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:46-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs9bcd": {
    "panel": "Figure S9B-D",
@@ -11395,8 +11123,9 @@
    "recipe_hash": "65b4cc5b34c2dbe9b25340d6ad838293b0a275d11e72754870812d520a741484",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:46-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:46-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs9efg": {
    "panel": "Figure S9E-G",
@@ -11487,8 +11216,9 @@
    "recipe_hash": "6befca6c9ce4616a5cfcd400d8fc90130b8be951092a8c448fc02a524a308887",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:46-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:46-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs10a": {
    "panel": "Figure S10A",
@@ -11620,8 +11350,9 @@
    "recipe_hash": "053eec0946ad6d6b9c0df1dde765b8dc410a9b4bcbfbcae46c1a1e7e1f69af6f",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:46-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:46-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs10defg": {
    "panel": "Figure S10D-G",
@@ -11683,8 +11414,9 @@
    "recipe_hash": "e3865a37ba1dcb787425043e0f143028265b14e2f27f18cc413830b0619bf4a3",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:47-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:47-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs10hij": {
    "panel": "Figure S10H-J",
@@ -11733,8 +11465,9 @@
    "recipe_hash": "0542e8430bcfd44403c1692248ca3fc426af054b47560fb5d0fb30158c62a792",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:47-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:47-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs11cd": {
    "panel": "Figure S11C-D",
@@ -11852,8 +11585,9 @@
    "recipe_hash": "5cf6ebf0b35d57ca500b868ecaa546ee2510eb6ba09104d49bda6fb0f7154065",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:47-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:47-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs11ef": {
    "panel": "Figure S11E-F",
@@ -11943,8 +11677,9 @@
    "recipe_hash": "9d86493a5b382e37f4dc6409882dbbf07067eadb165b5b0b18cd84803dc0c2a6",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:47-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:47-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs12ab": {
    "panel": "Figure S12A-B",
@@ -12048,8 +11783,9 @@
    "recipe_hash": "1a4d007cb8b5d2218a5289a29a2403b37863e19e97d21b5f28cd3645cd27f114",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:47-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:47-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs12cdef": {
    "panel": "Figure S12C-F",
@@ -12293,8 +12029,9 @@
    "recipe_hash": "772ae62650b5ac2690b9154c8c137765077bfbda1a3d4285aba792641af7475d",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:47-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:47-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs12gh": {
    "panel": "Figure S12G-H",
@@ -12356,8 +12093,9 @@
    "recipe_hash": "338a4974d675beabb0bb63971b892ae0fd8991d06654eca195c3e887d5fc02d0",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:47-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:47-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs13d": {
    "panel": "Figure S13D",
@@ -12531,8 +12269,9 @@
    "recipe_hash": "7e9b9fd1855161e93be48d8876df40643ebc7bd47dfd4cdb6d212943fc31f88b",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:47-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:47-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs14abc": {
    "panel": "Figure S14A-C",
@@ -12608,8 +12347,9 @@
    "recipe_hash": "87e48941f787dfcfa01051554125aea2e88a2c2fb6d91bad2b5c52cf668abda1",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:47-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:47-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs14defg": {
    "panel": "Figure S14D-G",
@@ -12797,8 +12537,9 @@
    "recipe_hash": "d0ad8da35f3105f121d14ef528a9ee28ea36f00d40aff30f264e064c4efc78a5",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:47-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:47-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs15ab": {
    "panel": "Figure S15A-B",
@@ -12888,8 +12629,9 @@
    "recipe_hash": "0d933c6fb780b0608d52e6d628f4de95b40f798f38cbc6b798054e7f0f00a40b",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:47-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:47-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs15fgh": {
    "panel": "Figure S15F-H",
@@ -13021,8 +12763,9 @@
    "recipe_hash": "4c6f459e20702682b79fa994fb19d4f4b3fb3c22d53a085baba1e2445b84d631",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:48-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:48-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs16abcd": {
    "panel": "Figure S16A-D",
@@ -13182,8 +12925,9 @@
    "recipe_hash": "3a4d90f74a9fdb906a1dc9ae91258c193102282565e419d0468dd3249fdc1ae1",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:48-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:48-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs16efg": {
    "panel": "Figure S16E-G",
@@ -13259,8 +13003,9 @@
    "recipe_hash": "02babea875fe1cfb532b1f70c05fa8c3c045bbf836885d3ab3a89e3102e34e83",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:48-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:48-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs16hijkl": {
    "panel": "Figure S16H-L",
@@ -13462,8 +13207,9 @@
    "recipe_hash": "9b2316c1174d2df467453c2fc7191e5425f5bf057919f2610a7d7576c54c503a",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:48-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:48-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs17abcdef": {
    "panel": "Figure S17A-F",
@@ -13567,8 +13313,9 @@
    "recipe_hash": "bf2e837bed7a25a5e7850424cb754b2cb8d54d227d3eb4fbe1ffd249171751ae",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:48-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:48-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs17ghi": {
    "panel": "Figure S17G-I",
@@ -13658,8 +13405,9 @@
    "recipe_hash": "9157d7b8a2b37d86901b1a4570ea2f7e95bb94a57e4e70aeb91d13bd171a7f6e",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:48-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:48-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs18a": {
    "panel": "Figure S18A",
@@ -13749,8 +13497,9 @@
    "recipe_hash": "c90ee69bd906147d26221ee25db7733eceeded51c1c2cca94203564bc699c9b8",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:48-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:48-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs18bcdefg": {
    "panel": "Figure S18B-G",
@@ -13924,8 +13673,9 @@
    "recipe_hash": "ec9d31bd4f82d45a07110fd2fd92424a36410a8f038e9610066c8d44825df4a3",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:48-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:48-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs19abc": {
    "panel": "Figure S19A-C",
@@ -13988,8 +13738,9 @@
    "recipe_hash": "70fc15e1fcf5e11454bbaee84b1ae071be6adf929b359956d2e52ffe2ec93484",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:48-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:48-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
   },
   "figs19defg": {
    "panel": "Figure S19D-G",
@@ -14066,8 +13817,409 @@
    "recipe_hash": "1855382e7e5a236d0fce22d37ebcfe5098dd17409e3eb7be26dd69935bd25591",
    "rp_env_overrides": [],
    "where": "hpc",
-   "pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2",
-   "at": "2026-12-17T01:22:48-05:00"
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T01:22:48-05:00",
+   "recorded_pack_hash": "11ced09f1a4048e32c9d2373a41b0c2549e61e12736794c349b0576c1b5450d2"
+  },
+  "fig7ab": {
+   "panel": "Figure 7A-B",
+   "status": "ok",
+   "seconds": 498.0,
+   "peak_rss_mb": 7552,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_genes_total",
+     "expected": 71,
+     "observed": 71,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7B (28 TF, 19 axonal guidance, 24 other genes)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "key_marker_peak_module.ZNF385B",
+     "expected": "Putamen",
+     "observed": "Putamen",
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7B (Putamen-enriched transcription factor)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "key_marker_peak_module.ROBO2",
+     "expected": "Putamen",
+     "observed": "Putamen",
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7B (Putamen-enriched axonal guidance marker)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "key_marker_peak_module.TAC1",
+     "expected": "Caudate",
+     "observed": "Caudate",
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7B (Caudate-enriched neuropeptide marker)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "key_marker_peak_module.EGR1",
+     "expected": "Caudate",
+     "observed": "Caudate",
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7B (Caudate-enriched immediate-early TF; printed ERG1)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "key_marker_peak_module.SCG2",
+     "expected": "NAc_shell",
+     "observed": "NAc_shell",
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7B (NAc shell marker)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "key_marker_peak_module.CALY",
+     "expected": "NAc_shell",
+     "observed": "NAc_core",
+     "tolerance": {
+      "exact": true
+     },
+     "ok": false,
+     "detail": "'NAc_core' != 'NAc_shell'",
+     "source": "Figure 7B (NAc shell marker)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "In unmasked Dryad Donor3_AP19_Stereoseq_adata.h5ad (missing unreleased chip5_tissueMask.npy), CALY is strongly enriched in both NAc_shell (0.4474) and NAc_core (0.4832), with NAc_core higher by 0.036."
+    },
+    {
+     "metric": "key_marker_peak_module.DNAJB1",
+     "expected": "NAc_core",
+     "observed": "NAc_core",
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7B (NAc core heat-shock marker)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "key_marker_peak_module.HSPA6",
+     "expected": "NAc_core",
+     "observed": "NAc_core",
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7B (NAc core heat-shock marker)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "key_marker_peak_module.FOXJ1",
+     "expected": "ependymal_zone",
+     "observed": "ependymal_zone",
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7B (Ependymal zone transcription factor)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "key_marker_peak_module.MBP",
+     "expected": "White_matter",
+     "observed": "White_matter",
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7B (White matter oligodendrocyte marker)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "key_marker_dominant_class.MBP",
+     "expected": "OPC-Oligo",
+     "observed": "OPC-Oligo",
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7B bottom barplot (MBP oligodendrocyte dominance)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "key_marker_dominant_class.TAC1",
+     "expected": "CN LGE GABA",
+     "observed": "CN LGE GABA",
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7B bottom barplot (TAC1 SPN dominance)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "key_marker_dominant_class.FOXJ1",
+     "expected": "Astro-Epen",
+     "observed": "Astro-Epen",
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7B bottom barplot (FOXJ1 ependymal dominance)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "key_marker_dominant_class.DNAJB1",
+     "expected": "OPC-Oligo",
+     "observed": "OPC-Oligo",
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7B bottom barplot (DNAJB1 OPC-Oligo dominance)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "deg_fraction_true_pct",
+     "expected": 4.51,
+     "observed": 37.52,
+     "tolerance": {
+      "abs": 0.2
+     },
+     "ok": false,
+     "detail": "|37.52 - 4.51| = 33.01 (allowed 0.2)",
+     "source": "Main text p. 7439 (published 4.51% divided 27,069 by 600,000 cells not 72,143)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Main text p. 7439 reports 4.51% (27,069 / 600,000 cells), whereas dividing 27,069 regional DEGs by 72,143 Stereo-seq genes gives 37.52%."
+    },
+    {
+     "metric": "class_fraction_mode",
+     "expected": "nz_share",
+     "observed": "nz_share",
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 7B & 7I (unified expressing-cell class-share estimator)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "ependymal_block_astro_epen_mean_share",
+     "expected": 0.524,
+     "observed": 0.5363,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.5363 - 0.524| = 0.0123 (allowed 0.03)",
+     "source": "Figure 7B Ependymal block (300-DPI digitized Astro-Epen mean 0.524)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "wm_block_opc_oligo_mean_share",
+     "expected": 0.816,
+     "observed": 0.8171,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.8171 - 0.816| = 0.0011 (allowed 0.03)",
+     "source": "Figure 7B White_matter block (300-DPI digitized OPC-Oligo mean 0.816)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "tf_block_cn_lge_gaba_mean_share",
+     "expected": 0.245,
+     "observed": 0.2567,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.2567 - 0.245| = 0.0117 (allowed 0.03)",
+     "source": "Figure 7B TF block (300-DPI digitized CN LGE GABA mean 0.245)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "axg_block_cn_lge_gaba_mean_share",
+     "expected": 0.257,
+     "observed": 0.239,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.239 - 0.257| = 0.018 (allowed 0.03)",
+     "source": "Figure 7B AxG block (300-DPI digitized CN LGE GABA mean 0.257)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "other_block_cn_lge_gaba_mean_share",
+     "expected": 0.254,
+     "observed": 0.2361,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.2361 - 0.254| = 0.0179 (allowed 0.03)",
+     "source": "Figure 7B Other block (300-DPI digitized CN LGE GABA mean 0.254)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "hsp_block_immune_mean_share",
+     "expected": 0.054,
+     "observed": 0.031,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.031 - 0.054| = 0.023 (allowed 0.03)",
+     "source": "Figure 7B HSP block (300-DPI digitized low Immune mean 0.054)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "tf_block_opc_oligo_mean_share",
+     "expected": 0.459,
+     "observed": 0.3928,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": false,
+     "detail": "|0.3928 - 0.459| = 0.0662 (allowed 0.03)",
+     "source": "Figure 7B TF block (300-DPI digitized OPC-Oligo mean 0.459)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Dryad Donor3_AP19_Stereoseq_adata.h5ad omits the authors' MapMyCells Class_name column; clean-room 672-gene Pearson HMBA transfer on tissue-cropped Donor #4 AP19 Stereo-seq cells (NGenes >= 138, 257,815 cells) reproduces the dominant OPC-Oligo top band at 0.393 (-0.066 vs printed 0.459)."
+    },
+    {
+     "metric": "axg_block_opc_oligo_mean_share",
+     "expected": 0.514,
+     "observed": 0.4467,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": false,
+     "detail": "|0.4467 - 0.514| = 0.0673 (allowed 0.03)",
+     "source": "Figure 7B AxG block (300-DPI digitized OPC-Oligo mean 0.514)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Dryad Donor3_AP19_Stereoseq_adata.h5ad omits the authors' MapMyCells Class_name column; clean-room 672-gene Pearson HMBA transfer on tissue-cropped Donor #4 AP19 Stereo-seq cells yields AxG-block OPC-Oligo mean 0.447 (-0.067 vs printed 0.514)."
+    },
+    {
+     "metric": "other_block_opc_oligo_mean_share",
+     "expected": 0.441,
+     "observed": 0.3916,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": false,
+     "detail": "|0.3916 - 0.441| = 0.0494 (allowed 0.03)",
+     "source": "Figure 7B Other block (300-DPI digitized OPC-Oligo mean 0.441)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Dryad Donor3_AP19_Stereoseq_adata.h5ad omits the authors' MapMyCells Class_name column; clean-room 672-gene Pearson HMBA transfer on tissue-cropped Donor #4 AP19 Stereo-seq cells yields Other-block OPC-Oligo mean 0.392 (-0.050 vs printed 0.441)."
+    },
+    {
+     "metric": "hsp_block_opc_oligo_mean_share",
+     "expected": 0.525,
+     "observed": 0.3333,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": false,
+     "detail": "|0.3333 - 0.525| = 0.1917 (allowed 0.03)",
+     "source": "Figure 7B HSP block (300-DPI digitized OPC-Oligo mean 0.525)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Dryad Donor3_AP19_Stereoseq_adata.h5ad omits the authors' MapMyCells Class_name column; clean-room 672-gene Pearson HMBA transfer assigns fewer sparse heat-shock-expressing cells to OPC-Oligo (0.333 vs 0.525 printed) while eliminating the dissociated snRNA-seq microglial artifact (Immune 0.031 vs 0.054 printed)."
+    }
+   ],
+   "figures": [
+    "fig7ab.png"
+   ],
+   "code_hashes": {
+    "recipes/_spatial_common.py": "25563bc9270d3e25dc00faa903dc08cba9d1e0f479c62a5f2e0f5e20ecb422f3",
+    "recipes/_track1_common.py": "3cede42078c6bb3448d3072d1fa3be4fccc7267c81eb7f30a0bec131a8ec3db1",
+    "recipes/fig7ab.py": "71d15bf8cdb51c32c7008900f1f844562f2844dbbe32d3d7a215b6c89544efea"
+   },
+   "recipe_hash": "504b5aaa7e7d105799838daa023e073ce29ebde635d40d489092267a408d63e5",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "at": "2026-12-17T02:16:51-05:00"
   }
  },
  "pass": true,

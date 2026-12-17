@@ -145,8 +145,8 @@ panels = "7A #4 AP19 outer white-matter mask crop"
 reason = "The authors applied an unreleased binary tissue mask (chip5_tissueMask.npy) that trimmed outer white-matter spots on Donor #4 AP19 (810,556 of 913,599 Dryad cells); recipe plots all 913,599 public Dryad cells with exact module contours"
 
 [[not_reproduced]]
-panels = "7B left-side anatomical icons and cell-type source substitution"
-reason = "Dryad Stereo-seq matrices omit per-cell MapMyCells Class_name labels; recipe computes the 10-class expressing-cell class shares (nz_share, matching Figure 7I) from the public Allen HMBA Human Basal Ganglia snRNA-seq atlas (1.68 million nuclei) and corrects the published ERG1/ERG4 gene symbol typos to EGR1/EGR4"
+panels = "7B left-side anatomical icons"
+reason = "Small anatomical schematic thumbnails alongside the Figure 7B spatial-module labels are illustrative artwork; 10-class cell-type fraction bars are computed directly on annotated tissue-cropped Donor #4 AP19 Stereo-seq cells (257,815 cells, NGenes >= 138), and the published ERG1/ERG4 gene typos are corrected to EGR1/EGR4"
 
 [[not_reproduced]]
 panels = "S13A–C"

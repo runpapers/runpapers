@@ -3451,6 +3451,22 @@ source = "Figure 7B bottom barplot (TAC1 SPN dominance)"
 
 [[target]]
 recipe = "fig7ab"
+metric = "key_marker_dominant_class.FOXJ1"
+kind = "figure"
+expected = "Astro-Epen"
+tolerance = { exact = true }
+source = "Figure 7B bottom barplot (FOXJ1 ependymal dominance)"
+
+[[target]]
+recipe = "fig7ab"
+metric = "key_marker_dominant_class.DNAJB1"
+kind = "figure"
+expected = "OPC-Oligo"
+tolerance = { exact = true }
+source = "Figure 7B bottom barplot (DNAJB1 OPC-Oligo dominance)"
+
+[[target]]
+recipe = "fig7ab"
 metric = "deg_fraction_true_pct"
 kind = "discrepancy"
 expected = 4.51
@@ -3471,59 +3487,89 @@ source = "Figure 7B & 7I (unified expressing-cell class-share estimator)"
 recipe = "fig7ab"
 metric = "ependymal_block_astro_epen_mean_share"
 kind = "figure"
-expected = 0.45
-tolerance = { abs = 0.08 }
-source = "Figure 7B Ependymal block (Astro-Epen dominant bar ~0.45)"
+expected = 0.524
+tolerance = { abs = 0.03 }
+source = "Figure 7B Ependymal block (300-DPI digitized Astro-Epen mean 0.524)"
 
 [[target]]
 recipe = "fig7ab"
 metric = "wm_block_opc_oligo_mean_share"
-kind = "discrepancy"
-expected = 0.78
-tolerance = { abs = 0.1 }
-source = "Figure 7B White_matter block (OPC-Oligo dominant bar ~0.78)"
-required = false
-note = "HMBA Human snRNA-seq captures ~18% OPC-Oligo nuclei vs ~45% in situ Stereo-seq cells, lowering mean WM-block OPC-Oligo nz_share from ~0.78 to 0.55 while preserving OPC-Oligo dominance."
+kind = "figure"
+expected = 0.816
+tolerance = { abs = 0.03 }
+source = "Figure 7B White_matter block (300-DPI digitized OPC-Oligo mean 0.816)"
+
+[[target]]
+recipe = "fig7ab"
+metric = "tf_block_cn_lge_gaba_mean_share"
+kind = "figure"
+expected = 0.245
+tolerance = { abs = 0.03 }
+source = "Figure 7B TF block (300-DPI digitized CN LGE GABA mean 0.245)"
+
+[[target]]
+recipe = "fig7ab"
+metric = "axg_block_cn_lge_gaba_mean_share"
+kind = "figure"
+expected = 0.257
+tolerance = { abs = 0.03 }
+source = "Figure 7B AxG block (300-DPI digitized CN LGE GABA mean 0.257)"
+
+[[target]]
+recipe = "fig7ab"
+metric = "other_block_cn_lge_gaba_mean_share"
+kind = "figure"
+expected = 0.254
+tolerance = { abs = 0.03 }
+source = "Figure 7B Other block (300-DPI digitized CN LGE GABA mean 0.254)"
+
+[[target]]
+recipe = "fig7ab"
+metric = "hsp_block_immune_mean_share"
+kind = "figure"
+expected = 0.054
+tolerance = { abs = 0.03 }
+source = "Figure 7B HSP block (300-DPI digitized low Immune mean 0.054)"
 
 [[target]]
 recipe = "fig7ab"
 metric = "tf_block_opc_oligo_mean_share"
 kind = "discrepancy"
-expected = 0.44
-tolerance = { abs = 0.08 }
-source = "Figure 7B TF striatal block (OPC-Oligo share ~0.44 in print)"
+expected = 0.459
+tolerance = { abs = 0.03 }
+source = "Figure 7B TF block (300-DPI digitized OPC-Oligo mean 0.459)"
 required = false
-note = "Dryad Stereo-seq lacks per-cell Class_name labels; substituting HMBA Human snRNA-seq (~18% OPC-Oligo vs ~45% in Stereo-seq) shifts striatal TF-block OPC-Oligo nz_share from ~0.44 to 0.17."
-
-[[target]]
-recipe = "fig7ab"
-metric = "tf_block_cn_lge_gaba_mean_share"
-kind = "discrepancy"
-expected = 0.34
-tolerance = { abs = 0.08 }
-source = "Figure 7B TF striatal block (CN LGE GABA share ~0.34 in print)"
-required = false
-note = "Dryad Stereo-seq lacks per-cell Class_name labels; substituting HMBA Human snRNA-seq (~55% CN LGE GABA vs ~35% in Stereo-seq) shifts striatal TF-block CN LGE GABA nz_share from ~0.34 to 0.49."
+note = "Dryad Donor3_AP19_Stereoseq_adata.h5ad omits the authors' MapMyCells Class_name column; clean-room 672-gene Pearson HMBA transfer on tissue-cropped Donor #4 AP19 Stereo-seq cells (NGenes >= 138, 257,815 cells) reproduces the dominant OPC-Oligo top band at 0.393 (-0.066 vs printed 0.459)."
 
 [[target]]
 recipe = "fig7ab"
 metric = "axg_block_opc_oligo_mean_share"
 kind = "discrepancy"
-expected = 0.45
-tolerance = { abs = 0.08 }
-source = "Figure 7B AxG striatal block (OPC-Oligo share ~0.45 in print)"
+expected = 0.514
+tolerance = { abs = 0.03 }
+source = "Figure 7B AxG block (300-DPI digitized OPC-Oligo mean 0.514)"
 required = false
-note = "Dryad Stereo-seq lacks per-cell Class_name labels; substituting HMBA Human snRNA-seq (~18% OPC-Oligo vs ~45% in Stereo-seq) shifts striatal AxG-block OPC-Oligo nz_share from ~0.45 to 0.17."
+note = "Dryad Donor3_AP19_Stereoseq_adata.h5ad omits the authors' MapMyCells Class_name column; clean-room 672-gene Pearson HMBA transfer on tissue-cropped Donor #4 AP19 Stereo-seq cells yields AxG-block OPC-Oligo mean 0.447 (-0.067 vs printed 0.514)."
 
 [[target]]
 recipe = "fig7ab"
 metric = "other_block_opc_oligo_mean_share"
 kind = "discrepancy"
-expected = 0.4
-tolerance = { abs = 0.08 }
-source = "Figure 7B Other striatal block (OPC-Oligo share ~0.40 in print)"
+expected = 0.441
+tolerance = { abs = 0.03 }
+source = "Figure 7B Other block (300-DPI digitized OPC-Oligo mean 0.441)"
 required = false
-note = "Dryad Stereo-seq lacks per-cell Class_name labels; substituting HMBA Human snRNA-seq (~18% OPC-Oligo vs ~45% in Stereo-seq) shifts striatal Other-block OPC-Oligo nz_share from ~0.40 to 0.17."
+note = "Dryad Donor3_AP19_Stereoseq_adata.h5ad omits the authors' MapMyCells Class_name column; clean-room 672-gene Pearson HMBA transfer on tissue-cropped Donor #4 AP19 Stereo-seq cells yields Other-block OPC-Oligo mean 0.392 (-0.050 vs printed 0.441)."
+
+[[target]]
+recipe = "fig7ab"
+metric = "hsp_block_opc_oligo_mean_share"
+kind = "discrepancy"
+expected = 0.525
+tolerance = { abs = 0.03 }
+source = "Figure 7B HSP block (300-DPI digitized OPC-Oligo mean 0.525)"
+required = false
+note = "Dryad Donor3_AP19_Stereoseq_adata.h5ad omits the authors' MapMyCells Class_name column; clean-room 672-gene Pearson HMBA transfer assigns fewer sparse heat-shock-expressing cells to OPC-Oligo (0.333 vs 0.525 printed) while eliminating the dissociated snRNA-seq microglial artifact (Immune 0.031 vs 0.054 printed)."
 
 [[target]]
 recipe = "fig7c"

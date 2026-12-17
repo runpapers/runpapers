@@ -695,10 +695,10 @@ needs = { memory_gb = 4, gpu = false, minutes = 10 }
 
 [[recipes]]
 id = "fig7ab"
-title = "Human Stereo-seq spatial modules (#1 AP18 and #4 AP19), 71-gene regional DEG heatmap, and 10-class expression-share bars"
+title = "Human Stereo-seq spatial modules (#1 AP18 and #4 AP19), 71-gene regional DEG heatmap, and 10-class Stereo-seq fraction bars"
 panel = "Figure 7A-B"
 script = "recipes/fig7ab.py"
-data = ["dryad-stereoseq-d1-ap18", "dryad-stereoseq-d4-ap19", "hmba-human-snrna-log2-h5ad", "hmba-cell-to-cluster", "hmba-cluster-to-term"]
+data = ["dryad-stereoseq-d1-ap18", "dryad-stereoseq-d4-ap19", "dryad-merfish-d4-ap19", "hmba-human-snrna-log2-h5ad", "hmba-human-cell-metadata", "hmba-cell-to-cluster", "hmba-cluster-to-term", "author-zenodo-23326670-zip"]
 needs = { memory_gb = 20, gpu = false, minutes = 12 }
 
 [[recipes]]

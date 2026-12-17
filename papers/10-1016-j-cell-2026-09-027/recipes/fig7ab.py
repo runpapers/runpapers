@@ -5,7 +5,7 @@
 #   "h5py",
 #   "matplotlib",
 #   "numpy",
-#   "opencv-python-headless",
+#   "opencv-python-headless>=4.9",
 #   "pandas>=2.2,<3",
 #   "scikit-learn",
 #   "scipy",
@@ -33,11 +33,11 @@ from matplotlib.patches import Patch
 import numpy as np
 import pandas as pd
 
+import _track1_common as tc
 from _spatial_common import (
     HMBA_CLASS_COLORS_12,
     STEREO_DISPLAY_ROTATIONS,
     STEREO_MODULE_COLORS,
-    compute_hmba_human_class_fractions,
     extract_binary_contours,
     read_h5_cat_or_str,
     rotate_xy,
@@ -113,14 +113,85 @@ MODULE_DISPLAY = [
 ]
 
 
-def load_stereo_xy_and_modules(h5_path: Path, split_nac: bool = False) -> tuple[np.ndarray, np.ndarray, int]:
+def load_stereo_xy_and_modules(h5_path: Path, split_nac: bool = False) -> tuple[np.ndarray, np.ndarray, np.ndarray, int]:
     with h5py.File(h5_path, "r") as f:
         xy = f["obsm"]["spatial"][:].astype(np.float64)
-        mods = read_h5_cat_or_str(f["obs"], "SpatialModule_annotation")
+        sm_raw = read_h5_cat_or_str(f["obs"], "SpatialModule_annotation")
         n_vars = int(f["layers/raw_count"].attrs["shape"][1])
-    if split_nac:
-        mods = subcluster_chip5_nac(h5_path, seed=42)
-    return xy, mods, n_vars
+    mods = subcluster_chip5_nac(h5_path, seed=42) if split_nac else sm_raw
+    return xy, mods, sm_raw, n_vars
+
+
+def compute_stereoseq_d4_ap19_class_fractions(
+    data_dir: Path,
+    h5_path: Path,
+    xy_all: np.ndarray,
+    sm_raw: np.ndarray,
+    genes: list[str],
+    class_order: list[str],
+) -> tuple[pd.DataFrame, int, dict[str, int]]:
+    """Compute 10-class expressing-cell shares (nz_share, X > 0) directly on tissue-cropped Donor #4 AP19 Stereo-seq cells."""
+    keep_idx, pred_cls, _, _, _ = tc.annotate_stereoseq_classes_from_hmba(
+        data_dir, ss_sample_key="d4_ap19", min_ngenes=138, allowed_classes=class_order
+    )
+    tissue_mask_all = tc.stereoseq_ap19_tissue_mask(data_dir, xy_all, sm_raw)
+    in_tissue = tissue_mask_all[keep_idx]
+    crop_idx = keep_idx[in_tissue]
+    crop_cls = pred_cls[in_tissue]
+
+    cls_to_i = {c: i for i, c in enumerate(class_order)}
+    n_cls = len(class_order)
+    n_g = len(genes)
+    n_obs = len(xy_all)
+
+    row_cls = np.full(n_obs, -1, dtype=np.int32)
+    row_cls[crop_idx] = np.array([cls_to_i[str(c)] for c in crop_cls], dtype=np.int32)
+    cls_counts = {c: int((crop_cls == c).sum()) for c in class_order}
+
+    nz_mat = np.zeros((n_cls, n_g), dtype=np.float64)
+    gene_set = set(genes)
+    with h5py.File(h5_path, "r") as f:
+        ss_genes = tc.read_h5_col(f["var"], "Gene")
+        gene_to_cols: dict[str, list[int]] = {}
+        for idx_v, gn in enumerate(ss_genes):
+            s = str(gn)
+            if s in gene_set:
+                gene_to_cols.setdefault(s, []).append(idx_v)
+        lut = np.full(len(ss_genes), -1, dtype=np.int32)
+        for gi, g in enumerate(genes):
+            for col_i in gene_to_cols.get(g, []):
+                lut[col_i] = gi
+
+        X_grp = f["X"]
+        indptr = X_grp["indptr"][:]
+        x_idx_ds = X_grp["indices"]
+        x_dat_ds = X_grp["data"]
+
+        for r0 in range(0, n_obs, 100_000):
+            r1 = min(n_obs, r0 + 100_000)
+            if not np.any(row_cls[r0:r1] >= 0):
+                continue
+            p0, p1 = int(indptr[r0]), int(indptr[r1])
+            if p0 == p1:
+                continue
+            idx = x_idx_ds[p0:p1]
+            mapped = lut[idx]
+            keep = mapped >= 0
+            if not np.any(keep):
+                continue
+            dat = x_dat_ds[p0:p1]
+            counts = np.diff(indptr[r0 : r1 + 1])
+            rows_c = np.repeat(np.arange(r0, r1, dtype=np.int64), counts)
+            cids = row_cls[rows_c]
+            km = keep & (cids >= 0) & (dat > 0)
+            if np.any(km):
+                pairs = rows_c[km] * n_g + mapped[km]
+                _, u_pos = np.unique(pairs, return_index=True)
+                np.add.at(nz_mat, (cids[km][u_pos], mapped[km][u_pos]), 1.0)
+
+    denom = np.maximum(nz_mat.sum(axis=0, keepdims=True), 1e-12)
+    frac_df = pd.DataFrame(nz_mat / denom, index=class_order, columns=genes)
+    return frac_df, int(len(crop_idx)), cls_counts
 
 
 def compute_module_lfc_heatmap(h5_path: Path, mods: np.ndarray, genes: list[str]) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -283,12 +354,14 @@ def main() -> None:
     p_d1 = data_dir / "Donor1_AP18_Stereoseq_adata.h5ad"
     p_d4 = data_dir / "Donor3_AP19_Stereoseq_adata.h5ad"  # Dryad filename for Donor #4 (Case 2724) AP19
 
-    xy_d1, mods_d1, n_vars_d1 = load_stereo_xy_and_modules(p_d1, split_nac=False)
-    xy_d4, mods_d4, n_vars_d4 = load_stereo_xy_and_modules(p_d4, split_nac=True)
+    xy_d1, mods_d1, _, n_vars_d1 = load_stereo_xy_and_modules(p_d1, split_nac=False)
+    xy_d4, mods_d4, sm_raw_d4, n_vars_d4 = load_stereo_xy_and_modules(p_d4, split_nac=True)
 
     all_71 = TF_GENES + AXG_GENES + OTHER_GENES
     lfc_df, lfc_raw_df = compute_module_lfc_heatmap(p_d4, mods_d4, all_71)
-    class_fracs = compute_hmba_human_class_fractions(data_dir, all_71, class_order=CLASS_ORDER_10, mode="nz_share")
+    class_fracs, n_crop_cls, cls_counts = compute_stereoseq_d4_ap19_class_fractions(
+        data_dir, p_d4, xy_d4, sm_raw_d4, all_71, CLASS_ORDER_10
+    )
 
     # Figure layout: Top = Panel A (#1 AP18 & #4 AP19 + legend), Bottom = Panel B (3 stacked blocks matching published 7B)
     fig = plt.figure(figsize=(14.5, 14.2), dpi=300)
@@ -431,6 +504,9 @@ def main() -> None:
             if g in class_fracs.columns
         },
         "class_fraction_mode": "nz_share",
+        "class_fraction_source": "stereoseq_d4_ap19_cropped_ngenes138",
+        "class_fraction_n_cells": int(n_crop_cls),
+        "class_fraction_cell_counts": cls_counts,
         "tf_block_opc_oligo_mean_share": round(float(class_fracs.loc["OPC-Oligo", [g for g in TF_GENES if g in class_fracs.columns]].mean()), 4),
         "tf_block_cn_lge_gaba_mean_share": round(float(class_fracs.loc["CN LGE GABA", [g for g in TF_GENES if g in class_fracs.columns]].mean()), 4),
         "axg_block_opc_oligo_mean_share": round(float(class_fracs.loc["OPC-Oligo", [g for g in AXG_GENES if g in class_fracs.columns]].mean()), 4),

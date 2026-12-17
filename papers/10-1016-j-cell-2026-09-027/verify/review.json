@@ -1,0 +1,26 @@
+{
+ "pack_hash": "bdf35efb5008c4951e66ec3ffe5a2d16bbebd1568c523761643f926d90cf8a43",
+ "version": "0.1.0",
+ "at": "2026-12-17T00:17:16-05:00",
+ "by": "RunPapers",
+ "verdict": "revise",
+ "note": "Provenance, declared data, open URLs (28/28), Dryad guide and evals q3-q6 verified. Revise for: (1) Figure 7E marmoset column has 7/10 ventromedial genes positive and MBP/BCAS1 negative, opposite to print, untested beyond NRGN/NNAT; (2) Figure 7B class bars use expr_share while 7I uses nz_share and do not match print; (3) tolerances wider than reading precision pass real misses (3F Ventricle_Astro 1.3 vs 0.29, S9A inset 4 35 vs 16, S7E CHRNA2 1.0 vs 2.22, 6A D1 Matrix OR 5.0 vs 7.8); (4) about 30 expected values are our own output on panels that print no number (S10D-J counts, S17G-I and 6C-D zoom counts, 2E, 3E above colourbar max, 3H-J); (5) Figure 1B UMAP departs from Methods (n_neighbors 15, min_dist 0.1) and print geometry; (6) SKILL.md states our 53.1%/6.9% as the paper finding (print 58.70%/23.87%); (7) four discrepancies lack notes and S19C CNR1 0.85 is unsourced.",
+ "figures": {
+  "fig7def": "revise: marmoset 7E signs flipped vs print; add per-cell sign targets and root-cause the marmoset axis",
+  "fig7ab": "revise: 7B bars use a different estimator from 7I and do not match print; immune band in heat-shock block absent in print",
+  "fig1b": "revise: UMAP parameters differ from Methods; geometry does not match print",
+  "fig3def": "revise: 3E expected z above colourbar max (own output); 3F misses hidden by 1.5 pp tolerance",
+  "fig3ghij": "revise: 3H-J expected mean z not printed (own output); colour scaling hotter than print",
+  "figs10defg": "revise: cell-count expecteds are own output (panels print no counts)",
+  "figs17ghi": "revise: zoom counts are own output",
+  "fig6bcd": "revise: zoom counts are own output; NHP/mouse zoom backgrounds missing",
+  "fig2de": "revise: 2E zoom count range 5,000-100,000 is not a target",
+  "fig2a": "revise: OPC and two GPe legend colours do not match print",
+  "fig2ijk": "revise: 2J scattered GPi Core cells and 2K zoom box differ from print",
+  "figs6abd": "revise: blanket 2.5 pp tolerance; caudate SMYD2 required target contradicts its own discrepancy note",
+  "figs9a": "revise: inset PLEKHG1 shares miss print by up to 2x inside range targets",
+  "figs7bcde": "revise: S7E CHRNA2 1.0 vs 2.22 passes a 0.4-2.5 range",
+  "figs19abc": "revise: CNR1 marmoset expected 0.85 has no printed source; colour scaling",
+  "figs19defg": "revise: mouse DL oligo discrepancy lacks a root-cause note; SKILL.md misquotes paper"
+ }
+}
