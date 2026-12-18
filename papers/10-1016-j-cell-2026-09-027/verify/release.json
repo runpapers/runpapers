@@ -3,10 +3,10 @@
   {
    "version": "0.1.0",
    "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
-   "built": "2026-12-17T10:31:17-05:00",
+   "built": "2026-12-18T14:34:53-05:00",
    "rp_version": "0.1.0",
    "zip": "runpapers-10-1016-j-cell-2026-09-027-v0.1.0.zip",
-   "zip_sha256": "336d043733d5f28bec21481056ed5e642b695ddaa0014d1d45aedb18ebca2faa",
+   "zip_sha256": "3fe13e433e1ed1d99932342ad0f6b58478d78d91f67fa7186c20f76abd859700",
    "zip_bytes": 487689252,
    "figures_pdf": "runpapers-10-1016-j-cell-2026-09-027-v0.1.0-figures.pdf",
    "figures_pdf_sha256": "683929894363a71aa4a6fbc26be7e32948e37200a4eec6a62a2ac381eccacceb",
@@ -21,5 +21,11 @@
    "published": {}
   }
  ],
- "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6"
+ "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+ "zenodo": {
+  "zenodo": {
+   "draft_id": 25396284,
+   "reserved_doi": "10.5281/zenodo.25396284"
+  }
+ }
 }
