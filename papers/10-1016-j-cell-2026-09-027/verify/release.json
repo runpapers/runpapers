@@ -1,0 +1,25 @@
+{
+ "releases": [
+  {
+   "version": "0.1.0",
+   "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
+   "built": "2026-12-17T10:31:17-05:00",
+   "rp_version": "0.1.0",
+   "zip": "runpapers-10-1016-j-cell-2026-09-027-v0.1.0.zip",
+   "zip_sha256": "336d043733d5f28bec21481056ed5e642b695ddaa0014d1d45aedb18ebca2faa",
+   "zip_bytes": 487689252,
+   "figures_pdf": "runpapers-10-1016-j-cell-2026-09-027-v0.1.0-figures.pdf",
+   "figures_pdf_sha256": "683929894363a71aa4a6fbc26be7e32948e37200a4eec6a62a2ac381eccacceb",
+   "figures_pdf_pages": 29,
+   "figures_pdf_bytes": 235216630,
+   "questions": [
+    "Using the Figure 6H-J macaque MERSCOPE striosome-matrix border recipe (fig6hij on planes QM23.50.001.CX.43.Plane.09 and QM23.50.001.CX.45.Plane.03 across signed-distance bins from -150 to +150 um in 30-um steps), what is the maximum raw cell proportion (fraction between 0 and 1, rounded to three decimal places) of Oligo OPALIN across the 11 distance bins?",
+    "Using the Figure 6K-M marmoset Xenium striosome-matrix border recipe (fig6klm on sections CJ23.56.004.CX.42.20.07 and CJ23.56.004.CX.43.06.06 across signed-distance bins from -120 to +120 um in 30-um steps), what is the maximum raw cell proportion (fraction between 0 and 1, rounded to three decimal places) of STRd D1 Striosome SPN across the 9 distance bins?",
+    "In supplemental Data S1 (1-s2.0-S0092867426011293-mmc2.xls, sheet Encoding_probe), how many MERFISH+ encoding probes target the dopamine receptor gene DRD1 (parsing the target gene symbol from the final '__'-delimited token before '_exons_pb_' in probe_name)?",
+    "In the open Allen HMBA primate basal ganglia consensus taxonomy tables (hmba_cluster_annotation_term_set.csv, hmba_cluster_annotation_term.csv, hmba_cluster_to_cluster_annotation_membership.csv, and hmba_cell_to_cluster_membership.csv), how many total nuclei across all three primates (human, macaque, and marmoset combined) belong to the Group 'STRd Cholinergic GABA'?"
+   ],
+   "published": {}
+  }
+ ],
+ "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6"
+}
