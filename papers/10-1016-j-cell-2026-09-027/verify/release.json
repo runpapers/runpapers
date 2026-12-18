@@ -3,10 +3,10 @@
   {
    "version": "0.1.0",
    "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
-   "built": "2026-12-18T14:34:53-05:00",
+   "built": "2026-12-18T17:04:44-05:00",
    "rp_version": "0.1.0",
    "zip": "runpapers-10-1016-j-cell-2026-09-027-v0.1.0.zip",
-   "zip_sha256": "3fe13e433e1ed1d99932342ad0f6b58478d78d91f67fa7186c20f76abd859700",
+   "zip_sha256": "39ee845ac01d09d980ebc00283e8c4d6ac8847e5908ea5e181f4db29b7c77ae2",
    "zip_bytes": 487689252,
    "figures_pdf": "runpapers-10-1016-j-cell-2026-09-027-v0.1.0-figures.pdf",
    "figures_pdf_sha256": "683929894363a71aa4a6fbc26be7e32948e37200a4eec6a62a2ac381eccacceb",
@@ -18,7 +18,29 @@
     "In supplemental Data S1 (1-s2.0-S0092867426011293-mmc2.xls, sheet Encoding_probe), how many MERFISH+ encoding probes target the dopamine receptor gene DRD1 (parsing the target gene symbol from the final '__'-delimited token before '_exons_pb_' in probe_name)?",
     "In the open Allen HMBA primate basal ganglia consensus taxonomy tables (hmba_cluster_annotation_term_set.csv, hmba_cluster_annotation_term.csv, hmba_cluster_to_cluster_annotation_membership.csv, and hmba_cell_to_cluster_membership.csv), how many total nuclei across all three primates (human, macaque, and marmoset combined) belong to the Group 'STRd Cholinergic GABA'?"
    ],
-   "published": {}
+   "published": {
+    "zenodo-draft": {
+     "at": "2026-12-18T17:16:01-05:00",
+     "draft_id": 25396284,
+     "reserved_doi": "10.5281/zenodo.25396284",
+     "url": "https://zenodo.org/deposit/25396284",
+     "preview_file": "runpapers-10-1016-j-cell-2026-09-027-v0.1.0-figures.pdf",
+     "files": [
+      "runpapers-10-1016-j-cell-2026-09-027-v0.1.0-figures.pdf",
+      "runpapers-10-1016-j-cell-2026-09-027-v0.1.0.zip"
+     ],
+     "draft": true,
+     "community": "runpapers"
+    },
+    "huggingface-preview": {
+     "at": "2026-12-18T17:19:26-05:00",
+     "repo": "RunPapers/10-1016-j-cell-2026-09-027",
+     "url": "https://huggingface.co/datasets/RunPapers/10-1016-j-cell-2026-09-027",
+     "figures_pdf": "runpapers-10-1016-j-cell-2026-09-027-v0.1.0-figures.pdf",
+     "private": true,
+     "commit": "https://huggingface.co/datasets/RunPapers/10-1016-j-cell-2026-09-027/commit/16ababe24f8761e2deafe7d10a668737057acd3c"
+    }
+   }
   }
  ],
  "pack_hash": "9094b2e7464d9714d5f5746d9d30b3ae915dc01adbacda355138189eaba87ff6",
