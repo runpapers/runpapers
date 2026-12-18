@@ -1427,6 +1427,298 @@ class Release(Base):
             "reproduced/fig3/unique_metrics.csv",
         ])
 
+    def test_http_streams_256kib_chunks_with_content_length_and_rewinds_on_retry(self):
+        import http.client
+        import http.server
+        import io
+        import threading
+        from unittest import mock
+        from runpapers import release
+
+        # 600,000 bytes = 262,144 + 262,144 + 75,712 (three non-uniform chunks > 256 KiB)
+        payload = b"".join(i.to_bytes(4, "big") for i in range(150_000))
+        self.assertEqual(len(payload), 600_000)
+        expected_sha = hashlib.sha256(payload).hexdigest()
+        p_large = self.tmp / "large-upload.bin"
+        p_large.write_bytes(payload)
+        p_empty = self.tmp / "empty-upload.bin"
+        p_empty.write_bytes(b"")
+
+        received = []
+        plan = []
+
+        class UploadHandler(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def do_PUT(self):
+                cl = self.headers.get("Content-Length")
+                te = self.headers.get("Transfer-Encoding")
+                action = plan.pop(0) if plan else "200"
+                n = int(cl) if cl is not None else 0
+                if action == "drop":
+                    _ = self.rfile.read(min(n, 90_000))
+                    self.close_connection = True
+                    return
+                body = self.rfile.read(n) if n else b""
+                received.append((self.path, cl, te, len(body), hashlib.sha256(body).hexdigest()))
+                code = int(action)
+                resp = json.dumps({"status": code, "bytes": len(body)}).encode("utf-8")
+                self.send_response(code)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(resp)))
+                self.end_headers()
+                self.wfile.write(resp)
+
+        sendall_per_conn = []
+        orig_connect = http.client.HTTPConnection.connect
+
+        class _SockProxy:
+            def __init__(self, sock, log):
+                self._sock = sock
+                self._log = log
+
+            def sendall(self, buf, *args):
+                mv = memoryview(buf).cast("B")
+                self._log.append(len(mv))
+                return self._sock.sendall(buf, *args)
+
+            def __getattr__(self, name):
+                return getattr(self._sock, name)
+
+        def spy_connect(conn):
+            orig_connect(conn)
+            log = []
+            sendall_per_conn.append(log)
+            conn.sock = _SockProxy(conn.sock, log)
+
+        httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), UploadHandler)
+        base = f"http://127.0.0.1:{httpd.server_address[1]}"
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        try:
+            with mock.patch.object(http.client.HTTPConnection, "connect", spy_connect):
+                # 1. Path (> 256 KiB): HTTP 503 on attempt 0, socket drop mid-stream on attempt 1, 200 on attempt 2
+                sleeps = []
+                plan[:] = ["503", "drop", "200"]
+                res_path = release._http(
+                    "PUT", f"{base}/bucket/path.bin", "tok-stream",
+                    ctype="application/octet-stream", raw=p_large, sleep_fn=sleeps.append,
+                )
+                self.assertEqual(res_path, {"status": 200, "bytes": 600_000})
+                self.assertEqual(sleeps, [1, 3])
+                self.assertEqual(
+                    received,
+                    [
+                        ("/bucket/path.bin", "600000", None, 600_000, expected_sha),
+                        ("/bucket/path.bin", "600000", None, 600_000, expected_sha),
+                    ],
+                )
+                self.assertTrue(all(sz <= 262_144 for log in sendall_per_conn for sz in log), sendall_per_conn)
+                # Final succeeding connection sends headers first, then exact [262144, 262144, 75712] body chunks
+                self.assertEqual(sendall_per_conn[-1][1:], [262_144, 262_144, 75_712])
+
+                # 2. bytes (> 256 KiB): HTTP 502 on attempt 0 -> rewinds cleanly from byte 0 on attempt 1
+                received.clear()
+                sendall_per_conn.clear()
+                sleeps.clear()
+                plan[:] = ["502", "200"]
+                res_bytes = release._http(
+                    "PUT", f"{base}/bucket/bytes.bin", "tok-stream",
+                    ctype="application/octet-stream", raw=payload, sleep_fn=sleeps.append,
+                )
+                self.assertEqual(res_bytes, {"status": 200, "bytes": 600_000})
+                self.assertEqual(sleeps, [1])
+                self.assertEqual(
+                    received,
+                    [
+                        ("/bucket/bytes.bin", "600000", None, 600_000, expected_sha),
+                        ("/bucket/bytes.bin", "600000", None, 600_000, expected_sha),
+                    ],
+                )
+                self.assertTrue(all(sz <= 262_144 for log in sendall_per_conn for sz in log), sendall_per_conn)
+                self.assertEqual(sendall_per_conn[-1][1:], [262_144, 262_144, 75_712])
+
+                # 3. Binary file-like object (> 256 KiB) with retry + 0-byte Path edge case
+                received.clear()
+                sendall_per_conn.clear()
+                sleeps.clear()
+                plan[:] = ["503", "200"]
+                res_fh = release._http(
+                    "PUT", f"{base}/bucket/fileobj.bin", "tok-stream",
+                    ctype="application/octet-stream", raw=io.BytesIO(payload), sleep_fn=sleeps.append,
+                )
+                self.assertEqual(res_fh, {"status": 200, "bytes": 600_000})
+                self.assertEqual(sleeps, [1])
+                self.assertEqual(received[-1], ("/bucket/fileobj.bin", "600000", None, 600_000, expected_sha))
+                self.assertEqual(sendall_per_conn[-1][1:], [262_144, 262_144, 75_712])
+
+                received.clear()
+                plan[:] = ["200"]
+                res_empty = release._http(
+                    "PUT", f"{base}/bucket/empty.bin", "tok-stream",
+                    ctype="application/octet-stream", raw=p_empty,
+                )
+                self.assertEqual(res_empty, {"status": 200, "bytes": 0})
+                self.assertEqual(received, [("/bucket/empty.bin", "0", None, 0, hashlib.sha256(b"").hexdigest())])
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
+
+    def test_publish_zenodo_reuses_matching_md5_draft_files_and_hf_timeout(self):
+        from unittest import mock
+        from runpapers import release
+
+        pk = self.verified_pack()
+        entry = release.build(self.reg, pk)
+        rdir = release.release_dir(self.reg, pk, entry["version"])
+        pdf_path = rdir / entry["figures_pdf"]
+        zpath = rdir / entry["zip"]
+        pdf_size, pdf_md5 = release._size_md5(pdf_path)
+        zip_size, zip_md5 = release._size_md5(zpath)
+
+        cfg_dir = self.tmp / "zen-reuse-cfg"
+        cfg_dir.mkdir(parents=True)
+        (cfg_dir / "zenodo_token").write_text("zen-reuse-tok\n", encoding="utf-8")
+        (cfg_dir / "hf_token").write_text("hf-reuse-tok\n", encoding="utf-8")
+
+        # Seed an existing draft 77001 with: unverified partial PDF, matching `md5:`-prefixed PDF, duplicate matching PDF,
+        # mismatched-checksum ZIP, mismatched-filesize ZIP, and a legacy entry without filename/checksum.
+        rel = verify.record(pk, "release")
+        rel["zenodo"] = {"zenodo": {"draft_id": 77001, "reserved_doi": "10.5281/zenodo.77001"}}
+        (self.dir / "verify" / "release.json").write_text(json.dumps(rel), encoding="utf-8")
+
+        deleted_ids = []
+        uploaded_files = []
+
+        def selective_reuse_http(method, url, tok, data=None, ctype="application/json", raw=None):
+            if method == "GET" and url == "https://zenodo.org/api/deposit/depositions/77001":
+                return {
+                    "id": 77001,
+                    "submitted": False,
+                    "files": [
+                        {"id": "partial-no-md5", "filename": pdf_path.name},
+                        {"id": "match-pdf", "filename": pdf_path.name, "checksum": f"MD5:{pdf_md5.upper()}", "filesize": pdf_size},
+                        {"id": "dup-pdf", "filename": pdf_path.name, "checksum": pdf_md5, "filesize": pdf_size},
+                        {"id": "bad-md5-zip", "filename": zpath.name, "checksum": "0" * 32, "filesize": zip_size},
+                        {"id": "bad-size-zip", "filename": zpath.name, "checksum": zip_md5, "filesize": zip_size + 5},
+                        {"id": "legacy-old"},
+                    ],
+                    "links": {"bucket": "https://zenodo.org/api/files/b-77001", "html": "https://zenodo.org/deposit/77001"},
+                    "metadata": {"prereserve_doi": {"doi": "10.5281/zenodo.77001"}},
+                }
+            if method == "DELETE" and url.startswith("https://zenodo.org/api/deposit/depositions/77001/files/"):
+                deleted_ids.append(url.rsplit("/", 1)[-1])
+                return {}
+            if method == "PUT" and url.startswith("https://zenodo.org/api/files/b-77001/"):
+                self.assertIsInstance(raw, bytes)
+                uploaded_files.append((url.rsplit("/", 1)[-1], len(raw), hashlib.sha256(raw).hexdigest()))
+                return {"key": url.rsplit("/", 1)[-1]}
+            if method == "PUT" and url == "https://zenodo.org/api/deposit/depositions/77001":
+                return {"id": 77001, "metadata": data["metadata"]}
+            if method == "GET" and url == "https://zenodo.org/api/records/77001/draft":
+                return {"id": "77001", "pids": {}, "metadata": {"title": "Draft"}, "access": {}}
+            if method == "PUT" and url == "https://zenodo.org/api/records/77001/draft":
+                return {"id": "77001", "files": data["files"]}
+            raise AssertionError(f"unexpected call {method} {url}")
+
+        with mock.patch.object(release, "CONFIG", cfg_dir):
+            out1 = release.publish_zenodo(self.reg, pk, publish=False, http_fn=selective_reuse_http)
+        self.assertTrue(out1["draft"])
+        self.assertEqual(deleted_ids, ["partial-no-md5", "dup-pdf", "bad-md5-zip", "bad-size-zip", "legacy-old"])
+        self.assertEqual(uploaded_files, [(zpath.name, zip_size, entry["zip_sha256"])])
+
+        # When both files already match (plain 32-char MD5 without filesize, and md5:-prefixed MD5 with filesize),
+        # zero DELETEs and zero bucket PUTs occur; and mock.patch("runpapers.release._http") still receives `bytes` for missing files.
+        patched_calls = []
+        draft_files_state = [
+            {"id": "ok-pdf", "filename": pdf_path.name, "checksum": pdf_md5, "filesize": None},
+            {"id": "ok-zip", "filename": zpath.name, "checksum": f"md5:{zip_md5}", "filesize": zip_size},
+        ]
+
+        def patched_zenodo_http(method, url, tok, data=None, ctype="application/json", raw=None):
+            if method in ("DELETE",) or (method == "PUT" and "/b-77001/" in url):
+                if raw is not None:
+                    self.assertIsInstance(raw, bytes)
+                patched_calls.append((method, url.rsplit("/", 1)[-1], len(raw) if raw is not None else None))
+                return {}
+            if method == "GET" and url == "https://zenodo.org/api/deposit/depositions/77001":
+                return {
+                    "id": 77001,
+                    "submitted": False,
+                    "files": list(draft_files_state),
+                    "links": {"bucket": "https://zenodo.org/api/files/b-77001", "html": "https://zenodo.org/deposit/77001"},
+                    "metadata": {"prereserve_doi": {"doi": "10.5281/zenodo.77001"}},
+                }
+            if method == "PUT" and url == "https://zenodo.org/api/deposit/depositions/77001":
+                return {"id": 77001, "metadata": data["metadata"]}
+            if method == "GET" and url == "https://zenodo.org/api/records/77001/draft":
+                return {"id": "77001", "pids": {}, "metadata": {"title": "Draft"}, "access": {}}
+            if method == "PUT" and url == "https://zenodo.org/api/records/77001/draft":
+                return {"id": "77001", "files": data["files"]}
+            raise AssertionError(f"unexpected call {method} {url}")
+
+        with mock.patch.object(release, "CONFIG", cfg_dir), mock.patch("runpapers.release._http", side_effect=patched_zenodo_http):
+            release.publish_zenodo(self.reg, pk, publish=False)
+            self.assertEqual(patched_calls, [])
+
+            draft_files_state.pop()  # remove ok-zip so only zpath is uploaded via mocked _http
+            release.publish_zenodo(self.reg, pk, publish=False)
+            self.assertEqual(patched_calls, [("PUT", zpath.name, zip_size)])
+
+        # Verify unpatched publish_zenodo streams Path via chunk generator (not raw bytes) with explicit Content-Length
+        bucket_reqs = []
+
+        class _JsonResp:
+            def __init__(self, obj):
+                self._b = json.dumps(obj).encode("utf-8")
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self):
+                return self._b
+
+        def spy_urlopen(req, timeout=None):
+            m, u = req.get_method(), req.full_url
+            if m == "GET" and u.endswith("/depositions/77001"):
+                return _JsonResp({
+                    "id": 77001,
+                    "submitted": False,
+                    "files": [{"id": "ok-pdf", "filename": pdf_path.name, "checksum": pdf_md5, "filesize": pdf_size}],
+                    "links": {"bucket": "https://zenodo.org/api/files/b-77001", "html": "https://zenodo.org/deposit/77001"},
+                    "metadata": {"prereserve_doi": {"doi": "10.5281/zenodo.77001"}},
+                })
+            if m == "PUT" and "/b-77001/" in u:
+                self.assertFalse(isinstance(req.data, (bytes, bytearray, memoryview)))
+                streamed = b"".join(req.data)
+                bucket_reqs.append((u.rsplit("/", 1)[-1], req.get_header("Content-length"), len(streamed)))
+                return _JsonResp({"key": u.rsplit("/", 1)[-1]})
+            if m == "PUT" and u.endswith("/depositions/77001"):
+                return _JsonResp({"id": 77001, "metadata": {}})
+            if m == "GET" and u.endswith("/records/77001/draft"):
+                return _JsonResp({"id": "77001", "pids": {}, "metadata": {"title": "Draft"}, "access": {}})
+            if m == "PUT" and u.endswith("/records/77001/draft"):
+                return _JsonResp({"id": "77001"})
+            raise AssertionError(f"unexpected urlopen {m} {u}")
+
+        with mock.patch.object(release, "CONFIG", cfg_dir), mock.patch.object(release.urllib.request, "urlopen", spy_urlopen):
+            release.publish_zenodo(self.reg, pk, publish=False)
+        self.assertEqual(bucket_reqs, [(zpath.name, str(zip_size), zip_size)])
+
+        # Verify publish_hf uses 1740-second timeout for large pack uploads
+        hf_timeouts = []
+
+        def fake_hf_run(cmd, **kwargs):
+            hf_timeouts.append(kwargs.get("timeout"))
+            return subprocess.CompletedProcess(cmd, 0, stdout="https://huggingface.co/datasets/runpapers/x/commit/1\n", stderr="")
+
+        with mock.patch.object(release, "CONFIG", cfg_dir):
+            release.publish_hf(self.reg, pk, run_fn=fake_hf_run)
+        self.assertEqual(hf_timeouts, [1740])
+
     def test_prepublish_user_name_only_off_ci(self):
         from runpapers import release
         subprocess.run(["git", "init", "-q", "-b", "main", str(self.root)], check=True)

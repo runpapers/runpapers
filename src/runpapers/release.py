@@ -1201,9 +1201,20 @@ def zenodo_metadata(reg, pack, version):
 
 
 RDM_JSON = "application/vnd.inveniordm.v1+json"
+_HTTP_CHUNK = 262144
 _HTTP_RETRY_METHODS = frozenset({"GET", "PUT", "DELETE"})
 _HTTP_RETRY_CODES = frozenset({500, 502, 503, 504})
 _HTTP_RETRY_DELAYS = (1, 3, 7)
+
+
+def _iter_file_chunks(fh):
+    while b := fh.read(_HTTP_CHUNK):
+        yield b
+
+
+def _size_md5(path):
+    with path.open("rb") as fh:
+        return os.fstat(fh.fileno()).st_size, hashlib.file_digest(fh, "md5").hexdigest().lower()
 
 
 def _redact_token(text, tok):
@@ -1246,20 +1257,44 @@ def _zenodo_err_text(err, tok):
 
 
 def _http(method, url, tok, data=None, ctype="application/json", raw=None, sleep_fn=None):
-    if raw is not None and not isinstance(raw, (bytes, bytearray, memoryview)):
-        raw = raw.read()
-    body = raw if raw is not None else (json.dumps(data).encode() if data is not None else None)
     headers = {"Authorization": f"Bearer {tok}", "Content-Type": ctype, "User-Agent": f"runpapers/{__version__}"}
     if "/api/records/" in url or "/api/communities/" in url:
         headers["Accept"] = RDM_JSON
+    is_path = isinstance(raw, Path)
+    mv = None
+    if is_path:
+        n = raw.stat().st_size
+        headers["Content-Length"] = str(n)
+        body = None
+    else:
+        if raw is not None and not isinstance(raw, (bytes, bytearray, memoryview)):
+            raw = raw.read()
+        body = raw if raw is not None else (json.dumps(data).encode() if data is not None else None)
+        if raw is not None:
+            mv = memoryview(body).cast("B")
+            if len(mv) > _HTTP_CHUNK:
+                headers["Content-Length"] = str(len(mv))
+            else:
+                mv = None
     can_retry = str(method or "").upper() in _HTTP_RETRY_METHODS
     delays = _HTTP_RETRY_DELAYS if can_retry else ()
     sleeper = time.sleep if sleep_fn is None else sleep_fn
     for attempt in range(len(delays) + 1):
-        req = urllib.request.Request(url, data=body, method=method, headers=dict(headers))
+        fh = raw.open("rb") if is_path else None
         try:
-            with urllib.request.urlopen(req, timeout=300) as r:
-                txt = r.read()
+            try:
+                if is_path:
+                    req_data = _iter_file_chunks(fh) if n else b""
+                elif mv is not None:
+                    req_data = (mv[i:i + _HTTP_CHUNK] for i in range(0, len(mv), _HTTP_CHUNK))
+                else:
+                    req_data = body
+                req = urllib.request.Request(url, data=req_data, method=method, headers=dict(headers))
+                with urllib.request.urlopen(req, timeout=300) as r:
+                    txt = r.read()
+            finally:
+                if fh is not None:
+                    fh.close()
             return json.loads(txt) if txt else {}
         except urllib.error.HTTPError as e:
             try:
@@ -1288,6 +1323,9 @@ def _http(method, url, tok, data=None, ctype="application/json", raw=None, sleep
             clean_url = _redact_token(url.split("?")[0], tok)
             detail = _redact_token(str(e), tok)[:400]
             raise SystemExit(f"{method} {clean_url}: invalid response or request ({type(e).__name__}: {detail})") from None
+
+
+_DEFAULT_HTTP = _http
 
 
 def _persist_zenodo_draft_slot(pack, kind, draft_id, reserved_doi=None, prior_concept_doi=None):
@@ -1444,10 +1482,25 @@ def publish_zenodo(reg, pack, sandbox=False, publish=True, api=None, http_fn=Non
     _persist_zenodo_draft_slot(
         pack, kind, dep["id"], reserved_doi=init_reserved, prior_concept_doi=prior_concept_doi
     )
-    for f in dep.get("files", []):
-        use_http("DELETE", f"{api}/api/deposit/depositions/{dep['id']}/files/{f['id']}", tok)
-    use_http("PUT", f"{dep['links']['bucket']}/{pdf_path.name}", tok, raw=pdf_path.read_bytes(), ctype="application/octet-stream")
-    use_http("PUT", f"{dep['links']['bucket']}/{zpath.name}", tok, raw=zpath.read_bytes(), ctype="application/octet-stream")
+    want = {p.name: _size_md5(p) for p in (pdf_path, zpath)}
+    kept = set()
+    for f in dep.get("files") or []:
+        fn = f.get("filename")
+        chk = str(f.get("checksum") or "").strip().lower().removeprefix("md5:")
+        fsz = f.get("filesize")
+        try:
+            sz_ok = fsz is None or (not isinstance(fsz, bool) and int(fsz) == want[fn][0])
+        except (KeyError, TypeError, ValueError):
+            sz_ok = False
+        if fn in want and fn not in kept and chk and chk == want[fn][1] and sz_ok:
+            kept.add(fn)
+        else:
+            use_http("DELETE", f"{api}/api/deposit/depositions/{dep['id']}/files/{f['id']}", tok)
+    stream_raw = http_fn is None and _http is _DEFAULT_HTTP
+    for p in (pdf_path, zpath):
+        if p.name not in kept:
+            use_http("PUT", f"{dep['links']['bucket']}/{p.name}", tok,
+                     raw=p if stream_raw else p.read_bytes(), ctype="application/octet-stream")
     meta = json.loads((d / "zenodo.json").read_text())
     dep = use_http("PUT", f"{api}/api/deposit/depositions/{dep['id']}", tok, {"metadata": meta}) or dep
     reserved = ((dep.get("metadata") or {}).get("prereserve_doi") or {}).get("doi") or init_reserved
@@ -1646,7 +1699,7 @@ def publish_hf(reg, pack, repo_id=None, private=False, run_fn=None):
              repo_id, str(root), str(tf), entry["version"], "1" if private else "0"],
             capture_output=True,
             text=True,
-            timeout=900,
+            timeout=1740,
         )
     finally:
         tf.unlink(missing_ok=True)
