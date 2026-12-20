@@ -1,0 +1,352 @@
+# Pre-build factual audit for Burger, Nemesh, Yoo, Muratoglu, ..., Macosko, Ichihara, and McCarroll, Cell 189(23), 7369-7385.e1-e18 (2026-11-12).
+
+doi = "10.1016/j.cell.2026.10.026"
+pmid = "43020022"
+preprint_doi = "10.64898/2026.03.20.713160"
+title = "Common variation of cell abundances and gene expression in the human striatum"
+checked_at = "2026-12-20"
+collection = "bican-2026"
+feasible = true
+estimated_open_bytes = 54724092905
+needs_cluster = true
+needs_gpu = false
+
+[[sources]]
+name = "Zenodo open single-nucleus RNA-seq release (record 24403272: 68 village AnnData .h5ad files plus README.md, totaling 49,764,475,587 bytes)"
+url = "https://zenodo.org/records/24403272"
+access = "open"
+terms = "Creative Commons Attribution 4.0 International (CC-BY-4.0; version DOI 10.5281/zenodo.24403272, concept DOI 10.5281/zenodo.24403271, published 2026-12-03, linked isPublishedIn pmid:43020022). Unauthenticated HTTPS downloads verified via Zenodo REST API and HDF5 magic-byte range probe: 68 village .h5ad files (49,764,462,851 B across 16 CaH, 14 DFC, 10 Pu, 9 NACc, 9 NACs, 3 NAC, and 7 ic files) plus README.md (12,736 B, md5 c26ea2b8a59475862ede8e96c2100f78, sha256 ceb42b34df3d9bfa7f96bb01945f46b459d9ef195e5b42fadfa1a71c1dcb1899). Contains ~3.9 million post-QC, post-doublet-removal singlet nuclei from 178 donors with CellBender-corrected UMI counts in sparse CSR X, donor/sample/outlier/taxonomy columns in obs, Ensembl IDs and gene_symbol in var, and shared global UMAP coordinates in obsm['X_umap']. Pre-doublet-removal nuclei required for Figure 1D are not retained."
+terms_url = "https://creativecommons.org/licenses/by/4.0/"
+retrieved_at = "2026-12-20"
+
+[[sources]]
+name = "Cell open-access Supplemental Information on Elsevier Open CDN (Document S1 mmc1.pdf and Tables S2, S4, S5, S7, S8, S13 mmc2-mmc7.xlsx totaling 21,625,492 bytes; plus combined article and Document S1 mmc8.pdf 38,215,248 bytes)"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0092867426012766-mmc1.pdf"
+access = "open"
+terms = "Creative Commons Attribution 4.0 International (CC-BY-4.0; verified via Crossref version-of-record license, Europe PMC license cc by, and published PDF page 2 footer for PII S0092-8674(26)01276-6). All eight Elsevier Open CDN files verified HTTP 200 with exact byte sizes, MD5, and SHA-256 checksums: mmc1.pdf Document S1 (6,551,128 B, md5 f3da00509169e039cac0d92ccf865e59, sha256 2b8f9655cc7e84d0b2962ab41534c1a319fc1b6d6c45a30969431621050858cc), mmc2.xlsx Table S2 donor demographics (856,973 B, md5 09a9071431724a7ac2a9104774b4090c, sha256 0b80efd855889ddd606e15420270dabd93d20495202cb0ecccd8a39469d33ae8), mmc3.xlsx Table S4 cross-region correlations (853,733 B, md5 3a98aa1e9eb7ffd6fb5a9ec4b5537fc5, sha256 330030b801fe4306f24a8dad1eb7996ab95fae9d6657d6f4a7aad344cc7dc241), mmc4.xlsx Table S5 beta-binomial regression (85,489 B, md5 fcf3c74247b3e872d1fb9e802a9a81c3, sha256 bbed8b2436c1e1b890064b007bb2554bca2a0f528d6923cf32b056165a406105), mmc5.xlsx Table S7 age DE GSEA (11,617,199 B, md5 736b74546bdf62a25820589deed73e9f, sha256 414a751687454f1b22ceebcee8c0c4197f068eb4e57a10537943e058c1372f54), mmc6.xlsx Table S8 donor counts by cell type and region (829,363 B, md5 df0b001ffcfd2df5bd3ce51ac62f8b03, sha256 802bb11f9b65e0804282f0dac0adf1cce52b3adb047eaadbdc63fc814ec4cb76), mmc7.xlsx Table S13 complete-metadata DE (831,607 B, md5 0aaf1e104d23d3b9a3a5c603ed1dde82, sha256 d5827fa123763d8bfaa1367eab2fd025d97d554f30ea8c2f9a4968c5e0478461), and mmc8.pdf combined article plus Document S1 PDF (38,215,248 B, md5 b34819fb56373aa6c6e62b5536dbafb8, sha256 71d37616b04433886f1af147fd5727099fa6429bc2f36fa42afbdcbbde0520bb; excluded from estimated_open_bytes because it duplicates the article and mmc1.pdf)."
+terms_url = "https://creativecommons.org/licenses/by/4.0/"
+retrieved_at = "2026-12-20"
+
+[[sources]]
+name = "Striatal Zones Portal Google Cloud Storage bucket (donor s5 human Slide-tags object s5_all_cells.qs 4,829,665,938 bytes and metadata Human_Slidetags_cell_metadata_all_cells.csv.gz 108,325,888 bytes; 4,937,991,826 bytes total)"
+url = "https://storage.googleapis.com/striatalzones/data/human_slidetags/all_cells_by_donor/s5_all_cells.qs"
+access = "open"
+terms = "Public open-access Google Cloud Storage bucket maintained by the Macosko Lab at the Broad Institute for Kraft, Lee, Gao et al., Cell 2026 (DOI 10.1016/j.cell.2026.10.029, PMID 43020021; companion NeMO archive collection nemo:dat-aqicdbo carries CC-BY-4.0 under BICAN/BICCN Terms of Use; portal pages at https://braincelldata.org/striatalzones/ do not display an additional standalone license file). Unauthenticated HTTPS downloads verified via range GET and magic bytes: s5_all_cells.qs (4,829,665,938 B, GCS ETag/MD5 41b83d9b044afbf4921d8c4a97d56af7, qs v2 header) and Human_Slidetags_cell_metadata_all_cells.csv.gz (108,325,888 B, md5 49bc84cfbc17bdf257ca4b14a0960eeb, sha256 0bf90a9272653899b08a3ad226b193ac3daf929a71f7165f2aa681cc7db22acb, gzip header). Used for Figure 3E-3H spatial OPC and marker-gene validation."
+terms_url = "https://braincelldata.org/striatalzones/"
+retrieved_at = "2026-12-20"
+
+[[sources]]
+name = "Author analysis code archive on Zenodo (record 18788192, v0.1.0, 435,102 bytes) and GitHub repository (broadinstitute/bican-mccarroll-manuscript1)"
+url = "https://zenodo.org/records/18788192"
+access = "open"
+terms = "MIT License (Copyright 2025-2026 Broad Institute; verified inside Zenodo record 10.5281/zenodo.18788192, concept DOI 10.5281/zenodo.18788191, published 2026-02-26, version v0.1.0, file broadinstitute/bican-mccarroll-manuscript1-v0.1.0.zip 435,102 B, md5 69c81030b62a8d7e18b4460a5ecf3a7e, sha256 b4e011b263e8589294ccc01ee2e51faec1f515a68464a24081a43568cf959099, commit 067485a; linked isSupplementTo https://github.com/broadinstitute/bican-mccarroll-manuscript1/tree/v0.1.0, RRID:SCR_028041). Contains R packages and Python scripts for cell-type proportion, differential expression, eQTL, and figure generation; serves as methodological reference for clean-room pure-Python recipes."
+terms_url = "https://opensource.org/licenses/MIT"
+retrieved_at = "2026-12-20"
+
+[[sources]]
+name = "NeMO Archive collection nemo:dat-pu20xdm (Inter-individual variation of the adult human striatum)"
+url = "https://assets.nemoarchive.org/collection/nemo:dat-pu20xdm"
+access = "controlled"
+terms = "NeMO landing page resolves HTTP 200 under BICAN parent collection nemo:col-n6b0x7w (grant nemo:prj-hqeuy8h, UM1MH130966), lists Access open and License 'No license listed', explicitly reports 'No download URLs listed for this collection' and 'No storage breakdown available for this collection' as of 2026-12-20, and notes 'Controlled Access: Linked clinical and subject-level metadata requires dbGaP authorization'. Donor 30x whole-genome sequencing VCF genotypes required to reproduce Figure 6A-6C cis-eQTL analyses are controlled under dbGaP, and genome-wide tensorQTL summary matrices are not publicly posted."
+terms_url = "https://nemoarchive.org/resources/data-download"
+retrieved_at = "2026-12-20"
+
+[[sources]]
+name = "McCarroll Lab BICAN interactive web browser (bican.mccarrolllab.org/app/bican, RRID:SCR_028065)"
+url = "https://bican.mccarrolllab.org/app/bican"
+access = "missing"
+terms = "Interactive R Shiny Server explorer presenting single-gene plots across Gene expression, eQTLs, MDS plots, and Donors tabs under the BICAN-BY-NR Data Use License (attribution and no re-identification; https://brain-bican.org/bican-by-nr). Points back to NeMO accession nemo:dat-pu20xdm for raw datasets, exposes no bulk download URLs for genome-wide tensorQTL summary matrices (Figure 6A-6C) or pre-doublet nuclei objects (Figure 1D), and currently serves an incomplete TLS intermediate certificate chain that fails strict certificate verification."
+terms_url = "https://brain-bican.org/bican-by-nr"
+retrieved_at = "2026-12-20"
+
+# --- Figure 1 (5 panels: 1A-1E; 3 open reproducible, 2 not reproducible) ---
+
+[[panels]]
+figure = "Figure 1A"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "BioRender conceptual workflow schematic of multi-donor village snRNA-seq data generation and computational processing."
+
+[[panels]]
+figure = "Figure 1B"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Horizontal bar chart of donor and nuclei counts across CaH, Pu, NAC, ic, and DFC computed from all 68 Zenodo 24403272 village .h5ad files (top BioRender anatomical brain diagrams are schematic illustrations excluded as a qualified sub-element)."
+
+[[panels]]
+figure = "Figure 1C"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Global 2D UMAP of ~3.9 million singlet nuclei from obsm['X_umap'] and in_global_umap across all 68 Zenodo 24403272 village .h5ad files colored by major cell class with 15 subpopulation callouts."
+
+[[panels]]
+figure = "Figure 1D"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Pre-doublet-removal subcluster UMAPs and Dropulation genotypic doublet fraction bar plots for D2 SMYD2-HTR7 SPN and committed oligodendrocyte precursor (COP); Zenodo 24403272 README confirms only post-QC, post-doublet-removal singlet nuclei are retained."
+
+[[panels]]
+figure = "Figure 1E"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Stacked bar chart of major cell-type proportions across 131 core CaH donors ordered by ascending age from Zenodo 24403272 village .h5ad metadata."
+
+# --- Figure 2 (9 panels: 2A-2I; all 9 open reproducible) ---
+
+[[panels]]
+figure = "Figure 2A"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Faceted boxplots of major glial and neuronal cell-type fractions across CaH (n=131), Pu (n=104), NAC (n=97), ic (n=59), and DFC (n=124) core donors from Zenodo 24403272 village .h5ad metadata."
+
+[[panels]]
+figure = "Figure 2B"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Four-panel glial cell-type proportion scatterplots comparing CaH and Pu across 98 shared core donors with Spearman rho and 498-test BH-adjusted p values (cross-checked against Table S4 mmc3.xlsx)."
+
+[[panels]]
+figure = "Figure 2C"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Four-panel glial cell-type proportion scatterplots comparing CaH and DFC across 114 shared core donors with Spearman rho and 498-test BH-adjusted p values (cross-checked against Table S4 mmc3.xlsx)."
+
+[[panels]]
+figure = "Figure 2D"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Boxplots of the D1/D2 SPN ratio across CaH (n=131), Pu (n=104), and NAC (n=97) core donors with paired Wilcoxon signed-rank p values."
+
+[[panels]]
+figure = "Figure 2E"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Four-facet boxplots of striatal interneuron subtype abundances relative to SPNs across CaH, Pu, and NAC core donors with 12-test BH-adjusted paired Wilcoxon signed-rank p values."
+
+[[panels]]
+figure = "Figure 2F"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Cross-region scatterplot of D1/D2 SPN ratio in CaH versus Pu across 98 core donors with Spearman rho and 498-test BH-adjusted p value."
+
+[[panels]]
+figure = "Figure 2G"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Cross-region scatterplot of GABAergic PTHLH-PVALB interneuron abundance relative to SPNs in CaH versus Pu across 98 core donors with Spearman rho and 498-test BH-adjusted p value."
+
+[[panels]]
+figure = "Figure 2H"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Cross-region scatterplot of GABAergic TAC3-PLPP4 interneuron abundance relative to SPNs in CaH versus Pu across 98 core donors with Spearman rho and 498-test BH-adjusted p value."
+
+[[panels]]
+figure = "Figure 2I"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Age-associated decline of TAC3-PLPP4 interneuron fraction relative to TAC3 plus SPNs in CaH (n=131 core donors) with beta-binomial regression curve, 95% CI ribbon, and Spearman correlation (cross-checked against Table S5 mmc4.xlsx)."
+
+# --- Figure 3 (10 panels: 3A-3J; 9 open reproducible, 1 un-deposited histology micrograph) ---
+
+[[panels]]
+figure = "Figure 3A"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Five-region scatterplots of OPC proportion versus donor age across CaH, Pu, NAC, ic, and DFC with beta-binomial regression curves, 95% CI ribbons, and Spearman correlations (cross-checked against Table S5 mmc4.xlsx)."
+
+[[panels]]
+figure = "Figure 3B"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "5x5 cross-region Spearman correlation heatmap of age-adjusted OPC fraction residuals (observed minus age-expected fractions) from Zenodo 24403272 village .h5ad metadata."
+
+[[panels]]
+figure = "Figure 3C"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Regional boxplots showing the fraction of OPC nuclei belonging to OPC cluster 0 versus cluster 1 across all five brain regions from Zenodo 24403272 sub_cluster annotations."
+
+[[panels]]
+figure = "Figure 3D"
+reproducible = false
+access = "missing"
+needs = "not_reproducible"
+note = "Brightfield Nissl histology micrograph of one coronal human striatum tissue section; raw brightfield histology images are not deposited."
+
+[[panels]]
+figure = "Figure 3E"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Human striatum Slide-tags spatial transcriptomics map of donor s5 displaying oligodendrocytes, matrix SPNs, and striosome SPNs from Striatal Zones GCS s5_all_cells.qs and Human_Slidetags_cell_metadata_all_cells.csv.gz."
+
+[[panels]]
+figure = "Figure 3F"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Spatial distribution of OPC nuclei in the human striatum Slide-tags section of donor s5 from Striatal Zones GCS s5_all_cells.qs and Human_Slidetags_cell_metadata_all_cells.csv.gz."
+
+[[panels]]
+figure = "Figure 3G"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Spatial log-normalized expression of gray-matter OPC cluster 0 marker SHISA6 across OPC nuclei in Slide-tags donor s5 from Striatal Zones GCS s5_all_cells.qs."
+
+[[panels]]
+figure = "Figure 3H"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Spatial log-normalized expression of white-matter OPC cluster 1 marker CDH19 across OPC nuclei in Slide-tags donor s5 from Striatal Zones GCS s5_all_cells.qs."
+
+[[panels]]
+figure = "Figure 3I"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Age-associated decline of OPC cluster 0 proportion (fraction of all nuclei) in CaH with beta-binomial regression curve, 95% CI ribbon, and Spearman correlation (cross-checked against Table S5 mmc4.xlsx)."
+
+[[panels]]
+figure = "Figure 3J"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Age-associated decline of OPC cluster 1 proportion (fraction of all nuclei) in internal capsule with beta-binomial regression curve, 95% CI ribbon, and Spearman correlation (cross-checked against Table S5 mmc4.xlsx)."
+
+# --- Figure 4 (9 panels: 4A-4I; all 9 open reproducible) ---
+
+[[panels]]
+figure = "Figure 4A"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Pseudobulk mixed-effects differential expression volcano plot of sex differences in astrocytes colored by autosome, X, and Y chromosome from Zenodo 24403272 raw CellBender counts."
+
+[[panels]]
+figure = "Figure 4B"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Pseudobulk mixed-effects differential expression volcano plot of age-associated gene expression changes (log2 fold change per decade) in astrocytes from Zenodo 24403272 raw CellBender counts."
+
+[[panels]]
+figure = "Figure 4C"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Scatterplot comparing age-associated log2 fold changes per decade between CaH D1 matrix SPNs and CaH D2 matrix SPNs."
+
+[[panels]]
+figure = "Figure 4D"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Scatterplot comparing age-associated log2 fold changes per decade between CaH D1 matrix SPNs and NAC D1 matrix SPNs."
+
+[[panels]]
+figure = "Figure 4E"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Scatterplot comparing age-associated log2 fold changes per decade between striatal astrocytes and cortical astrocytes."
+
+[[panels]]
+figure = "Figure 4F"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Scatterplot comparing age-associated log2 fold changes per decade between CaH OPCs and CaH astrocytes."
+
+[[panels]]
+figure = "Figure 4G"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "22x22 pairwise signed Spearman rho-squared correlation heatmap of age-associated gene-expression changes across neuronal and glial populations."
+
+[[panels]]
+figure = "Figure 4H"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "k-means clustering (k=18) heatmap of age-associated gene-expression changes across 18 brain cell types computed from Zenodo 24403272 pseudobulk differential expression results."
+
+[[panels]]
+figure = "Figure 4I"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Bar chart of transcriptome-wide age-associated differential expression impact (TRADE) across cell types, including nucleus-downsampled comparison."
+
+# --- Figure 5 (4 panels: 5A-5D; all 4 open reproducible) ---
+
+[[panels]]
+figure = "Figure 5A"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "150-donor by 56-gene expression aging heatmap in CaH D1 matrix SPNs ordered by ascending age and rescaled to 10th-90th percentile transcripts per million across 7 biological pathway groups."
+
+[[panels]]
+figure = "Figure 5B"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "Four-panel scatterplots of elastic-net RNA-expression-predicted age versus chronological age in CaH cell types with +/- 1 SD error bars and generalized additive model fit."
+
+[[panels]]
+figure = "Figure 5C"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "10x10 pairwise correlation heatmap of GAM-corrected RNA age-prediction residuals across CaH cell types (cross-checked against Table S14 in Document S1 mmc1.pdf)."
+
+[[panels]]
+figure = "Figure 5D"
+reproducible = true
+access = "open"
+needs = "cluster"
+note = "10x10 pairwise Jaccard index heatmap quantifying overlap of predictive genes selected by cell-type-specific elastic-net aging models in CaH."
+
+# --- Figure 6 (3 panels: 6A-6C; require dbGaP-controlled donor WGS genotypes / un-deposited tensorQTL matrices) ---
+
+[[panels]]
+figure = "Figure 6A"
+reproducible = false
+access = "controlled"
+needs = "not_reproducible"
+note = "Genotype-stratified expression violin plots for XRRA1 (rs10899052), NPAS3 (rs61980314), and CEP112 (rs7209037) across striatal and cortical cell types; requires dbGaP-controlled 30x donor whole-genome sequencing VCF genotypes."
+
+[[panels]]
+figure = "Figure 6B"
+reproducible = false
+access = "controlled"
+needs = "not_reproducible"
+note = "k-means clustering (k=13) heatmap of 9,825 cis-eQTL standardized effect sizes across cell types; requires dbGaP-controlled donor WGS genotypes to run tensorQTL, and genome-wide tensorQTL summary matrices are not publicly posted (summary eGene counts appear in Tables S9-S11 of Document S1)."
+
+[[panels]]
+figure = "Figure 6C"
+reproducible = false
+access = "controlled"
+needs = "not_reproducible"
+note = "Hierarchically clustered pairwise signed Spearman rho-squared correlation heatmap of genome-wide cis-eQTL effects across cell types; requires dbGaP-controlled donor WGS genotypes or un-deposited genome-wide tensorQTL summary matrices."

@@ -73,6 +73,7 @@ collection = ["BICAN basal ganglia 2026"]
 doi = "10.1016/j.cell.2026.10.026"
 short = "human-striatum-donor-variation"
 pmid = "43020022"
+preprint_doi = "10.64898/2026.03.20.713160"
 title = "Common variation of cell abundances and gene expression in the human striatum"
 first_author = "Steven C. Burger"
 senior_author = "Steven A. McCarroll"
@@ -81,8 +82,15 @@ year = 2026
 oa_status = "hybrid"
 [paper.tags]
 species = ["Human"]
-tissue_cell = ["Caudate nucleus", "Putamen", "Nucleus accumbens", "Cerebral cortex"]
-data_type = ["Single-nucleus RNA-seq", "Whole-genome sequencing", "Bulk RNA-seq", "GWAS and genetic association"]
+tissue_cell = ["Striatum", "Caudate nucleus", "Putamen", "Nucleus accumbens", "Cerebral cortex"]
+data_type = [
+  "Single-nucleus RNA-seq",
+  "Spatial transcriptomics",
+  "Whole-genome sequencing",
+  "Bulk RNA-seq",
+  "GWAS and genetic association",
+  "Neuropathology and histology",
+]
 disease = ["None (healthy donors)"]
 collection = ["BICAN basal ganglia 2026"]
 
