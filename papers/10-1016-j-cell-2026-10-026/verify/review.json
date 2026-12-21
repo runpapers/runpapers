@@ -1,0 +1,28 @@
+{
+ "pack_hash": "994e71e2cd6081f53515eaf4c533c8faa6a5d7d6b4fc4e9264868be2f115ea6a",
+ "version": "0.1.0",
+ "at": "2026-12-21T02:15:01-05:00",
+ "by": "RunPapers",
+ "verdict": "pass",
+ "note": "Round 3 PASS at content hash 994e71e2. All four round-2 problems are fixed. Figure 4H now pins the k-means start that reproduces the printed grouping: all 18 clusters match the print in order, dominant cell type and direction, including the narrow OPC-up cluster 13 and the wide microglia-up cluster 17, and an independent rerun of the shipped recipe on 6 instead of 16 cores gave byte-identical figure and metrics. The lower-error grouping, in which the OPC-up genes merge into a diffuse block, is recorded as a discrepancy, and the instructions say the printed layout is one of several near-equal solutions. The seed-sensitive Figure 5D D1/D2 matrix overlap is now a discrepancy with its 12-seed range; the remaining Figure 5D checks hold at all 12 seeds. The Figure 5C offset cause is labelled untested. Every recipe has at least 2x headroom over its measured 16-core time. Open nits: the Lloyd-sweep sentence in the 4H notes gives 28,131-28,136 for runs that span 28,129-28,185; the declared run times assume a 16-core machine, so on a 4- to 8-core laptop the runner would stop fig4hi, fig4g, fig5b and fig5cd before they finish (stated in the instructions; consider declaring times for 4 cores).",
+ "figures": {
+  "fig1b": "pass: unchanged since round 2",
+  "fig1c": "pass: unchanged",
+  "fig1e": "pass: unchanged",
+  "fig2a": "pass: unchanged",
+  "fig2bc": "pass: unchanged",
+  "fig2de": "pass: unchanged; method difference documented",
+  "fig2fghi": "pass: unchanged; p-value notes accurate",
+  "fig3a": "pass: unchanged",
+  "fig3bc": "pass: printed values required and reproduced; corrected panel labelled",
+  "fig3efgh": "pass: memory declared 28 GB vs 24 GB peak",
+  "fig3ij": "pass: unchanged",
+  "fig4ab": "pass: time limit raised to 25 min",
+  "fig4cdef": "pass: time limit raised to 30 min",
+  "fig4g": "pass: unchanged; 2.1x time headroom on 16 cores",
+  "fig4hi": "pass: pinned start reproduces all 18 printed clusters; byte-identical on 6 cores; lower-error grouping recorded; nit Lloyd range in note; needs about 87 min on 6 cores vs 45 min limit",
+  "fig5a": "pass: time limit raised to 10 min",
+  "fig5b": "pass: time limit raised to 60 min",
+  "fig5cd": "pass: 5D D1/D2 matrix overlap now a seed-range discrepancy; other 5D checks hold at 12 seeds; 5C offset cause labelled untested"
+ }
+}

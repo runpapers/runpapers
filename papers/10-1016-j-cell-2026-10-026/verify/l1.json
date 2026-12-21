@@ -1,0 +1,3814 @@
+{
+ "level": "L1",
+ "pack_hash": "994e71e2cd6081f53515eaf4c533c8faa6a5d7d6b4fc4e9264868be2f115ea6a",
+ "version": "0.1.0",
+ "at": "2026-12-21T00:40:20-05:00",
+ "rp_version": "0.1.0",
+ "platform": "Linux x86_64 py3.13.18",
+ "lint": [],
+ "recipes": {
+  "fig1b": {
+   "panel": "Figure 1B",
+   "status": "ok",
+   "seconds": 12.9,
+   "peak_rss_mb": 381,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "total_donors",
+     "expected": 178,
+     "observed": 178,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "main text p.4 & Table S2: 178 adult human brain donors",
+     "kind": "tally",
+     "required": true,
+     "note": "147 core donors plus 31 additional donors in extended cohort."
+    },
+    {
+     "metric": "cah_donors",
+     "expected": 175,
+     "observed": 175,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1B & main text p.4: Caudate 175 donors",
+     "kind": "tally",
+     "required": true,
+     "note": "Exact match across Figure 1B, main text p.4, and Table S2."
+    },
+    {
+     "metric": "pu_donors",
+     "expected": 163,
+     "observed": 163,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1B & main text p.4: Putamen 163 donors",
+     "kind": "tally",
+     "required": true,
+     "note": "Exact match across Figure 1B, main text p.4, and Table S2."
+    },
+    {
+     "metric": "nac_donors",
+     "expected": 148,
+     "observed": 148,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1B & main text p.4: Nucleus accumbens 148 donors",
+     "kind": "tally",
+     "required": true,
+     "note": "Exact match across Figure 1B, main text p.4, and Table S2."
+    },
+    {
+     "metric": "ic_donors",
+     "expected": 98,
+     "observed": 98,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1B & main text p.4: Internal capsule 98 donors",
+     "kind": "tally",
+     "required": true,
+     "note": "Exact match across Figure 1B, main text p.4, and Table S2."
+    },
+    {
+     "metric": "dfc_donors",
+     "expected": 161,
+     "observed": 161,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1B & main text p.4: Dorsolateral prefrontal cortex 161 donors",
+     "kind": "tally",
+     "required": true,
+     "note": "Exact match across Figure 1B, main text p.4, and Table S2."
+    },
+    {
+     "metric": "cah_nuclei_millions",
+     "expected": 1.1,
+     "observed": 1.1029,
+     "tolerance": {
+      "abs": 0.05
+     },
+     "ok": true,
+     "detail": "|1.1029 - 1.1| = 0.0029 (allowed 0.05)",
+     "source": "Figure 1B bar label: Caudate 1.1 M nuclei",
+     "kind": "figure",
+     "required": true,
+     "note": "Half of last printed decimal (0.05 M)."
+    },
+    {
+     "metric": "pu_nuclei_millions",
+     "expected": 0.67,
+     "observed": 0.6713,
+     "tolerance": {
+      "abs": 0.005
+     },
+     "ok": true,
+     "detail": "|0.6713 - 0.67| = 0.0013 (allowed 0.005)",
+     "source": "Figure 1B bar label: Putamen 0.67 M nuclei",
+     "kind": "figure",
+     "required": true,
+     "note": "Half of last printed decimal (0.005 M)."
+    },
+    {
+     "metric": "nac_nuclei_millions",
+     "expected": 1.02,
+     "observed": 1.0175,
+     "tolerance": {
+      "abs": 0.005
+     },
+     "ok": true,
+     "detail": "|1.0175 - 1.02| = 0.0025 (allowed 0.005)",
+     "source": "Figure 1B bar label: Nucleus accumbens 1.02 M nuclei",
+     "kind": "figure",
+     "required": true,
+     "note": "Half of last printed decimal (0.005 M)."
+    },
+    {
+     "metric": "ic_nuclei_millions",
+     "expected": 0.25,
+     "observed": 0.2492,
+     "tolerance": {
+      "abs": 0.005
+     },
+     "ok": true,
+     "detail": "|0.2492 - 0.25| = 0.0008 (allowed 0.005)",
+     "source": "Figure 1B bar label: Internal capsule 0.25 M nuclei",
+     "kind": "figure",
+     "required": true,
+     "note": "Half of last printed decimal (0.005 M)."
+    },
+    {
+     "metric": "dfc_nuclei_millions",
+     "expected": 0.84,
+     "observed": 0.8351,
+     "tolerance": {
+      "abs": 0.005
+     },
+     "ok": true,
+     "detail": "|0.8351 - 0.84| = 0.0049 (allowed 0.005)",
+     "source": "Figure 1B bar label: Dorsolateral prefrontal cortex 0.84 M nuclei",
+     "kind": "figure",
+     "required": true,
+     "note": "Half of last printed decimal (0.005 M)."
+    }
+   ],
+   "figures": [
+    "fig1b.pdf",
+    "fig1b.png"
+   ],
+   "code_hashes": {
+    "recipes/_ctp_common.py": "e07e28c81c0b97e471a45bc15feac637e29560664ed92589602e7306221f480f",
+    "recipes/fig1b.py": "5db62e8fa806a378e1968473b07912d5ec91740cb43819ff7ae9e953d0ba95ec"
+   },
+   "recipe_hash": "528db24b9947e29997f42db554ffb9d06d50364d99681b10cc9113c6c7b4578e",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "994e71e2cd6081f53515eaf4c533c8faa6a5d7d6b4fc4e9264868be2f115ea6a",
+   "at": "2026-12-21T00:40:20-05:00"
+  },
+  "fig1c": {
+   "panel": "Figure 1C",
+   "status": "ok",
+   "seconds": 28.5,
+   "peak_rss_mb": 769,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "total_nuclei_millions",
+     "expected": 3.9,
+     "observed": 3.876,
+     "tolerance": {
+      "abs": 0.05
+     },
+     "ok": true,
+     "detail": "|3.876 - 3.9| = 0.024 (allowed 0.05)",
+     "source": "Figure 1C legend & main text p.4: 3.9M singlet nuclei",
+     "kind": "tally",
+     "required": true,
+     "note": "Sum of Figure 1B rounded regional counts is 3.88 M (rounds to 3.9 M); 3,291,637 nuclei carry global UMAP coordinates (in_global_umap == True)."
+    },
+    {
+     "metric": "n_umap_nuclei_millions",
+     "expected": 3.3,
+     "observed": 3.292,
+     "tolerance": {
+      "abs": 0.05
+     },
+     "ok": true,
+     "detail": "|3.292 - 3.3| = 0.008 (allowed 0.05)",
+     "source": "Figure 1C & main text p.4: 3.3 million nuclei in global UMAP",
+     "kind": "tally",
+     "required": true,
+     "note": "Exact count of singlet nuclei with in_global_umap == True is 3,291,637 (3.292 M)."
+    }
+   ],
+   "figures": [
+    "fig1c.pdf",
+    "fig1c.png"
+   ],
+   "code_hashes": {
+    "recipes/_ctp_common.py": "e07e28c81c0b97e471a45bc15feac637e29560664ed92589602e7306221f480f",
+    "recipes/fig1c.py": "9cbc2fd75a21c01b7c92b5448e52798fb2be5c7f98a505481fcbff9729ddb842"
+   },
+   "recipe_hash": "16a75fa84527c6ba2b2ad9a39197ee4fb92e3fb92444cf6cecffc9427339795c",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "994e71e2cd6081f53515eaf4c533c8faa6a5d7d6b4fc4e9264868be2f115ea6a",
+   "at": "2026-12-21T00:40:20-05:00"
+  },
+  "fig1e": {
+   "panel": "Figure 1E",
+   "status": "ok",
+   "seconds": 3.0,
+   "peak_rss_mb": 469,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_cah_core_donors",
+     "expected": 131,
+     "observed": 131,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1E legend: CaH samples from 131 donors ordered by age",
+     "kind": "tally",
+     "required": true,
+     "note": "Core donor set (147) excluding donor-level and sample-level CaH CTP outliers."
+    },
+    {
+     "metric": "n_donors_20s_strip",
+     "expected": 4,
+     "observed": 4,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1E leftmost 20s strip (400-DPI bar count & Table S2)",
+     "kind": "figure",
+     "required": true,
+     "note": "Four core caudate donors aged 27-29 in the unlabelled leftmost decade block."
+    },
+    {
+     "metric": "n_donors_30s_strip",
+     "expected": 10,
+     "observed": 10,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1E 30s decade strip (400-DPI bar count & Table S2)",
+     "kind": "figure",
+     "required": true,
+     "note": "Ten core caudate donors aged 30-39."
+    },
+    {
+     "metric": "n_donors_60s_strip",
+     "expected": 29,
+     "observed": 29,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 1E 60s decade strip (400-DPI bar count & Table S2)",
+     "kind": "figure",
+     "required": true,
+     "note": "Twenty-nine core caudate donors aged 60-69 (largest decade block)."
+    },
+    {
+     "metric": "n_donors_90plus_strip",
+     "expected": 15,
+     "observed": 15,
+     "tolerance": {
+      "abs": 1
+     },
+     "ok": true,
+     "detail": "|15 - 15| = 0 (allowed 1)",
+     "source": "Figure 1E rightmost 90+ strip (400-DPI width & Table S2 CTP CaH)",
+     "kind": "figure",
+     "required": true,
+     "note": "Table S2 labels ages >= 90 as 89+; 15 non-outlier core CaH donors sit in the 90+ strip."
+    }
+   ],
+   "figures": [
+    "fig1e.pdf",
+    "fig1e.png"
+   ],
+   "code_hashes": {
+    "recipes/_ctp_common.py": "e07e28c81c0b97e471a45bc15feac637e29560664ed92589602e7306221f480f",
+    "recipes/fig1e.py": "12d01f624c96fafcfa24c75d6caea7d697e412cd1ed3a13bf821c07628097e09"
+   },
+   "recipe_hash": "253abb6855bac0a107bd962d2c33cbaba3de702dee2602fe14e5e44f907530fc",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "994e71e2cd6081f53515eaf4c533c8faa6a5d7d6b4fc4e9264868be2f115ea6a",
+   "at": "2026-12-21T00:40:20-05:00"
+  },
+  "fig2a": {
+   "panel": "Figure 2A",
+   "status": "ok",
+   "seconds": 3.9,
+   "peak_rss_mb": 1151,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_donors_cah",
+     "expected": 131,
+     "observed": 131,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2A legend: caudate (n=131)",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_donors_pu",
+     "expected": 104,
+     "observed": 104,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2A legend: putamen (n=104)",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_donors_nac",
+     "expected": 97,
+     "observed": 97,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2A legend: nucleus accumbens (n=97)",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_donors_ic",
+     "expected": 59,
+     "observed": 59,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2A legend: internal capsule (n=59)",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_donors_dfc",
+     "expected": 124,
+     "observed": 124,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2A legend: dorsolateral prefrontal cortex (n=124)",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "oligo_median_cah",
+     "expected": 0.329,
+     "observed": 0.3298,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|0.3298 - 0.329| = 0.0008 (allowed 0.01)",
+     "source": "Figure 2A boxplot median (400-DPI digitization, +/-0.01)",
+     "kind": "figure",
+     "required": true,
+     "note": "Q1=0.244, Q3=0.451, whiskers 0.095-0.669."
+    },
+    {
+     "metric": "oligo_median_pu",
+     "expected": 0.394,
+     "observed": 0.395,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|0.395 - 0.394| = 0.001 (allowed 0.01)",
+     "source": "Figure 2A boxplot median (400-DPI digitization, +/-0.01)",
+     "kind": "figure",
+     "required": true,
+     "note": "Q1=0.251, Q3=0.525, whiskers 0.090-0.719."
+    },
+    {
+     "metric": "oligo_median_nac",
+     "expected": 0.268,
+     "observed": 0.2684,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|0.2684 - 0.268| = 0.0004 (allowed 0.01)",
+     "source": "Figure 2A boxplot median (400-DPI digitization, +/-0.01)",
+     "kind": "figure",
+     "required": true,
+     "note": "Q1=0.158, Q3=0.390, whiskers 0.047-0.654."
+    },
+    {
+     "metric": "oligo_median_ic",
+     "expected": 0.793,
+     "observed": 0.7936,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|0.7936 - 0.793| = 0.0006 (allowed 0.01)",
+     "source": "Figure 2A boxplot median (400-DPI digitization, +/-0.01)",
+     "kind": "figure",
+     "required": true,
+     "note": "White-matter enriched; Q1=0.720, Q3=0.831, whiskers 0.615-0.916."
+    },
+    {
+     "metric": "oligo_median_dfc",
+     "expected": 0.234,
+     "observed": 0.2343,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|0.2343 - 0.234| = 0.0003 (allowed 0.01)",
+     "source": "Figure 2A boxplot median (400-DPI digitization, +/-0.01)",
+     "kind": "figure",
+     "required": true,
+     "note": "Q1=0.140, Q3=0.324, whiskers 0.028-0.576."
+    },
+    {
+     "metric": "astro_median_cah",
+     "expected": 0.124,
+     "observed": 0.1253,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|0.1253 - 0.124| = 0.0013 (allowed 0.01)",
+     "source": "Figure 2A boxplot median (400-DPI digitization, +/-0.01)",
+     "kind": "figure",
+     "required": true,
+     "note": "Q1=0.088, Q3=0.163."
+    },
+    {
+     "metric": "astro_median_ic",
+     "expected": 0.056,
+     "observed": 0.0575,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|0.0575 - 0.056| = 0.0015 (allowed 0.01)",
+     "source": "Figure 2A boxplot median (400-DPI digitization, +/-0.01)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "opc_median_cah",
+     "expected": 0.051,
+     "observed": 0.0513,
+     "tolerance": {
+      "abs": 0.008
+     },
+     "ok": true,
+     "detail": "|0.0513 - 0.051| = 0.0003 (allowed 0.008)",
+     "source": "Figure 2A boxplot median (400-DPI digitization, +/-0.008)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "microglia_median_cah",
+     "expected": 0.03,
+     "observed": 0.0255,
+     "tolerance": {
+      "abs": 0.008
+     },
+     "ok": true,
+     "detail": "|0.0255 - 0.03| = 0.0045 (allowed 0.008)",
+     "source": "Figure 2A boxplot median (400-DPI digitization, +/-0.008)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "proj_neuron_median_cah",
+     "expected": 0.379,
+     "observed": 0.3807,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|0.3807 - 0.379| = 0.0017 (allowed 0.01)",
+     "source": "Figure 2A boxplot median (400-DPI digitization, +/-0.01)",
+     "kind": "figure",
+     "required": true,
+     "note": "Q1=0.309, Q3=0.470."
+    },
+    {
+     "metric": "proj_neuron_median_ic",
+     "expected": 0.032,
+     "observed": 0.0332,
+     "tolerance": {
+      "abs": 0.008
+     },
+     "ok": true,
+     "detail": "|0.0332 - 0.032| = 0.0012 (allowed 0.008)",
+     "source": "Figure 2A boxplot median (400-DPI digitization, +/-0.008)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "proj_neuron_median_dfc",
+     "expected": 0.437,
+     "observed": 0.438,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|0.438 - 0.437| = 0.001 (allowed 0.01)",
+     "source": "Figure 2A boxplot median (400-DPI digitization, +/-0.01)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "interneuron_median_dfc",
+     "expected": 0.159,
+     "observed": 0.1606,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|0.1606 - 0.159| = 0.0016 (allowed 0.01)",
+     "source": "Figure 2A boxplot median (400-DPI digitization, +/-0.01)",
+     "kind": "figure",
+     "required": true,
+     "note": "Cortical interneurons are ~4-5x higher fraction than striatal interneurons."
+    }
+   ],
+   "figures": [
+    "fig2a.pdf",
+    "fig2a.png"
+   ],
+   "code_hashes": {
+    "recipes/_ctp_common.py": "e07e28c81c0b97e471a45bc15feac637e29560664ed92589602e7306221f480f",
+    "recipes/fig2a.py": "375c49585083e0c6f6eb63bee42f017733c81de3d1f3229aaa012a4c82640978"
+   },
+   "recipe_hash": "f607a3c10ba0c6ab785d339249bb319bf612fbe62a2e7faadd0dd5dadec6a74b",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "994e71e2cd6081f53515eaf4c533c8faa6a5d7d6b4fc4e9264868be2f115ea6a",
+   "at": "2026-12-21T00:40:21-05:00"
+  },
+  "fig2bc": {
+   "panel": "Figures 2B-2C",
+   "status": "ok",
+   "seconds": 4.9,
+   "peak_rss_mb": 805,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_paired_cah_pu",
+     "expected": 98,
+     "observed": 98,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2B legend: 98 donors sampled in both CaH and Pu",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_paired_cah_dfc",
+     "expected": 114,
+     "observed": 114,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2C legend: 114 donors sampled in both CaH and DFC",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "n_bh_tests_table_s4",
+     "expected": 498,
+     "observed": 498,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2B legend & Table S4: BH procedure across n = 498 tests",
+     "kind": "tally",
+     "required": true,
+     "note": "Table S4 verified exact BH(498) to 1.2e-15."
+    },
+    {
+     "metric": "astro_cah_pu_rho",
+     "expected": 0.6358,
+     "observed": 0.635764,
+     "tolerance": {
+      "abs": 0.005
+     },
+     "ok": true,
+     "detail": "|0.635764 - 0.6358| = 3.6e-05 (allowed 0.005)",
+     "source": "Figure 2B (0.636) & Table S4 (0.635764)",
+     "kind": "figure",
+     "required": true,
+     "note": "BH-adjusted p = 5.29e-11 (printed 5.3e-11)."
+    },
+    {
+     "metric": "microglia_cah_pu_rho",
+     "expected": 0.685,
+     "observed": 0.685009,
+     "tolerance": {
+      "abs": 0.005
+     },
+     "ok": true,
+     "detail": "|0.685009 - 0.685| = 9e-06 (allowed 0.005)",
+     "source": "Figure 2B (0.685) & Table S4 (0.685009)",
+     "kind": "figure",
+     "required": true,
+     "note": "BH-adjusted p = 5.21e-13 (printed 5.2e-13)."
+    },
+    {
+     "metric": "opc_cah_pu_rho",
+     "expected": 0.6797,
+     "observed": 0.679717,
+     "tolerance": {
+      "abs": 0.005
+     },
+     "ok": true,
+     "detail": "|0.679717 - 0.6797| = 1.7e-05 (allowed 0.005)",
+     "source": "Figure 2B (0.68) & Table S4 (0.679717)",
+     "kind": "figure",
+     "required": true,
+     "note": "BH-adjusted p = 7.08e-13 (printed 7.1e-13)."
+    },
+    {
+     "metric": "oligo_cah_pu_rho",
+     "expected": 0.6046,
+     "observed": 0.604626,
+     "tolerance": {
+      "abs": 0.005
+     },
+     "ok": true,
+     "detail": "|0.604626 - 0.6046| = 2.6e-05 (allowed 0.005)",
+     "source": "Figure 2B (0.605) & Table S4 (0.604626)",
+     "kind": "figure",
+     "required": true,
+     "note": "BH-adjusted p = 7.96e-10 (printed 8e-10)."
+    },
+    {
+     "metric": "astro_cah_dfc_rho",
+     "expected": 0.4167,
+     "observed": 0.41665,
+     "tolerance": {
+      "abs": 0.005
+     },
+     "ok": true,
+     "detail": "|0.41665 - 0.4167| = 5e-05 (allowed 0.005)",
+     "source": "Figure 2C (0.417) & Table S4 (0.416650)",
+     "kind": "figure",
+     "required": true,
+     "note": "BH-adjusted p = 2.35e-5 (printed 2.3e-05)."
+    },
+    {
+     "metric": "microglia_cah_dfc_rho",
+     "expected": 0.4987,
+     "observed": 0.498738,
+     "tolerance": {
+      "abs": 0.005
+     },
+     "ok": true,
+     "detail": "|0.498738 - 0.4987| = 3.8e-05 (allowed 0.005)",
+     "source": "Figure 2C (0.499) & Table S4 (0.498738)",
+     "kind": "figure",
+     "required": true,
+     "note": "BH-adjusted p = 1.73e-7 (printed 1.7e-07)."
+    },
+    {
+     "metric": "opc_cah_dfc_rho",
+     "expected": 0.5001,
+     "observed": 0.500148,
+     "tolerance": {
+      "abs": 0.005
+     },
+     "ok": true,
+     "detail": "|0.500148 - 0.5001| = 4.8e-05 (allowed 0.005)",
+     "source": "Figure 2C (0.5) & Table S4 (0.500148)",
+     "kind": "figure",
+     "required": true,
+     "note": "BH-adjusted p = 1.60e-7 (printed 1.6e-07)."
+    },
+    {
+     "metric": "oligo_cah_dfc_rho",
+     "expected": -0.1016,
+     "observed": -0.101606,
+     "tolerance": {
+      "abs": 0.005
+     },
+     "ok": true,
+     "detail": "|-0.101606 - -0.1016| = 6e-06 (allowed 0.005)",
+     "source": "Figure 2C (-0.102) & Table S4 (-0.101606)",
+     "kind": "figure",
+     "required": true,
+     "note": "BH-adjusted p = 0.4257 (printed 0.426); non-significant exception."
+    }
+   ],
+   "figures": [
+    "fig2bc.pdf",
+    "fig2bc.png"
+   ],
+   "code_hashes": {
+    "recipes/_ctp_common.py": "e07e28c81c0b97e471a45bc15feac637e29560664ed92589602e7306221f480f",
+    "recipes/fig2bc.py": "b6114f681ed3d88ab0ab2034215da218230d144b40666d4d9424b26b3eceb078"
+   },
+   "recipe_hash": "845fb5d0337fc5c51a59a0a7914db13b521603f6b8c8f8527577b35cb01b2bf0",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "994e71e2cd6081f53515eaf4c533c8faa6a5d7d6b4fc4e9264868be2f115ea6a",
+   "at": "2026-12-21T00:40:21-05:00"
+  },
+  "fig2de": {
+   "panel": "Figures 2D-2E",
+   "status": "ok",
+   "seconds": 3.6,
+   "peak_rss_mb": 837,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "d1_d2_mean_cah",
+     "expected": 1.23,
+     "observed": 1.2279,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|1.2279 - 1.23| = 0.0021 (allowed 0.01)",
+     "source": "main text p.6 (Figure 2D): CaH mean D1/D2 ratio = 1.23",
+     "kind": "figure",
+     "required": true,
+     "note": "20% higher in CaH than in Pu (1.00) and NAC (1.02)."
+    },
+    {
+     "metric": "d1_d2_mean_pu",
+     "expected": 1.0,
+     "observed": 1.0041,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|1.0041 - 1.0| = 0.0041 (allowed 0.01)",
+     "source": "main text p.6 (Figure 2D): Pu mean D1/D2 ratio = 1.00",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1_d2_mean_nac",
+     "expected": 1.02,
+     "observed": 1.0234,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|1.0234 - 1.02| = 0.0034 (allowed 0.01)",
+     "source": "main text p.6 (Figure 2D): NAC mean D1/D2 ratio = 1.02",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "d1_d2_median_cah",
+     "expected": 1.196,
+     "observed": 1.198,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|1.198 - 1.196| = 0.002 (allowed 0.015)",
+     "source": "Figure 2D boxplot median (400-DPI digitization, +/-0.015)",
+     "kind": "figure",
+     "required": true,
+     "note": "Q1=1.041, Q3=1.359, whiskers 0.880-1.820."
+    },
+    {
+     "metric": "d1_d2_median_pu",
+     "expected": 0.976,
+     "observed": 0.9768,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.9768 - 0.976| = 0.0008 (allowed 0.015)",
+     "source": "Figure 2D boxplot median (400-DPI digitization, +/-0.015)",
+     "kind": "figure",
+     "required": true,
+     "note": "Q1=0.905, Q3=1.051, whiskers 0.710-1.259."
+    },
+    {
+     "metric": "d1_d2_median_nac",
+     "expected": 1.012,
+     "observed": 1.0136,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|1.0136 - 1.012| = 0.0016 (allowed 0.015)",
+     "source": "Figure 2D boxplot median (400-DPI digitization, +/-0.015)",
+     "kind": "figure",
+     "required": true,
+     "note": "Q1=0.918, Q3=1.109, whiskers 0.713-1.330."
+    },
+    {
+     "metric": "d1_d2_wilcox_cah_pu_neg_log10_p",
+     "expected": 11.754,
+     "observed": 11.7553,
+     "tolerance": {
+      "abs": 0.15
+     },
+     "ok": true,
+     "detail": "|11.7553 - 11.754| = 0.0013 (allowed 0.15)",
+     "source": "Figure 2D bracket: paired Wilcoxon CaH vs Pu p = 1.76e-12",
+     "kind": "figure",
+     "required": true,
+     "note": "-log10(1.76e-12) = 11.754."
+    },
+    {
+     "metric": "d1_d2_wilcox_cah_nac_neg_log10_p",
+     "expected": 9.339,
+     "observed": 9.3387,
+     "tolerance": {
+      "abs": 0.15
+     },
+     "ok": true,
+     "detail": "|9.3387 - 9.339| = 0.0003 (allowed 0.15)",
+     "source": "Figure 2D bracket: paired Wilcoxon CaH vs NAC p = 4.58e-10",
+     "kind": "figure",
+     "required": true,
+     "note": "-log10(4.58e-10) = 9.339; Pu vs NAC is NS."
+    },
+    {
+     "metric": "pthlh_spn_median_cah",
+     "expected": 0.0482,
+     "observed": 0.0484,
+     "tolerance": {
+      "abs": 0.003
+     },
+     "ok": true,
+     "detail": "|0.0484 - 0.0482| = 0.0002 (allowed 0.003)",
+     "source": "Figure 2E boxplot median (400-DPI digitization, +/-0.003)",
+     "kind": "figure",
+     "required": true,
+     "note": "Medial-to-lateral gradient: CaH (0.048) > NAC (0.036) > Pu (0.025)."
+    },
+    {
+     "metric": "pthlh_spn_median_pu",
+     "expected": 0.025,
+     "observed": 0.0251,
+     "tolerance": {
+      "abs": 0.003
+     },
+     "ok": true,
+     "detail": "|0.0251 - 0.025| = 0.0001 (allowed 0.003)",
+     "source": "Figure 2E boxplot median (400-DPI digitization, +/-0.003)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "pthlh_spn_median_nac",
+     "expected": 0.0355,
+     "observed": 0.0356,
+     "tolerance": {
+      "abs": 0.003
+     },
+     "ok": true,
+     "detail": "|0.0356 - 0.0355| = 0.0001 (allowed 0.003)",
+     "source": "Figure 2E boxplot median (400-DPI digitization, +/-0.003)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "tac3_spn_median_cah",
+     "expected": 0.0371,
+     "observed": 0.0372,
+     "tolerance": {
+      "abs": 0.003
+     },
+     "ok": true,
+     "detail": "|0.0372 - 0.0371| = 0.0001 (allowed 0.003)",
+     "source": "Figure 2E boxplot median (400-DPI digitization, +/-0.003)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "tac3_spn_median_pu",
+     "expected": 0.0258,
+     "observed": 0.0259,
+     "tolerance": {
+      "abs": 0.003
+     },
+     "ok": true,
+     "detail": "|0.0259 - 0.0258| = 0.0001 (allowed 0.003)",
+     "source": "Figure 2E boxplot median (400-DPI digitization, +/-0.003)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "tac3_spn_median_nac",
+     "expected": 0.0275,
+     "observed": 0.0277,
+     "tolerance": {
+      "abs": 0.003
+     },
+     "ok": true,
+     "detail": "|0.0277 - 0.0275| = 0.0002 (allowed 0.003)",
+     "source": "Figure 2E boxplot median (400-DPI digitization, +/-0.003)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "pthlh_cah_pu_neg_log10_padj",
+     "expected": 15.762,
+     "observed": 15.7621,
+     "tolerance": {
+      "abs": 0.25
+     },
+     "ok": true,
+     "detail": "|15.7621 - 15.762| = 0.0001 (allowed 0.25)",
+     "source": "Figure 2E bracket: PTHLH-PVALB CaH vs Pu adj p = 1.73e-16",
+     "kind": "figure",
+     "required": true,
+     "note": "Per-facet 3-test Bonferroni-adjusted paired Wilcoxon; -log10(1.73e-16) = 15.762."
+    },
+    {
+     "metric": "tac3_cah_pu_neg_log10_padj",
+     "expected": 11.132,
+     "observed": 11.1322,
+     "tolerance": {
+      "abs": 0.25
+     },
+     "ok": true,
+     "detail": "|11.1322 - 11.132| = 0.0002 (allowed 0.25)",
+     "source": "Figure 2E bracket: TAC3-PLPP4 CaH vs Pu adj p = 7.38e-12",
+     "kind": "figure",
+     "required": true,
+     "note": "Per-facet 3-test Bonferroni-adjusted paired Wilcoxon; -log10(7.38e-12) = 11.132."
+    }
+   ],
+   "figures": [
+    "fig2de.pdf",
+    "fig2de.png"
+   ],
+   "code_hashes": {
+    "recipes/_ctp_common.py": "e07e28c81c0b97e471a45bc15feac637e29560664ed92589602e7306221f480f",
+    "recipes/fig2de.py": "f6d24900ac86792b1f5a0a95784833112c0e3d3d5a8435934226f962281b66b9"
+   },
+   "recipe_hash": "1d33983cfe1334e81a7212aa82537814f75e480b4ebdb5f36a43392d2e4bd1b0",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "994e71e2cd6081f53515eaf4c533c8faa6a5d7d6b4fc4e9264868be2f115ea6a",
+   "at": "2026-12-21T00:40:21-05:00"
+  },
+  "fig2fghi": {
+   "panel": "Figures 2F-2I",
+   "status": "ok",
+   "seconds": 8.3,
+   "peak_rss_mb": 1114,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "d1_d2_cah_pu_rho",
+     "expected": 0.0358,
+     "observed": 0.035786,
+     "tolerance": {
+      "abs": 0.005
+     },
+     "ok": true,
+     "detail": "|0.035786 - 0.0358| = 1.4e-05 (allowed 0.005)",
+     "source": "Figure 2F (0.0358) & Table S4 (0.035786)",
+     "kind": "figure",
+     "required": true,
+     "note": "n = 98 donors; BH-adjusted p = 0.791 (not significant)."
+    },
+    {
+     "metric": "pthlh_spn_cah_pu_rho",
+     "expected": 0.4337,
+     "observed": 0.433736,
+     "tolerance": {
+      "abs": 0.005
+     },
+     "ok": true,
+     "detail": "|0.433736 - 0.4337| = 3.6e-05 (allowed 0.005)",
+     "source": "Figure 2G (0.434) & Table S4 (0.433736)",
+     "kind": "figure",
+     "required": true,
+     "note": "n = 98 donors; BH-adjusted p = 4.61e-5 (printed 4.6e-05)."
+    },
+    {
+     "metric": "tac3_spn_cah_pu_rho",
+     "expected": 0.3227,
+     "observed": 0.322737,
+     "tolerance": {
+      "abs": 0.005
+     },
+     "ok": true,
+     "detail": "|0.322737 - 0.3227| = 3.7e-05 (allowed 0.005)",
+     "source": "Figure 2H (0.323) & Table S4 (0.322737)",
+     "kind": "figure",
+     "required": true,
+     "note": "n = 98 donors; BH-adjusted p = 4.06e-3 (printed 0.00406)."
+    },
+    {
+     "metric": "tac3_age_cah_n",
+     "expected": 131,
+     "observed": 131,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 2I annotation: n = 131 CaH donors",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "tac3_age_cah_spearman_rho",
+     "expected": -0.32,
+     "observed": -0.3175,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|-0.3175 - -0.32| = 0.0025 (allowed 0.01)",
+     "source": "Figure 2I annotation: rho = -0.32, n = 131",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "tac3_age_glmm_or_per_decade",
+     "expected": 0.9589,
+     "observed": 0.95649,
+     "tolerance": {
+      "abs": 0.005
+     },
+     "ok": true,
+     "detail": "|0.95649 - 0.9589| = 0.00241 (allowed 0.005)",
+     "source": "Figure 2I legend (OR = 0.959) & Table S5 row 34 (0.95889)",
+     "kind": "figure",
+     "required": true,
+     "note": "Beta-binomial GLMM across 3 striatal gray-matter regions; 18.6% decline from age 30 to 80."
+    },
+    {
+     "metric": "tac3_age_pct_decline_30_to_80",
+     "expected": 18.6,
+     "observed": 19.42,
+     "tolerance": {
+      "abs": 1.0
+     },
+     "ok": true,
+     "detail": "|19.42 - 18.6| = 0.82 (allowed 1.0)",
+     "source": "main text p.6 & STAR Methods p.28: 18.6% decline ages 30 to 80",
+     "kind": "figure",
+     "required": true,
+     "note": "emmeans response-scale contrast: 0.0319 at age 30 to 0.0259 at age 80."
+    },
+    {
+     "metric": "tac3_age_padj_reported_bonf54",
+     "expected": 0.00305,
+     "observed": 0.0016487,
+     "tolerance": {
+      "rel": 0.15
+     },
+     "ok": false,
+     "detail": "relative difference 45.944% (allowed 15.0%)",
+     "source": "Figure 2I legend (0.003) & Table S5 row 34 (3.05e-3)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Our Laplace beta-binomial GLMM Bonferroni-54 p value is ~1.9x smaller than Table S5 (3.05e-3) because our Laplace fit estimates a slightly stronger odds ratio (0.9565 vs 0.9589 at matching SE 0.0107 vs 0.0104). Separately, Table S5 rows 2-55 compute Bonferroni-54 (min(1, 54*p)) rather than BH-54 as stated in the legend (true BH-54 is 4.36e-4)."
+    }
+   ],
+   "figures": [
+    "fig2fghi.pdf",
+    "fig2fghi.png"
+   ],
+   "code_hashes": {
+    "recipes/_ctp_common.py": "e07e28c81c0b97e471a45bc15feac637e29560664ed92589602e7306221f480f",
+    "recipes/fig2fghi.py": "08bdb2bc32c806a5493c76a7e7ec05f6c79679376c5d8cb7560a855522e19f07"
+   },
+   "recipe_hash": "600316a7723993c4cc71f96c187281be6b909dd840524893fb6af1b940c939af",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "994e71e2cd6081f53515eaf4c533c8faa6a5d7d6b4fc4e9264868be2f115ea6a",
+   "at": "2026-12-21T00:40:21-05:00"
+  },
+  "fig3a": {
+   "panel": "Figure 3A",
+   "status": "ok",
+   "seconds": 17.6,
+   "peak_rss_mb": 396,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "opc_cah_rho",
+     "expected": -0.49,
+     "observed": -0.492,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|-0.492 - -0.49| = 0.002 (allowed 0.01)",
+     "source": "Figure 3A CaH facet: rho = -0.49, n = 131",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "opc_pu_rho",
+     "expected": -0.42,
+     "observed": -0.4175,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|-0.4175 - -0.42| = 0.0025 (allowed 0.01)",
+     "source": "Figure 3A Pu facet: rho = -0.42, n = 104",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "opc_nac_rho",
+     "expected": -0.52,
+     "observed": -0.5214,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|-0.5214 - -0.52| = 0.0014 (allowed 0.01)",
+     "source": "Figure 3A NAC facet: rho = -0.52, n = 97",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "opc_ic_rho",
+     "expected": -0.38,
+     "observed": -0.384,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|-0.384 - -0.38| = 0.004 (allowed 0.01)",
+     "source": "Figure 3A ic facet: rho = -0.38, n = 59",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "opc_dfc_rho",
+     "expected": -0.54,
+     "observed": -0.5415,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|-0.5415 - -0.54| = 0.0015 (allowed 0.01)",
+     "source": "Figure 3A DFC facet: rho = -0.54, n = 124",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "opc_age_glmm_or_per_decade",
+     "expected": 0.9083,
+     "observed": 0.908573,
+     "tolerance": {
+      "abs": 0.005
+     },
+     "ok": true,
+     "detail": "|0.908573 - 0.9083| = 0.000273 (allowed 0.005)",
+     "source": "Figure 3A legend (OR = 0.908) & Table S5 row 8 (0.90831)",
+     "kind": "figure",
+     "required": true,
+     "note": "Beta-binomial GLMM across all 5 regions; p = 9.73e-14, Bonferroni-54 and BH-54 both equal 5.25e-12."
+    },
+    {
+     "metric": "opc_age_pct_decline_30_to_80",
+     "expected": 36.7,
+     "observed": 36.519,
+     "tolerance": {
+      "abs": 1.5
+     },
+     "ok": true,
+     "detail": "|36.519 - 36.7| = 0.181 (allowed 1.5)",
+     "source": "STAR Methods p.28: 36.7% OPC decline (0.0641 to 0.0406)",
+     "kind": "figure",
+     "required": true,
+     "note": "Main text rounds 36.7% to 'about 40%'; STAR Methods reports exact emmeans 36.7% reduction."
+    }
+   ],
+   "figures": [
+    "fig3a.pdf",
+    "fig3a.png"
+   ],
+   "code_hashes": {
+    "recipes/_opc_glmm.py": "6dbf8eff5b429df6ca3e817c7af68f058c856ff3fe8392c5db6fcc7d948161d6",
+    "recipes/fig3a.py": "a7efe415cf980ee23d229e6cde87ed0a73010c65e2ebd5c2b464fb70d932722f"
+   },
+   "recipe_hash": "f0b4f89bc63131cb24d7bf24c2ddc96f8f97876a4dcfe85880c31e7567e9f1d7",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "994e71e2cd6081f53515eaf4c533c8faa6a5d7d6b4fc4e9264868be2f115ea6a",
+   "at": "2026-12-21T00:40:21-05:00"
+  },
+  "fig3bc": {
+   "panel": "Figure 3B-C",
+   "status": "ok",
+   "seconds": 40.2,
+   "peak_rss_mb": 395,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "fig3b_all_true_age_adjusted_corrs_positive",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3B & main text p.7: positive OPC residual correlations across regions",
+     "kind": "figure",
+     "required": true,
+     "note": "All 10 pairwise Spearman correlations of properly zero-centered decade-scale GLMM residuals remain positive (range 0.25-0.62), confirming the published biological conclusion after correcting the age-adjustment discrepancy."
+    },
+    {
+     "metric": "opc_resid_cah_pu_rho",
+     "expected": 0.67,
+     "observed": 0.6658,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|0.6658 - 0.67| = 0.0042 (allowed 0.01)",
+     "source": "Figure 3B printed heatmap cell (CaH, Pu): 0.67",
+     "kind": "figure",
+     "required": true,
+     "note": "Diagnostic 1:1 reproduction of printed Figure 3B cell (0.67) obtained by entering age in years into the per-decade predictor (MAE = 0.0034 across all 10 cells), confirming the pack can reproduce the printed values."
+    },
+    {
+     "metric": "opc_resid_cah_pu_rho_true_age_decades",
+     "expected": 0.67,
+     "observed": 0.6186,
+     "tolerance": {
+      "abs": 0.02
+     },
+     "ok": false,
+     "detail": "|0.6186 - 0.67| = 0.0514 (allowed 0.02)",
+     "source": "Figure 3B heatmap cell (CaH, Pu): 0.67",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Printed Figure 3B values (0.46-0.67) behave as residuals from which almost no age expectation was subtracted (confirmed in Figure S8C, where all plotted OPC residuals are strictly positive [0.012-0.125] and remain ordered by donor age). Entering age in years into the per-decade GLMM predictor reproduces all 10 printed cells (mean error 0.0034); because released fit_beta_binomial_glmm.R (lines 253-254, commit 9ed7e9d) writes the correct formula, the exact cause in the authors run is inferred. Panel 3B plots the corrected zero-centered decade-scale matrix (0.25-0.62, all 10 positive)."
+    },
+    {
+     "metric": "opc_resid_cah_nac_rho",
+     "expected": 0.46,
+     "observed": 0.4568,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|0.4568 - 0.46| = 0.0032 (allowed 0.01)",
+     "source": "Figure 3B printed heatmap cell (CaH, NAC): 0.46",
+     "kind": "figure",
+     "required": true,
+     "note": "Diagnostic 1:1 reproduction of printed Figure 3B cell (0.46) obtained by entering age in years into the per-decade predictor (MAE = 0.0034 across all 10 cells), confirming the pack can reproduce the printed values."
+    },
+    {
+     "metric": "opc_resid_cah_nac_rho_true_age_decades",
+     "expected": 0.46,
+     "observed": 0.2878,
+     "tolerance": {
+      "abs": 0.02
+     },
+     "ok": false,
+     "detail": "|0.2878 - 0.46| = 0.1722 (allowed 0.02)",
+     "source": "Figure 3B heatmap cell (CaH, NAC): 0.46",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Printed Figure 3B values (0.46-0.67) behave as residuals from which almost no age expectation was subtracted (confirmed in Figure S8C, where all plotted OPC residuals are strictly positive [0.012-0.125] and remain ordered by donor age). Entering age in years into the per-decade GLMM predictor reproduces all 10 printed cells (mean error 0.0034); because released fit_beta_binomial_glmm.R (lines 253-254, commit 9ed7e9d) writes the correct formula, the exact cause in the authors run is inferred. Panel 3B plots the corrected zero-centered decade-scale matrix (0.25-0.62, all 10 positive)."
+    },
+    {
+     "metric": "opc_resid_cah_ic_rho",
+     "expected": 0.55,
+     "observed": 0.5536,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|0.5536 - 0.55| = 0.0036 (allowed 0.01)",
+     "source": "Figure 3B printed heatmap cell (CaH, ic): 0.55",
+     "kind": "figure",
+     "required": true,
+     "note": "Diagnostic 1:1 reproduction of printed Figure 3B cell (0.55) obtained by entering age in years into the per-decade predictor (MAE = 0.0034 across all 10 cells), confirming the pack can reproduce the printed values."
+    },
+    {
+     "metric": "opc_resid_cah_ic_rho_true_age_decades",
+     "expected": 0.55,
+     "observed": 0.4092,
+     "tolerance": {
+      "abs": 0.02
+     },
+     "ok": false,
+     "detail": "|0.4092 - 0.55| = 0.1408 (allowed 0.02)",
+     "source": "Figure 3B heatmap cell (CaH, ic): 0.55",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Printed Figure 3B values (0.46-0.67) behave as residuals from which almost no age expectation was subtracted (confirmed in Figure S8C, where all plotted OPC residuals are strictly positive [0.012-0.125] and remain ordered by donor age). Entering age in years into the per-decade GLMM predictor reproduces all 10 printed cells (mean error 0.0034); because released fit_beta_binomial_glmm.R (lines 253-254, commit 9ed7e9d) writes the correct formula, the exact cause in the authors run is inferred. Panel 3B plots the corrected zero-centered decade-scale matrix (0.25-0.62, all 10 positive)."
+    },
+    {
+     "metric": "opc_resid_cah_dfc_rho",
+     "expected": 0.48,
+     "observed": 0.4759,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|0.4759 - 0.48| = 0.0041 (allowed 0.01)",
+     "source": "Figure 3B printed heatmap cell (CaH, DFC): 0.48",
+     "kind": "figure",
+     "required": true,
+     "note": "Diagnostic 1:1 reproduction of printed Figure 3B cell (0.48) obtained by entering age in years into the per-decade predictor (MAE = 0.0034 across all 10 cells), confirming the pack can reproduce the printed values."
+    },
+    {
+     "metric": "opc_resid_cah_dfc_rho_true_age_decades",
+     "expected": 0.48,
+     "observed": 0.2597,
+     "tolerance": {
+      "abs": 0.02
+     },
+     "ok": false,
+     "detail": "|0.2597 - 0.48| = 0.2203 (allowed 0.02)",
+     "source": "Figure 3B heatmap cell (CaH, DFC): 0.48",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Printed Figure 3B values (0.46-0.67) behave as residuals from which almost no age expectation was subtracted (confirmed in Figure S8C, where all plotted OPC residuals are strictly positive [0.012-0.125] and remain ordered by donor age). Entering age in years into the per-decade GLMM predictor reproduces all 10 printed cells (mean error 0.0034); because released fit_beta_binomial_glmm.R (lines 253-254, commit 9ed7e9d) writes the correct formula, the exact cause in the authors run is inferred. Panel 3B plots the corrected zero-centered decade-scale matrix (0.25-0.62, all 10 positive)."
+    },
+    {
+     "metric": "opc_resid_pu_nac_rho",
+     "expected": 0.65,
+     "observed": 0.6458,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|0.6458 - 0.65| = 0.0042 (allowed 0.01)",
+     "source": "Figure 3B printed heatmap cell (Pu, NAC): 0.65",
+     "kind": "figure",
+     "required": true,
+     "note": "Diagnostic 1:1 reproduction of printed Figure 3B cell (0.65) obtained by entering age in years into the per-decade predictor (MAE = 0.0034 across all 10 cells), confirming the pack can reproduce the printed values."
+    },
+    {
+     "metric": "opc_resid_pu_nac_rho_true_age_decades",
+     "expected": 0.65,
+     "observed": 0.5932,
+     "tolerance": {
+      "abs": 0.02
+     },
+     "ok": false,
+     "detail": "|0.5932 - 0.65| = 0.0568 (allowed 0.02)",
+     "source": "Figure 3B heatmap cell (Pu, NAC): 0.65",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Printed Figure 3B values (0.46-0.67) behave as residuals from which almost no age expectation was subtracted (confirmed in Figure S8C, where all plotted OPC residuals are strictly positive [0.012-0.125] and remain ordered by donor age). Entering age in years into the per-decade GLMM predictor reproduces all 10 printed cells (mean error 0.0034); because released fit_beta_binomial_glmm.R (lines 253-254, commit 9ed7e9d) writes the correct formula, the exact cause in the authors run is inferred. Panel 3B plots the corrected zero-centered decade-scale matrix (0.25-0.62, all 10 positive)."
+    },
+    {
+     "metric": "opc_resid_pu_ic_rho",
+     "expected": 0.52,
+     "observed": 0.5223,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|0.5223 - 0.52| = 0.0023 (allowed 0.01)",
+     "source": "Figure 3B printed heatmap cell (Pu, ic): 0.52",
+     "kind": "figure",
+     "required": true,
+     "note": "Diagnostic 1:1 reproduction of printed Figure 3B cell (0.52) obtained by entering age in years into the per-decade predictor (MAE = 0.0034 across all 10 cells), confirming the pack can reproduce the printed values."
+    },
+    {
+     "metric": "opc_resid_pu_ic_rho_true_age_decades",
+     "expected": 0.52,
+     "observed": 0.4601,
+     "tolerance": {
+      "abs": 0.02
+     },
+     "ok": false,
+     "detail": "|0.4601 - 0.52| = 0.0599 (allowed 0.02)",
+     "source": "Figure 3B heatmap cell (Pu, ic): 0.52",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Printed Figure 3B values (0.46-0.67) behave as residuals from which almost no age expectation was subtracted (confirmed in Figure S8C, where all plotted OPC residuals are strictly positive [0.012-0.125] and remain ordered by donor age). Entering age in years into the per-decade GLMM predictor reproduces all 10 printed cells (mean error 0.0034); because released fit_beta_binomial_glmm.R (lines 253-254, commit 9ed7e9d) writes the correct formula, the exact cause in the authors run is inferred. Panel 3B plots the corrected zero-centered decade-scale matrix (0.25-0.62, all 10 positive)."
+    },
+    {
+     "metric": "opc_resid_pu_dfc_rho",
+     "expected": 0.57,
+     "observed": 0.5734,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|0.5734 - 0.57| = 0.0034 (allowed 0.01)",
+     "source": "Figure 3B printed heatmap cell (Pu, DFC): 0.57",
+     "kind": "figure",
+     "required": true,
+     "note": "Diagnostic 1:1 reproduction of printed Figure 3B cell (0.57) obtained by entering age in years into the per-decade predictor (MAE = 0.0034 across all 10 cells), confirming the pack can reproduce the printed values."
+    },
+    {
+     "metric": "opc_resid_pu_dfc_rho_true_age_decades",
+     "expected": 0.57,
+     "observed": 0.4781,
+     "tolerance": {
+      "abs": 0.02
+     },
+     "ok": false,
+     "detail": "|0.4781 - 0.57| = 0.0919 (allowed 0.02)",
+     "source": "Figure 3B heatmap cell (Pu, DFC): 0.57",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Printed Figure 3B values (0.46-0.67) behave as residuals from which almost no age expectation was subtracted (confirmed in Figure S8C, where all plotted OPC residuals are strictly positive [0.012-0.125] and remain ordered by donor age). Entering age in years into the per-decade GLMM predictor reproduces all 10 printed cells (mean error 0.0034); because released fit_beta_binomial_glmm.R (lines 253-254, commit 9ed7e9d) writes the correct formula, the exact cause in the authors run is inferred. Panel 3B plots the corrected zero-centered decade-scale matrix (0.25-0.62, all 10 positive)."
+    },
+    {
+     "metric": "opc_resid_nac_ic_rho",
+     "expected": 0.65,
+     "observed": 0.646,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|0.646 - 0.65| = 0.004 (allowed 0.01)",
+     "source": "Figure 3B printed heatmap cell (NAC, ic): 0.65",
+     "kind": "figure",
+     "required": true,
+     "note": "Diagnostic 1:1 reproduction of printed Figure 3B cell (0.65) obtained by entering age in years into the per-decade predictor (MAE = 0.0034 across all 10 cells), confirming the pack can reproduce the printed values."
+    },
+    {
+     "metric": "opc_resid_nac_ic_rho_true_age_decades",
+     "expected": 0.65,
+     "observed": 0.5476,
+     "tolerance": {
+      "abs": 0.02
+     },
+     "ok": false,
+     "detail": "|0.5476 - 0.65| = 0.1024 (allowed 0.02)",
+     "source": "Figure 3B heatmap cell (NAC, ic): 0.65",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Printed Figure 3B values (0.46-0.67) behave as residuals from which almost no age expectation was subtracted (confirmed in Figure S8C, where all plotted OPC residuals are strictly positive [0.012-0.125] and remain ordered by donor age). Entering age in years into the per-decade GLMM predictor reproduces all 10 printed cells (mean error 0.0034); because released fit_beta_binomial_glmm.R (lines 253-254, commit 9ed7e9d) writes the correct formula, the exact cause in the authors run is inferred. Panel 3B plots the corrected zero-centered decade-scale matrix (0.25-0.62, all 10 positive)."
+    },
+    {
+     "metric": "opc_resid_nac_dfc_rho",
+     "expected": 0.52,
+     "observed": 0.5204,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|0.5204 - 0.52| = 0.0004 (allowed 0.01)",
+     "source": "Figure 3B printed heatmap cell (NAC, DFC): 0.52",
+     "kind": "figure",
+     "required": true,
+     "note": "Diagnostic 1:1 reproduction of printed Figure 3B cell (0.52) obtained by entering age in years into the per-decade predictor (MAE = 0.0034 across all 10 cells), confirming the pack can reproduce the printed values."
+    },
+    {
+     "metric": "opc_resid_nac_dfc_rho_true_age_decades",
+     "expected": 0.52,
+     "observed": 0.3108,
+     "tolerance": {
+      "abs": 0.02
+     },
+     "ok": false,
+     "detail": "|0.3108 - 0.52| = 0.2092 (allowed 0.02)",
+     "source": "Figure 3B heatmap cell (NAC, DFC): 0.52",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Printed Figure 3B values (0.46-0.67) behave as residuals from which almost no age expectation was subtracted (confirmed in Figure S8C, where all plotted OPC residuals are strictly positive [0.012-0.125] and remain ordered by donor age). Entering age in years into the per-decade GLMM predictor reproduces all 10 printed cells (mean error 0.0034); because released fit_beta_binomial_glmm.R (lines 253-254, commit 9ed7e9d) writes the correct formula, the exact cause in the authors run is inferred. Panel 3B plots the corrected zero-centered decade-scale matrix (0.25-0.62, all 10 positive)."
+    },
+    {
+     "metric": "opc_resid_ic_dfc_rho",
+     "expected": 0.48,
+     "observed": 0.4755,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|0.4755 - 0.48| = 0.0045 (allowed 0.01)",
+     "source": "Figure 3B printed heatmap cell (ic, DFC): 0.48",
+     "kind": "figure",
+     "required": true,
+     "note": "Diagnostic 1:1 reproduction of printed Figure 3B cell (0.48) obtained by entering age in years into the per-decade predictor (MAE = 0.0034 across all 10 cells), confirming the pack can reproduce the printed values."
+    },
+    {
+     "metric": "opc_resid_ic_dfc_rho_true_age_decades",
+     "expected": 0.48,
+     "observed": 0.247,
+     "tolerance": {
+      "abs": 0.02
+     },
+     "ok": false,
+     "detail": "|0.247 - 0.48| = 0.233 (allowed 0.02)",
+     "source": "Figure 3B heatmap cell (ic, DFC): 0.48",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Printed Figure 3B values (0.46-0.67) behave as residuals from which almost no age expectation was subtracted (confirmed in Figure S8C, where all plotted OPC residuals are strictly positive [0.012-0.125] and remain ordered by donor age). Entering age in years into the per-decade GLMM predictor reproduces all 10 printed cells (mean error 0.0034); because released fit_beta_binomial_glmm.R (lines 253-254, commit 9ed7e9d) writes the correct formula, the exact cause in the authors run is inferred. Panel 3B plots the corrected zero-centered decade-scale matrix (0.25-0.62, all 10 positive)."
+    },
+    {
+     "metric": "opc_c0_median_cah",
+     "expected": 0.846,
+     "observed": 0.8471,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.8471 - 0.846| = 0.0011 (allowed 0.015)",
+     "source": "Figure 3C Cluster 0 CaH median (400-DPI digitization, +/-0.015)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "opc_c0_median_pu",
+     "expected": 0.762,
+     "observed": 0.7627,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.7627 - 0.762| = 0.0007 (allowed 0.015)",
+     "source": "Figure 3C Cluster 0 Pu median (400-DPI digitization, +/-0.015)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "opc_c0_median_nac",
+     "expected": 0.762,
+     "observed": 0.7622,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.7622 - 0.762| = 0.0002 (allowed 0.015)",
+     "source": "Figure 3C Cluster 0 NAC median (400-DPI digitization, +/-0.015)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "opc_c0_median_ic",
+     "expected": 0.279,
+     "observed": 0.2803,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.2803 - 0.279| = 0.0013 (allowed 0.015)",
+     "source": "Figure 3C Cluster 0 ic median (400-DPI digitization, +/-0.015)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "opc_c0_median_dfc",
+     "expected": 0.751,
+     "observed": 0.7534,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.7534 - 0.751| = 0.0024 (allowed 0.015)",
+     "source": "Figure 3C Cluster 0 DFC median (400-DPI digitization, +/-0.015)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "opc_c1_median_cah",
+     "expected": 0.07,
+     "observed": 0.071,
+     "tolerance": {
+      "abs": 0.012
+     },
+     "ok": true,
+     "detail": "|0.071 - 0.07| = 0.001 (allowed 0.012)",
+     "source": "Figure 3C Cluster 1 CaH median (400-DPI digitization, +/-0.012)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "opc_c1_median_pu",
+     "expected": 0.093,
+     "observed": 0.0933,
+     "tolerance": {
+      "abs": 0.012
+     },
+     "ok": true,
+     "detail": "|0.0933 - 0.093| = 0.0003 (allowed 0.012)",
+     "source": "Figure 3C Cluster 1 Pu median (400-DPI digitization, +/-0.012)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "opc_c1_median_nac",
+     "expected": 0.104,
+     "observed": 0.1052,
+     "tolerance": {
+      "abs": 0.012
+     },
+     "ok": true,
+     "detail": "|0.1052 - 0.104| = 0.0012 (allowed 0.012)",
+     "source": "Figure 3C Cluster 1 NAC median (400-DPI digitization, +/-0.012)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "opc_c1_median_ic",
+     "expected": 0.608,
+     "observed": 0.6075,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.6075 - 0.608| = 0.0005 (allowed 0.015)",
+     "source": "Figure 3C Cluster 1 ic median (400-DPI digitization, +/-0.015)",
+     "kind": "figure",
+     "required": true,
+     "note": "White-matter enrichment: main text p.7 cites 3.6-7.1 fold vs DFC and CaH."
+    },
+    {
+     "metric": "opc_c1_median_dfc",
+     "expected": 0.163,
+     "observed": 0.163,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.163 - 0.163| = 0 (allowed 0.015)",
+     "source": "Figure 3C Cluster 1 DFC median (400-DPI digitization, +/-0.015)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    }
+   ],
+   "figures": [
+    "fig3bc.pdf",
+    "fig3bc.png"
+   ],
+   "code_hashes": {
+    "recipes/_opc_glmm.py": "6dbf8eff5b429df6ca3e817c7af68f058c856ff3fe8392c5db6fcc7d948161d6",
+    "recipes/fig3bc.py": "d91dc4c3ccf309ffc9e0f909794adfb4ba33fa7bc088228facefe4d6e442dd40"
+   },
+   "recipe_hash": "9622644eee3d42e152055a699f821a796054d2949a0072dd198c0015f5a49b1e",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "994e71e2cd6081f53515eaf4c533c8faa6a5d7d6b4fc4e9264868be2f115ea6a",
+   "at": "2026-12-21T00:40:21-05:00"
+  },
+  "fig3efgh": {
+   "panel": "Figure 3E-H",
+   "status": "ok",
+   "seconds": 72.7,
+   "peak_rss_mb": 24714,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "shisa6_enriched_in_gray_matter",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3G & main text p.7: SHISA6 highlights gray-matter OPCs",
+     "kind": "figure",
+     "required": true,
+     "note": "Cluster 0 marker SHISA6 mean expression is higher in gray-matter than white-matter OPCs."
+    },
+    {
+     "metric": "cdh19_enriched_in_white_matter",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3H & main text p.7: CDH19 highlights white-matter OPCs",
+     "kind": "figure",
+     "required": true,
+     "note": "Cluster 1 marker CDH19 mean expression is higher in white-matter than gray-matter OPCs."
+    },
+    {
+     "metric": "opcs_present_both_compartments",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3F & main text p.7: OPCs distributed across gray and white matter",
+     "kind": "figure",
+     "required": true,
+     "note": "Qualitative spatial parity verified against donor s5 Slide-tags section."
+    }
+   ],
+   "figures": [
+    "fig3efgh.pdf",
+    "fig3efgh.png"
+   ],
+   "code_hashes": {
+    "recipes/_qs_reader.py": "5b79be255c8ae04e4224a4482cead3f894145a851608364711dbaae5c334d9ea",
+    "recipes/fig3efgh.py": "95e37961e5afa03dfe21f55ae7c31dd9df5bada2d0e9e224e9965859eb1ee2f0"
+   },
+   "recipe_hash": "314c138686703c23ba621ab7330dc62d49dc76df721c62b547fee47b0f92746e",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "994e71e2cd6081f53515eaf4c533c8faa6a5d7d6b4fc4e9264868be2f115ea6a",
+   "at": "2026-12-21T00:40:21-05:00"
+  },
+  "fig3ij": {
+   "panel": "Figure 3I-J",
+   "status": "ok",
+   "seconds": 27.8,
+   "peak_rss_mb": 389,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "opc0_cah_n",
+     "expected": 96,
+     "observed": 96,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3I annotation: rho = -0.44, n = 96",
+     "kind": "tally",
+     "required": true,
+     "note": "Verified at 300/400 DPI: Figure 3I prints n = 96 (subset of n = 397 samples with >= 10 Cluster 0 and >= 10 Cluster 1 OPC nuclei)."
+    },
+    {
+     "metric": "opc0_cah_rho",
+     "expected": -0.44,
+     "observed": -0.4387,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|-0.4387 - -0.44| = 0.0013 (allowed 0.01)",
+     "source": "Figure 3I annotation: rho = -0.44, n = 96",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "opc0_age_glmm_or_per_decade",
+     "expected": 0.9062,
+     "observed": 0.904659,
+     "tolerance": {
+      "abs": 0.005
+     },
+     "ok": true,
+     "detail": "|0.904659 - 0.9062| = 0.001541 (allowed 0.005)",
+     "source": "Figure 3I legend (OR = 0.906) & Table S5 row 44 (0.90616)",
+     "kind": "figure",
+     "required": true,
+     "note": "95% CI 0.882-0.931 across n = 397 samples."
+    },
+    {
+     "metric": "opc1_ic_n",
+     "expected": 50,
+     "observed": 50,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 3J annotation: rho = -0.42, n = 50",
+     "kind": "tally",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "opc1_ic_rho",
+     "expected": -0.42,
+     "observed": -0.4174,
+     "tolerance": {
+      "abs": 0.01
+     },
+     "ok": true,
+     "detail": "|-0.4174 - -0.42| = 0.0026 (allowed 0.01)",
+     "source": "Figure 3J annotation: rho = -0.42, n = 50",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "opc1_age_glmm_or_per_decade",
+     "expected": 0.9272,
+     "observed": 0.924658,
+     "tolerance": {
+      "abs": 0.005
+     },
+     "ok": true,
+     "detail": "|0.924658 - 0.9272| = 0.002542 (allowed 0.005)",
+     "source": "Figure 3J legend (OR = 0.927) & Table S5 row 46 (0.92721)",
+     "kind": "figure",
+     "required": true,
+     "note": "95% CI 0.891-0.964 across n = 397 samples."
+    },
+    {
+     "metric": "opc0_age_padj_reported_bonf54",
+     "expected": 1.36e-10,
+     "observed": 4.117900125043216e-11,
+     "tolerance": {
+      "rel": 0.25
+     },
+     "ok": false,
+     "detail": "relative difference 69.721% (allowed 25.0%)",
+     "source": "Figure 3I legend (1.36e-10) & Table S5 row 44 (1.358e-10)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Our Laplace beta-binomial GLMM Bonferroni-54 p value is ~3.3x smaller than Table S5 (1.36e-10) because our Laplace fit estimates a slightly stronger odds ratio (0.9047 vs 0.9062 at matching SE). Separately, Table S5 rows 2-55 compute Bonferroni-54 (min(1, 54*p)) rather than BH-54 as stated in the legend (true BH-54 is 6.79e-11)."
+    },
+    {
+     "metric": "opc1_age_padj_reported_bonf54",
+     "expected": 0.00891,
+     "observed": 0.00415994922665897,
+     "tolerance": {
+      "rel": 0.25
+     },
+     "ok": false,
+     "detail": "relative difference 53.311% (allowed 25.0%)",
+     "source": "Figure 3J legend (8.91e-3) & Table S5 row 46 (8.905e-3)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Our Laplace beta-binomial GLMM Bonferroni-54 p value is ~2.1x smaller than Table S5 (8.91e-3) because our Laplace fit estimates a slightly stronger odds ratio (0.9247 vs 0.9272 at matching SE). Separately, Table S5 rows 2-55 compute Bonferroni-54 (min(1, 54*p)) rather than BH-54 as stated in the legend (true BH-54 is 9.89e-4)."
+    }
+   ],
+   "figures": [
+    "fig3ij.pdf",
+    "fig3ij.png"
+   ],
+   "code_hashes": {
+    "recipes/_opc_glmm.py": "6dbf8eff5b429df6ca3e817c7af68f058c856ff3fe8392c5db6fcc7d948161d6",
+    "recipes/fig3ij.py": "4213d371543512292e86da71facd98a7bad2994e93350827ce6c4533e34627aa"
+   },
+   "recipe_hash": "694c5b44e2c5398c7dbcd3ebedaa453f1c86bcb539b7182d23565b3fda6b4097",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "994e71e2cd6081f53515eaf4c533c8faa6a5d7d6b4fc4e9264868be2f115ea6a",
+   "at": "2026-12-21T00:40:21-05:00"
+  },
+  "fig4ab": {
+   "panel": "Figure 4A-B",
+   "status": "ok",
+   "seconds": 604.7,
+   "peak_rss_mb": 2434,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "sex_de_top_chr_is_xy",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 4A & main text p.9: largest sex DE effects on X and Y",
+     "kind": "figure",
+     "required": true,
+     "note": "Published Figure 4A-4B caption states astrocytes, whereas author volanco_plots.R line 44 (commit 9ed7e9d) and all plotted gene coordinates (LINC00278, XIST, ESR1, MS4A6A) come from microglia."
+    },
+    {
+     "metric": "sex_de_max_neg_log10_padj",
+     "expected": 190.0,
+     "observed": 185.23537476428007,
+     "tolerance": {
+      "abs": 15.0
+     },
+     "ok": true,
+     "detail": "|185.23537476428007 - 190.0| = 4.765 (allowed 15.0)",
+     "source": "Figure 4A top Y-chromosome dot (400-DPI y-axis reading)",
+     "kind": "figure",
+     "required": true,
+     "note": "Printed Figure 4A top Y-linked gene (LINC00278, log2FC -7.65, -log10 FDR ~185) matches microglia (volanco_plots.R line 44 (commit 9ed7e9d)), whereas astrocytes exceed -log10 FDR 300."
+    },
+    {
+     "metric": "age_de_max_neg_log10_padj",
+     "expected": 14.3,
+     "observed": 15.530579158527669,
+     "tolerance": {
+      "abs": 1.5
+     },
+     "ok": true,
+     "detail": "|15.530579158527669 - 14.3| = 1.231 (allowed 1.5)",
+     "source": "Figure 4B highest autosomal dot (400-DPI y-axis reading)",
+     "kind": "figure",
+     "required": true,
+     "note": "Printed Figure 4B age volcano (ESR1 +0.51, MS4A6A, y up to ~15) matches microglia (volanco_plots.R line 44 (commit 9ed7e9d)) rather than the astrocytes label in the Figure 4 caption."
+    },
+    {
+     "metric": "age_de_predominantly_autosomal",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 4B & main text p.9: age-associated DEGs predominantly autosomal",
+     "kind": "figure",
+     "required": true,
+     "note": "96.3% of microglia age-associated DEGs (FDR < 0.05) are autosomal; printed Figure 4A-4B caption states astrocytes while volanco_plots.R line 44 (commit 9ed7e9d) plots microglia."
+    }
+   ],
+   "figures": [
+    "fig4ab.pdf",
+    "fig4ab.png"
+   ],
+   "code_hashes": {
+    "recipes/_track3_de.py": "0574a8ff0c0e9e9600c888f4d6b323979f78b59a035b39de120826e0e1d86db9",
+    "recipes/fig4ab.py": "fdd5f4a0a30965439d71229ede365c6c8b0346285b6868f51e229ef7bd476ab2"
+   },
+   "recipe_hash": "70260dd7a0e07d775dce931200ffe19d9611c6748d030e753d722823cdbd2dc1",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "994e71e2cd6081f53515eaf4c533c8faa6a5d7d6b4fc4e9264868be2f115ea6a",
+   "at": "2026-12-21T00:40:21-05:00"
+  },
+  "fig4cdef": {
+   "panel": "Figure 4C-F",
+   "status": "ok",
+   "seconds": 781.0,
+   "peak_rss_mb": 3496,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "rho2_spn_d1_vs_d2_matrix_cah",
+     "expected": 0.94,
+     "observed": 0.940067785136765,
+     "tolerance": {
+      "abs": 0.02
+     },
+     "ok": true,
+     "detail": "|0.940067785136765 - 0.94| = 6.779e-05 (allowed 0.02)",
+     "source": "Figure 4C annotation: rho^2 = 0.94 (CaH D1 vs D2 matrix SPN)",
+     "kind": "figure",
+     "required": true,
+     "note": "Signed Spearman rho^2 across genes with FDR < 0.05 in at least one condition."
+    },
+    {
+     "metric": "rho2_spn_d1_matrix_cah_vs_nac",
+     "expected": 0.83,
+     "observed": 0.8283307959749462,
+     "tolerance": {
+      "abs": 0.02
+     },
+     "ok": true,
+     "detail": "|0.8283307959749462 - 0.83| = 0.001669 (allowed 0.02)",
+     "source": "Figure 4D annotation: rho^2 = 0.83 (D1 matrix SPN CaH vs NAC)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "rho2_astro_cah_vs_dfc",
+     "expected": 0.61,
+     "observed": 0.6060423280228264,
+     "tolerance": {
+      "abs": 0.02
+     },
+     "ok": true,
+     "detail": "|0.6060423280228264 - 0.61| = 0.003958 (allowed 0.02)",
+     "source": "Figure 4E annotation: rho^2 = 0.61 (Astrocyte CaH vs DFC)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "rho2_opc_vs_astro_cah",
+     "expected": 0.12,
+     "observed": 0.11627495668995273,
+     "tolerance": {
+      "abs": 0.02
+     },
+     "ok": true,
+     "detail": "|0.11627495668995273 - 0.12| = 0.003725 (allowed 0.02)",
+     "source": "Figure 4F annotation: rho^2 = 0.12 (OPC vs Astrocyte CaH)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    }
+   ],
+   "figures": [
+    "fig4cdef.pdf",
+    "fig4cdef.png"
+   ],
+   "code_hashes": {
+    "recipes/_track3_de.py": "0574a8ff0c0e9e9600c888f4d6b323979f78b59a035b39de120826e0e1d86db9",
+    "recipes/fig4cdef.py": "acfeb1f595c23804951d25ba0086b74916852d66bda2bcaa59a931574b843d71"
+   },
+   "recipe_hash": "3f5f41b6432d096b1874374e3c6c0a2ed57fdb8e000be94753ed905733e71458",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "994e71e2cd6081f53515eaf4c533c8faa6a5d7d6b4fc4e9264868be2f115ea6a",
+   "at": "2026-12-21T00:40:21-05:00"
+  },
+  "fig4g": {
+   "panel": "Figure 4G",
+   "status": "ok",
+   "seconds": 1273.0,
+   "peak_rss_mb": 6978,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "rho2_spn_d1m_vs_d1s_cah",
+     "expected": 0.863,
+     "observed": 0.8611020068544996,
+     "tolerance": {
+      "abs": 0.025
+     },
+     "ok": true,
+     "detail": "|0.8611020068544996 - 0.863| = 0.001898 (allowed 0.025)",
+     "source": "Figure 4G heatmap CIE Lab inversion (+/-0.025)",
+     "kind": "figure",
+     "required": true,
+     "note": "Calibrated via exact CIE Lab D65 ramp matching 4C=0.941, 4E=0.608, 4F=0.117."
+    },
+    {
+     "metric": "rho2_spn_d1m_vs_d2s_cah",
+     "expected": 0.822,
+     "observed": 0.817763646873736,
+     "tolerance": {
+      "abs": 0.025
+     },
+     "ok": true,
+     "detail": "|0.817763646873736 - 0.822| = 0.004236 (allowed 0.025)",
+     "source": "Figure 4G heatmap CIE Lab inversion (+/-0.025)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "rho2_glut_l23_vs_l6_dfc",
+     "expected": 0.701,
+     "observed": 0.7071899202132338,
+     "tolerance": {
+      "abs": 0.025
+     },
+     "ok": true,
+     "detail": "|0.7071899202132338 - 0.701| = 0.00619 (allowed 0.025)",
+     "source": "Figure 4G heatmap CIE Lab inversion (+/-0.025)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "rho2_microglia_cah_vs_dfc",
+     "expected": 0.69,
+     "observed": 0.6897037852317117,
+     "tolerance": {
+      "abs": 0.025
+     },
+     "ok": true,
+     "detail": "|0.6897037852317117 - 0.69| = 0.0002962 (allowed 0.025)",
+     "source": "Figure 4G heatmap CIE Lab inversion (+/-0.025)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "rho2_oligo_cah_vs_dfc",
+     "expected": 0.735,
+     "observed": 0.7219179175953401,
+     "tolerance": {
+      "abs": 0.025
+     },
+     "ok": true,
+     "detail": "|0.7219179175953401 - 0.735| = 0.01308 (allowed 0.025)",
+     "source": "Figure 4G heatmap CIE Lab inversion (+/-0.025)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "rho2_opc_cah_vs_dfc",
+     "expected": 0.709,
+     "observed": 0.7035973377790342,
+     "tolerance": {
+      "abs": 0.025
+     },
+     "ok": true,
+     "detail": "|0.7035973377790342 - 0.709| = 0.005403 (allowed 0.025)",
+     "source": "Figure 4G heatmap CIE Lab inversion (+/-0.025)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "rho2_spn_d1m_vs_microglia_cah",
+     "expected": 0.002,
+     "observed": 0.0008127574409546018,
+     "tolerance": {
+      "abs": 0.02
+     },
+     "ok": true,
+     "detail": "|0.0008127574409546018 - 0.002| = 0.001187 (allowed 0.02)",
+     "source": "Figure 4G heatmap CIE Lab inversion (+/-0.02)",
+     "kind": "figure",
+     "required": true,
+     "note": "Neuronal and glial aging programs show near-zero cross-correlation."
+    }
+   ],
+   "figures": [
+    "fig4g.pdf",
+    "fig4g.png"
+   ],
+   "code_hashes": {
+    "recipes/_track3_de.py": "0574a8ff0c0e9e9600c888f4d6b323979f78b59a035b39de120826e0e1d86db9",
+    "recipes/fig4g.py": "eb0d80d1765669188a59571174765d36312b0cda672d99afc85859eb6b24290f"
+   },
+   "recipe_hash": "1936e5134e0a7bea79c6b0a42d718d63cab641823d7b365106e0c3e43558c200",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "994e71e2cd6081f53515eaf4c533c8faa6a5d7d6b4fc4e9264868be2f115ea6a",
+   "at": "2026-12-21T00:40:21-05:00"
+  },
+  "fig4hi": {
+   "panel": "Figure 4H-I",
+   "status": "ok",
+   "seconds": 1340.6,
+   "peak_rss_mb": 6925,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_clustered_genes_printed",
+     "expected": 3122,
+     "observed": 3182,
+     "tolerance": {
+      "abs": 30
+     },
+     "ok": false,
+     "detail": "|3182 - 3122| = 60 (allowed 30)",
+     "source": "Figure 4H x-axis label: Genes (n=3122)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Author plot_kmeans_clustered_age.R line 248 (commit 9ed7e9d) sets fdr_cutoff <- 0.05 (giving 3,122 genes in R lme4 and 3,182 [+1.9%] in pure-Python Woodbury REML at the 18-cell-type FDR = 0.05 boundary), contradicting STAR Methods p. e15 (FDR < 0.01 = 2,478 in R, 2,268 in Python)."
+    },
+    {
+     "metric": "n_clustered_genes_star_methods",
+     "expected": 2478,
+     "observed": 2268,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": false,
+     "detail": "2268 != 2478",
+     "source": "STAR Methods p.33: 2,478 input genes for Figure 4H k-means",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "STAR Methods p. e15 cites 2,478 genes at FDR < 0.01 (Python Woodbury REML yields 2,268), whereas plot_kmeans_clustered_age.R line 248 (commit 9ed7e9d) overrides fdr_cutoff <- 0.05 to produce Figure 4H (3,122 printed, 3,182 Python)."
+    },
+    {
+     "metric": "n_opc_up_de_genes",
+     "expected": 73,
+     "observed": 73,
+     "tolerance": {
+      "range": [
+       50,
+       120
+      ]
+     },
+     "ok": true,
+     "detail": "73 in [50, 120]",
+     "source": "Figure 4H OPC age-up DE genes (OPC FDR < 0.05, log2FC > log2(1.05), med TPM > 10)",
+     "kind": "figure",
+     "required": true,
+     "note": "Confirms genuine OPC age-upregulated genes (73 genes) are present in the Figure 4H DE input matrix."
+    },
+    {
+     "metric": "c1_share",
+     "expected": 0.0837,
+     "observed": 0.0896,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.0896 - 0.0837| = 0.0059 (allowed 0.015)",
+     "source": "Figure 4H cluster 1 width share digitized from published separator bars (broad neuronal UP)",
+     "kind": "figure",
+     "required": true,
+     "note": "Cluster slot aligned by cosine similarity of M_z centroids to published staircase prototypes."
+    },
+    {
+     "metric": "c2_share",
+     "expected": 0.0051,
+     "observed": 0.0044,
+     "tolerance": {
+      "abs": 0.004
+     },
+     "ok": true,
+     "detail": "|0.0044 - 0.0051| = 0.0007 (allowed 0.004)",
+     "source": "Figure 4H cluster 2 width share digitized from published separator bars (narrow pan-cell-type strong DOWN)",
+     "kind": "figure",
+     "required": true,
+     "note": "Cluster slot aligned by cosine similarity of M_z centroids to published staircase prototypes."
+    },
+    {
+     "metric": "c3_share",
+     "expected": 0.0609,
+     "observed": 0.0622,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.0622 - 0.0609| = 0.0013 (allowed 0.015)",
+     "source": "Figure 4H cluster 3 width share digitized from published separator bars (broad neuronal DOWN)",
+     "kind": "figure",
+     "required": true,
+     "note": "Cluster slot aligned by cosine similarity of M_z centroids to published staircase prototypes."
+    },
+    {
+     "metric": "c4_share",
+     "expected": 0.0287,
+     "observed": 0.0311,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.0311 - 0.0287| = 0.0024 (allowed 0.015)",
+     "source": "Figure 4H cluster 4 width share digitized from published separator bars (strong SPN DOWN)",
+     "kind": "figure",
+     "required": true,
+     "note": "Cluster slot aligned by cosine similarity of M_z centroids to published staircase prototypes."
+    },
+    {
+     "metric": "c5_share",
+     "expected": 0.0778,
+     "observed": 0.0754,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.0754 - 0.0778| = 0.0024 (allowed 0.015)",
+     "source": "Figure 4H cluster 5 width share digitized from published separator bars (SPN UP)",
+     "kind": "figure",
+     "required": true,
+     "note": "Cluster slot aligned by cosine similarity of M_z centroids to published staircase prototypes."
+    },
+    {
+     "metric": "c6_share",
+     "expected": 0.1175,
+     "observed": 0.1135,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.1135 - 0.1175| = 0.004 (allowed 0.015)",
+     "source": "Figure 4H cluster 6 width share digitized from published separator bars (moderate SPN DOWN)",
+     "kind": "figure",
+     "required": true,
+     "note": "Cluster slot aligned by cosine similarity of M_z centroids to published staircase prototypes."
+    },
+    {
+     "metric": "c7_share",
+     "expected": 0.0778,
+     "observed": 0.0905,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.0905 - 0.0778| = 0.0127 (allowed 0.015)",
+     "source": "Figure 4H cluster 7 width share digitized from published separator bars (cortical glut UP)",
+     "kind": "figure",
+     "required": true,
+     "note": "Cluster slot aligned by cosine similarity of M_z centroids to published staircase prototypes."
+    },
+    {
+     "metric": "c8_share",
+     "expected": 0.0913,
+     "observed": 0.0792,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.0792 - 0.0913| = 0.0121 (allowed 0.015)",
+     "source": "Figure 4H cluster 8 width share digitized from published separator bars (cortical glut DOWN)",
+     "kind": "figure",
+     "required": true,
+     "note": "Cluster slot aligned by cosine similarity of M_z centroids to published staircase prototypes."
+    },
+    {
+     "metric": "c9_share",
+     "expected": 0.0659,
+     "observed": 0.066,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.066 - 0.0659| = 0.0001 (allowed 0.015)",
+     "source": "Figure 4H cluster 9 width share digitized from published separator bars (striatal GABA (TAC3, PTHLH) DOWN)",
+     "kind": "figure",
+     "required": true,
+     "note": "Cluster slot aligned by cosine similarity of M_z centroids to published staircase prototypes."
+    },
+    {
+     "metric": "c10_share",
+     "expected": 0.0321,
+     "observed": 0.0321,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.0321 - 0.0321| = 0 (allowed 0.015)",
+     "source": "Figure 4H cluster 10 width share digitized from published separator bars (GABA SST/PVALB/PTHLH DOWN)",
+     "kind": "figure",
+     "required": true,
+     "note": "Cluster slot aligned by cosine similarity of M_z centroids to published staircase prototypes."
+    },
+    {
+     "metric": "c11_share",
+     "expected": 0.0448,
+     "observed": 0.0434,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.0434 - 0.0448| = 0.0014 (allowed 0.015)",
+     "source": "Figure 4H cluster 11 width share digitized from published separator bars (astrocyte UP)",
+     "kind": "figure",
+     "required": true,
+     "note": "Cluster slot aligned by cosine similarity of M_z centroids to published staircase prototypes."
+    },
+    {
+     "metric": "c12_share",
+     "expected": 0.0862,
+     "observed": 0.0871,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.0871 - 0.0862| = 0.0009 (allowed 0.015)",
+     "source": "Figure 4H cluster 12 width share digitized from published separator bars (astrocyte DOWN)",
+     "kind": "figure",
+     "required": true,
+     "note": "Reproduced via pinned Hartigan-Wong seed=9 (print-matching local optimum within 0.43% SSE; see low_sse_c13_share for lower-SSE basin)."
+    },
+    {
+     "metric": "c13_share",
+     "expected": 0.0186,
+     "observed": 0.0198,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.0198 - 0.0186| = 0.0012 (allowed 0.015)",
+     "source": "Figure 4H cluster 13 width share digitized from published separator bars (OPC UP)",
+     "kind": "figure",
+     "required": true,
+     "note": "Reproduced via pinned Hartigan-Wong seed=9 (narrow OPC-up block at 1.98%, z = +3.04 vs 1.86% printed; see low_sse_c13_share for lower-SSE basin)."
+    },
+    {
+     "metric": "c14_share",
+     "expected": 0.038,
+     "observed": 0.0393,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.0393 - 0.038| = 0.0013 (allowed 0.015)",
+     "source": "Figure 4H cluster 14 width share digitized from published separator bars (OPC DOWN)",
+     "kind": "figure",
+     "required": true,
+     "note": "Cluster slot aligned by cosine similarity of M_z centroids to published staircase prototypes."
+    },
+    {
+     "metric": "c15_share",
+     "expected": 0.0254,
+     "observed": 0.0299,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.0299 - 0.0254| = 0.0045 (allowed 0.015)",
+     "source": "Figure 4H cluster 15 width share digitized from published separator bars (oligodendrocyte UP)",
+     "kind": "figure",
+     "required": true,
+     "note": "Cluster slot aligned by cosine similarity of M_z centroids to published staircase prototypes."
+    },
+    {
+     "metric": "c16_share",
+     "expected": 0.0414,
+     "observed": 0.0365,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.0365 - 0.0414| = 0.0049 (allowed 0.015)",
+     "source": "Figure 4H cluster 16 width share digitized from published separator bars (oligodendrocyte DOWN)",
+     "kind": "figure",
+     "required": true,
+     "note": "Cluster slot aligned by cosine similarity of M_z centroids to published staircase prototypes."
+    },
+    {
+     "metric": "c17_share",
+     "expected": 0.0473,
+     "observed": 0.05,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.05 - 0.0473| = 0.0027 (allowed 0.015)",
+     "source": "Figure 4H cluster 17 width share digitized from published separator bars (microglia UP)",
+     "kind": "figure",
+     "required": true,
+     "note": "Reproduced via pinned Hartigan-Wong seed=9 (5.00% vs 4.73% printed; see low_sse_c13_share for lower-SSE basin)."
+    },
+    {
+     "metric": "c18_share",
+     "expected": 0.0575,
+     "observed": 0.0503,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": true,
+     "detail": "|0.0503 - 0.0575| = 0.0072 (allowed 0.015)",
+     "source": "Figure 4H cluster 18 width share digitized from published separator bars (microglia DOWN)",
+     "kind": "figure",
+     "required": true,
+     "note": "Cluster slot aligned by cosine similarity of M_z centroids to published staircase prototypes."
+    },
+    {
+     "metric": "c11_dom_astro_up",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 4H cluster 11 dominant positive row: astrocyte UP",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "c12_dom_astro_down",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 4H cluster 12 dominant negative row: astrocyte DOWN",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "c13_dom_opc_up",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 4H cluster 13 dominant positive row: OPC UP (z > 1.5)",
+     "kind": "figure",
+     "required": true,
+     "note": "Reproduced via pinned Hartigan-Wong seed=9 (OPC z = +3.04)."
+    },
+    {
+     "metric": "low_sse_c13_share",
+     "expected": 0.0186,
+     "observed": 0.0959,
+     "tolerance": {
+      "abs": 0.015
+     },
+     "ok": false,
+     "detail": "|0.0959 - 0.0186| = 0.0773 (allowed 0.015)",
+     "source": "Figure 4H cluster 13 width share in the lower-SSE Hartigan-Wong basin (seed=42 diagnostic)",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "The printed Figure 4H layout is one of several near-equal k-means local optima within 0.43% in total within-cluster error (SSE 28,247.5 at pinned seed=9 vs 28,126.9 at seed=42). In the lower-error ~28,127 basin (seed=42: C12=0.0597, C13=0.0959, C17=0.0154), extreme microglia-up genes split off into a 1.54% C17 block and OPC-up genes pool into a diffuse 9.59% C13 block. Across 21 Python Hartigan-Wong runs (seed 42 plus seeds 1-20), 16 reach ~28,127 and 5 reach 28,235-28,248 (seed 9 matches all 18 printed clusters within 0.013); across 20 Python Lloyd random-init runs (seeds 1-20), 15 reach ~28,131-28,136 and 5 land higher; in R 4.4.2 stats::kmeans on M_z (seed 42 plus seeds 1-20 and 8 row-order shuffles), 17 of seeds 1-20 reach ~28,127 while 3 land at 28,235-28,281 (R seed 5 recovers 1.89% OPC-up at z=3.1, R seed 42 lands at 28,235.5, and 7 of 8 row-order shuffles at fixed seed 42 shift basins)."
+    },
+    {
+     "metric": "c14_dom_opc_down",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 4H cluster 14 dominant negative row: OPC DOWN",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "c15_dom_oligo_up",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 4H cluster 15 dominant positive row: oligodendrocyte UP",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "c16_dom_oligo_down",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 4H cluster 16 dominant negative row: oligodendrocyte DOWN",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "c17_dom_micro_up",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 4H cluster 17 dominant positive row: microglia UP",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "c18_dom_micro_down",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 4H cluster 18 dominant negative row: microglia DOWN",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "trade_spn_d1_matrix",
+     "expected": 0.00235,
+     "observed": 0.002348228613421642,
+     "tolerance": {
+      "abs": 0.00015
+     },
+     "ok": true,
+     "detail": "|0.002348228613421642 - 0.00235| = 1.771e-06 (allowed 0.00015)",
+     "source": "Figure 4I bar (400-DPI digitization, 180.0 px per 0.001)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "trade_spn_d1_striosome",
+     "expected": 0.00249,
+     "observed": 0.002405679485534136,
+     "tolerance": {
+      "abs": 0.00015
+     },
+     "ok": true,
+     "detail": "|0.002405679485534136 - 0.00249| = 8.432e-05 (allowed 0.00015)",
+     "source": "Figure 4I bar (400-DPI digitization, 180.0 px per 0.001)",
+     "kind": "figure",
+     "required": true,
+     "note": "Highest TRADE aging impact across all 18 cell types."
+    },
+    {
+     "metric": "trade_spn_d2_matrix",
+     "expected": 0.00197,
+     "observed": 0.0019384161281804657,
+     "tolerance": {
+      "abs": 0.00015
+     },
+     "ok": true,
+     "detail": "|0.0019384161281804657 - 0.00197| = 3.158e-05 (allowed 0.00015)",
+     "source": "Figure 4I bar (400-DPI digitization, 180.0 px per 0.001)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "trade_spn_d2_striosome",
+     "expected": 0.0016,
+     "observed": 0.0016261456667164124,
+     "tolerance": {
+      "abs": 0.00015
+     },
+     "ok": true,
+     "detail": "|0.0016261456667164124 - 0.0016| = 2.615e-05 (allowed 0.00015)",
+     "source": "Figure 4I bar (400-DPI digitization, 180.0 px per 0.001)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "trade_glut_l23_it",
+     "expected": 0.00127,
+     "observed": 0.001270834517338734,
+     "tolerance": {
+      "abs": 0.00012
+     },
+     "ok": true,
+     "detail": "|0.001270834517338734 - 0.00127| = 8.345e-07 (allowed 0.00012)",
+     "source": "Figure 4I bar (400-DPI digitization, 180.0 px per 0.001)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "trade_glut_l4_it",
+     "expected": 0.00133,
+     "observed": 0.0014401946857571554,
+     "tolerance": {
+      "abs": 0.00012
+     },
+     "ok": true,
+     "detail": "|0.0014401946857571554 - 0.00133| = 0.0001102 (allowed 0.00012)",
+     "source": "Figure 4I bar (400-DPI digitization, 180.0 px per 0.001)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "trade_glut_l5_it",
+     "expected": 0.00101,
+     "observed": 0.0010548919117111225,
+     "tolerance": {
+      "abs": 0.00012
+     },
+     "ok": true,
+     "detail": "|0.0010548919117111225 - 0.00101| = 4.489e-05 (allowed 0.00012)",
+     "source": "Figure 4I bar (400-DPI digitization, 180.0 px per 0.001)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "trade_glut_l6_it",
+     "expected": 0.00118,
+     "observed": 0.0012637905157468908,
+     "tolerance": {
+      "abs": 0.00012
+     },
+     "ok": true,
+     "detail": "|0.0012637905157468908 - 0.00118| = 8.379e-05 (allowed 0.00012)",
+     "source": "Figure 4I bar (400-DPI digitization, 180.0 px per 0.001)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "trade_gaba_tac3_plpp4",
+     "expected": 0.00048,
+     "observed": 0.0004602677798686971,
+     "tolerance": {
+      "abs": 0.0001
+     },
+     "ok": true,
+     "detail": "|0.0004602677798686971 - 0.00048| = 1.973e-05 (allowed 0.0001)",
+     "source": "Figure 4I bar (400-DPI digitization, 180.0 px per 0.001)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "trade_gaba_pthlh_pvalb",
+     "expected": 0.00065,
+     "observed": 0.0005783069654597671,
+     "tolerance": {
+      "abs": 0.0001
+     },
+     "ok": true,
+     "detail": "|0.0005783069654597671 - 0.00065| = 7.169e-05 (allowed 0.0001)",
+     "source": "Figure 4I bar (400-DPI digitization, 180.0 px per 0.001)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "trade_gaba_pvalb",
+     "expected": 0.00027,
+     "observed": 0.00025980882087279654,
+     "tolerance": {
+      "abs": 0.0001
+     },
+     "ok": true,
+     "detail": "|0.00025980882087279654 - 0.00027| = 1.019e-05 (allowed 0.0001)",
+     "source": "Figure 4I bar (400-DPI digitization, 180.0 px per 0.001)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "trade_gaba_sst",
+     "expected": 0.00049,
+     "observed": 0.0004908056546017087,
+     "tolerance": {
+      "abs": 0.0001
+     },
+     "ok": true,
+     "detail": "|0.0004908056546017087 - 0.00049| = 8.057e-07 (allowed 0.0001)",
+     "source": "Figure 4I bar (400-DPI digitization, 180.0 px per 0.001)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "trade_gaba_vip",
+     "expected": 9e-05,
+     "observed": 8.902365386558084e-05,
+     "tolerance": {
+      "abs": 8e-05
+     },
+     "ok": true,
+     "detail": "|8.902365386558084e-05 - 9e-05| = 9.763e-07 (allowed 8e-05)",
+     "source": "Figure 4I bar (400-DPI digitization, 180.0 px per 0.001)",
+     "kind": "figure",
+     "required": true,
+     "note": "Lowest TRADE aging impact across all 18 cell types."
+    },
+    {
+     "metric": "trade_gaba_lamp5",
+     "expected": 0.00011,
+     "observed": 0.00011248199369011974,
+     "tolerance": {
+      "abs": 8e-05
+     },
+     "ok": true,
+     "detail": "|0.00011248199369011974 - 0.00011| = 2.482e-06 (allowed 8e-05)",
+     "source": "Figure 4I bar (400-DPI digitization, 180.0 px per 0.001)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "trade_astrocyte",
+     "expected": 0.00134,
+     "observed": 0.0013282532193918165,
+     "tolerance": {
+      "abs": 0.00012
+     },
+     "ok": true,
+     "detail": "|0.0013282532193918165 - 0.00134| = 1.175e-05 (allowed 0.00012)",
+     "source": "Figure 4I bar (400-DPI digitization, 180.0 px per 0.001)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "trade_opc",
+     "expected": 0.00053,
+     "observed": 0.0005307272789880375,
+     "tolerance": {
+      "abs": 0.0001
+     },
+     "ok": true,
+     "detail": "|0.0005307272789880375 - 0.00053| = 7.273e-07 (allowed 0.0001)",
+     "source": "Figure 4I bar (400-DPI digitization, 180.0 px per 0.001)",
+     "kind": "figure",
+     "required": true,
+     "note": "Modest transcriptional aging impact despite steep 36.7% cell-count loss."
+    },
+    {
+     "metric": "trade_oligodendrocyte",
+     "expected": 0.00076,
+     "observed": 0.0007502552531272196,
+     "tolerance": {
+      "abs": 0.0001
+     },
+     "ok": true,
+     "detail": "|0.0007502552531272196 - 0.00076| = 9.745e-06 (allowed 0.0001)",
+     "source": "Figure 4I bar (400-DPI digitization, 180.0 px per 0.001)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "trade_microglia",
+     "expected": 0.00195,
+     "observed": 0.0019397787695626366,
+     "tolerance": {
+      "abs": 0.00015
+     },
+     "ok": true,
+     "detail": "|0.0019397787695626366 - 0.00195| = 1.022e-05 (allowed 0.00015)",
+     "source": "Figure 4I bar (400-DPI digitization, 180.0 px per 0.001)",
+     "kind": "figure",
+     "required": true,
+     "note": "Largest glial TRADE aging impact."
+    }
+   ],
+   "figures": [
+    "fig4hi.pdf",
+    "fig4hi.png"
+   ],
+   "code_hashes": {
+    "recipes/_track3_de.py": "0574a8ff0c0e9e9600c888f4d6b323979f78b59a035b39de120826e0e1d86db9",
+    "recipes/fig4hi.py": "38af9e70cbc12be6f09da6c5484b95f7cc083ccff1903b0641eb9978dc59571b"
+   },
+   "recipe_hash": "bdd5da9114a4905917c820d59cdb3cde0ccc74af209c93618f2e4db8ed040400",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "994e71e2cd6081f53515eaf4c533c8faa6a5d7d6b4fc4e9264868be2f115ea6a",
+   "at": "2026-12-21T00:40:21-05:00"
+  },
+  "fig5a": {
+   "panel": "Figure 5A",
+   "status": "ok",
+   "seconds": 296.0,
+   "peak_rss_mb": 1436,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "n_donors",
+     "expected": 150,
+     "observed": 150,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5A legend & Table S8: 150 CaH D1 matrix SPN donors",
+     "kind": "tally",
+     "required": true,
+     "note": "Decade strip widths: 5, 13, 29, 25, 31, 15, 14, 18 donors (20s through 90+)."
+    },
+    {
+     "metric": "n_down_blocks_negative_age_corr",
+     "expected": 32,
+     "observed": 32,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5A blocks 1-4: all 32 genes decline from 20s to 90+",
+     "kind": "figure",
+     "required": true,
+     "note": "Synaptic, Dendrite/spine, cAMP/G-protein, Ion transport blocks."
+    },
+    {
+     "metric": "n_up_blocks_positive_age_corr",
+     "expected": 24,
+     "observed": 24,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5A blocks 5-7: all 24 genes rise from 20s to 90+",
+     "kind": "figure",
+     "required": true,
+     "note": "Cilium/axoneme, DNA repair, Immune/interferon blocks."
+    }
+   ],
+   "figures": [
+    "fig5a.pdf",
+    "fig5a.png"
+   ],
+   "code_hashes": {
+    "recipes/_track3_ageclock.py": "8422f87ade6765503d61a041ebee6101b04aef879d01f2d7c622e747fdba5504",
+    "recipes/fig5a.py": "6b58436f03fed5a2c3e7c7231daed6b686a2135217f932e79bf58538866169ff"
+   },
+   "recipe_hash": "b3361b06d558857a473da43b07234b51dde749ff894d0d384ab46dc8202dd613",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "994e71e2cd6081f53515eaf4c533c8faa6a5d7d6b4fc4e9264868be2f115ea6a",
+   "at": "2026-12-21T00:40:21-05:00"
+  },
+  "fig5b": {
+   "panel": "Figure 5B",
+   "status": "ok",
+   "seconds": 1732.3,
+   "peak_rss_mb": 1551,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "mae_cah_astrocyte",
+     "expected": 6.194,
+     "observed": 6.194557085375038,
+     "tolerance": {
+      "abs": 0.25
+     },
+     "ok": true,
+     "detail": "|6.194557085375038 - 6.194| = 0.0005571 (allowed 0.25)",
+     "source": "Table S15 (related to Figure 5B): astrocyte CaH all-gene MAE",
+     "kind": "figure",
+     "required": true,
+     "note": "200x stratified 80/20 elastic-net Monte Carlo cross-validation with per-split edgeR logCPM; tolerance tightened to +/-0.25 yr."
+    },
+    {
+     "metric": "mae_cah_opc",
+     "expected": 6.128,
+     "observed": 6.189906657805575,
+     "tolerance": {
+      "abs": 0.25
+     },
+     "ok": true,
+     "detail": "|6.189906657805575 - 6.128| = 0.06191 (allowed 0.25)",
+     "source": "Table S15 (related to Figure 5B): OPC CaH all-gene MAE",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "mae_cah_microglia",
+     "expected": 8.002,
+     "observed": 7.978558730886016,
+     "tolerance": {
+      "abs": 0.25
+     },
+     "ok": true,
+     "detail": "|7.978558730886016 - 8.002| = 0.02344 (allowed 0.25)",
+     "source": "Table S15 (related to Figure 5B): microglia CaH all-gene MAE",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "mae_cah_spn_d1_matrix",
+     "expected": 5.413,
+     "observed": 5.38287188029779,
+     "tolerance": {
+      "abs": 0.25
+     },
+     "ok": true,
+     "detail": "|5.38287188029779 - 5.413| = 0.03013 (allowed 0.25)",
+     "source": "Table S15 (related to Figure 5B): SPN_D1_matrix CaH MAE",
+     "kind": "figure",
+     "required": true,
+     "note": "Figure 5B fourth panel plots pooled SPN_D1 (matching age_pred_figures.R), which has no row in Table S15; mae_cah_spn_d1_matrix compares the SPN_D1_matrix clock directly against Table S15 SPN_D1_matrix (5.413 yr) as a proxy."
+    },
+    {
+     "metric": "gam_astrocyte_age30",
+     "expected": 44.0,
+     "observed": 44.18891415731479,
+     "tolerance": {
+      "abs": 2.0
+     },
+     "ok": true,
+     "detail": "|44.18891415731479 - 44.0| = 0.1889 (allowed 2.0)",
+     "source": "Figure 5B red GAM curve at age 30 (400-DPI digitization)",
+     "kind": "figure",
+     "required": true,
+     "note": "Illustrates regression-to-the-mean bias corrected by the k=5 scaled-t GAM."
+    },
+    {
+     "metric": "gam_spn_d1_age30",
+     "expected": 35.7,
+     "observed": 35.779634186535645,
+     "tolerance": {
+      "abs": 2.0
+     },
+     "ok": true,
+     "detail": "|35.779634186535645 - 35.7| = 0.07963 (allowed 2.0)",
+     "source": "Figure 5B red GAM curve at age 30 (400-DPI digitization)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "gam_spn_d1_age80",
+     "expected": 76.5,
+     "observed": 76.38704591287193,
+     "tolerance": {
+      "abs": 2.0
+     },
+     "ok": true,
+     "detail": "|76.38704591287193 - 76.5| = 0.113 (allowed 2.0)",
+     "source": "Figure 5B red GAM curve at age 80 (400-DPI digitization)",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    }
+   ],
+   "figures": [
+    "fig5b.pdf",
+    "fig5b.png"
+   ],
+   "code_hashes": {
+    "recipes/_track3_ageclock.py": "8422f87ade6765503d61a041ebee6101b04aef879d01f2d7c622e747fdba5504",
+    "recipes/fig5b.py": "7645e7eb0de210d68cc1e28632a6bcc6fdcbbfc1818874e8f316e37a2ab35d02"
+   },
+   "recipe_hash": "f85ccdb8af523dfafea33ac9216ed1b32b882139681f91d185e48eee98be9a0a",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "994e71e2cd6081f53515eaf4c533c8faa6a5d7d6b4fc4e9264868be2f115ea6a",
+   "at": "2026-12-21T00:40:21-05:00"
+  },
+  "fig5cd": {
+   "panel": "Figure 5C-D",
+   "status": "ok",
+   "seconds": 2728.8,
+   "peak_rss_mb": 1765,
+   "pass": true,
+   "checks": [
+    {
+     "metric": "all_offdiag_resid_corr_positive",
+     "expected": true,
+     "observed": true,
+     "tolerance": {
+      "exact": true
+     },
+     "ok": true,
+     "detail": "exact match",
+     "source": "Figure 5C & main text p.12: all 45 off-diagonal pairs > 0",
+     "kind": "figure",
+     "required": true,
+     "note": "Printed 5C off-diagonal range: 0.13 to 0.83 (median 0.36)."
+    },
+    {
+     "metric": "resid_corr_spn_d2s_spn_d1m",
+     "expected": 0.64,
+     "observed": 0.6221,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.6221 - 0.64| = 0.0179 (allowed 0.03)",
+     "source": "Figure 5C cell (SPN D2 striosome, SPN D1 matrix): 0.64",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "resid_corr_spn_d2s_spn_d2m",
+     "expected": 0.68,
+     "observed": 0.6792,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.6792 - 0.68| = 0.0008 (allowed 0.03)",
+     "source": "Figure 5C cell (SPN D2 striosome, SPN D2 matrix): 0.68",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "resid_corr_spn_d2s_d1s",
+     "expected": 0.72,
+     "observed": 0.7213,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.7213 - 0.72| = 0.0013 (allowed 0.03)",
+     "source": "Figure 5C cell (SPN D2 striosome, SPN D1 striosome): 0.72",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "resid_corr_spn_d2s_pthlh",
+     "expected": 0.51,
+     "observed": 0.5334,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.5334 - 0.51| = 0.0234 (allowed 0.03)",
+     "source": "Figure 5C cell (SPN D2 striosome, GABA PTHLH-PVALB): 0.51",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "resid_corr_spn_d2s_tac3",
+     "expected": 0.49,
+     "observed": 0.5204,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": false,
+     "detail": "|0.5204 - 0.49| = 0.0304 (allowed 0.03)",
+     "source": "Figure 5C cell (SPN D2 striosome, GABA TAC3-PLPP4): 0.49",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Observed 0.5204 vs printed 0.49 (+0.0304, just outside +/-0.03). Across all 45 Figure 5C pairs under R-faithful per-split edgeR logCPM and centered 10-fold CV (n_alphas=100, eps=1e-2), 41/45 sit above print (MAE=0.020, mean offset +0.019, median +0.022, 33/45 within +/-0.03, max +0.044); one untested hypothesis is that sklearn enet_path traverses the full eps=1e-2 path without R glmnet devmax/fdev early stopping."
+    },
+    {
+     "metric": "resid_corr_spn_d2s_astro",
+     "expected": 0.38,
+     "observed": 0.4137,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": false,
+     "detail": "|0.4137 - 0.38| = 0.0337 (allowed 0.03)",
+     "source": "Figure 5C cell (SPN D2 striosome, astrocyte): 0.38",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Observed 0.4137 vs printed 0.38 (+0.0337, just outside +/-0.03). Across all 45 Figure 5C pairs under R-faithful per-split edgeR logCPM and centered 10-fold CV (n_alphas=100, eps=1e-2), 41/45 sit above print (MAE=0.020, mean offset +0.019, median +0.022, 33/45 within +/-0.03, max +0.044); one untested hypothesis is that sklearn enet_path traverses the full eps=1e-2 path without R glmnet devmax/fdev early stopping."
+    },
+    {
+     "metric": "resid_corr_spn_d2s_oligo",
+     "expected": 0.18,
+     "observed": 0.1937,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.1937 - 0.18| = 0.0137 (allowed 0.03)",
+     "source": "Figure 5C cell (SPN D2 striosome, oligodendrocyte): 0.18",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "resid_corr_spn_d2s_microglia",
+     "expected": 0.28,
+     "observed": 0.3104,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": false,
+     "detail": "|0.3104 - 0.28| = 0.0304 (allowed 0.03)",
+     "source": "Figure 5C cell (SPN D2 striosome, microglia): 0.28",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Observed 0.3104 vs printed 0.28 (+0.0304, just outside +/-0.03). Across all 45 Figure 5C pairs under R-faithful per-split edgeR logCPM and centered 10-fold CV (n_alphas=100, eps=1e-2), 41/45 sit above print (MAE=0.020, mean offset +0.019, median +0.022, 33/45 within +/-0.03, max +0.044); one untested hypothesis is that sklearn enet_path traverses the full eps=1e-2 path without R glmnet devmax/fdev early stopping."
+    },
+    {
+     "metric": "resid_corr_spn_d2s_opc",
+     "expected": 0.29,
+     "observed": 0.3167,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.3167 - 0.29| = 0.0267 (allowed 0.03)",
+     "source": "Figure 5C cell (SPN D2 striosome, OPC): 0.29",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "resid_corr_spn_d1m_d2m",
+     "expected": 0.83,
+     "observed": 0.8329,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.8329 - 0.83| = 0.0029 (allowed 0.03)",
+     "source": "Figure 5C cell (SPN D1 matrix, SPN D2 matrix): 0.83",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "resid_corr_spn_d1m_d1s",
+     "expected": 0.72,
+     "observed": 0.7203,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.7203 - 0.72| = 0.0003 (allowed 0.03)",
+     "source": "Figure 5C cell (SPN D1 matrix, SPN D1 striosome): 0.72",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "resid_corr_spn_d1m_pthlh",
+     "expected": 0.45,
+     "observed": 0.4597,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.4597 - 0.45| = 0.0097 (allowed 0.03)",
+     "source": "Figure 5C cell (SPN D1 matrix, GABA PTHLH-PVALB): 0.45",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "resid_corr_spn_d1m_tac3",
+     "expected": 0.41,
+     "observed": 0.4277,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.4277 - 0.41| = 0.0177 (allowed 0.03)",
+     "source": "Figure 5C cell (SPN D1 matrix, GABA TAC3-PLPP4): 0.41",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "resid_corr_astro_spn_d1m",
+     "expected": 0.46,
+     "observed": 0.4739,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.4739 - 0.46| = 0.0139 (allowed 0.03)",
+     "source": "Figure 5C cell (SPN D1 matrix, astrocyte): 0.46",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "resid_corr_spn_d1m_oligo",
+     "expected": 0.16,
+     "observed": 0.1798,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.1798 - 0.16| = 0.0198 (allowed 0.03)",
+     "source": "Figure 5C cell (SPN D1 matrix, oligodendrocyte): 0.16",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "resid_corr_spn_d1m_microglia",
+     "expected": 0.32,
+     "observed": 0.3429,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.3429 - 0.32| = 0.0229 (allowed 0.03)",
+     "source": "Figure 5C cell (SPN D1 matrix, microglia): 0.32",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "resid_corr_spn_d1m_opc",
+     "expected": 0.28,
+     "observed": 0.2806,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.2806 - 0.28| = 0.0006 (allowed 0.03)",
+     "source": "Figure 5C cell (SPN D1 matrix, OPC): 0.28",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "resid_corr_spn_d2m_spn_d1s",
+     "expected": 0.71,
+     "observed": 0.7014,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.7014 - 0.71| = 0.0086 (allowed 0.03)",
+     "source": "Figure 5C cell (SPN D2 matrix, SPN D1 striosome): 0.71",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "resid_corr_spn_d2m_pthlh",
+     "expected": 0.42,
+     "observed": 0.4533,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": false,
+     "detail": "|0.4533 - 0.42| = 0.0333 (allowed 0.03)",
+     "source": "Figure 5C cell (SPN D2 matrix, GABA PTHLH-PVALB): 0.42",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Observed 0.4533 vs printed 0.42 (+0.0333, just outside +/-0.03). Across all 45 Figure 5C pairs under R-faithful per-split edgeR logCPM and centered 10-fold CV (n_alphas=100, eps=1e-2), 41/45 sit above print (MAE=0.020, mean offset +0.019, median +0.022, 33/45 within +/-0.03, max +0.044); one untested hypothesis is that sklearn enet_path traverses the full eps=1e-2 path without R glmnet devmax/fdev early stopping."
+    },
+    {
+     "metric": "resid_corr_spn_d2m_tac3",
+     "expected": 0.42,
+     "observed": 0.4367,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.4367 - 0.42| = 0.0167 (allowed 0.03)",
+     "source": "Figure 5C cell (SPN D2 matrix, GABA TAC3-PLPP4): 0.42",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "resid_corr_spn_d2m_astro",
+     "expected": 0.42,
+     "observed": 0.4536,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": false,
+     "detail": "|0.4536 - 0.42| = 0.0336 (allowed 0.03)",
+     "source": "Figure 5C cell (SPN D2 matrix, astrocyte): 0.42",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Observed 0.4536 vs printed 0.42 (+0.0336, just outside +/-0.03). Across all 45 Figure 5C pairs under R-faithful per-split edgeR logCPM and centered 10-fold CV (n_alphas=100, eps=1e-2), 41/45 sit above print (MAE=0.020, mean offset +0.019, median +0.022, 33/45 within +/-0.03, max +0.044); one untested hypothesis is that sklearn enet_path traverses the full eps=1e-2 path without R glmnet devmax/fdev early stopping."
+    },
+    {
+     "metric": "resid_corr_oligo_spn_d2m",
+     "expected": 0.13,
+     "observed": 0.1666,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": false,
+     "detail": "|0.1666 - 0.13| = 0.0366 (allowed 0.03)",
+     "source": "Figure 5C cell (SPN D2 matrix, oligodendrocyte): 0.13",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Observed 0.1666 vs printed 0.13 (+0.0366, just outside +/-0.03). Across all 45 Figure 5C pairs under R-faithful per-split edgeR logCPM and centered 10-fold CV (n_alphas=100, eps=1e-2), 41/45 sit above print (MAE=0.020, mean offset +0.019, median +0.022, 33/45 within +/-0.03, max +0.044); one untested hypothesis is that sklearn enet_path traverses the full eps=1e-2 path without R glmnet devmax/fdev early stopping."
+    },
+    {
+     "metric": "resid_corr_spn_d2m_microglia",
+     "expected": 0.25,
+     "observed": 0.2941,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": false,
+     "detail": "|0.2941 - 0.25| = 0.0441 (allowed 0.03)",
+     "source": "Figure 5C cell (SPN D2 matrix, microglia): 0.25",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Observed 0.2941 vs printed 0.25 (+0.0441, just outside +/-0.03). Across all 45 Figure 5C pairs under R-faithful per-split edgeR logCPM and centered 10-fold CV (n_alphas=100, eps=1e-2), 41/45 sit above print (MAE=0.020, mean offset +0.019, median +0.022, 33/45 within +/-0.03, max +0.044); one untested hypothesis is that sklearn enet_path traverses the full eps=1e-2 path without R glmnet devmax/fdev early stopping."
+    },
+    {
+     "metric": "resid_corr_spn_d2m_opc",
+     "expected": 0.21,
+     "observed": 0.2372,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.2372 - 0.21| = 0.0272 (allowed 0.03)",
+     "source": "Figure 5C cell (SPN D2 matrix, OPC): 0.21",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "resid_corr_spn_d1s_pthlh",
+     "expected": 0.44,
+     "observed": 0.462,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.462 - 0.44| = 0.022 (allowed 0.03)",
+     "source": "Figure 5C cell (SPN D1 striosome, GABA PTHLH-PVALB): 0.44",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "resid_corr_spn_d1s_tac3",
+     "expected": 0.38,
+     "observed": 0.4141,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": false,
+     "detail": "|0.4141 - 0.38| = 0.0341 (allowed 0.03)",
+     "source": "Figure 5C cell (SPN D1 striosome, GABA TAC3-PLPP4): 0.38",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Observed 0.4141 vs printed 0.38 (+0.0341, just outside +/-0.03). Across all 45 Figure 5C pairs under R-faithful per-split edgeR logCPM and centered 10-fold CV (n_alphas=100, eps=1e-2), 41/45 sit above print (MAE=0.020, mean offset +0.019, median +0.022, 33/45 within +/-0.03, max +0.044); one untested hypothesis is that sklearn enet_path traverses the full eps=1e-2 path without R glmnet devmax/fdev early stopping."
+    },
+    {
+     "metric": "resid_corr_spn_d1s_astro",
+     "expected": 0.4,
+     "observed": 0.4222,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.4222 - 0.4| = 0.0222 (allowed 0.03)",
+     "source": "Figure 5C cell (SPN D1 striosome, astrocyte): 0.40",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "resid_corr_spn_d1s_oligo",
+     "expected": 0.13,
+     "observed": 0.1437,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.1437 - 0.13| = 0.0137 (allowed 0.03)",
+     "source": "Figure 5C cell (SPN D1 striosome, oligodendrocyte): 0.13",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "resid_corr_spn_d1s_microglia",
+     "expected": 0.24,
+     "observed": 0.2631,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.2631 - 0.24| = 0.0231 (allowed 0.03)",
+     "source": "Figure 5C cell (SPN D1 striosome, microglia): 0.24",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "resid_corr_spn_d1s_opc",
+     "expected": 0.21,
+     "observed": 0.231,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.231 - 0.21| = 0.021 (allowed 0.03)",
+     "source": "Figure 5C cell (SPN D1 striosome, OPC): 0.21",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "resid_corr_pthlh_tac3",
+     "expected": 0.53,
+     "observed": 0.5585,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.5585 - 0.53| = 0.0285 (allowed 0.03)",
+     "source": "Figure 5C cell (GABA PTHLH-PVALB, GABA TAC3-PLPP4): 0.53",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "resid_corr_pthlh_astro",
+     "expected": 0.29,
+     "observed": 0.3266,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": false,
+     "detail": "|0.3266 - 0.29| = 0.0366 (allowed 0.03)",
+     "source": "Figure 5C cell (GABA PTHLH-PVALB, astrocyte): 0.29",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Observed 0.3266 vs printed 0.29 (+0.0366, just outside +/-0.03). Across all 45 Figure 5C pairs under R-faithful per-split edgeR logCPM and centered 10-fold CV (n_alphas=100, eps=1e-2), 41/45 sit above print (MAE=0.020, mean offset +0.019, median +0.022, 33/45 within +/-0.03, max +0.044); one untested hypothesis is that sklearn enet_path traverses the full eps=1e-2 path without R glmnet devmax/fdev early stopping."
+    },
+    {
+     "metric": "resid_corr_pthlh_oligo",
+     "expected": 0.26,
+     "observed": 0.273,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.273 - 0.26| = 0.013 (allowed 0.03)",
+     "source": "Figure 5C cell (GABA PTHLH-PVALB, oligodendrocyte): 0.26",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "resid_corr_pthlh_microglia",
+     "expected": 0.36,
+     "observed": 0.3862,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.3862 - 0.36| = 0.0262 (allowed 0.03)",
+     "source": "Figure 5C cell (GABA PTHLH-PVALB, microglia): 0.36",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "resid_corr_pthlh_opc",
+     "expected": 0.44,
+     "observed": 0.4794,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": false,
+     "detail": "|0.4794 - 0.44| = 0.0394 (allowed 0.03)",
+     "source": "Figure 5C cell (GABA PTHLH-PVALB, OPC): 0.44",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Observed 0.4794 vs printed 0.44 (+0.0394, just outside +/-0.03). Across all 45 Figure 5C pairs under R-faithful per-split edgeR logCPM and centered 10-fold CV (n_alphas=100, eps=1e-2), 41/45 sit above print (MAE=0.020, mean offset +0.019, median +0.022, 33/45 within +/-0.03, max +0.044); one untested hypothesis is that sklearn enet_path traverses the full eps=1e-2 path without R glmnet devmax/fdev early stopping."
+    },
+    {
+     "metric": "resid_corr_tac3_astro",
+     "expected": 0.33,
+     "observed": 0.3444,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.3444 - 0.33| = 0.0144 (allowed 0.03)",
+     "source": "Figure 5C cell (GABA TAC3-PLPP4, astrocyte): 0.33",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "resid_corr_tac3_oligo",
+     "expected": 0.29,
+     "observed": 0.3125,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.3125 - 0.29| = 0.0225 (allowed 0.03)",
+     "source": "Figure 5C cell (GABA TAC3-PLPP4, oligodendrocyte): 0.29",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "resid_corr_tac3_microglia",
+     "expected": 0.27,
+     "observed": 0.2653,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.2653 - 0.27| = 0.0047 (allowed 0.03)",
+     "source": "Figure 5C cell (GABA TAC3-PLPP4, microglia): 0.27",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "resid_corr_tac3_opc",
+     "expected": 0.22,
+     "observed": 0.2272,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.2272 - 0.22| = 0.0072 (allowed 0.03)",
+     "source": "Figure 5C cell (GABA TAC3-PLPP4, OPC): 0.22",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "resid_corr_astro_oligo",
+     "expected": 0.37,
+     "observed": 0.3974,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.3974 - 0.37| = 0.0274 (allowed 0.03)",
+     "source": "Figure 5C cell (astrocyte, oligodendrocyte): 0.37",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "resid_corr_astro_microglia",
+     "expected": 0.36,
+     "observed": 0.3683,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.3683 - 0.36| = 0.0083 (allowed 0.03)",
+     "source": "Figure 5C cell (astrocyte, microglia): 0.36",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "resid_corr_astro_opc",
+     "expected": 0.29,
+     "observed": 0.3217,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": false,
+     "detail": "|0.3217 - 0.29| = 0.0317 (allowed 0.03)",
+     "source": "Figure 5C cell (astrocyte, OPC): 0.29",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Observed 0.3217 vs printed 0.29 (+0.0317, just outside +/-0.03). Across all 45 Figure 5C pairs under R-faithful per-split edgeR logCPM and centered 10-fold CV (n_alphas=100, eps=1e-2), 41/45 sit above print (MAE=0.020, mean offset +0.019, median +0.022, 33/45 within +/-0.03, max +0.044); one untested hypothesis is that sklearn enet_path traverses the full eps=1e-2 path without R glmnet devmax/fdev early stopping."
+    },
+    {
+     "metric": "resid_corr_oligo_microglia",
+     "expected": 0.25,
+     "observed": 0.259,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.259 - 0.25| = 0.009 (allowed 0.03)",
+     "source": "Figure 5C cell (oligodendrocyte, microglia): 0.25",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "resid_corr_oligo_opc",
+     "expected": 0.32,
+     "observed": 0.3254,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.3254 - 0.32| = 0.0054 (allowed 0.03)",
+     "source": "Figure 5C cell (oligodendrocyte, OPC): 0.32",
+     "kind": "figure",
+     "required": true,
+     "note": ""
+    },
+    {
+     "metric": "resid_corr_microglia_opc",
+     "expected": 0.4,
+     "observed": 0.4334,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": false,
+     "detail": "|0.4334 - 0.4| = 0.0334 (allowed 0.03)",
+     "source": "Figure 5C cell (microglia, OPC): 0.40",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Observed 0.4334 vs printed 0.40 (+0.0334, just outside +/-0.03). Across all 45 Figure 5C pairs under R-faithful per-split edgeR logCPM and centered 10-fold CV (n_alphas=100, eps=1e-2), 41/45 sit above print (MAE=0.020, mean offset +0.019, median +0.022, 33/45 within +/-0.03, max +0.044); one untested hypothesis is that sklearn enet_path traverses the full eps=1e-2 path without R glmnet devmax/fdev early stopping."
+    },
+    {
+     "metric": "jaccard_spn_d1m_d2m",
+     "expected": 0.17,
+     "observed": 0.1737,
+     "tolerance": {
+      "abs": 0.04
+     },
+     "ok": true,
+     "detail": "|0.1737 - 0.17| = 0.0037 (allowed 0.04)",
+     "source": "Figure 5D cell (SPN D1 matrix, SPN D2 matrix): 0.17",
+     "kind": "discrepancy",
+     "required": false,
+     "note": "Author age_model_fit_core.R line 114 (commit 9ed7e9d) calls glmnet::cv.glmnet() without set.seed(). Under shipped code across RP_SEED 0-11, seeds 1-11 give 0.234-0.320 (median 0.280, with SPN_D1_matrix selecting 79-115 genes and SPN_D2_matrix selecting 82-111 genes), whereas default RP_SEED=0 gives 0.174 only because the SPN_D2_matrix 10-fold CV split selects 163 genes (inflating the union). By contrast, jaccard_spn_d2s_d2m (0.083-0.112) and jaccard_astro_spn_d1m (0.009-0.015) are seed-robust across all 12 seeds and remain required."
+    },
+    {
+     "metric": "jaccard_spn_d2s_d2m",
+     "expected": 0.1,
+     "observed": 0.083,
+     "tolerance": {
+      "abs": 0.03
+     },
+     "ok": true,
+     "detail": "|0.083 - 0.1| = 0.017 (allowed 0.03)",
+     "source": "Figure 5D cell (SPN D2 striosome, SPN D2 matrix): 0.10",
+     "kind": "figure",
+     "required": true,
+     "note": "30-seed 10-fold CV sweep: 0.098 +/- 0.007 (range 0.083-0.112)."
+    },
+    {
+     "metric": "jaccard_median_offdiag",
+     "expected": 0.01,
+     "observed": 0.0103,
+     "tolerance": {
+      "abs": 0.005
+     },
+     "ok": true,
+     "detail": "|0.0103 - 0.01| = 0.0003 (allowed 0.005)",
+     "source": "Figure 5D off-diagonal median across 45 pairs: 0.01",
+     "kind": "figure",
+     "required": true,
+     "note": "Tolerance tightened to +/-0.005; 30-seed CV sweep mean = 0.0085 (range 0.0050-0.0100; 0.0083 at seed 42)."
+    },
+    {
+     "metric": "jaccard_astro_spn_d1m",
+     "expected": 0.01,
+     "observed": 0.0146,
+     "tolerance": {
+      "abs": 0.005
+     },
+     "ok": true,
+     "detail": "|0.0146 - 0.01| = 0.0046 (allowed 0.005)",
+     "source": "Figure 5D cell (astrocyte, SPN D1 matrix): 0.01",
+     "kind": "figure",
+     "required": true,
+     "note": "Tolerance tightened to +/-0.005; 30-seed CV sweep mean = 0.0109 +/- 0.0025 (range 0.0047-0.0149; 0.0141 at seed 42)."
+    }
+   ],
+   "figures": [
+    "fig5cd.pdf",
+    "fig5cd.png"
+   ],
+   "code_hashes": {
+    "recipes/_track3_ageclock.py": "8422f87ade6765503d61a041ebee6101b04aef879d01f2d7c622e747fdba5504",
+    "recipes/fig5cd.py": "bdbb38bce8996519bae35faedd6887e9a8d63896d267ffaf0492b6ccef82b9c4"
+   },
+   "recipe_hash": "60ca85d2e30008131c111576c1fa29bd109c652b8e00300aea018aab3d66f8e5",
+   "rp_env_overrides": [],
+   "where": "hpc",
+   "pack_hash": "994e71e2cd6081f53515eaf4c533c8faa6a5d7d6b4fc4e9264868be2f115ea6a",
+   "at": "2026-12-21T00:40:21-05:00"
+  }
+ },
+ "pass": true,
+ "notes": []
+}

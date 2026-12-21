@@ -1,0 +1,63 @@
+# Held-out evaluation questions for Burger et al., Cell 2026 (DOI 10.1016/j.cell.2026.10.026)
+# Every answer was verified twice independently (pack helpers/pipelines and zero-import raw readers)
+# and excluded from targets.toml and SKILL.md.
+
+[[question]]
+id = "q_table_s5_true_bh_sig_count"
+ask = "In Supplementary Table S5 (table_s5_beta_binomial_regression.xlsx, sheet 'Table S5', rows 2 to 55 only, excluding the appended legacy blocks below row 55), how many of the 54 cell-type abundance tests are significant at Benjamini-Hochberg FDR < 0.05 when BH correction is applied directly to the 54 raw p-value entries?"
+answer = 23
+tolerance = { exact = true }
+kind = "number"
+level = "reproduce"
+source = "Verified twice on table_s5_beta_binomial_regression.xlsx (Table S5, rows 2-55, 54 tests): (1) openpyxl + scipy.stats.false_discovery_control(method='bh') yields 23 tests with q < 0.05; (2) independent pure-stdlib zipfile + xml.etree.ElementTree XML parser + hand-coded BH step-up yields 23."
+public = true
+
+[[question]]
+id = "q_s5_opc_shisa6_pos_pct"
+ask = "In the donor s5 human Slide-tags spatial transcriptomics object (s5_all_cells.qs), among spatially placed singlet OPC nuclei (celltype == 'OPC', Spatially_Placed == TRUE, Passed_Doublet_Removal == TRUE, with non-missing x_position and y_position), what percentage of OPCs show strictly positive SHISA6 expression (> 0)?"
+answer = 50.05
+tolerance = { abs = 0.1 }
+kind = "number"
+level = "reproduce"
+source = "Verified twice on donor s5 Slide-tags (4,789 spatially placed singlet OPCs, 2,397 SHISA6-positive): (1) pack _qs_reader.read_seurat_qs(load_layers={'data'}) yields 50.0522%; (2) independent check joining raw counts > 0 against Human_Slidetags_cell_metadata_all_cells.csv.gz yields 50.0522%."
+public = false
+
+[[question]]
+id = "q_pu_nac_astrocyte_rho"
+ask = "Across the core cell-type-proportion donor cohort (metadata_exclusion_donor == 'NA', not ctp_outlier_donor, not ctp_outlier_sample, annotation_most_specific != 'NA') sampled in both putamen (Pu) and nucleus accumbens (NAC), what is the cross-region Spearman rank correlation of astrocyte proportion (fraction of retained nuclei per donor-region)?"
+answer = 0.6601
+tolerance = { abs = 0.005 }
+kind = "number"
+level = "new"
+source = "Verified twice across the 78 core donors sampled in both Pu and NAC: (1) pack _ctp_common.load_h5ad_obs + core_ctp_filter yields Spearman rho = 0.660087; (2) independent zero-import h5py decoding directly from the Pu and NAC .h5ad files yields 0.660087."
+public = true
+
+[[question]]
+id = "q_ic_cop_of_opc_lineage_median_pct"
+ask = "In the internal capsule (ic) among core cell-type-proportion donors (metadata_exclusion_donor == 'NA', not ctp_outlier_donor, not ctp_outlier_sample, annotation_most_specific != 'NA'), what is the median percentage of oligodendrocyte-lineage precursor nuclei (annotation_class == 'OPC', combining OPC and COP) annotated as committed oligodendrocyte precursors (annotation_sub_class == 'COP'), computed per donor as 100 * n_COP / (n_OPC + n_COP)?"
+answer = 1.22
+tolerance = { abs = 0.05 }
+kind = "number"
+level = "new"
+source = "Verified twice across all 59 internal capsule core donors: (1) pack _ctp_common helper yields median 1.2195%; (2) independent zero-import h5py decoding across all 7 ic .h5ad files yields 1.2195%."
+public = false
+
+[[question]]
+id = "q_cah_d1m_spn_reln_old_vs_young_log2fc"
+ask = "In caudate head (CaH) D1 matrix spiny projection neurons (annotation_most_specific == 'STR_D1_matrix_SPN') from the extended gene-expression cohort (not ctp_outlier_donor, not ctp_outlier_sample, not gex_outlier_donor, not gex_outlier_donor_cell_type, n_nuclei_donor_village_exclude == 'NA'), pooling raw UMI counts per donor and normalizing to transcripts per million (TPM), what is the log2 ratio log2(mean_TPM_old / mean_TPM_young) of RELN (ENSG00000189056) comparing donors aged >= 70 years to donors aged <= 49 years?"
+answer = -0.5546
+tolerance = { abs = 0.01 }
+kind = "number"
+level = "new"
+source = "Verified twice across the 150 extended-cohort CaH D1 matrix SPN donors (47 donors <= 49 yr, mean TPM 369.45; 47 donors >= 70 yr, mean TPM 251.53): (1) pack _track3_ageclock.stream_cah_donor_pseudobulk yields -0.5546; (2) independent raw h5py CSR streaming of ENSG00000189056 and total UMIs yields -0.5546."
+public = true
+
+[[question]]
+id = "q_table_s7_oxphos_neg_padj05_celltypes"
+ask = "In Supplementary Table S7 (table_s7_age_de_gsea.xlsx, sheet 'Table S7'), across the 18 brain cell types tested for age-associated pathway enrichment, how many distinct cell types have both a negative normalized enrichment score (NES < 0) and FDR q-value < 0.05 for GOBP_OXIDATIVE_PHOSPHORYLATION?"
+answer = 12
+tolerance = { exact = true }
+kind = "number"
+level = "new"
+source = "Verified twice on table_s7_age_de_gsea.xlsx (sheet 'Table S7'): (1) openpyxl read-only parser yields 12 cell types (GABA_LAMP5, GABA_PTHLH-PVALB, GABA_TAC3-PLPP4, GABA_VIP, SPN_D1_matrix, SPN_D1_striosome, SPN_D2_matrix, SPN_D2_striosome, astrocyte, glut_L23_IT, glut_L5_IT, glut_L6_IT); (2) independent stdlib zipfile + XML parser yields 12."
+public = false

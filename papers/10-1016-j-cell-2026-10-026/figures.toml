@@ -1,0 +1,38 @@
+# Main-figure titles and non-reproduced panel inventory for DOI 10.1016/j.cell.2026.10.026.
+# Scope: Main Figures 1 to 6 (34 computational panels across 18 recipes plus 6 non-reproduced panels and 1 schematic sub-element).
+
+[titles]
+"1" = "A single-cell resource for recognizing inter-individual variation in the adult human striatum"
+"2" = "Variation in cell-type abundances across individuals and between brain regions"
+"3" = "Decline in OPC populations in multiple brain regions with advancing age"
+"4" = "Age-associated changes in gene expression across brain cell types"
+"5" = "Chronological age can be predicted from gene expression in various cell types"
+"6" = "Effects of common genetic variation on gene expression"
+
+[[not_reproduced]]
+panels = "1A"
+reason = "Experimental multi-donor nuclei-village and computational processing workflow schematic created with BioRender (non-computational illustration)."
+
+[[not_reproduced]]
+panels = "1B top anatomical diagrams"
+reason = "Coronal human brain dissection diagrams created with BioRender illustrating dorsolateral prefrontal cortex and striatal subregions (the fig1b recipe reproduces the horizontal donor-and-nuclei count bar chart below the diagrams)."
+
+[[not_reproduced]]
+panels = "1D"
+reason = "Pre-doublet-removal subcluster UMAPs and genotypic doublet fraction bar charts for D2 SMYD2-HTR7 SPN and COP; the public Zenodo single-nucleus release (10.5281/zenodo.24403272) retains post-doublet-removal singlet nuclei only."
+
+[[not_reproduced]]
+panels = "3D"
+reason = "Brightfield Nissl histology micrograph of one coronal human striatum tissue section (non-computational wet-lab microscopy; raw slide scan not publicly deposited)."
+
+[[not_reproduced]]
+panels = "6A"
+reason = "Donor-genotype-stratified log2 expression violin plots for XRRA1, NPAS3, and CEP112 across 11 cell-type-region contexts; requires controlled-access donor whole-genome sequencing genotypes (dbGaP-authorized via NeMO Archive nemo:dat-pu20xdm)."
+
+[[not_reproduced]]
+panels = "6B"
+reason = "k-means clustering (k = 13) heatmap of standardized cis-eQTL effect sizes for 9,825 eGenes across 17 cell-type-region contexts; requires controlled-access donor WGS genotypes and un-deposited genome-wide tensorQTL summary matrices."
+
+[[not_reproduced]]
+panels = "6C"
+reason = "Pairwise signed Spearman rho-squared correlation heatmap of genome-wide cis-eQTL effect sizes across 17 cell-type-region contexts; requires controlled-access donor WGS genotypes and un-deposited genome-wide tensorQTL summary matrices."

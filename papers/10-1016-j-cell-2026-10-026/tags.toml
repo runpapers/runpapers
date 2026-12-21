@@ -1,0 +1,13 @@
+# Five-group tags from vocab/*.toml (outside the pack content hash).
+species = ["Human"]
+tissue_cell = ["Striatum", "Caudate nucleus", "Putamen", "Nucleus accumbens", "Cerebral cortex"]
+data_type = [
+  "Single-nucleus RNA-seq",
+  "Spatial transcriptomics",
+  "Whole-genome sequencing",
+  "Bulk RNA-seq",
+  "GWAS and genetic association",
+  "Neuropathology and histology",
+]
+disease = ["None (healthy donors)"]
+collection = ["BICAN basal ganglia 2026"]

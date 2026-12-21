@@ -1,0 +1,2038 @@
+spec = "runpapers/0.2"
+
+[paper]
+doi = "10.1016/j.cell.2026.10.026"
+pmid = "43020022"
+preprint_doi = "10.64898/2026.03.20.713160"
+title = "Common variation of cell abundances and gene expression in the human striatum"
+first_author = "Steven C. Burger"
+senior_author = "Steven A. McCarroll"
+journal = "Cell"
+year = 2026
+license = "CC-BY-4.0"
+collections = ["BICAN basal ganglia 2026"]
+
+[pack]
+version = "0.1.0"
+summary = "Population single-nucleus RNA-seq atlas of 3.88 million nuclei from 178 adult human brain donors across five brain regions (caudate head, putamen, nucleus accumbens, internal capsule, and dorsolateral prefrontal cortex) paired with donor s5 Slide-tags spatial transcriptomics, reproducing all 34 computational panels of Main Figures 1 to 5 across 18 pure-Python recipes."
+license = "CC-BY-4.0"
+code_license = "MIT"
+maintainers = [{ name = "RunPapers maintainers", orcid = "" }]
+
+[profile]
+species = ["Homo sapiens"]
+tissues = ["striatum", "caudate nucleus", "putamen", "nucleus accumbens", "internal capsule", "dorsolateral prefrontal cortex"]
+assays = ["single-nucleus RNA-seq", "Slide-tags spatial transcriptomics", "whole-genome sequencing"]
+cell_types = ["spiny projection neuron", "striatal interneuron", "cortical glutamatergic neuron", "cortical interneuron", "oligodendrocyte", "astrocyte", "oligodendrocyte precursor cell", "microglia", "vascular cell"]
+key_genes = ["TAC3", "PLPP4", "PTHLH", "PVALB", "SHISA6", "CDH19", "XIST", "LINC00278", "ESR1", "MS4A6A", "PTPRT", "SYT6", "HOMER1", "RELN", "NRG1", "EP400", "SERPING1", "RSAD2"]
+
+[[data]]
+id = "document-s1-pdf"
+title = "Document S1: Supplemental Figures S1-S20 and Tables S1, S3, S6, S9-S12, S14, and S15"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0092867426012766-mmc1.pdf"
+filename = "document_s1.pdf"
+size = 6551128
+md5 = "f3da00509169e039cac0d92ccf865e59"
+sha256 = "2b8f9655cc7e84d0b2962ab41534c1a319fc1b6d6c45a30969431621050858cc"
+source = "Elsevier Open CDN (Cell 2026, PII S0092-8674(26)01276-6)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "gencode-v43-gtf"
+title = "GENCODE v43 human GRCh38 comprehensive gene annotation GTF (maps Ensembl gene IDs to chromosomes)"
+url = "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_43/gencode.v43.annotation.gtf.gz"
+filename = "gencode.v43.annotation.gtf.gz"
+size = 49661267
+md5 = "95c26d5f3443c6c05bdd065d8f8d3d79"
+sha256 = "0235ad8420f6801a409661171396b564743aaf1ceb92c6ca4850becf60fe62c0"
+source = "EMBL-EBI GENCODE Release 43"
+license = "EMBL-EBI Open Data Terms of Use"
+access = "open"
+
+[[data]]
+id = "slidetags-cell-metadata-all"
+title = "Human Slide-tags per-nucleus spatial metadata table across all cells"
+url = "https://storage.googleapis.com/striatalzones/data/human_slidetags/metadata/Human_Slidetags_cell_metadata_all_cells.csv.gz"
+filename = "Human_Slidetags_cell_metadata_all_cells.csv.gz"
+size = 108325888
+md5 = "49bc84cfbc17bdf257ca4b14a0960eeb"
+sha256 = "0bf90a9272653899b08a3ad226b193ac3daf929a71f7165f2aa681cc7db22acb"
+source = "Striatal Zones Portal GCS / NeMO nemo:dat-aqicdbo (Kraft et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "slidetags-s5-all-cells-qs"
+title = "Human Slide-tags donor s5 Seurat v5 spatial transcriptomics object (133,467 nuclei, Figure 3E-3H)"
+url = "https://storage.googleapis.com/striatalzones/data/human_slidetags/all_cells_by_donor/s5_all_cells.qs"
+filename = "s5_all_cells.qs"
+size = 4829665938
+md5 = "41b83d9b044afbf4921d8c4a97d56af7"
+sha256 = "ae1ebabc42ced503426b3a640d7b2ebc58703814750c5b2f3fc6160a6e2f86ea"
+source = "Striatal Zones Portal GCS / NeMO nemo:dat-aqicdbo (Kraft et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "table-s13-de-complete-metadata"
+title = "Table S13: Differential expression counts in 77 donors with complete age, sex, BMI, and smoking data"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0092867426012766-mmc7.xlsx"
+filename = "table_s13_de_complete_metadata.xlsx"
+size = 831607
+md5 = "0aaf1e104d23d3b9a3a5c603ed1dde82"
+sha256 = "d5827fa123763d8bfaa1367eab2fd025d97d554f30ea8c2f9a4968c5e0478461"
+source = "Elsevier Open CDN (Cell 2026, PII S0092-8674(26)01276-6)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "table-s2-donor-demographics"
+title = "Table S2: Donor demographics, ancestry PCs, and QC exclusion flags across 178 donors"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0092867426012766-mmc2.xlsx"
+filename = "table_s2_donor_demographics.xlsx"
+size = 856973
+md5 = "09a9071431724a7ac2a9104774b4090c"
+sha256 = "0b80efd855889ddd606e15420270dabd93d20495202cb0ecccd8a39469d33ae8"
+source = "Elsevier Open CDN (Cell 2026, PII S0092-8674(26)01276-6)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "table-s4-cross-region-correlations"
+title = "Table S4: Cross-region Spearman correlations of cell-type proportions and ratios (498 tests)"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0092867426012766-mmc3.xlsx"
+filename = "table_s4_cross_region_correlations.xlsx"
+size = 853733
+md5 = "3a98aa1e9eb7ffd6fb5a9ec4b5537fc5"
+sha256 = "330030b801fe4306f24a8dad1eb7996ab95fae9d6657d6f4a7aad344cc7dc241"
+source = "Elsevier Open CDN (Cell 2026, PII S0092-8674(26)01276-6)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "table-s5-beta-binomial-regression"
+title = "Table S5: Beta-binomial mixed-effects regression results for age and sex effects on cell abundances"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0092867426012766-mmc4.xlsx"
+filename = "table_s5_beta_binomial_regression.xlsx"
+size = 85489
+md5 = "fcf3c74247b3e872d1fb9e802a9a81c3"
+sha256 = "bbed8b2436c1e1b890064b007bb2554bca2a0f528d6923cf32b056165a406105"
+source = "Elsevier Open CDN (Cell 2026, PII S0092-8674(26)01276-6)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "table-s7-age-de-gsea"
+title = "Table S7: Age-associated differential expression GSEA results across 18 cell types"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0092867426012766-mmc5.xlsx"
+filename = "table_s7_age_de_gsea.xlsx"
+size = 11617199
+md5 = "736b74546bdf62a25820589deed73e9f"
+sha256 = "414a751687454f1b22ceebcee8c0c4197f068eb4e57a10537943e058c1372f54"
+source = "Elsevier Open CDN (Cell 2026, PII S0092-8674(26)01276-6)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "table-s8-donor-counts"
+title = "Table S8: Retained extended-cohort donor counts by cell type and brain region"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S0092867426012766-mmc6.xlsx"
+filename = "table_s8_donor_counts.xlsx"
+size = 829363
+md5 = "df0b001ffcfd2df5bd3ce51ac62f8b03"
+sha256 = "802bb11f9b65e0804282f0dac0adf1cce52b3adb047eaadbdc63fc814ec4cb76"
+source = "Elsevier Open CDN (Cell 2026, PII S0092-8674(26)01276-6)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v10-10x-gemx-3p-dfc-merged"
+title = "Zenodo single-nucleus village AnnData matrix (v10_10X-GEMX-3P_DFC_merged)"
+url = "https://zenodo.org/api/records/24403272/files/v10_10X-GEMX-3P_DFC_merged.h5ad/content"
+filename = "v10_10X-GEMX-3P_DFC_merged.h5ad"
+size = 923825669
+md5 = "0cbeb3a0e9a30b23e1ef26c2bee5e13a"
+sha256 = "de58072fc533c13810ba2a4ea5f07a2e0ebab6b7fbb9a3e8ebf5f0c70ad1bb6d"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v10-10x-gex-3p-dfc-merged"
+title = "Zenodo single-nucleus village AnnData matrix (v10_10X-GEX-3P_DFC_merged)"
+url = "https://zenodo.org/api/records/24403272/files/v10_10X-GEX-3P_DFC_merged.h5ad/content"
+filename = "v10_10X-GEX-3P_DFC_merged.h5ad"
+size = 365601950
+md5 = "6d5ba7463b6f42cf7e7d990f33288b58"
+sha256 = "c7d60421dc8d40bd5019a2c7d30e26d8cd38e9847f91a83c96acb03fdc2eebd6"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v11-10x-gemx-3p-dfc"
+title = "Zenodo single-nucleus village AnnData matrix (v11_10X-GEMX-3P_DFC)"
+url = "https://zenodo.org/api/records/24403272/files/v11_10X-GEMX-3P_DFC.h5ad/content"
+filename = "v11_10X-GEMX-3P_DFC.h5ad"
+size = 901781050
+md5 = "6e8ebf9c4a3fd9eeb57a30b41bb3ae18"
+sha256 = "94e321c5f9d44e863ebeb16b8e9bdbeb0755c8206aec833c3355b45b0f014619"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v11-10x-gex-3p-dfc"
+title = "Zenodo single-nucleus village AnnData matrix (v11_10X-GEX-3P_DFC)"
+url = "https://zenodo.org/api/records/24403272/files/v11_10X-GEX-3P_DFC.h5ad/content"
+filename = "v11_10X-GEX-3P_DFC.h5ad"
+size = 449206130
+md5 = "24da122f3dcbc21d74bf31916831f51b"
+sha256 = "d8e211f5c9c9accc21b671c0ce954a39c02f8b04386d77ccf23418776f9e2222"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v12-10x-gemx-3p-cah"
+title = "Zenodo single-nucleus village AnnData matrix (v12_10X-GEMX-3P_CaH)"
+url = "https://zenodo.org/api/records/24403272/files/v12_10X-GEMX-3P_CaH.h5ad/content"
+filename = "v12_10X-GEMX-3P_CaH.h5ad"
+size = 1304816371
+md5 = "075209c83fb8b3b421093120963a90a9"
+sha256 = "6b8987dc60ffc34800dedff3071fc0a0cb97644cf9a4a8bfb56b57c7fec763b6"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v12-10x-gemx-3p-cah-redo"
+title = "Zenodo single-nucleus village AnnData matrix (v12_10X-GEMX-3P_CaH_redo)"
+url = "https://zenodo.org/api/records/24403272/files/v12_10X-GEMX-3P_CaH_redo.h5ad/content"
+filename = "v12_10X-GEMX-3P_CaH_redo.h5ad"
+size = 1096955294
+md5 = "0170421d036397077389f76f358b3a52"
+sha256 = "c20a9b9535253ac27a0b3c3b23f56b9236c50165d01a9ff8ba69c5ae04c3b3ab"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v12-10x-gex-3p-cah"
+title = "Zenodo single-nucleus village AnnData matrix (v12_10X-GEX-3P_CaH)"
+url = "https://zenodo.org/api/records/24403272/files/v12_10X-GEX-3P_CaH.h5ad/content"
+filename = "v12_10X-GEX-3P_CaH.h5ad"
+size = 719642552
+md5 = "e547bb4610c0ca1ad1843377e9da8943"
+sha256 = "969ecbf971e327242a3c279a9ce8abd989c5ff252dca144c6388ac1deaa5da9f"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v14-10x-gemx-3p-dfc"
+title = "Zenodo single-nucleus village AnnData matrix (v14_10X-GEMX-3P_DFC)"
+url = "https://zenodo.org/api/records/24403272/files/v14_10X-GEMX-3P_DFC.h5ad/content"
+filename = "v14_10X-GEMX-3P_DFC.h5ad"
+size = 919337649
+md5 = "eb93d444d0ebd9d0d2d666734c0cf405"
+sha256 = "a4b7c00e5828e742d8aed322c22370f8271d4899ac771d4ca13610e47507a039"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v14-10x-gex-3p-dfc"
+title = "Zenodo single-nucleus village AnnData matrix (v14_10X-GEX-3P_DFC)"
+url = "https://zenodo.org/api/records/24403272/files/v14_10X-GEX-3P_DFC.h5ad/content"
+filename = "v14_10X-GEX-3P_DFC.h5ad"
+size = 609788273
+md5 = "b9ca0febf921b7c75639719cb1e734de"
+sha256 = "0e4f80fc6f7f3c8754b0927904c661c7e3b34ac0c075ea40a2fea99dd7556935"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v15-10x-gemx-3p-cah"
+title = "Zenodo single-nucleus village AnnData matrix (v15_10X-GEMX-3P_CaH)"
+url = "https://zenodo.org/api/records/24403272/files/v15_10X-GEMX-3P_CaH.h5ad/content"
+filename = "v15_10X-GEMX-3P_CaH.h5ad"
+size = 1187443862
+md5 = "f1f5ff67d1c60225bf47806cbfcb4bb7"
+sha256 = "6207aa5ace4bb33d7ef1fec7979ea8d9ce3fc252a7a0f956b84030556ec09dc0"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v15-10x-gemx-3p-cah-redo"
+title = "Zenodo single-nucleus village AnnData matrix (v15_10X-GEMX-3P_CaH_redo)"
+url = "https://zenodo.org/api/records/24403272/files/v15_10X-GEMX-3P_CaH_redo.h5ad/content"
+filename = "v15_10X-GEMX-3P_CaH_redo.h5ad"
+size = 981356712
+md5 = "5073aa588fd66e190e8528badb9b7729"
+sha256 = "c3e70f4751a18a272a3938d1e9a99d65ffc16caa6e3f466327f5a98d6a3c4bda"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v15-10x-gex-3p-cah"
+title = "Zenodo single-nucleus village AnnData matrix (v15_10X-GEX-3P_CaH)"
+url = "https://zenodo.org/api/records/24403272/files/v15_10X-GEX-3P_CaH.h5ad/content"
+filename = "v15_10X-GEX-3P_CaH.h5ad"
+size = 396741242
+md5 = "119041f025e6eeca8079816c3aa7f29e"
+sha256 = "d19323d800a5166c76699e02ac0da5fb68914b4c3c19bc4185a70f0e2d1e1c51"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v17-10x-gemx-3p-cah"
+title = "Zenodo single-nucleus village AnnData matrix (v17_10X-GEMX-3P_CaH)"
+url = "https://zenodo.org/api/records/24403272/files/v17_10X-GEMX-3P_CaH.h5ad/content"
+filename = "v17_10X-GEMX-3P_CaH.h5ad"
+size = 771451176
+md5 = "588c54f5dcecd8226c1631ec96a1824e"
+sha256 = "751be87c5bf1d7a19d9024b933f433a2244e8203449b3c689d968c9c663d34ac"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v17-10x-gex-3p-cah"
+title = "Zenodo single-nucleus village AnnData matrix (v17_10X-GEX-3P_CaH)"
+url = "https://zenodo.org/api/records/24403272/files/v17_10X-GEX-3P_CaH.h5ad/content"
+filename = "v17_10X-GEX-3P_CaH.h5ad"
+size = 937391658
+md5 = "e734ab8b8f6bf551e68c60df6c35abd5"
+sha256 = "baca7301ef83f2915ebc867c3d1c9b2f0dd6c7b029e531bb7342199cbf6de004"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v18-10x-gemx-3p-nacc"
+title = "Zenodo single-nucleus village AnnData matrix (v18_10X-GEMX-3P_NACc)"
+url = "https://zenodo.org/api/records/24403272/files/v18_10X-GEMX-3P_NACc.h5ad/content"
+filename = "v18_10X-GEMX-3P_NACc.h5ad"
+size = 568430064
+md5 = "121ea2fc25c59f0fe24978533dc9fab3"
+sha256 = "b304b80cc2e3af9fd4af826465636833f38875f33383862445ea08cec6ecc12a"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v18-10x-gemx-3p-nacc-redo"
+title = "Zenodo single-nucleus village AnnData matrix (v18_10X-GEMX-3P_NACc_redo)"
+url = "https://zenodo.org/api/records/24403272/files/v18_10X-GEMX-3P_NACc_redo.h5ad/content"
+filename = "v18_10X-GEMX-3P_NACc_redo.h5ad"
+size = 602809070
+md5 = "d6f71cb996a1d98e929cbaf98d0a1263"
+sha256 = "d7ebb6d792d2a1192d7c391aeb389822d2f8a6e310bda012dd4a77bf29604625"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v18-10x-gex-3p-nacc"
+title = "Zenodo single-nucleus village AnnData matrix (v18_10X-GEX-3P_NACc)"
+url = "https://zenodo.org/api/records/24403272/files/v18_10X-GEX-3P_NACc.h5ad/content"
+filename = "v18_10X-GEX-3P_NACc.h5ad"
+size = 752980869
+md5 = "598ae8b3896c37f5caf9989aff074e75"
+sha256 = "4c41898ac0e885c144277a78e6773a6e5e3a16e71d498ba5c1853817b1166b85"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v19-10x-gemx-3p-nacs"
+title = "Zenodo single-nucleus village AnnData matrix (v19_10X-GEMX-3P_NACs)"
+url = "https://zenodo.org/api/records/24403272/files/v19_10X-GEMX-3P_NACs.h5ad/content"
+filename = "v19_10X-GEMX-3P_NACs.h5ad"
+size = 716697069
+md5 = "10eb3f87e62d99e0c6f1e5bca04550c1"
+sha256 = "abd6c56f4e17e46f0cb2e0e968c7bceac908b41cd54b3e490c51d96f868e74c2"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v19-10x-gemx-3p-nacs-redo"
+title = "Zenodo single-nucleus village AnnData matrix (v19_10X-GEMX-3P_NACs_redo)"
+url = "https://zenodo.org/api/records/24403272/files/v19_10X-GEMX-3P_NACs_redo.h5ad/content"
+filename = "v19_10X-GEMX-3P_NACs_redo.h5ad"
+size = 566578411
+md5 = "557de9761e8c86f71cc48898d42d01c0"
+sha256 = "818a9f37848588482f0bd80b6b4642b05143456244d54cc088edcfb5c99621cf"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v19-10x-gex-3p-nacs"
+title = "Zenodo single-nucleus village AnnData matrix (v19_10X-GEX-3P_NACs)"
+url = "https://zenodo.org/api/records/24403272/files/v19_10X-GEX-3P_NACs.h5ad/content"
+filename = "v19_10X-GEX-3P_NACs.h5ad"
+size = 543261300
+md5 = "f16366c905af495e16a32f79a501c1bd"
+sha256 = "edb2519240bdf541887306640e32356d66f21a79668167949e9416045771fbc9"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v20-10x-gemx-3p-pu"
+title = "Zenodo single-nucleus village AnnData matrix (v20_10X-GEMX-3P_Pu)"
+url = "https://zenodo.org/api/records/24403272/files/v20_10X-GEMX-3P_Pu.h5ad/content"
+filename = "v20_10X-GEMX-3P_Pu.h5ad"
+size = 776263959
+md5 = "5f5e69e7eb8db7eae2ee94b58def8ef5"
+sha256 = "9793fc167e8770c2fe4dc92b41750f8feb943a77a00021bd6aef72b8ac6c86fd"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v20-10x-gex-3p-pu"
+title = "Zenodo single-nucleus village AnnData matrix (v20_10X-GEX-3P_Pu)"
+url = "https://zenodo.org/api/records/24403272/files/v20_10X-GEX-3P_Pu.h5ad/content"
+filename = "v20_10X-GEX-3P_Pu.h5ad"
+size = 575948159
+md5 = "0d8ed4d7b9c0987d3b8cd1985f1aa8be"
+sha256 = "92b3b665bc85926e88702b9b154a9b7ccb181f827b5eea3e509962ada4b867bb"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v21-10x-gemx-3p-ic"
+title = "Zenodo single-nucleus village AnnData matrix (v21_10X-GEMX-3P_ic)"
+url = "https://zenodo.org/api/records/24403272/files/v21_10X-GEMX-3P_ic.h5ad/content"
+filename = "v21_10X-GEMX-3P_ic.h5ad"
+size = 308199086
+md5 = "5098e0068f48c2f31baee36a3954025c"
+sha256 = "b7ecb5733a6e524a2eeb0216ad5729e9876efb51b4cbe41f1148653ec5d628eb"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v21-10x-gex-3p-ic"
+title = "Zenodo single-nucleus village AnnData matrix (v21_10X-GEX-3P_ic)"
+url = "https://zenodo.org/api/records/24403272/files/v21_10X-GEX-3P_ic.h5ad/content"
+filename = "v21_10X-GEX-3P_ic.h5ad"
+size = 347711028
+md5 = "6485b22288580810eafaac624b73bcef"
+sha256 = "94a61d4fb70cf6f95ea88fbfadf5ffaed385bcdef9fa9091cb6ad0b43d43faec"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v24-10x-gemx-3p-dfc"
+title = "Zenodo single-nucleus village AnnData matrix (v24_10X-GEMX-3P_DFC)"
+url = "https://zenodo.org/api/records/24403272/files/v24_10X-GEMX-3P_DFC.h5ad/content"
+filename = "v24_10X-GEMX-3P_DFC.h5ad"
+size = 1006219661
+md5 = "c47f17e64209c8f010b6037077b6c1c5"
+sha256 = "0eaeb22e614027a12418e2d1e321a2c972a23fc021b8b9cf7d1a507398805933"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v25-10x-gemx-3p-cah"
+title = "Zenodo single-nucleus village AnnData matrix (v25_10X-GEMX-3P_CaH)"
+url = "https://zenodo.org/api/records/24403272/files/v25_10X-GEMX-3P_CaH.h5ad/content"
+filename = "v25_10X-GEMX-3P_CaH.h5ad"
+size = 694787700
+md5 = "6727649b66a66af6f2948f9613b139bc"
+sha256 = "33e8d7296e3ffc3ac25446552042d0989a6f606fabd0192b4c87fb8e4c285e6c"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v26-10x-gemx-3p-nacc-seq2"
+title = "Zenodo single-nucleus village AnnData matrix (v26_10X-GEMX-3P_NACc_seq2)"
+url = "https://zenodo.org/api/records/24403272/files/v26_10X-GEMX-3P_NACc_seq2.h5ad/content"
+filename = "v26_10X-GEMX-3P_NACc_seq2.h5ad"
+size = 505740764
+md5 = "e423a08fc5a4249e3ccc8e017e9aa913"
+sha256 = "7f61d06e9cf65ebfeab93a8e88c3cd0287b99efd66087127d1b1f0b88eff26b7"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v27-10x-gemx-3p-nacs-seq2"
+title = "Zenodo single-nucleus village AnnData matrix (v27_10X-GEMX-3P_NACs_seq2)"
+url = "https://zenodo.org/api/records/24403272/files/v27_10X-GEMX-3P_NACs_seq2.h5ad/content"
+filename = "v27_10X-GEMX-3P_NACs_seq2.h5ad"
+size = 608545067
+md5 = "50307710ce3acb67e0641115dde74135"
+sha256 = "64b09fa0da8ddecfb1a1cc57518a76fcd4ebe94362ded2984db9b31ee83cb605"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v28-10x-gemx-3p-pu"
+title = "Zenodo single-nucleus village AnnData matrix (v28_10X-GEMX-3P_Pu)"
+url = "https://zenodo.org/api/records/24403272/files/v28_10X-GEMX-3P_Pu.h5ad/content"
+filename = "v28_10X-GEMX-3P_Pu.h5ad"
+size = 765496488
+md5 = "a8b3fec86d5bb69880653323aad6b855"
+sha256 = "9906a7408079de2eb1002a6ae7eceb98bd276f13701ac11ce6cecf74dfa9be30"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v29-10x-gemx-3p-ic-merged"
+title = "Zenodo single-nucleus village AnnData matrix (v29_10X-GEMX-3P_ic_merged)"
+url = "https://zenodo.org/api/records/24403272/files/v29_10X-GEMX-3P_ic_merged.h5ad/content"
+filename = "v29_10X-GEMX-3P_ic_merged.h5ad"
+size = 412143241
+md5 = "3bf470bb560c41889f4ff9cc4347a32e"
+sha256 = "dd7be74c9c00299b3cd28eeaaffec2555d88dd92e51c3ef3fa8433328d60e346"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v32-10x-gemx-3p-dfc"
+title = "Zenodo single-nucleus village AnnData matrix (v32_10X-GEMX-3P_DFC)"
+url = "https://zenodo.org/api/records/24403272/files/v32_10X-GEMX-3P_DFC.h5ad/content"
+filename = "v32_10X-GEMX-3P_DFC.h5ad"
+size = 1067029653
+md5 = "565fda4fe930ba05786ba3b6bbf30482"
+sha256 = "b3284d3272f4df51d35c0d0bcd67a04508b392cb40468c2df3b9a4745bf6aff1"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v33-10x-gemx-3p-pu"
+title = "Zenodo single-nucleus village AnnData matrix (v33_10X-GEMX-3P_Pu)"
+url = "https://zenodo.org/api/records/24403272/files/v33_10X-GEMX-3P_Pu.h5ad/content"
+filename = "v33_10X-GEMX-3P_Pu.h5ad"
+size = 775001896
+md5 = "dc936c4da17163f92d3d09cb9e783375"
+sha256 = "8c69cf87afa6c69117d953ee3b34d92d03c315d54bc88e9c91369261b8f1fb10"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v34-10x-gemx-3p-cah-29k"
+title = "Zenodo single-nucleus village AnnData matrix (v34_10X-GEMX-3P_CaH_29k)"
+url = "https://zenodo.org/api/records/24403272/files/v34_10X-GEMX-3P_CaH_29k.h5ad/content"
+filename = "v34_10X-GEMX-3P_CaH_29k.h5ad"
+size = 565158863
+md5 = "d0c8982e07ae44b2cbd8e8db40d3e7ff"
+sha256 = "28bcc24bc6616249abbe7eef422baf3e5bbcc58539aa8247cd70b58ef6e31fc7"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v34-10x-gemx-3p-cah-40k"
+title = "Zenodo single-nucleus village AnnData matrix (v34_10X-GEMX-3P_CaH_40k)"
+url = "https://zenodo.org/api/records/24403272/files/v34_10X-GEMX-3P_CaH_40k.h5ad/content"
+filename = "v34_10X-GEMX-3P_CaH_40k.h5ad"
+size = 688956282
+md5 = "3d3e74fe490bf8306614df0bb0dd7434"
+sha256 = "006a0abe8542e36e91f816a93de9bae491183cd5bce2f7f73881d9f5f5176a4b"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v36-10x-gemx-3p-nacc-40k"
+title = "Zenodo single-nucleus village AnnData matrix (v36_10X-GEMX-3P_NACc_40k)"
+url = "https://zenodo.org/api/records/24403272/files/v36_10X-GEMX-3P_NACc_40k.h5ad/content"
+filename = "v36_10X-GEMX-3P_NACc_40k.h5ad"
+size = 421485896
+md5 = "4d3baec1ad91ea7c0f21ecc524632be2"
+sha256 = "326c077f0923919204d538c45a79e689e0fbfa7a33858991e94336d5f78b1f0f"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v36-10x-gemx-3p-nacc-redo"
+title = "Zenodo single-nucleus village AnnData matrix (v36_10X-GEMX-3P_NACc_redo)"
+url = "https://zenodo.org/api/records/24403272/files/v36_10X-GEMX-3P_NACc_redo.h5ad/content"
+filename = "v36_10X-GEMX-3P_NACc_redo.h5ad"
+size = 169002576
+md5 = "ea3ea6994333f295d289c6c1ab8e925b"
+sha256 = "6df013b808f26b5c21dbc65bdf5206a4fc5a539137b0a7dc205f0f78de442304"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v37-10x-gemx-3p-nacs-29k"
+title = "Zenodo single-nucleus village AnnData matrix (v37_10X-GEMX-3P_NACs_29k)"
+url = "https://zenodo.org/api/records/24403272/files/v37_10X-GEMX-3P_NACs_29k.h5ad/content"
+filename = "v37_10X-GEMX-3P_NACs_29k.h5ad"
+size = 138485099
+md5 = "6139b58e11f0c4e5c7a273e299ed7e0c"
+sha256 = "dbcd723daf06cbe0c45b2628811b85ae2d75afe7448227e0a76fa830ef27c5a6"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v37-10x-gemx-3p-nacs-40k"
+title = "Zenodo single-nucleus village AnnData matrix (v37_10X-GEMX-3P_NACs_40k)"
+url = "https://zenodo.org/api/records/24403272/files/v37_10X-GEMX-3P_NACs_40k.h5ad/content"
+filename = "v37_10X-GEMX-3P_NACs_40k.h5ad"
+size = 314273871
+md5 = "cd54ae463e0301ae705d571fec8b1f41"
+sha256 = "58ea438c20f71e4612cbc4c7b95853112738c91974b1d4a7d8a2dc0831cd2033"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v38-10x-gemx-3p-ic"
+title = "Zenodo single-nucleus village AnnData matrix (v38_10X-GEMX-3P_ic)"
+url = "https://zenodo.org/api/records/24403272/files/v38_10X-GEMX-3P_ic.h5ad/content"
+filename = "v38_10X-GEMX-3P_ic.h5ad"
+size = 224214911
+md5 = "5eb26122476186e709f6d44b1332b3f7"
+sha256 = "cf906156968e7c81174311c78fbacdb5612615daeb2d7a8f2c877f1ec41df7f8"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v40-10x-gemx-3p-dfc"
+title = "Zenodo single-nucleus village AnnData matrix (v40_10X-GEMX-3P_DFC)"
+url = "https://zenodo.org/api/records/24403272/files/v40_10X-GEMX-3P_DFC.h5ad/content"
+filename = "v40_10X-GEMX-3P_DFC.h5ad"
+size = 878537102
+md5 = "2f2cb8880bad16e0ad1343f594c8f4f9"
+sha256 = "53239159c1bc0c47a07bec2b958c0843ef3d1a2205094a02d63dd6abfae5418b"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v40-10x-gemx-3p-dfc-redo"
+title = "Zenodo single-nucleus village AnnData matrix (v40_10X-GEMX-3P_DFC_redo)"
+url = "https://zenodo.org/api/records/24403272/files/v40_10X-GEMX-3P_DFC_redo.h5ad/content"
+filename = "v40_10X-GEMX-3P_DFC_redo.h5ad"
+size = 300094670
+md5 = "3b86550a3e7968654707ff85aa815a58"
+sha256 = "cb8114b5db356ef5b2b770c503e0f69d0080939cd1098f07a4be0dd2969a0f88"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v41-10x-gemx-3p-cah"
+title = "Zenodo single-nucleus village AnnData matrix (v41_10X-GEMX-3P_CaH)"
+url = "https://zenodo.org/api/records/24403272/files/v41_10X-GEMX-3P_CaH.h5ad/content"
+filename = "v41_10X-GEMX-3P_CaH.h5ad"
+size = 1034931942
+md5 = "21a4bb47a00086fb9859e354e03c51ad"
+sha256 = "135c3e0ded40628c22cb5e1a3621e4c9b913ff966aba2237ceb5d74a1446a460"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v42-10x-gemx-3p-pu"
+title = "Zenodo single-nucleus village AnnData matrix (v42_10X-GEMX-3P_Pu)"
+url = "https://zenodo.org/api/records/24403272/files/v42_10X-GEMX-3P_Pu.h5ad/content"
+filename = "v42_10X-GEMX-3P_Pu.h5ad"
+size = 1010433830
+md5 = "cb91bf424c5075cae2179c79a4147abd"
+sha256 = "cd316b9a1a096cdaa1e643fc0f91d32e663ae31109c4d83d1d6947dc2e09cfb3"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v43-10x-gemx-3p-nacc"
+title = "Zenodo single-nucleus village AnnData matrix (v43_10X-GEMX-3P_NACc)"
+url = "https://zenodo.org/api/records/24403272/files/v43_10X-GEMX-3P_NACc.h5ad/content"
+filename = "v43_10X-GEMX-3P_NACc.h5ad"
+size = 530146563
+md5 = "1b0d4595d6387b9b290ecfa0ddf9da2a"
+sha256 = "e63425f9393dd35e1ca8f57fb96a6c1c89731c2dc945793bd10ec80cdde6681a"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v44-10x-gemx-3p-nacs"
+title = "Zenodo single-nucleus village AnnData matrix (v44_10X-GEMX-3P_NACs)"
+url = "https://zenodo.org/api/records/24403272/files/v44_10X-GEMX-3P_NACs.h5ad/content"
+filename = "v44_10X-GEMX-3P_NACs.h5ad"
+size = 568849101
+md5 = "02159d75f234961c9885064430cee983"
+sha256 = "fb4212c75212660413dafc73dea7211cea3e29ea85ba22f7d360c91699617178"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v45-10x-gemx-3p-ic"
+title = "Zenodo single-nucleus village AnnData matrix (v45_10X-GEMX-3P_ic)"
+url = "https://zenodo.org/api/records/24403272/files/v45_10X-GEMX-3P_ic.h5ad/content"
+filename = "v45_10X-GEMX-3P_ic.h5ad"
+size = 498169588
+md5 = "b60a48f28b3d38c0c6af6713bc585412"
+sha256 = "b008a5293c4cb5671b8423389ef31d5b158c776783354575eca88a8d0687d1b8"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v46-10x-gemx-3p-cah"
+title = "Zenodo single-nucleus village AnnData matrix (v46_10X-GEMX-3P_CaH)"
+url = "https://zenodo.org/api/records/24403272/files/v46_10X-GEMX-3P_CaH.h5ad/content"
+filename = "v46_10X-GEMX-3P_CaH.h5ad"
+size = 901142628
+md5 = "19e2ebfb9d67ce8c06dcb6f48a24dc5d"
+sha256 = "dd47b7f6171337f6158d421325a42cbc5a93699b1baa2d056d36f87c5fd55a44"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v47-10x-gemx-3p-pu"
+title = "Zenodo single-nucleus village AnnData matrix (v47_10X-GEMX-3P_Pu)"
+url = "https://zenodo.org/api/records/24403272/files/v47_10X-GEMX-3P_Pu.h5ad/content"
+filename = "v47_10X-GEMX-3P_Pu.h5ad"
+size = 863639865
+md5 = "10d5f96e77b8a99875fb972e7180b02a"
+sha256 = "b125b7379a7664ac685860db6fd1d74b8544c2a46aeecc553a30ab00d6b2b1d6"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v48-10x-gemx-3p-nacc"
+title = "Zenodo single-nucleus village AnnData matrix (v48_10X-GEMX-3P_NACc)"
+url = "https://zenodo.org/api/records/24403272/files/v48_10X-GEMX-3P_NACc.h5ad/content"
+filename = "v48_10X-GEMX-3P_NACc.h5ad"
+size = 1012016990
+md5 = "1e7fcd51f5f1f03120d193e568d63717"
+sha256 = "0c2ecd0950846567f5f491449739cf0954d9d08f2aa4f2974e812d6639940630"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v49-10x-gemx-3p-nacs"
+title = "Zenodo single-nucleus village AnnData matrix (v49_10X-GEMX-3P_NACs)"
+url = "https://zenodo.org/api/records/24403272/files/v49_10X-GEMX-3P_NACs.h5ad/content"
+filename = "v49_10X-GEMX-3P_NACs.h5ad"
+size = 929980372
+md5 = "adec923903874c67e489f0da29056fa2"
+sha256 = "256951a8b2992361fc537b41071903033b208dd15865754c8c5d5ae193ba39b8"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v50-10x-gemx-3p-ic"
+title = "Zenodo single-nucleus village AnnData matrix (v50_10X-GEMX-3P_ic)"
+url = "https://zenodo.org/api/records/24403272/files/v50_10X-GEMX-3P_ic.h5ad/content"
+filename = "v50_10X-GEMX-3P_ic.h5ad"
+size = 232901794
+md5 = "b62d56ba93625ab974a002b4d313d910"
+sha256 = "d6ba318791e9f601bd69f826d688232d586ec5a299a27b9a8f40f7dfd37f39f9"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v51-10x-gemx-3p-dfc"
+title = "Zenodo single-nucleus village AnnData matrix (v51_10X-GEMX-3P_DFC)"
+url = "https://zenodo.org/api/records/24403272/files/v51_10X-GEMX-3P_DFC.h5ad/content"
+filename = "v51_10X-GEMX-3P_DFC.h5ad"
+size = 794327230
+md5 = "64f4c0f4b82d24887f08313fa161dc12"
+sha256 = "31a761b1f40fdbb1f1a8695fbf179363be2d65c72da3c7243a6093f13624ad68"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v65-10x-gemx-3p-pu"
+title = "Zenodo single-nucleus village AnnData matrix (v65_10X-GEMX-3P_Pu)"
+url = "https://zenodo.org/api/records/24403272/files/v65_10X-GEMX-3P_Pu.h5ad/content"
+filename = "v65_10X-GEMX-3P_Pu.h5ad"
+size = 899927815
+md5 = "bd390a51affb4789787264ac38d40acb"
+sha256 = "17065788d8cdd0c2e64cf477abdf0a4ad2931c73791fcb3f6321c00541a34214"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v66-10x-gemx-3p-pu"
+title = "Zenodo single-nucleus village AnnData matrix (v66_10X-GEMX-3P_Pu)"
+url = "https://zenodo.org/api/records/24403272/files/v66_10X-GEMX-3P_Pu.h5ad/content"
+filename = "v66_10X-GEMX-3P_Pu.h5ad"
+size = 871056438
+md5 = "2b024e7deeaab4d1d7b37d02a73eab47"
+sha256 = "0cea94dc773257aa975a3561b19b7a28d83940cb04d97b659759a9f7a0249155"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v67-10x-gemx-3p-nac"
+title = "Zenodo single-nucleus village AnnData matrix (v67_10X-GEMX-3P_NAC)"
+url = "https://zenodo.org/api/records/24403272/files/v67_10X-GEMX-3P_NAC.h5ad/content"
+filename = "v67_10X-GEMX-3P_NAC.h5ad"
+size = 1010504908
+md5 = "4f3df77417d0452120ae15761e6fa6d6"
+sha256 = "bf0bcb1370cb13390ffa9ca32d4482f8fdd7c2feafb21e5d5e161ffc744da920"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v68-10x-gemx-3p-nac"
+title = "Zenodo single-nucleus village AnnData matrix (v68_10X-GEMX-3P_NAC)"
+url = "https://zenodo.org/api/records/24403272/files/v68_10X-GEMX-3P_NAC.h5ad/content"
+filename = "v68_10X-GEMX-3P_NAC.h5ad"
+size = 1054469532
+md5 = "5959fa78424bde753b608b74b6b942e2"
+sha256 = "04bc9c4420df3d55da2858bd16bb48d68bf63eac0c0f05430d88cb7893bc48da"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v7-10x-gemx-3p-dfc"
+title = "Zenodo single-nucleus village AnnData matrix (v7_10X-GEMX-3P_DFC)"
+url = "https://zenodo.org/api/records/24403272/files/v7_10X-GEMX-3P_DFC.h5ad/content"
+filename = "v7_10X-GEMX-3P_DFC.h5ad"
+size = 755374176
+md5 = "723bee9790a05f1a66915649b8ddb3ff"
+sha256 = "807c58213a4af25f934e3cdd1e072b10c5e77362ce054d7971fc1a8c630b7af4"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v7-10x-gex-3p-dfc"
+title = "Zenodo single-nucleus village AnnData matrix (v7_10X-GEX-3P_DFC)"
+url = "https://zenodo.org/api/records/24403272/files/v7_10X-GEX-3P_DFC.h5ad/content"
+filename = "v7_10X-GEX-3P_DFC.h5ad"
+size = 1291553693
+md5 = "38133dbd36d3d0229b621b7e4ddef5c4"
+sha256 = "ff04ed43fd8817c32d8a255e5f5d5bc3d41f678fddf1e4fd0b8d7b2399fb49df"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v71-10x-gemx-3p-dfc"
+title = "Zenodo single-nucleus village AnnData matrix (v71_10X-GEMX-3P_DFC)"
+url = "https://zenodo.org/api/records/24403272/files/v71_10X-GEMX-3P_DFC.h5ad/content"
+filename = "v71_10X-GEMX-3P_DFC.h5ad"
+size = 798303472
+md5 = "06df5e776fa2735d7c113834c88045e6"
+sha256 = "85d277e5b83b9f41d9a0acd3bf72d189d95d8b4960cdea6485db3176be71efe2"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v8-10x-gemx-3p-cah"
+title = "Zenodo single-nucleus village AnnData matrix (v8_10X-GEMX-3P_CaH)"
+url = "https://zenodo.org/api/records/24403272/files/v8_10X-GEMX-3P_CaH.h5ad/content"
+filename = "v8_10X-GEMX-3P_CaH.h5ad"
+size = 859374133
+md5 = "63c8fb7a2e2fe7bd8a00c940a6fb7631"
+sha256 = "b3bb91b9380bd13f4065be51e5d25e4af2d47270e8308a75a79121296d464e70"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v8-10x-gex-3p-cah"
+title = "Zenodo single-nucleus village AnnData matrix (v8_10X-GEX-3P_CaH)"
+url = "https://zenodo.org/api/records/24403272/files/v8_10X-GEX-3P_CaH.h5ad/content"
+filename = "v8_10X-GEX-3P_CaH.h5ad"
+size = 672471063
+md5 = "af9973dd6bff033fc6f1d8abd608387e"
+sha256 = "50d8a88580461ab8c55e0d1e613fcea5e983f7b3a7083525f1fa692bf06c8d4e"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v82-10x-gemx-3p-cah"
+title = "Zenodo single-nucleus village AnnData matrix (v82_10X-GEMX-3P_CaH)"
+url = "https://zenodo.org/api/records/24403272/files/v82_10X-GEMX-3P_CaH.h5ad/content"
+filename = "v82_10X-GEMX-3P_CaH.h5ad"
+size = 689605096
+md5 = "bc2848a918a8f5154f92b83c869d54ed"
+sha256 = "485522b946fe68f01b2dfbc2210d1b2018b9ae82b2d4cc80dc516fe0b2684a29"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v83-10x-gemx-3p-pu"
+title = "Zenodo single-nucleus village AnnData matrix (v83_10X-GEMX-3P_Pu)"
+url = "https://zenodo.org/api/records/24403272/files/v83_10X-GEMX-3P_Pu.h5ad/content"
+filename = "v83_10X-GEMX-3P_Pu.h5ad"
+size = 701879799
+md5 = "5ecf21b0e970d0a2303b5d1114bcd670"
+sha256 = "d0501b591a84261913af9e55f05484bb5af71edfc865bdeecce81a5c1eab08a7"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v84-10x-gemx-3p-nacc"
+title = "Zenodo single-nucleus village AnnData matrix (v84_10X-GEMX-3P_NACc)"
+url = "https://zenodo.org/api/records/24403272/files/v84_10X-GEMX-3P_NACc.h5ad/content"
+filename = "v84_10X-GEMX-3P_NACc.h5ad"
+size = 701570164
+md5 = "7eef5ebe06df5093d6a3ac58aaeebc75"
+sha256 = "b361a836a54053706d98b9aebc89703f7311a686cbbaa6cea5c1155f909a8ee6"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v85-10x-gemx-3p-nacs"
+title = "Zenodo single-nucleus village AnnData matrix (v85_10X-GEMX-3P_NACs)"
+url = "https://zenodo.org/api/records/24403272/files/v85_10X-GEMX-3P_NACs.h5ad/content"
+filename = "v85_10X-GEMX-3P_NACs.h5ad"
+size = 727357059
+md5 = "b90e71483781293ce976a698f6af877d"
+sha256 = "c90b3d89c2bdafea190cb4ff0d8db14124701a7742a671b7388a68f1160a275c"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v86-10x-gemx-3p-ic"
+title = "Zenodo single-nucleus village AnnData matrix (v86_10X-GEMX-3P_ic)"
+url = "https://zenodo.org/api/records/24403272/files/v86_10X-GEMX-3P_ic.h5ad/content"
+filename = "v86_10X-GEMX-3P_ic.h5ad"
+size = 542422397
+md5 = "bc0e3b1e6c9126c9f26981cd18df7d34"
+sha256 = "2bbdfab1f95dd46de4805d0982450a3c37e68fd1d3633bddfff934954a7b3854"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v93-10x-gemx-3p-pu"
+title = "Zenodo single-nucleus village AnnData matrix (v93_10X-GEMX-3P_Pu)"
+url = "https://zenodo.org/api/records/24403272/files/v93_10X-GEMX-3P_Pu.h5ad/content"
+filename = "v93_10X-GEMX-3P_Pu.h5ad"
+size = 1049256490
+md5 = "40c794a235c872fd7dfdf704de1f57c7"
+sha256 = "da2d25ca6c76cf929314fd535b1b3810977e538d40308bc7d0f6d0b0c4b3c0b8"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-h5ad-v94-10x-gemx-3p-nac"
+title = "Zenodo single-nucleus village AnnData matrix (v94_10X-GEMX-3P_NAC)"
+url = "https://zenodo.org/api/records/24403272/files/v94_10X-GEMX-3P_NAC.h5ad/content"
+filename = "v94_10X-GEMX-3P_NAC.h5ad"
+size = 1903404370
+md5 = "76cf5d3f2a33e0770251f7eab0f619c7"
+sha256 = "6779a732c28a4e6a6ef626c1ac74b005d6c03daf8159aba3f20997d69e414546"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "zenodo-24403272-readme"
+title = "Zenodo 24403272 single-nucleus data release README and obs schema dictionary"
+url = "https://zenodo.org/api/records/24403272/files/README.md/content"
+filename = "zenodo_24403272_README.md"
+size = 12736
+md5 = "c26ea2b8a59475862ede8e96c2100f78"
+sha256 = "ceb42b34df3d9bfa7f96bb01945f46b459d9ef195e5b42fadfa1a71c1dcb1899"
+source = "Zenodo 10.5281/zenodo.24403272 (Burger et al., Cell 2026)"
+license = "CC-BY-4.0"
+access = "open"
+
+[[data]]
+id = "nemo-dbgap-donor-wgs-genotypes"
+title = "Controlled-access 30x donor whole-genome sequencing VCF genotypes for cis-eQTL analyses (Figure 6A-6C)"
+url = "https://assets.nemoarchive.org/collection/nemo:dat-pu20xdm"
+filename = "donor_wgs_genotypes.vcf.gz"
+size = 0
+source = "NeMO Archive collection nemo:dat-pu20xdm (dbGaP controlled access)"
+license = "dbGaP Controlled-Access Data Use Certification"
+access = "controlled"
+access_note = "Apply for dbGaP authorization linked from NeMO Archive nemo:dat-pu20xdm to obtain 30x donor whole-genome sequencing VCF genotypes required for Figure 6A-6C cis-eQTL analyses; RunPapers never downloads controlled-access files automatically."
+
+# ==============================================================================
+# Recipes (18 pure-Python MIT PEP 723 recipes covering 34 panels, Figures 1-5)
+# ==============================================================================
+
+[[recipes]]
+id = "fig1b"
+panel = "Figure 1B"
+title = "Regional donor and singlet nucleus counts across five brain regions"
+script = "recipes/fig1b.py"
+data = [
+  "zenodo-h5ad-v10-10x-gemx-3p-dfc-merged",
+  "zenodo-h5ad-v10-10x-gex-3p-dfc-merged",
+  "zenodo-h5ad-v11-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v11-10x-gex-3p-dfc",
+  "zenodo-h5ad-v12-10x-gemx-3p-cah",
+  "zenodo-h5ad-v12-10x-gemx-3p-cah-redo",
+  "zenodo-h5ad-v12-10x-gex-3p-cah",
+  "zenodo-h5ad-v14-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v14-10x-gex-3p-dfc",
+  "zenodo-h5ad-v15-10x-gemx-3p-cah",
+  "zenodo-h5ad-v15-10x-gemx-3p-cah-redo",
+  "zenodo-h5ad-v15-10x-gex-3p-cah",
+  "zenodo-h5ad-v17-10x-gemx-3p-cah",
+  "zenodo-h5ad-v17-10x-gex-3p-cah",
+  "zenodo-h5ad-v18-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v18-10x-gemx-3p-nacc-redo",
+  "zenodo-h5ad-v18-10x-gex-3p-nacc",
+  "zenodo-h5ad-v19-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v19-10x-gemx-3p-nacs-redo",
+  "zenodo-h5ad-v19-10x-gex-3p-nacs",
+  "zenodo-h5ad-v20-10x-gemx-3p-pu",
+  "zenodo-h5ad-v20-10x-gex-3p-pu",
+  "zenodo-h5ad-v21-10x-gemx-3p-ic",
+  "zenodo-h5ad-v21-10x-gex-3p-ic",
+  "zenodo-h5ad-v24-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v25-10x-gemx-3p-cah",
+  "zenodo-h5ad-v26-10x-gemx-3p-nacc-seq2",
+  "zenodo-h5ad-v27-10x-gemx-3p-nacs-seq2",
+  "zenodo-h5ad-v28-10x-gemx-3p-pu",
+  "zenodo-h5ad-v29-10x-gemx-3p-ic-merged",
+  "zenodo-h5ad-v32-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v33-10x-gemx-3p-pu",
+  "zenodo-h5ad-v34-10x-gemx-3p-cah-29k",
+  "zenodo-h5ad-v34-10x-gemx-3p-cah-40k",
+  "zenodo-h5ad-v36-10x-gemx-3p-nacc-40k",
+  "zenodo-h5ad-v36-10x-gemx-3p-nacc-redo",
+  "zenodo-h5ad-v37-10x-gemx-3p-nacs-29k",
+  "zenodo-h5ad-v37-10x-gemx-3p-nacs-40k",
+  "zenodo-h5ad-v38-10x-gemx-3p-ic",
+  "zenodo-h5ad-v40-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v40-10x-gemx-3p-dfc-redo",
+  "zenodo-h5ad-v41-10x-gemx-3p-cah",
+  "zenodo-h5ad-v42-10x-gemx-3p-pu",
+  "zenodo-h5ad-v43-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v44-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v45-10x-gemx-3p-ic",
+  "zenodo-h5ad-v46-10x-gemx-3p-cah",
+  "zenodo-h5ad-v47-10x-gemx-3p-pu",
+  "zenodo-h5ad-v48-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v49-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v50-10x-gemx-3p-ic",
+  "zenodo-h5ad-v51-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v65-10x-gemx-3p-pu",
+  "zenodo-h5ad-v66-10x-gemx-3p-pu",
+  "zenodo-h5ad-v67-10x-gemx-3p-nac",
+  "zenodo-h5ad-v68-10x-gemx-3p-nac",
+  "zenodo-h5ad-v7-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v7-10x-gex-3p-dfc",
+  "zenodo-h5ad-v71-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v8-10x-gemx-3p-cah",
+  "zenodo-h5ad-v8-10x-gex-3p-cah",
+  "zenodo-h5ad-v82-10x-gemx-3p-cah",
+  "zenodo-h5ad-v83-10x-gemx-3p-pu",
+  "zenodo-h5ad-v84-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v85-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v86-10x-gemx-3p-ic",
+  "zenodo-h5ad-v93-10x-gemx-3p-pu",
+  "zenodo-h5ad-v94-10x-gemx-3p-nac",
+]
+needs = { gpu = false, memory_gb = 4, minutes = 5 }
+
+[[recipes]]
+id = "fig1c"
+panel = "Figure 1C"
+title = "Global 2D UMAP of 3.3 million adult human brain singlet nuclei"
+script = "recipes/fig1c.py"
+data = [
+  "zenodo-h5ad-v10-10x-gemx-3p-dfc-merged",
+  "zenodo-h5ad-v10-10x-gex-3p-dfc-merged",
+  "zenodo-h5ad-v11-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v11-10x-gex-3p-dfc",
+  "zenodo-h5ad-v12-10x-gemx-3p-cah",
+  "zenodo-h5ad-v12-10x-gemx-3p-cah-redo",
+  "zenodo-h5ad-v12-10x-gex-3p-cah",
+  "zenodo-h5ad-v14-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v14-10x-gex-3p-dfc",
+  "zenodo-h5ad-v15-10x-gemx-3p-cah",
+  "zenodo-h5ad-v15-10x-gemx-3p-cah-redo",
+  "zenodo-h5ad-v15-10x-gex-3p-cah",
+  "zenodo-h5ad-v17-10x-gemx-3p-cah",
+  "zenodo-h5ad-v17-10x-gex-3p-cah",
+  "zenodo-h5ad-v18-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v18-10x-gemx-3p-nacc-redo",
+  "zenodo-h5ad-v18-10x-gex-3p-nacc",
+  "zenodo-h5ad-v19-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v19-10x-gemx-3p-nacs-redo",
+  "zenodo-h5ad-v19-10x-gex-3p-nacs",
+  "zenodo-h5ad-v20-10x-gemx-3p-pu",
+  "zenodo-h5ad-v20-10x-gex-3p-pu",
+  "zenodo-h5ad-v21-10x-gemx-3p-ic",
+  "zenodo-h5ad-v21-10x-gex-3p-ic",
+  "zenodo-h5ad-v24-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v25-10x-gemx-3p-cah",
+  "zenodo-h5ad-v26-10x-gemx-3p-nacc-seq2",
+  "zenodo-h5ad-v27-10x-gemx-3p-nacs-seq2",
+  "zenodo-h5ad-v28-10x-gemx-3p-pu",
+  "zenodo-h5ad-v29-10x-gemx-3p-ic-merged",
+  "zenodo-h5ad-v32-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v33-10x-gemx-3p-pu",
+  "zenodo-h5ad-v34-10x-gemx-3p-cah-29k",
+  "zenodo-h5ad-v34-10x-gemx-3p-cah-40k",
+  "zenodo-h5ad-v36-10x-gemx-3p-nacc-40k",
+  "zenodo-h5ad-v36-10x-gemx-3p-nacc-redo",
+  "zenodo-h5ad-v37-10x-gemx-3p-nacs-29k",
+  "zenodo-h5ad-v37-10x-gemx-3p-nacs-40k",
+  "zenodo-h5ad-v38-10x-gemx-3p-ic",
+  "zenodo-h5ad-v40-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v40-10x-gemx-3p-dfc-redo",
+  "zenodo-h5ad-v41-10x-gemx-3p-cah",
+  "zenodo-h5ad-v42-10x-gemx-3p-pu",
+  "zenodo-h5ad-v43-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v44-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v45-10x-gemx-3p-ic",
+  "zenodo-h5ad-v46-10x-gemx-3p-cah",
+  "zenodo-h5ad-v47-10x-gemx-3p-pu",
+  "zenodo-h5ad-v48-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v49-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v50-10x-gemx-3p-ic",
+  "zenodo-h5ad-v51-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v65-10x-gemx-3p-pu",
+  "zenodo-h5ad-v66-10x-gemx-3p-pu",
+  "zenodo-h5ad-v67-10x-gemx-3p-nac",
+  "zenodo-h5ad-v68-10x-gemx-3p-nac",
+  "zenodo-h5ad-v7-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v7-10x-gex-3p-dfc",
+  "zenodo-h5ad-v71-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v8-10x-gemx-3p-cah",
+  "zenodo-h5ad-v8-10x-gex-3p-cah",
+  "zenodo-h5ad-v82-10x-gemx-3p-cah",
+  "zenodo-h5ad-v83-10x-gemx-3p-pu",
+  "zenodo-h5ad-v84-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v85-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v86-10x-gemx-3p-ic",
+  "zenodo-h5ad-v93-10x-gemx-3p-pu",
+  "zenodo-h5ad-v94-10x-gemx-3p-nac",
+]
+needs = { gpu = false, memory_gb = 6, minutes = 10 }
+
+[[recipes]]
+id = "fig1e"
+panel = "Figure 1E"
+title = "Major cell-type proportions across 131 caudate core donors ordered by age"
+script = "recipes/fig1e.py"
+data = [
+  "zenodo-h5ad-v12-10x-gemx-3p-cah",
+  "zenodo-h5ad-v12-10x-gemx-3p-cah-redo",
+  "zenodo-h5ad-v12-10x-gex-3p-cah",
+  "zenodo-h5ad-v15-10x-gemx-3p-cah",
+  "zenodo-h5ad-v15-10x-gemx-3p-cah-redo",
+  "zenodo-h5ad-v15-10x-gex-3p-cah",
+  "zenodo-h5ad-v17-10x-gemx-3p-cah",
+  "zenodo-h5ad-v17-10x-gex-3p-cah",
+  "zenodo-h5ad-v25-10x-gemx-3p-cah",
+  "zenodo-h5ad-v34-10x-gemx-3p-cah-29k",
+  "zenodo-h5ad-v34-10x-gemx-3p-cah-40k",
+  "zenodo-h5ad-v41-10x-gemx-3p-cah",
+  "zenodo-h5ad-v46-10x-gemx-3p-cah",
+  "zenodo-h5ad-v8-10x-gemx-3p-cah",
+  "zenodo-h5ad-v8-10x-gex-3p-cah",
+  "zenodo-h5ad-v82-10x-gemx-3p-cah",
+]
+needs = { gpu = false, memory_gb = 4, minutes = 5 }
+
+[[recipes]]
+id = "fig2a"
+panel = "Figure 2A"
+title = "Glial and neuronal proportion distributions across five brain regions"
+script = "recipes/fig2a.py"
+data = [
+  "zenodo-h5ad-v10-10x-gemx-3p-dfc-merged",
+  "zenodo-h5ad-v10-10x-gex-3p-dfc-merged",
+  "zenodo-h5ad-v11-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v11-10x-gex-3p-dfc",
+  "zenodo-h5ad-v12-10x-gemx-3p-cah",
+  "zenodo-h5ad-v12-10x-gemx-3p-cah-redo",
+  "zenodo-h5ad-v12-10x-gex-3p-cah",
+  "zenodo-h5ad-v14-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v14-10x-gex-3p-dfc",
+  "zenodo-h5ad-v15-10x-gemx-3p-cah",
+  "zenodo-h5ad-v15-10x-gemx-3p-cah-redo",
+  "zenodo-h5ad-v15-10x-gex-3p-cah",
+  "zenodo-h5ad-v17-10x-gemx-3p-cah",
+  "zenodo-h5ad-v17-10x-gex-3p-cah",
+  "zenodo-h5ad-v18-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v18-10x-gemx-3p-nacc-redo",
+  "zenodo-h5ad-v18-10x-gex-3p-nacc",
+  "zenodo-h5ad-v19-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v19-10x-gemx-3p-nacs-redo",
+  "zenodo-h5ad-v19-10x-gex-3p-nacs",
+  "zenodo-h5ad-v20-10x-gemx-3p-pu",
+  "zenodo-h5ad-v20-10x-gex-3p-pu",
+  "zenodo-h5ad-v21-10x-gemx-3p-ic",
+  "zenodo-h5ad-v21-10x-gex-3p-ic",
+  "zenodo-h5ad-v24-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v25-10x-gemx-3p-cah",
+  "zenodo-h5ad-v26-10x-gemx-3p-nacc-seq2",
+  "zenodo-h5ad-v27-10x-gemx-3p-nacs-seq2",
+  "zenodo-h5ad-v28-10x-gemx-3p-pu",
+  "zenodo-h5ad-v29-10x-gemx-3p-ic-merged",
+  "zenodo-h5ad-v32-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v33-10x-gemx-3p-pu",
+  "zenodo-h5ad-v34-10x-gemx-3p-cah-29k",
+  "zenodo-h5ad-v34-10x-gemx-3p-cah-40k",
+  "zenodo-h5ad-v36-10x-gemx-3p-nacc-40k",
+  "zenodo-h5ad-v36-10x-gemx-3p-nacc-redo",
+  "zenodo-h5ad-v37-10x-gemx-3p-nacs-29k",
+  "zenodo-h5ad-v37-10x-gemx-3p-nacs-40k",
+  "zenodo-h5ad-v38-10x-gemx-3p-ic",
+  "zenodo-h5ad-v40-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v40-10x-gemx-3p-dfc-redo",
+  "zenodo-h5ad-v41-10x-gemx-3p-cah",
+  "zenodo-h5ad-v42-10x-gemx-3p-pu",
+  "zenodo-h5ad-v43-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v44-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v45-10x-gemx-3p-ic",
+  "zenodo-h5ad-v46-10x-gemx-3p-cah",
+  "zenodo-h5ad-v47-10x-gemx-3p-pu",
+  "zenodo-h5ad-v48-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v49-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v50-10x-gemx-3p-ic",
+  "zenodo-h5ad-v51-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v65-10x-gemx-3p-pu",
+  "zenodo-h5ad-v66-10x-gemx-3p-pu",
+  "zenodo-h5ad-v67-10x-gemx-3p-nac",
+  "zenodo-h5ad-v68-10x-gemx-3p-nac",
+  "zenodo-h5ad-v7-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v7-10x-gex-3p-dfc",
+  "zenodo-h5ad-v71-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v8-10x-gemx-3p-cah",
+  "zenodo-h5ad-v8-10x-gex-3p-cah",
+  "zenodo-h5ad-v82-10x-gemx-3p-cah",
+  "zenodo-h5ad-v83-10x-gemx-3p-pu",
+  "zenodo-h5ad-v84-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v85-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v86-10x-gemx-3p-ic",
+  "zenodo-h5ad-v93-10x-gemx-3p-pu",
+  "zenodo-h5ad-v94-10x-gemx-3p-nac",
+]
+needs = { gpu = false, memory_gb = 4, minutes = 5 }
+
+[[recipes]]
+id = "fig2bc"
+panel = "Figures 2B-2C"
+title = "Cross-region Spearman correlations of glial proportions (CaH vs Pu and DFC)"
+script = "recipes/fig2bc.py"
+data = [
+  "zenodo-h5ad-v10-10x-gemx-3p-dfc-merged",
+  "zenodo-h5ad-v10-10x-gex-3p-dfc-merged",
+  "zenodo-h5ad-v11-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v11-10x-gex-3p-dfc",
+  "zenodo-h5ad-v12-10x-gemx-3p-cah",
+  "zenodo-h5ad-v12-10x-gemx-3p-cah-redo",
+  "zenodo-h5ad-v12-10x-gex-3p-cah",
+  "zenodo-h5ad-v14-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v14-10x-gex-3p-dfc",
+  "zenodo-h5ad-v15-10x-gemx-3p-cah",
+  "zenodo-h5ad-v15-10x-gemx-3p-cah-redo",
+  "zenodo-h5ad-v15-10x-gex-3p-cah",
+  "zenodo-h5ad-v17-10x-gemx-3p-cah",
+  "zenodo-h5ad-v17-10x-gex-3p-cah",
+  "zenodo-h5ad-v20-10x-gemx-3p-pu",
+  "zenodo-h5ad-v20-10x-gex-3p-pu",
+  "zenodo-h5ad-v24-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v25-10x-gemx-3p-cah",
+  "zenodo-h5ad-v28-10x-gemx-3p-pu",
+  "zenodo-h5ad-v32-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v33-10x-gemx-3p-pu",
+  "zenodo-h5ad-v34-10x-gemx-3p-cah-29k",
+  "zenodo-h5ad-v34-10x-gemx-3p-cah-40k",
+  "zenodo-h5ad-v40-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v40-10x-gemx-3p-dfc-redo",
+  "zenodo-h5ad-v41-10x-gemx-3p-cah",
+  "zenodo-h5ad-v42-10x-gemx-3p-pu",
+  "zenodo-h5ad-v46-10x-gemx-3p-cah",
+  "zenodo-h5ad-v47-10x-gemx-3p-pu",
+  "zenodo-h5ad-v51-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v65-10x-gemx-3p-pu",
+  "zenodo-h5ad-v66-10x-gemx-3p-pu",
+  "zenodo-h5ad-v7-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v7-10x-gex-3p-dfc",
+  "zenodo-h5ad-v71-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v8-10x-gemx-3p-cah",
+  "zenodo-h5ad-v8-10x-gex-3p-cah",
+  "zenodo-h5ad-v82-10x-gemx-3p-cah",
+  "zenodo-h5ad-v83-10x-gemx-3p-pu",
+  "zenodo-h5ad-v93-10x-gemx-3p-pu",
+  "table-s4-cross-region-correlations",
+]
+needs = { gpu = false, memory_gb = 4, minutes = 5 }
+
+[[recipes]]
+id = "fig2de"
+panel = "Figures 2D-2E"
+title = "Striatal D1/D2 SPN and interneuron-to-SPN abundance ratios across regions"
+script = "recipes/fig2de.py"
+data = [
+  "zenodo-h5ad-v12-10x-gemx-3p-cah",
+  "zenodo-h5ad-v12-10x-gemx-3p-cah-redo",
+  "zenodo-h5ad-v12-10x-gex-3p-cah",
+  "zenodo-h5ad-v15-10x-gemx-3p-cah",
+  "zenodo-h5ad-v15-10x-gemx-3p-cah-redo",
+  "zenodo-h5ad-v15-10x-gex-3p-cah",
+  "zenodo-h5ad-v17-10x-gemx-3p-cah",
+  "zenodo-h5ad-v17-10x-gex-3p-cah",
+  "zenodo-h5ad-v18-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v18-10x-gemx-3p-nacc-redo",
+  "zenodo-h5ad-v18-10x-gex-3p-nacc",
+  "zenodo-h5ad-v19-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v19-10x-gemx-3p-nacs-redo",
+  "zenodo-h5ad-v19-10x-gex-3p-nacs",
+  "zenodo-h5ad-v20-10x-gemx-3p-pu",
+  "zenodo-h5ad-v20-10x-gex-3p-pu",
+  "zenodo-h5ad-v25-10x-gemx-3p-cah",
+  "zenodo-h5ad-v26-10x-gemx-3p-nacc-seq2",
+  "zenodo-h5ad-v27-10x-gemx-3p-nacs-seq2",
+  "zenodo-h5ad-v28-10x-gemx-3p-pu",
+  "zenodo-h5ad-v33-10x-gemx-3p-pu",
+  "zenodo-h5ad-v34-10x-gemx-3p-cah-29k",
+  "zenodo-h5ad-v34-10x-gemx-3p-cah-40k",
+  "zenodo-h5ad-v36-10x-gemx-3p-nacc-40k",
+  "zenodo-h5ad-v36-10x-gemx-3p-nacc-redo",
+  "zenodo-h5ad-v37-10x-gemx-3p-nacs-29k",
+  "zenodo-h5ad-v37-10x-gemx-3p-nacs-40k",
+  "zenodo-h5ad-v41-10x-gemx-3p-cah",
+  "zenodo-h5ad-v42-10x-gemx-3p-pu",
+  "zenodo-h5ad-v43-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v44-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v46-10x-gemx-3p-cah",
+  "zenodo-h5ad-v47-10x-gemx-3p-pu",
+  "zenodo-h5ad-v48-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v49-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v65-10x-gemx-3p-pu",
+  "zenodo-h5ad-v66-10x-gemx-3p-pu",
+  "zenodo-h5ad-v67-10x-gemx-3p-nac",
+  "zenodo-h5ad-v68-10x-gemx-3p-nac",
+  "zenodo-h5ad-v8-10x-gemx-3p-cah",
+  "zenodo-h5ad-v8-10x-gex-3p-cah",
+  "zenodo-h5ad-v82-10x-gemx-3p-cah",
+  "zenodo-h5ad-v83-10x-gemx-3p-pu",
+  "zenodo-h5ad-v84-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v85-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v93-10x-gemx-3p-pu",
+  "zenodo-h5ad-v94-10x-gemx-3p-nac",
+]
+needs = { gpu = false, memory_gb = 4, minutes = 5 }
+
+[[recipes]]
+id = "fig2fghi"
+panel = "Figures 2F-2I"
+title = "Cross-region neuronal ratio correlations and TAC3-PLPP4 age decline GLMM"
+script = "recipes/fig2fghi.py"
+data = [
+  "zenodo-h5ad-v12-10x-gemx-3p-cah",
+  "zenodo-h5ad-v12-10x-gemx-3p-cah-redo",
+  "zenodo-h5ad-v12-10x-gex-3p-cah",
+  "zenodo-h5ad-v15-10x-gemx-3p-cah",
+  "zenodo-h5ad-v15-10x-gemx-3p-cah-redo",
+  "zenodo-h5ad-v15-10x-gex-3p-cah",
+  "zenodo-h5ad-v17-10x-gemx-3p-cah",
+  "zenodo-h5ad-v17-10x-gex-3p-cah",
+  "zenodo-h5ad-v18-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v18-10x-gemx-3p-nacc-redo",
+  "zenodo-h5ad-v18-10x-gex-3p-nacc",
+  "zenodo-h5ad-v19-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v19-10x-gemx-3p-nacs-redo",
+  "zenodo-h5ad-v19-10x-gex-3p-nacs",
+  "zenodo-h5ad-v20-10x-gemx-3p-pu",
+  "zenodo-h5ad-v20-10x-gex-3p-pu",
+  "zenodo-h5ad-v25-10x-gemx-3p-cah",
+  "zenodo-h5ad-v26-10x-gemx-3p-nacc-seq2",
+  "zenodo-h5ad-v27-10x-gemx-3p-nacs-seq2",
+  "zenodo-h5ad-v28-10x-gemx-3p-pu",
+  "zenodo-h5ad-v33-10x-gemx-3p-pu",
+  "zenodo-h5ad-v34-10x-gemx-3p-cah-29k",
+  "zenodo-h5ad-v34-10x-gemx-3p-cah-40k",
+  "zenodo-h5ad-v36-10x-gemx-3p-nacc-40k",
+  "zenodo-h5ad-v36-10x-gemx-3p-nacc-redo",
+  "zenodo-h5ad-v37-10x-gemx-3p-nacs-29k",
+  "zenodo-h5ad-v37-10x-gemx-3p-nacs-40k",
+  "zenodo-h5ad-v41-10x-gemx-3p-cah",
+  "zenodo-h5ad-v42-10x-gemx-3p-pu",
+  "zenodo-h5ad-v43-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v44-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v46-10x-gemx-3p-cah",
+  "zenodo-h5ad-v47-10x-gemx-3p-pu",
+  "zenodo-h5ad-v48-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v49-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v65-10x-gemx-3p-pu",
+  "zenodo-h5ad-v66-10x-gemx-3p-pu",
+  "zenodo-h5ad-v67-10x-gemx-3p-nac",
+  "zenodo-h5ad-v68-10x-gemx-3p-nac",
+  "zenodo-h5ad-v8-10x-gemx-3p-cah",
+  "zenodo-h5ad-v8-10x-gex-3p-cah",
+  "zenodo-h5ad-v82-10x-gemx-3p-cah",
+  "zenodo-h5ad-v83-10x-gemx-3p-pu",
+  "zenodo-h5ad-v84-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v85-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v93-10x-gemx-3p-pu",
+  "zenodo-h5ad-v94-10x-gemx-3p-nac",
+  "table-s4-cross-region-correlations",
+  "table-s5-beta-binomial-regression",
+]
+needs = { gpu = false, memory_gb = 4, minutes = 10 }
+
+[[recipes]]
+id = "fig3a"
+title = "Age-associated decline of OPC abundance across five adult human brain regions"
+panel = "Figure 3A"
+script = "recipes/fig3a.py"
+data = [
+  "zenodo-h5ad-v10-10x-gemx-3p-dfc-merged",
+  "zenodo-h5ad-v10-10x-gex-3p-dfc-merged",
+  "zenodo-h5ad-v11-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v11-10x-gex-3p-dfc",
+  "zenodo-h5ad-v12-10x-gemx-3p-cah",
+  "zenodo-h5ad-v12-10x-gemx-3p-cah-redo",
+  "zenodo-h5ad-v12-10x-gex-3p-cah",
+  "zenodo-h5ad-v14-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v14-10x-gex-3p-dfc",
+  "zenodo-h5ad-v15-10x-gemx-3p-cah",
+  "zenodo-h5ad-v15-10x-gemx-3p-cah-redo",
+  "zenodo-h5ad-v15-10x-gex-3p-cah",
+  "zenodo-h5ad-v17-10x-gemx-3p-cah",
+  "zenodo-h5ad-v17-10x-gex-3p-cah",
+  "zenodo-h5ad-v18-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v18-10x-gemx-3p-nacc-redo",
+  "zenodo-h5ad-v18-10x-gex-3p-nacc",
+  "zenodo-h5ad-v19-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v19-10x-gemx-3p-nacs-redo",
+  "zenodo-h5ad-v19-10x-gex-3p-nacs",
+  "zenodo-h5ad-v20-10x-gemx-3p-pu",
+  "zenodo-h5ad-v20-10x-gex-3p-pu",
+  "zenodo-h5ad-v21-10x-gemx-3p-ic",
+  "zenodo-h5ad-v21-10x-gex-3p-ic",
+  "zenodo-h5ad-v24-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v25-10x-gemx-3p-cah",
+  "zenodo-h5ad-v26-10x-gemx-3p-nacc-seq2",
+  "zenodo-h5ad-v27-10x-gemx-3p-nacs-seq2",
+  "zenodo-h5ad-v28-10x-gemx-3p-pu",
+  "zenodo-h5ad-v29-10x-gemx-3p-ic-merged",
+  "zenodo-h5ad-v32-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v33-10x-gemx-3p-pu",
+  "zenodo-h5ad-v34-10x-gemx-3p-cah-29k",
+  "zenodo-h5ad-v34-10x-gemx-3p-cah-40k",
+  "zenodo-h5ad-v36-10x-gemx-3p-nacc-40k",
+  "zenodo-h5ad-v36-10x-gemx-3p-nacc-redo",
+  "zenodo-h5ad-v37-10x-gemx-3p-nacs-29k",
+  "zenodo-h5ad-v37-10x-gemx-3p-nacs-40k",
+  "zenodo-h5ad-v38-10x-gemx-3p-ic",
+  "zenodo-h5ad-v40-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v40-10x-gemx-3p-dfc-redo",
+  "zenodo-h5ad-v41-10x-gemx-3p-cah",
+  "zenodo-h5ad-v42-10x-gemx-3p-pu",
+  "zenodo-h5ad-v43-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v44-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v45-10x-gemx-3p-ic",
+  "zenodo-h5ad-v46-10x-gemx-3p-cah",
+  "zenodo-h5ad-v47-10x-gemx-3p-pu",
+  "zenodo-h5ad-v48-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v49-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v50-10x-gemx-3p-ic",
+  "zenodo-h5ad-v51-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v65-10x-gemx-3p-pu",
+  "zenodo-h5ad-v66-10x-gemx-3p-pu",
+  "zenodo-h5ad-v67-10x-gemx-3p-nac",
+  "zenodo-h5ad-v68-10x-gemx-3p-nac",
+  "zenodo-h5ad-v7-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v7-10x-gex-3p-dfc",
+  "zenodo-h5ad-v71-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v8-10x-gemx-3p-cah",
+  "zenodo-h5ad-v8-10x-gex-3p-cah",
+  "zenodo-h5ad-v82-10x-gemx-3p-cah",
+  "zenodo-h5ad-v83-10x-gemx-3p-pu",
+  "zenodo-h5ad-v84-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v85-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v86-10x-gemx-3p-ic",
+  "zenodo-h5ad-v93-10x-gemx-3p-pu",
+  "zenodo-h5ad-v94-10x-gemx-3p-nac",
+]
+needs = { memory_gb = 4, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig3bc"
+title = "Age-adjusted OPC residual correlations across brain regions and Cluster 0/1 subcluster proportions"
+panel = "Figure 3B-C"
+script = "recipes/fig3bc.py"
+data = [
+  "zenodo-h5ad-v10-10x-gemx-3p-dfc-merged",
+  "zenodo-h5ad-v10-10x-gex-3p-dfc-merged",
+  "zenodo-h5ad-v11-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v11-10x-gex-3p-dfc",
+  "zenodo-h5ad-v12-10x-gemx-3p-cah",
+  "zenodo-h5ad-v12-10x-gemx-3p-cah-redo",
+  "zenodo-h5ad-v12-10x-gex-3p-cah",
+  "zenodo-h5ad-v14-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v14-10x-gex-3p-dfc",
+  "zenodo-h5ad-v15-10x-gemx-3p-cah",
+  "zenodo-h5ad-v15-10x-gemx-3p-cah-redo",
+  "zenodo-h5ad-v15-10x-gex-3p-cah",
+  "zenodo-h5ad-v17-10x-gemx-3p-cah",
+  "zenodo-h5ad-v17-10x-gex-3p-cah",
+  "zenodo-h5ad-v18-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v18-10x-gemx-3p-nacc-redo",
+  "zenodo-h5ad-v18-10x-gex-3p-nacc",
+  "zenodo-h5ad-v19-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v19-10x-gemx-3p-nacs-redo",
+  "zenodo-h5ad-v19-10x-gex-3p-nacs",
+  "zenodo-h5ad-v20-10x-gemx-3p-pu",
+  "zenodo-h5ad-v20-10x-gex-3p-pu",
+  "zenodo-h5ad-v21-10x-gemx-3p-ic",
+  "zenodo-h5ad-v21-10x-gex-3p-ic",
+  "zenodo-h5ad-v24-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v25-10x-gemx-3p-cah",
+  "zenodo-h5ad-v26-10x-gemx-3p-nacc-seq2",
+  "zenodo-h5ad-v27-10x-gemx-3p-nacs-seq2",
+  "zenodo-h5ad-v28-10x-gemx-3p-pu",
+  "zenodo-h5ad-v29-10x-gemx-3p-ic-merged",
+  "zenodo-h5ad-v32-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v33-10x-gemx-3p-pu",
+  "zenodo-h5ad-v34-10x-gemx-3p-cah-29k",
+  "zenodo-h5ad-v34-10x-gemx-3p-cah-40k",
+  "zenodo-h5ad-v36-10x-gemx-3p-nacc-40k",
+  "zenodo-h5ad-v36-10x-gemx-3p-nacc-redo",
+  "zenodo-h5ad-v37-10x-gemx-3p-nacs-29k",
+  "zenodo-h5ad-v37-10x-gemx-3p-nacs-40k",
+  "zenodo-h5ad-v38-10x-gemx-3p-ic",
+  "zenodo-h5ad-v40-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v40-10x-gemx-3p-dfc-redo",
+  "zenodo-h5ad-v41-10x-gemx-3p-cah",
+  "zenodo-h5ad-v42-10x-gemx-3p-pu",
+  "zenodo-h5ad-v43-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v44-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v45-10x-gemx-3p-ic",
+  "zenodo-h5ad-v46-10x-gemx-3p-cah",
+  "zenodo-h5ad-v47-10x-gemx-3p-pu",
+  "zenodo-h5ad-v48-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v49-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v50-10x-gemx-3p-ic",
+  "zenodo-h5ad-v51-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v65-10x-gemx-3p-pu",
+  "zenodo-h5ad-v66-10x-gemx-3p-pu",
+  "zenodo-h5ad-v67-10x-gemx-3p-nac",
+  "zenodo-h5ad-v68-10x-gemx-3p-nac",
+  "zenodo-h5ad-v7-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v7-10x-gex-3p-dfc",
+  "zenodo-h5ad-v71-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v8-10x-gemx-3p-cah",
+  "zenodo-h5ad-v8-10x-gex-3p-cah",
+  "zenodo-h5ad-v82-10x-gemx-3p-cah",
+  "zenodo-h5ad-v83-10x-gemx-3p-pu",
+  "zenodo-h5ad-v84-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v85-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v86-10x-gemx-3p-ic",
+  "zenodo-h5ad-v93-10x-gemx-3p-pu",
+  "zenodo-h5ad-v94-10x-gemx-3p-nac",
+]
+needs = { memory_gb = 4, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig3efgh"
+title = "Slide-tags spatial validation of gray-matter SHISA6 and white-matter CDH19 OPCs in donor s5"
+panel = "Figure 3E-H"
+script = "recipes/fig3efgh.py"
+data = ["slidetags-s5-all-cells-qs"]
+needs = { memory_gb = 28, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig3ij"
+title = "Age-associated decline of OPC subcluster 0 in CaH and subcluster 1 in internal capsule"
+panel = "Figure 3I-J"
+script = "recipes/fig3ij.py"
+data = [
+  "zenodo-h5ad-v10-10x-gemx-3p-dfc-merged",
+  "zenodo-h5ad-v10-10x-gex-3p-dfc-merged",
+  "zenodo-h5ad-v11-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v11-10x-gex-3p-dfc",
+  "zenodo-h5ad-v12-10x-gemx-3p-cah",
+  "zenodo-h5ad-v12-10x-gemx-3p-cah-redo",
+  "zenodo-h5ad-v12-10x-gex-3p-cah",
+  "zenodo-h5ad-v14-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v14-10x-gex-3p-dfc",
+  "zenodo-h5ad-v15-10x-gemx-3p-cah",
+  "zenodo-h5ad-v15-10x-gemx-3p-cah-redo",
+  "zenodo-h5ad-v15-10x-gex-3p-cah",
+  "zenodo-h5ad-v17-10x-gemx-3p-cah",
+  "zenodo-h5ad-v17-10x-gex-3p-cah",
+  "zenodo-h5ad-v18-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v18-10x-gemx-3p-nacc-redo",
+  "zenodo-h5ad-v18-10x-gex-3p-nacc",
+  "zenodo-h5ad-v19-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v19-10x-gemx-3p-nacs-redo",
+  "zenodo-h5ad-v19-10x-gex-3p-nacs",
+  "zenodo-h5ad-v20-10x-gemx-3p-pu",
+  "zenodo-h5ad-v20-10x-gex-3p-pu",
+  "zenodo-h5ad-v21-10x-gemx-3p-ic",
+  "zenodo-h5ad-v21-10x-gex-3p-ic",
+  "zenodo-h5ad-v24-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v25-10x-gemx-3p-cah",
+  "zenodo-h5ad-v26-10x-gemx-3p-nacc-seq2",
+  "zenodo-h5ad-v27-10x-gemx-3p-nacs-seq2",
+  "zenodo-h5ad-v28-10x-gemx-3p-pu",
+  "zenodo-h5ad-v29-10x-gemx-3p-ic-merged",
+  "zenodo-h5ad-v32-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v33-10x-gemx-3p-pu",
+  "zenodo-h5ad-v34-10x-gemx-3p-cah-29k",
+  "zenodo-h5ad-v34-10x-gemx-3p-cah-40k",
+  "zenodo-h5ad-v36-10x-gemx-3p-nacc-40k",
+  "zenodo-h5ad-v36-10x-gemx-3p-nacc-redo",
+  "zenodo-h5ad-v37-10x-gemx-3p-nacs-29k",
+  "zenodo-h5ad-v37-10x-gemx-3p-nacs-40k",
+  "zenodo-h5ad-v38-10x-gemx-3p-ic",
+  "zenodo-h5ad-v40-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v40-10x-gemx-3p-dfc-redo",
+  "zenodo-h5ad-v41-10x-gemx-3p-cah",
+  "zenodo-h5ad-v42-10x-gemx-3p-pu",
+  "zenodo-h5ad-v43-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v44-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v45-10x-gemx-3p-ic",
+  "zenodo-h5ad-v46-10x-gemx-3p-cah",
+  "zenodo-h5ad-v47-10x-gemx-3p-pu",
+  "zenodo-h5ad-v48-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v49-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v50-10x-gemx-3p-ic",
+  "zenodo-h5ad-v51-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v65-10x-gemx-3p-pu",
+  "zenodo-h5ad-v66-10x-gemx-3p-pu",
+  "zenodo-h5ad-v67-10x-gemx-3p-nac",
+  "zenodo-h5ad-v68-10x-gemx-3p-nac",
+  "zenodo-h5ad-v7-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v7-10x-gex-3p-dfc",
+  "zenodo-h5ad-v71-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v8-10x-gemx-3p-cah",
+  "zenodo-h5ad-v8-10x-gex-3p-cah",
+  "zenodo-h5ad-v82-10x-gemx-3p-cah",
+  "zenodo-h5ad-v83-10x-gemx-3p-pu",
+  "zenodo-h5ad-v84-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v85-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v86-10x-gemx-3p-ic",
+  "zenodo-h5ad-v93-10x-gemx-3p-pu",
+  "zenodo-h5ad-v94-10x-gemx-3p-nac",
+]
+needs = { memory_gb = 4, gpu = false, minutes = 5 }
+
+[[recipes]]
+id = "fig4ab"
+title = "Microglia sex and age differential expression volcano plots across five brain regions"
+panel = "Figure 4A-B"
+script = "recipes/fig4ab.py"
+data = [
+  "zenodo-h5ad-v10-10x-gemx-3p-dfc-merged",
+  "zenodo-h5ad-v10-10x-gex-3p-dfc-merged",
+  "zenodo-h5ad-v11-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v11-10x-gex-3p-dfc",
+  "zenodo-h5ad-v12-10x-gemx-3p-cah",
+  "zenodo-h5ad-v12-10x-gemx-3p-cah-redo",
+  "zenodo-h5ad-v12-10x-gex-3p-cah",
+  "zenodo-h5ad-v14-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v14-10x-gex-3p-dfc",
+  "zenodo-h5ad-v15-10x-gemx-3p-cah",
+  "zenodo-h5ad-v15-10x-gemx-3p-cah-redo",
+  "zenodo-h5ad-v15-10x-gex-3p-cah",
+  "zenodo-h5ad-v17-10x-gemx-3p-cah",
+  "zenodo-h5ad-v17-10x-gex-3p-cah",
+  "zenodo-h5ad-v18-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v18-10x-gemx-3p-nacc-redo",
+  "zenodo-h5ad-v18-10x-gex-3p-nacc",
+  "zenodo-h5ad-v19-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v19-10x-gemx-3p-nacs-redo",
+  "zenodo-h5ad-v19-10x-gex-3p-nacs",
+  "zenodo-h5ad-v20-10x-gemx-3p-pu",
+  "zenodo-h5ad-v20-10x-gex-3p-pu",
+  "zenodo-h5ad-v21-10x-gemx-3p-ic",
+  "zenodo-h5ad-v21-10x-gex-3p-ic",
+  "zenodo-h5ad-v24-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v25-10x-gemx-3p-cah",
+  "zenodo-h5ad-v26-10x-gemx-3p-nacc-seq2",
+  "zenodo-h5ad-v27-10x-gemx-3p-nacs-seq2",
+  "zenodo-h5ad-v28-10x-gemx-3p-pu",
+  "zenodo-h5ad-v29-10x-gemx-3p-ic-merged",
+  "zenodo-h5ad-v32-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v33-10x-gemx-3p-pu",
+  "zenodo-h5ad-v34-10x-gemx-3p-cah-29k",
+  "zenodo-h5ad-v34-10x-gemx-3p-cah-40k",
+  "zenodo-h5ad-v36-10x-gemx-3p-nacc-40k",
+  "zenodo-h5ad-v36-10x-gemx-3p-nacc-redo",
+  "zenodo-h5ad-v37-10x-gemx-3p-nacs-29k",
+  "zenodo-h5ad-v37-10x-gemx-3p-nacs-40k",
+  "zenodo-h5ad-v38-10x-gemx-3p-ic",
+  "zenodo-h5ad-v40-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v40-10x-gemx-3p-dfc-redo",
+  "zenodo-h5ad-v41-10x-gemx-3p-cah",
+  "zenodo-h5ad-v42-10x-gemx-3p-pu",
+  "zenodo-h5ad-v43-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v44-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v45-10x-gemx-3p-ic",
+  "zenodo-h5ad-v46-10x-gemx-3p-cah",
+  "zenodo-h5ad-v47-10x-gemx-3p-pu",
+  "zenodo-h5ad-v48-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v49-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v50-10x-gemx-3p-ic",
+  "zenodo-h5ad-v51-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v65-10x-gemx-3p-pu",
+  "zenodo-h5ad-v66-10x-gemx-3p-pu",
+  "zenodo-h5ad-v67-10x-gemx-3p-nac",
+  "zenodo-h5ad-v68-10x-gemx-3p-nac",
+  "zenodo-h5ad-v7-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v7-10x-gex-3p-dfc",
+  "zenodo-h5ad-v71-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v8-10x-gemx-3p-cah",
+  "zenodo-h5ad-v8-10x-gex-3p-cah",
+  "zenodo-h5ad-v82-10x-gemx-3p-cah",
+  "zenodo-h5ad-v83-10x-gemx-3p-pu",
+  "zenodo-h5ad-v84-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v85-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v86-10x-gemx-3p-ic",
+  "zenodo-h5ad-v93-10x-gemx-3p-pu",
+  "zenodo-h5ad-v94-10x-gemx-3p-nac",
+  "gencode-v43-gtf",
+]
+needs = { memory_gb = 6, gpu = false, minutes = 25 }
+
+[[recipes]]
+id = "fig4cdef"
+title = "Pairwise age differential expression fold-change scatterplots across cell types and brain regions"
+panel = "Figure 4C-F"
+script = "recipes/fig4cdef.py"
+data = [
+  "zenodo-h5ad-v10-10x-gemx-3p-dfc-merged",
+  "zenodo-h5ad-v10-10x-gex-3p-dfc-merged",
+  "zenodo-h5ad-v11-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v11-10x-gex-3p-dfc",
+  "zenodo-h5ad-v12-10x-gemx-3p-cah",
+  "zenodo-h5ad-v12-10x-gemx-3p-cah-redo",
+  "zenodo-h5ad-v12-10x-gex-3p-cah",
+  "zenodo-h5ad-v14-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v14-10x-gex-3p-dfc",
+  "zenodo-h5ad-v15-10x-gemx-3p-cah",
+  "zenodo-h5ad-v15-10x-gemx-3p-cah-redo",
+  "zenodo-h5ad-v15-10x-gex-3p-cah",
+  "zenodo-h5ad-v17-10x-gemx-3p-cah",
+  "zenodo-h5ad-v17-10x-gex-3p-cah",
+  "zenodo-h5ad-v18-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v18-10x-gemx-3p-nacc-redo",
+  "zenodo-h5ad-v18-10x-gex-3p-nacc",
+  "zenodo-h5ad-v19-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v19-10x-gemx-3p-nacs-redo",
+  "zenodo-h5ad-v19-10x-gex-3p-nacs",
+  "zenodo-h5ad-v20-10x-gemx-3p-pu",
+  "zenodo-h5ad-v20-10x-gex-3p-pu",
+  "zenodo-h5ad-v21-10x-gemx-3p-ic",
+  "zenodo-h5ad-v21-10x-gex-3p-ic",
+  "zenodo-h5ad-v24-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v25-10x-gemx-3p-cah",
+  "zenodo-h5ad-v26-10x-gemx-3p-nacc-seq2",
+  "zenodo-h5ad-v27-10x-gemx-3p-nacs-seq2",
+  "zenodo-h5ad-v28-10x-gemx-3p-pu",
+  "zenodo-h5ad-v29-10x-gemx-3p-ic-merged",
+  "zenodo-h5ad-v32-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v33-10x-gemx-3p-pu",
+  "zenodo-h5ad-v34-10x-gemx-3p-cah-29k",
+  "zenodo-h5ad-v34-10x-gemx-3p-cah-40k",
+  "zenodo-h5ad-v36-10x-gemx-3p-nacc-40k",
+  "zenodo-h5ad-v36-10x-gemx-3p-nacc-redo",
+  "zenodo-h5ad-v37-10x-gemx-3p-nacs-29k",
+  "zenodo-h5ad-v37-10x-gemx-3p-nacs-40k",
+  "zenodo-h5ad-v38-10x-gemx-3p-ic",
+  "zenodo-h5ad-v40-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v40-10x-gemx-3p-dfc-redo",
+  "zenodo-h5ad-v41-10x-gemx-3p-cah",
+  "zenodo-h5ad-v42-10x-gemx-3p-pu",
+  "zenodo-h5ad-v43-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v44-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v45-10x-gemx-3p-ic",
+  "zenodo-h5ad-v46-10x-gemx-3p-cah",
+  "zenodo-h5ad-v47-10x-gemx-3p-pu",
+  "zenodo-h5ad-v48-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v49-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v50-10x-gemx-3p-ic",
+  "zenodo-h5ad-v51-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v65-10x-gemx-3p-pu",
+  "zenodo-h5ad-v66-10x-gemx-3p-pu",
+  "zenodo-h5ad-v67-10x-gemx-3p-nac",
+  "zenodo-h5ad-v68-10x-gemx-3p-nac",
+  "zenodo-h5ad-v7-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v7-10x-gex-3p-dfc",
+  "zenodo-h5ad-v71-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v8-10x-gemx-3p-cah",
+  "zenodo-h5ad-v8-10x-gex-3p-cah",
+  "zenodo-h5ad-v82-10x-gemx-3p-cah",
+  "zenodo-h5ad-v83-10x-gemx-3p-pu",
+  "zenodo-h5ad-v84-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v85-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v86-10x-gemx-3p-ic",
+  "zenodo-h5ad-v93-10x-gemx-3p-pu",
+  "zenodo-h5ad-v94-10x-gemx-3p-nac",
+  "gencode-v43-gtf",
+]
+needs = { memory_gb = 8, gpu = false, minutes = 30 }
+
+[[recipes]]
+id = "fig4g"
+title = "Pairwise age differential expression signed Spearman rho-squared correlation heatmap across 22 cell-type-region contexts"
+panel = "Figure 4G"
+script = "recipes/fig4g.py"
+data = [
+  "zenodo-h5ad-v10-10x-gemx-3p-dfc-merged",
+  "zenodo-h5ad-v10-10x-gex-3p-dfc-merged",
+  "zenodo-h5ad-v11-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v11-10x-gex-3p-dfc",
+  "zenodo-h5ad-v12-10x-gemx-3p-cah",
+  "zenodo-h5ad-v12-10x-gemx-3p-cah-redo",
+  "zenodo-h5ad-v12-10x-gex-3p-cah",
+  "zenodo-h5ad-v14-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v14-10x-gex-3p-dfc",
+  "zenodo-h5ad-v15-10x-gemx-3p-cah",
+  "zenodo-h5ad-v15-10x-gemx-3p-cah-redo",
+  "zenodo-h5ad-v15-10x-gex-3p-cah",
+  "zenodo-h5ad-v17-10x-gemx-3p-cah",
+  "zenodo-h5ad-v17-10x-gex-3p-cah",
+  "zenodo-h5ad-v18-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v18-10x-gemx-3p-nacc-redo",
+  "zenodo-h5ad-v18-10x-gex-3p-nacc",
+  "zenodo-h5ad-v19-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v19-10x-gemx-3p-nacs-redo",
+  "zenodo-h5ad-v19-10x-gex-3p-nacs",
+  "zenodo-h5ad-v20-10x-gemx-3p-pu",
+  "zenodo-h5ad-v20-10x-gex-3p-pu",
+  "zenodo-h5ad-v21-10x-gemx-3p-ic",
+  "zenodo-h5ad-v21-10x-gex-3p-ic",
+  "zenodo-h5ad-v24-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v25-10x-gemx-3p-cah",
+  "zenodo-h5ad-v26-10x-gemx-3p-nacc-seq2",
+  "zenodo-h5ad-v27-10x-gemx-3p-nacs-seq2",
+  "zenodo-h5ad-v28-10x-gemx-3p-pu",
+  "zenodo-h5ad-v29-10x-gemx-3p-ic-merged",
+  "zenodo-h5ad-v32-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v33-10x-gemx-3p-pu",
+  "zenodo-h5ad-v34-10x-gemx-3p-cah-29k",
+  "zenodo-h5ad-v34-10x-gemx-3p-cah-40k",
+  "zenodo-h5ad-v36-10x-gemx-3p-nacc-40k",
+  "zenodo-h5ad-v36-10x-gemx-3p-nacc-redo",
+  "zenodo-h5ad-v37-10x-gemx-3p-nacs-29k",
+  "zenodo-h5ad-v37-10x-gemx-3p-nacs-40k",
+  "zenodo-h5ad-v38-10x-gemx-3p-ic",
+  "zenodo-h5ad-v40-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v40-10x-gemx-3p-dfc-redo",
+  "zenodo-h5ad-v41-10x-gemx-3p-cah",
+  "zenodo-h5ad-v42-10x-gemx-3p-pu",
+  "zenodo-h5ad-v43-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v44-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v45-10x-gemx-3p-ic",
+  "zenodo-h5ad-v46-10x-gemx-3p-cah",
+  "zenodo-h5ad-v47-10x-gemx-3p-pu",
+  "zenodo-h5ad-v48-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v49-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v50-10x-gemx-3p-ic",
+  "zenodo-h5ad-v51-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v65-10x-gemx-3p-pu",
+  "zenodo-h5ad-v66-10x-gemx-3p-pu",
+  "zenodo-h5ad-v67-10x-gemx-3p-nac",
+  "zenodo-h5ad-v68-10x-gemx-3p-nac",
+  "zenodo-h5ad-v7-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v7-10x-gex-3p-dfc",
+  "zenodo-h5ad-v71-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v8-10x-gemx-3p-cah",
+  "zenodo-h5ad-v8-10x-gex-3p-cah",
+  "zenodo-h5ad-v82-10x-gemx-3p-cah",
+  "zenodo-h5ad-v83-10x-gemx-3p-pu",
+  "zenodo-h5ad-v84-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v85-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v86-10x-gemx-3p-ic",
+  "zenodo-h5ad-v93-10x-gemx-3p-pu",
+  "zenodo-h5ad-v94-10x-gemx-3p-nac",
+  "gencode-v43-gtf",
+]
+needs = { memory_gb = 12, gpu = false, minutes = 45 }
+
+[[recipes]]
+id = "fig4hi"
+title = "Eighteen-cell-type k-means age differential expression heatmap and aligned autosomal TRADE transcriptome-wide impact bars"
+panel = "Figure 4H-I"
+script = "recipes/fig4hi.py"
+data = [
+  "zenodo-h5ad-v10-10x-gemx-3p-dfc-merged",
+  "zenodo-h5ad-v10-10x-gex-3p-dfc-merged",
+  "zenodo-h5ad-v11-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v11-10x-gex-3p-dfc",
+  "zenodo-h5ad-v12-10x-gemx-3p-cah",
+  "zenodo-h5ad-v12-10x-gemx-3p-cah-redo",
+  "zenodo-h5ad-v12-10x-gex-3p-cah",
+  "zenodo-h5ad-v14-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v14-10x-gex-3p-dfc",
+  "zenodo-h5ad-v15-10x-gemx-3p-cah",
+  "zenodo-h5ad-v15-10x-gemx-3p-cah-redo",
+  "zenodo-h5ad-v15-10x-gex-3p-cah",
+  "zenodo-h5ad-v17-10x-gemx-3p-cah",
+  "zenodo-h5ad-v17-10x-gex-3p-cah",
+  "zenodo-h5ad-v18-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v18-10x-gemx-3p-nacc-redo",
+  "zenodo-h5ad-v18-10x-gex-3p-nacc",
+  "zenodo-h5ad-v19-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v19-10x-gemx-3p-nacs-redo",
+  "zenodo-h5ad-v19-10x-gex-3p-nacs",
+  "zenodo-h5ad-v20-10x-gemx-3p-pu",
+  "zenodo-h5ad-v20-10x-gex-3p-pu",
+  "zenodo-h5ad-v21-10x-gemx-3p-ic",
+  "zenodo-h5ad-v21-10x-gex-3p-ic",
+  "zenodo-h5ad-v24-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v25-10x-gemx-3p-cah",
+  "zenodo-h5ad-v26-10x-gemx-3p-nacc-seq2",
+  "zenodo-h5ad-v27-10x-gemx-3p-nacs-seq2",
+  "zenodo-h5ad-v28-10x-gemx-3p-pu",
+  "zenodo-h5ad-v29-10x-gemx-3p-ic-merged",
+  "zenodo-h5ad-v32-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v33-10x-gemx-3p-pu",
+  "zenodo-h5ad-v34-10x-gemx-3p-cah-29k",
+  "zenodo-h5ad-v34-10x-gemx-3p-cah-40k",
+  "zenodo-h5ad-v36-10x-gemx-3p-nacc-40k",
+  "zenodo-h5ad-v36-10x-gemx-3p-nacc-redo",
+  "zenodo-h5ad-v37-10x-gemx-3p-nacs-29k",
+  "zenodo-h5ad-v37-10x-gemx-3p-nacs-40k",
+  "zenodo-h5ad-v38-10x-gemx-3p-ic",
+  "zenodo-h5ad-v40-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v40-10x-gemx-3p-dfc-redo",
+  "zenodo-h5ad-v41-10x-gemx-3p-cah",
+  "zenodo-h5ad-v42-10x-gemx-3p-pu",
+  "zenodo-h5ad-v43-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v44-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v45-10x-gemx-3p-ic",
+  "zenodo-h5ad-v46-10x-gemx-3p-cah",
+  "zenodo-h5ad-v47-10x-gemx-3p-pu",
+  "zenodo-h5ad-v48-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v49-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v50-10x-gemx-3p-ic",
+  "zenodo-h5ad-v51-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v65-10x-gemx-3p-pu",
+  "zenodo-h5ad-v66-10x-gemx-3p-pu",
+  "zenodo-h5ad-v67-10x-gemx-3p-nac",
+  "zenodo-h5ad-v68-10x-gemx-3p-nac",
+  "zenodo-h5ad-v7-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v7-10x-gex-3p-dfc",
+  "zenodo-h5ad-v71-10x-gemx-3p-dfc",
+  "zenodo-h5ad-v8-10x-gemx-3p-cah",
+  "zenodo-h5ad-v8-10x-gex-3p-cah",
+  "zenodo-h5ad-v82-10x-gemx-3p-cah",
+  "zenodo-h5ad-v83-10x-gemx-3p-pu",
+  "zenodo-h5ad-v84-10x-gemx-3p-nacc",
+  "zenodo-h5ad-v85-10x-gemx-3p-nacs",
+  "zenodo-h5ad-v86-10x-gemx-3p-ic",
+  "zenodo-h5ad-v93-10x-gemx-3p-pu",
+  "zenodo-h5ad-v94-10x-gemx-3p-nac",
+  "gencode-v43-gtf",
+]
+needs = { memory_gb = 12, gpu = false, minutes = 45 }
+
+[[recipes]]
+id = "fig5a"
+title = "Donor-ordered caudate D1 matrix SPN aging expression heatmap across 150 donors and 56 genes in seven pathway blocks"
+panel = "Figure 5A"
+script = "recipes/fig5a.py"
+data = [
+  "zenodo-h5ad-v12-10x-gemx-3p-cah",
+  "zenodo-h5ad-v12-10x-gemx-3p-cah-redo",
+  "zenodo-h5ad-v12-10x-gex-3p-cah",
+  "zenodo-h5ad-v15-10x-gemx-3p-cah",
+  "zenodo-h5ad-v15-10x-gemx-3p-cah-redo",
+  "zenodo-h5ad-v15-10x-gex-3p-cah",
+  "zenodo-h5ad-v17-10x-gemx-3p-cah",
+  "zenodo-h5ad-v17-10x-gex-3p-cah",
+  "zenodo-h5ad-v25-10x-gemx-3p-cah",
+  "zenodo-h5ad-v34-10x-gemx-3p-cah-29k",
+  "zenodo-h5ad-v34-10x-gemx-3p-cah-40k",
+  "zenodo-h5ad-v41-10x-gemx-3p-cah",
+  "zenodo-h5ad-v46-10x-gemx-3p-cah",
+  "zenodo-h5ad-v8-10x-gemx-3p-cah",
+  "zenodo-h5ad-v8-10x-gex-3p-cah",
+  "zenodo-h5ad-v82-10x-gemx-3p-cah",
+]
+needs = { memory_gb = 4, gpu = false, minutes = 10 }
+
+[[recipes]]
+id = "fig5b"
+title = "Elastic-net predicted versus chronological age scatterplots with scaled-t GAM bias curves across four caudate cell types"
+panel = "Figure 5B"
+script = "recipes/fig5b.py"
+data = [
+  "zenodo-h5ad-v12-10x-gemx-3p-cah",
+  "zenodo-h5ad-v12-10x-gemx-3p-cah-redo",
+  "zenodo-h5ad-v12-10x-gex-3p-cah",
+  "zenodo-h5ad-v15-10x-gemx-3p-cah",
+  "zenodo-h5ad-v15-10x-gemx-3p-cah-redo",
+  "zenodo-h5ad-v15-10x-gex-3p-cah",
+  "zenodo-h5ad-v17-10x-gemx-3p-cah",
+  "zenodo-h5ad-v17-10x-gex-3p-cah",
+  "zenodo-h5ad-v25-10x-gemx-3p-cah",
+  "zenodo-h5ad-v34-10x-gemx-3p-cah-29k",
+  "zenodo-h5ad-v34-10x-gemx-3p-cah-40k",
+  "zenodo-h5ad-v41-10x-gemx-3p-cah",
+  "zenodo-h5ad-v46-10x-gemx-3p-cah",
+  "zenodo-h5ad-v8-10x-gemx-3p-cah",
+  "zenodo-h5ad-v8-10x-gex-3p-cah",
+  "zenodo-h5ad-v82-10x-gemx-3p-cah",
+  "gencode-v43-gtf",
+]
+needs = { memory_gb = 4, gpu = false, minutes = 60 }
+
+[[recipes]]
+id = "fig5cd"
+title = "Caudate ten-cell-type GAM-residual age correlation and elastic-net model gene Jaccard overlap heatmaps"
+panel = "Figure 5C-D"
+script = "recipes/fig5cd.py"
+data = [
+  "zenodo-h5ad-v12-10x-gemx-3p-cah",
+  "zenodo-h5ad-v12-10x-gemx-3p-cah-redo",
+  "zenodo-h5ad-v12-10x-gex-3p-cah",
+  "zenodo-h5ad-v15-10x-gemx-3p-cah",
+  "zenodo-h5ad-v15-10x-gemx-3p-cah-redo",
+  "zenodo-h5ad-v15-10x-gex-3p-cah",
+  "zenodo-h5ad-v17-10x-gemx-3p-cah",
+  "zenodo-h5ad-v17-10x-gex-3p-cah",
+  "zenodo-h5ad-v25-10x-gemx-3p-cah",
+  "zenodo-h5ad-v34-10x-gemx-3p-cah-29k",
+  "zenodo-h5ad-v34-10x-gemx-3p-cah-40k",
+  "zenodo-h5ad-v41-10x-gemx-3p-cah",
+  "zenodo-h5ad-v46-10x-gemx-3p-cah",
+  "zenodo-h5ad-v8-10x-gemx-3p-cah",
+  "zenodo-h5ad-v8-10x-gex-3p-cah",
+  "zenodo-h5ad-v82-10x-gemx-3p-cah",
+  "gencode-v43-gtf",
+]
+needs = { memory_gb = 6, gpu = false, minutes = 120 }
