@@ -248,14 +248,14 @@ figure = "Figure 4A"
 reproducible = true
 access = "open"
 needs = "cluster"
-note = "Pseudobulk mixed-effects differential expression volcano plot of sex differences in astrocytes colored by autosome, X, and Y chromosome from Zenodo 24403272 raw CellBender counts."
+note = "Pseudobulk mixed-effects differential expression volcano plot of sex differences colored by autosome, X, and Y chromosome from Zenodo 24403272 raw CellBender counts (printed caption states astrocytes, whereas published plotted coordinates and author volanco_plots.R line 44 at commit 9ed7e9d correspond to microglia)."
 
 [[panels]]
 figure = "Figure 4B"
 reproducible = true
 access = "open"
 needs = "cluster"
-note = "Pseudobulk mixed-effects differential expression volcano plot of age-associated gene expression changes (log2 fold change per decade) in astrocytes from Zenodo 24403272 raw CellBender counts."
+note = "Pseudobulk mixed-effects differential expression volcano plot of age-associated gene expression changes (log2 fold change per decade) from Zenodo 24403272 raw CellBender counts (printed caption states astrocytes, whereas published plotted coordinates and author volanco_plots.R line 44 at commit 9ed7e9d correspond to microglia)."
 
 [[panels]]
 figure = "Figure 4C"
